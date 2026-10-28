@@ -183,3 +183,29 @@ target_link_libraries(engine_backend_sdl3
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_executable(engine_app
+    src/main.c
+    src/core/engine_app_defs.h
+    src/core/engine_app.h
+    src/core/engine_app.c
+)
+
+add_dependencies(engine_app compliance_audit)
+
+target_link_libraries(engine_app
+    PRIVATE
+        engine_backend_sdl3
+        engine_platform_input_audio
+        engine_data
+        engine_foundation
+        engine_strict_c17_flags
+)
+
+if(WIN32 AND TARGET SDL3::SDL3-shared)
+    add_custom_command(TARGET engine_app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:SDL3::SDL3-shared>
+            $<TARGET_FILE_DIR:engine_app>
+    )
+endif()

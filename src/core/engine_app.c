@@ -1,0 +1,263 @@
+#include "core/engine_app.h"
+#include <string.h>
+#include <time.h>
+#include "audio/audio_engine.h"
+#include "audio/backend_mock/mock_audio_backend.h"
+#include "audio/backend_sdl3/sdl3_audio_backend.h"
+#include "core/clock_defs.h"
+#include "core/clock_source.h"
+#include "core/core_defs.h"
+#include "core/engine_app_defs.h"
+#include "core/string_view.h"
+#include "core/time_accumulator.h"
+#include "input/input_manager.h"
+#include "memory/memory_defs.h"
+#include "memory/os_memory_backend.h"
+#include "platform/backend_mock/mock_platform_backend.h"
+#include "platform/backend_sdl3/sdl3_platform_backend.h"
+#include "platform/platform_window.h"
+
+struct EngineApp {
+    Allocator *allocator;
+    bool is_running;
+    bool is_headless;
+    size_t headless_frame_limit;
+    size_t headless_frames_run;
+    PlatformWindow window;
+    void *platform_backend;
+    void *audio_backend;
+    PlatformBackendVTable platform_vt;
+    AudioBackendVTable audio_vt;
+    InputManager *input_mgr;
+    AudioEngine *audio_engine;
+    ClockSource clock;
+    TimeAccumulator time_accum;
+};
+
+static uint64_t app_clock_now_ticks(void *user_data)
+{
+    struct timespec ts = {0};
+    (void)user_data;
+    if (timespec_get(&ts, TIME_UTC) == ENGINE_APP_TIME_FAILURE) {
+        return CLOCK_TICKS_ZERO;
+    }
+    return ((uint64_t)ts.tv_sec * ENGINE_APP_NSEC_PER_SEC) + (uint64_t)ts.tv_nsec;
+}
+
+static uint64_t app_clock_frequency(void *user_data)
+{
+    (void)user_data;
+    return ENGINE_APP_NSEC_PER_SEC;
+}
+
+static bool check_headless_flag(int argc, char **argv)
+{
+    StringView headless_view = string_view_from_cstr(ENGINE_APP_FLAG_HEADLESS);
+    if (argv == NULL || argc <= ENGINE_APP_ARGC_ZERO) {
+        return false;
+    }
+    for (int i = ENGINE_APP_ARG_START; i < argc; i += ENGINE_APP_ARG_STEP) {
+        if (string_view_equals(string_view_from_cstr(argv[i]), headless_view)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static EngineResult init_backends(EngineApp *app)
+{
+    EngineResult status = ENGINE_RESULT_OK;
+    if (app->is_headless) {
+        MockPlatformBackend *mock_plat = NULL;
+        MockAudioBackend *mock_audio = NULL;
+        status = mock_platform_backend_create(app->allocator, &mock_plat);
+        if (status == ENGINE_RESULT_OK) {
+            app->platform_backend = mock_plat;
+            app->platform_vt = mock_platform_backend_vtable();
+            status = mock_audio_backend_create(app->allocator, &mock_audio);
+        }
+        if (status == ENGINE_RESULT_OK) {
+            app->audio_backend = mock_audio;
+            app->audio_vt = mock_audio_backend_vtable();
+        }
+    } else {
+        Sdl3PlatformBackend *sdl_plat = NULL;
+        Sdl3AudioBackend *sdl_audio = NULL;
+        status = sdl3_platform_backend_create(app->allocator, &sdl_plat);
+        if (status == ENGINE_RESULT_OK) {
+            app->platform_backend = sdl_plat;
+            app->platform_vt = sdl3_platform_backend_vtable();
+            status = sdl3_audio_backend_create(app->allocator, &sdl_audio);
+        }
+        if (status == ENGINE_RESULT_OK) {
+            app->audio_backend = sdl_audio;
+            app->audio_vt = sdl3_audio_backend_vtable();
+        }
+    }
+    return status;
+}
+
+EngineResult engine_app_create(
+    Allocator *allocator,
+    int argc,
+    char **argv,
+    EngineApp **out_app)
+{
+    EngineApp *app = NULL;
+    EngineResult status = ENGINE_RESULT_OK;
+    PlatformWindowConfig win_cfg = platform_window_config_default();
+    AudioSpec audio_spec = audio_spec_default();
+    ClockSourceVTable clock_vt = {app_clock_now_ticks, app_clock_frequency};
+    TimeAccumulatorConfig time_cfg = {
+        ENGINE_APP_FIXED_DT_SECONDS,
+        ENGINE_APP_MAX_FRAME_CLAMP_SECONDS,
+        ENGINE_APP_TIME_SCALE_DEFAULT};
+
+    if (allocator == NULL || out_app == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_app = NULL;
+    status = allocator_alloc_zeroed(allocator, sizeof(EngineApp), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&app);
+    if (status != ENGINE_RESULT_OK) {
+        return status;
+    }
+    app->allocator = allocator;
+    app->is_headless = check_headless_flag(argc, argv);
+    app->headless_frame_limit = ENGINE_APP_HEADLESS_MAX_FRAMES;
+
+    status = init_backends(app);
+    if (status == ENGINE_RESULT_OK) {
+        win_cfg.width = ENGINE_APP_DEFAULT_WINDOW_WIDTH;
+        win_cfg.height = ENGINE_APP_DEFAULT_WINDOW_HEIGHT;
+        win_cfg.min_width = ENGINE_APP_MIN_WINDOW_WIDTH;
+        win_cfg.min_height = ENGINE_APP_MIN_WINDOW_HEIGHT;
+        memcpy(win_cfg.title_utf8, ENGINE_APP_TITLE_DEFAULT, sizeof(ENGINE_APP_TITLE_DEFAULT));
+        status = platform_window_create(&app->platform_vt, app->platform_backend, &win_cfg, &app->window);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = audio_engine_create(allocator, &app->audio_vt, app->audio_backend, &audio_spec, &app->audio_engine);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = input_manager_create(allocator, NULL, string_view_empty(), &app->input_mgr);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = clock_source_init(&app->clock, &clock_vt, NULL);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = time_accumulator_init(&app->time_accum, &time_cfg);
+    }
+    if (status != ENGINE_RESULT_OK) {
+        engine_result_ignore(engine_app_destroy(app));
+        return status;
+    }
+    app->is_running = true;
+    *out_app = app;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult engine_app_destroy(EngineApp *app)
+{
+    Allocator *allocator = NULL;
+    if (app == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    allocator = app->allocator;
+    if (app->input_mgr != NULL) {
+        engine_result_ignore(input_manager_destroy(app->input_mgr));
+    }
+    if (app->audio_engine != NULL) {
+        engine_result_ignore(audio_engine_destroy(app->audio_engine));
+    }
+    if (app->window.is_open) {
+        engine_result_ignore(platform_window_destroy(&app->window));
+    }
+    if (app->audio_backend != NULL) {
+        if (app->is_headless) {
+            engine_result_ignore(mock_audio_backend_destroy((MockAudioBackend *)app->audio_backend));
+        } else {
+            engine_result_ignore(sdl3_audio_backend_destroy((Sdl3AudioBackend *)app->audio_backend));
+        }
+    }
+    if (app->platform_backend != NULL) {
+        if (app->is_headless) {
+            engine_result_ignore(mock_platform_backend_destroy((MockPlatformBackend *)app->platform_backend));
+        } else {
+            engine_result_ignore(sdl3_platform_backend_destroy((Sdl3PlatformBackend *)app->platform_backend));
+        }
+    }
+    return allocator_free(allocator, app, sizeof(EngineApp));
+}
+
+static void process_frame_events(EngineApp *app)
+{
+    PlatformEvent events[ENGINE_APP_EVENT_QUEUE_CAPACITY] = {0};
+    size_t event_count = SIZE_ZERO;
+
+    input_manager_new_frame(app->input_mgr);
+    if (platform_window_poll_events(&app->window, events, ENGINE_APP_EVENT_QUEUE_CAPACITY, &event_count) != ENGINE_RESULT_OK) {
+        return;
+    }
+    for (size_t i = INDEX_FIRST; i < event_count; i += INDEX_STEP) {
+        const PlatformEvent *ev = &events[i];
+        if (ev->type == PLATFORM_EVENT_WINDOW_CLOSE) {
+            app->is_running = false;
+        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && ev->data.key.scancode == PLATFORM_SCANCODE_ESCAPE) {
+            app->is_running = false;
+        }
+        input_manager_process_event(app->input_mgr, ev);
+    }
+}
+
+EngineResult engine_app_run(EngineApp *app)
+{
+    uint64_t prev_ticks = U64_ZERO;
+    if (app == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    prev_ticks = clock_source_now_ticks(&app->clock);
+    while (app->is_running) {
+        uint64_t curr_ticks = clock_source_now_ticks(&app->clock);
+        double delta_sec = clock_source_elapsed_seconds(&app->clock, prev_ticks, curr_ticks);
+        prev_ticks = curr_ticks;
+
+        process_frame_events(app);
+        if (!app->is_running) {
+            break;
+        }
+        engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
+        while (time_accumulator_consume_step(&app->time_accum)) {
+        }
+        audio_engine_update(app->audio_engine);
+
+        if (app->is_headless) {
+            app->headless_frames_run += SIZE_ONE;
+            if (app->headless_frames_run >= app->headless_frame_limit) {
+                app->is_running = false;
+            }
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
+bool engine_app_is_running(const EngineApp *app)
+{
+    return (app != NULL) && app->is_running;
+}
+
+int engine_app_main(int argc, char **argv)
+{
+    OsMemoryBackend os_mem = {0};
+    Allocator *allocator = NULL;
+    EngineApp *app = NULL;
+    EngineResult status = os_memory_backend_init(&os_mem, &allocator);
+    if (status != ENGINE_RESULT_OK) {
+        return EXIT_CODE_FAILURE;
+    }
+    status = engine_app_create(allocator, argc, argv, &app);
+    if (status != ENGINE_RESULT_OK) {
+        return EXIT_CODE_FAILURE;
+    }
+    status = engine_app_run(app);
+    engine_result_ignore(engine_app_destroy(app));
+    return (status == ENGINE_RESULT_OK) ? EXIT_CODE_SUCCESS : EXIT_CODE_FAILURE;
+}

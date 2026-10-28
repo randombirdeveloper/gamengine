@@ -1,0 +1,30 @@
+#ifndef CORE_ENGINE_APP_H
+#define CORE_ENGINE_APP_H
+
+#include <stdbool.h>
+#include "core/compiler_attributes.h"
+#include "core/engine_result.h"
+#include "memory/allocator.h"
+
+typedef struct EngineApp EngineApp;
+
+ENGINE_NODISCARD EngineResult engine_app_create(
+    Allocator *allocator,
+    int argc,
+    char **argv,
+    EngineApp **out_app);
+
+ENGINE_NODISCARD EngineResult engine_app_destroy(
+    EngineApp *app);
+
+ENGINE_NODISCARD EngineResult engine_app_run(
+    EngineApp *app);
+
+ENGINE_NODISCARD bool engine_app_is_running(
+    const EngineApp *app);
+
+ENGINE_NODISCARD int engine_app_main(
+    int argc,
+    char **argv);
+
+#endif

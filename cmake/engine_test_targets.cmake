@@ -26,6 +26,12 @@ add_executable(engine_test_runner
     tests/core/test_time_accumulator_defs.h
     tests/core/test_time_accumulator.h
     tests/core/test_time_accumulator.c
+    src/core/engine_app_defs.h
+    src/core/engine_app.h
+    src/core/engine_app.c
+    tests/core/test_engine_app_defs.h
+    tests/core/test_engine_app.h
+    tests/core/test_engine_app.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c
