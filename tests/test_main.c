@@ -1,3 +1,9 @@
+#include "audio/backend_mock/test_mock_audio_backend.h"
+#include "audio/backend_sdl3/test_sdl3_audio_backend.h"
+#include "audio/test_audio_backend.h"
+#include "audio/test_audio_engine.h"
+#include "audio/test_audio_mixer.h"
+#include "audio/test_audio_spatial3d.h"
 #include "config/test_config_lexer.h"
 #include "config/test_config_number.h"
 #include "config/test_config_parser.h"
@@ -10,9 +16,11 @@
 #include "containers/test_ring_buffer.h"
 #include "containers/test_slot_map.h"
 #include "containers/test_string_intern.h"
+#include "core/test_clock_source.h"
 #include "core/test_engine_result.h"
 #include "core/test_hash_fnv1a.h"
 #include "core/test_string_view.h"
+#include "core/test_time_accumulator.h"
 #include "framework/test_runner.h"
 #include "i18n/test_i18n_catalog.h"
 #include "i18n/test_i18n_context.h"
@@ -20,6 +28,11 @@
 #include "i18n/test_i18n_manifest.h"
 #include "i18n/test_i18n_plural.h"
 #include "i18n/test_i18n_utf8.h"
+#include "input/test_input_action_map.h"
+#include "input/test_input_binding_loader.h"
+#include "input/test_input_device_state.h"
+#include "input/test_input_manager.h"
+#include "integration/test_headless_platform_input_audio.h"
 #include "integration/test_vfs_config_i18n_pipeline.h"
 #include "log/test_log_context.h"
 #include "log/test_log_sink_memory.h"
@@ -32,6 +45,11 @@
 #include "memory/test_os_memory_backend.h"
 #include "memory/test_pool_allocator.h"
 #include "memory/test_tracking_allocator.h"
+#include "platform/backend_mock/test_mock_platform_backend.h"
+#include "platform/backend_sdl3/test_sdl3_event_translator.h"
+#include "platform/backend_sdl3/test_sdl3_platform_backend.h"
+#include "platform/test_platform_events.h"
+#include "platform/test_platform_window.h"
 #include "vfs/test_vfs_archive_format.h"
 #include "vfs/test_vfs_backend.h"
 #include "vfs/test_vfs_backend_archive.h"
@@ -49,6 +67,8 @@ int main(int argc, char **argv)
     test_engine_result_register_suite(&runner);
     test_string_view_register_suite(&runner);
     test_hash_fnv1a_register_suite(&runner);
+    test_clock_source_register_suite(&runner);
+    test_time_accumulator_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
     test_os_memory_backend_register_suite(&runner);
@@ -92,7 +112,26 @@ int main(int argc, char **argv)
     test_log_sink_memory_register_suite(&runner);
     test_log_sink_vfs_register_suite(&runner);
 
+    test_platform_events_register_suite(&runner);
+    test_platform_window_register_suite(&runner);
+    test_sdl3_event_translator_register_suite(&runner);
+    test_sdl3_platform_backend_register_suite(&runner);
+    test_mock_platform_backend_register_suite(&runner);
+
+    test_input_device_state_register_suite(&runner);
+    test_input_action_map_register_suite(&runner);
+    test_input_binding_loader_register_suite(&runner);
+    test_input_manager_register_suite(&runner);
+
+    test_audio_backend_register_suite(&runner);
+    test_mock_audio_backend_register_suite(&runner);
+    test_sdl3_audio_backend_register_suite(&runner);
+    test_audio_mixer_register_suite(&runner);
+    test_audio_spatial3d_register_suite(&runner);
+    test_audio_engine_register_suite(&runner);
+
     test_vfs_config_i18n_pipeline_register_suite(&runner);
+    test_headless_platform_input_audio_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }

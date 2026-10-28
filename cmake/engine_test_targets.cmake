@@ -20,6 +20,12 @@ add_executable(engine_test_runner
     tests/core/test_hash_fnv1a_defs.h
     tests/core/test_hash_fnv1a.h
     tests/core/test_hash_fnv1a.c
+    tests/core/test_clock_source_defs.h
+    tests/core/test_clock_source.h
+    tests/core/test_clock_source.c
+    tests/core/test_time_accumulator_defs.h
+    tests/core/test_time_accumulator.h
+    tests/core/test_time_accumulator.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c
@@ -131,6 +137,54 @@ add_executable(engine_test_runner
     tests/integration/test_vfs_config_i18n_pipeline_defs.h
     tests/integration/test_vfs_config_i18n_pipeline.h
     tests/integration/test_vfs_config_i18n_pipeline.c
+    tests/platform/test_platform_events_defs.h
+    tests/platform/test_platform_events.h
+    tests/platform/test_platform_events.c
+    tests/platform/test_platform_window_defs.h
+    tests/platform/test_platform_window.h
+    tests/platform/test_platform_window.c
+    tests/platform/backend_sdl3/test_sdl3_event_translator_defs.h
+    tests/platform/backend_sdl3/test_sdl3_event_translator.h
+    tests/platform/backend_sdl3/test_sdl3_event_translator.c
+    tests/platform/backend_sdl3/test_sdl3_platform_backend_defs.h
+    tests/platform/backend_sdl3/test_sdl3_platform_backend.h
+    tests/platform/backend_sdl3/test_sdl3_platform_backend.c
+    tests/platform/backend_mock/test_mock_platform_backend_defs.h
+    tests/platform/backend_mock/test_mock_platform_backend.h
+    tests/platform/backend_mock/test_mock_platform_backend.c
+    tests/input/test_input_device_state_defs.h
+    tests/input/test_input_device_state.h
+    tests/input/test_input_device_state.c
+    tests/input/test_input_action_map_defs.h
+    tests/input/test_input_action_map.h
+    tests/input/test_input_action_map.c
+    tests/input/test_input_binding_loader_defs.h
+    tests/input/test_input_binding_loader.h
+    tests/input/test_input_binding_loader.c
+    tests/input/test_input_manager_defs.h
+    tests/input/test_input_manager.h
+    tests/input/test_input_manager.c
+    tests/audio/test_audio_backend_defs.h
+    tests/audio/test_audio_backend.h
+    tests/audio/test_audio_backend.c
+    tests/audio/backend_mock/test_mock_audio_backend_defs.h
+    tests/audio/backend_mock/test_mock_audio_backend.h
+    tests/audio/backend_mock/test_mock_audio_backend.c
+    tests/audio/backend_sdl3/test_sdl3_audio_backend_defs.h
+    tests/audio/backend_sdl3/test_sdl3_audio_backend.h
+    tests/audio/backend_sdl3/test_sdl3_audio_backend.c
+    tests/audio/test_audio_mixer_defs.h
+    tests/audio/test_audio_mixer.h
+    tests/audio/test_audio_mixer.c
+    tests/audio/test_audio_spatial3d_defs.h
+    tests/audio/test_audio_spatial3d.h
+    tests/audio/test_audio_spatial3d.c
+    tests/audio/test_audio_engine_defs.h
+    tests/audio/test_audio_engine.h
+    tests/audio/test_audio_engine.c
+    tests/integration/test_headless_platform_input_audio_defs.h
+    tests/integration/test_headless_platform_input_audio.h
+    tests/integration/test_headless_platform_input_audio.c
 )
 
 add_dependencies(engine_test_runner compliance_audit)
@@ -142,10 +196,20 @@ target_include_directories(engine_test_runner
 
 target_link_libraries(engine_test_runner
     PRIVATE
+        engine_backend_sdl3
+        engine_platform_input_audio
         engine_data
         engine_foundation
         engine_strict_c17_flags
 )
+
+if(WIN32 AND TARGET SDL3::SDL3-shared)
+    add_custom_command(TARGET engine_test_runner POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:SDL3::SDL3-shared>
+            $<TARGET_FILE_DIR:engine_test_runner>
+    )
+endif()
 
 add_test(
     NAME engine_unit_tests

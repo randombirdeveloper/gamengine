@@ -17,7 +17,11 @@ $AllowedSdl3Prefixes = @(
     'src\platform\backend_sdl3\',
     'src\renderer\backend_sdl_gpu\',
     'src\audio\backend_sdl3\',
-    'src\vfs\backend_sdl3_storage\'
+    'src\vfs\backend_sdl3_storage\',
+    'tests\platform\backend_sdl3\',
+    'tests\renderer\backend_sdl_gpu\',
+    'tests\audio\backend_sdl3\',
+    'tests\vfs\backend_sdl3_storage\'
 )
 
 $Violations = [System.Collections.Generic.List[object]]::new()

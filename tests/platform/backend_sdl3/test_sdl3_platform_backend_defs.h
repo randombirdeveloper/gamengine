@@ -1,0 +1,8 @@
+#ifndef PLATFORM_BACKEND_SDL3_TEST_SDL3_PLATFORM_BACKEND_DEFS_H
+#define PLATFORM_BACKEND_SDL3_TEST_SDL3_PLATFORM_BACKEND_DEFS_H
+
+#define TEST_SDL3_PLAT_SUITE_NAME "platform.sdl3_platform_backend"
+#define TEST_CASE_SDL3_PLAT_LIFECYCLE "sdl3_platform_create_destroy"
+#define TEST_CASE_SDL3_PLAT_BOUNDS "sdl3_platform_invalid_args"
+
+#endif

@@ -1,0 +1,8 @@
+#ifndef TESTS_AUDIO_TEST_AUDIO_BACKEND_DEFS_H
+#define TESTS_AUDIO_TEST_AUDIO_BACKEND_DEFS_H
+
+#define TEST_AUDIO_BACKEND_SUITE_NAME "audio.audio_backend"
+#define TEST_CASE_AUDIO_BACKEND_SPEC "audio_backend_spec_default"
+#define TEST_CASE_AUDIO_BACKEND_BOUNDS "audio_backend_invalid_arguments"
+
+#endif

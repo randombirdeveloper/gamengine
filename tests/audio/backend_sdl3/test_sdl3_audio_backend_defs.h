@@ -1,0 +1,8 @@
+#ifndef AUDIO_BACKEND_SDL3_TEST_SDL3_AUDIO_BACKEND_DEFS_H
+#define AUDIO_BACKEND_SDL3_TEST_SDL3_AUDIO_BACKEND_DEFS_H
+
+#define TEST_SDL3_AUDIO_SUITE_NAME "audio.sdl3_audio_backend"
+#define TEST_CASE_SDL3_AUDIO_LIFECYCLE "sdl3_audio_create_destroy"
+#define TEST_CASE_SDL3_AUDIO_BOUNDS "sdl3_audio_invalid_arguments"
+
+#endif

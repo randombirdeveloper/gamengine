@@ -10,6 +10,8 @@ typedef struct ResourceHandle {
     uint16_t resource_type_id;
 } ResourceHandle;
 
+typedef ResourceHandle Handle;
+
 ResourceHandle resource_handle_make(
     uint32_t slot_index,
     uint16_t generation,

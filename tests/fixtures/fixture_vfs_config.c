@@ -25,6 +25,11 @@ static EngineResult populate_and_mount_mocks(Allocator *alloc, FixtureDataTriad 
             cstr_as_span(FIXTURE_MOCK_ENGINE_CFG_TEXT), FIXTURE_MOCK_TICKS);
     }
     if (st == ENGINE_RESULT_OK) {
+        st = vfs_backend_mock_put_file(
+            triad->config_mock, string_view_from_cstr(FIXTURE_VFS_FILE_INPUT_CFG),
+            cstr_as_span(FIXTURE_MOCK_INPUT_CFG_TEXT), FIXTURE_MOCK_TICKS);
+    }
+    if (st == ENGINE_RESULT_OK) {
         st = vfs_context_mount(
             &triad->vfs, string_view_from_cstr(FIXTURE_VFS_SCHEME_CONFIG),
             FIXTURE_MOCK_PRIO, vfs_backend_mock_as_backend(triad->config_mock), true);

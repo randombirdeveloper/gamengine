@@ -9,6 +9,8 @@
 
 #define FIXTURE_VFS_FILE_ENGINE_CFG "engine.cfg"
 #define FIXTURE_VFS_URI_ENGINE_CFG "@config://engine.cfg"
+#define FIXTURE_VFS_FILE_INPUT_CFG "input_bindings.cfg"
+#define FIXTURE_VFS_URI_INPUT_CFG "@config://input_bindings.cfg"
 #define FIXTURE_VFS_FILE_MANIFEST "locale_manifest.cfg"
 #define FIXTURE_VFS_FILE_EN_LOC "en-US.loc"
 #define FIXTURE_VFS_FILE_TR_LOC "tr-TR.loc"
@@ -40,6 +42,15 @@
     "log_output_uri = \"@user://logs/engine_session.log\"\n" \
     "ring_buffer_entry_capacity = 16\n"
 
+#define FIXTURE_MOCK_INPUT_CFG_TEXT \
+    "[actions]\n" \
+    "jump = \"key:space\"\n" \
+    "fire = \"mouse:left\"\n" \
+    "[axes_2d]\n" \
+    "move = \"key:d,key:a,key:w,key:s\"\n" \
+    "[axes_3d]\n" \
+    "move_3d = \"key:d,key:a,key:w,key:s,key:e,key:q\"\n"
+
 #define FIXTURE_MOCK_MANIFEST_TEXT \
     "[locales.registry]\n" \
     "supported_tags = [\"en-US\", \"tr-TR\"]\n" \
@@ -69,7 +80,9 @@
     "interact_prompt = \"Press [{binding_label}] to interact with {target_name}\"\n" \
     "coins_collected.zero = \"No coins collected\"\n" \
     "coins_collected.one = \"{count} coin collected\"\n" \
-    "coins_collected.other = \"{count} coins collected\"\n"
+    "coins_collected.other = \"{count} coins collected\"\n" \
+    "[input.bindings]\n" \
+    "key_space = \"Space\"\n"
 
 #define FIXTURE_MOCK_TR_LOC_TEXT \
     "[app.window]\n" \
@@ -78,6 +91,8 @@
     "interact_prompt = \"{target_name} ile etkileşime geçmek için [{binding_label}] tuşuna basın\"\n" \
     "coins_collected.zero = \"Hiç altın toplanmadı\"\n" \
     "coins_collected.one = \"{count} altın toplandı\"\n" \
-    "coins_collected.other = \"{count} altın toplandı\"\n"
+    "coins_collected.other = \"{count} altın toplandı\"\n" \
+    "[input.bindings]\n" \
+    "key_space = \"Bo\xC5\x9Fluk\"\n"
 
 #endif

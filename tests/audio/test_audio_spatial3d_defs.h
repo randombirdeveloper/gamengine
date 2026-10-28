@@ -1,0 +1,19 @@
+#ifndef TESTS_AUDIO_TEST_AUDIO_SPATIAL3D_DEFS_H
+#define TESTS_AUDIO_TEST_AUDIO_SPATIAL3D_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_AUDIO_SPATIAL_SUITE_NAME "audio.audio_spatial3d"
+#define TEST_CASE_AUDIO_SPATIAL_DISTANCE "audio_spatial_distance_attenuation_models"
+#define TEST_CASE_AUDIO_SPATIAL_PAN "audio_spatial_stereo_pan_left_center_right"
+
+#define TEST_AUDIO_SPATIAL_DIST_MIN (2.0f)
+#define TEST_AUDIO_SPATIAL_DIST_MAX (20.0f)
+#define TEST_AUDIO_SPATIAL_FACTOR_HALF (0.5f)
+#define TEST_AUDIO_SPATIAL_FACTOR_BEYOND (1.5f)
+#define TEST_AUDIO_SPATIAL_OFFSET_RIGHT (10.0f)
+#define TEST_AUDIO_SPATIAL_OFFSET_LEFT (-10.0f)
+#define TEST_AUDIO_SPATIAL_POS_Z (5.0f)
+#define TEST_AUDIO_SPATIAL_TOLERANCE (0.01f)
+
+#endif
