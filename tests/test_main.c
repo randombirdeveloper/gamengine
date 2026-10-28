@@ -16,6 +16,10 @@
 #include "containers/test_ring_buffer.h"
 #include "containers/test_slot_map.h"
 #include "containers/test_string_intern.h"
+#include "ecs/test_ecs_entity_pool.h"
+#include "ecs/test_ecs_sparse_set.h"
+#include "ecs/test_ecs_world.h"
+#include "ecs/test_ecs_query.h"
 #include "core/test_clock_source.h"
 #include "core/test_engine_app.h"
 #include "core/test_engine_result.h"
@@ -96,6 +100,10 @@ int main(int argc, char **argv)
     test_frustum_register_suite(&runner);
     test_transform3d_register_suite(&runner);
     test_transform2d_adapter_register_suite(&runner);
+    test_ecs_entity_pool_register_suite(&runner);
+    test_ecs_sparse_set_register_suite(&runner);
+    test_ecs_world_register_suite(&runner);
+    test_ecs_query_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
     test_os_memory_backend_register_suite(&runner);

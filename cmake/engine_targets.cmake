@@ -221,6 +221,27 @@ target_link_libraries(engine_math
         engine_strict_c17_flags
 )
 
+add_library(engine_ecs STATIC
+    src/ecs/ecs_defs.h
+    src/ecs/ecs_entity_pool.h
+    src/ecs/ecs_entity_pool.c
+    src/ecs/ecs_sparse_set.h
+    src/ecs/ecs_sparse_set.c
+    src/ecs/ecs_world.h
+    src/ecs/ecs_world.c
+    src/ecs/ecs_query.h
+    src/ecs/ecs_query.c
+)
+
+add_dependencies(engine_ecs compliance_audit)
+
+target_link_libraries(engine_ecs
+    PUBLIC
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)
+
 add_executable(engine_app
     src/main.c
     src/core/engine_app_defs.h
@@ -232,6 +253,7 @@ add_dependencies(engine_app compliance_audit)
 
 target_link_libraries(engine_app
     PRIVATE
+        engine_ecs
         engine_math
         engine_backend_sdl3
         engine_platform_input_audio

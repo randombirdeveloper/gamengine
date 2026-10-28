@@ -33,7 +33,7 @@ Build the dimension-agnostic spatial and data-oriented simulation core: SIMD-ali
   - **Responsibility Scope**: Right-handed `[0, 1]` NDC `ortho_rh_zo` and `perspective_rh_zo` projection builders (matching `SDL_GPU`), Gribb-Hartmann frustum culling planes, `Ray3` vs Plane / `AABB3` / Sphere intersections, canonical `Transform3D`, and lossless `Pose2D <-> Transform3D` mapping.
   - **Mandatory Tests**: 1:1 test suites under `tests/math/` verifying matrix inversion, `slerp` antipodal stability, frustum corner inclusion, and 2D-to-3D roundtrip precision.
 
-- [ ] **`P4-T03` — Sparse-Set ECS Storage, Entity Generation Pool & Multi-Component Query Engine**
+- [x] **`P4-T03` — Sparse-Set ECS Storage, Entity Generation Pool & Multi-Component Query Engine**
   - **Deliverables**:
     - `src/ecs/ecs_defs.h`
     - `src/ecs/ecs_entity_pool.h` & `.c`

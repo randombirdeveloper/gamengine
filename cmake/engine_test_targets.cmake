@@ -68,6 +68,18 @@ add_executable(engine_test_runner
     tests/math/test_transform2d_adapter_defs.h
     tests/math/test_transform2d_adapter.h
     tests/math/test_transform2d_adapter.c
+    tests/ecs/test_ecs_entity_pool_defs.h
+    tests/ecs/test_ecs_entity_pool.h
+    tests/ecs/test_ecs_entity_pool.c
+    tests/ecs/test_ecs_sparse_set_defs.h
+    tests/ecs/test_ecs_sparse_set.h
+    tests/ecs/test_ecs_sparse_set.c
+    tests/ecs/test_ecs_world_defs.h
+    tests/ecs/test_ecs_world.h
+    tests/ecs/test_ecs_world.c
+    tests/ecs/test_ecs_query_defs.h
+    tests/ecs/test_ecs_query.h
+    tests/ecs/test_ecs_query.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c
@@ -238,6 +250,7 @@ target_include_directories(engine_test_runner
 
 target_link_libraries(engine_test_runner
     PRIVATE
+        engine_ecs
         engine_math
         engine_backend_sdl3
         engine_platform_input_audio
