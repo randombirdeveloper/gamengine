@@ -1,0 +1,12 @@
+{
+  "engine-constitutional-compliance-gate": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/stop_compliance_gate.ps1",
+        "timeout": 25
+      }
+    ]
+  }
+}
