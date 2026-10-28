@@ -1,0 +1,16 @@
+#ifndef TESTS_MATH_TEST_FRUSTUM_DEFS_H
+#define TESTS_MATH_TEST_FRUSTUM_DEFS_H
+
+#define TEST_FRUSTUM_SUITE_NAME "math.frustum"
+#define TEST_CASE_FRUSTUM_POINT_SPHERE "frustum_point_sphere"
+#define TEST_CASE_FRUSTUM_AABB "frustum_aabb"
+
+#define TEST_FRUSTUM_ORTHO_EXTENT (10.0f)
+#define TEST_FRUSTUM_NEAR (1.0f)
+#define TEST_FRUSTUM_FAR (100.0f)
+
+#define TEST_FRUSTUM_INSIDE_Z (-50.0f)
+#define TEST_FRUSTUM_OUTSIDE_Z (-200.0f)
+#define TEST_FRUSTUM_SPHERE_RADIUS (2.0f)
+
+#endif

@@ -1,0 +1,27 @@
+#ifndef TESTS_MATH_TEST_AABB3_DEFS_H
+#define TESTS_MATH_TEST_AABB3_DEFS_H
+
+#define TEST_AABB3_SUITE_NAME "math.aabb3"
+#define TEST_CASE_AABB3_CONTAINMENT_INTERSECT "aabb3_containment_intersect"
+#define TEST_CASE_AABB3_TRANSFORM_MERGE "aabb3_transform_merge"
+
+#define TEST_AABB3_MIN_X (-2.0f)
+#define TEST_AABB3_MIN_Y (-2.0f)
+#define TEST_AABB3_MIN_Z (-2.0f)
+#define TEST_AABB3_MAX_X (2.0f)
+#define TEST_AABB3_MAX_Y (2.0f)
+#define TEST_AABB3_MAX_Z (2.0f)
+
+#define TEST_AABB3_POINT_INSIDE_X (0.5f)
+#define TEST_AABB3_POINT_INSIDE_Y (-0.5f)
+#define TEST_AABB3_POINT_INSIDE_Z (0.5f)
+
+#define TEST_AABB3_POINT_OUTSIDE_X (5.0f)
+#define TEST_AABB3_POINT_OUTSIDE_Y (0.0f)
+#define TEST_AABB3_POINT_OUTSIDE_Z (0.0f)
+
+#define TEST_AABB3_DISJOINT_OFFSET (10.0f)
+#define TEST_AABB3_TRANSLATE_X (5.0f)
+#define TEST_AABB3_TOLERANCE (0.001f)
+
+#endif

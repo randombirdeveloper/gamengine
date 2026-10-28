@@ -1,0 +1,21 @@
+#ifndef TESTS_MATH_TEST_RAY3_DEFS_H
+#define TESTS_MATH_TEST_RAY3_DEFS_H
+
+#define TEST_RAY3_SUITE_NAME "math.ray3"
+#define TEST_CASE_RAY3_PLANE_SPHERE "ray3_plane_sphere"
+#define TEST_CASE_RAY3_AABB "ray3_aabb"
+
+#define TEST_RAY3_ORIGIN_Z (-10.0f)
+#define TEST_RAY3_PLANE_DIST (5.0f)
+#define TEST_RAY3_EXPECTED_PLANE_T (15.0f)
+
+#define TEST_RAY3_SPHERE_RADIUS (2.0f)
+#define TEST_RAY3_EXPECTED_SPHERE_T (8.0f)
+
+#define TEST_RAY3_AABB_MIN (-1.0f)
+#define TEST_RAY3_AABB_MAX (1.0f)
+#define TEST_RAY3_EXPECTED_AABB_TMIN (9.0f)
+#define TEST_RAY3_EXPECTED_AABB_TMAX (11.0f)
+#define TEST_RAY3_TOLERANCE (0.001f)
+
+#endif

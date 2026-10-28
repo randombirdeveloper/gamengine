@@ -47,6 +47,27 @@ add_executable(engine_test_runner
     tests/math/test_vec4_defs.h
     tests/math/test_vec4.h
     tests/math/test_vec4.c
+    tests/math/test_quat_defs.h
+    tests/math/test_quat.h
+    tests/math/test_quat.c
+    tests/math/test_mat4_defs.h
+    tests/math/test_mat4.h
+    tests/math/test_mat4.c
+    tests/math/test_aabb3_defs.h
+    tests/math/test_aabb3.h
+    tests/math/test_aabb3.c
+    tests/math/test_ray3_defs.h
+    tests/math/test_ray3.h
+    tests/math/test_ray3.c
+    tests/math/test_frustum_defs.h
+    tests/math/test_frustum.h
+    tests/math/test_frustum.c
+    tests/math/test_transform3d_defs.h
+    tests/math/test_transform3d.h
+    tests/math/test_transform3d.c
+    tests/math/test_transform2d_adapter_defs.h
+    tests/math/test_transform2d_adapter.h
+    tests/math/test_transform2d_adapter.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c

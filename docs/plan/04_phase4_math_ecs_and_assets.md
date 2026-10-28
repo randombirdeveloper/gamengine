@@ -20,7 +20,7 @@ Build the dimension-agnostic spatial and data-oriented simulation core: SIMD-ali
   - **Responsibility Scope**: Zero-magic-literal mathematical primitives (`MATH_PI_F32`, `MATH_EPSILON_F32`, `MATH_HALF_F32` in `math_defs.h`) and reproducible seeded PCG32 random number generator replacing banned CRT `rand()`.
   - **Mandatory Tests**: 1:1 test suites under `tests/math/` verifying zero-vector normalization safety, orthogonality, and statistical determinism.
 
-- [ ] **`P4-T02` — `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum` & `Transform2DAdapter`**
+- [x] **`P4-T02` — `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum` & `Transform2DAdapter`**
   - **Deliverables**:
     - `src/math/quat.h` & `.c`
     - `src/math/mat4.h` & `.c`

@@ -196,6 +196,20 @@ add_library(engine_math STATIC
     src/math/vec3.c
     src/math/vec4.h
     src/math/vec4.c
+    src/math/quat.h
+    src/math/quat.c
+    src/math/mat4.h
+    src/math/mat4.c
+    src/math/aabb3.h
+    src/math/aabb3.c
+    src/math/ray3.h
+    src/math/ray3.c
+    src/math/frustum.h
+    src/math/frustum.c
+    src/math/transform3d.h
+    src/math/transform3d.c
+    src/math/transform2d_adapter.h
+    src/math/transform2d_adapter.c
 )
 
 add_dependencies(engine_math compliance_audit)

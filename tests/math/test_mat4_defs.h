@@ -1,0 +1,25 @@
+#ifndef TESTS_MATH_TEST_MAT4_DEFS_H
+#define TESTS_MATH_TEST_MAT4_DEFS_H
+
+#define TEST_MAT4_SUITE_NAME "math.mat4"
+#define TEST_CASE_MAT4_INVERSION_TRS "mat4_inversion_trs"
+#define TEST_CASE_MAT4_PROJECTIONS_ZO "mat4_projections_zo"
+
+#define TEST_MAT4_TOLERANCE (0.001f)
+#define TEST_MAT4_POS_X (10.0f)
+#define TEST_MAT4_POS_Y (-5.0f)
+#define TEST_MAT4_POS_Z (2.0f)
+#define TEST_MAT4_SCALE_X (2.0f)
+#define TEST_MAT4_SCALE_Y (3.0f)
+#define TEST_MAT4_SCALE_Z (4.0f)
+
+#define TEST_MAT4_ORTHO_LEFT (-100.0f)
+#define TEST_MAT4_ORTHO_RIGHT (100.0f)
+#define TEST_MAT4_ORTHO_BOTTOM (-50.0f)
+#define TEST_MAT4_ORTHO_TOP (50.0f)
+#define TEST_MAT4_NEAR_Z (0.1f)
+#define TEST_MAT4_FAR_Z (1000.0f)
+#define TEST_MAT4_FOVY (1.0471975512f)
+#define TEST_MAT4_ASPECT (1.7777777778f)
+
+#endif

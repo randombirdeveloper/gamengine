@@ -1,0 +1,13 @@
+#ifndef TESTS_MATH_TEST_QUAT_DEFS_H
+#define TESTS_MATH_TEST_QUAT_DEFS_H
+
+#define TEST_QUAT_SUITE_NAME "math.quat"
+#define TEST_CASE_QUAT_AXIS_ANGLE_ROT "quat_axis_angle_rot"
+#define TEST_CASE_QUAT_SLERP_ANTIPODAL "quat_slerp_antipodal"
+
+#define TEST_QUAT_ANGLE_90_DEG (1.57079632679f)
+#define TEST_QUAT_SLERP_HALF_T (0.5f)
+#define TEST_QUAT_TOLERANCE (0.001f)
+#define TEST_QUAT_LOOSE_TOLERANCE (0.01f)
+
+#endif

@@ -43,6 +43,13 @@
 #include "math/test_vec2.h"
 #include "math/test_vec3.h"
 #include "math/test_vec4.h"
+#include "math/test_quat.h"
+#include "math/test_mat4.h"
+#include "math/test_aabb3.h"
+#include "math/test_ray3.h"
+#include "math/test_frustum.h"
+#include "math/test_transform3d.h"
+#include "math/test_transform2d_adapter.h"
 #include "memory/test_allocator.h"
 #include "memory/test_failing_allocator.h"
 #include "memory/test_frame_arena.h"
@@ -82,6 +89,13 @@ int main(int argc, char **argv)
     test_vec2_register_suite(&runner);
     test_vec3_register_suite(&runner);
     test_vec4_register_suite(&runner);
+    test_quat_register_suite(&runner);
+    test_mat4_register_suite(&runner);
+    test_aabb3_register_suite(&runner);
+    test_ray3_register_suite(&runner);
+    test_frustum_register_suite(&runner);
+    test_transform3d_register_suite(&runner);
+    test_transform2d_adapter_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
     test_os_memory_backend_register_suite(&runner);
