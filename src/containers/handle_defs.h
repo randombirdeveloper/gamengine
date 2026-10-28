@@ -1,0 +1,16 @@
+#ifndef CONTAINERS_HANDLE_DEFS_H
+#define CONTAINERS_HANDLE_DEFS_H
+
+#include <stdint.h>
+
+#define HANDLE_INVALID_INDEX ((uint32_t)0U)
+#define HANDLE_INVALID_GENERATION ((uint16_t)0U)
+#define HANDLE_INITIAL_GENERATION ((uint16_t)1U)
+#define HANDLE_TYPE_NONE ((uint16_t)0U)
+
+#define HANDLE_PACK_GEN_SHIFT 32U
+#define HANDLE_PACK_TYPE_SHIFT 48U
+#define HANDLE_PACK_INDEX_MASK ((uint64_t)0xFFFFFFFFULL)
+#define HANDLE_PACK_U16_MASK ((uint64_t)0xFFFFULL)
+
+#endif

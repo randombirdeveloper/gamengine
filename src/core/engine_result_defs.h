@@ -1,0 +1,27 @@
+#ifndef CORE_ENGINE_RESULT_DEFS_H
+#define CORE_ENGINE_RESULT_DEFS_H
+
+#define ENGINE_RESULT_LOCALE_KEY_OK "diag.result.ok"
+#define ENGINE_RESULT_LOCALE_KEY_INVALID_ARGUMENT "diag.result.err_invalid_argument"
+#define ENGINE_RESULT_LOCALE_KEY_OUT_OF_MEMORY "diag.result.err_out_of_memory"
+#define ENGINE_RESULT_LOCALE_KEY_CAPACITY_EXCEEDED "diag.result.err_capacity_exceeded"
+#define ENGINE_RESULT_LOCALE_KEY_OVERFLOW "diag.result.err_numeric_overflow"
+#define ENGINE_RESULT_LOCALE_KEY_ALIGNMENT "diag.result.err_invalid_alignment"
+#define ENGINE_RESULT_LOCALE_KEY_NOT_FOUND "diag.result.err_not_found"
+#define ENGINE_RESULT_LOCALE_KEY_ALREADY_EXISTS "diag.result.err_already_exists"
+#define ENGINE_RESULT_LOCALE_KEY_STALE_HANDLE "diag.result.err_stale_handle"
+#define ENGINE_RESULT_LOCALE_KEY_CORRUPT_STATE "diag.result.err_corrupt_state"
+#define ENGINE_RESULT_LOCALE_KEY_VFS_MOUNT_NOT_FOUND "diag.result.err_vfs_mount_not_found"
+#define ENGINE_RESULT_LOCALE_KEY_VFS_PATH_TRAVERSAL "diag.result.err_vfs_path_traversal"
+#define ENGINE_RESULT_LOCALE_KEY_VFS_IO_FAILURE "diag.result.err_vfs_io_failure"
+#define ENGINE_RESULT_LOCALE_KEY_CONFIG_SYNTAX "diag.result.err_config_parse_syntax"
+#define ENGINE_RESULT_LOCALE_KEY_CONFIG_SCHEMA "diag.result.err_config_schema_violation"
+#define ENGINE_RESULT_LOCALE_KEY_I18N_LOCALE_MISSING "diag.result.err_i18n_locale_not_loaded"
+#define ENGINE_RESULT_LOCALE_KEY_I18N_UTF8_MALFORMED "diag.result.err_i18n_utf8_malformed"
+#define ENGINE_RESULT_LOCALE_KEY_PLATFORM_FAILURE "diag.result.err_platform_backend_failure"
+#define ENGINE_RESULT_LOCALE_KEY_RHI_FAILURE "diag.result.err_rhi_device_failure"
+#define ENGINE_RESULT_LOCALE_KEY_RHI_SHADER_INVALID "diag.result.err_rhi_shader_invalid"
+#define ENGINE_RESULT_LOCALE_KEY_ASSET_CORRUPT "diag.result.err_asset_corrupt_format"
+#define ENGINE_RESULT_LOCALE_KEY_UNKNOWN "diag.result.err_unknown"
+
+#endif

@@ -1,0 +1,8 @@
+#ifndef TESTS_FIXTURES_FIXTURE_MEMORY_DEFS_H
+#define TESTS_FIXTURES_FIXTURE_MEMORY_DEFS_H
+
+#include <stdint.h>
+
+#define FIXTURE_OOM_DEFAULT_MAX_CALLS ((uint64_t)64ULL)
+
+#endif
