@@ -1,0 +1,53 @@
+[app.window]
+title = "Modular 2D/3D Engine Runtime"
+
+[ui.menu]
+start_game = "Start Game"
+settings = "Settings"
+language_label = "Language: {locale_name}"
+quit_to_desktop = "Quit"
+
+[ui.hud]
+score_banner = "{player_name} scored {score_value} points"
+interact_prompt = "Press [{binding_label}] to interact with {target_name}"
+coins_collected.zero = "No coins collected"
+coins_collected.one = "{count} coin collected"
+coins_collected.other = "{count} coins collected"
+
+[input.bindings]
+key_space = "Space"
+key_e = "E"
+key_escape = "Esc"
+gamepad_south = "A Button"
+
+[debug.overlay]
+frame_stats = "Frame: {frame_ms} ms | Draw Calls: {draw_calls} | Entities: {entity_count}"
+arena_stats = "Frame Arena: {used_kb} / {cap_kb} KB"
+
+[diag.errors]
+config_missing_key = "Required configuration key [{key_path}] is missing."
+vfs_mount_missing = "Virtual mount [{mount_scheme}] is not registered."
+
+[diag.result]
+ok = "Operation completed successfully."
+err_invalid_argument = "Invalid argument supplied."
+err_out_of_memory = "Memory allocation failed."
+err_capacity_exceeded = "Fixed capacity limit exceeded."
+err_numeric_overflow = "Arithmetic overflow detected."
+err_invalid_alignment = "Memory alignment requirement violated."
+err_not_found = "Requested resource or key was not found."
+err_already_exists = "Duplicate resource or key already exists."
+err_stale_handle = "Generation-checked handle is stale."
+err_corrupt_state = "Internal data structure state is corrupt."
+err_vfs_mount_not_found = "Virtual filesystem mount scheme was not found."
+err_vfs_path_traversal = "Unsafe virtual path traversal was blocked."
+err_vfs_io_failure = "Virtual filesystem I/O operation failed."
+err_config_parse_syntax = "Configuration syntax error detected."
+err_config_schema_violation = "Configuration schema constraint violated."
+err_i18n_locale_not_loaded = "Requested localization catalog is not loaded."
+err_i18n_utf8_malformed = "Malformed UTF-8 byte sequence detected."
+err_platform_backend_failure = "Platform abstraction backend operation failed."
+err_rhi_device_failure = "Graphics RHI device operation failed."
+err_rhi_shader_invalid = "Shader binary or pipeline metadata is invalid."
+err_asset_corrupt_format = "Asset binary format or checksum is corrupt."
+err_unknown = "Unspecified engine diagnostic code."

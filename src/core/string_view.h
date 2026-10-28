@@ -27,6 +27,8 @@ bool string_view_is_empty(StringView view);
 
 bool string_view_equals(StringView left_view, StringView right_view);
 
+bool string_view_equals_cstr(StringView view, const char *null_terminated_str);
+
 bool string_view_starts_with(StringView view, StringView prefix);
 
 bool string_view_ends_with(StringView view, StringView suffix);

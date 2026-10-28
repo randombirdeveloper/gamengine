@@ -59,89 +59,69 @@ target_link_libraries(engine_foundation
         engine_strict_c17_flags
 )
 
+add_library(engine_data STATIC
+    src/vfs/vfs_defs.h
+    src/vfs/vfs_path.h
+    src/vfs/vfs_path.c
+    src/vfs/vfs_backend.h
+    src/vfs/vfs_backend.c
+    src/vfs/vfs_context.h
+    src/vfs/vfs_context.c
+    src/vfs/vfs_backend_mock.h
+    src/vfs/vfs_backend_mock.c
+    src/vfs/vfs_backend_os.h
+    src/vfs/vfs_backend_os.c
+    src/vfs/vfs_archive_format.h
+    src/vfs/vfs_archive_format.c
+    src/vfs/vfs_backend_archive.h
+    src/vfs/vfs_backend_archive.c
+    src/config/config_defs.h
+    src/config/config_types.h
+    src/config/config_lexer.h
+    src/config/config_lexer.c
+    src/config/config_number.h
+    src/config/config_number.c
+    src/config/config_store.h
+    src/config/config_store.c
+    src/config/config_parser.h
+    src/config/config_parser.c
+    src/config/config_schema.h
+    src/config/config_schema.c
+    src/config/config_watcher.h
+    src/config/config_watcher.c
+    src/i18n/i18n_defs.h
+    src/i18n/i18n_utf8.h
+    src/i18n/i18n_utf8.c
+    src/i18n/i18n_plural.h
+    src/i18n/i18n_plural.c
+    src/i18n/i18n_formatter.h
+    src/i18n/i18n_formatter.c
+    src/i18n/i18n_catalog.h
+    src/i18n/i18n_catalog.c
+    src/i18n/i18n_manifest.h
+    src/i18n/i18n_manifest.c
+    src/i18n/i18n_context.h
+    src/i18n/i18n_context.c
+    src/log/log_defs.h
+    src/log/log_context.h
+    src/log/log_context.c
+    src/log/log_sink_memory.h
+    src/log/log_sink_memory.c
+    src/log/log_sink_vfs.h
+    src/log/log_sink_vfs.c
+)
+
+add_dependencies(engine_data compliance_audit)
+
+target_link_libraries(engine_data
+    PUBLIC
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)
+
 add_library(engine_backend_sdl3 INTERFACE)
 target_link_libraries(engine_backend_sdl3
     INTERFACE
         SDL3::SDL3
-)
-
-add_executable(engine_test_runner
-    tests/test_main.c
-    tests/framework/test_defs.h
-    tests/framework/test_runner.h
-    tests/framework/test_runner.c
-    tests/framework/test_assertions.h
-    tests/framework/test_assertions.c
-    tests/fixtures/fixture_memory_defs.h
-    tests/fixtures/fixture_memory.h
-    tests/fixtures/fixture_memory.c
-    tests/core/test_engine_result_defs.h
-    tests/core/test_engine_result.h
-    tests/core/test_engine_result.c
-    tests/core/test_string_view_defs.h
-    tests/core/test_string_view.h
-    tests/core/test_string_view.c
-    tests/core/test_hash_fnv1a_defs.h
-    tests/core/test_hash_fnv1a.h
-    tests/core/test_hash_fnv1a.c
-    tests/memory/test_allocator_defs.h
-    tests/memory/test_allocator.h
-    tests/memory/test_allocator.c
-    tests/memory/test_os_memory_backend_defs.h
-    tests/memory/test_os_memory_backend.h
-    tests/memory/test_os_memory_backend.c
-    tests/memory/test_tracking_allocator_defs.h
-    tests/memory/test_tracking_allocator.h
-    tests/memory/test_tracking_allocator.c
-    tests/memory/test_failing_allocator_defs.h
-    tests/memory/test_failing_allocator.h
-    tests/memory/test_failing_allocator.c
-    tests/memory/test_linear_arena_defs.h
-    tests/memory/test_linear_arena.h
-    tests/memory/test_linear_arena.c
-    tests/memory/test_frame_arena_defs.h
-    tests/memory/test_frame_arena.h
-    tests/memory/test_frame_arena.c
-    tests/memory/test_pool_allocator_defs.h
-    tests/memory/test_pool_allocator.h
-    tests/memory/test_pool_allocator.c
-    tests/memory/test_freelist_allocator_defs.h
-    tests/memory/test_freelist_allocator.h
-    tests/memory/test_freelist_allocator.c
-    tests/containers/test_handle_defs.h
-    tests/containers/test_handle.h
-    tests/containers/test_handle.c
-    tests/containers/test_dense_array_defs.h
-    tests/containers/test_dense_array.h
-    tests/containers/test_dense_array.c
-    tests/containers/test_slot_map_defs.h
-    tests/containers/test_slot_map.h
-    tests/containers/test_slot_map.c
-    tests/containers/test_hash_table_defs.h
-    tests/containers/test_hash_table.h
-    tests/containers/test_hash_table.c
-    tests/containers/test_string_intern_defs.h
-    tests/containers/test_string_intern.h
-    tests/containers/test_string_intern.c
-    tests/containers/test_ring_buffer_defs.h
-    tests/containers/test_ring_buffer.h
-    tests/containers/test_ring_buffer.c
-)
-
-add_dependencies(engine_test_runner compliance_audit)
-
-target_include_directories(engine_test_runner
-    PRIVATE
-        "${CMAKE_SOURCE_DIR}/tests"
-)
-
-target_link_libraries(engine_test_runner
-    PRIVATE
-        engine_foundation
-        engine_strict_c17_flags
-)
-
-add_test(
-    NAME engine_unit_tests
-    COMMAND engine_test_runner
 )

@@ -1,0 +1,67 @@
+#ifndef CONFIG_CONFIG_DEFS_H
+#define CONFIG_CONFIG_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define CONFIG_CHAR_SPACE ' '
+#define CONFIG_CHAR_TAB '\t'
+#define CONFIG_CHAR_CR '\r'
+#define CONFIG_CHAR_LF '\n'
+#define CONFIG_CHAR_LBRACKET '['
+#define CONFIG_CHAR_RBRACKET ']'
+#define CONFIG_CHAR_LPAREN '('
+#define CONFIG_CHAR_RPAREN ')'
+#define CONFIG_CHAR_EQUALS '='
+#define CONFIG_CHAR_COMMA ','
+#define CONFIG_CHAR_QUOTE '"'
+#define CONFIG_CHAR_BACKSLASH '\\'
+#define CONFIG_CHAR_DOT '.'
+#define CONFIG_CHAR_UNDERSCORE '_'
+#define CONFIG_CHAR_PLUS '+'
+#define CONFIG_CHAR_MINUS '-'
+#define CONFIG_CHAR_LOWER_A 'a'
+#define CONFIG_CHAR_LOWER_Z 'z'
+#define CONFIG_CHAR_UPPER_A 'A'
+#define CONFIG_CHAR_UPPER_Z 'Z'
+#define CONFIG_CHAR_DIGIT_0 '0'
+#define CONFIG_CHAR_DIGIT_9 '9'
+#define CONFIG_CHAR_LOWER_E 'e'
+#define CONFIG_CHAR_UPPER_E 'E'
+#define CONFIG_CHAR_ESC_N 'n'
+#define CONFIG_CHAR_ESC_R 'r'
+#define CONFIG_CHAR_ESC_T 't'
+
+#define CONFIG_LITERAL_TRUE "true"
+#define CONFIG_LITERAL_FALSE "false"
+#define CONFIG_CLI_FLAG_SET "--set"
+#define CONFIG_CLI_FLAG_SET_EQ_PREFIX "--set="
+
+#define CONFIG_MIN_TUPLE_ARITY ((size_t)2U)
+#define CONFIG_VEC2_ARITY ((size_t)2U)
+#define CONFIG_VEC3_ARITY ((size_t)3U)
+#define CONFIG_VEC4_ARITY ((size_t)4U)
+#define CONFIG_MAX_TUPLE_ARITY ((size_t)4U)
+
+#define CONFIG_MAX_KEY_PATH_BYTES ((size_t)256U)
+#define CONFIG_MAX_URI_BYTES ((size_t)512U)
+#define CONFIG_STORE_ARENA_BYTES ((size_t)16384U)
+#define CONFIG_STORE_INITIAL_CAPACITY ((size_t)64U)
+#define CONFIG_STORE_INTERN_PAGE_BYTES ((size_t)4096U)
+#define CONFIG_STORE_NO_CHAIN_INDEX ((size_t)SIZE_MAX)
+#define CONFIG_PARSER_INITIAL_ARRAY_CAP ((size_t)8U)
+#define CONFIG_WATCHER_INITIAL_SUB_CAP ((size_t)4U)
+
+#define CONFIG_DECIMAL_BASE_U64 ((uint64_t)10ULL)
+#define CONFIG_DECIMAL_BASE_F64 10.0
+#define CONFIG_FLOAT_ONE_F64 1.0
+#define CONFIG_FLOAT_NEGATIVE_ONE_F64 (-1.0)
+#define CONFIG_MAX_EXPONENT_ABS ((uint32_t)308U)
+#define CONFIG_INT64_POS_LIMIT_U64 ((uint64_t)INT64_MAX)
+#define CONFIG_INT64_NEG_LIMIT_U64 (((uint64_t)INT64_MAX) + 1ULL)
+
+#define CONFIG_SCHEMA_ZERO_BOUND 0.0
+#define CONFIG_SCHEMA_UNBOUNDED_MIN (-1.0e300)
+#define CONFIG_SCHEMA_UNBOUNDED_MAX 1.0e300
+
+#endif

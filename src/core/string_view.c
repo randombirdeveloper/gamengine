@@ -68,6 +68,11 @@ bool string_view_equals(StringView left_view, StringView right_view)
     return memcmp(left_view.bytes, right_view.bytes, left_view.length_bytes) == I32_ZERO;
 }
 
+bool string_view_equals_cstr(StringView view, const char *null_terminated_str)
+{
+    return string_view_equals(view, string_view_from_cstr(null_terminated_str));
+}
+
 bool string_view_starts_with(StringView view, StringView prefix)
 {
     StringView head_slice = {0};

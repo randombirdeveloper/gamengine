@@ -21,6 +21,8 @@ static void test_construction_and_equality(TestCaseContext *ctx)
 
     TEST_CHECK_SIZE_EQ(ctx, alpha.length_bytes, TEST_SV_LEN_TWENTY);
     TEST_CHECK_TRUE(ctx, string_view_equals(alpha, string_view_from_parts(TEST_SV_SAMPLE_ALPHA, TEST_SV_LEN_TWENTY)));
+    TEST_CHECK_TRUE(ctx, string_view_equals_cstr(alpha, TEST_SV_SAMPLE_ALPHA));
+    TEST_CHECK_FALSE(ctx, string_view_equals_cstr(alpha, TEST_SV_SAMPLE_BETA));
     TEST_CHECK_FALSE(ctx, string_view_equals(alpha, beta));
     TEST_CHECK_FALSE(ctx, string_view_equals(alpha, prefix));
 

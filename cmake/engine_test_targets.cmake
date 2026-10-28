@@ -1,0 +1,154 @@
+add_executable(engine_test_runner
+    tests/test_main.c
+    tests/framework/test_defs.h
+    tests/framework/test_runner.h
+    tests/framework/test_runner.c
+    tests/framework/test_assertions.h
+    tests/framework/test_assertions.c
+    tests/fixtures/fixture_memory_defs.h
+    tests/fixtures/fixture_memory.h
+    tests/fixtures/fixture_memory.c
+    tests/fixtures/fixture_vfs_config_defs.h
+    tests/fixtures/fixture_vfs_config.h
+    tests/fixtures/fixture_vfs_config.c
+    tests/core/test_engine_result_defs.h
+    tests/core/test_engine_result.h
+    tests/core/test_engine_result.c
+    tests/core/test_string_view_defs.h
+    tests/core/test_string_view.h
+    tests/core/test_string_view.c
+    tests/core/test_hash_fnv1a_defs.h
+    tests/core/test_hash_fnv1a.h
+    tests/core/test_hash_fnv1a.c
+    tests/memory/test_allocator_defs.h
+    tests/memory/test_allocator.h
+    tests/memory/test_allocator.c
+    tests/memory/test_os_memory_backend_defs.h
+    tests/memory/test_os_memory_backend.h
+    tests/memory/test_os_memory_backend.c
+    tests/memory/test_tracking_allocator_defs.h
+    tests/memory/test_tracking_allocator.h
+    tests/memory/test_tracking_allocator.c
+    tests/memory/test_failing_allocator_defs.h
+    tests/memory/test_failing_allocator.h
+    tests/memory/test_failing_allocator.c
+    tests/memory/test_linear_arena_defs.h
+    tests/memory/test_linear_arena.h
+    tests/memory/test_linear_arena.c
+    tests/memory/test_frame_arena_defs.h
+    tests/memory/test_frame_arena.h
+    tests/memory/test_frame_arena.c
+    tests/memory/test_pool_allocator_defs.h
+    tests/memory/test_pool_allocator.h
+    tests/memory/test_pool_allocator.c
+    tests/memory/test_freelist_allocator_defs.h
+    tests/memory/test_freelist_allocator.h
+    tests/memory/test_freelist_allocator.c
+    tests/containers/test_handle_defs.h
+    tests/containers/test_handle.h
+    tests/containers/test_handle.c
+    tests/containers/test_dense_array_defs.h
+    tests/containers/test_dense_array.h
+    tests/containers/test_dense_array.c
+    tests/containers/test_slot_map_defs.h
+    tests/containers/test_slot_map.h
+    tests/containers/test_slot_map.c
+    tests/containers/test_hash_table_defs.h
+    tests/containers/test_hash_table.h
+    tests/containers/test_hash_table.c
+    tests/containers/test_string_intern_defs.h
+    tests/containers/test_string_intern.h
+    tests/containers/test_string_intern.c
+    tests/containers/test_ring_buffer_defs.h
+    tests/containers/test_ring_buffer.h
+    tests/containers/test_ring_buffer.c
+    tests/vfs/test_vfs_path_defs.h
+    tests/vfs/test_vfs_path.h
+    tests/vfs/test_vfs_path.c
+    tests/vfs/test_vfs_backend_defs.h
+    tests/vfs/test_vfs_backend.h
+    tests/vfs/test_vfs_backend.c
+    tests/vfs/test_vfs_context_defs.h
+    tests/vfs/test_vfs_context.h
+    tests/vfs/test_vfs_context.c
+    tests/vfs/test_vfs_backend_mock_defs.h
+    tests/vfs/test_vfs_backend_mock.h
+    tests/vfs/test_vfs_backend_mock.c
+    tests/vfs/test_vfs_backend_os_defs.h
+    tests/vfs/test_vfs_backend_os.h
+    tests/vfs/test_vfs_backend_os.c
+    tests/vfs/test_vfs_archive_format_defs.h
+    tests/vfs/test_vfs_archive_format.h
+    tests/vfs/test_vfs_archive_format.c
+    tests/vfs/test_vfs_backend_archive_defs.h
+    tests/vfs/test_vfs_backend_archive.h
+    tests/vfs/test_vfs_backend_archive.c
+    tests/config/test_config_lexer_defs.h
+    tests/config/test_config_lexer.h
+    tests/config/test_config_lexer.c
+    tests/config/test_config_number_defs.h
+    tests/config/test_config_number.h
+    tests/config/test_config_number.c
+    tests/config/test_config_store_defs.h
+    tests/config/test_config_store.h
+    tests/config/test_config_store.c
+    tests/config/test_config_parser_defs.h
+    tests/config/test_config_parser.h
+    tests/config/test_config_parser.c
+    tests/config/test_config_schema_defs.h
+    tests/config/test_config_schema.h
+    tests/config/test_config_schema.c
+    tests/config/test_config_watcher_defs.h
+    tests/config/test_config_watcher.h
+    tests/config/test_config_watcher.c
+    tests/i18n/test_i18n_utf8_defs.h
+    tests/i18n/test_i18n_utf8.h
+    tests/i18n/test_i18n_utf8.c
+    tests/i18n/test_i18n_plural_defs.h
+    tests/i18n/test_i18n_plural.h
+    tests/i18n/test_i18n_plural.c
+    tests/i18n/test_i18n_formatter_defs.h
+    tests/i18n/test_i18n_formatter.h
+    tests/i18n/test_i18n_formatter.c
+    tests/i18n/test_i18n_catalog_defs.h
+    tests/i18n/test_i18n_catalog.h
+    tests/i18n/test_i18n_catalog.c
+    tests/i18n/test_i18n_manifest_defs.h
+    tests/i18n/test_i18n_manifest.h
+    tests/i18n/test_i18n_manifest.c
+    tests/i18n/test_i18n_context_defs.h
+    tests/i18n/test_i18n_context.h
+    tests/i18n/test_i18n_context.c
+    tests/log/test_log_context_defs.h
+    tests/log/test_log_context.h
+    tests/log/test_log_context.c
+    tests/log/test_log_sink_memory_defs.h
+    tests/log/test_log_sink_memory.h
+    tests/log/test_log_sink_memory.c
+    tests/log/test_log_sink_vfs_defs.h
+    tests/log/test_log_sink_vfs.h
+    tests/log/test_log_sink_vfs.c
+    tests/integration/test_vfs_config_i18n_pipeline_defs.h
+    tests/integration/test_vfs_config_i18n_pipeline.h
+    tests/integration/test_vfs_config_i18n_pipeline.c
+)
+
+add_dependencies(engine_test_runner compliance_audit)
+
+target_include_directories(engine_test_runner
+    PRIVATE
+        "${CMAKE_SOURCE_DIR}/tests"
+)
+
+target_link_libraries(engine_test_runner
+    PRIVATE
+        engine_data
+        engine_foundation
+        engine_strict_c17_flags
+)
+
+add_test(
+    NAME engine_unit_tests
+    COMMAND engine_test_runner
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+)

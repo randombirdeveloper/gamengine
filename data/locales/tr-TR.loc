@@ -1,0 +1,53 @@
+[app.window]
+title = "Modüler 2B/3B Oyun Motoru Çalışma Zamanı"
+
+[ui.menu]
+start_game = "Oyunu Başlat"
+settings = "Ayarlar"
+language_label = "Dil: {locale_name}"
+quit_to_desktop = "Çıkış"
+
+[ui.hud]
+score_banner = "{player_name}, {score_value} puan kazandı"
+interact_prompt = "{target_name} ile etkileşime geçmek için [{binding_label}] tuşuna basın"
+coins_collected.zero = "Hiç altın toplanmadı"
+coins_collected.one = "{count} altın toplandı"
+coins_collected.other = "{count} altın toplandı"
+
+[input.bindings]
+key_space = "Boşluk"
+key_e = "E"
+key_escape = "Esc"
+gamepad_south = "A Düğmesi"
+
+[debug.overlay]
+frame_stats = "Kare: {frame_ms} ms | Çizim Çağrısı: {draw_calls} | Varlık: {entity_count}"
+arena_stats = "Kare Arenası: {used_kb} / {cap_kb} KB"
+
+[diag.errors]
+config_missing_key = "Zorunlu yapılandırma anahtarı [{key_path}] bulunamadı."
+vfs_mount_missing = "Sanal bağlama noktası [{mount_scheme}] kayıtlı değil."
+
+[diag.result]
+ok = "İşlem başarıyla tamamlandı."
+err_invalid_argument = "Geçersiz parametre sağlandı."
+err_out_of_memory = "Bellek ayırma işlemi başarısız oldu."
+err_capacity_exceeded = "Sabit kapasite sınırı aşıldı."
+err_numeric_overflow = "Sayısal taşma tespit edildi."
+err_invalid_alignment = "Bellek hizalama koşulu ihlal edildi."
+err_not_found = "İstenen kaynak veya anahtar bulunamadı."
+err_already_exists = "Yinelenen kaynak veya anahtar zaten mevcut."
+err_stale_handle = "Nesil doğrulamalı tutamaç geçerliliğini yitirmiş."
+err_corrupt_state = "Dahili veri yapısı durumu bozulmuş."
+err_vfs_mount_not_found = "Sanal dosya sistemi bağlama şeması bulunamadı."
+err_vfs_path_traversal = "Güvensiz sanal dizin geçişi engellendi."
+err_vfs_io_failure = "Sanal dosya sistemi G/Ç işlemi başarısız oldu."
+err_config_parse_syntax = "Yapılandırma sözdizimi hatası tespit edildi."
+err_config_schema_violation = "Yapılandırma şema kısıtlaması ihlal edildi."
+err_i18n_locale_not_loaded = "İstenen yerelleştirme kataloğu yüklü değil."
+err_i18n_utf8_malformed = "Bozuk UTF-8 bayt dizisi tespit edildi."
+err_platform_backend_failure = "Platform soyutlama arka ucu hatası oluştu."
+err_rhi_device_failure = "Grafik RHI aygıt işlemi başarısız oldu."
+err_rhi_shader_invalid = "Gölgelendirici ikili verisi veya ardışık düzeni geçersiz."
+err_asset_corrupt_format = "Varlık ikili biçimi veya sağlama toplamı bozuk."
+err_unknown = "Tanımlanmamış motor tanılama kodu."

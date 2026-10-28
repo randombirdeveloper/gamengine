@@ -55,3 +55,8 @@ const char *engine_result_to_locale_key(EngineResult result)
 
     return ENGINE_RESULT_LOCALE_KEY_UNKNOWN;
 }
+
+void engine_result_ignore(EngineResult result)
+{
+    (void)result;
+}

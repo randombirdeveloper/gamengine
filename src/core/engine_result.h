@@ -34,4 +34,6 @@ bool engine_result_is_error(EngineResult result);
 
 const char *engine_result_to_locale_key(EngineResult result);
 
+void engine_result_ignore(EngineResult result);
+
 #endif
