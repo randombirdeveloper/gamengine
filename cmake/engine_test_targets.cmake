@@ -32,6 +32,21 @@ add_executable(engine_test_runner
     tests/core/test_engine_app_defs.h
     tests/core/test_engine_app.h
     tests/core/test_engine_app.c
+    tests/math/test_scalar_ops_defs.h
+    tests/math/test_scalar_ops.h
+    tests/math/test_scalar_ops.c
+    tests/math/test_random_pcg_defs.h
+    tests/math/test_random_pcg.h
+    tests/math/test_random_pcg.c
+    tests/math/test_vec2_defs.h
+    tests/math/test_vec2.h
+    tests/math/test_vec2.c
+    tests/math/test_vec3_defs.h
+    tests/math/test_vec3.h
+    tests/math/test_vec3.c
+    tests/math/test_vec4_defs.h
+    tests/math/test_vec4.h
+    tests/math/test_vec4.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c
@@ -202,6 +217,7 @@ target_include_directories(engine_test_runner
 
 target_link_libraries(engine_test_runner
     PRIVATE
+        engine_math
         engine_backend_sdl3
         engine_platform_input_audio
         engine_data

@@ -38,6 +38,11 @@
 #include "log/test_log_context.h"
 #include "log/test_log_sink_memory.h"
 #include "log/test_log_sink_vfs.h"
+#include "math/test_random_pcg.h"
+#include "math/test_scalar_ops.h"
+#include "math/test_vec2.h"
+#include "math/test_vec3.h"
+#include "math/test_vec4.h"
 #include "memory/test_allocator.h"
 #include "memory/test_failing_allocator.h"
 #include "memory/test_frame_arena.h"
@@ -71,6 +76,12 @@ int main(int argc, char **argv)
     test_clock_source_register_suite(&runner);
     test_time_accumulator_register_suite(&runner);
     test_engine_app_register_suite(&runner);
+
+    test_scalar_ops_register_suite(&runner);
+    test_random_pcg_register_suite(&runner);
+    test_vec2_register_suite(&runner);
+    test_vec3_register_suite(&runner);
+    test_vec4_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
     test_os_memory_backend_register_suite(&runner);

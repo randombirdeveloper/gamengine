@@ -184,6 +184,29 @@ target_link_libraries(engine_backend_sdl3
         engine_strict_c17_flags
 )
 
+add_library(engine_math STATIC
+    src/math/math_defs.h
+    src/math/scalar_ops.h
+    src/math/scalar_ops.c
+    src/math/random_pcg.h
+    src/math/random_pcg.c
+    src/math/vec2.h
+    src/math/vec2.c
+    src/math/vec3.h
+    src/math/vec3.c
+    src/math/vec4.h
+    src/math/vec4.c
+)
+
+add_dependencies(engine_math compliance_audit)
+
+target_link_libraries(engine_math
+    PUBLIC
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)
+
 add_executable(engine_app
     src/main.c
     src/core/engine_app_defs.h
@@ -195,6 +218,7 @@ add_dependencies(engine_app compliance_audit)
 
 target_link_libraries(engine_app
     PRIVATE
+        engine_math
         engine_backend_sdl3
         engine_platform_input_audio
         engine_data

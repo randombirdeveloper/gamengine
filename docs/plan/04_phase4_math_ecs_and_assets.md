@@ -8,7 +8,7 @@ Build the dimension-agnostic spatial and data-oriented simulation core: SIMD-ali
 
 ## Track A — Responsibility: `ROLE-WORLD` (Math, ECS, Scene & Asset Architect)
 
-- [ ] **`P4-T01` — Scalar Math, Deterministic PRNG & Vector Primitives (`Vec2`, `Vec3`, `Vec4`)**
+- [x] **`P4-T01` — Scalar Math, Deterministic PRNG & Vector Primitives (`Vec2`, `Vec3`, `Vec4`)**
   - **Deliverables**:
     - `src/math/math_defs.h`
     - `src/math/scalar_ops.h` & `.c`
