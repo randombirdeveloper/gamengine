@@ -1,0 +1,28 @@
+#ifndef TESTS_SCENE_TEST_SCENE_HIERARCHY_DEFS_H
+#define TESTS_SCENE_TEST_SCENE_HIERARCHY_DEFS_H
+
+#define TEST_HIER_DEPTH_ROOT (0U)
+#define TEST_HIER_DEPTH_ONE (1U)
+#define TEST_HIER_DEPTH_TWO (2U)
+
+#define TEST_HIER_ENTITY_CAPACITY (32U)
+
+#define TEST_HIER_ROOT_POS_X (10.0f)
+#define TEST_HIER_ROOT_POS_Y (0.0f)
+#define TEST_HIER_ROOT_POS_Z (0.0f)
+
+#define TEST_HIER_CHILD_POS_X (5.0f)
+#define TEST_HIER_CHILD_POS_Y (0.0f)
+#define TEST_HIER_CHILD_POS_Z (0.0f)
+
+#define TEST_HIER_EXPECTED_CHILD_WORLD_X (15.0f)
+#define TEST_HIER_EPSILON (0.001f)
+
+#define TEST_HIER_SCALE_ONE (1.0f)
+
+#define TEST_HIER_SUITE_NAME "scene.hierarchy"
+#define TEST_HIER_CASE_ATTACH_DETACH "hierarchy_attach_detach"
+#define TEST_HIER_CASE_PROPAGATE "hierarchy_propagate_transforms"
+#define TEST_HIER_CASE_COUNT (2U)
+
+#endif

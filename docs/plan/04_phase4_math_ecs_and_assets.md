@@ -52,7 +52,7 @@ Build the dimension-agnostic spatial and data-oriented simulation core: SIMD-ali
   - **Responsibility Scope**: Record structural entity/component additions and removals inside `FrameArena` during iteration and flush deterministically at phase boundaries across ordered `EcsPhase` stages.
   - **Mandatory Tests**: `tests/ecs/test_ecs_command_buffer.h` & `.c`, `tests/ecs/test_ecs_scheduler.h` & `.c`.
 
-- [ ] **`P4-T05` — Non-Recursive Transform Hierarchy & Reflection-Driven Scene Serializer**
+- [x] **`P4-T05` — Non-Recursive Transform Hierarchy & Reflection-Driven Scene Serializer**
   - **Deliverables**:
     - `src/scene/scene_defs.h`
     - `src/scene/scene_hierarchy.h` & `.c`

@@ -8,6 +8,8 @@
 #include "memory/allocator.h"
 
 #define ECS_INVALID_INDEX ((uint32_t)0xFFFFFFFFU)
+#define ECS_INVALID_COMPONENT_TYPE_ID ((ComponentTypeId)ECS_INVALID_INDEX)
+#define ENTITY_ID_INVALID ((EntityId){ ECS_INVALID_INDEX, 0U })
 #define ECS_SPARSE_NONE ((uint32_t)0xFFFFFFFFU)
 #define ECS_INITIAL_GENERATION ((uint32_t)1U)
 

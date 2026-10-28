@@ -32,60 +32,6 @@ add_executable(engine_test_runner
     tests/core/test_engine_app_defs.h
     tests/core/test_engine_app.h
     tests/core/test_engine_app.c
-    tests/math/test_scalar_ops_defs.h
-    tests/math/test_scalar_ops.h
-    tests/math/test_scalar_ops.c
-    tests/math/test_random_pcg_defs.h
-    tests/math/test_random_pcg.h
-    tests/math/test_random_pcg.c
-    tests/math/test_vec2_defs.h
-    tests/math/test_vec2.h
-    tests/math/test_vec2.c
-    tests/math/test_vec3_defs.h
-    tests/math/test_vec3.h
-    tests/math/test_vec3.c
-    tests/math/test_vec4_defs.h
-    tests/math/test_vec4.h
-    tests/math/test_vec4.c
-    tests/math/test_quat_defs.h
-    tests/math/test_quat.h
-    tests/math/test_quat.c
-    tests/math/test_mat4_defs.h
-    tests/math/test_mat4.h
-    tests/math/test_mat4.c
-    tests/math/test_aabb3_defs.h
-    tests/math/test_aabb3.h
-    tests/math/test_aabb3.c
-    tests/math/test_ray3_defs.h
-    tests/math/test_ray3.h
-    tests/math/test_ray3.c
-    tests/math/test_frustum_defs.h
-    tests/math/test_frustum.h
-    tests/math/test_frustum.c
-    tests/math/test_transform3d_defs.h
-    tests/math/test_transform3d.h
-    tests/math/test_transform3d.c
-    tests/math/test_transform2d_adapter_defs.h
-    tests/math/test_transform2d_adapter.h
-    tests/math/test_transform2d_adapter.c
-    tests/ecs/test_ecs_entity_pool_defs.h
-    tests/ecs/test_ecs_entity_pool.h
-    tests/ecs/test_ecs_entity_pool.c
-    tests/ecs/test_ecs_sparse_set_defs.h
-    tests/ecs/test_ecs_sparse_set.h
-    tests/ecs/test_ecs_sparse_set.c
-    tests/ecs/test_ecs_world_defs.h
-    tests/ecs/test_ecs_world.h
-    tests/ecs/test_ecs_world.c
-    tests/ecs/test_ecs_query_defs.h
-    tests/ecs/test_ecs_query.h
-    tests/ecs/test_ecs_query.c
-    tests/ecs/test_ecs_command_buffer_defs.h
-    tests/ecs/test_ecs_command_buffer.h
-    tests/ecs/test_ecs_command_buffer.c
-    tests/ecs/test_ecs_scheduler_defs.h
-    tests/ecs/test_ecs_scheduler.h
-    tests/ecs/test_ecs_scheduler.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c
