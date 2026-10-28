@@ -44,7 +44,7 @@ Build the dimension-agnostic spatial and data-oriented simulation core: SIMD-ali
   - **Responsibility Scope**: Dynamic runtime registration of arbitrary 2D or 3D POD component structs (`size`, `alignment`), paged sparse-to-dense `O(1)` lookup, smallest-set-driven cache-linear multi-component `include`/`exclude` queries, sized initially from `@config://engine.cfg`.
   - **Mandatory Tests**: `tests/ecs/test_ecs_entity_pool.c`, `test_ecs_sparse_set.c`, `test_ecs_query.c`, `test_ecs_world.c` (with `.h` pairs).
 
-- [ ] **`P4-T04` — Deferred `EcsCommandBuffer` & Deterministic Phase `EcsScheduler`**
+- [x] **`P4-T04` — Deferred `EcsCommandBuffer` & Deterministic Phase `EcsScheduler`**
   - **Deliverables**:
     - `src/ecs/ecs_command_buffer.h` & `.c`
     - `src/ecs/ecs_scheduler.h` & `.c`

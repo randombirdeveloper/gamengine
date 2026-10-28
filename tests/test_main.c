@@ -20,6 +20,8 @@
 #include "ecs/test_ecs_sparse_set.h"
 #include "ecs/test_ecs_world.h"
 #include "ecs/test_ecs_query.h"
+#include "ecs/test_ecs_command_buffer.h"
+#include "ecs/test_ecs_scheduler.h"
 #include "core/test_clock_source.h"
 #include "core/test_engine_app.h"
 #include "core/test_engine_result.h"
@@ -104,6 +106,8 @@ int main(int argc, char **argv)
     test_ecs_sparse_set_register_suite(&runner);
     test_ecs_world_register_suite(&runner);
     test_ecs_query_register_suite(&runner);
+    test_ecs_command_buffer_register_suite(&runner);
+    test_ecs_scheduler_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
     test_os_memory_backend_register_suite(&runner);

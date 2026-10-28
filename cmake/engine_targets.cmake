@@ -231,6 +231,10 @@ add_library(engine_ecs STATIC
     src/ecs/ecs_world.c
     src/ecs/ecs_query.h
     src/ecs/ecs_query.c
+    src/ecs/ecs_command_buffer.h
+    src/ecs/ecs_command_buffer.c
+    src/ecs/ecs_scheduler.h
+    src/ecs/ecs_scheduler.c
 )
 
 add_dependencies(engine_ecs compliance_audit)

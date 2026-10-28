@@ -80,6 +80,12 @@ add_executable(engine_test_runner
     tests/ecs/test_ecs_query_defs.h
     tests/ecs/test_ecs_query.h
     tests/ecs/test_ecs_query.c
+    tests/ecs/test_ecs_command_buffer_defs.h
+    tests/ecs/test_ecs_command_buffer.h
+    tests/ecs/test_ecs_command_buffer.c
+    tests/ecs/test_ecs_scheduler_defs.h
+    tests/ecs/test_ecs_scheduler.h
+    tests/ecs/test_ecs_scheduler.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c
