@@ -36,6 +36,7 @@
 #define AUDIO_MAX_BUSES ((size_t)8U)
 #define AUDIO_MOCK_BUFFER_CAP_FRAMES ((size_t)8192U)
 #define AUDIO_VOICE_RESOURCE_TYPE_ID ((uint16_t)1U)
+#define AUDIO_QUEUED_FRAMES_LIMIT ((size_t)2048U)
 
 typedef enum AudioBusId {
     AUDIO_BUS_MASTER = 0,

@@ -24,5 +24,7 @@
 #define ENGINE_APP_ARGC_ZERO ((int)0)
 #define ENGINE_APP_TIME_FAILURE ((int)0)
 #define ENGINE_APP_NSEC_PER_SEC ((uint64_t)1000000000ULL)
+#define ENGINE_APP_MS_PER_SECOND (1000.0)
+#define ENGINE_APP_MIN_DELAY_MS ((uint32_t)1U)
 
 #endif

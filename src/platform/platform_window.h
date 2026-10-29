@@ -60,6 +60,9 @@ typedef struct PlatformBackendVTable {
     void *(*get_native_window_handle)(
         void *user_data,
         const PlatformWindow *window);
+    void (*delay_ms)(
+        void *user_data,
+        uint32_t ms);
 } PlatformBackendVTable;
 
 struct PlatformWindow {
@@ -114,5 +117,7 @@ void *platform_window_native_handle(const PlatformWindow *window);
 bool platform_window_is_open(const PlatformWindow *window);
 
 bool platform_window_has_focus(const PlatformWindow *window);
+
+void platform_window_delay_ms(const PlatformWindow *window, uint32_t ms);
 
 #endif

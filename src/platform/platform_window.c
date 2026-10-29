@@ -159,3 +159,10 @@ bool platform_window_has_focus(const PlatformWindow *window)
 {
     return (window != NULL) ? window->has_focus : false;
 }
+
+void platform_window_delay_ms(const PlatformWindow *window, uint32_t ms)
+{
+    if (window != NULL && window->vtable.delay_ms != NULL) {
+        window->vtable.delay_ms(window->backend_user_data, ms);
+    }
+}

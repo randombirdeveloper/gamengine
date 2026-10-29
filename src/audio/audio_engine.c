@@ -62,6 +62,9 @@ void audio_engine_update(AudioEngine *engine)
     if (engine == NULL || engine->mixer == NULL) {
         return;
     }
+    if (audio_backend_queued_frames(&engine->backend) >= AUDIO_QUEUED_FRAMES_LIMIT) {
+        return;
+    }
     size_t frame_count = (size_t)engine->backend.spec.buffer_frames;
     if (frame_count > AUDIO_BUFFER_FRAMES_DEFAULT) {
         frame_count = AUDIO_BUFFER_FRAMES_DEFAULT;

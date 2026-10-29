@@ -205,6 +205,12 @@ static void *sdl3_vtable_get_native_window_handle(
     return (b != NULL) ? (void *)b->sdl_window : NULL;
 }
 
+static void sdl3_vtable_delay_ms(void *user_data, uint32_t ms)
+{
+    (void)user_data;
+    SDL_Delay((uint64_t)ms);
+}
+
 PlatformBackendVTable sdl3_platform_backend_vtable(void)
 {
     PlatformBackendVTable vt = {0};
@@ -218,6 +224,7 @@ PlatformBackendVTable sdl3_platform_backend_vtable(void)
     vt.get_dpi_scale = sdl3_vtable_get_dpi_scale;
     vt.set_window_title = sdl3_vtable_set_window_title;
     vt.get_native_window_handle = sdl3_vtable_get_native_window_handle;
+    vt.delay_ms = sdl3_vtable_delay_ms;
     return vt;
 }
 

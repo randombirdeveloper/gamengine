@@ -162,6 +162,12 @@ static void *mock_get_native_handle(
     return user_data;
 }
 
+static void mock_delay_ms(void *user_data, uint32_t ms)
+{
+    (void)user_data;
+    (void)ms;
+}
+
 PlatformBackendVTable mock_platform_backend_vtable(void)
 {
     PlatformBackendVTable vt = {0};
@@ -175,6 +181,7 @@ PlatformBackendVTable mock_platform_backend_vtable(void)
     vt.get_dpi_scale = mock_get_dpi_scale;
     vt.set_window_title = mock_set_window_title;
     vt.get_native_window_handle = mock_get_native_handle;
+    vt.delay_ms = mock_delay_ms;
     return vt;
 }
 
