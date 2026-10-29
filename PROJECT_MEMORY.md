@@ -7,7 +7,7 @@
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 12 complete; Phase 13 procedural dungeon game implemented with matrix generation, brick-red tile blocks, weapon upgrading, glowing enchantments, inventory, enemies, boss, and minimap.
-- **Test Metrics**: 174 suites, 378 cases, 586,838 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Test Metrics**: 174 suites, 378 cases, 586,849 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 

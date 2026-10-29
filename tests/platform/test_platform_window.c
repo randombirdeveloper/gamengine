@@ -76,6 +76,14 @@ static EngineResult dummy_set_title(
     return ENGINE_RESULT_OK;
 }
 
+static void dummy_delay(void *user_data, uint32_t ms)
+{
+    DummyPlatformBackend *b = (DummyPlatformBackend *)user_data;
+    if (b != NULL) {
+        b->width += ms;
+    }
+}
+
 static void test_window_create_events_and_destroy(TestCaseContext *ctx)
 {
     DummyPlatformBackend backend = {0};
@@ -91,6 +99,7 @@ static void test_window_create_events_and_destroy(TestCaseContext *ctx)
     vtable.destroy_window = dummy_destroy_window;
     vtable.poll_events = dummy_poll_events;
     vtable.set_window_title = dummy_set_title;
+    vtable.delay_ms = dummy_delay;
 
     cfg.width = TEST_PLATFORM_CUSTOM_WIDTH;
     cfg.height = TEST_PLATFORM_CUSTOM_HEIGHT;
@@ -99,6 +108,10 @@ static void test_window_create_events_and_destroy(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, platform_window_is_open(&window));
     TEST_CHECK_TRUE(ctx, platform_window_has_focus(&window));
     TEST_CHECK_NOT_NULL(ctx, platform_window_native_handle(&window));
+
+    platform_window_delay_ms(&window, U32_ONE);
+    TEST_CHECK_U32_EQ(ctx, backend.width, TEST_PLATFORM_CUSTOM_WIDTH + U32_ONE);
+    platform_window_delay_ms(NULL, U32_ONE);
 
     TEST_CHECK_OK(ctx, platform_window_get_size(&window, &w, &h));
     TEST_CHECK_U32_EQ(ctx, w, TEST_PLATFORM_CUSTOM_WIDTH);
