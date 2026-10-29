@@ -15,6 +15,15 @@ AssetTypeId asset_manifest_resolve_type(StringView type_name)
     if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_AUDIO_CLIP))) {
         return ASSET_TYPE_AUDIO_WAV;
     }
+    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_MESH_3D))) {
+        return ASSET_TYPE_MESH_3D;
+    }
+    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_MATERIAL_3D))) {
+        return ASSET_TYPE_MATERIAL_3D;
+    }
+    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_CUBEMAP))) {
+        return ASSET_TYPE_CUBEMAP;
+    }
     return hash_fnv1a32_string_view(type_name);
 }
 

@@ -63,6 +63,9 @@
 #define ASSET_TYPE_SPRITE_ATLAS ((AssetTypeId)6U)
 #define ASSET_TYPE_TILEMAP ((AssetTypeId)7U)
 #define ASSET_TYPE_ANIMATION_CLIP ((AssetTypeId)8U)
+#define ASSET_TYPE_MESH_3D ((AssetTypeId)9U)
+#define ASSET_TYPE_MATERIAL_3D ((AssetTypeId)10U)
+#define ASSET_TYPE_CUBEMAP ((AssetTypeId)11U)
 
 #define ASSET_TYPE_NAME_RAW "raw_binary"
 #define ASSET_TYPE_NAME_AUDIO_WAV "audio_wav"
@@ -73,6 +76,9 @@
 #define ASSET_TYPE_NAME_SPRITE_ATLAS "sprite_atlas"
 #define ASSET_TYPE_NAME_TILEMAP "tilemap"
 #define ASSET_TYPE_NAME_ANIMATION_CLIP "animation_clip"
+#define ASSET_TYPE_NAME_MESH_3D "mesh_3d"
+#define ASSET_TYPE_NAME_MATERIAL_3D "material_3d"
+#define ASSET_TYPE_NAME_CUBEMAP "cubemap"
 #define ASSET_MANIFEST_SECTION_PREFIX "asset."
 #define ASSET_FIELD_TYPE "type"
 #define ASSET_FIELD_URI "uri"

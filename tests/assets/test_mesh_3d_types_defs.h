@@ -1,0 +1,13 @@
+#ifndef TESTS_ASSETS_TEST_MESH_3D_TYPES_DEFS_H
+#define TESTS_ASSETS_TEST_MESH_3D_TYPES_DEFS_H
+
+#define TEST_MESH_3D_TYPES_SUITE_NAME "assets.mesh_3d_types"
+#define TEST_MESH_3D_TYPES_CASE_LIFECYCLE "mesh_3d_types_lifecycle"
+#define TEST_MESH_3D_TYPES_CASE_GUARDS "mesh_3d_types_guards"
+
+#define TEST_MESH_V_COUNT 3U
+#define TEST_MESH_I_COUNT 3U
+#define TEST_CUBEMAP_FACE_RES 64U
+#define TEST_MESH_EPSILON 0.001f
+
+#endif

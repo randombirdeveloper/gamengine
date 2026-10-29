@@ -21,7 +21,7 @@ Prove and execute the engine's **2D-First, 3D-Ready** architectural guarantee: a
 
 ## Track A — Responsibility: `ROLE-WORLD` (3D Mesh & Material Asset Loaders)
 
-- [ ] **`P8-T01` — 3D Vertex Format, Binary/glTF Mesh Asset Loader & `Material3D` Loader**
+- [x] **`P8-T01` — 3D Vertex Format, Binary/glTF Mesh Asset Loader & `Material3D` Loader**
   - **Deliverables**:
     - `src/assets/mesh_3d_types.h` & `.c`
     - `src/assets/loader_mesh_3d.h` & `.c`

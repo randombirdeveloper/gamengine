@@ -114,6 +114,15 @@ add_library(engine_assets STATIC
     src/assets/loader_animation_clip_defs.h
     src/assets/loader_animation_clip.h
     src/assets/loader_animation_clip.c
+    src/assets/mesh_3d_defs.h
+    src/assets/mesh_3d_types.h
+    src/assets/mesh_3d_types.c
+    src/assets/loader_mesh_3d.h
+    src/assets/loader_mesh_3d.c
+    src/assets/loader_material_3d.h
+    src/assets/loader_material_3d.c
+    src/assets/loader_cubemap.h
+    src/assets/loader_cubemap.c
 )
 
 add_dependencies(engine_assets compliance_audit)

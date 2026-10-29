@@ -10,6 +10,10 @@
 #include "assets/test_loader_sprite_atlas.h"
 #include "assets/test_loader_texture.h"
 #include "assets/test_loader_tilemap.h"
+#include "assets/test_mesh_3d_types.h"
+#include "assets/test_loader_mesh_3d.h"
+#include "assets/test_loader_material_3d.h"
+#include "assets/test_loader_cubemap.h"
 #include "debug/test_profiler_overlay.h"
 #include "debug/test_replay_player.h"
 #include "debug/test_replay_recorder.h"
@@ -91,6 +95,10 @@ void test_suites_world_render_register(TestRunner *runner)
     test_loader_sprite_atlas_register_suite(runner);
     test_loader_tilemap_register_suite(runner);
     test_loader_animation_clip_register_suite(runner);
+    test_mesh_3d_types_register_suite(runner);
+    test_loader_mesh_3d_register_suite(runner);
+    test_loader_material_3d_register_suite(runner);
+    test_loader_cubemap_register_suite(runner);
     test_asset_registry_register_suite(runner);
 
     test_vfs_config_i18n_pipeline_register_suite(runner);

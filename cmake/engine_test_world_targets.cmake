@@ -98,6 +98,18 @@ target_sources(engine_test_runner PRIVATE
     tests/assets/test_loader_animation_clip_defs.h
     tests/assets/test_loader_animation_clip.h
     tests/assets/test_loader_animation_clip.c
+    tests/assets/test_mesh_3d_types_defs.h
+    tests/assets/test_mesh_3d_types.h
+    tests/assets/test_mesh_3d_types.c
+    tests/assets/test_loader_mesh_3d_defs.h
+    tests/assets/test_loader_mesh_3d.h
+    tests/assets/test_loader_mesh_3d.c
+    tests/assets/test_loader_material_3d_defs.h
+    tests/assets/test_loader_material_3d.h
+    tests/assets/test_loader_material_3d.c
+    tests/assets/test_loader_cubemap_defs.h
+    tests/assets/test_loader_cubemap.h
+    tests/assets/test_loader_cubemap.c
     tests/integration/test_ecs_scene_asset_roundtrip_defs.h
     tests/integration/test_ecs_scene_asset_roundtrip.h
     tests/integration/test_ecs_scene_asset_roundtrip.c

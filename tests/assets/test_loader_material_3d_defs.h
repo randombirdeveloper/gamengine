@@ -1,0 +1,11 @@
+#ifndef TESTS_ASSETS_TEST_LOADER_MATERIAL_3D_DEFS_H
+#define TESTS_ASSETS_TEST_LOADER_MATERIAL_3D_DEFS_H
+
+#define TEST_LOADER_MAT_3D_SUITE_NAME "assets.loader_material_3d"
+#define TEST_LOADER_MAT_3D_CASE_NOMINAL "material_3d_load_nominal_and_leak"
+#define TEST_LOADER_MAT_3D_CASE_GUARDS "material_3d_corrupt_and_guards"
+
+#define TEST_LOADER_MAT_3D_BAD_VERSION 88U
+#define TEST_LOADER_MAT_3D_EPSILON 0.001f
+
+#endif
