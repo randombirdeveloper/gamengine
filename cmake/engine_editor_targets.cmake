@@ -22,6 +22,12 @@ add_library(engine_editor STATIC
     src/editor/editor_panel_assets.c
     src/editor/editor_panel_console.h
     src/editor/editor_panel_console.c
+    src/editor/editor_font_defs.h
+    src/editor/editor_font.h
+    src/editor/editor_font.c
+    src/editor/editor_panels_draw_defs.h
+    src/editor/editor_panels_draw.h
+    src/editor/editor_panels_draw.c
     src/editor/editor_view_defs.h
     src/editor/editor_view.h
     src/editor/editor_view.c

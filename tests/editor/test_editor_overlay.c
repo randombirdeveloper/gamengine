@@ -42,6 +42,19 @@ static void test_editor_overlay_keys_and_modes(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_SPACE));
     TEST_CHECK_TRUE(ctx, ec != NULL && ec->is_playing);
 
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_1));
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->tool == EDITOR_TOOL_SELECT);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_2));
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->tool == EDITOR_TOOL_TRANSLATE);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_3));
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->tool == EDITOR_TOOL_ROTATE);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_4));
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->tool == EDITOR_TOOL_SCALE);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_DOWN));
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->has_selection);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_UP));
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->has_selection);
+
     TEST_CHECK_OK(ctx, editor_overlay_destroy(overlay));
 }
 

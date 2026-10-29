@@ -2,8 +2,9 @@
 #include <stddef.h>
 #include <string.h>
 #include "editor/editor_defs.h"
+#include "editor/editor_font.h"
+#include "editor/editor_panels_draw.h"
 #include "memory/memory_defs.h"
-#include "ui/ui_defs.h"
 
 struct EditorView {
     Allocator *allocator;
@@ -34,20 +35,44 @@ static void view_fill_rect(
     }
 }
 
-static void view_stroke_rect(
+static void view_draw_toolbar(
     uint32_t *pixels,
     uint32_t fb_w,
     uint32_t fb_h,
-    int32_t rx,
-    int32_t ry,
-    int32_t rw,
-    int32_t rh,
-    uint32_t color)
+    const EditorContext *ctx)
 {
-    view_fill_rect(pixels, fb_w, fb_h, rx, ry, rw, EDITOR_VIEW_ONE, color);
-    view_fill_rect(pixels, fb_w, fb_h, rx, ry + rh - EDITOR_VIEW_ONE, rw, EDITOR_VIEW_ONE, color);
-    view_fill_rect(pixels, fb_w, fb_h, rx, ry, EDITOR_VIEW_ONE, rh, color);
-    view_fill_rect(pixels, fb_w, fb_h, rx + rw - EDITOR_VIEW_ONE, ry, EDITOR_VIEW_ONE, rh, color);
+    view_fill_rect(pixels, fb_w, fb_h, EDITOR_VIEW_ZERO, EDITOR_VIEW_ZERO, (int32_t)fb_w, EDITOR_VIEW_BAR_HEIGHT, EDITOR_COLOR_TOOLBAR);
+    view_fill_rect(pixels, fb_w, fb_h, EDITOR_VIEW_ZERO, EDITOR_VIEW_BAR_HEIGHT - EDITOR_VIEW_ONE, (int32_t)fb_w, EDITOR_VIEW_ONE, EDITOR_COLOR_BORDER);
+
+    int32_t tx = EDITOR_VIEW_TB_PAD_X;
+    int32_t ty = EDITOR_VIEW_TB_PAD_Y;
+    editor_font_draw_string(pixels, fb_w, fb_h, EDITOR_STR_TITLE, tx, ty, EDITOR_COLOR_WHITE, EDITOR_VIEW_ONE);
+    tx += editor_font_string_width(EDITOR_STR_TITLE, EDITOR_VIEW_ONE) + (EDITOR_VIEW_TB_PAD_X * EDITOR_VIEW_TWO);
+
+    bool is_3d = (ctx != NULL && ctx->mode == EDITOR_MODE_3D);
+    const char *mode_str = is_3d ? EDITOR_STR_MODE_3D : EDITOR_STR_MODE_2D;
+    editor_font_draw_string(pixels, fb_w, fb_h, mode_str, tx, ty, EDITOR_COLOR_ACCENT, EDITOR_VIEW_ONE);
+    tx += editor_font_string_width(mode_str, EDITOR_VIEW_ONE) + EDITOR_VIEW_TB_PAD_X;
+
+    bool is_play = (ctx != NULL && ctx->is_playing);
+    const char *play_str = is_play ? EDITOR_STR_PAUSE : EDITOR_STR_PLAY;
+    uint32_t play_col = is_play ? EDITOR_COLOR_BTN_PAUSE : EDITOR_COLOR_BTN_PLAY;
+    editor_font_draw_string(pixels, fb_w, fb_h, play_str, tx, ty, play_col, EDITOR_VIEW_ONE);
+    tx += editor_font_string_width(play_str, EDITOR_VIEW_ONE) + EDITOR_VIEW_TB_PAD_X;
+
+    const char *tool_str = EDITOR_STR_TOOL_SEL;
+    if (ctx != NULL) {
+        if (ctx->tool == EDITOR_TOOL_TRANSLATE) { tool_str = EDITOR_STR_TOOL_MOV; }
+        else if (ctx->tool == EDITOR_TOOL_ROTATE) { tool_str = EDITOR_STR_TOOL_ROT; }
+        else if (ctx->tool == EDITOR_TOOL_SCALE) { tool_str = EDITOR_STR_TOOL_SCL; }
+    }
+    editor_font_draw_string(pixels, fb_w, fb_h, tool_str, tx, ty, EDITOR_COLOR_TEXT, EDITOR_VIEW_ONE);
+
+    int32_t help_w = editor_font_string_width(EDITOR_STR_HELP, EDITOR_VIEW_ONE);
+    int32_t help_x = (int32_t)fb_w - help_w - EDITOR_VIEW_TB_PAD_X;
+    if (help_x > tx) {
+        editor_font_draw_string(pixels, fb_w, fb_h, EDITOR_STR_HELP, help_x, ty, EDITOR_COLOR_TEXT_DIM, EDITOR_VIEW_ONE);
+    }
 }
 
 static void view_draw_grid(
@@ -75,29 +100,58 @@ static void view_draw_gizmo(
     uint32_t fb_w,
     uint32_t fb_h,
     int32_t cx,
-    int32_t cy)
+    int32_t cy,
+    bool is_3d)
 {
     view_fill_rect(pixels, fb_w, fb_h, cx, cy - EDITOR_VIEW_GIZMO_LENGTH, EDITOR_VIEW_TWO, EDITOR_VIEW_GIZMO_LENGTH, EDITOR_COLOR_GIZMO_Y);
+    editor_font_draw_char(pixels, fb_w, fb_h, EDITOR_CHAR_Y, cx - EDITOR_VIEW_LETTER_OFF, cy - EDITOR_VIEW_GIZMO_LENGTH - (EDITOR_VIEW_LETTER_OFF * EDITOR_VIEW_TWO), EDITOR_COLOR_GIZMO_Y, EDITOR_VIEW_ONE);
+
     view_fill_rect(pixels, fb_w, fb_h, cx, cy, EDITOR_VIEW_GIZMO_LENGTH, EDITOR_VIEW_TWO, EDITOR_COLOR_GIZMO_X);
-    view_fill_rect(pixels, fb_w, fb_h, cx - (EDITOR_VIEW_GIZMO_LENGTH / EDITOR_VIEW_TWO), cy + (EDITOR_VIEW_GIZMO_LENGTH / EDITOR_VIEW_TWO), EDITOR_VIEW_TWO, EDITOR_VIEW_GIZMO_LENGTH / EDITOR_VIEW_TWO, EDITOR_COLOR_GIZMO_Z);
+    editor_font_draw_char(pixels, fb_w, fb_h, EDITOR_CHAR_X, cx + EDITOR_VIEW_GIZMO_LENGTH + EDITOR_VIEW_LETTER_OFF, cy - EDITOR_VIEW_LETTER_OFF, EDITOR_COLOR_GIZMO_X, EDITOR_VIEW_ONE);
+
+    if (is_3d) {
+        int32_t z_len = EDITOR_VIEW_GIZMO_LENGTH / EDITOR_VIEW_TWO;
+        view_fill_rect(pixels, fb_w, fb_h, cx - z_len, cy + z_len, z_len, EDITOR_VIEW_TWO, EDITOR_COLOR_GIZMO_Z);
+        editor_font_draw_char(pixels, fb_w, fb_h, EDITOR_CHAR_Z, cx - z_len - (EDITOR_VIEW_LETTER_OFF * EDITOR_VIEW_TWO), cy + z_len, EDITOR_COLOR_GIZMO_Z, EDITOR_VIEW_ONE);
+    }
     view_fill_rect(pixels, fb_w, fb_h, cx - EDITOR_VIEW_TWO, cy - EDITOR_VIEW_TWO, EDITOR_VIEW_PADDING - EDITOR_VIEW_ONE, EDITOR_VIEW_PADDING - EDITOR_VIEW_ONE, EDITOR_COLOR_ACCENT);
 }
 
-static void view_draw_panel(
+static void view_draw_viewport(
     uint32_t *pixels,
     uint32_t fb_w,
     uint32_t fb_h,
-    const UiRect *rect,
-    uint32_t accent_color)
+    const UiRect *vp,
+    const EditorContext *ctx)
 {
-    int32_t px = (int32_t)rect->x;
-    int32_t py = (int32_t)rect->y;
-    int32_t pw = (int32_t)rect->width;
-    int32_t ph = (int32_t)rect->height;
-    view_fill_rect(pixels, fb_w, fb_h, px, py, pw, ph, EDITOR_COLOR_PANEL_BG);
-    view_fill_rect(pixels, fb_w, fb_h, px, py, pw, EDITOR_VIEW_BAR_HEIGHT, EDITOR_COLOR_PANEL_HEADER);
-    view_fill_rect(pixels, fb_w, fb_h, px, py, pw, EDITOR_VIEW_TWO, accent_color);
-    view_stroke_rect(pixels, fb_w, fb_h, px, py, pw, ph, EDITOR_COLOR_BORDER);
+    view_draw_grid(pixels, fb_w, fb_h, vp);
+
+    int32_t vx = (int32_t)vp->x;
+    int32_t vy = (int32_t)vp->y;
+    int32_t vw = (int32_t)vp->width;
+    int32_t vh = (int32_t)vp->height;
+
+    view_fill_rect(pixels, fb_w, fb_h, vx, vy, vw, PANELS_DRAW_HEADER_HEIGHT, PANELS_COLOR_HEADER_BG);
+    view_fill_rect(pixels, fb_w, fb_h, vx, vy, vw, PANELS_DRAW_BORDER_THICK, EDITOR_COLOR_ACCENT);
+    bool is_3d = (ctx != NULL && ctx->mode == EDITOR_MODE_3D);
+    const char *vp_title = is_3d ? EDITOR_STR_VP_3D : EDITOR_STR_VP_2D;
+    editor_font_draw_string(pixels, fb_w, fb_h, vp_title, vx + PANELS_DRAW_PAD_X, vy + PANELS_DRAW_PAD_Y, PANELS_COLOR_HEADER_TEXT, EDITOR_VIEW_ONE);
+
+    int32_t cx = vx + (vw / EDITOR_VIEW_TWO);
+    int32_t cy = vy + (vh / EDITOR_VIEW_TWO);
+
+    int32_t pl_sz = EDITOR_VIEW_PLAYER_SZ;
+    view_fill_rect(pixels, fb_w, fb_h, cx - (pl_sz / EDITOR_VIEW_TWO), cy - (pl_sz / EDITOR_VIEW_TWO), pl_sz, pl_sz, EDITOR_COLOR_PLAYER);
+    editor_font_draw_string(pixels, fb_w, fb_h, EDITOR_STR_PLAYER, cx - (pl_sz / EDITOR_VIEW_TWO), cy + (pl_sz / EDITOR_VIEW_TWO) + EDITOR_VIEW_TWO, EDITOR_COLOR_PLAYER, EDITOR_VIEW_ONE);
+
+    int32_t lt_x = vx + vw - (EDITOR_VIEW_TB_PAD_X * EDITOR_VIEW_FOUR) - EDITOR_VIEW_LIGHT_SZ;
+    int32_t lt_y = vy + PANELS_DRAW_HEADER_HEIGHT + (EDITOR_VIEW_TB_PAD_Y * EDITOR_VIEW_TWO);
+    view_fill_rect(pixels, fb_w, fb_h, lt_x, lt_y, EDITOR_VIEW_LIGHT_SZ, EDITOR_VIEW_LIGHT_SZ, EDITOR_COLOR_LIGHT);
+    editor_font_draw_string(pixels, fb_w, fb_h, EDITOR_STR_LIGHT, lt_x - (EDITOR_VIEW_TB_PAD_X * EDITOR_VIEW_FOUR), lt_y + EDITOR_VIEW_LIGHT_SZ + EDITOR_VIEW_TWO, EDITOR_COLOR_LIGHT, EDITOR_VIEW_ONE);
+
+    view_draw_gizmo(pixels, fb_w, fb_h, cx, cy, is_3d);
+
+    editor_font_draw_string(pixels, fb_w, fb_h, EDITOR_STR_VP_INFO, vx + PANELS_DRAW_PAD_X, vy + vh - PANELS_DRAW_HEADER_HEIGHT, EDITOR_COLOR_TEXT_DIM, EDITOR_VIEW_ONE);
 }
 
 static UiRect view_get_panel_rect(const EditorDockspace *ds, uint32_t panel_id)
@@ -204,9 +258,7 @@ EngineResult editor_view_render(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     view_fill_rect(pixels, width, height, EDITOR_VIEW_ZERO, EDITOR_VIEW_ZERO, (int32_t)width, (int32_t)height, EDITOR_COLOR_VIEW_BG);
-
-    uint32_t bar_color = (context != NULL && context->is_playing) ? EDITOR_COLOR_PLAY : EDITOR_COLOR_ACCENT;
-    view_fill_rect(pixels, width, height, EDITOR_VIEW_ZERO, EDITOR_VIEW_ZERO, (int32_t)width, EDITOR_VIEW_BAR_HEIGHT, bar_color);
+    view_draw_toolbar(pixels, width, height, context);
 
     UiRect vp_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_VIEWPORT);
     UiRect hier_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_HIERARCHY);
@@ -214,15 +266,14 @@ EngineResult editor_view_render(
     UiRect asset_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_ASSETS);
     UiRect cons_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_CONSOLE);
 
-    view_draw_grid(pixels, width, height, &vp_rect);
-    view_draw_panel(pixels, width, height, &hier_rect, EDITOR_COLOR_ACCENT);
-    view_draw_panel(pixels, width, height, &insp_rect, EDITOR_COLOR_ACCENT);
-    view_draw_panel(pixels, width, height, &asset_rect, EDITOR_COLOR_TEXT_DIM);
-    view_draw_panel(pixels, width, height, &cons_rect, EDITOR_COLOR_TEXT_DIM);
+    uint32_t sel_idx = (context != NULL && context->has_selection) ? context->selected_entity.slot_index : EDITOR_VIEW_TWO;
+    EditorMode mode = (context != NULL) ? context->mode : EDITOR_MODE_2D;
 
-    int32_t gizmo_cx = (int32_t)(vp_rect.x + (vp_rect.width / (float)EDITOR_VIEW_TWO));
-    int32_t gizmo_cy = (int32_t)(vp_rect.y + (vp_rect.height / (float)EDITOR_VIEW_TWO));
-    view_draw_gizmo(pixels, width, height, gizmo_cx, gizmo_cy);
+    view_draw_viewport(pixels, width, height, &vp_rect, context);
+    editor_panels_draw_hierarchy(pixels, width, height, &hier_rect, sel_idx);
+    editor_panels_draw_inspector(pixels, width, height, &insp_rect, sel_idx, mode);
+    editor_panels_draw_assets(pixels, width, height, &asset_rect);
+    editor_panels_draw_console(pixels, width, height, &cons_rect);
 
     return ENGINE_RESULT_OK;
 }

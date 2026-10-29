@@ -99,6 +99,36 @@ bool editor_overlay_handle_key_down(EditorOverlay *overlay, uint32_t scancode)
             engine_result_ignore(editor_context_set_play_state(&overlay->context, !playing));
             return true;
         }
+        if (scancode == PLATFORM_SCANCODE_1) {
+            engine_result_ignore(editor_context_set_tool(&overlay->context, EDITOR_TOOL_SELECT));
+            return true;
+        }
+        if (scancode == PLATFORM_SCANCODE_2) {
+            engine_result_ignore(editor_context_set_tool(&overlay->context, EDITOR_TOOL_TRANSLATE));
+            return true;
+        }
+        if (scancode == PLATFORM_SCANCODE_3) {
+            engine_result_ignore(editor_context_set_tool(&overlay->context, EDITOR_TOOL_ROTATE));
+            return true;
+        }
+        if (scancode == PLATFORM_SCANCODE_4) {
+            engine_result_ignore(editor_context_set_tool(&overlay->context, EDITOR_TOOL_SCALE));
+            return true;
+        }
+        if (scancode == PLATFORM_SCANCODE_UP) {
+            uint32_t curr_idx = overlay->context.has_selection ? overlay->context.selected_entity.slot_index : EDITOR_OVERLAY_DEFAULT_SELECT;
+            uint32_t next_idx = (curr_idx > EDITOR_OVERLAY_MIN_SELECT) ? (curr_idx - EDITOR_OVERLAY_STEP) : EDITOR_OVERLAY_MIN_SELECT;
+            Handle h = resource_handle_make(next_idx, EDITOR_OVERLAY_GEN_ONE, EDITOR_OVERLAY_TYPE_ENTITY);
+            engine_result_ignore(editor_context_select_entity(&overlay->context, h));
+            return true;
+        }
+        if (scancode == PLATFORM_SCANCODE_DOWN) {
+            uint32_t curr_idx = overlay->context.has_selection ? overlay->context.selected_entity.slot_index : EDITOR_OVERLAY_DEFAULT_SELECT;
+            uint32_t next_idx = (curr_idx < EDITOR_OVERLAY_MAX_SELECT) ? (curr_idx + EDITOR_OVERLAY_STEP) : EDITOR_OVERLAY_MAX_SELECT;
+            Handle h = resource_handle_make(next_idx, EDITOR_OVERLAY_GEN_ONE, EDITOR_OVERLAY_TYPE_ENTITY);
+            engine_result_ignore(editor_context_select_entity(&overlay->context, h));
+            return true;
+        }
     }
     return false;
 }

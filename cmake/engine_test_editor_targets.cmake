@@ -34,6 +34,12 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_panel_console_defs.h
     tests/editor/test_editor_panel_console.h
     tests/editor/test_editor_panel_console.c
+    tests/editor/test_editor_font_defs.h
+    tests/editor/test_editor_font.h
+    tests/editor/test_editor_font.c
+    tests/editor/test_editor_panels_draw_defs.h
+    tests/editor/test_editor_panels_draw.h
+    tests/editor/test_editor_panels_draw.c
     tests/editor/test_editor_view_defs.h
     tests/editor/test_editor_view.h
     tests/editor/test_editor_view.c

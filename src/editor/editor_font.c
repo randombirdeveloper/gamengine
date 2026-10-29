@@ -1,0 +1,195 @@
+#include "editor/editor_font.h"
+#include <string.h>
+#include "core/core_defs.h"
+
+static const uint8_t GLYPH_LETTERS[EDITOR_FONT_LETTERS_COUNT][EDITOR_FONT_GLYPH_ROWS] = {
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_7, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_7, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_7, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_B, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_7, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_A, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_A, EDITOR_FONT_HEX_C, EDITOR_FONT_HEX_A, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_D, EDITOR_FONT_HEX_B, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_B, EDITOR_FONT_HEX_7, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_A, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_7, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_0}
+};
+
+static const uint8_t GLYPH_DIGITS[EDITOR_FONT_DIGITS_COUNT][EDITOR_FONT_GLYPH_ROWS] = {
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_C, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0},
+    {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_9, EDITOR_FONT_HEX_7, EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0}
+};
+
+static const uint8_t *get_glyph_punct(char ch)
+{
+    static const uint8_t GLYPH_EMPTY[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_COLON[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_MINUS[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_GT[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_LT[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_SLASH[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_1, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_8, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_DOT[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_EXCLAMATION[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_BRACKET_L[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_BRACKET_R[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_6, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_PIPE[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_PLUS[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_EQUALS[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_E, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_UNDERSCORE[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_0, EDITOR_FONT_HEX_F, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_PAREN_L[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_0};
+    static const uint8_t GLYPH_PAREN_R[EDITOR_FONT_GLYPH_ROWS] = {EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_2, EDITOR_FONT_HEX_4, EDITOR_FONT_HEX_0};
+
+    if (ch == EDITOR_FONT_ASCII_COLON) { return GLYPH_COLON; }
+    if (ch == EDITOR_FONT_ASCII_MINUS) { return GLYPH_MINUS; }
+    if (ch == EDITOR_FONT_ASCII_GT) { return GLYPH_GT; }
+    if (ch == EDITOR_FONT_ASCII_LT) { return GLYPH_LT; }
+    if (ch == EDITOR_FONT_ASCII_SLASH) { return GLYPH_SLASH; }
+    if (ch == EDITOR_FONT_ASCII_DOT || ch == EDITOR_FONT_ASCII_COMMA) { return GLYPH_DOT; }
+    if (ch == EDITOR_FONT_ASCII_EXCLAMATION) { return GLYPH_EXCLAMATION; }
+    if (ch == EDITOR_FONT_ASCII_BRACKET_LEFT) { return GLYPH_BRACKET_L; }
+    if (ch == EDITOR_FONT_ASCII_BRACKET_RIGHT) { return GLYPH_BRACKET_R; }
+    if (ch == EDITOR_FONT_ASCII_PIPE) { return GLYPH_PIPE; }
+    if (ch == EDITOR_FONT_ASCII_PLUS) { return GLYPH_PLUS; }
+    if (ch == EDITOR_FONT_ASCII_EQUALS) { return GLYPH_EQUALS; }
+    if (ch == EDITOR_FONT_ASCII_UNDERSCORE) { return GLYPH_UNDERSCORE; }
+    if (ch == EDITOR_FONT_ASCII_PAREN_LEFT) { return GLYPH_PAREN_L; }
+    if (ch == EDITOR_FONT_ASCII_PAREN_RIGHT) { return GLYPH_PAREN_R; }
+    return GLYPH_EMPTY;
+}
+
+static const uint8_t *get_glyph(char ch)
+{
+    if (ch >= EDITOR_FONT_ASCII_LOWER_A && ch <= EDITOR_FONT_ASCII_LOWER_Z) {
+        ch = (char)(ch - EDITOR_FONT_CASE_DIFF);
+    }
+    if (ch >= EDITOR_FONT_ASCII_A && ch <= EDITOR_FONT_ASCII_Z) {
+        size_t idx = (size_t)(ch - EDITOR_FONT_ASCII_A);
+        return GLYPH_LETTERS[idx];
+    }
+    if (ch >= EDITOR_FONT_ASCII_0 && ch <= EDITOR_FONT_ASCII_9) {
+        size_t idx = (size_t)(ch - EDITOR_FONT_ASCII_0);
+        return GLYPH_DIGITS[idx];
+    }
+    return get_glyph_punct(ch);
+}
+
+void editor_font_draw_char(
+    uint32_t *pixels,
+    uint32_t screen_w,
+    uint32_t screen_h,
+    char ch,
+    int32_t dest_x,
+    int32_t dest_y,
+    uint32_t color,
+    int32_t scale)
+{
+    if (pixels == NULL || scale <= (int32_t)U32_ZERO) {
+        return;
+    }
+    const uint8_t *rows = get_glyph(ch);
+    for (int32_t r = (int32_t)U32_ZERO; r < EDITOR_FONT_CHAR_HEIGHT; r += (int32_t)U32_ONE) {
+        uint8_t row_bits = rows[r];
+        for (int32_t c = (int32_t)U32_ZERO; c < EDITOR_FONT_CHAR_WIDTH; c += (int32_t)U32_ONE) {
+            uint8_t mask = (uint8_t)(EDITOR_FONT_BIT_MASK_BASE << (EDITOR_FONT_CHAR_WIDTH - (int32_t)U32_ONE - c));
+            if ((row_bits & mask) == (uint8_t)U32_ZERO) {
+                continue;
+            }
+            for (int32_t sy = (int32_t)U32_ZERO; sy < scale; sy += (int32_t)U32_ONE) {
+                int32_t py = dest_y + (r * scale) + sy;
+                if (py < (int32_t)U32_ZERO || py >= (int32_t)screen_h) {
+                    continue;
+                }
+                size_t row_offset = (size_t)py * (size_t)screen_w;
+                for (int32_t sx = (int32_t)U32_ZERO; sx < scale; sx += (int32_t)U32_ONE) {
+                    int32_t px = dest_x + (c * scale) + sx;
+                    if (px >= (int32_t)U32_ZERO && px < (int32_t)screen_w) {
+                        pixels[row_offset + (size_t)px] = color;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void editor_font_draw_string(
+    uint32_t *pixels,
+    uint32_t screen_w,
+    uint32_t screen_h,
+    const char *text,
+    int32_t dest_x,
+    int32_t dest_y,
+    uint32_t color,
+    int32_t scale)
+{
+    if (pixels == NULL || text == NULL || scale <= (int32_t)U32_ZERO) {
+        return;
+    }
+    size_t len = strlen(text);
+    int32_t cur_x = dest_x;
+    for (size_t i = SIZE_ZERO; i < len; i += SIZE_ONE) {
+        char ch = text[i];
+        if (ch != EDITOR_FONT_ASCII_SPACE) {
+            editor_font_draw_char(pixels, screen_w, screen_h, ch, cur_x, dest_y, color, scale);
+        }
+        cur_x += EDITOR_FONT_TOTAL_ADVANCE * scale;
+    }
+}
+
+void editor_font_draw_uint32(
+    uint32_t *pixels,
+    uint32_t screen_w,
+    uint32_t screen_h,
+    uint32_t value,
+    int32_t dest_x,
+    int32_t dest_y,
+    uint32_t color,
+    int32_t scale)
+{
+    char buf[EDITOR_FONT_UINT_BUF_SIZE] = {0};
+    size_t pos = EDITOR_FONT_UINT_BUF_MAX;
+    buf[pos] = EDITOR_FONT_HEX_0;
+    if (value == U32_ZERO) {
+        pos -= SIZE_ONE;
+        buf[pos] = EDITOR_FONT_ASCII_0;
+    } else {
+        uint32_t tmp = value;
+        while (tmp > U32_ZERO && pos > SIZE_ZERO) {
+            pos -= SIZE_ONE;
+            buf[pos] = (char)(EDITOR_FONT_ASCII_0 + (tmp % EDITOR_FONT_BASE_TEN));
+            tmp /= EDITOR_FONT_BASE_TEN;
+        }
+    }
+    editor_font_draw_string(pixels, screen_w, screen_h, &buf[pos], dest_x, dest_y, color, scale);
+}
+
+int32_t editor_font_string_width(const char *text, int32_t scale)
+{
+    if (text == NULL || scale <= (int32_t)U32_ZERO) {
+        return (int32_t)U32_ZERO;
+    }
+    return (int32_t)strlen(text) * EDITOR_FONT_TOTAL_ADVANCE * scale;
+}
