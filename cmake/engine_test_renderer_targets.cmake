@@ -41,6 +41,15 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/core/test_camera_system_defs.h
     tests/renderer/core/test_camera_system.h
     tests/renderer/core/test_camera_system.c
+    tests/renderer/core/test_material_cache_defs.h
+    tests/renderer/core/test_material_cache.h
+    tests/renderer/core/test_material_cache.c
+    tests/renderer/core/test_render_queue_defs.h
+    tests/renderer/core/test_render_queue.h
+    tests/renderer/core/test_render_queue.c
+    tests/renderer/core/test_render_graph_defs.h
+    tests/renderer/core/test_render_graph.h
+    tests/renderer/core/test_render_graph.c
 )
 
 target_link_libraries(engine_test_runner

@@ -46,7 +46,7 @@ Implement the dimension-agnostic GPU rendering backbone: `RhiDevice` VTable abst
   - **Responsibility Scope**: Build `CameraFrameUniforms` (`view`, `projection`, `view_projection`, `inverse_view_projection`, `Frustum`) from `(Transform3DComponent, CameraComponent)` for both `CAMERA_PROJECTION_ORTHOGRAPHIC` (2D pixel-perfect / fixed-vertical-units / zoom) and `CAMERA_PROJECTION_PERSPECTIVE` (3D FOV), plus unified `camera_unproject_screen_to_ray3`.
   - **Mandatory Tests**: `tests/renderer/core/test_camera_system.h` & `.c` (verifying 2D ortho picking on `Z` layers AND 3D perspective ray divergence).
 
-- [ ] **`P5-T05` — Material State Cache, 64-Bit `RenderQueue` & Modular `RenderGraph`**
+- [x] **`P5-T05` — Material State Cache, 64-Bit `RenderQueue` & Modular `RenderGraph`**
   - **Deliverables**:
     - `src/renderer/core/material_cache.h` & `.c`
     - `src/renderer/core/render_queue.h` & `.c`

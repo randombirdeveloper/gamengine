@@ -1,0 +1,25 @@
+#ifndef TESTS_RENDERER_CORE_TEST_MATERIAL_CACHE_DEFS_H
+#define TESTS_RENDERER_CORE_TEST_MATERIAL_CACHE_DEFS_H
+
+#define TEST_MATERIAL_CACHE_SUITE_NAME "renderer_core.material_cache"
+#define TEST_MATERIAL_CACHE_CASE_DEDUP "material_cache_deduplication"
+#define TEST_MATERIAL_CACHE_CASE_GROWTH "material_cache_growth_and_guards"
+
+#define TEST_MAT_INIT_CAP (2U)
+#define TEST_MAT_PIPELINE_A (1U)
+#define TEST_MAT_TEXTURE_A (2U)
+#define TEST_MAT_SAMPLER_A (3U)
+#define TEST_MAT_FLAGS_A (10U)
+
+#define TEST_MAT_PIPELINE_B (4U)
+#define TEST_MAT_TEXTURE_B (5U)
+#define TEST_MAT_SAMPLER_B (6U)
+#define TEST_MAT_FLAGS_B (20U)
+
+#define TEST_MAT_GEN_A (1U)
+#define TEST_MAT_GEN_B (2U)
+
+#define TEST_MAT_OVERFLOW_COUNT (8U)
+#define TEST_MAT_INVALID_ID (9999U)
+
+#endif

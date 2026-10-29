@@ -100,6 +100,9 @@
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_resources.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_device.h"
 #include "renderer/core/test_camera_system.h"
+#include "renderer/core/test_material_cache.h"
+#include "renderer/core/test_render_queue.h"
+#include "renderer/core/test_render_graph.h"
 
 int main(int argc, char **argv)
 {
@@ -222,6 +225,9 @@ int main(int argc, char **argv)
     test_sdl_gpu_resources_register_suite(&runner);
     test_sdl_gpu_device_register_suite(&runner);
     test_camera_system_register_suite(&runner);
+    test_material_cache_register_suite(&runner);
+    test_render_queue_register_suite(&runner);
+    test_render_graph_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }

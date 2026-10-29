@@ -70,12 +70,20 @@ add_library(engine_renderer_core STATIC
     src/renderer/core/camera_defs.h
     src/renderer/core/camera_system.h
     src/renderer/core/camera_system.c
+    src/renderer/core/render_defs.h
+    src/renderer/core/material_cache.h
+    src/renderer/core/material_cache.c
+    src/renderer/core/render_queue.h
+    src/renderer/core/render_queue.c
+    src/renderer/core/render_graph.h
+    src/renderer/core/render_graph.c
 )
 
 add_dependencies(engine_renderer_core compliance_audit)
 
 target_link_libraries(engine_renderer_core
     PUBLIC
+        engine_rhi
         engine_math
         engine_foundation
     PRIVATE
