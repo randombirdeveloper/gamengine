@@ -29,6 +29,9 @@ add_library(engine_game STATIC
     src/game/dungeon_menu_defs.h
     src/game/dungeon_menu.h
     src/game/dungeon_menu.c
+    src/game/dungeon_ui_defs.h
+    src/game/dungeon_ui.h
+    src/game/dungeon_ui.c
     src/game/dungeon_view_defs.h
     src/game/dungeon_view.h
     src/game/dungeon_view.c

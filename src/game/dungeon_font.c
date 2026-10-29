@@ -58,6 +58,8 @@ static const uint8_t *get_glyph(char ch)
     static const uint8_t GLYPH_BR[DUNGEON_FONT_GLYPH_ROWS] = {DUNGEON_FONT_HEX_6, DUNGEON_FONT_HEX_2, DUNGEON_FONT_HEX_2, DUNGEON_FONT_HEX_2, DUNGEON_FONT_HEX_6, DUNGEON_FONT_HEX_0};
     static const uint8_t GLYPH_PCT[DUNGEON_FONT_GLYPH_ROWS] = {DUNGEON_FONT_HEX_9, DUNGEON_FONT_HEX_2, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_9, DUNGEON_FONT_HEX_0, DUNGEON_FONT_HEX_0};
     static const uint8_t GLYPH_PIPE[DUNGEON_FONT_GLYPH_ROWS] = {DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_0};
+    static const uint8_t GLYPH_AST[DUNGEON_FONT_GLYPH_ROWS] = {DUNGEON_FONT_HEX_0, DUNGEON_FONT_HEX_A, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_A, DUNGEON_FONT_HEX_0, DUNGEON_FONT_HEX_0};
+    static const uint8_t GLYPH_PLUS[DUNGEON_FONT_GLYPH_ROWS] = {DUNGEON_FONT_HEX_0, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_E, DUNGEON_FONT_HEX_4, DUNGEON_FONT_HEX_0, DUNGEON_FONT_HEX_0};
 
     char upper = (ch >= DUNGEON_FONT_ASCII_LOWER_A && ch <= DUNGEON_FONT_ASCII_LOWER_Z) ?
                  (char)(ch - DUNGEON_FONT_CASE_DIFF) : ch;
@@ -78,6 +80,8 @@ static const uint8_t *get_glyph(char ch)
     if (upper == DUNGEON_FONT_ASCII_BRACKET_RIGHT) return GLYPH_BR;
     if (upper == DUNGEON_FONT_ASCII_PERCENT) return GLYPH_PCT;
     if (upper == DUNGEON_FONT_ASCII_PIPE) return GLYPH_PIPE;
+    if (upper == DUNGEON_FONT_ASCII_ASTERISK) return GLYPH_AST;
+    if (upper == DUNGEON_FONT_ASCII_PLUS) return GLYPH_PLUS;
     return GLYPH_EMPTY;
 }
 
@@ -141,6 +145,33 @@ void dungeon_font_draw_string(
         }
         cur_x += DUNGEON_FONT_TOTAL_ADVANCE * scale;
     }
+}
+
+void dungeon_font_draw_uint32(
+    uint32_t *pixels,
+    uint32_t screen_w,
+    uint32_t screen_h,
+    uint32_t value,
+    int32_t dest_x,
+    int32_t dest_y,
+    uint32_t color,
+    int32_t scale)
+{
+    char buf[DUNGEON_FONT_UINT_BUF_SIZE] = {0};
+    size_t pos = DUNGEON_FONT_UINT_BUF_MAX;
+    buf[pos] = DUNGEON_FONT_HEX_0;
+    if (value == U32_ZERO) {
+        pos -= SIZE_ONE;
+        buf[pos] = DUNGEON_FONT_ASCII_0;
+    } else {
+        uint32_t tmp = value;
+        while (tmp > U32_ZERO && pos > SIZE_ZERO) {
+            pos -= SIZE_ONE;
+            buf[pos] = (char)(DUNGEON_FONT_ASCII_0 + (tmp % DUNGEON_FONT_BASE_TEN));
+            tmp /= DUNGEON_FONT_BASE_TEN;
+        }
+    }
+    dungeon_font_draw_string(pixels, screen_w, screen_h, &buf[pos], dest_x, dest_y, color, scale);
 }
 
 int32_t dungeon_font_string_width(const char *text, int32_t scale)

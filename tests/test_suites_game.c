@@ -11,6 +11,7 @@
 #include "game/test_dungeon_renderer.h"
 #include "game/test_dungeon_sprite.h"
 #include "game/test_dungeon_tile.h"
+#include "game/test_dungeon_ui.h"
 #include "game/test_dungeon_view.h"
 #include "game/test_dungeon_weapon.h"
 
@@ -29,5 +30,6 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_font_register_suite(runner);
     test_dungeon_sprite_register_suite(runner);
     test_dungeon_menu_register_suite(runner);
+    test_dungeon_ui_register_suite(runner);
     test_dungeon_view_register_suite(runner);
 }

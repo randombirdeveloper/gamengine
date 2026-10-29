@@ -1,0 +1,152 @@
+#ifndef GAME_DUNGEON_UI_DEFS_H
+#define GAME_DUNGEON_UI_DEFS_H
+
+#include <stdint.h>
+
+#define DUNGEON_UI_HP_X ((int32_t)16)
+#define DUNGEON_UI_HP_Y ((int32_t)14)
+#define DUNGEON_UI_HP_W ((int32_t)140)
+#define DUNGEON_UI_HP_H ((int32_t)14)
+#define DUNGEON_UI_FRAME_PAD ((int32_t)3)
+
+#define DUNGEON_UI_GOLD_X ((int32_t)16)
+#define DUNGEON_UI_GOLD_Y ((int32_t)36)
+#define DUNGEON_UI_COIN_SIZE ((int32_t)10)
+
+#define DUNGEON_UI_WEAPON_X ((int32_t)16)
+#define DUNGEON_UI_WEAPON_Y ((int32_t)296)
+#define DUNGEON_UI_WEAPON_W ((int32_t)190)
+#define DUNGEON_UI_WEAPON_H ((int32_t)52)
+#define DUNGEON_UI_BADGE_SIZE ((int32_t)16)
+
+#define DUNGEON_UI_POTION_X ((int32_t)218)
+#define DUNGEON_UI_POTION_Y ((int32_t)324)
+
+#define DUNGEON_UI_VICTORY_W ((int32_t)360)
+#define DUNGEON_UI_VICTORY_H ((int32_t)210)
+#define DUNGEON_UI_PARTICLE_COUNT ((uint32_t)24U)
+
+#define DUNGEON_UI_GAMEOVER_W ((int32_t)340)
+#define DUNGEON_UI_GAMEOVER_H ((int32_t)200)
+
+#define DUNGEON_UI_STR_HP "HP:"
+#define DUNGEON_UI_STR_SLASH "/"
+#define DUNGEON_UI_STR_GOLD "ALTIN: "
+#define DUNGEON_UI_STR_WEAPON "SILAH: "
+#define DUNGEON_UI_STR_DMG "HASAR: "
+#define DUNGEON_UI_STR_UPGRADE "[E] GELISTIR ("
+#define DUNGEON_UI_STR_UPGRADE_MAX "[SON SEVIYE]"
+#define DUNGEON_UI_STR_ALTIN " ALTIN)"
+#define DUNGEON_UI_STR_POTION "[1] IKSIR: "
+#define DUNGEON_UI_STR_ADET " ADET"
+
+#define DUNGEON_UI_STR_VICTORY "*** ZAFER! ***"
+#define DUNGEON_UI_STR_VICTORY_SUB "EJDERHA YENILDI!"
+#define DUNGEON_UI_STR_VICTORY_CLEARED "ZINDAN TEMIZLENDI"
+
+#define DUNGEON_UI_STR_GAMEOVER "*** YENILGI ***"
+#define DUNGEON_UI_STR_GAMEOVER_SUB "KAHRAMAN DUSTU..."
+#define DUNGEON_UI_STR_FINAL_GOLD "TOPLANAN ALTIN: "
+
+#define DUNGEON_UI_STR_PROMPT_RESTART "> YENIDEN BASLA: [R] <"
+#define DUNGEON_UI_STR_PROMPT_RETRY "> TEKRAR DENE: [R] <"
+#define DUNGEON_UI_STR_PROMPT_MENU "> MENU ICIN [ESC] <"
+
+#define DUNGEON_UI_STR_WPN_0 "BICAK"
+#define DUNGEON_UI_STR_WPN_1 "KILIC"
+#define DUNGEON_UI_STR_WPN_2 "BALTA"
+#define DUNGEON_UI_STR_WPN_3 "BUYUK KILIC"
+#define DUNGEON_UI_STR_WPN_4 "SAVAS CEKICI"
+
+#define DUNGEON_UI_HEX_CARD_BG ((uint32_t)0x16131CU)
+#define DUNGEON_UI_HEX_CARD_BORDER ((uint32_t)0x8E6D3EU)
+#define DUNGEON_UI_HEX_CARD_BORDER_DARK ((uint32_t)0x423118U)
+#define DUNGEON_UI_HEX_CARD_BORDER_LIGHT ((uint32_t)0xD4AF37U)
+#define DUNGEON_UI_HEX_HP_BORDER ((uint32_t)0x555555U)
+#define DUNGEON_UI_HEX_HP_TRACK ((uint32_t)0x3A1010U)
+#define DUNGEON_UI_HEX_HP_GREEN ((uint32_t)0x2ECC71U)
+#define DUNGEON_UI_HEX_HP_SHINE ((uint32_t)0xA9DFBFU)
+#define DUNGEON_UI_HEX_GOLD ((uint32_t)0xF1C40FU)
+#define DUNGEON_UI_HEX_GOLD_DARK ((uint32_t)0xB7950BU)
+#define DUNGEON_UI_HEX_GOLD_LIGHT ((uint32_t)0xF9E79FU)
+#define DUNGEON_UI_HEX_WHITE ((uint32_t)0xECF0F1U)
+#define DUNGEON_UI_HEX_GRAY ((uint32_t)0x95A5A6U)
+#define DUNGEON_UI_HEX_CYAN ((uint32_t)0x00E5FFU)
+#define DUNGEON_UI_HEX_CRIMSON ((uint32_t)0xC0392BU)
+#define DUNGEON_UI_HEX_BLOOD_TINT ((uint32_t)0x500C0CU)
+#define DUNGEON_UI_HEX_VICTORY_BANNER ((uint32_t)0xD4AC0DU)
+
+#define DUNGEON_UI_HEX_ENCHANT_NONE ((uint32_t)0x7F8C8DU)
+#define DUNGEON_UI_HEX_ENCHANT_FIRE ((uint32_t)0xFF5722U)
+#define DUNGEON_UI_HEX_ENCHANT_ICE ((uint32_t)0x00E5FFU)
+#define DUNGEON_UI_HEX_ENCHANT_LIGHTNING ((uint32_t)0xFFEB3BU)
+#define DUNGEON_UI_HEX_ENCHANT_POISON ((uint32_t)0x00E676U)
+#define DUNGEON_UI_HEX_ENCHANT_VOID ((uint32_t)0xBA68C8U)
+
+#define DUNGEON_UI_HEX_PARTICLE_1 ((uint32_t)0xF1C40FU)
+#define DUNGEON_UI_HEX_PARTICLE_2 ((uint32_t)0x00E5FFU)
+#define DUNGEON_UI_HEX_PARTICLE_3 ((uint32_t)0xFF5722U)
+#define DUNGEON_UI_HEX_PARTICLE_4 ((uint32_t)0x2ECC71U)
+
+#define DUNGEON_UI_FONT_SCALE_1 ((int32_t)1)
+#define DUNGEON_UI_FONT_SCALE_2 ((int32_t)2)
+
+#define DUNGEON_UI_INT_0 ((int32_t)0)
+#define DUNGEON_UI_INT_1 ((int32_t)1)
+#define DUNGEON_UI_INT_2 ((int32_t)2)
+#define DUNGEON_UI_INT_3 ((int32_t)3)
+#define DUNGEON_UI_INT_4 ((int32_t)4)
+#define DUNGEON_UI_INT_5 ((int32_t)5)
+#define DUNGEON_UI_INT_6 ((int32_t)6)
+#define DUNGEON_UI_INT_7 ((int32_t)7)
+#define DUNGEON_UI_INT_8 ((int32_t)8)
+#define DUNGEON_UI_INT_9 ((int32_t)9)
+#define DUNGEON_UI_INT_10 ((int32_t)10)
+#define DUNGEON_UI_INT_12 ((int32_t)12)
+#define DUNGEON_UI_INT_14 ((int32_t)14)
+#define DUNGEON_UI_INT_16 ((int32_t)16)
+#define DUNGEON_UI_INT_18 ((int32_t)18)
+#define DUNGEON_UI_INT_20 ((int32_t)20)
+#define DUNGEON_UI_INT_24 ((int32_t)24)
+#define DUNGEON_UI_INT_28 ((int32_t)28)
+#define DUNGEON_UI_INT_30 ((int32_t)30)
+#define DUNGEON_UI_INT_32 ((int32_t)32)
+#define DUNGEON_UI_INT_36 ((int32_t)36)
+#define DUNGEON_UI_INT_40 ((int32_t)40)
+#define DUNGEON_UI_INT_44 ((int32_t)44)
+#define DUNGEON_UI_INT_48 ((int32_t)48)
+#define DUNGEON_UI_INT_52 ((int32_t)52)
+#define DUNGEON_UI_INT_55 ((int32_t)55)
+#define DUNGEON_UI_INT_60 ((int32_t)60)
+#define DUNGEON_UI_INT_70 ((int32_t)70)
+#define DUNGEON_UI_INT_80 ((int32_t)80)
+#define DUNGEON_UI_INT_86 ((int32_t)86)
+#define DUNGEON_UI_INT_90 ((int32_t)90)
+#define DUNGEON_UI_INT_100 ((int32_t)100)
+#define DUNGEON_UI_INT_110 ((int32_t)110)
+#define DUNGEON_UI_INT_120 ((int32_t)120)
+#define DUNGEON_UI_INT_130 ((int32_t)130)
+#define DUNGEON_UI_INT_140 ((int32_t)140)
+#define DUNGEON_UI_INT_150 ((int32_t)150)
+#define DUNGEON_UI_INT_155 ((int32_t)155)
+#define DUNGEON_UI_INT_160 ((int32_t)160)
+#define DUNGEON_UI_INT_165 ((int32_t)165)
+#define DUNGEON_UI_INT_170 ((int32_t)170)
+#define DUNGEON_UI_INT_180 ((int32_t)180)
+
+#define DUNGEON_UI_U32_0 (0U)
+#define DUNGEON_UI_U32_1 (1U)
+#define DUNGEON_UI_U32_2 (2U)
+#define DUNGEON_UI_U32_3 (3U)
+#define DUNGEON_UI_U32_4 (4U)
+#define DUNGEON_UI_U32_5 (5U)
+#define DUNGEON_UI_U32_6 (6U)
+
+#define DUNGEON_UI_F32_ZERO ((float)0.0f)
+#define DUNGEON_UI_F32_HALF ((float)0.5f)
+#define DUNGEON_UI_F32_ONE ((float)1.0f)
+#define DUNGEON_UI_F32_TWO ((float)2.0f)
+#define DUNGEON_UI_F32_THREE ((float)3.0f)
+#define DUNGEON_UI_F32_FOUR ((float)4.0f)
+
+#endif

@@ -40,6 +40,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_menu_defs.h
     tests/game/test_dungeon_menu.h
     tests/game/test_dungeon_menu.c
+    tests/game/test_dungeon_ui_defs.h
+    tests/game/test_dungeon_ui.h
+    tests/game/test_dungeon_ui.c
     tests/game/test_dungeon_view_defs.h
     tests/game/test_dungeon_view.h
     tests/game/test_dungeon_view.c

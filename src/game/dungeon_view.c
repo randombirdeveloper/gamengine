@@ -4,6 +4,7 @@
 #include "game/dungeon_menu.h"
 #include "game/dungeon_sprite.h"
 #include "game/dungeon_tile.h"
+#include "game/dungeon_ui.h"
 #include "memory/memory_defs.h"
 
 struct DungeonView {
@@ -125,31 +126,14 @@ static void view_render_entities(DungeonView *v, const DungeonGame *game, float 
     dungeon_sprite_draw(v->pixels, v->width, v->height, DUNGEON_SPRITE_TYPE_KNIGHT, px, py, pframe, pflip, glow_hex);
 }
 
-static void view_render_hud(DungeonView *v, const DungeonGame *game)
-{
-    view_fill_rect(v, DUNGEON_VIEW_HUD_X - (int32_t)DUNGEON_U32_FOUR, DUNGEON_VIEW_HUD_Y - (int32_t)DUNGEON_U32_FOUR, DUNGEON_VIEW_BAR_WIDTH + (int32_t)DUNGEON_U32_EIGHT, DUNGEON_VIEW_BAR_HEIGHT + (int32_t)DUNGEON_U32_EIGHT, DUNGEON_HEX_PANEL_BG);
-    view_stroke_rect(v, DUNGEON_VIEW_HUD_X - (int32_t)DUNGEON_U32_FOUR, DUNGEON_VIEW_HUD_Y - (int32_t)DUNGEON_U32_FOUR, DUNGEON_VIEW_BAR_WIDTH + (int32_t)DUNGEON_U32_EIGHT, DUNGEON_VIEW_BAR_HEIGHT + (int32_t)DUNGEON_U32_EIGHT, DUNGEON_HEX_PANEL_BORDER);
-    int32_t hp_fill = (int32_t)((game->player.health / game->player.max_health) * (float)DUNGEON_VIEW_BAR_WIDTH);
-    view_fill_rect(v, DUNGEON_VIEW_HUD_X, DUNGEON_VIEW_HUD_Y, DUNGEON_VIEW_BAR_WIDTH, DUNGEON_VIEW_BAR_HEIGHT, DUNGEON_HEX_HP_RED);
-    view_fill_rect(v, DUNGEON_VIEW_HUD_X, DUNGEON_VIEW_HUD_Y, hp_fill, DUNGEON_VIEW_BAR_HEIGHT, DUNGEON_HEX_HP_GREEN);
-
-    int32_t weapon_y = (int32_t)v->height - (int32_t)DUNGEON_U32_THIRTY;
-    view_fill_rect(v, DUNGEON_VIEW_HUD_X - (int32_t)DUNGEON_U32_FOUR, weapon_y - (int32_t)DUNGEON_U32_FOUR, DUNGEON_VIEW_BAR_WIDTH + (int32_t)DUNGEON_U32_EIGHT, (int32_t)DUNGEON_U32_TWENTY, DUNGEON_HEX_PANEL_BG);
-    view_stroke_rect(v, DUNGEON_VIEW_HUD_X - (int32_t)DUNGEON_U32_FOUR, weapon_y - (int32_t)DUNGEON_U32_FOUR, DUNGEON_VIEW_BAR_WIDTH + (int32_t)DUNGEON_U32_EIGHT, (int32_t)DUNGEON_U32_TWENTY, DUNGEON_HEX_PANEL_BORDER);
-    uint32_t enchant_hex = view_get_enchant_hex(game->inventory.weapon.enchantment);
-    view_fill_rect(v, DUNGEON_VIEW_HUD_X, weapon_y, (int32_t)DUNGEON_U32_TWELVE, (int32_t)DUNGEON_U32_TWELVE, enchant_hex);
-    for (uint32_t t = DUNGEON_U32_ZERO; t <= game->inventory.weapon.tier; t += DUNGEON_U32_ONE) {
-        view_fill_rect(v, DUNGEON_VIEW_HUD_X + (int32_t)DUNGEON_U32_SIXTEEN + ((int32_t)t * (int32_t)DUNGEON_U32_FOURTEEN), weapon_y + (int32_t)DUNGEON_U32_TWO, (int32_t)DUNGEON_U32_TEN, (int32_t)DUNGEON_U32_EIGHT, DUNGEON_HEX_GOLD);
-    }
-}
-
 static void view_render_minimap(DungeonView *v, const DungeonGame *game)
 {
     int32_t mx = DUNGEON_VIEW_MINIMAP_X;
     int32_t my = DUNGEON_VIEW_MINIMAP_Y;
     int32_t msz = DUNGEON_VIEW_MINIMAP_SIZE;
     view_fill_rect(v, mx, my, msz, msz, DUNGEON_HEX_FOG);
-    view_stroke_rect(v, mx, my, msz, msz, DUNGEON_HEX_BRICK_MAIN);
+    view_stroke_rect(v, mx, my, msz, msz, DUNGEON_HEX_PANEL_BORDER);
+    view_stroke_rect(v, mx - (int32_t)DUNGEON_U32_ONE, my - (int32_t)DUNGEON_U32_ONE, msz + (int32_t)DUNGEON_U32_TWO, msz + (int32_t)DUNGEON_U32_TWO, DUNGEON_HEX_GOLD);
     for (uint32_t r = DUNGEON_U32_ZERO; r < DUNGEON_GRID_HEIGHT; r += DUNGEON_U32_ONE) {
         for (uint32_t c = DUNGEON_U32_ZERO; c < DUNGEON_GRID_WIDTH; c += DUNGEON_U32_ONE) {
             if (!dungeon_minimap_is_explored(&game->minimap, c, r)) {
@@ -171,8 +155,11 @@ static void view_render_minimap(DungeonView *v, const DungeonGame *game)
         uint32_t er = DUNGEON_U32_ZERO;
         if (dungeon_matrix_world_to_tile(e->position.x, e->position.y, &ec, &er) == ENGINE_RESULT_OK) {
             if (dungeon_minimap_is_explored(&game->minimap, ec, er)) {
-                uint32_t dot_col = (e->type == DUNGEON_ENEMY_TYPE_BOSS) ? DUNGEON_HEX_BOSS : DUNGEON_HEX_HP_RED;
-                view_fill_rect(v, mx + (int32_t)(ec * DUNGEON_U32_TWO), my + (int32_t)(er * DUNGEON_U32_TWO), (int32_t)DUNGEON_U32_THREE, (int32_t)DUNGEON_U32_THREE, dot_col);
+                if (e->type == DUNGEON_ENEMY_TYPE_BOSS) {
+                    view_fill_rect(v, mx + (int32_t)(ec * DUNGEON_U32_TWO) - (int32_t)DUNGEON_U32_ONE, my + (int32_t)(er * DUNGEON_U32_TWO) - (int32_t)DUNGEON_U32_ONE, (int32_t)DUNGEON_U32_FOUR, (int32_t)DUNGEON_U32_FOUR, DUNGEON_HEX_BOSS);
+                } else {
+                    view_fill_rect(v, mx + (int32_t)(ec * DUNGEON_U32_TWO), my + (int32_t)(er * DUNGEON_U32_TWO), (int32_t)DUNGEON_U32_THREE, (int32_t)DUNGEON_U32_THREE, DUNGEON_HEX_HP_RED);
+                }
             }
         }
     }
@@ -231,8 +218,16 @@ EngineResult dungeon_view_render(DungeonView *view, const DungeonGame *game, Pla
     float cam_y = game->player.position.y - ((float)view->height * DUNGEON_VIEW_HALF_F32);
     view_render_tiles(view, game, cam_x, cam_y);
     view_render_entities(view, game, cam_x, cam_y);
-    view_render_hud(view, game);
-    view_render_minimap(view, game);
+
+    if (game->state == DUNGEON_STATE_PLAYING || game->state == DUNGEON_STATE_INVENTORY) {
+        dungeon_ui_render_hud(view->pixels, view->width, view->height, game);
+        view_render_minimap(view, game);
+    } else if (game->state == DUNGEON_STATE_VICTORY) {
+        dungeon_ui_render_victory(view->pixels, view->width, view->height, game, view->elapsed_time);
+    } else if (game->state == DUNGEON_STATE_GAME_OVER) {
+        dungeon_ui_render_game_over(view->pixels, view->width, view->height, game, view->elapsed_time);
+    }
+
     if (game->menu != NULL) {
         dungeon_menu_render(game->menu, view->pixels, view->width, view->height);
         dungeon_menu_apply_crt(game->menu, view->pixels, view->width, view->height);

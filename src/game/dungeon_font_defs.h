@@ -50,6 +50,12 @@
 #define DUNGEON_FONT_ASCII_BRACKET_RIGHT ((char)']')
 #define DUNGEON_FONT_ASCII_PERCENT ((char)'%')
 #define DUNGEON_FONT_ASCII_PIPE ((char)'|')
+#define DUNGEON_FONT_ASCII_ASTERISK ((char)'*')
+#define DUNGEON_FONT_ASCII_PLUS ((char)'+')
 #define DUNGEON_FONT_CASE_DIFF ((char)('a' - 'A'))
+
+#define DUNGEON_FONT_UINT_BUF_SIZE ((size_t)16U)
+#define DUNGEON_FONT_UINT_BUF_MAX ((size_t)15U)
+#define DUNGEON_FONT_BASE_TEN ((uint32_t)10U)
 
 #endif
