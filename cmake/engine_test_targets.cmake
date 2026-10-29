@@ -191,6 +191,9 @@ add_executable(engine_test_runner
     tests/integration/test_headless_platform_input_audio_defs.h
     tests/integration/test_headless_platform_input_audio.h
     tests/integration/test_headless_platform_input_audio.c
+    tests/debug/test_telemetry_tracker_defs.h
+    tests/debug/test_telemetry_tracker.h
+    tests/debug/test_telemetry_tracker.c
 )
 
 add_dependencies(engine_test_runner compliance_audit)
@@ -202,6 +205,7 @@ target_include_directories(engine_test_runner
 
 target_link_libraries(engine_test_runner
     PRIVATE
+        engine_debug
         engine_ecs
         engine_math
         engine_backend_sdl3

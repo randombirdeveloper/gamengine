@@ -125,6 +125,21 @@ target_link_libraries(engine_data
         engine_strict_c17_flags
 )
 
+add_library(engine_debug STATIC
+    src/debug/debug_defs.h
+    src/debug/telemetry_tracker.h
+    src/debug/telemetry_tracker.c
+)
+
+add_dependencies(engine_debug compliance_audit)
+
+target_link_libraries(engine_debug
+    PUBLIC
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)
+
 add_library(engine_platform_input_audio STATIC
     src/platform/platform_defs.h
     src/platform/platform_scancode_defs.h

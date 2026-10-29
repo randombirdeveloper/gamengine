@@ -8,7 +8,7 @@ Harden the 2D engine to commercial production quality through deterministic inpu
 
 ## Track A — Responsibility: `ROLE-SIM` (Telemetry, Profiler & Deterministic Replay Engineer)
 
-- [ ] **`P7-T01` — Frame Telemetry Collector & Memory/Draw-Call Budget Monitor**
+- [x] **`P7-T01` — Frame Telemetry Collector & Memory/Draw-Call Budget Monitor**
   - **Deliverables**:
     - `src/debug/debug_defs.h`
     - `src/debug/telemetry_tracker.h` & `.c`
