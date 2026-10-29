@@ -6,8 +6,8 @@
 - **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
-- **Subsystem Milestone**: Phases 1 through 13 complete; Phase 14 Editor Core & Viewport pipeline active: EditorContext lifecycle (2D/3D mode transitions, play/step simulation), EditorHistory undo/redo command queue, EditorDockspace layout engine, EditorCamera (seamless 2D orthographic pan/zoom & 3D perspective orbit/pan/zoom with screen-to-ray projection), EditorGizmo (transform handles, raycast axis hit testing), EditorPicker (screen raycast to AABB3 entity hit resolution), EditorGrid (dimension-adaptive 2D/3D grid with snap calculation), EditorPanelHierarchy (entity tree, parenting, selection, visibility, search filtering), and EditorPanelInspector (component reflection, dynamic field inspection, expand toggling). Visual Scripting (Blueprint Subsystem) operational: BlueprintNode container & pin typing, BlueprintGraph DAG connection routing and cycle validation, BlueprintCompiler linear bytecode generator, and BlueprintVm step/run deterministic interpreter with host action callbacks. Dual-track Scripting Bridge operational: ScriptContext runtime lifecycle, script file registration via `@scripts://` logical VFS mounts, native function bindings, and reflection bridging for ECS and spatial math.
-- **Test Metrics**: 203 suites, 480 cases, 587,990 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Subsystem Milestone**: Phases 1 through 13 complete; Phase 14 Editor Core & Viewport pipeline active: EditorContext lifecycle (2D/3D mode transitions, play/step simulation), EditorHistory undo/redo command queue, EditorDockspace layout engine, EditorCamera (seamless 2D orthographic pan/zoom & 3D perspective orbit/pan/zoom with screen-to-ray projection), EditorGizmo (transform handles, raycast axis hit testing), EditorPicker (screen raycast to AABB3 entity hit resolution), EditorGrid (dimension-adaptive 2D/3D grid with snap calculation), EditorPanelHierarchy (entity tree, parenting, selection, visibility, search filtering), and EditorPanelInspector (component reflection, dynamic field inspection, expand toggling). Visual Scripting (Blueprint Subsystem) operational: BlueprintNode container & pin typing, BlueprintGraph DAG connection routing and cycle validation, BlueprintCompiler linear bytecode generator, and BlueprintVm step/run deterministic interpreter with host action callbacks. Dual-track Scripting Bridge operational: ScriptContext runtime lifecycle, script file registration via `@scripts://` logical VFS mounts, native function bindings, and reflection bridging for ECS and spatial math. Ready-Made Gameplay Systems operational: CharacterController (2D/3D sprint controller, stamina drain/recovery dynamics, jump impulse, airborne gravity), and InventorySystem (extensible item registry, stackable grid slots, stack split/merge, weight-capacity limits, slot swapping).
+- **Test Metrics**: 205 suites, 488 cases, 588,170 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -30,7 +30,7 @@
 
 ---
 
-## 3. Subsystem Domain Topology (22 Domains)
+## 3. Subsystem Domain Topology (23 Domains)
 
 | Domain | C/H | Primary Structs | Architectural Responsibility |
 | :--- | :--- | :--- | :--- |
@@ -56,6 +56,7 @@
 | `src/editor` | 9/10 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, scene hierarchy, component inspector |
 | `src/blueprint` | 4/5 | `BlueprintNode`, `BlueprintGraph`, `BlueprintCompiler`, `BlueprintVm` | Visual scripting node graph DAG, pin type checking, bytecode compilation, deterministic VM execution |
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
+| `src/gameplay` | 2/3 | `CharacterControllerState`, `InventoryContainer`, `InventoryItem`, `InventorySlot` | 2D/3D sprint controller, stamina dynamics, jump impulse, stackable slot inventory, weight limits |
 
 ---
 
