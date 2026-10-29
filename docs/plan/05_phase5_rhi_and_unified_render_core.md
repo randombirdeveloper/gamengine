@@ -72,7 +72,7 @@ Implement the dimension-agnostic GPU rendering backbone: `RhiDevice` VTable abst
 
 ## Track C — Responsibility: `ROLE-QA` (Headless RHI Pipeline Verification)
 
-- [ ] **`P5-T07` — Headless `RenderGraph` + `CameraSystem` + `AssetRegistry` Integration Suite**
+- [x] **`P5-T07` — Headless `RenderGraph` + `CameraSystem` + `AssetRegistry` Integration Suite**
   - **Deliverables**: `tests/integration/test_headless_rhi_render_graph.h` & `.c`.
   - **Dependencies**: `P5-T05`, `P5-T06`.
   - **Responsibility Scope**: Execute multi-frame headless render passes over `MockRhiBackend`, verify sort-key batching stability, verify camera frustum culling drops out-of-frustum `AABB3` items, test hot-reload of a shader asset, and confirm `0` leaked CPU bytes and `0` leaked GPU handles.

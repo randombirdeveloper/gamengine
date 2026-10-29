@@ -54,6 +54,7 @@
 #include "integration/test_headless_platform_input_audio.h"
 #include "integration/test_vfs_config_i18n_pipeline.h"
 #include "integration/test_ecs_scene_asset_roundtrip.h"
+#include "integration/test_headless_rhi_render_graph.h"
 #include "log/test_log_context.h"
 #include "log/test_log_sink_memory.h"
 #include "log/test_log_sink_vfs.h"
@@ -234,6 +235,7 @@ int main(int argc, char **argv)
     test_material_cache_register_suite(&runner);
     test_render_queue_register_suite(&runner);
     test_render_graph_register_suite(&runner);
+    test_headless_rhi_render_graph_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }

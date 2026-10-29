@@ -50,6 +50,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/core/test_render_graph_defs.h
     tests/renderer/core/test_render_graph.h
     tests/renderer/core/test_render_graph.c
+    tests/integration/test_headless_rhi_render_graph_defs.h
+    tests/integration/test_headless_rhi_render_graph.h
+    tests/integration/test_headless_rhi_render_graph.c
 )
 
 target_link_libraries(engine_test_runner
