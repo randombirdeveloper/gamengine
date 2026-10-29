@@ -1,0 +1,24 @@
+#ifndef TESTS_EDITOR_TEST_EDITOR_HISTORY_DEFS_H
+#define TESTS_EDITOR_TEST_EDITOR_HISTORY_DEFS_H
+
+#define TEST_EDITOR_HISTORY_SUITE_NAME "editor.history"
+#define TEST_CASE_EDITOR_HISTORY_INIT "editor_history_init_and_push"
+#define TEST_CASE_EDITOR_HISTORY_UNDO_REDO "editor_history_undo_and_redo"
+#define TEST_CASE_EDITOR_HISTORY_CAPACITY "editor_history_capacity_overflow"
+#define TEST_CASE_EDITOR_HISTORY_INVALID "editor_history_invalid_arguments"
+
+#define TEST_HIST_CMD_TRANSLATE 101U
+#define TEST_HIST_CMD_COLOR 102U
+
+#define TEST_HIST_SLOT_INDEX 15U
+#define TEST_HIST_GENERATION 2U
+#define TEST_HIST_RESOURCE_TYPE 4U
+
+#define TEST_HIST_VAL_INIT 10U
+#define TEST_HIST_VAL_FIRST 25U
+#define TEST_HIST_VAL_SECOND 50U
+#define TEST_HIST_VAL_THIRD 75U
+
+#define TEST_HIST_LOOP_COUNT 70U
+
+#endif

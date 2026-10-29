@@ -1,0 +1,28 @@
+#ifndef TESTS_EDITOR_TEST_EDITOR_DOCKSPACE_DEFS_H
+#define TESTS_EDITOR_TEST_EDITOR_DOCKSPACE_DEFS_H
+
+#define TEST_EDITOR_DOCKSPACE_SUITE_NAME "editor.dockspace"
+#define TEST_CASE_EDITOR_DOCK_INIT "editor_dockspace_init_and_register"
+#define TEST_CASE_EDITOR_DOCK_CALC "editor_dockspace_layout_calculation"
+#define TEST_CASE_EDITOR_DOCK_TOGGLE "editor_dockspace_panel_toggle"
+#define TEST_CASE_EDITOR_DOCK_INVALID "editor_dockspace_invalid_arguments"
+
+#define TEST_DOCK_CONTAINER_X 0.0f
+#define TEST_DOCK_CONTAINER_Y 0.0f
+#define TEST_DOCK_CONTAINER_W 1920.0f
+#define TEST_DOCK_CONTAINER_H 1080.0f
+
+#define TEST_DOCK_PANEL_ID_HIERARCHY 1U
+#define TEST_DOCK_PANEL_ID_INSPECTOR 2U
+#define TEST_DOCK_PANEL_ID_VIEWPORT 3U
+#define TEST_DOCK_PANEL_ID_CONSOLE 4U
+#define TEST_DOCK_PANEL_ID_UNKNOWN 99U
+
+#define TEST_DOCK_NAME_HIERARCHY "Hierarchy"
+#define TEST_DOCK_NAME_INSPECTOR "Inspector"
+#define TEST_DOCK_NAME_VIEWPORT "Viewport"
+#define TEST_DOCK_NAME_CONSOLE "Console"
+
+#define TEST_DOCK_TOLERANCE 0.01f
+
+#endif
