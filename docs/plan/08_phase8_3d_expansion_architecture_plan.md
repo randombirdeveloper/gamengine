@@ -81,7 +81,7 @@ Prove and execute the engine's **2D-First, 3D-Ready** architectural guarantee: a
 
 ## Track D — Responsibility: `ROLE-QA` (Mixed 2D/3D Hybrid Verification Gate)
 
-- [ ] **`P8-T06` — Hybrid 3D World + 2D Billboards + Localized 2D HUD Integration Suite**
+- [x] **`P8-T06` — Hybrid 3D World + 2D Billboards + Localized 2D HUD Integration Suite**
   - **Deliverables**:
     - `data/scenes/vertical_slice_3d.scene`
     - `tests/integration/test_3d_expansion_zero_regression.h` & `.c`

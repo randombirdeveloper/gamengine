@@ -176,6 +176,9 @@ target_sources(engine_test_runner PRIVATE
     tests/integration/test_corrupt_data_resilience_defs.h
     tests/integration/test_corrupt_data_resilience.h
     tests/integration/test_corrupt_data_resilience.c
+    tests/integration/test_3d_expansion_zero_regression_defs.h
+    tests/integration/test_3d_expansion_zero_regression.h
+    tests/integration/test_3d_expansion_zero_regression.c
 )
 
 target_link_libraries(engine_test_runner
