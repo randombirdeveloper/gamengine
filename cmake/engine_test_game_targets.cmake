@@ -31,6 +31,15 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_renderer_defs.h
     tests/game/test_dungeon_renderer.h
     tests/game/test_dungeon_renderer.c
+    tests/game/test_dungeon_font_defs.h
+    tests/game/test_dungeon_font.h
+    tests/game/test_dungeon_font.c
+    tests/game/test_dungeon_sprite_defs.h
+    tests/game/test_dungeon_sprite.h
+    tests/game/test_dungeon_sprite.c
+    tests/game/test_dungeon_menu_defs.h
+    tests/game/test_dungeon_menu.h
+    tests/game/test_dungeon_menu.c
     tests/game/test_dungeon_view_defs.h
     tests/game/test_dungeon_view.h
     tests/game/test_dungeon_view.c

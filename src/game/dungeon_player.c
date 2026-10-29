@@ -16,6 +16,7 @@ EngineResult dungeon_player_init(
     player->attack_cooldown = DUNGEON_F32_ZERO;
     player->swing_timer = DUNGEON_F32_ZERO;
     player->is_attacking = false;
+    player->is_moving = false;
     return ENGINE_RESULT_OK;
 }
 
@@ -49,8 +50,10 @@ EngineResult dungeon_player_move(
     }
     float length_sq = (input_axis_x * input_axis_x) + (input_axis_y * input_axis_y);
     if (length_sq <= DUNGEON_F32_ZERO) {
+        player->is_moving = false;
         return ENGINE_RESULT_OK;
     }
+    player->is_moving = true;
     float inv_len = DUNGEON_F32_ONE / sqrtf(length_sq);
     float normal_x = input_axis_x * inv_len;
     float normal_y = input_axis_y * inv_len;
@@ -87,7 +90,9 @@ EngineResult dungeon_player_start_attack(DungeonPlayer *player)
     return ENGINE_RESULT_OK;
 }
 
-EngineResult dungeon_player_update(DungeonPlayer *player, float delta_seconds)
+EngineResult dungeon_player_update(
+    DungeonPlayer *player,
+    float delta_seconds)
 {
     if (player == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -98,19 +103,21 @@ EngineResult dungeon_player_update(DungeonPlayer *player, float delta_seconds)
             player->attack_cooldown = DUNGEON_F32_ZERO;
         }
     }
-    if (player->swing_timer > DUNGEON_F32_ZERO) {
+    if (player->is_attacking) {
         player->swing_timer -= delta_seconds;
         if (player->swing_timer <= DUNGEON_F32_ZERO) {
-            player->swing_timer = DUNGEON_F32_ZERO;
             player->is_attacking = false;
+            player->swing_timer = DUNGEON_F32_ZERO;
         }
     }
     return ENGINE_RESULT_OK;
 }
 
-EngineResult dungeon_player_take_damage(DungeonPlayer *player, float damage)
+EngineResult dungeon_player_take_damage(
+    DungeonPlayer *player,
+    float damage)
 {
-    if (player == NULL) {
+    if (player == NULL || damage < DUNGEON_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     player->health -= damage;
@@ -120,9 +127,11 @@ EngineResult dungeon_player_take_damage(DungeonPlayer *player, float damage)
     return ENGINE_RESULT_OK;
 }
 
-EngineResult dungeon_player_heal(DungeonPlayer *player, float heal_amount)
+EngineResult dungeon_player_heal(
+    DungeonPlayer *player,
+    float heal_amount)
 {
-    if (player == NULL) {
+    if (player == NULL || heal_amount < DUNGEON_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     player->health += heal_amount;
@@ -134,33 +143,27 @@ EngineResult dungeon_player_heal(DungeonPlayer *player, float heal_amount)
 
 EngineResult dungeon_player_get_attack_hitbox(
     const DungeonPlayer *player,
-    float reach,
+    float weapon_reach,
     Vec3 *out_center,
     float *out_radius)
 {
     if (player == NULL || out_center == NULL || out_radius == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    float offset_distance = reach * DUNGEON_F32_HALF;
+    float offset_dist = weapon_reach * DUNGEON_F32_HALF;
     float offset_x = DUNGEON_F32_ZERO;
     float offset_y = DUNGEON_F32_ZERO;
 
-    switch (player->facing_direction) {
-    case DUNGEON_DIR_EAST:
-        offset_x = offset_distance;
-        break;
-    case DUNGEON_DIR_WEST:
-        offset_x = -offset_distance;
-        break;
-    case DUNGEON_DIR_SOUTH:
-        offset_y = offset_distance;
-        break;
-    case DUNGEON_DIR_NORTH:
-    default:
-        offset_y = -offset_distance;
-        break;
+    if (player->facing_direction == DUNGEON_DIR_EAST) {
+        offset_x = offset_dist;
+    } else if (player->facing_direction == DUNGEON_DIR_WEST) {
+        offset_x = -offset_dist;
+    } else if (player->facing_direction == DUNGEON_DIR_SOUTH) {
+        offset_y = offset_dist;
+    } else if (player->facing_direction == DUNGEON_DIR_NORTH) {
+        offset_y = -offset_dist;
     }
     *out_center = vec3_create(player->position.x + offset_x, player->position.y + offset_y, DUNGEON_F32_ZERO);
-    *out_radius = offset_distance;
+    *out_radius = offset_dist;
     return ENGINE_RESULT_OK;
 }

@@ -10,6 +10,7 @@
 #include "game/dungeon_gen.h"
 #include "game/dungeon_inventory.h"
 #include "game/dungeon_matrix.h"
+#include "game/dungeon_menu.h"
 #include "game/dungeon_minimap.h"
 #include "game/dungeon_player.h"
 #include "input/input_device_state.h"
@@ -23,6 +24,7 @@ typedef struct DungeonGame {
     DungeonInventory inventory;
     DungeonEnemyPool enemies;
     DungeonMinimap minimap;
+    DungeonMenu *menu;
     uint32_t state;
     uint64_t playthrough_seed;
     float victory_timer;
@@ -67,6 +69,15 @@ ENGINE_NODISCARD const DungeonMinimap *dungeon_game_get_minimap(
     const DungeonGame *game);
 
 ENGINE_NODISCARD const DungeonInventory *dungeon_game_get_inventory(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD DungeonMenu *dungeon_game_get_menu(
+    DungeonGame *game);
+
+ENGINE_NODISCARD const DungeonMenu *dungeon_game_get_menu_const(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD bool dungeon_game_is_paused(
     const DungeonGame *game);
 
 #endif

@@ -20,6 +20,15 @@ add_library(engine_game STATIC
     src/game/dungeon_game.c
     src/game/dungeon_renderer.h
     src/game/dungeon_renderer.c
+    src/game/dungeon_font_defs.h
+    src/game/dungeon_font.h
+    src/game/dungeon_font.c
+    src/game/dungeon_sprite_defs.h
+    src/game/dungeon_sprite.h
+    src/game/dungeon_sprite.c
+    src/game/dungeon_menu_defs.h
+    src/game/dungeon_menu.h
+    src/game/dungeon_menu.c
     src/game/dungeon_view_defs.h
     src/game/dungeon_view.h
     src/game/dungeon_view.c

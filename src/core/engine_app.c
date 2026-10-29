@@ -199,9 +199,10 @@ static void process_frame_events(EngineApp *app)
     }
     for (size_t idx = INDEX_FIRST; idx < event_count; idx += INDEX_STEP) {
         const PlatformEvent *ev = &events[idx];
-        if (ev->type == PLATFORM_EVENT_WINDOW_CLOSE ||
-            (ev->type == PLATFORM_EVENT_KEY_DOWN && ev->data.key.scancode == PLATFORM_SCANCODE_ESCAPE)) {
+        if (ev->type == PLATFORM_EVENT_WINDOW_CLOSE) {
             app->is_running = false;
+        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && app->dungeon_game != NULL) {
+            dungeon_menu_handle_key_down(dungeon_game_get_menu(app->dungeon_game), (uint32_t)ev->data.key.scancode);
         }
         input_manager_process_event(app->input_mgr, ev);
     }
@@ -246,6 +247,9 @@ EngineResult engine_app_run(EngineApp *app)
             if (app->dungeon_game != NULL) {
                 engine_result_ignore(dungeon_game_handle_input(app->dungeon_game, input_manager_device_state(app->input_mgr)));
                 engine_result_ignore(dungeon_game_update(app->dungeon_game, (float)ENGINE_APP_FIXED_DT_SECONDS));
+                if (dungeon_menu_is_quit_requested(dungeon_game_get_menu_const(app->dungeon_game))) {
+                    app->is_running = false;
+                }
             }
             engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
             engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
@@ -263,25 +267,10 @@ EngineResult engine_app_run(EngineApp *app)
     return ENGINE_RESULT_OK;
 }
 
-bool engine_app_is_running(const EngineApp *app)
-{
-    return (app != NULL) && app->is_running;
-}
-
-CameraController2D *engine_app_get_camera_controller(EngineApp *app)
-{
-    return (app != NULL) ? &app->camera_ctrl : NULL;
-}
-
-DungeonGame *engine_app_get_dungeon_game(EngineApp *app)
-{
-    return (app != NULL) ? app->dungeon_game : NULL;
-}
-
-DungeonView *engine_app_get_dungeon_view(EngineApp *app)
-{
-    return (app != NULL) ? app->dungeon_view : NULL;
-}
+bool engine_app_is_running(const EngineApp *app) { return (app != NULL) && app->is_running; }
+CameraController2D *engine_app_get_camera_controller(EngineApp *app) { return (app != NULL) ? &app->camera_ctrl : NULL; }
+DungeonGame *engine_app_get_dungeon_game(EngineApp *app) { return (app != NULL) ? app->dungeon_game : NULL; }
+DungeonView *engine_app_get_dungeon_view(EngineApp *app) { return (app != NULL) ? app->dungeon_view : NULL; }
 
 int engine_app_main(int argc, char **argv)
 {

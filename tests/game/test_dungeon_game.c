@@ -28,6 +28,9 @@ static void test_dungeon_game_lifecycle_and_restart(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, dungeon_game_get_enemies(game));
     TEST_CHECK_NOT_NULL(ctx, dungeon_game_get_minimap(game));
     TEST_CHECK_NOT_NULL(ctx, dungeon_game_get_inventory(game));
+    TEST_CHECK_NOT_NULL(ctx, dungeon_game_get_menu(game));
+    TEST_CHECK_NOT_NULL(ctx, dungeon_game_get_menu_const(game));
+    TEST_CHECK_FALSE(ctx, dungeon_game_is_paused(game));
 
     TEST_CHECK_OK(ctx, dungeon_game_restart(game, TEST_GAME_NEW_SEED));
     TEST_CHECK_TRUE(ctx, game->playthrough_seed == TEST_GAME_NEW_SEED);
@@ -74,6 +77,9 @@ static void test_dungeon_game_invalid_and_oom(TestCaseContext *ctx)
     TEST_CHECK_NULL(ctx, dungeon_game_get_enemies(NULL));
     TEST_CHECK_NULL(ctx, dungeon_game_get_minimap(NULL));
     TEST_CHECK_NULL(ctx, dungeon_game_get_inventory(NULL));
+    TEST_CHECK_NULL(ctx, dungeon_game_get_menu(NULL));
+    TEST_CHECK_NULL(ctx, dungeon_game_get_menu_const(NULL));
+    TEST_CHECK_FALSE(ctx, dungeon_game_is_paused(NULL));
     TEST_CHECK_U32_EQ(ctx, dungeon_game_get_state(NULL), DUNGEON_STATE_GAME_OVER);
 
     fixture_memory_run_oom_sweep(ctx, dungeon_game_oom_op, NULL, TEST_GAME_OOM_MAX_CALLS);

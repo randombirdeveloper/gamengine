@@ -1,0 +1,21 @@
+#ifndef TESTS_GAME_TEST_DUNGEON_SPRITE_DEFS_H
+#define TESTS_GAME_TEST_DUNGEON_SPRITE_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_SPRITE_SUITE_NAME "dungeon_sprite"
+#define TEST_SPRITE_CASE_COMPUTE "compute_frames"
+#define TEST_SPRITE_CASE_DRAW "draw_types"
+#define TEST_SPRITE_CASE_BOUNDS "bounds_guards"
+
+#define TEST_SPRITE_FB_WIDTH (64U)
+#define TEST_SPRITE_FB_HEIGHT (64U)
+#define TEST_SPRITE_CENTER_X ((int32_t)32)
+#define TEST_SPRITE_CENTER_Y ((int32_t)32)
+#define TEST_SPRITE_ANIM_TIME_IDLE (0.0f)
+#define TEST_SPRITE_ANIM_TIME_WALK (0.25f)
+#define TEST_SPRITE_OFFSCREEN_X ((int32_t)-100)
+#define TEST_SPRITE_OFFSCREEN_Y ((int32_t)-100)
+#define TEST_SPRITE_GLOW_TEST (0x00FF88U)
+
+#endif

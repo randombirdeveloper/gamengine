@@ -18,6 +18,7 @@ typedef struct DungeonPlayer {
     float attack_cooldown;
     float swing_timer;
     bool is_attacking;
+    bool is_moving;
 } DungeonPlayer;
 
 ENGINE_NODISCARD EngineResult dungeon_player_init(
@@ -48,7 +49,7 @@ ENGINE_NODISCARD EngineResult dungeon_player_heal(
 
 ENGINE_NODISCARD EngineResult dungeon_player_get_attack_hitbox(
     const DungeonPlayer *player,
-    float reach,
+    float weapon_reach,
     Vec3 *out_center,
     float *out_radius);
 

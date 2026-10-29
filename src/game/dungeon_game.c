@@ -19,8 +19,14 @@ EngineResult dungeon_game_create(
         return status;
     }
     game->allocator = allocator;
+    status = dungeon_menu_create(allocator, &game->menu);
+    if (status != ENGINE_RESULT_OK) {
+        engine_result_ignore(allocator_free(allocator, game, sizeof(DungeonGame)));
+        return status;
+    }
     status = dungeon_game_restart(game, seed);
     if (status != ENGINE_RESULT_OK) {
+        engine_result_ignore(dungeon_menu_destroy(game->menu));
         engine_result_ignore(allocator_free(allocator, game, sizeof(DungeonGame)));
         return status;
     }
@@ -34,6 +40,9 @@ EngineResult dungeon_game_destroy(DungeonGame *game)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     Allocator *allocator = game->allocator;
+    if (game->menu != NULL) {
+        engine_result_ignore(dungeon_menu_destroy(game->menu));
+    }
     return allocator_free(allocator, game, sizeof(DungeonGame));
 }
 
@@ -45,6 +54,9 @@ EngineResult dungeon_game_restart(DungeonGame *game, uint64_t new_seed)
     game->playthrough_seed = new_seed;
     game->state = DUNGEON_STATE_PLAYING;
     game->victory_timer = DUNGEON_F32_ZERO;
+    if (game->menu != NULL) {
+        dungeon_menu_close(game->menu);
+    }
 
     DungeonGenConfig gen_config = dungeon_gen_config_default();
     gen_config.seed = new_seed;
@@ -98,6 +110,13 @@ EngineResult dungeon_game_update(DungeonGame *game, float delta_seconds)
 {
     if (game == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (game->menu != NULL && dungeon_menu_is_restart_requested(game->menu)) {
+        dungeon_menu_clear_restart_requested(game->menu);
+        return dungeon_game_restart(game, game->playthrough_seed + DUNGEON_SIZE_ONE);
+    }
+    if (game->menu != NULL && dungeon_menu_is_open(game->menu)) {
+        return ENGINE_RESULT_OK;
     }
     if (game->state != DUNGEON_STATE_PLAYING) {
         return ENGINE_RESULT_OK;
@@ -162,6 +181,9 @@ EngineResult dungeon_game_handle_input(DungeonGame *game, const InputDeviceState
     if (game == NULL || input_state == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (game->menu != NULL && dungeon_menu_is_open(game->menu)) {
+        return ENGINE_RESULT_OK;
+    }
     if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_R)) {
         return dungeon_game_restart(game, game->playthrough_seed + DUNGEON_SIZE_ONE);
     }
@@ -191,7 +213,7 @@ EngineResult dungeon_game_handle_input(DungeonGame *game, const InputDeviceState
         engine_result_ignore(dungeon_player_start_attack(&game->player));
         apply_player_combat(game);
     }
-    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_E)) {
+    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_E) || input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_U)) {
         engine_result_ignore(dungeon_game_interact(game));
     }
     for (uint32_t slot_idx = DUNGEON_U32_ZERO; slot_idx < DUNGEON_U32_FIVE; slot_idx += DUNGEON_U32_ONE) {
@@ -237,4 +259,19 @@ const DungeonMinimap *dungeon_game_get_minimap(const DungeonGame *game)
 const DungeonInventory *dungeon_game_get_inventory(const DungeonGame *game)
 {
     return (game != NULL) ? &game->inventory : NULL;
+}
+
+DungeonMenu *dungeon_game_get_menu(DungeonGame *game)
+{
+    return (game != NULL) ? game->menu : NULL;
+}
+
+const DungeonMenu *dungeon_game_get_menu_const(const DungeonGame *game)
+{
+    return (game != NULL) ? game->menu : NULL;
+}
+
+bool dungeon_game_is_paused(const DungeonGame *game)
+{
+    return (game != NULL) && (game->menu != NULL) && dungeon_menu_is_open(game->menu);
 }
