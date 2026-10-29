@@ -108,8 +108,11 @@
 #include "renderer/core/test_render_queue.h"
 #include "renderer/core/test_render_graph.h"
 #include "assets/test_loader_sprite_atlas.h"
+#include "assets/test_loader_tilemap.h"
 #include "renderer/passes_2d/test_sprite_component.h"
 #include "renderer/passes_2d/test_sprite_batch_pass.h"
+#include "renderer/passes_2d/test_tilemap_component.h"
+#include "renderer/passes_2d/test_tilemap_pass.h"
 
 int main(int argc, char **argv)
 {
@@ -154,6 +157,7 @@ int main(int argc, char **argv)
     test_loader_shader_register_suite(&runner);
     test_loader_font_atlas_register_suite(&runner);
     test_loader_sprite_atlas_register_suite(&runner);
+    test_loader_tilemap_register_suite(&runner);
     test_asset_registry_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
@@ -241,6 +245,8 @@ int main(int argc, char **argv)
     test_render_graph_register_suite(&runner);
     test_sprite_component_register_suite(&runner);
     test_sprite_batch_pass_register_suite(&runner);
+    test_tilemap_component_register_suite(&runner);
+    test_tilemap_pass_register_suite(&runner);
     test_headless_rhi_render_graph_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);

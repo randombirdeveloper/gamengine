@@ -92,6 +92,9 @@ target_sources(engine_test_runner PRIVATE
     tests/assets/test_loader_sprite_atlas_defs.h
     tests/assets/test_loader_sprite_atlas.h
     tests/assets/test_loader_sprite_atlas.c
+    tests/assets/test_loader_tilemap_defs.h
+    tests/assets/test_loader_tilemap.h
+    tests/assets/test_loader_tilemap.c
     tests/integration/test_ecs_scene_asset_roundtrip_defs.h
     tests/integration/test_ecs_scene_asset_roundtrip.h
     tests/integration/test_ecs_scene_asset_roundtrip.c

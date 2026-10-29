@@ -202,6 +202,17 @@ typedef struct AssetSpriteAtlas {
     SpriteAtlasRegion *regions;
 } AssetSpriteAtlas;
 
+typedef struct AssetTilemap {
+    char tileset_name[ASSET_MAX_NAME_BYTES];
+    uint64_t tileset_name_hash;
+    uint32_t map_width;
+    uint32_t map_height;
+    float tile_width;
+    float tile_height;
+    uint32_t layer_count;
+    uint32_t *tile_data;
+} AssetTilemap;
+
 typedef struct AssetLoaderVTable {
     AssetTypeId asset_type;
     EngineResult (*load_from_bytes)(

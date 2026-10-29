@@ -108,6 +108,9 @@ add_library(engine_assets STATIC
     src/assets/loader_sprite_atlas_defs.h
     src/assets/loader_sprite_atlas.h
     src/assets/loader_sprite_atlas.c
+    src/assets/loader_tilemap_defs.h
+    src/assets/loader_tilemap.h
+    src/assets/loader_tilemap.c
 )
 
 add_dependencies(engine_assets compliance_audit)

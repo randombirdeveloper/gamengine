@@ -19,7 +19,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
   - **Responsibility Scope**: Frustum-cull `(Transform3DComponent, Sprite2DComponent)` entities using `AABB3`, sort by 64-bit `RenderQueue` key (`Layer | Alpha | Z-Depth/Y-Sort | AtlasTexture`), upload dynamic vertex/instance batches via `FrameArena` staging into `RhiDevice`, and coalesce identical atlas textures into single indexed draw calls.
   - **Mandatory Tests**: `tests/renderer/passes_2d/test_sprite_batch_pass.h` & `.c` (asserting 1,000 same-atlas sprites coalesce into `1` draw call in `MockRhiBackend`).
 
-- [ ] **`P6-T02` — Chunk-Culled `TilemapPass` & Tilemap Asset Loader**
+- [x] **`P6-T02` — Chunk-Culled `TilemapPass` & Tilemap Asset Loader**
   - **Deliverables**:
     - `src/assets/loader_tilemap.h` & `.c`
     - `src/renderer/passes_2d/tilemap_component.h` & `.c`
