@@ -7,6 +7,7 @@
 #include "containers/test_string_intern.h"
 #include "core/test_clock_source.h"
 #include "core/test_engine_app.h"
+#include "core/test_engine_app_pacer.h"
 #include "core/test_engine_bootstrap.h"
 #include "core/test_engine_subsystems.h"
 #include "core/test_engine_result.h"
@@ -45,6 +46,7 @@ void test_suites_foundation_register(TestRunner *runner)
     test_clock_source_register_suite(runner);
     test_time_accumulator_register_suite(runner);
     test_engine_app_register_suite(runner);
+    test_engine_app_pacer_register_suite(runner);
     test_engine_bootstrap_register_suite(runner);
     test_engine_subsystems_register_suite(runner);
 

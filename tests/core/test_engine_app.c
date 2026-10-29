@@ -26,6 +26,8 @@ static void test_lifecycle_and_headless_run(TestCaseContext *ctx)
     EngineApp *app = NULL;
 
     TEST_CHECK_OK(ctx, engine_app_create(ctx->allocator, argc, argv, &app));
+    TEST_CHECK_NOT_NULL(ctx, app);
+    TEST_CHECK_NOT_NULL(ctx, engine_app_get_editor_overlay(app));
     TEST_CHECK_TRUE(ctx, engine_app_is_running(app));
     TEST_CHECK_OK(ctx, engine_app_run(app));
     TEST_CHECK_FALSE(ctx, engine_app_is_running(app));
@@ -59,6 +61,7 @@ static void test_invalid_arguments_and_oom(TestCaseContext *ctx)
         ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_FALSE(ctx, engine_app_is_running(NULL));
+    TEST_CHECK_NULL(ctx, engine_app_get_editor_overlay(NULL));
 
     fixture_memory_run_oom_sweep(ctx, engine_app_oom_op, NULL, TEST_ENGINE_APP_OOM_MAX_CALLS);
 }

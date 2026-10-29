@@ -248,12 +248,16 @@ add_executable(engine_app
     src/core/engine_app_defs.h
     src/core/engine_app.h
     src/core/engine_app.c
+    src/core/engine_app_pacer_defs.h
+    src/core/engine_app_pacer.h
+    src/core/engine_app_pacer.c
 )
 
 add_dependencies(engine_app compliance_audit)
 
 target_link_libraries(engine_app
     PRIVATE
+        engine_editor
         engine_game
         engine_orchestration
         engine_passes_2d

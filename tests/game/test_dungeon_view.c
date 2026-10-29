@@ -27,6 +27,7 @@ static void test_view_lifecycle_and_render(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, dungeon_view_get_width(view), TEST_VIEW_WIDTH);
     TEST_CHECK_U32_EQ(ctx, dungeon_view_get_height(view), TEST_VIEW_HEIGHT);
     TEST_CHECK_NOT_NULL(ctx, dungeon_view_get_pixel_buffer(view));
+    TEST_CHECK_NOT_NULL(ctx, dungeon_view_get_pixels_mut(view));
 
     TEST_CHECK_OK(ctx, dungeon_game_create(ctx->allocator, TEST_VIEW_SEED, &game));
     TEST_CHECK_NOT_NULL(ctx, game);
@@ -49,6 +50,7 @@ static void test_view_bounds_and_null_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, dungeon_view_destroy(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, dungeon_view_render(NULL, NULL, NULL, TEST_VIEW_DELTA), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_NULL(ctx, dungeon_view_get_pixel_buffer(NULL));
+    TEST_CHECK_NULL(ctx, dungeon_view_get_pixels_mut(NULL));
     TEST_CHECK_U32_EQ(ctx, dungeon_view_get_width(NULL), U32_ZERO);
     TEST_CHECK_U32_EQ(ctx, dungeon_view_get_height(NULL), U32_ZERO);
 }

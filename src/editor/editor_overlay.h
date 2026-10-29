@@ -1,0 +1,47 @@
+#ifndef EDITOR_EDITOR_OVERLAY_H
+#define EDITOR_EDITOR_OVERLAY_H
+
+#include <stdbool.h>
+#include <stdint.h>
+#include "core/compiler_attributes.h"
+#include "core/engine_result.h"
+#include "editor/editor_context.h"
+#include "editor/editor_overlay_defs.h"
+#include "editor/editor_view.h"
+#include "memory/allocator.h"
+
+typedef struct EditorOverlay EditorOverlay;
+
+ENGINE_NODISCARD EngineResult editor_overlay_create(
+    Allocator *allocator,
+    uint32_t width,
+    uint32_t height,
+    EditorOverlay **out_overlay);
+
+ENGINE_NODISCARD EngineResult editor_overlay_destroy(
+    EditorOverlay *overlay);
+
+ENGINE_NODISCARD bool editor_overlay_is_active(
+    const EditorOverlay *overlay);
+
+void editor_overlay_set_active(
+    EditorOverlay *overlay,
+    bool active);
+
+void editor_overlay_toggle(
+    EditorOverlay *overlay);
+
+bool editor_overlay_handle_key_down(
+    EditorOverlay *overlay,
+    uint32_t scancode);
+
+ENGINE_NODISCARD EngineResult editor_overlay_render(
+    EditorOverlay *overlay,
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height);
+
+ENGINE_NODISCARD EditorContext *editor_overlay_get_context(
+    EditorOverlay *overlay);
+
+#endif

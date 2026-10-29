@@ -6,7 +6,7 @@
 - **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
-- **Subsystem Milestone**: Phases 1 through 14 complete. Full Game Engine Editor & Scripting Architecture operational:
+- **Subsystem Milestone**: Phases 1 through 15 complete. Full Game Engine Editor & Scripting Architecture operational:
   - Editor Foundation: EditorContext (2D/3D mode transitions, play/step simulation), EditorHistory (command pattern undo/redo stack), EditorDockspace (layout engine splitter calculation).
   - Viewport Pipeline: EditorCamera (seamless 2D orthographic pan/zoom & 3D perspective orbit/pan/zoom with screen-to-ray projection), EditorGizmo (transform handles, raycast axis hit testing), EditorPicker (screen raycast to AABB3 entity hit resolution), EditorGrid (dimension-adaptive 2D/3D grid with snap calculation).
   - Scene Management Panels: EditorPanelHierarchy (entity tree, parenting, selection, visibility, search filtering), EditorPanelInspector (component reflection, dynamic field inspection, expand toggling).
@@ -14,7 +14,8 @@
   - Visual Scripting (Blueprint Subsystem): BlueprintNode container & pin typing, BlueprintGraph DAG connection routing and cycle validation, BlueprintCompiler linear bytecode generator, BlueprintVm step/run deterministic interpreter with host action callbacks.
   - Textual Scripting Bridge: ScriptContext runtime lifecycle, script file registration via `@scripts://` logical VFS mounts, native function bindings, reflection bridging for ECS and spatial math.
   - Ready-Made Gameplay Systems: CharacterController (2D/3D sprint controller, stamina drain/recovery dynamics, jump impulse, airborne gravity), InventorySystem (extensible item registry, stackable grid slots, stack split/merge, weight-capacity limits, slot swapping).
-- **Test Metrics**: 208 suites, 499 cases, 588,329 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+  - Editor Integration: Standalone executable (`engine_editor.exe` via `EditorApp`/`EditorMain`) and live in-game overlay (`EditorOverlay` via `F1`/`Tab` toggle and `--editor` CLI flag in `EngineApp`).
+- **Test Metrics**: 213 suites, 512 cases, 588,435 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -41,7 +42,7 @@
 
 | Domain | C/H | Primary Structs | Architectural Responsibility |
 | :--- | :--- | :--- | :--- |
-| `src/core` | 6/13 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks |
+| `src/core` | 7/15 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView`, `EngineAppPacer` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks |
 | `src/memory` | 8/9 | `Allocator`, `OsMemoryBackend`, `TrackingAllocator`, `LinearArena`, `FrameArena`, `PoolAllocator`, `FreelistAllocator` | Zero direct OS heap calls, per-frame O(1) reset, OOM test sweeps |
 | `src/containers` | 6/12 | `Handle`, `DenseArray`, `SlotMap`, `HashTable`, `StringIntern`, `RingBuffer` | Generational indexing (32b index / 24b gen / 8b type), Robin Hood hashing |
 | `src/math` | 12/13 | `Vec2/3/4`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `Transform3D`, `Transform2D` | Unified SIMD/scalar math, TRS matrices, raycasts, bounding volumes |
@@ -60,7 +61,7 @@
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
 | `src/game` | 25/29 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile`, `DungeonView`, `DungeonFont`, `DungeonSprite`, `DungeonMenu`, `DungeonUI`, `DungeonShake`, `DungeonParticles`, `DungeonText`, `DungeonProjectile`, `DungeonLighting`, `DungeonFloor`, `DungeonSave`, `DungeonTrap`, `DungeonCombat`, `DungeonSlash` | Procedural dungeon, weapons, combo slashes, enchantments, pixel art, pause CRT menu, minimap, victory/defeat screens, screen shake, particles, floating text, dash, projectiles, 2D lighting, traps, biomes, save/load |
-| `src/editor` | 11/12 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector`, `EditorPanelAssets`, `EditorPanelConsole` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, scene hierarchy, component inspector, VFS asset browser, console log viewer |
+| `src/editor` | 15/16 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector`, `EditorPanelAssets`, `EditorPanelConsole`, `EditorView`, `EditorOverlay`, `EditorApp`, `EditorMain` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, asset browser, console, standalone editor app, in-game overlay |
 | `src/blueprint` | 4/5 | `BlueprintNode`, `BlueprintGraph`, `BlueprintCompiler`, `BlueprintVm` | Visual scripting node graph DAG, pin type checking, bytecode compilation, deterministic VM execution |
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
 | `src/gameplay` | 2/3 | `CharacterControllerState`, `InventoryContainer`, `InventoryItem`, `InventorySlot` | 2D/3D sprint controller, stamina dynamics, jump impulse, stackable slot inventory, weight limits |
@@ -152,7 +153,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 208 suites, 499 cases, 588,329 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 213 suites, 512 cases, 588,435 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

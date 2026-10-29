@@ -22,6 +22,15 @@ add_library(engine_editor STATIC
     src/editor/editor_panel_assets.c
     src/editor/editor_panel_console.h
     src/editor/editor_panel_console.c
+    src/editor/editor_view_defs.h
+    src/editor/editor_view.h
+    src/editor/editor_view.c
+    src/editor/editor_overlay_defs.h
+    src/editor/editor_overlay.h
+    src/editor/editor_overlay.c
+    src/editor/editor_app_defs.h
+    src/editor/editor_app.h
+    src/editor/editor_app.c
 )
 
 add_dependencies(engine_editor compliance_audit)
@@ -31,6 +40,50 @@ target_link_libraries(engine_editor
         engine_foundation
         engine_math
         engine_ui
+        engine_platform_input_audio
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_executable(engine_editor_app
+    src/editor/editor_main.h
+    src/editor/editor_main.c
+)
+
+set_target_properties(engine_editor_app PROPERTIES
+    OUTPUT_NAME "engine_editor"
+)
+
+add_dependencies(engine_editor_app compliance_audit)
+
+target_link_libraries(engine_editor_app
+    PRIVATE
+        engine_editor
+        engine_blueprint
+        engine_script
+        engine_gameplay
+        engine_orchestration
+        engine_passes_2d
+        engine_passes_3d
+        engine_renderer_core
+        engine_physics_3d
+        engine_physics_2d
+        engine_physics_common
+        engine_assets
+        engine_scene
+        engine_ecs
+        engine_math
+        engine_backend_sdl3
+        engine_platform_input_audio
+        engine_data
+        engine_foundation
+        engine_strict_c17_flags
+)
+
+if(WIN32 AND TARGET SDL3::SDL3-shared)
+    add_custom_command(TARGET engine_editor_app POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:SDL3::SDL3-shared>
+            $<TARGET_FILE_DIR:engine_editor_app>
+    )
+endif()

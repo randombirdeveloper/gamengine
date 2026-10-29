@@ -10,6 +10,10 @@
 #include "editor/test_editor_panel_hierarchy.h"
 #include "editor/test_editor_panel_inspector.h"
 #include "editor/test_editor_picker.h"
+#include "editor/test_editor_view.h"
+#include "editor/test_editor_overlay.h"
+#include "editor/test_editor_app.h"
+#include "editor/test_editor_main.h"
 
 void test_suites_editor_register(TestRunner *runner)
 {
@@ -24,4 +28,8 @@ void test_suites_editor_register(TestRunner *runner)
     test_editor_panel_inspector_register_suite(runner);
     test_editor_panel_assets_register_suite(runner);
     test_editor_panel_console_register_suite(runner);
+    test_editor_view_register_suite(runner);
+    test_editor_overlay_register_suite(runner);
+    test_editor_app_register_suite(runner);
+    test_editor_main_register_suite(runner);
 }

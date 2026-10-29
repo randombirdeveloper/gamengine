@@ -1,0 +1,129 @@
+#include "editor/editor_overlay.h"
+#include <stddef.h>
+#include "editor/editor_defs.h"
+#include "memory/memory_defs.h"
+#include "platform/platform_defs.h"
+
+struct EditorOverlay {
+    Allocator *allocator;
+    EditorContext context;
+    EditorView *view;
+    bool is_active;
+    uint32_t width;
+    uint32_t height;
+};
+
+EngineResult editor_overlay_create(
+    Allocator *allocator,
+    uint32_t width,
+    uint32_t height,
+    EditorOverlay **out_overlay)
+{
+    if (allocator == NULL || out_overlay == NULL || width == EDITOR_U32_ZERO || height == EDITOR_U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_overlay = NULL;
+    EditorOverlay *overlay = NULL;
+    EngineResult res = allocator_alloc_zeroed(allocator, sizeof(EditorOverlay), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&overlay);
+    if (res != ENGINE_RESULT_OK) {
+        return res;
+    }
+    overlay->allocator = allocator;
+    overlay->width = width;
+    overlay->height = height;
+    overlay->is_active = false;
+    res = editor_context_init(&overlay->context, allocator);
+    if (res == ENGINE_RESULT_OK) {
+        res = editor_view_create(allocator, width, height, &overlay->view);
+    }
+    if (res != ENGINE_RESULT_OK) {
+        if (overlay->view != NULL) {
+            engine_result_ignore(editor_view_destroy(overlay->view));
+        }
+        engine_result_ignore(allocator_free(allocator, overlay, sizeof(EditorOverlay)));
+        return res;
+    }
+    *out_overlay = overlay;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult editor_overlay_destroy(EditorOverlay *overlay)
+{
+    if (overlay == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    Allocator *alloc = overlay->allocator;
+    if (overlay->view != NULL) {
+        engine_result_ignore(editor_view_destroy(overlay->view));
+    }
+    return allocator_free(alloc, overlay, sizeof(EditorOverlay));
+}
+
+bool editor_overlay_is_active(const EditorOverlay *overlay)
+{
+    return (overlay != NULL) && overlay->is_active;
+}
+
+void editor_overlay_set_active(EditorOverlay *overlay, bool active)
+{
+    if (overlay != NULL) {
+        overlay->is_active = active;
+    }
+}
+
+void editor_overlay_toggle(EditorOverlay *overlay)
+{
+    if (overlay != NULL) {
+        overlay->is_active = !overlay->is_active;
+    }
+}
+
+bool editor_overlay_handle_key_down(EditorOverlay *overlay, uint32_t scancode)
+{
+    if (overlay == NULL) {
+        return false;
+    }
+    if (scancode == PLATFORM_SCANCODE_F1 || scancode == PLATFORM_SCANCODE_TAB) {
+        editor_overlay_toggle(overlay);
+        return true;
+    }
+    if (overlay->is_active) {
+        if (scancode == PLATFORM_SCANCODE_F2) {
+            EditorMode curr = overlay->context.mode;
+            EditorMode next = (curr == EDITOR_MODE_2D) ? EDITOR_MODE_3D : EDITOR_MODE_2D;
+            engine_result_ignore(editor_context_set_mode(&overlay->context, next));
+            return true;
+        }
+        if (scancode == PLATFORM_SCANCODE_SPACE) {
+            bool playing = overlay->context.is_playing;
+            engine_result_ignore(editor_context_set_play_state(&overlay->context, !playing));
+            return true;
+        }
+    }
+    return false;
+}
+
+EngineResult editor_overlay_render(
+    EditorOverlay *overlay,
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height)
+{
+    if (overlay == NULL || pixels == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (!overlay->is_active) {
+        return ENGINE_RESULT_OK;
+    }
+    if (width != overlay->width || height != overlay->height) {
+        overlay->width = width;
+        overlay->height = height;
+        engine_result_ignore(editor_view_resize(overlay->view, width, height));
+    }
+    return editor_view_render(overlay->view, &overlay->context, pixels, width, height);
+}
+
+EditorContext *editor_overlay_get_context(EditorOverlay *overlay)
+{
+    return (overlay != NULL) ? &overlay->context : NULL;
+}

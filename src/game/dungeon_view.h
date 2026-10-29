@@ -29,6 +29,9 @@ ENGINE_NODISCARD EngineResult dungeon_view_render(
 ENGINE_NODISCARD const uint32_t *dungeon_view_get_pixel_buffer(
     const DungeonView *view);
 
+ENGINE_NODISCARD uint32_t *dungeon_view_get_pixels_mut(
+    DungeonView *view);
+
 ENGINE_NODISCARD uint32_t dungeon_view_get_width(
     const DungeonView *view);
 

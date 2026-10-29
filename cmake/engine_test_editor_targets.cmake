@@ -34,6 +34,24 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_panel_console_defs.h
     tests/editor/test_editor_panel_console.h
     tests/editor/test_editor_panel_console.c
+    tests/editor/test_editor_view_defs.h
+    tests/editor/test_editor_view.h
+    tests/editor/test_editor_view.c
+    tests/editor/test_editor_overlay_defs.h
+    tests/editor/test_editor_overlay.h
+    tests/editor/test_editor_overlay.c
+    tests/editor/test_editor_app_defs.h
+    tests/editor/test_editor_app.h
+    tests/editor/test_editor_app.c
+    src/editor/editor_main.h
+    src/editor/editor_main.c
+    tests/editor/test_editor_main_defs.h
+    tests/editor/test_editor_main.h
+    tests/editor/test_editor_main.c
+)
+
+target_compile_definitions(engine_test_runner PRIVATE
+    ENGINE_TEST_RUNNER=1
 )
 
 target_link_libraries(engine_test_runner PRIVATE

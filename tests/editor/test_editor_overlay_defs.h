@@ -1,0 +1,18 @@
+#ifndef TESTS_EDITOR_TEST_EDITOR_OVERLAY_DEFS_H
+#define TESTS_EDITOR_TEST_EDITOR_OVERLAY_DEFS_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+#define TEST_EDITOR_OVERLAY_SUITE_NAME "editor.overlay"
+#define TEST_CASE_EDITOR_OVERLAY_LIFECYCLE "editor_overlay_lifecycle_and_toggle"
+#define TEST_CASE_EDITOR_OVERLAY_KEYS "editor_overlay_keys_and_modes"
+#define TEST_CASE_EDITOR_OVERLAY_RENDER "editor_overlay_render"
+#define TEST_CASE_EDITOR_OVERLAY_INVALID "editor_overlay_invalid_arguments"
+
+#define TEST_OVERLAY_WIDTH (640U)
+#define TEST_OVERLAY_HEIGHT (480U)
+#define TEST_OVERLAY_PIXELS (640U * 480U)
+#define TEST_OVERLAY_ZERO_U32 (0U)
+
+#endif

@@ -281,6 +281,11 @@ const uint32_t *dungeon_view_get_pixel_buffer(const DungeonView *view)
     return (view != NULL) ? view->pixels : NULL;
 }
 
+uint32_t *dungeon_view_get_pixels_mut(DungeonView *view)
+{
+    return (view != NULL) ? view->pixels : NULL;
+}
+
 uint32_t dungeon_view_get_width(const DungeonView *view)
 {
     return (view != NULL) ? view->width : DUNGEON_U32_ZERO;

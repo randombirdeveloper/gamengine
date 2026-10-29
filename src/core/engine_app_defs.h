@@ -16,6 +16,7 @@
 #define ENGINE_APP_TITLE_DEFAULT "Game Engine Runtime (C17 / SDL3)"
 #define ENGINE_APP_CONFIG_URI_INPUT "@config://input_bindings.cfg"
 #define ENGINE_APP_FLAG_HEADLESS "--headless"
+#define ENGINE_APP_FLAG_EDITOR "--editor"
 
 #define ENGINE_APP_HEADLESS_MAX_FRAMES ((size_t)60U)
 #define ENGINE_APP_EVENT_QUEUE_CAPACITY ((size_t)64U)
