@@ -38,6 +38,11 @@
 #include "physics/physics_2d/test_narrowphase_2d.h"
 #include "physics/physics_2d/test_solver_2d.h"
 #include "physics/physics_2d/test_world_2d.h"
+#include "physics/physics_3d/test_collider_3d_component.h"
+#include "physics/physics_3d/test_broadphase_bvh_3d.h"
+#include "physics/physics_3d/test_narrowphase_3d.h"
+#include "physics/physics_3d/test_solver_3d.h"
+#include "physics/physics_3d/test_world_3d.h"
 #include "renderer/backend_mock_rhi/test_mock_rhi_device.h"
 #include "renderer/backend_mock_rhi/test_mock_rhi_recorder.h"
 #include "renderer/backend_mock_rhi/test_mock_rhi_resources.h"
@@ -159,6 +164,11 @@ void test_suites_world_render_register(TestRunner *runner)
     test_narrowphase_2d_register_suite(runner);
     test_solver_2d_register_suite(runner);
     test_world_2d_register_suite(runner);
+    test_collider_3d_component_register_suite(runner);
+    test_broadphase_bvh_3d_register_suite(runner);
+    test_narrowphase_3d_register_suite(runner);
+    test_solver_3d_register_suite(runner);
+    test_world_3d_register_suite(runner);
 
     test_ui_text_shaper_register_suite(runner);
     test_ui_layout_register_suite(runner);

@@ -222,6 +222,9 @@ target_link_libraries(engine_app
         engine_passes_2d
         engine_passes_3d
         engine_renderer_core
+        engine_physics_3d
+        engine_physics_2d
+        engine_physics_common
         engine_assets
         engine_scene
         engine_ecs

@@ -180,3 +180,29 @@ target_link_libraries(engine_physics_2d
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_physics_3d STATIC
+    src/physics/physics_3d/physics_3d_defs.h
+    src/physics/physics_3d/collider_3d_component.h
+    src/physics/physics_3d/collider_3d_component.c
+    src/physics/physics_3d/broadphase_bvh_3d.h
+    src/physics/physics_3d/broadphase_bvh_3d.c
+    src/physics/physics_3d/narrowphase_3d.h
+    src/physics/physics_3d/narrowphase_3d.c
+    src/physics/physics_3d/solver_3d.h
+    src/physics/physics_3d/solver_3d.c
+    src/physics/physics_3d/world_3d.h
+    src/physics/physics_3d/world_3d.c
+)
+
+add_dependencies(engine_physics_3d compliance_audit)
+
+target_link_libraries(engine_physics_3d
+    PUBLIC
+        engine_physics_common
+        engine_ecs
+        engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

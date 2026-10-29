@@ -134,6 +134,21 @@ target_sources(engine_test_runner PRIVATE
     tests/physics/physics_2d/test_world_2d_defs.h
     tests/physics/physics_2d/test_world_2d.h
     tests/physics/physics_2d/test_world_2d.c
+    tests/physics/physics_3d/test_collider_3d_component_defs.h
+    tests/physics/physics_3d/test_collider_3d_component.h
+    tests/physics/physics_3d/test_collider_3d_component.c
+    tests/physics/physics_3d/test_broadphase_bvh_3d_defs.h
+    tests/physics/physics_3d/test_broadphase_bvh_3d.h
+    tests/physics/physics_3d/test_broadphase_bvh_3d.c
+    tests/physics/physics_3d/test_narrowphase_3d_defs.h
+    tests/physics/physics_3d/test_narrowphase_3d.h
+    tests/physics/physics_3d/test_narrowphase_3d.c
+    tests/physics/physics_3d/test_solver_3d_defs.h
+    tests/physics/physics_3d/test_solver_3d.h
+    tests/physics/physics_3d/test_solver_3d.c
+    tests/physics/physics_3d/test_world_3d_defs.h
+    tests/physics/physics_3d/test_world_3d.h
+    tests/physics/physics_3d/test_world_3d.c
     tests/audio/test_audio_backend_defs.h
     tests/audio/test_audio_backend.h
     tests/audio/test_audio_backend.c
@@ -169,4 +184,5 @@ target_link_libraries(engine_test_runner
         engine_scene
         engine_physics_common
         engine_physics_2d
+        engine_physics_3d
 )

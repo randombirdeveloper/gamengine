@@ -65,7 +65,7 @@ Prove and execute the engine's **2D-First, 3D-Ready** architectural guarantee: a
   - **Responsibility Scope**: Drive `(Transform3DComponent, CameraComponent [PERSPECTIVE])` from `InputManager` `Axis3D` movement and `Axis2D` look pitch/yaw quaternions using sensitivity and pitch-clamp limits from `@config://renderer.cfg`.
   - **Mandatory Tests**: `tests/renderer/passes_3d/test_camera_controller_3d.h` & `.c`.
 
-- [ ] **`P8-T05` — Fixed-Timestep 3D Physics World (`DynamicBvh3D`, `Narrowphase3D`, `Solver3D`)**
+- [x] **`P8-T05` — Fixed-Timestep 3D Physics World (`DynamicBvh3D`, `Narrowphase3D`, `Solver3D`)**
   - **Deliverables**:
     - `src/physics/physics_3d/physics_3d_defs.h`
     - `src/physics/physics_3d/collider_3d_component.h` & `.c`
