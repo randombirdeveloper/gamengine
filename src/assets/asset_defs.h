@@ -57,10 +57,16 @@
 #define ASSET_TYPE_UNKNOWN ((AssetTypeId)0U)
 #define ASSET_TYPE_RAW_BINARY ((AssetTypeId)1U)
 #define ASSET_TYPE_AUDIO_WAV ((AssetTypeId)2U)
+#define ASSET_TYPE_TEXTURE ((AssetTypeId)3U)
+#define ASSET_TYPE_SHADER ((AssetTypeId)4U)
+#define ASSET_TYPE_FONT_ATLAS ((AssetTypeId)5U)
 
 #define ASSET_TYPE_NAME_RAW "raw_binary"
 #define ASSET_TYPE_NAME_AUDIO_WAV "audio_wav"
 #define ASSET_TYPE_NAME_AUDIO_CLIP "audio_clip"
+#define ASSET_TYPE_NAME_TEXTURE "texture"
+#define ASSET_TYPE_NAME_SHADER "shader"
+#define ASSET_TYPE_NAME_FONT_ATLAS "font_atlas"
 #define ASSET_MANIFEST_SECTION_PREFIX "asset."
 #define ASSET_FIELD_TYPE "type"
 #define ASSET_FIELD_URI "uri"
@@ -127,6 +133,46 @@ typedef struct AssetAudioWav {
     float *samples_interleaved_f32;
     size_t total_samples;
 } AssetAudioWav;
+
+typedef struct AssetTexture {
+    uint32_t width;
+    uint32_t height;
+    uint32_t channels;
+    uint32_t format;
+    uint8_t *pixels;
+    size_t pixel_bytes;
+} AssetTexture;
+
+typedef struct AssetShader {
+    uint32_t stage;
+    uint32_t format;
+    char entry_point[32];
+    uint8_t *bytecode;
+    size_t bytecode_size;
+} AssetShader;
+
+typedef struct GlyphMetric {
+    uint32_t codepoint;
+    float uv_min_x;
+    float uv_min_y;
+    float uv_max_x;
+    float uv_max_y;
+    float width;
+    float height;
+    float bearing_x;
+    float bearing_y;
+    float advance_x;
+} GlyphMetric;
+
+typedef struct AssetFontAtlas {
+    uint32_t atlas_width;
+    uint32_t atlas_height;
+    float font_size;
+    uint32_t glyph_count;
+    GlyphMetric *glyphs;
+    uint8_t *atlas_pixels;
+    size_t atlas_pixel_bytes;
+} AssetFontAtlas;
 
 typedef struct AssetLoaderVTable {
     AssetTypeId asset_type;

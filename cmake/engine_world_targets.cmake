@@ -96,6 +96,15 @@ add_library(engine_assets STATIC
     src/assets/loader_raw_binary.c
     src/assets/loader_audio_wav.h
     src/assets/loader_audio_wav.c
+    src/assets/loader_texture_defs.h
+    src/assets/loader_texture.h
+    src/assets/loader_texture.c
+    src/assets/loader_shader_defs.h
+    src/assets/loader_shader.h
+    src/assets/loader_shader.c
+    src/assets/loader_font_atlas_defs.h
+    src/assets/loader_font_atlas.h
+    src/assets/loader_font_atlas.c
 )
 
 add_dependencies(engine_assets compliance_audit)

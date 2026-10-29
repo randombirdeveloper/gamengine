@@ -59,7 +59,7 @@ Implement the dimension-agnostic GPU rendering backbone: `RhiDevice` VTable abst
 
 ## Track B — Responsibility: `ROLE-WORLD` (GPU Asset Loaders Integration)
 
-- [ ] **`P5-T06` — Texture, Multi-Backend Shader & Font Atlas Asset Loaders**
+- [x] **`P5-T06` — Texture, Multi-Backend Shader & Font Atlas Asset Loaders**
   - **Deliverables**:
     - `src/assets/loader_texture.h` & `.c`
     - `src/assets/loader_shader.h` & `.c`

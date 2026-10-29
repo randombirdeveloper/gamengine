@@ -1,0 +1,17 @@
+#ifndef TESTS_ASSETS_TEST_LOADER_TEXTURE_DEFS_H
+#define TESTS_ASSETS_TEST_LOADER_TEXTURE_DEFS_H
+
+#define TEST_LOADER_TEXTURE_SUITE_NAME "assets.loader_texture"
+#define TEST_LOADER_TEXTURE_CASE_NOMINAL "texture_load_nominal_and_leak"
+#define TEST_LOADER_TEXTURE_CASE_GUARDS "texture_corrupt_and_guards"
+
+#define TEST_TEX_WIDTH (2U)
+#define TEST_TEX_HEIGHT (2U)
+#define TEST_TEX_CHANNELS (4U)
+#define TEST_TEX_PIXEL_BYTES (16U)
+#define TEST_TEX_TOTAL_BYTES (32U)
+#define TEST_TEX_PIXEL_VAL (255U)
+
+#define TEST_TEX_CORRUPT_MAGIC (0x12345678U)
+
+#endif

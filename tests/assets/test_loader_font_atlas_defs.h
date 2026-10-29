@@ -1,0 +1,20 @@
+#ifndef TESTS_ASSETS_TEST_LOADER_FONT_ATLAS_DEFS_H
+#define TESTS_ASSETS_TEST_LOADER_FONT_ATLAS_DEFS_H
+
+#define TEST_LOADER_FONT_SUITE_NAME "assets.loader_font_atlas"
+#define TEST_LOADER_FONT_CASE_NOMINAL "font_load_nominal_and_leak"
+#define TEST_LOADER_FONT_CASE_GUARDS "font_corrupt_and_guards"
+
+#define TEST_FONT_ATLAS_W (4U)
+#define TEST_FONT_ATLAS_H (4U)
+#define TEST_FONT_SIZE (16.0f)
+#define TEST_FONT_GLYPH_COUNT (2U)
+#define TEST_FONT_PIXEL_BYTES (16U)
+
+#define TEST_GLYPH_A_CODE (65U)
+#define TEST_GLYPH_B_CODE (66U)
+#define TEST_GLYPH_UNKNOWN_CODE (9999U)
+
+#define TEST_FONT_CORRUPT_MAGIC (0x88888888U)
+
+#endif

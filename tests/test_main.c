@@ -30,6 +30,9 @@
 #include "assets/test_asset_loader_table.h"
 #include "assets/test_loader_raw_binary.h"
 #include "assets/test_loader_audio_wav.h"
+#include "assets/test_loader_texture.h"
+#include "assets/test_loader_shader.h"
+#include "assets/test_loader_font_atlas.h"
 #include "assets/test_asset_registry.h"
 #include "core/test_clock_source.h"
 #include "core/test_engine_app.h"
@@ -143,6 +146,9 @@ int main(int argc, char **argv)
     test_asset_loader_table_register_suite(&runner);
     test_loader_raw_binary_register_suite(&runner);
     test_loader_audio_wav_register_suite(&runner);
+    test_loader_texture_register_suite(&runner);
+    test_loader_shader_register_suite(&runner);
+    test_loader_font_atlas_register_suite(&runner);
     test_asset_registry_register_suite(&runner);
 
     test_allocator_register_suite(&runner);

@@ -80,6 +80,15 @@ target_sources(engine_test_runner PRIVATE
     tests/assets/test_asset_registry_defs.h
     tests/assets/test_asset_registry.h
     tests/assets/test_asset_registry.c
+    tests/assets/test_loader_texture_defs.h
+    tests/assets/test_loader_texture.h
+    tests/assets/test_loader_texture.c
+    tests/assets/test_loader_shader_defs.h
+    tests/assets/test_loader_shader.h
+    tests/assets/test_loader_shader.c
+    tests/assets/test_loader_font_atlas_defs.h
+    tests/assets/test_loader_font_atlas.h
+    tests/assets/test_loader_font_atlas.c
     tests/integration/test_ecs_scene_asset_roundtrip_defs.h
     tests/integration/test_ecs_scene_asset_roundtrip.h
     tests/integration/test_ecs_scene_asset_roundtrip.c
