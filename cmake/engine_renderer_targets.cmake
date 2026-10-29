@@ -150,3 +150,25 @@ target_link_libraries(engine_ui
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_passes_3d STATIC
+    src/renderer/passes_3d/passes_3d_defs.h
+    src/renderer/passes_3d/mesh_3d_component.h
+    src/renderer/passes_3d/mesh_3d_component.c
+    src/renderer/passes_3d/light_3d_component.h
+    src/renderer/passes_3d/light_3d_component.c
+)
+
+add_dependencies(engine_passes_3d compliance_audit)
+
+target_link_libraries(engine_passes_3d
+    PUBLIC
+        engine_renderer_core
+        engine_assets
+        engine_scene
+        engine_rhi
+        engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

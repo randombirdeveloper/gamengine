@@ -35,7 +35,7 @@ Prove and execute the engine's **2D-First, 3D-Ready** architectural guarantee: a
 
 ## Track B — Responsibility: `ROLE-RENDER` (3D Render Passes & Lighting Pipeline)
 
-- [ ] **`P8-T02` — 3D ECS Render Components (`StaticMesh3DComponent`, `Light3DComponent`, `SkyboxComponent`)**
+- [x] **`P8-T02` — 3D ECS Render Components (`StaticMesh3DComponent`, `Light3DComponent`, `SkyboxComponent`)**
   - **Deliverables**:
     - `src/renderer/passes_3d/passes_3d_defs.h`
     - `src/renderer/passes_3d/mesh_3d_component.h` & `.c`

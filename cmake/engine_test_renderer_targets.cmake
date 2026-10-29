@@ -86,6 +86,12 @@ target_sources(engine_test_runner PRIVATE
     tests/ui/test_ui_render_pass_defs.h
     tests/ui/test_ui_render_pass.h
     tests/ui/test_ui_render_pass.c
+    tests/renderer/passes_3d/test_mesh_3d_component_defs.h
+    tests/renderer/passes_3d/test_mesh_3d_component.h
+    tests/renderer/passes_3d/test_mesh_3d_component.c
+    tests/renderer/passes_3d/test_light_3d_component_defs.h
+    tests/renderer/passes_3d/test_light_3d_component.h
+    tests/renderer/passes_3d/test_light_3d_component.c
 )
 
 target_link_libraries(engine_test_runner
@@ -95,5 +101,6 @@ target_link_libraries(engine_test_runner
         engine_backend_sdl_gpu
         engine_renderer_core
         engine_passes_2d
+        engine_passes_3d
         engine_ui
 )

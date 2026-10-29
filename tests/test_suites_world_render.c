@@ -59,6 +59,8 @@
 #include "renderer/passes_2d/test_sprite_component.h"
 #include "renderer/passes_2d/test_tilemap_component.h"
 #include "renderer/passes_2d/test_tilemap_pass.h"
+#include "renderer/passes_3d/test_mesh_3d_component.h"
+#include "renderer/passes_3d/test_light_3d_component.h"
 #include "renderer/rhi/test_rhi_cmd_list.h"
 #include "renderer/rhi/test_rhi_device.h"
 #include "renderer/rhi/test_rhi_types.h"
@@ -137,6 +139,8 @@ void test_suites_world_render_register(TestRunner *runner)
     test_debug_2d_pass_register_suite(runner);
     test_sprite_animator_register_suite(runner);
     test_camera_controller_2d_register_suite(runner);
+    test_mesh_3d_component_register_suite(runner);
+    test_light_3d_component_register_suite(runner);
 
     test_collision_layers_register_suite(runner);
     test_raycast_hit_register_suite(runner);
