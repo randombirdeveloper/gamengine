@@ -17,6 +17,11 @@ typedef struct ForwardLitPassDesc {
     float ambient_intensity;
 } ForwardLitPassDesc;
 
+typedef struct ForwardLitMeshItem {
+    StaticMesh3DComponent mesh;
+    Transform3D transform;
+} ForwardLitMeshItem;
+
 typedef struct ForwardLitPass {
     Allocator *allocator;
     RhiDevice *device;
@@ -25,6 +30,8 @@ typedef struct ForwardLitPass {
     RhiTextureHandle depth_target;
     Vec3 ambient_color;
     float ambient_intensity;
+    ForwardLitMeshItem staged_meshes[PASSES_3D_MAX_VISIBLE_MESHES];
+    uint32_t staged_mesh_count;
     RenderPassVTable vtable;
     bool enabled;
     uint32_t draw_call_count;
@@ -43,6 +50,14 @@ ENGINE_NODISCARD EngineResult forward_lit_pass_set_ambient(
     ForwardLitPass *pass,
     Vec3 ambient_color,
     float ambient_intensity);
+
+ENGINE_NODISCARD EngineResult forward_lit_pass_submit_mesh(
+    ForwardLitPass *pass,
+    const StaticMesh3DComponent *mesh,
+    const Transform3D *transform);
+
+ENGINE_NODISCARD EngineResult forward_lit_pass_clear(
+    ForwardLitPass *pass);
 
 ENGINE_NODISCARD EngineResult forward_lit_pass_prepare(
     void *self,

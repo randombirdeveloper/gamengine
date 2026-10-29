@@ -49,7 +49,7 @@ This module governs source formatting, physical file size ceilings, comment elim
 
 ### MUST DO
 
-- **MUST DO [HYG-M07]**: Maintain a Single Source of Truth for every data structure, constant definition, validation rule, serialization layout, and error-mapping routine.
+- **MUST DO [HYG-M07]**: Maintain a Single Source of Truth for every data structure, constant definition, validation rule, serialization layout, error-mapping routine, and architectural state bank in `PROJECT_MEMORY.md`.
 - **MUST DO [HYG-M08]**: Extract any logic pattern appearing two or more times—such as handle validation, bounds checking, buffer resizing, VFS reading, or matrix composition—into a shared, tested function or table-driven loop.
 - **MUST DO [HYG-M09]**: Replace repetitive `if / else if` chains or copy-pasted registration calls with declarative constant descriptor tables (`const StructDescriptor table[]`) iterated uniformly.
 - **MUST DO [HYG-M10]**: Share common test setup/teardown logic through reusable fixture modules under `tests/fixtures/` rather than duplicating initialization sequences across test files.

@@ -141,6 +141,12 @@ static void test_forward_lit_pass_execute_and_guards(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, forward_lit_pass_get_draw_call_count(&pass), PASSES_3D_U32_ONE);
     TEST_CHECK_TRUE(ctx, forward_lit_pass_get_vtable(&pass) != NULL);
 
+    StaticMesh3DComponent mesh_comp = {0};
+    mesh_comp.visible = true;
+    Transform3D tf = transform3d_identity();
+    TEST_CHECK_OK(ctx, forward_lit_pass_submit_mesh(&pass, &mesh_comp, &tf));
+    TEST_CHECK_OK(ctx, forward_lit_pass_clear(&pass));
+
     Vec3 clr = vec3_create(PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE);
     TEST_CHECK_RESULT(ctx, forward_lit_pass_init(NULL, tracked, &device, &desc), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, forward_lit_pass_set_ambient(NULL, clr, PASSES_3D_FLOAT_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

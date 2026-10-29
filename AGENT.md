@@ -50,6 +50,7 @@ To keep this root constitution concise and modular, binding rules are partitione
 9. **Build Exclusively with SDL3 + Ninja & Test 100% of Modules**: Configure via CMake Ninja presets, execute all builds through `ninja`, and write complete 4-tier unit/boundary/OOM/zero-leak tests (`tests/<domain>/test_<module_name>.c`) using headless mocks (`MockRHI`, `MockVFS`, `MockAudio`, `MockPlatform`).
 10. **Execute the 8-Question Code Self-Audit on Every Edit**: Interrogate every function, struct, and module against all eight questions in Section 6 and refactor immediately whenever any answer falls short.
 11. **Commit Automatically to Git on Every Command**: Automatically stage and create an atomic Conventional Git Commit at the end of every file-modifying user command once all compliance, build, and memory/test gates pass.
+12. **Synchronize Project Memory on Every Turn**: Read `PROJECT_MEMORY.md` at turn kickoff to restore full architectural topology and test metrics without wasteful workspace scans. Update `PROJECT_MEMORY.md` whenever modules, tests, or configurations are added or modified before committing.
 
 ---
 
@@ -65,6 +66,7 @@ To keep this root constitution concise and modular, binding rules are partitione
 8. **PROHIBITED — Leaking SDL3 Types into Core / Gameplay**: Including `<SDL3/...>` inside `math`, `ecs`, `scene`, `config`, `i18n`, `physics`, `ui`, or high-level render passes is forbidden.
 9. **PROHIBITED — Hardcoding 2D-Only Core Contracts**: Locking cameras, scene transforms, renderer frontends, raycasting, or audio spatialization to 2D-only `(x, y)` types that would require rewriting core interfaces to add 3D is forbidden.
 10. **PROHIBITED — Unaudited Code, Untested Modules, Uncommitted Changes, or Bypassed Gates**: Skipping the 8-question self-audit, submitting untested modules, ignoring compiler warnings, bypassing `verify_compliance.ps1` / `--no-verify`, or ending a file-modifying command with dirty uncommitted Git state is forbidden.
+11. **PROHIBITED — Bypassing or Neglecting Project Memory**: Commencing tasks without reading `PROJECT_MEMORY.md`, running token-heavy full repository search loops when memory suffices, or leaving `PROJECT_MEMORY.md` desynchronized after modifying the codebase is forbidden.
 
 ---
 
@@ -109,6 +111,7 @@ Every user command or agent execution turn that creates, modifies, or deletes an
    - `.agents/skills/rule-compliance-auditor/scripts/verify_compliance.ps1` (`0` violations).
    - `ninja -C build/ninja-debug` (`0` errors, `0` warnings, once `CMakeLists.txt` exists).
    - `ctest --test-dir build/ninja-debug --output-on-failure` (`100%` pass, `0` leaked bytes, once tests exist).
+   - Verify `PROJECT_MEMORY.md` is updated with all file, test, and architecture changes made in the turn.
 3. **Automatic Staging & Atomic Conventional Commit**:
    - Stage all workspace changes (`git add -A`) and commit automatically using Conventional Commit format:
      `git commit -m "<type>(<scope>): <concise imperative summary>"` (where `<type>` is `feat`, `fix`, `refactor`, `test`, `docs`, `build`, or `chore`).

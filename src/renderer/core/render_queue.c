@@ -178,3 +178,50 @@ size_t render_queue_count(const RenderQueue *queue)
     }
     return queue->count;
 }
+
+uint8_t render_key_get_layer(uint64_t sort_key)
+{
+    return (uint8_t)((sort_key >> RENDER_KEY_LAYER_SHIFT) & RENDER_KEY_LAYER_MASK);
+}
+
+EngineResult render_queue_get_filtered(
+    const RenderQueue *queue,
+    uint8_t min_layer,
+    uint8_t max_layer,
+    size_t index,
+    RenderDrawCommand *out_cmd)
+{
+    if (queue == NULL || out_cmd == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    size_t match_idx = RENDER_SIZE_ZERO;
+    for (size_t i = RENDER_SIZE_ZERO; i < queue->count; i += RENDER_SIZE_ONE) {
+        uint8_t l = render_key_get_layer(queue->commands[i].sort_key);
+        if (l >= min_layer && l <= max_layer) {
+            if (match_idx == index) {
+                *out_cmd = queue->commands[i];
+                return ENGINE_RESULT_OK;
+            }
+            match_idx += RENDER_SIZE_ONE;
+        }
+    }
+    return ENGINE_RESULT_ERR_NOT_FOUND;
+}
+
+size_t render_queue_count_filtered(
+    const RenderQueue *queue,
+    uint8_t min_layer,
+    uint8_t max_layer)
+{
+    if (queue == NULL) {
+        return RENDER_QUEUE_SIZE_ZERO;
+    }
+    size_t match_count = RENDER_SIZE_ZERO;
+    for (size_t i = RENDER_SIZE_ZERO; i < queue->count; i += RENDER_SIZE_ONE) {
+        uint8_t l = render_key_get_layer(queue->commands[i].sort_key);
+        if (l >= min_layer && l <= max_layer) {
+            match_count += RENDER_SIZE_ONE;
+        }
+    }
+    return match_count;
+}

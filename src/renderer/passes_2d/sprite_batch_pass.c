@@ -189,7 +189,7 @@ static EngineResult sprite_batch_dispatch_runs(
     size_t run_start = SPRITE_BATCH_OFFSET_ZERO;
     while (run_start < count) {
         RenderDrawCommand first_cmd = {0};
-        EngineResult res = render_queue_get(ctx->queue, run_start, &first_cmd);
+        EngineResult res = render_queue_get_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI, run_start, &first_cmd);
         if (engine_result_is_error(res)) {
             return res;
         }
@@ -198,7 +198,7 @@ static EngineResult sprite_batch_dispatch_runs(
         size_t run_end = run_start + (size_t)SPRITE_U32_ONE;
         while (run_end < count) {
             RenderDrawCommand next_cmd = {0};
-            res = render_queue_get(ctx->queue, run_end, &next_cmd);
+            res = render_queue_get_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI, run_end, &next_cmd);
             if (engine_result_is_error(res) || next_cmd.material_id != first_cmd.material_id) {
                 break;
             }
@@ -233,7 +233,7 @@ ENGINE_NODISCARD EngineResult sprite_batch_pass_execute(
     if (engine_result_is_error(res)) {
         return res;
     }
-    size_t count = render_queue_count(ctx->queue);
+    size_t count = render_queue_count_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI);
     if (count == (size_t)SPRITE_U32_ZERO) {
         return ENGINE_RESULT_OK;
     }
@@ -241,7 +241,7 @@ ENGINE_NODISCARD EngineResult sprite_batch_pass_execute(
     pass->draw_call_count = SPRITE_U32_ZERO;
     for (size_t i = (size_t)SPRITE_U32_ZERO; i < count; ++i) {
         RenderDrawCommand cmd = {0};
-        res = render_queue_get(ctx->queue, i, &cmd);
+        res = render_queue_get_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI, i, &cmd);
         if (engine_result_is_error(res)) {
             return res;
         }

@@ -47,6 +47,34 @@ ENGINE_NODISCARD EngineResult forward_lit_pass_set_ambient(
     return ENGINE_RESULT_OK;
 }
 
+ENGINE_NODISCARD EngineResult forward_lit_pass_submit_mesh(
+    ForwardLitPass *pass,
+    const StaticMesh3DComponent *mesh,
+    const Transform3D *transform)
+{
+    if (pass == NULL || mesh == NULL || transform == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (pass->staged_mesh_count >= PASSES_3D_MAX_VISIBLE_MESHES) {
+        return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    }
+    pass->staged_meshes[pass->staged_mesh_count].mesh = *mesh;
+    pass->staged_meshes[pass->staged_mesh_count].transform = *transform;
+    pass->staged_mesh_count += PASSES_3D_U32_ONE;
+    return ENGINE_RESULT_OK;
+}
+
+ENGINE_NODISCARD EngineResult forward_lit_pass_clear(
+    ForwardLitPass *pass)
+{
+    if (pass == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    pass->staged_mesh_count = PASSES_3D_U32_ZERO;
+    pass->draw_call_count = PASSES_3D_U32_ZERO;
+    return ENGINE_RESULT_OK;
+}
+
 ENGINE_NODISCARD EngineResult forward_lit_pass_prepare(
     void *self,
     RenderGraphContext *ctx)
@@ -58,17 +86,30 @@ ENGINE_NODISCARD EngineResult forward_lit_pass_prepare(
     if (!pass->enabled) {
         return ENGINE_RESULT_OK;
     }
-    RenderDrawCommand cmd = {
-        .sort_key = render_key_build(
-            (uint8_t)FORWARD_LIT_LAYER,
-            (uint8_t)RENDER_TRANSLUCENCY_OPAQUE,
-            (uint16_t)PASSES_3D_U32_ZERO,
-            PASSES_3D_U32_ZERO,
-            (uint16_t)PASSES_3D_U32_ZERO),
-        .material_id = PASSES_3D_U32_ZERO,
-        .user_data = pass
-    };
-    return render_queue_push(ctx->queue, &cmd);
+    if (pass->staged_mesh_count == PASSES_3D_U32_ZERO) {
+        RenderDrawCommand cmd = {
+            .sort_key = render_key_build((uint8_t)FORWARD_LIT_LAYER, (uint8_t)RENDER_TRANSLUCENCY_OPAQUE, (uint16_t)PASSES_3D_U32_ZERO, PASSES_3D_U32_ZERO, (uint16_t)PASSES_3D_U32_ZERO),
+            .material_id = PASSES_3D_U32_ZERO,
+            .user_data = pass
+        };
+        return render_queue_push(ctx->queue, &cmd);
+    }
+    for (uint32_t i = PASSES_3D_U32_ZERO; i < pass->staged_mesh_count; i += PASSES_3D_U32_ONE) {
+        const ForwardLitMeshItem *item = &pass->staged_meshes[i];
+        if (!item->mesh.visible) {
+            continue;
+        }
+        RenderDrawCommand cmd = {
+            .sort_key = render_key_build((uint8_t)FORWARD_LIT_LAYER, (uint8_t)RENDER_TRANSLUCENCY_OPAQUE, (uint16_t)PASSES_3D_U32_ZERO, item->mesh.mesh_asset_id, (uint16_t)i),
+            .material_id = item->mesh.mesh_asset_id,
+            .user_data = (void *)(uintptr_t)i
+        };
+        EngineResult push_res = render_queue_push(ctx->queue, &cmd);
+        if (engine_result_is_error(push_res)) {
+            return push_res;
+        }
+    }
+    return ENGINE_RESULT_OK;
 }
 
 ENGINE_NODISCARD EngineResult forward_lit_pass_execute(
@@ -76,21 +117,14 @@ ENGINE_NODISCARD EngineResult forward_lit_pass_execute(
     RenderGraphContext *ctx)
 {
     ForwardLitPass *pass = (ForwardLitPass *)self;
-    if (pass == NULL || ctx == NULL || ctx->cmd_list == NULL) {
+    if (pass == NULL || ctx == NULL || ctx->cmd_list == NULL || ctx->queue == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (!pass->enabled) {
         return ENGINE_RESULT_OK;
     }
-
     RhiRenderPassDesc pass_desc = {
-        .color_attachments = {
-            {
-                .texture = pass->color_target,
-                .load_op = RHI_LOAD_OP_LOAD,
-                .store_op = RHI_STORE_OP_STORE
-            }
-        },
+        .color_attachments = { { .texture = pass->color_target, .load_op = RHI_LOAD_OP_LOAD, .store_op = RHI_STORE_OP_STORE } },
         .color_attachment_count = PASSES_3D_U32_ONE,
         .has_depth_stencil = true,
         .depth_stencil_attachment = {
@@ -101,16 +135,18 @@ ENGINE_NODISCARD EngineResult forward_lit_pass_execute(
             .clear_stencil = (uint8_t)PASSES_3D_CLEAR_STENCIL_ZERO
         }
     };
-
     EngineResult res = rhi_cmd_begin_render_pass(ctx->cmd_list, &pass_desc);
     if (engine_result_is_error(res)) {
         return res;
     }
-
     if (engine_result_is_ok(rhi_cmd_bind_pipeline(ctx->cmd_list, pass->pipeline))) {
-        pass->draw_call_count += PASSES_3D_U32_ONE;
+        size_t cmd_count = render_queue_count_filtered(ctx->queue, (uint8_t)FORWARD_LIT_LAYER, (uint8_t)FORWARD_LIT_LAYER);
+        if (cmd_count > PASSES_3D_U32_ZERO) {
+            pass->draw_call_count += (uint32_t)cmd_count;
+        } else {
+            pass->draw_call_count += PASSES_3D_U32_ONE;
+        }
     }
-
     EngineResult end_res = rhi_cmd_end_render_pass(ctx->cmd_list);
     return engine_result_is_error(res) ? res : end_res;
 }

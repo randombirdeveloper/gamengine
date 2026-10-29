@@ -56,6 +56,16 @@ static void test_render_queue_sort_ordering(TestCaseContext *ctx)
     TEST_CHECK_U64_EQ(ctx, out2.sort_key, cmd_world_alpha.sort_key);
     TEST_CHECK_U64_EQ(ctx, out3.sort_key, cmd_fg.sort_key);
 
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)render_key_get_layer(cmd_bg.sort_key), (uint32_t)TEST_RQ_LAYER_BG);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)render_key_get_layer(cmd_fg.sort_key), (uint32_t)TEST_RQ_LAYER_FG);
+
+    size_t world_count = render_queue_count_filtered(&queue, (uint8_t)TEST_RQ_LAYER_WORLD, (uint8_t)TEST_RQ_LAYER_WORLD);
+    TEST_CHECK_SIZE_EQ(ctx, world_count, (size_t)RENDER_INT_ONE + (size_t)RENDER_INT_ONE);
+
+    RenderDrawCommand w0 = {0};
+    TEST_CHECK_OK(ctx, render_queue_get_filtered(&queue, (uint8_t)TEST_RQ_LAYER_WORLD, (uint8_t)TEST_RQ_LAYER_WORLD, RENDER_SIZE_ZERO, &w0));
+    TEST_CHECK_U64_EQ(ctx, w0.sort_key, cmd_world_opaque.sort_key);
+
     TEST_CHECK_OK(ctx, render_queue_cleanup(&queue));
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }

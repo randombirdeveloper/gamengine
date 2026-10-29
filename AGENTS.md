@@ -6,6 +6,7 @@ This `AGENTS.md` file ensures zero-duplication automatic discovery of [`AGENT.md
 
 All agents **MUST** enforce every clause in [`AGENT.md`](./AGENT.md) and its six binding domain rulebooks:
 
+- Engine Memory Bank: [`PROJECT_MEMORY.md`](./PROJECT_MEMORY.md)
 - [`docs/rules/01_code_hygiene_and_limits.md`](./docs/rules/01_code_hygiene_and_limits.md)
 - [`docs/rules/02_constants_config_and_i18n.md`](./docs/rules/02_constants_config_and_i18n.md)
 - [`docs/rules/03_modularity_headers_and_structs.md`](./docs/rules/03_modularity_headers_and_structs.md)

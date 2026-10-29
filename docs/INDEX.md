@@ -15,6 +15,7 @@ Every file in this repository obeys the engine's own structural discipline: **mo
 All human and AI contributors are bound by the root constitution and its six domain rule modules:
 
 - **Root Constitution**: [`AGENT.md`](../AGENT.md) (Auto-discovered via [`AGENTS.md`](../AGENTS.md))
+- **Project Memory Bank**: [`PROJECT_MEMORY.md`](../PROJECT_MEMORY.md)
 - **Rule Module 01 — Code Hygiene, Zero Comments, 300-Line Cap & DRY**: [`docs/rules/01_code_hygiene_and_limits.md`](./rules/01_code_hygiene_and_limits.md)
 - **Rule Module 02 — Constants, External Config, VFS Paths & Multi-Language `i18n`**: [`docs/rules/02_constants_config_and_i18n.md`](./rules/02_constants_config_and_i18n.md)
 - **Rule Module 03 — Modularity, 1:1 `.h`/`.c` Pairing, Structs & Zero Global State**: [`docs/rules/03_modularity_headers_and_structs.md`](./rules/03_modularity_headers_and_structs.md)
