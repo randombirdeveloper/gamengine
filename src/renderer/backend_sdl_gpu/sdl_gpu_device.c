@@ -1,5 +1,7 @@
 #include "renderer/backend_sdl_gpu/sdl_gpu_device.h"
 #include <string.h>
+#include "renderer/backend_sdl_gpu/sdl_gpu_cmd_executor.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_transfer.h"
 
 static EngineResult sdl_rhi_create_buffer(void *state, const RhiBufferDesc *desc, RhiBufferHandle *out_handle)
 {
@@ -21,14 +23,21 @@ static EngineResult sdl_rhi_destroy_buffer(void *state, RhiBufferHandle handle)
 
 static EngineResult sdl_rhi_update_buffer(void *state, RhiBufferHandle handle, size_t offset_bytes, const void *data, size_t size_bytes)
 {
-    (void)offset_bytes;
-    (void)data;
-    (void)size_bytes;
     SdlGpuDevice *dev = (SdlGpuDevice *)state;
-    if (dev == NULL || !rhi_buffer_handle_is_valid(handle)) {
+    if (dev == NULL || !rhi_buffer_handle_is_valid(handle) || data == NULL || size_bytes == SDL_GPU_INDEX_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return ENGINE_RESULT_OK;
+    if (handle.slot_index >= SDL_GPU_BACKEND_MAX_BUFFERS) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    SdlGpuBufferSlot *slot = &dev->resources.buffers[handle.slot_index];
+    if (!slot->is_active || slot->generation != handle.generation) {
+        return ENGINE_RESULT_ERR_STALE_HANDLE;
+    }
+    if (offset_bytes + size_bytes > slot->desc.size_bytes) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    return sdl_gpu_transfer_buffer_upload(dev->device, slot->buffer, offset_bytes, data, size_bytes);
 }
 
 static EngineResult sdl_rhi_create_texture(void *state, const RhiTextureDesc *desc, RhiTextureHandle *out_handle)
@@ -61,13 +70,18 @@ static EngineResult sdl_rhi_update_texture(
     const void *pixels,
     size_t pitch_bytes)
 {
-    (void)mip_level; (void)layer; (void)x; (void)y;
-    (void)width; (void)height; (void)pixels; (void)pitch_bytes;
     SdlGpuDevice *dev = (SdlGpuDevice *)state;
-    if (dev == NULL || !rhi_texture_handle_is_valid(handle)) {
+    if (dev == NULL || !rhi_texture_handle_is_valid(handle) || pixels == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return ENGINE_RESULT_OK;
+    if (handle.slot_index >= SDL_GPU_BACKEND_MAX_TEXTURES) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    SdlGpuTextureSlot *slot = &dev->resources.textures[handle.slot_index];
+    if (!slot->is_active || slot->generation != handle.generation) {
+        return ENGINE_RESULT_ERR_STALE_HANDLE;
+    }
+    return sdl_gpu_transfer_texture_upload(dev->device, slot->texture, mip_level, layer, x, y, width, height, pixels, pitch_bytes);
 }
 
 static EngineResult sdl_rhi_create_sampler(void *state, const RhiSamplerDesc *desc, RhiSamplerHandle *out_handle)
@@ -142,16 +156,7 @@ static EngineResult sdl_rhi_submit_command_list(void *state, const RhiCmdList *c
     if (dev == NULL || cmd_list == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (dev->device != NULL) {
-        SDL_GPUCommandBuffer *cb = SDL_AcquireGPUCommandBuffer(dev->device);
-        if (cb == NULL) {
-            return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
-        }
-        if (!SDL_SubmitGPUCommandBuffer(cb)) {
-            return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
-        }
-    }
-    return ENGINE_RESULT_OK;
+    return sdl_gpu_cmd_executor_execute(dev->device, &dev->resources, &dev->pipeline_cache, &dev->swapchain, cmd_list);
 }
 
 static EngineResult sdl_rhi_wait_idle(void *state)

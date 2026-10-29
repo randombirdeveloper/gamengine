@@ -38,6 +38,12 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_device_defs.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_device.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_device.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_transfer_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_transfer.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_transfer.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_cmd_executor_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_cmd_executor.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_cmd_executor.c
     tests/renderer/core/test_camera_system_defs.h
     tests/renderer/core/test_camera_system.h
     tests/renderer/core/test_camera_system.c

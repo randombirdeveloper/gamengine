@@ -99,9 +99,11 @@ EngineResult sdl_gpu_swapchain_acquire_texture(
         }
         *out_width = w;
         *out_height = h;
+        swapchain->swapchain_texture = *out_texture;
         return ENGINE_RESULT_OK;
     }
     *out_texture = NULL;
+    swapchain->swapchain_texture = NULL;
     *out_width = swapchain->width;
     *out_height = swapchain->height;
     return ENGINE_RESULT_OK;

@@ -51,6 +51,12 @@ add_library(engine_backend_sdl_gpu STATIC
     src/renderer/backend_sdl_gpu/sdl_gpu_resources.c
     src/renderer/backend_sdl_gpu/sdl_gpu_swapchain.h
     src/renderer/backend_sdl_gpu/sdl_gpu_swapchain.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_transfer_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_transfer.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_transfer.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_cmd_executor_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_cmd_executor.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_cmd_executor.c
     src/renderer/backend_sdl_gpu/sdl_gpu_device.h
     src/renderer/backend_sdl_gpu/sdl_gpu_device.c
 )
