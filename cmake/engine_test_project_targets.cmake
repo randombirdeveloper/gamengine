@@ -1,0 +1,14 @@
+target_sources(engine_test_runner PRIVATE
+    tests/test_suites_project.h
+    tests/test_suites_project.c
+    tests/project/test_project_manifest_defs.h
+    tests/project/test_project_manifest.h
+    tests/project/test_project_manifest.c
+    tests/project/test_project_manager_defs.h
+    tests/project/test_project_manager.h
+    tests/project/test_project_manager.c
+)
+
+target_link_libraries(engine_test_runner PRIVATE
+    engine_project
+)

@@ -115,6 +115,14 @@ bool editor_overlay_handle_key_down(EditorOverlay *overlay, uint32_t scancode)
             engine_result_ignore(editor_context_set_tool(&overlay->context, EDITOR_TOOL_SCALE));
             return true;
         }
+        if (scancode == PLATFORM_SCANCODE_DELETE) {
+            engine_result_ignore(editor_context_clear_selection(&overlay->context));
+            return true;
+        }
+        if (scancode == PLATFORM_SCANCODE_S) {
+            engine_result_ignore(editor_context_set_dirty(&overlay->context, false));
+            return true;
+        }
         if (scancode == PLATFORM_SCANCODE_UP) {
             uint32_t curr_idx = overlay->context.has_selection ? overlay->context.selected_entity.slot_index : EDITOR_OVERLAY_DEFAULT_SELECT;
             uint32_t next_idx = (curr_idx > EDITOR_OVERLAY_MIN_SELECT) ? (curr_idx - EDITOR_OVERLAY_STEP) : EDITOR_OVERLAY_MIN_SELECT;
@@ -159,6 +167,14 @@ void editor_overlay_handle_mouse_motion(
     float mouse_y)
 {
     if (overlay != NULL) {
+        if (overlay->is_active && overlay->context.is_mouse_down) {
+            if (mouse_x >= EDITOR_OVERLAY_VP_MIN_X && mouse_x <= EDITOR_OVERLAY_VP_MAX_X &&
+                mouse_y >= EDITOR_OVERLAY_VP_MIN_Y && mouse_y <= EDITOR_OVERLAY_VP_MAX_Y) {
+                if (overlay->context.tool == EDITOR_TOOL_TRANSLATE && overlay->context.has_selection) {
+                    overlay->context.is_scene_dirty = true;
+                }
+            }
+        }
         editor_context_set_mouse_pos(&overlay->context, mouse_x, mouse_y);
     }
 }
@@ -204,6 +220,12 @@ bool editor_overlay_handle_mouse_button(
             engine_result_ignore(editor_context_select_entity(&overlay->context, h));
             return true;
         }
+    }
+    if (mouse_x >= EDITOR_OVERLAY_VP_MIN_X && mouse_x <= EDITOR_OVERLAY_VP_MAX_X &&
+        mouse_y >= EDITOR_OVERLAY_VP_MIN_Y && mouse_y <= EDITOR_OVERLAY_VP_MAX_Y) {
+        Handle h = resource_handle_make(EDITOR_OVERLAY_ENTITY_PLAYER, EDITOR_OVERLAY_GEN_ONE, EDITOR_OVERLAY_TYPE_ENTITY);
+        engine_result_ignore(editor_context_select_entity(&overlay->context, h));
+        return true;
     }
     return false;
 }

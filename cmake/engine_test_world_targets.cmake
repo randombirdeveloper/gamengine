@@ -71,6 +71,12 @@ target_sources(engine_test_runner PRIVATE
     tests/scene/test_scene_prefab_spawner_defs.h
     tests/scene/test_scene_prefab_spawner.h
     tests/scene/test_scene_prefab_spawner.c
+    tests/scene/test_scene_commands_defs.h
+    tests/scene/test_scene_commands.h
+    tests/scene/test_scene_commands.c
+    tests/scene/test_scene_template_defs.h
+    tests/scene/test_scene_template.h
+    tests/scene/test_scene_template.c
     tests/assets/test_asset_manifest_defs.h
     tests/assets/test_asset_manifest.h
     tests/assets/test_asset_manifest.c

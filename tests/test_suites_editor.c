@@ -14,6 +14,9 @@
 #include "editor/test_editor_panels_draw.h"
 #include "editor/test_editor_view.h"
 #include "editor/test_editor_overlay.h"
+#include "editor/test_editor_item_palette.h"
+#include "editor/test_editor_menu_bar.h"
+#include "editor/test_editor_dialog_proj.h"
 #include "editor/test_editor_app.h"
 #include "editor/test_editor_main.h"
 
@@ -34,6 +37,9 @@ void test_suites_editor_register(TestRunner *runner)
     test_editor_panels_draw_register_suite(runner);
     test_editor_view_register_suite(runner);
     test_editor_overlay_register_suite(runner);
+    test_editor_item_palette_register_suite(runner);
+    test_editor_menu_bar_register_suite(runner);
+    test_editor_dialog_proj_register_suite(runner);
     test_editor_app_register_suite(runner);
     test_editor_main_register_suite(runner);
 }

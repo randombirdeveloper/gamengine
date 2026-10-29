@@ -46,6 +46,15 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_overlay_defs.h
     tests/editor/test_editor_overlay.h
     tests/editor/test_editor_overlay.c
+    tests/editor/test_editor_item_palette_defs.h
+    tests/editor/test_editor_item_palette.h
+    tests/editor/test_editor_item_palette.c
+    tests/editor/test_editor_menu_bar_defs.h
+    tests/editor/test_editor_menu_bar.h
+    tests/editor/test_editor_menu_bar.c
+    tests/editor/test_editor_dialog_proj_defs.h
+    tests/editor/test_editor_dialog_proj.h
+    tests/editor/test_editor_dialog_proj.c
     tests/editor/test_editor_app_defs.h
     tests/editor/test_editor_app.h
     tests/editor/test_editor_app.c

@@ -6,7 +6,12 @@
 - **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
-- **Subsystem Milestone**: Phases 1 through 15 complete. Full Game Engine Editor & Scripting Architecture operational:
+- **Subsystem Milestone**: Phases 1 through 16 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
+  - Project Subsystem: ProjectManifest (binary serialization/deserialization, engine versioning, target FPS, 2D/3D mode), ProjectManager (project lifecycle: new, open, save, close, dirty tracking).
+  - Scene Commands & Templates: SceneCommands (spawn entity, despawn entity, set transform with rollback, reparent child, duplicate entity), SceneTemplate (empty, 2D dungeon, 2D platformer, 3D sandbox).
+  - Item Palette: EditorItemPalette (presets catalog: Player, Camera, Light, DungeonFloor, EnemySpawner, ItemPickup).
+  - Menu Bar & Dialogs: EditorMenuBar (File, Edit, Entity, View dropdown menus with shortcuts Ctrl+N, Ctrl+O, Ctrl+S, Del), EditorProjectDialog (modal dialogs for New, Open, and Save Confirmation).
+  - Interactive Viewport & Dragging: Real-time mouse picking, entity selection, drag-to-move entity transforms, keyboard shortcuts.
   - Editor Foundation: EditorContext (2D/3D mode transitions, play/step simulation), EditorHistory (command pattern undo/redo stack), EditorDockspace (layout engine splitter calculation).
   - Viewport Pipeline: EditorCamera (seamless 2D orthographic pan/zoom & 3D perspective orbit/pan/zoom with screen-to-ray projection), EditorGizmo (transform handles, raycast axis hit testing), EditorPicker (screen raycast to AABB3 entity hit resolution), EditorGrid (dimension-adaptive 2D/3D grid with snap calculation).
   - Scene Management Panels: EditorPanelHierarchy (entity tree, parenting, selection, visibility, search filtering), EditorPanelInspector (component reflection, dynamic field inspection, expand toggling).
@@ -15,7 +20,7 @@
   - Textual Scripting Bridge: ScriptContext runtime lifecycle, script file registration via `@scripts://` logical VFS mounts, native function bindings, reflection bridging for ECS and spatial math.
   - Ready-Made Gameplay Systems: CharacterController (2D/3D sprint controller, stamina drain/recovery dynamics, jump impulse, airborne gravity), InventorySystem (extensible item registry, stackable grid slots, stack split/merge, weight-capacity limits, slot swapping).
   - Editor Integration: Standalone executable (`engine_editor.exe` via `EditorApp`/`EditorMain`), live in-game overlay (`EditorOverlay` via `F1`/`Tab` toggle and `--editor` CLI flag in `EngineApp`), modular bitmap font renderer (`EditorFont`), full panel content visualization (`EditorPanelsDraw` for Hierarchy, Inspector, Assets, Console), dark-theme toolbar with mode pills, viewport scene entity visualization, and hotkey navigation (1-4 tool modes, Up/Down entity selection).
-- **Test Metrics**: 215 suites, 517 cases, 588,461 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Test Metrics**: 222 suites, 545 cases, 588,676 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -38,7 +43,7 @@
 
 ---
 
-## 3. Subsystem Domain Topology (23 Domains)
+## 3. Subsystem Domain Topology (24 Domains)
 
 | Domain | C/H | Primary Structs | Architectural Responsibility |
 | :--- | :--- | :--- | :--- |
@@ -57,14 +62,15 @@
 | `src/ui` | 4/5 | `UiWidgetTree`, `UiLayout`, `UiTextShaper`, `UiRenderPass` | Flex/anchor layout, font glyph shaping, Turkish Unicode, batch draw |
 | `src/physics` | 13/16 | `World2D`, `World3D`, `PhysicsEcsBridge`, `Collider2D/3D`, `BroadphaseGrid2D/BVH3D` | 2D/3D dual simulation, collision matrix, raycasts, impulse solvers |
 | `src/ecs` | 7/8 | `EcsWorld`, `EcsSparseSet`, `EcsEntityPool`, `EcsQuery`, `EcsScheduler`, `TransformSystem` | Cache-friendly archetype/sparse-set ECS, deferred command buffers |
-| `src/scene` | 4/5 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection` | Node trees, parent-child transforms, text/binary scene serialization |
+| `src/scene` | 6/7 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection`, `SceneCommands`, `SceneTemplate` | Node trees, parent-child transforms, command pattern manipulation, templates |
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
 | `src/game` | 25/29 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile`, `DungeonView`, `DungeonFont`, `DungeonSprite`, `DungeonMenu`, `DungeonUI`, `DungeonShake`, `DungeonParticles`, `DungeonText`, `DungeonProjectile`, `DungeonLighting`, `DungeonFloor`, `DungeonSave`, `DungeonTrap`, `DungeonCombat`, `DungeonSlash` | Procedural dungeon, weapons, combo slashes, enchantments, pixel art, pause CRT menu, minimap, victory/defeat screens, screen shake, particles, floating text, dash, projectiles, 2D lighting, traps, biomes, save/load |
-| `src/editor` | 17/18 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector`, `EditorPanelAssets`, `EditorPanelConsole`, `EditorFont`, `EditorPanelsDraw`, `EditorView`, `EditorOverlay`, `EditorApp`, `EditorMain` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, asset browser, console, font, panel drawer, standalone editor app, in-game overlay |
+| `src/editor` | 20/21 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector`, `EditorPanelAssets`, `EditorPanelConsole`, `EditorFont`, `EditorPanelsDraw`, `EditorView`, `EditorOverlay`, `EditorApp`, `EditorMain`, `EditorItemPalette`, `EditorMenuBar`, `EditorProjectDialog` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, asset browser, console, font, panel drawer, standalone editor app, in-game overlay, item palette presets, menu bar, project dialogs |
 | `src/blueprint` | 4/5 | `BlueprintNode`, `BlueprintGraph`, `BlueprintCompiler`, `BlueprintVm` | Visual scripting node graph DAG, pin type checking, bytecode compilation, deterministic VM execution |
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
 | `src/gameplay` | 2/3 | `CharacterControllerState`, `InventoryContainer`, `InventoryItem`, `InventorySlot` | 2D/3D sprint controller, stamina dynamics, jump impulse, stackable slot inventory, weight limits |
+| `src/project` | 2/3 | `ProjectManifest`, `ProjectManager` | Project manifest serialization/deserialization, multi-project workspace lifecycle |
 
 ---
 
@@ -153,7 +159,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 215 suites, 517 cases, 588,461 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 222 suites, 545 cases, 588,676 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

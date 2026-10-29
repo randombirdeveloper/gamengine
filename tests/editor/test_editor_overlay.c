@@ -54,6 +54,10 @@ static void test_editor_overlay_keys_and_modes(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, ec != NULL && ec->has_selection);
     TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_UP));
     TEST_CHECK_TRUE(ctx, ec != NULL && ec->has_selection);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_DELETE));
+    TEST_CHECK_FALSE(ctx, ec->has_selection);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_S));
+    TEST_CHECK_FALSE(ctx, ec->is_scene_dirty);
 
     editor_overlay_handle_mouse_motion(overlay, TEST_OVERLAY_MOUSE_X, TEST_OVERLAY_MOUSE_Y);
     TEST_CHECK_TRUE(ctx, ec != NULL && ec->mouse_x == TEST_OVERLAY_MOUSE_X);

@@ -34,6 +34,15 @@ add_library(engine_editor STATIC
     src/editor/editor_overlay_defs.h
     src/editor/editor_overlay.h
     src/editor/editor_overlay.c
+    src/editor/editor_item_palette_defs.h
+    src/editor/editor_item_palette.h
+    src/editor/editor_item_palette.c
+    src/editor/editor_menu_bar_defs.h
+    src/editor/editor_menu_bar.h
+    src/editor/editor_menu_bar.c
+    src/editor/editor_dialog_proj_defs.h
+    src/editor/editor_dialog_proj.h
+    src/editor/editor_dialog_proj.c
     src/editor/editor_app_defs.h
     src/editor/editor_app.h
     src/editor/editor_app.c
@@ -45,6 +54,9 @@ target_link_libraries(engine_editor
     PUBLIC
         engine_foundation
         engine_math
+        engine_ecs
+        engine_scene
+        engine_project
         engine_ui
         engine_platform_input_audio
     PRIVATE

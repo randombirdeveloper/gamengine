@@ -77,6 +77,12 @@ add_library(engine_scene STATIC
     src/scene/scene_prefab_spawner_defs.h
     src/scene/scene_prefab_spawner.h
     src/scene/scene_prefab_spawner.c
+    src/scene/scene_commands_defs.h
+    src/scene/scene_commands.h
+    src/scene/scene_commands.c
+    src/scene/scene_template_defs.h
+    src/scene/scene_template.h
+    src/scene/scene_template.c
 )
 
 add_dependencies(engine_scene compliance_audit)
