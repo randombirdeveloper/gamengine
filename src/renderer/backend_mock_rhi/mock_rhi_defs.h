@@ -1,0 +1,27 @@
+#ifndef RENDERER_BACKEND_MOCK_RHI_MOCK_RHI_DEFS_H
+#define RENDERER_BACKEND_MOCK_RHI_MOCK_RHI_DEFS_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "renderer/rhi/rhi_defs.h"
+
+#define MOCK_RHI_MAX_BUFFERS (256U)
+#define MOCK_RHI_MAX_TEXTURES (256U)
+#define MOCK_RHI_MAX_SAMPLERS (64U)
+#define MOCK_RHI_MAX_SHADERS (64U)
+#define MOCK_RHI_MAX_PIPELINES (64U)
+#define MOCK_RHI_MAX_COMMANDS (4096U)
+
+#define MOCK_RHI_SWAPCHAIN_WIDTH (1280U)
+#define MOCK_RHI_SWAPCHAIN_HEIGHT (720U)
+#define MOCK_RHI_SWAPCHAIN_SLOT (0U)
+
+#define MOCK_RHI_COUNT_ZERO (0U)
+#define MOCK_RHI_COUNT_ONE (1U)
+#define MOCK_RHI_INDEX_ZERO (0U)
+#define MOCK_RHI_INDEX_STEP (1U)
+#define MOCK_RHI_BYTE_ZERO (0)
+#define MOCK_RHI_INITIAL_GENERATION (1U)
+
+#endif

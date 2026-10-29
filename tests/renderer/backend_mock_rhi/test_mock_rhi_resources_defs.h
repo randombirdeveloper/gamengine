@@ -1,0 +1,18 @@
+#ifndef TESTS_RENDERER_BACKEND_MOCK_RHI_TEST_MOCK_RHI_RESOURCES_DEFS_H
+#define TESTS_RENDERER_BACKEND_MOCK_RHI_TEST_MOCK_RHI_RESOURCES_DEFS_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+#define TEST_MOCK_RES_BUFFER_SIZE (256U)
+#define TEST_MOCK_RES_TEX_SIZE (64U)
+#define TEST_MOCK_RES_SLOT_ZERO (0U)
+#define TEST_MOCK_RES_OFFSET_ZERO (0U)
+#define TEST_MOCK_RES_BYTECODE_SIZE (32U)
+#define TEST_MOCK_RES_COUNT_FOUR (4U)
+
+#define TEST_MOCK_RESOURCES_SUITE_NAME "mock_rhi_resources"
+#define TEST_MOCK_RESOURCES_CASE_BUFFER "mock_rhi_resources_buffer_lifecycle"
+#define TEST_MOCK_RESOURCES_CASE_OTHERS "mock_rhi_resources_other_lifecycle"
+
+#endif

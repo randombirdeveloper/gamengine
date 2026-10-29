@@ -18,7 +18,7 @@ Implement the dimension-agnostic GPU rendering backbone: `RhiDevice` VTable abst
   - **Responsibility Scope**: Define backend-neutral GPU descriptors (`RhiBufferDesc`, `RhiTextureDesc` supporting `2D`, `2D_ARRAY`, `CUBE`, and `DEPTH_STENCIL`, `RhiSamplerDesc`, `RhiShaderDesc`, `RhiVertexLayoutDesc`, `RhiGraphicsPipelineDesc`, `RhiRenderPassDesc`) and typed generation handles. Zero `<SDL3/...>` includes!
   - **Mandatory Tests**: `tests/renderer/rhi/test_rhi_types.h` & `.c`.
 
-- [ ] **`P5-T02` — Headless Command-Recording `MockRhiBackend`**
+- [x] **`P5-T02` — Headless Command-Recording `MockRhiBackend`**
   - **Deliverables**:
     - `src/renderer/backend_mock_rhi/mock_rhi_defs.h`
     - `src/renderer/backend_mock_rhi/mock_rhi_recorder.h` & `.c`

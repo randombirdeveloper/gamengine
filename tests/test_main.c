@@ -89,6 +89,9 @@
 #include "renderer/rhi/test_rhi_types.h"
 #include "renderer/rhi/test_rhi_cmd_list.h"
 #include "renderer/rhi/test_rhi_device.h"
+#include "renderer/backend_mock_rhi/test_mock_rhi_resources.h"
+#include "renderer/backend_mock_rhi/test_mock_rhi_recorder.h"
+#include "renderer/backend_mock_rhi/test_mock_rhi_device.h"
 
 int main(int argc, char **argv)
 {
@@ -198,6 +201,10 @@ int main(int argc, char **argv)
     test_rhi_types_register_suite(&runner);
     test_rhi_cmd_list_register_suite(&runner);
     test_rhi_device_register_suite(&runner);
+
+    test_mock_rhi_resources_register_suite(&runner);
+    test_mock_rhi_recorder_register_suite(&runner);
+    test_mock_rhi_device_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }
