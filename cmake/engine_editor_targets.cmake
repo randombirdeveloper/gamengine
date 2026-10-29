@@ -14,6 +14,10 @@ add_library(engine_editor STATIC
     src/editor/editor_picker.c
     src/editor/editor_grid.h
     src/editor/editor_grid.c
+    src/editor/editor_panel_hierarchy.h
+    src/editor/editor_panel_hierarchy.c
+    src/editor/editor_panel_inspector.h
+    src/editor/editor_panel_inspector.c
 )
 
 add_dependencies(engine_editor compliance_audit)

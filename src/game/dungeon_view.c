@@ -7,6 +7,7 @@
 #include "game/dungeon_particles.h"
 #include "game/dungeon_projectile.h"
 #include "game/dungeon_shake.h"
+#include "game/dungeon_slash.h"
 #include "game/dungeon_sprite.h"
 #include "game/dungeon_text.h"
 #include "game/dungeon_tile.h"

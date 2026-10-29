@@ -22,6 +22,12 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_grid_defs.h
     tests/editor/test_editor_grid.h
     tests/editor/test_editor_grid.c
+    tests/editor/test_editor_panel_hierarchy_defs.h
+    tests/editor/test_editor_panel_hierarchy.h
+    tests/editor/test_editor_panel_hierarchy.c
+    tests/editor/test_editor_panel_inspector_defs.h
+    tests/editor/test_editor_panel_inspector.h
+    tests/editor/test_editor_panel_inspector.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

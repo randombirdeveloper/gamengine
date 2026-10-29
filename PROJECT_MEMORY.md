@@ -6,8 +6,8 @@
 - **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
-- **Subsystem Milestone**: Phases 1 through 13 complete; Phase 14 Editor Core & Viewport pipeline active: EditorContext lifecycle (2D/3D mode transitions, play/step simulation), EditorHistory undo/redo command queue, EditorDockspace layout engine, EditorCamera (seamless 2D orthographic pan/zoom & 3D perspective orbit/pan/zoom with screen-to-ray projection), EditorGizmo (transform handles, raycast axis hit testing), EditorPicker (screen raycast to AABB3 entity hit resolution), and EditorGrid (dimension-adaptive 2D/3D grid with snap calculation). Procedural dungeon game fully playable with all combat/effects features.
-- **Test Metrics**: 195 suites, 448 cases, 587,658 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Subsystem Milestone**: Phases 1 through 13 complete; Phase 14 Editor Core & Viewport pipeline active: EditorContext lifecycle (2D/3D mode transitions, play/step simulation), EditorHistory undo/redo command queue, EditorDockspace layout engine, EditorCamera (seamless 2D orthographic pan/zoom & 3D perspective orbit/pan/zoom with screen-to-ray projection), EditorGizmo (transform handles, raycast axis hit testing), EditorPicker (screen raycast to AABB3 entity hit resolution), EditorGrid (dimension-adaptive 2D/3D grid with snap calculation), EditorPanelHierarchy (entity tree, parenting, selection, visibility, search filtering), and EditorPanelInspector (component reflection, dynamic field inspection, expand toggling).
+- **Test Metrics**: 197 suites, 456 cases, 587,754 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -53,7 +53,7 @@
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
 | `src/game` | 24/27 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile`, `DungeonView`, `DungeonFont`, `DungeonSprite`, `DungeonMenu`, `DungeonUI`, `DungeonShake`, `DungeonParticles`, `DungeonText`, `DungeonProjectile`, `DungeonLighting`, `DungeonFloor`, `DungeonSave`, `DungeonTrap`, `DungeonCombat` | Procedural dungeon, weapons, enchantments, pixel art, pause CRT menu, minimap, victory/defeat screens, screen shake, particles, floating text, dash, projectiles, 2D lighting, traps, biomes, save/load |
-| `src/editor` | 7/8 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine |
+| `src/editor` | 9/10 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, scene hierarchy, component inspector |
 
 ---
 

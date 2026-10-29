@@ -5,6 +5,8 @@
 #include "editor/test_editor_gizmo.h"
 #include "editor/test_editor_grid.h"
 #include "editor/test_editor_history.h"
+#include "editor/test_editor_panel_hierarchy.h"
+#include "editor/test_editor_panel_inspector.h"
 #include "editor/test_editor_picker.h"
 
 void test_suites_editor_register(TestRunner *runner)
@@ -16,4 +18,6 @@ void test_suites_editor_register(TestRunner *runner)
     test_editor_gizmo_register_suite(runner);
     test_editor_picker_register_suite(runner);
     test_editor_grid_register_suite(runner);
+    test_editor_panel_hierarchy_register_suite(runner);
+    test_editor_panel_inspector_register_suite(runner);
 }
