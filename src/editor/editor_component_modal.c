@@ -3,7 +3,7 @@
 
 static void add_entry(
     EditorComponentModal *modal,
-    ComponentTypeId id,
+    EditorComponentTypeId id,
     const char *name,
     const char *cat)
 {
@@ -160,7 +160,7 @@ EngineResult editor_component_modal_get_selected(
 
 EngineResult editor_component_modal_confirm(
     EditorComponentModal *modal,
-    ComponentTypeId *out_type_id)
+    EditorComponentTypeId *out_type_id)
 {
     if (modal == NULL || out_type_id == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;

@@ -76,6 +76,15 @@ add_library(engine_editor STATIC
     src/editor/editor_profiler_hud_defs.h
     src/editor/editor_profiler_hud.h
     src/editor/editor_profiler_hud.c
+    src/editor/editor_drag_drop_defs.h
+    src/editor/editor_drag_drop.h
+    src/editor/editor_drag_drop.c
+    src/editor/editor_camera_controller_defs.h
+    src/editor/editor_camera_controller.h
+    src/editor/editor_camera_controller.c
+    src/editor/editor_build_defs.h
+    src/editor/editor_build.h
+    src/editor/editor_build.c
     src/editor/editor_app_defs.h
     src/editor/editor_app.h
     src/editor/editor_app.c

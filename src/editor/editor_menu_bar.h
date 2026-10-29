@@ -17,6 +17,8 @@ typedef struct EditorMenuDropdown {
     char title[EDITOR_MENU_ITEM_NAME_MAX_LEN];
     EditorMenuItem items[EDITOR_MENU_MAX_ITEMS];
     size_t item_count;
+    int32_t x_offset;
+    int32_t width;
     bool is_open;
 } EditorMenuDropdown;
 
@@ -47,5 +49,25 @@ ENGINE_NODISCARD EngineResult editor_menu_bar_trigger_action(
     EditorMenuBar *menu_bar,
     uint32_t action_id,
     uint32_t *out_triggered_action);
+
+ENGINE_NODISCARD EngineResult editor_menu_bar_hit_test_menu(
+    const EditorMenuBar *menu_bar,
+    float x,
+    float y,
+    size_t *out_menu_index);
+
+ENGINE_NODISCARD EngineResult editor_menu_bar_hit_test_item(
+    const EditorMenuBar *menu_bar,
+    float x,
+    float y,
+    uint32_t *out_action_id);
+
+ENGINE_NODISCARD EngineResult editor_menu_bar_render(
+    const EditorMenuBar *menu_bar,
+    uint32_t *pixels,
+    uint32_t fb_w,
+    uint32_t fb_h,
+    float mouse_x,
+    float mouse_y);
 
 #endif

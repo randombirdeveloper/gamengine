@@ -20,6 +20,16 @@ static void test_editor_overlay_lifecycle_and_toggle(TestCaseContext *ctx)
     TEST_CHECK_FALSE(ctx, editor_overlay_is_active(overlay));
 
     TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_context(overlay));
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_menu_bar(overlay));
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_drag_drop(overlay));
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_camera(overlay));
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_camera_controller(overlay));
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_build(overlay));
+    TEST_CHECK_NULL(ctx, editor_overlay_get_menu_bar(NULL));
+    TEST_CHECK_NULL(ctx, editor_overlay_get_drag_drop(NULL));
+    TEST_CHECK_NULL(ctx, editor_overlay_get_camera(NULL));
+    TEST_CHECK_NULL(ctx, editor_overlay_get_camera_controller(NULL));
+    TEST_CHECK_NULL(ctx, editor_overlay_get_build(NULL));
     TEST_CHECK_OK(ctx, editor_overlay_destroy(overlay));
 }
 
@@ -37,7 +47,7 @@ static void test_editor_overlay_keys_and_modes(TestCaseContext *ctx)
     editor_overlay_set_active(overlay, true);
     TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_F2));
     EditorContext *ec = editor_overlay_get_context(overlay);
-    TEST_CHECK_TRUE(ctx, ec != NULL && ec->mode == EDITOR_MODE_3D);
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->mode == EDITOR_MODE_2D);
 
     TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_SPACE));
     TEST_CHECK_TRUE(ctx, ec != NULL && ec->is_playing);

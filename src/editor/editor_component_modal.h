@@ -52,6 +52,6 @@ ENGINE_NODISCARD EngineResult editor_component_modal_get_selected(
 
 ENGINE_NODISCARD EngineResult editor_component_modal_confirm(
     EditorComponentModal *modal,
-    ComponentTypeId *out_type_id);
+    EditorComponentTypeId *out_type_id);
 
 #endif

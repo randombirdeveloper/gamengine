@@ -28,6 +28,9 @@
 #include "editor/test_editor_camera_preview.h"
 #include "editor/test_editor_sim_controller.h"
 #include "editor/test_editor_profiler_hud.h"
+#include "editor/test_editor_drag_drop.h"
+#include "editor/test_editor_camera_controller.h"
+#include "editor/test_editor_build.h"
 #include "editor/test_editor_app.h"
 #include "editor/test_editor_main.h"
 
@@ -62,6 +65,9 @@ void test_suites_editor_register(TestRunner *runner)
     test_editor_camera_preview_register_suite(runner);
     test_editor_sim_controller_register_suite(runner);
     test_editor_profiler_hud_register_suite(runner);
+    test_editor_drag_drop_register_suite(runner);
+    test_editor_camera_controller_register_suite(runner);
+    test_editor_build_register_suite(runner);
     test_editor_app_register_suite(runner);
     test_editor_main_register_suite(runner);
 }

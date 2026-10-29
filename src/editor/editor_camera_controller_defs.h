@@ -1,0 +1,30 @@
+#ifndef EDITOR_EDITOR_CAMERA_CONTROLLER_DEFS_H
+#define EDITOR_EDITOR_CAMERA_CONTROLLER_DEFS_H
+
+#include <stdint.h>
+
+#define CAM_CTRL_F32_ZERO (0.0f)
+#define CAM_CTRL_F32_ONE (1.0f)
+#define CAM_CTRL_F32_TWO (2.0f)
+
+#define CAM_CTRL_ORBIT_SENSITIVITY (0.005f)
+#define CAM_CTRL_PAN_SENSITIVITY (0.02f)
+#define CAM_CTRL_ZOOM_SENSITIVITY (0.15f)
+#define CAM_CTRL_MIN_DISTANCE (0.5f)
+#define CAM_CTRL_MAX_DISTANCE (250.0f)
+#define CAM_CTRL_DEFAULT_DIST (10.0f)
+#define CAM_CTRL_DEFAULT_PITCH (0.5f)
+#define CAM_CTRL_DEFAULT_YAW (0.0f)
+#define CAM_CTRL_DEFAULT_ORTHO_SZ (10.0f)
+
+#define CAM_CTRL_MOUSE_LEFT ((uint32_t)1U)
+#define CAM_CTRL_MOUSE_MIDDLE ((uint32_t)2U)
+#define CAM_CTRL_MOUSE_RIGHT ((uint32_t)3U)
+
+typedef enum EditorCameraNavState {
+    CAM_NAV_STATE_IDLE = 0,
+    CAM_NAV_STATE_ORBIT = 1,
+    CAM_NAV_STATE_PAN = 2
+} EditorCameraNavState;
+
+#endif

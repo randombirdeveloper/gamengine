@@ -62,7 +62,7 @@ static void test_modal_confirm_and_close(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, editor_component_modal_open(&modal, TEST_MODAL_SPAWN_X, TEST_MODAL_SPAWN_Y));
 
     TEST_CHECK_OK(ctx, editor_component_modal_set_filter(&modal, TEST_MODAL_FILTER_LIGHT));
-    ComponentTypeId confirmed_id = COMP_ID_TRANSFORM3D;
+    EditorComponentTypeId confirmed_id = COMP_ID_TRANSFORM3D;
     TEST_CHECK_OK(ctx, editor_component_modal_confirm(&modal, &confirmed_id));
     TEST_CHECK_TRUE(ctx, confirmed_id == COMP_ID_LIGHT2D);
     TEST_CHECK_FALSE(ctx, editor_component_modal_is_open(&modal));
@@ -74,7 +74,7 @@ static void test_modal_invalid_arguments(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, editor_component_modal_init(&modal));
 
     const ComponentCatalogEntry *entry = NULL;
-    ComponentTypeId confirmed_id = COMP_ID_TRANSFORM3D;
+    EditorComponentTypeId confirmed_id = COMP_ID_TRANSFORM3D;
 
     TEST_CHECK_RESULT(ctx, editor_component_modal_init(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, editor_component_modal_open(NULL, TEST_MODAL_SPAWN_X, TEST_MODAL_SPAWN_Y), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

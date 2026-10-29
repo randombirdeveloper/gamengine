@@ -88,6 +88,15 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_profiler_hud_defs.h
     tests/editor/test_editor_profiler_hud.h
     tests/editor/test_editor_profiler_hud.c
+    tests/editor/test_editor_drag_drop_defs.h
+    tests/editor/test_editor_drag_drop.h
+    tests/editor/test_editor_drag_drop.c
+    tests/editor/test_editor_camera_controller_defs.h
+    tests/editor/test_editor_camera_controller.h
+    tests/editor/test_editor_camera_controller.c
+    tests/editor/test_editor_build_defs.h
+    tests/editor/test_editor_build.h
+    tests/editor/test_editor_build.c
     tests/editor/test_editor_app_defs.h
     tests/editor/test_editor_app.h
     tests/editor/test_editor_app.c

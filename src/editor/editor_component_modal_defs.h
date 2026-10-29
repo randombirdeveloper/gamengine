@@ -44,7 +44,7 @@
 #define MODAL_CAT_AUDIO "Audio"
 #define MODAL_CAT_LOGIC "Logic"
 
-typedef enum ComponentTypeId {
+typedef enum EditorComponentTypeId {
     COMP_ID_TRANSFORM3D = 0,
     COMP_ID_COLLIDER2D = 1,
     COMP_ID_COLLIDER3D = 2,
@@ -55,10 +55,10 @@ typedef enum ComponentTypeId {
     COMP_ID_AUDIO_SOURCE = 7,
     COMP_ID_SCRIPT = 8,
     COMP_ID_CAMERA = 9
-} ComponentTypeId;
+} EditorComponentTypeId;
 
 typedef struct ComponentCatalogEntry {
-    ComponentTypeId type_id;
+    EditorComponentTypeId type_id;
     char name[MODAL_NAME_MAX_LEN];
     char category[MODAL_CATEGORY_MAX_LEN];
 } ComponentCatalogEntry;

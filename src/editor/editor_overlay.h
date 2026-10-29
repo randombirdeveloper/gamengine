@@ -7,9 +7,16 @@
 #include "core/engine_result.h"
 #include "editor/editor_asset_browser.h"
 #include "editor/editor_attribute_editor.h"
+#include "editor/editor_build.h"
+#include "editor/editor_camera.h"
+#include "editor/editor_camera_controller.h"
+#include "editor/editor_component_modal.h"
 #include "editor/editor_context.h"
 #include "editor/editor_context_menu.h"
+#include "editor/editor_dialog_proj.h"
+#include "editor/editor_drag_drop.h"
 #include "editor/editor_layout_presets.h"
+#include "editor/editor_menu_bar.h"
 #include "editor/editor_overlay_defs.h"
 #include "editor/editor_view.h"
 #include "memory/allocator.h"
@@ -58,6 +65,21 @@ ENGINE_NODISCARD EngineResult editor_overlay_render(
     uint32_t height);
 
 ENGINE_NODISCARD EditorContext *editor_overlay_get_context(
+    EditorOverlay *overlay);
+
+ENGINE_NODISCARD EditorMenuBar *editor_overlay_get_menu_bar(
+    EditorOverlay *overlay);
+
+ENGINE_NODISCARD EditorDragDrop *editor_overlay_get_drag_drop(
+    EditorOverlay *overlay);
+
+ENGINE_NODISCARD EditorCamera *editor_overlay_get_camera(
+    EditorOverlay *overlay);
+
+ENGINE_NODISCARD EditorCameraController *editor_overlay_get_camera_controller(
+    EditorOverlay *overlay);
+
+ENGINE_NODISCARD EditorBuild *editor_overlay_get_build(
     EditorOverlay *overlay);
 
 ENGINE_NODISCARD EditorContextMenu *editor_overlay_get_context_menu(

@@ -6,7 +6,11 @@
 - **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
-- **Subsystem Milestone**: Phases 1 through 16 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
+- **Subsystem Milestone**: Phases 1 through 17 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
+  - Interactive Menu Bar & Actions: `EditorMenuBar` with 8 top-level menus (`File`, `Edit`, `Assets`, `GameObject`, `Component`, `Window`, `Build`, `Help`), hit testing, dropdown rasterization, action dispatch.
+  - Viewport Camera Controller: `EditorCameraController` with orbit (right-drag), pan (middle-drag / alt+left-drag), zoom (wheel scroll), entity focus (`F`), reset (`H`), 2D/3D mode toggle (`F2`).
+  - Drag & Drop Scene Editing: `EditorDragDrop` state machine (`ASSET`, `HIERARCHY`, `PALETTE`, `ENTITY`), real-time ghost rendering badge, viewport drop entity instancing.
+  - In-Editor Executable Builder: `EditorBuild` pipeline (Configure, Package, Compile, Success), modal dialog with progress bar, status text, and `[ Build Now ]`, `[ Cancel ]`, `[ Run Game ]` actions.
   - Project Subsystem: ProjectManifest (binary serialization/deserialization, engine versioning, target FPS, 2D/3D mode), ProjectManager (project lifecycle: new, open, save, close, dirty tracking).
   - Scene Commands & Templates: SceneCommands (spawn entity, despawn entity, set transform with rollback, reparent child, duplicate entity), SceneTemplate (empty, 2D dungeon, 2D platformer, 3D sandbox).
   - Item Palette: EditorItemPalette (presets catalog: Player, Camera, Light, DungeonFloor, EnemySpawner, ItemPickup).
@@ -40,7 +44,7 @@
     - Camera Preview Picture-in-Picture (`EditorCameraPreview`: 16:9 mini viewport preview at bottom-right viewport corner).
     - Simulation Time Controller (`EditorSimController`: single-tick frame stepper, time scale speeds 0.1x to 4.0x, pause-on-collision).
     - Telemetry & Profiler HUD (`EditorProfilerHud`: real-time overlay tracking FPS, frame time ms, draw calls, active/peak memory, and physics latency).
-- **Test Metrics**: 233 suites, 582 cases, 589,031 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Test Metrics**: 236 suites, 599 cases, 589,187 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -86,7 +90,7 @@
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
 | `src/game` | 25/29 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile`, `DungeonView`, `DungeonFont`, `DungeonSprite`, `DungeonMenu`, `DungeonUI`, `DungeonShake`, `DungeonParticles`, `DungeonText`, `DungeonProjectile`, `DungeonLighting`, `DungeonFloor`, `DungeonSave`, `DungeonTrap`, `DungeonCombat`, `DungeonSlash` | Procedural dungeon, weapons, combo slashes, enchantments, pixel art, pause CRT menu, minimap, victory/defeat screens, screen shake, particles, floating text, dash, projectiles, 2D lighting, traps, biomes, save/load |
-| `src/editor` | 31/32 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector`, `EditorPanelAssets`, `EditorPanelConsole`, `EditorFont`, `EditorPanelsDraw`, `EditorView`, `EditorOverlay`, `EditorApp`, `EditorMain`, `EditorItemPalette`, `EditorMenuBar`, `EditorProjectDialog`, `EditorTheme`, `EditorLayoutPresets`, `EditorAssetBrowser`, `EditorContextMenu`, `EditorAttributeEditor`, `EditorComponentModal`, `EditorPhysicsDebug`, `EditorTilePainter`, `EditorCameraPreview`, `EditorSimController`, `EditorProfilerHud` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, asset browser, console, font, panel drawer, standalone editor app, in-game overlay, item palette presets, menu bar, project dialogs, unity dark slate theme, multi-window layout presets, project asset explorer, right-click context templates, script attribute editor, add-component modal, physics wireframe visualizer, tilemap painter, camera PIP preview, simulation frame stepper, telemetry profiler HUD |
+| `src/editor` | 34/35 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector`, `EditorPanelAssets`, `EditorPanelConsole`, `EditorFont`, `EditorPanelsDraw`, `EditorView`, `EditorOverlay`, `EditorApp`, `EditorMain`, `EditorItemPalette`, `EditorMenuBar`, `EditorProjectDialog`, `EditorTheme`, `EditorLayoutPresets`, `EditorAssetBrowser`, `EditorContextMenu`, `EditorAttributeEditor`, `EditorComponentModal`, `EditorPhysicsDebug`, `EditorTilePainter`, `EditorCameraPreview`, `EditorSimController`, `EditorProfilerHud`, `EditorDragDrop`, `EditorCameraController`, `EditorBuild` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, asset browser, console, font, panel drawer, standalone editor app, in-game overlay, item palette presets, interactive 8-dropdown menu bar, project dialogs, unity dark slate theme, layout presets, project asset explorer, context templates, script attribute editor, add-component modal, physics wireframe visualizer, tilemap painter, camera PIP preview, simulation frame stepper, telemetry profiler HUD, drag-and-drop scene editing, viewport camera controller, in-editor executable builder |
 | `src/blueprint` | 4/5 | `BlueprintNode`, `BlueprintGraph`, `BlueprintCompiler`, `BlueprintVm` | Visual scripting node graph DAG, pin type checking, bytecode compilation, deterministic VM execution |
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
 | `src/gameplay` | 2/3 | `CharacterControllerState`, `InventoryContainer`, `InventoryItem`, `InventorySlot` | 2D/3D sprint controller, stamina dynamics, jump impulse, stackable slot inventory, weight limits |
@@ -179,7 +183,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 222 suites, 545 cases, 588,676 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 236 suites, 599 cases, 589,187 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.
