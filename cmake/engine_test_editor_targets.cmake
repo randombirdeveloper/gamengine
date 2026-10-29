@@ -70,6 +70,24 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_attribute_editor_defs.h
     tests/editor/test_editor_attribute_editor.h
     tests/editor/test_editor_attribute_editor.c
+    tests/editor/test_editor_component_modal_defs.h
+    tests/editor/test_editor_component_modal.h
+    tests/editor/test_editor_component_modal.c
+    tests/editor/test_editor_physics_debug_defs.h
+    tests/editor/test_editor_physics_debug.h
+    tests/editor/test_editor_physics_debug.c
+    tests/editor/test_editor_tile_painter_defs.h
+    tests/editor/test_editor_tile_painter.h
+    tests/editor/test_editor_tile_painter.c
+    tests/editor/test_editor_camera_preview_defs.h
+    tests/editor/test_editor_camera_preview.h
+    tests/editor/test_editor_camera_preview.c
+    tests/editor/test_editor_sim_controller_defs.h
+    tests/editor/test_editor_sim_controller.h
+    tests/editor/test_editor_sim_controller.c
+    tests/editor/test_editor_profiler_hud_defs.h
+    tests/editor/test_editor_profiler_hud.h
+    tests/editor/test_editor_profiler_hud.c
     tests/editor/test_editor_app_defs.h
     tests/editor/test_editor_app.h
     tests/editor/test_editor_app.c

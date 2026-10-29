@@ -1,0 +1,39 @@
+#ifndef EDITOR_EDITOR_PHYSICS_DEBUG_DEFS_H
+#define EDITOR_EDITOR_PHYSICS_DEBUG_DEFS_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define PHYSICS_DEBUG_COLOR_STATIC ((uint32_t)0x2ECC71U)
+#define PHYSICS_DEBUG_COLOR_TRIGGER ((uint32_t)0xF1C40FU)
+#define PHYSICS_DEBUG_COLOR_DYNAMIC ((uint32_t)0xE74C3CU)
+#define PHYSICS_DEBUG_COLOR_RAY ((uint32_t)0x3498DBU)
+
+#define PHYSICS_DEBUG_CIRCLE_SEGMENTS 16U
+#define PHYSICS_DEBUG_OCTANT_POINTS 8U
+#define PHYSICS_DEBUG_AXIS_POINTS 2U
+#define PHYSICS_DEBUG_ZERO_I32 ((int32_t)0)
+#define PHYSICS_DEBUG_ONE_I32 ((int32_t)1)
+#define PHYSICS_DEBUG_ZERO_U32 ((uint32_t)0U)
+#define PHYSICS_DEBUG_ZERO_SZ ((size_t)0U)
+#define PHYSICS_DEBUG_ONE_SZ ((size_t)1U)
+
+#define PHYSICS_DEBUG_CIRCLE_STEP 0.392699f
+#define PHYSICS_DEBUG_F32_ZERO 0.0f
+#define PHYSICS_DEBUG_F32_ONE 1.0f
+
+typedef enum BodyDebugType {
+    BODY_DEBUG_STATIC = 0,
+    BODY_DEBUG_TRIGGER = 1,
+    BODY_DEBUG_DYNAMIC = 2
+} BodyDebugType;
+
+typedef enum ColliderDebugType {
+    COLLIDER_DEBUG_BOX2D = 0,
+    COLLIDER_DEBUG_CIRCLE2D = 1,
+    COLLIDER_DEBUG_AABB3D = 2,
+    COLLIDER_DEBUG_SPHERE3D = 3
+} ColliderDebugType;
+
+#endif

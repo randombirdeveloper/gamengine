@@ -58,6 +58,24 @@ add_library(engine_editor STATIC
     src/editor/editor_attribute_editor_defs.h
     src/editor/editor_attribute_editor.h
     src/editor/editor_attribute_editor.c
+    src/editor/editor_component_modal_defs.h
+    src/editor/editor_component_modal.h
+    src/editor/editor_component_modal.c
+    src/editor/editor_physics_debug_defs.h
+    src/editor/editor_physics_debug.h
+    src/editor/editor_physics_debug.c
+    src/editor/editor_tile_painter_defs.h
+    src/editor/editor_tile_painter.h
+    src/editor/editor_tile_painter.c
+    src/editor/editor_camera_preview_defs.h
+    src/editor/editor_camera_preview.h
+    src/editor/editor_camera_preview.c
+    src/editor/editor_sim_controller_defs.h
+    src/editor/editor_sim_controller.h
+    src/editor/editor_sim_controller.c
+    src/editor/editor_profiler_hud_defs.h
+    src/editor/editor_profiler_hud.h
+    src/editor/editor_profiler_hud.c
     src/editor/editor_app_defs.h
     src/editor/editor_app.h
     src/editor/editor_app.c

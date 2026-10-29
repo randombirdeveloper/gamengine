@@ -22,6 +22,12 @@
 #include "editor/test_editor_asset_browser.h"
 #include "editor/test_editor_context_menu.h"
 #include "editor/test_editor_attribute_editor.h"
+#include "editor/test_editor_component_modal.h"
+#include "editor/test_editor_physics_debug.h"
+#include "editor/test_editor_tile_painter.h"
+#include "editor/test_editor_camera_preview.h"
+#include "editor/test_editor_sim_controller.h"
+#include "editor/test_editor_profiler_hud.h"
 #include "editor/test_editor_app.h"
 #include "editor/test_editor_main.h"
 
@@ -50,6 +56,12 @@ void test_suites_editor_register(TestRunner *runner)
     test_editor_asset_browser_register_suite(runner);
     test_editor_context_menu_register_suite(runner);
     test_editor_attribute_editor_register_suite(runner);
+    test_editor_component_modal_register_suite(runner);
+    test_editor_physics_debug_register_suite(runner);
+    test_editor_tile_painter_register_suite(runner);
+    test_editor_camera_preview_register_suite(runner);
+    test_editor_sim_controller_register_suite(runner);
+    test_editor_profiler_hud_register_suite(runner);
     test_editor_app_register_suite(runner);
     test_editor_main_register_suite(runner);
 }
