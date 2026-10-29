@@ -6,6 +6,14 @@ add_library(engine_editor STATIC
     src/editor/editor_history.c
     src/editor/editor_dockspace.h
     src/editor/editor_dockspace.c
+    src/editor/editor_camera.h
+    src/editor/editor_camera.c
+    src/editor/editor_gizmo.h
+    src/editor/editor_gizmo.c
+    src/editor/editor_picker.h
+    src/editor/editor_picker.c
+    src/editor/editor_grid.h
+    src/editor/editor_grid.c
 )
 
 add_dependencies(engine_editor compliance_audit)
@@ -13,6 +21,7 @@ add_dependencies(engine_editor compliance_audit)
 target_link_libraries(engine_editor
     PUBLIC
         engine_foundation
+        engine_math
         engine_ui
     PRIVATE
         engine_strict_c17_flags

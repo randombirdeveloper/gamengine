@@ -1,0 +1,30 @@
+#ifndef TESTS_EDITOR_TEST_EDITOR_PICKER_DEFS_H
+#define TESTS_EDITOR_TEST_EDITOR_PICKER_DEFS_H
+
+#define TEST_EDITOR_PICKER_SUITE_NAME "editor.picker"
+#define TEST_CASE_EDITOR_PICKER_INIT "editor_picker_init_and_register"
+#define TEST_CASE_EDITOR_PICKER_RAYCAST "editor_picker_raycast_closest"
+#define TEST_CASE_EDITOR_PICKER_CAPACITY "editor_picker_capacity_limit"
+#define TEST_CASE_EDITOR_PICKER_INVALID "editor_picker_invalid_arguments"
+
+#define TEST_PICKER_SLOT_FIRST 10U
+#define TEST_PICKER_SLOT_SECOND 20U
+#define TEST_PICKER_SLOT_THIRD 30U
+
+#define TEST_PICKER_GEN_ONE 1U
+#define TEST_PICKER_TYPE_ENTITY 1U
+
+#define TEST_PICKER_BOX1_MIN_X -1.0f
+#define TEST_PICKER_BOX1_MAX_X 1.0f
+#define TEST_PICKER_BOX1_Z 5.0f
+
+#define TEST_PICKER_BOX2_MIN_X -1.0f
+#define TEST_PICKER_BOX2_MAX_X 1.0f
+#define TEST_PICKER_BOX2_Z 10.0f
+
+#define TEST_PICKER_RAY_ORIGIN_Z -5.0f
+#define TEST_PICKER_RAY_MISS_X 100.0f
+
+#define TEST_PICKER_TOLERANCE 0.001f
+
+#endif
