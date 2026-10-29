@@ -101,10 +101,17 @@ target_sources(engine_test_runner PRIVATE
     tests/integration/test_ecs_scene_asset_roundtrip_defs.h
     tests/integration/test_ecs_scene_asset_roundtrip.h
     tests/integration/test_ecs_scene_asset_roundtrip.c
+    tests/physics/common/test_collision_layers_defs.h
+    tests/physics/common/test_collision_layers.h
+    tests/physics/common/test_collision_layers.c
+    tests/physics/common/test_raycast_hit_defs.h
+    tests/physics/common/test_raycast_hit.h
+    tests/physics/common/test_raycast_hit.c
 )
 
 target_link_libraries(engine_test_runner
     PRIVATE
         engine_assets
         engine_scene
+        engine_physics_common
 )

@@ -125,3 +125,23 @@ target_link_libraries(engine_assets
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_physics_common STATIC
+    src/physics/common/physics_common_defs.h
+    src/physics/common/collision_layers.h
+    src/physics/common/collision_layers.c
+    src/physics/common/raycast_hit.h
+    src/physics/common/raycast_hit.c
+)
+
+add_dependencies(engine_physics_common compliance_audit)
+
+target_link_libraries(engine_physics_common
+    PUBLIC
+        engine_ecs
+        engine_math
+        engine_data
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

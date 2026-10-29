@@ -57,7 +57,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
   - **Responsibility Scope**: Advance clip timelines loaded from `@assets://` descriptors, emit frame-event tags (e.g., triggering localized subtitles or `Vec3` spatial SFX at footstep frames), and update `Sprite2DComponent` atlas region handles.
   - **Mandatory Tests**: `tests/renderer/passes_2d/test_sprite_animator.h` & `.c`.
 
-- [ ] **`P6-T06` — Shared Collision Layer Matrix & Canonical `PhysicsRayHit3D` Contract**
+- [x] **`P6-T06` — Shared Collision Layer Matrix & Canonical `PhysicsRayHit3D` Contract**
   - **Deliverables**:
     - `src/physics/common/physics_common_defs.h`
     - `src/physics/common/collision_layers.h` & `.c`
