@@ -6,8 +6,8 @@
 #define DUNGEON_VIEW_WIDTH ((uint32_t)640U)
 #define DUNGEON_VIEW_HEIGHT ((uint32_t)360U)
 #define DUNGEON_VIEW_TOTAL_PIXELS ((size_t)(640U * 360U))
-#define DUNGEON_VIEW_TILE_SIZE ((int32_t)24)
-#define DUNGEON_VIEW_HALF_TILE ((int32_t)12)
+#define DUNGEON_VIEW_TILE_SIZE ((int32_t)32)
+#define DUNGEON_VIEW_HALF_TILE ((int32_t)16)
 
 #define DUNGEON_HEX_BG ((uint32_t)0x110C10U)
 #define DUNGEON_HEX_BRICK_MAIN ((uint32_t)0xB83826U)

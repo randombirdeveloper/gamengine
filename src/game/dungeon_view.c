@@ -38,12 +38,13 @@ static void view_stroke_rect(DungeonView *v, int32_t rx, int32_t ry, int32_t rw,
 
 static void view_draw_brick_tile(DungeonView *v, int32_t sx, int32_t sy, int32_t sz)
 {
+    int32_t half = sz / (int32_t)DUNGEON_U32_TWO;
     view_fill_rect(v, sx, sy, sz, sz, DUNGEON_HEX_BRICK_MAIN);
+    view_fill_rect(v, sx, sy + half - (int32_t)DUNGEON_U32_ONE, sz, (int32_t)DUNGEON_U32_TWO, DUNGEON_HEX_BRICK_MORTAR);
+    view_fill_rect(v, sx + half - (int32_t)DUNGEON_U32_ONE, sy, (int32_t)DUNGEON_U32_TWO, half, DUNGEON_HEX_BRICK_MORTAR);
+    view_fill_rect(v, sx, sy + half, (int32_t)DUNGEON_U32_ONE, half, DUNGEON_HEX_BRICK_MORTAR);
+    view_fill_rect(v, sx + sz - (int32_t)DUNGEON_U32_ONE, sy + half, (int32_t)DUNGEON_U32_ONE, half, DUNGEON_HEX_BRICK_MORTAR);
     view_fill_rect(v, sx, sy, sz, (int32_t)DUNGEON_U32_ONE, DUNGEON_HEX_BRICK_HIGHLIGHT);
-    view_fill_rect(v, sx, sy, (int32_t)DUNGEON_U32_ONE, sz, DUNGEON_HEX_BRICK_HIGHLIGHT);
-    view_fill_rect(v, sx, sy + sz - (int32_t)DUNGEON_U32_ONE, sz, (int32_t)DUNGEON_U32_ONE, DUNGEON_HEX_BRICK_SHADOW);
-    view_fill_rect(v, sx + sz - (int32_t)DUNGEON_U32_ONE, sy, (int32_t)DUNGEON_U32_ONE, sz, DUNGEON_HEX_BRICK_SHADOW);
-    view_fill_rect(v, sx, sy + (sz / (int32_t)DUNGEON_U32_TWO), sz, (int32_t)DUNGEON_U32_ONE, DUNGEON_HEX_BRICK_MORTAR);
 }
 
 static uint32_t view_get_enchant_hex(uint32_t enchant)

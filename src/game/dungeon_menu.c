@@ -52,7 +52,7 @@ EngineResult dungeon_menu_create(Allocator *allocator, DungeonMenu **out_menu)
     m->current_screen = DUNGEON_MENU_SCREEN_MAIN;
     m->selected_index = DUNGEON_MENU_MAIN_RESUME;
     m->is_open = false;
-    m->scanlines_enabled = true;
+    m->scanlines_enabled = false;
     *out_menu = m;
     return ENGINE_RESULT_OK;
 }

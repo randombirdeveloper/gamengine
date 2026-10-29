@@ -52,11 +52,11 @@ static void test_menu_navigation(TestCaseContext *ctx)
     dungeon_menu_handle_key_down(menu, (uint32_t)PLATFORM_SCANCODE_DOWN);
     dungeon_menu_handle_key_down(menu, (uint32_t)PLATFORM_SCANCODE_RETURN);
 
-    TEST_CHECK_TRUE(ctx, dungeon_menu_is_scanlines_enabled(menu));
-    dungeon_menu_handle_key_down(menu, (uint32_t)PLATFORM_SCANCODE_SPACE);
     TEST_CHECK_FALSE(ctx, dungeon_menu_is_scanlines_enabled(menu));
     dungeon_menu_handle_key_down(menu, (uint32_t)PLATFORM_SCANCODE_SPACE);
     TEST_CHECK_TRUE(ctx, dungeon_menu_is_scanlines_enabled(menu));
+    dungeon_menu_handle_key_down(menu, (uint32_t)PLATFORM_SCANCODE_SPACE);
+    TEST_CHECK_FALSE(ctx, dungeon_menu_is_scanlines_enabled(menu));
 
     dungeon_menu_handle_key_down(menu, (uint32_t)PLATFORM_SCANCODE_DOWN);
     dungeon_menu_handle_key_down(menu, (uint32_t)PLATFORM_SCANCODE_SPACE);
