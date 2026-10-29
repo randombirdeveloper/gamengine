@@ -106,6 +106,9 @@ add_library(engine_passes_2d STATIC
     src/renderer/passes_2d/sprite_animator_defs.h
     src/renderer/passes_2d/sprite_animator.h
     src/renderer/passes_2d/sprite_animator.c
+    src/renderer/passes_2d/camera_controller_2d_defs.h
+    src/renderer/passes_2d/camera_controller_2d.h
+    src/renderer/passes_2d/camera_controller_2d.c
 )
 
 add_dependencies(engine_passes_2d compliance_audit)

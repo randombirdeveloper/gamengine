@@ -16,6 +16,7 @@
 #include "platform/backend_mock/mock_platform_backend.h"
 #include "platform/backend_sdl3/sdl3_platform_backend.h"
 #include "platform/platform_window.h"
+#include "renderer/passes_2d/camera_controller_2d.h"
 
 struct EngineApp {
     Allocator *allocator;
@@ -32,6 +33,7 @@ struct EngineApp {
     AudioEngine *audio_engine;
     ClockSource clock;
     TimeAccumulator time_accum;
+    CameraController2D camera_ctrl;
 };
 
 static uint64_t app_clock_now_ticks(void *user_data)
@@ -146,6 +148,9 @@ EngineResult engine_app_create(
     if (status == ENGINE_RESULT_OK) {
         status = time_accumulator_init(&app->time_accum, &time_cfg);
     }
+    if (status == ENGINE_RESULT_OK) {
+        status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO);
+    }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_app_destroy(app));
         return status;
@@ -227,6 +232,9 @@ EngineResult engine_app_run(EngineApp *app)
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
         }
+        Transform3D cam_tf;
+        CameraComponent cam_comp;
+        engine_result_ignore(camera_controller_2d_update(&app->camera_ctrl, (float)delta_sec, &cam_tf, &cam_comp));
         audio_engine_update(app->audio_engine);
 
         if (app->is_headless) {
@@ -242,6 +250,11 @@ EngineResult engine_app_run(EngineApp *app)
 bool engine_app_is_running(const EngineApp *app)
 {
     return (app != NULL) && app->is_running;
+}
+
+CameraController2D *engine_app_get_camera_controller(EngineApp *app)
+{
+    return (app != NULL) ? &app->camera_ctrl : NULL;
 }
 
 int engine_app_main(int argc, char **argv)

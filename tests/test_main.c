@@ -116,6 +116,7 @@
 #include "renderer/passes_2d/test_tilemap_pass.h"
 #include "renderer/passes_2d/test_debug_2d_pass.h"
 #include "renderer/passes_2d/test_sprite_animator.h"
+#include "renderer/passes_2d/test_camera_controller_2d.h"
 #include "physics/common/test_collision_layers.h"
 #include "physics/common/test_raycast_hit.h"
 #include "physics/physics_2d/test_collider_2d_component.h"
@@ -264,6 +265,7 @@ int main(int argc, char **argv)
     test_tilemap_pass_register_suite(&runner);
     test_debug_2d_pass_register_suite(&runner);
     test_sprite_animator_register_suite(&runner);
+    test_camera_controller_2d_register_suite(&runner);
     test_collision_layers_register_suite(&runner);
     test_raycast_hit_register_suite(&runner);
     test_collider_2d_component_register_suite(&runner);

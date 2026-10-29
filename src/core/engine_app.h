@@ -7,6 +7,7 @@
 #include "memory/allocator.h"
 
 typedef struct EngineApp EngineApp;
+typedef struct CameraController2D CameraController2D;
 
 ENGINE_NODISCARD EngineResult engine_app_create(
     Allocator *allocator,
@@ -22,6 +23,9 @@ ENGINE_NODISCARD EngineResult engine_app_run(
 
 ENGINE_NODISCARD bool engine_app_is_running(
     const EngineApp *app);
+
+ENGINE_NODISCARD CameraController2D *engine_app_get_camera_controller(
+    EngineApp *app);
 
 ENGINE_NODISCARD int engine_app_main(
     int argc,

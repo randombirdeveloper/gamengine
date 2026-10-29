@@ -78,7 +78,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
   - **Responsibility Scope**: Spatial hash broadphase; Circle, AABB2, and Convex Polygon SAT narrowphase; sequential impulse velocity/position solver; trigger enter/stay/exit event buffers; `Ray3`-projected 2D raycasts & shape-overlap queries; write solved poses back to canonical `Transform3DComponent` via `transform2d_adapter`.
   - **Mandatory Tests**: 1:1 test suites under `tests/physics/physics_2d/` verifying energy stability, tunneling bounds, trigger enter/exit transitions, and `0` heap allocations per step.
 
-- [ ] **`P6-T08` — Smooth 2D Orthographic Camera Controller & `EngineApp` Runtime Loop Wiring**
+- [x] **`P6-T08` — Smooth 2D Orthographic Camera Controller & `EngineApp` Runtime Loop Wiring**
   - **Deliverables**:
     - `src/renderer/passes_2d/camera_controller_2d.h` & `.c`
     - `src/core/engine_app.h` & `src/core/engine_app.c` (owned jointly with `ROLE-CORE`)
