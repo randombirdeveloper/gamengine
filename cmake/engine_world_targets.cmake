@@ -105,6 +105,9 @@ add_library(engine_assets STATIC
     src/assets/loader_font_atlas_defs.h
     src/assets/loader_font_atlas.h
     src/assets/loader_font_atlas.c
+    src/assets/loader_sprite_atlas_defs.h
+    src/assets/loader_sprite_atlas.h
+    src/assets/loader_sprite_atlas.c
 )
 
 add_dependencies(engine_assets compliance_audit)

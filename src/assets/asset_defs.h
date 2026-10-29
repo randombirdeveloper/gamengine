@@ -60,6 +60,9 @@
 #define ASSET_TYPE_TEXTURE ((AssetTypeId)3U)
 #define ASSET_TYPE_SHADER ((AssetTypeId)4U)
 #define ASSET_TYPE_FONT_ATLAS ((AssetTypeId)5U)
+#define ASSET_TYPE_SPRITE_ATLAS ((AssetTypeId)6U)
+#define ASSET_TYPE_TILEMAP ((AssetTypeId)7U)
+#define ASSET_TYPE_ANIMATION_CLIP ((AssetTypeId)8U)
 
 #define ASSET_TYPE_NAME_RAW "raw_binary"
 #define ASSET_TYPE_NAME_AUDIO_WAV "audio_wav"
@@ -67,6 +70,9 @@
 #define ASSET_TYPE_NAME_TEXTURE "texture"
 #define ASSET_TYPE_NAME_SHADER "shader"
 #define ASSET_TYPE_NAME_FONT_ATLAS "font_atlas"
+#define ASSET_TYPE_NAME_SPRITE_ATLAS "sprite_atlas"
+#define ASSET_TYPE_NAME_TILEMAP "tilemap"
+#define ASSET_TYPE_NAME_ANIMATION_CLIP "animation_clip"
 #define ASSET_MANIFEST_SECTION_PREFIX "asset."
 #define ASSET_FIELD_TYPE "type"
 #define ASSET_FIELD_URI "uri"
@@ -173,6 +179,28 @@ typedef struct AssetFontAtlas {
     uint8_t *atlas_pixels;
     size_t atlas_pixel_bytes;
 } AssetFontAtlas;
+
+typedef struct SpriteAtlasRegion {
+    char name[ASSET_MAX_NAME_BYTES];
+    uint64_t name_hash;
+    float u_min;
+    float v_min;
+    float u_max;
+    float v_max;
+    float width;
+    float height;
+    float pivot_x;
+    float pivot_y;
+} SpriteAtlasRegion;
+
+typedef struct AssetSpriteAtlas {
+    char texture_name[ASSET_MAX_NAME_BYTES];
+    uint64_t texture_name_hash;
+    uint32_t atlas_width;
+    uint32_t atlas_height;
+    uint32_t region_count;
+    SpriteAtlasRegion *regions;
+} AssetSpriteAtlas;
 
 typedef struct AssetLoaderVTable {
     AssetTypeId asset_type;

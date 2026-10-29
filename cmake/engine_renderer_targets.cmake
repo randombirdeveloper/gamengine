@@ -89,3 +89,23 @@ target_link_libraries(engine_renderer_core
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_passes_2d STATIC
+    src/renderer/passes_2d/passes_2d_defs.h
+    src/renderer/passes_2d/sprite_component.h
+    src/renderer/passes_2d/sprite_component.c
+    src/renderer/passes_2d/sprite_batch_pass.h
+    src/renderer/passes_2d/sprite_batch_pass.c
+)
+
+add_dependencies(engine_passes_2d compliance_audit)
+
+target_link_libraries(engine_passes_2d
+    PUBLIC
+        engine_renderer_core
+        engine_rhi
+        engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

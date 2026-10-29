@@ -8,7 +8,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
 
 ## Track A — Responsibility: `ROLE-RENDER` (2D Render Passes & Localized UI Engineer)
 
-- [ ] **`P6-T01` — Sprite Atlas Asset Loader & High-Throughput `SpriteBatchPass`**
+- [x] **`P6-T01` — Sprite Atlas Asset Loader & High-Throughput `SpriteBatchPass`**
   - **Deliverables**:
     - `src/assets/loader_sprite_atlas.h` & `.c`
     - `src/renderer/passes_2d/passes_2d_defs.h`

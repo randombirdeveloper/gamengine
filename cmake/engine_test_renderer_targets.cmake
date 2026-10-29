@@ -50,6 +50,12 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/core/test_render_graph_defs.h
     tests/renderer/core/test_render_graph.h
     tests/renderer/core/test_render_graph.c
+    tests/renderer/passes_2d/test_sprite_component_defs.h
+    tests/renderer/passes_2d/test_sprite_component.h
+    tests/renderer/passes_2d/test_sprite_component.c
+    tests/renderer/passes_2d/test_sprite_batch_pass_defs.h
+    tests/renderer/passes_2d/test_sprite_batch_pass.h
+    tests/renderer/passes_2d/test_sprite_batch_pass.c
     tests/integration/test_headless_rhi_render_graph_defs.h
     tests/integration/test_headless_rhi_render_graph.h
     tests/integration/test_headless_rhi_render_graph.c
@@ -61,4 +67,5 @@ target_link_libraries(engine_test_runner
         engine_backend_mock_rhi
         engine_backend_sdl_gpu
         engine_renderer_core
+        engine_passes_2d
 )
