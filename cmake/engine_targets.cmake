@@ -129,12 +129,16 @@ add_library(engine_debug STATIC
     src/debug/debug_defs.h
     src/debug/telemetry_tracker.h
     src/debug/telemetry_tracker.c
+    src/debug/profiler_overlay.h
+    src/debug/profiler_overlay.c
 )
 
 add_dependencies(engine_debug compliance_audit)
 
 target_link_libraries(engine_debug
     PUBLIC
+        engine_ui
+        engine_data
         engine_foundation
     PRIVATE
         engine_strict_c17_flags

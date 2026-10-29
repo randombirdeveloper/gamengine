@@ -16,7 +16,7 @@ Harden the 2D engine to commercial production quality through deterministic inpu
   - **Responsibility Scope**: Record rolling ring-buffer frame metrics (CPU phase timings via `ClockSource`, `Permanent`/`Scene`/`Frame` arena peak bytes, active ECS entities, `RenderQueue` draw calls, culled vs rendered `AABB3` items, physics contact counts, missing `i18n` key counts).
   - **Mandatory Tests**: `tests/debug/test_telemetry_tracker.h` & `.c`.
 
-- [ ] **`P7-T02` — Localized In-Engine Profiler Overlay (`en-US` / `tr-TR`)**
+- [x] **`P7-T02` — Localized In-Engine Profiler Overlay (`en-US` / `tr-TR`)**
   - **Deliverables**:
     - `src/debug/profiler_overlay.h` & `.c`
     - Locale entries in `data/locales/en-US.loc` and `data/locales/tr-TR.loc`.

@@ -194,6 +194,9 @@ add_executable(engine_test_runner
     tests/debug/test_telemetry_tracker_defs.h
     tests/debug/test_telemetry_tracker.h
     tests/debug/test_telemetry_tracker.c
+    tests/debug/test_profiler_overlay_defs.h
+    tests/debug/test_profiler_overlay.h
+    tests/debug/test_profiler_overlay.c
 )
 
 add_dependencies(engine_test_runner compliance_audit)

@@ -129,6 +129,7 @@
 #include "ui/test_ui_widget_tree.h"
 #include "ui/test_ui_render_pass.h"
 #include "debug/test_telemetry_tracker.h"
+#include "debug/test_profiler_overlay.h"
 
 int main(int argc, char **argv)
 {
@@ -280,6 +281,7 @@ int main(int argc, char **argv)
     test_ui_widget_tree_register_suite(&runner);
     test_ui_render_pass_register_suite(&runner);
     test_telemetry_tracker_register_suite(&runner);
+    test_profiler_overlay_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }

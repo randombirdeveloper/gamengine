@@ -23,6 +23,10 @@ gamepad_south = "A Düğmesi"
 [debug.overlay]
 frame_stats = "Kare: {frame_ms} ms | Çizim Çağrısı: {draw_calls} | Varlık: {entity_count}"
 arena_stats = "Kare Arenası: {used_kb} / {cap_kb} KB"
+frame_time = "Kare Süresi: {frame_ms} ms"
+draw_calls = "Çizim Çağrıları: {draw_calls}"
+arena_usage = "Arena: {used_kb} / {cap_kb} KB"
+title = "Motor Tanılama Profili"
 
 [diag.errors]
 config_missing_key = "Zorunlu yapılandırma anahtarı [{key_path}] bulunamadı."
