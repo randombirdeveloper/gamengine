@@ -28,6 +28,12 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_panel_inspector_defs.h
     tests/editor/test_editor_panel_inspector.h
     tests/editor/test_editor_panel_inspector.c
+    tests/editor/test_editor_panel_assets_defs.h
+    tests/editor/test_editor_panel_assets.h
+    tests/editor/test_editor_panel_assets.c
+    tests/editor/test_editor_panel_console_defs.h
+    tests/editor/test_editor_panel_console.h
+    tests/editor/test_editor_panel_console.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

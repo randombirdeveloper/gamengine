@@ -18,6 +18,10 @@ add_library(engine_editor STATIC
     src/editor/editor_panel_hierarchy.c
     src/editor/editor_panel_inspector.h
     src/editor/editor_panel_inspector.c
+    src/editor/editor_panel_assets.h
+    src/editor/editor_panel_assets.c
+    src/editor/editor_panel_console.h
+    src/editor/editor_panel_console.c
 )
 
 add_dependencies(engine_editor compliance_audit)
