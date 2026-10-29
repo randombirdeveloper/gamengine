@@ -11,7 +11,8 @@ void editor_panels_draw_hierarchy(
     uint32_t fb_w,
     uint32_t fb_h,
     const UiRect *rect,
-    uint32_t selected_index);
+    uint32_t selected_index,
+    uint32_t count);
 
 void editor_panels_draw_inspector(
     uint32_t *pixels,

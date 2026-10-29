@@ -9,7 +9,8 @@
 #define EDITOR_VIEW_MIN_WIDTH (320U)
 #define EDITOR_VIEW_MIN_HEIGHT (240U)
 
-#define EDITOR_VIEW_BAR_HEIGHT (20)
+#define EDITOR_VIEW_BAR_HEIGHT (36)
+#define EDITOR_VIEW_ROW_HEIGHT (18)
 #define EDITOR_VIEW_SPLITTER_THICKNESS (2)
 #define EDITOR_VIEW_LINE_HEIGHT (16)
 #define EDITOR_VIEW_PADDING (6)
@@ -19,38 +20,82 @@
 #define EDITOR_COLOR_VIEW_BG ((uint32_t)0x181818U)
 #define EDITOR_COLOR_PANEL_BG ((uint32_t)0x232326U)
 #define EDITOR_COLOR_PANEL_HEADER ((uint32_t)0x2D2D30U)
-#define EDITOR_COLOR_VIEWPORT_BG ((uint32_t)0x1A1A1EU)
+#define EDITOR_COLOR_VIEWPORT_BG ((uint32_t)0x19191CU)
 #define EDITOR_COLOR_BORDER ((uint32_t)0x38383CU)
 #define EDITOR_COLOR_ACCENT ((uint32_t)0x007ACDU)
 #define EDITOR_COLOR_TEXT ((uint32_t)0xD4D4D4U)
 #define EDITOR_COLOR_TEXT_DIM ((uint32_t)0x808080U)
-#define EDITOR_COLOR_GRID ((uint32_t)0x25252AU)
+#define EDITOR_COLOR_GRID ((uint32_t)0x282830U)
+#define EDITOR_COLOR_GRID_HORIZON ((uint32_t)0x1F1F24U)
 #define EDITOR_COLOR_GIZMO_X ((uint32_t)0xEF5350U)
 #define EDITOR_COLOR_GIZMO_Y ((uint32_t)0x66BB6AU)
 #define EDITOR_COLOR_GIZMO_Z ((uint32_t)0x42A5F5U)
 #define EDITOR_COLOR_SELECTION ((uint32_t)0x264F78U)
+#define EDITOR_COLOR_SELECTION_RING ((uint32_t)0xF1C40FU)
 #define EDITOR_COLOR_PLAY ((uint32_t)0x4CAF50U)
 
-#define EDITOR_COLOR_TOOLBAR ((uint32_t)0x1E1E22U)
-#define EDITOR_COLOR_BTN_BG ((uint32_t)0x2E2E36U)
+#define EDITOR_COLOR_MENU_BG ((uint32_t)0x1E1E1EU)
+#define EDITOR_COLOR_TOOLBAR ((uint32_t)0x28282CU)
+#define EDITOR_COLOR_BTN_BG ((uint32_t)0x38383EU)
 #define EDITOR_COLOR_BTN_PLAY ((uint32_t)0x2ECC71U)
 #define EDITOR_COLOR_BTN_PAUSE ((uint32_t)0xF39C12U)
 #define EDITOR_COLOR_WHITE ((uint32_t)0xFFFFFFU)
-#define EDITOR_COLOR_PLAYER ((uint32_t)0x00D2D3U)
+#define EDITOR_COLOR_PLAYER ((uint32_t)0x4DA6FFU)
 #define EDITOR_COLOR_LIGHT ((uint32_t)0xF1C40FU)
 
 #define EDITOR_VIEW_GRID_STEP (32)
-#define EDITOR_VIEW_GIZMO_LENGTH (36)
+#define EDITOR_VIEW_GIZMO_LENGTH (24)
+#define EDITOR_VIEW_CUBE_SZ (20)
 #define EDITOR_VIEW_ZERO (0)
 #define EDITOR_VIEW_ONE (1)
 #define EDITOR_VIEW_TWO (2)
 #define EDITOR_VIEW_THREE (3)
 #define EDITOR_VIEW_FOUR (4)
-#define EDITOR_VIEW_TB_PAD_Y (4)
+#define EDITOR_VIEW_FIVE (5)
+#define EDITOR_VIEW_ZERO_SZ ((size_t)0U)
+#define EDITOR_VIEW_ONE_SZ ((size_t)1U)
+#define EDITOR_VIEW_TB_PAD_Y (3)
 #define EDITOR_VIEW_TB_PAD_X (6)
-#define EDITOR_VIEW_PLAYER_SZ (14)
+#define EDITOR_VIEW_PLAYER_SZ (16)
 #define EDITOR_VIEW_LIGHT_SZ (8)
 #define EDITOR_VIEW_LETTER_OFF (4)
+
+#define EDITOR_VIEW_SUBTITLE_PAD_X (360)
+#define EDITOR_VIEW_PLAY_OFFSET_X (42)
+#define EDITOR_VIEW_PAUSE_OFFSET_X (28)
+#define EDITOR_VIEW_STEP_OFFSET_X (56)
+#define EDITOR_VIEW_GIZMO_Y_OFF_X (9)
+#define EDITOR_VIEW_GIZMO_AXIS_LEN (8)
+#define EDITOR_VIEW_GIZMO_CHAR_Y_OFF_X (7)
+#define EDITOR_VIEW_GIZMO_CHAR_Y_OFF_Y (16)
+#define EDITOR_VIEW_GIZMO_CHAR_X_OFF_X (10)
+#define EDITOR_VIEW_GIZMO_CHAR_X_OFF_Y (5)
+#define EDITOR_VIEW_GIZMO_Z_OFF_X (6)
+#define EDITOR_VIEW_GIZMO_Z_OFF_Y (14)
+#define EDITOR_VIEW_GIZMO_CHAR_Z_OFF_X (14)
+#define EDITOR_VIEW_GIZMO_CHAR_Z_OFF_Y (10)
+#define EDITOR_VIEW_PERSP_OFF_X (6)
+
+#define EDITOR_VIEW_GROUND_OFFSET_Y (40)
+#define EDITOR_VIEW_RING_RADIUS_X (18)
+#define EDITOR_VIEW_RING_RADIUS_Y (8)
+#define EDITOR_VIEW_RING_DIAMETER_X (36)
+#define EDITOR_VIEW_RING_DIAMETER_Y (16)
+#define EDITOR_VIEW_CHAR_HALF_W (8)
+#define EDITOR_VIEW_CHAR_H (24)
+#define EDITOR_VIEW_CHAR_W (16)
+#define EDITOR_VIEW_CHAR_TEXT_OFF_X (54)
+#define EDITOR_VIEW_CHAR_TEXT_OFF_Y (14)
+#define EDITOR_VIEW_LIGHT_X (40)
+#define EDITOR_VIEW_LIGHT_Y (60)
+#define EDITOR_VIEW_LIGHT_LABEL_OFF (12)
+#define EDITOR_VIEW_CUBE_OFF_X (48)
+#define EDITOR_VIEW_CUBE_OFF_Y (44)
+
+#define EDITOR_VIEW_PANEL_COUNT ((size_t)5U)
+#define EDITOR_VIEW_SPLIT_LEFT (0.18f)
+#define EDITOR_VIEW_SPLIT_RIGHT (0.24f)
+#define EDITOR_VIEW_SPLIT_BOTTOM (0.35f)
 
 #define EDITOR_VIEW_NAME_VIEWPORT "Viewport"
 #define EDITOR_VIEW_NAME_HIERARCHY "Hierarchy"
@@ -58,25 +103,21 @@
 #define EDITOR_VIEW_NAME_ASSETS "Assets"
 #define EDITOR_VIEW_NAME_CONSOLE "Console"
 
-#define EDITOR_STR_TITLE "GAMENGINE"
-#define EDITOR_STR_MODE_2D "[2D]"
-#define EDITOR_STR_MODE_3D "[3D]"
-#define EDITOR_STR_PLAY "[> PLAY]"
-#define EDITOR_STR_PAUSE "[|| PAUSE]"
-#define EDITOR_STR_TOOL_SEL "[SEL]"
-#define EDITOR_STR_TOOL_MOV "[MOV]"
-#define EDITOR_STR_TOOL_ROT "[ROT]"
-#define EDITOR_STR_TOOL_SCL "[SCL]"
-#define EDITOR_STR_HELP "F1:Game F2:2D/3D Space:Play 1-4:Tool"
-#define EDITOR_STR_VP_2D " VIEWPORT: 2D Orthographic"
-#define EDITOR_STR_VP_3D " VIEWPORT: 3D Perspective"
-#define EDITOR_STR_ORIGIN "Origin"
-#define EDITOR_STR_PLAYER "Player"
-#define EDITOR_STR_LIGHT "TorchLight"
-#define EDITOR_STR_VP_INFO "Cam: (0,0)  Zoom: 1.0x  Grid: 32px"
+#define EDITOR_STR_MENU_BAR "Unity   File  Edit  Assets  GameObject  Component  Window  Help"
+#define EDITOR_STR_SUBTITLE "SAMPLE SCENE.unity - SAMPLE PROJECT - PC, Mac & Linux"
+#define EDITOR_STR_TOOLS "[Hand] [Move] [Rotate] [Scale] [Rect]   [Center] [Global]"
+#define EDITOR_STR_PLAY "[ > ]"
+#define EDITOR_STR_PAUSE "[ || ]"
+#define EDITOR_STR_STEP "[ >| ]"
+#define EDITOR_STR_RIGHT_BAR "[Layers v]  [Layout: 2 by 3 v]  [Account]"
+#define EDITOR_STR_SCENE_TABS "# Scene    Game"
+#define EDITOR_STR_SCENE_SUBBAR "Shaded v   2D   [Sun]   [Audio]   Gizmos v    Q - All"
+#define EDITOR_STR_PERSP "< Persp"
+#define EDITOR_STR_PLAYER "CharacterScientist"
+#define EDITOR_STR_LIGHT "Directional Light"
 
-#define EDITOR_CHAR_X ((char)'X')
-#define EDITOR_CHAR_Y ((char)'Y')
-#define EDITOR_CHAR_Z ((char)'Z')
+#define EDITOR_CHAR_X ((char)'x')
+#define EDITOR_CHAR_Y ((char)'y')
+#define EDITOR_CHAR_Z ((char)'z')
 
 #endif

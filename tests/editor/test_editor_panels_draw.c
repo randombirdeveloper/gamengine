@@ -10,7 +10,7 @@ static void test_panels_draw_all(TestCaseContext *ctx)
     uint32_t pixels[TEST_PANELS_DRAW_BUF_W * TEST_PANELS_DRAW_BUF_H] = {0};
     UiRect rect = {TEST_PANELS_DRAW_RECT_X, TEST_PANELS_DRAW_RECT_Y, TEST_PANELS_DRAW_RECT_W, TEST_PANELS_DRAW_RECT_H};
 
-    editor_panels_draw_hierarchy(pixels, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect, TEST_PANELS_DRAW_SELECT_IDX);
+    editor_panels_draw_hierarchy(pixels, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect, TEST_PANELS_DRAW_SELECT_IDX, TEST_PANELS_DRAW_COUNT);
     bool has_px = false;
     for (size_t i = TEST_PANELS_DRAW_ZERO_SZ; i < (TEST_PANELS_DRAW_BUF_W * TEST_PANELS_DRAW_BUF_H); i += TEST_PANELS_DRAW_ONE_SZ) {
         if (pixels[i] != TEST_PANELS_DRAW_ZERO_U32) {
@@ -32,7 +32,7 @@ static void test_panels_draw_all(TestCaseContext *ctx)
 static void test_panels_draw_null_guards(TestCaseContext *ctx)
 {
     UiRect rect = {TEST_PANELS_DRAW_RECT_X, TEST_PANELS_DRAW_RECT_Y, TEST_PANELS_DRAW_RECT_W, TEST_PANELS_DRAW_RECT_H};
-    editor_panels_draw_hierarchy(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect, TEST_PANELS_DRAW_ZERO_U32);
+    editor_panels_draw_hierarchy(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect, TEST_PANELS_DRAW_ZERO_U32, TEST_PANELS_DRAW_ZERO_U32);
     editor_panels_draw_inspector(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect, TEST_PANELS_DRAW_ZERO_U32, EDITOR_MODE_2D);
     editor_panels_draw_assets(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect);
     editor_panels_draw_console(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect);

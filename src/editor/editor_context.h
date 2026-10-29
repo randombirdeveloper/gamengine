@@ -16,6 +16,7 @@ typedef struct EditorContext {
     float mouse_x;
     float mouse_y;
     bool is_mouse_down;
+    uint32_t entity_count;
 } EditorContext;
 
 ENGINE_NODISCARD EngineResult editor_context_init(
@@ -60,5 +61,11 @@ void editor_context_set_mouse_pos(
 void editor_context_set_mouse_down(
     EditorContext *ctx,
     bool is_down);
+
+ENGINE_NODISCARD EngineResult editor_context_add_entity(
+    EditorContext *ctx);
+
+ENGINE_NODISCARD EngineResult editor_context_remove_entity(
+    EditorContext *ctx);
 
 #endif

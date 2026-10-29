@@ -26,6 +26,13 @@
     - Project Asset Explorer (`EditorAssetBrowser`: tree hierarchy navigation for `@assets://scripts`, `movements`, `scenes`, `textures`, categorized item display).
     - Right-Click Context Menu (`EditorContextMenu`: interactive context menu spawning template movement scripts `player_movement.c`, action triggers, camera followers, new folders, scenes).
     - Attribute Editor / Inspector (`EditorAttributeEditor`: reflection inspector with foldout component sections, entity script binding, live tweakable parameter fields for `move_speed`, `jump_force`, `stamina_cost`, and component attachment).
+  - Unity Pro Exact Interface Match & Dynamic Entity Architecture:
+    - High-DPI Dynamic Window Resizing: Framebuffer dynamically reallocates on `PLATFORM_EVENT_WINDOW_RESIZED` across `EditorApp` and `EngineApp` with 1:1 window-to-mouse coordinates, eliminating all pixel stretching and resolution distortion.
+    - Dynamic Entity Management: `editor_context_add_entity` / `editor_context_remove_entity`, hotkey `N` for adding new `GameObject` entities, `Delete` for removal, and click-to-select in Hierarchy and Project views.
+    - Unity Pro Visuals: Dual-row menu and tool bar (`Unity  File  Edit...`, `[Hand] [Move]... [ > ] [ || ] [ >| ] ... [Layout: 2 by 3 v]`), Hierarchy tab with Prefab Blue items (`> CharacterScientist`, `> ControlRoomCanvas`), cameras, lights, and dynamic nodes.
+    - Dual-Pane Project Explorer: Left folder tree (`Assets`, `Animations`, `Audio`, `Plugins [Selected]`, `Prefabs`, `Scenes`, `Scripts`, `Textures`), right folder grid (`Android`, `iOS`, `Metro`, `UnityAnalytics`, `WP8`, `UnityEngine`), bottom slider status.
+    - 3D Scene Viewport: Perspective depth grid, 3D Orientation Cube Gizmo (`y` green, `x` red, `z` blue, `< Persp`), Character on grid with gold selection ring, directional light icon.
+    - Dual-Mode Inspector: Plugin Import Settings platform checkboxes (`Editor`, `Standalone`, `iOS`, `Android`, `WebGL`...) with Revert/Apply when asset selected; component inspector when entity selected.
   - Advanced Professional Editor Systems:
     - Component Catalog Modal (`EditorComponentModal`: search filterable popup for 10 engine components: Transform3D, Collider2D/3D, Rigidbody, SpriteRenderer, Light2D/3D, AudioSource, ScriptComponent, CameraComponent).
     - Physics Collider Wireframe Visualizer (`EditorPhysicsDebug`: Box2D, Circle2D, Ray line rasterization with static `#2ECC71`, trigger `#F1C40F`, dynamic `#E74C3C` colors).
@@ -33,7 +40,7 @@
     - Camera Preview Picture-in-Picture (`EditorCameraPreview`: 16:9 mini viewport preview at bottom-right viewport corner).
     - Simulation Time Controller (`EditorSimController`: single-tick frame stepper, time scale speeds 0.1x to 4.0x, pause-on-collision).
     - Telemetry & Profiler HUD (`EditorProfilerHud`: real-time overlay tracking FPS, frame time ms, draw calls, active/peak memory, and physics latency).
-- **Test Metrics**: 233 suites, 582 cases, 589,026 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Test Metrics**: 233 suites, 582 cases, 589,031 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 

@@ -58,6 +58,10 @@ static void test_editor_context_selection_and_dirty(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, editor_context_set_dirty(&editor_ctx, false));
     TEST_CHECK_FALSE(ctx, editor_ctx.is_scene_dirty);
 
+    TEST_CHECK_OK(ctx, editor_context_add_entity(&editor_ctx));
+    TEST_CHECK_TRUE(ctx, editor_ctx.entity_count > EDITOR_ENTITIES_INITIAL_COUNT);
+    TEST_CHECK_OK(ctx, editor_context_remove_entity(&editor_ctx));
+
     TEST_CHECK_OK(ctx, editor_context_clear_selection(&editor_ctx));
     TEST_CHECK_FALSE(ctx, editor_ctx.has_selection);
 
@@ -102,6 +106,8 @@ static void test_editor_context_invalid_arguments(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, editor_context_clear_selection(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, editor_context_set_dirty(NULL, true), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, editor_context_set_play_state(NULL, true), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, editor_context_add_entity(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, editor_context_remove_entity(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, editor_context_advance_play_time(NULL, TEST_CTX_DELTA_TIME), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_OK(ctx, editor_context_init(&editor_ctx, ctx->allocator));

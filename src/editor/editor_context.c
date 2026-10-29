@@ -17,6 +17,7 @@ EngineResult editor_context_init(
     ctx->is_playing = false;
     ctx->play_time = EDITOR_F32_ZERO;
     ctx->time_scale = EDITOR_F32_ONE;
+    ctx->entity_count = EDITOR_ENTITIES_INITIAL_COUNT;
     return ENGINE_RESULT_OK;
 }
 
@@ -133,4 +134,35 @@ void editor_context_set_mouse_down(
     if (ctx != NULL) {
         ctx->is_mouse_down = is_down;
     }
+}
+
+EngineResult editor_context_add_entity(
+    EditorContext *ctx)
+{
+    if (ctx == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (ctx->entity_count < EDITOR_ENTITIES_MAX_COUNT) {
+        ctx->entity_count += EDITOR_U32_ONE;
+        ctx->selected_entity = resource_handle_make(ctx->entity_count - EDITOR_U32_ONE, (uint16_t)EDITOR_U32_ONE, (uint16_t)EDITOR_U32_ONE);
+        ctx->has_selection = true;
+        ctx->is_scene_dirty = true;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult editor_context_remove_entity(
+    EditorContext *ctx)
+{
+    if (ctx == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (ctx->entity_count > EDITOR_U32_ONE) {
+        ctx->entity_count -= EDITOR_U32_ONE;
+        if (ctx->selected_entity.slot_index >= ctx->entity_count) {
+            ctx->selected_entity.slot_index = ctx->entity_count - EDITOR_U32_ONE;
+        }
+        ctx->is_scene_dirty = true;
+    }
+    return ENGINE_RESULT_OK;
 }

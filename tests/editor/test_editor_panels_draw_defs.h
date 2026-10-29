@@ -11,6 +11,7 @@
 #define TEST_PANELS_DRAW_BUF_W ((uint32_t)640U)
 #define TEST_PANELS_DRAW_BUF_H ((uint32_t)360U)
 #define TEST_PANELS_DRAW_SELECT_IDX ((uint32_t)2U)
+#define TEST_PANELS_DRAW_COUNT ((uint32_t)5U)
 #define TEST_PANELS_DRAW_ZERO_U32 ((uint32_t)0U)
 #define TEST_PANELS_DRAW_ZERO_I32 ((int32_t)0)
 #define TEST_PANELS_DRAW_ZERO_SZ ((size_t)0U)

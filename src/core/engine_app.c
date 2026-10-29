@@ -42,18 +42,17 @@ struct EngineApp {
     DungeonGame *dungeon_game;
     DungeonView *dungeon_view;
     EditorOverlay *editor_overlay;
+    uint32_t *editor_pixels;
+    uint32_t editor_px_w;
+    uint32_t editor_px_h;
 };
 
 static bool check_arg_flag(int argc, char **argv, const char *flag)
 {
     StringView view = string_view_from_cstr(flag);
-    if (argv == NULL || argc <= ENGINE_APP_ARGC_ZERO) {
-        return false;
-    }
+    if (argv == NULL || argc <= ENGINE_APP_ARGC_ZERO) { return false; }
     for (int idx = ENGINE_APP_ARG_START; idx < argc; idx += ENGINE_APP_ARG_STEP) {
-        if (string_view_equals(string_view_from_cstr(argv[idx]), view)) {
-            return true;
-        }
+        if (string_view_equals(string_view_from_cstr(argv[idx]), view)) { return true; }
     }
     return false;
 }
@@ -80,36 +79,16 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     PlatformWindowConfig win_cfg = platform_window_config_default();
     memcpy(win_cfg.title_utf8, ENGINE_APP_TITLE_DEFAULT, sizeof(ENGINE_APP_TITLE_DEFAULT));
     EngineResult status = engine_subsystems_init(&app->subsystems, allocator, NULL);
-    if (status == ENGINE_RESULT_OK) {
-        status = init_backends(app);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = platform_window_create(&app->platform_vt, app->platform_backend, &win_cfg, &app->window);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = audio_engine_create(allocator, &app->audio_vt, app->audio_backend, &audio_spec, &app->audio_engine);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = input_manager_create(allocator, NULL, string_view_empty(), &app->input_mgr);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = engine_app_pacer_init(&app->pacer, app->is_headless, ENGINE_APP_HEADLESS_MAX_FRAMES);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = time_accumulator_init(&app->time_accum, &time_cfg);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = dungeon_game_create(allocator, DUNGEON_GEN_DEFAULT_SEED, &app->dungeon_game);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = dungeon_view_create(allocator, DUNGEON_VIEW_WIDTH, DUNGEON_VIEW_HEIGHT, &app->dungeon_view);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = editor_overlay_create(allocator, win_cfg.width, win_cfg.height, &app->editor_overlay);
-    }
+    if (status == ENGINE_RESULT_OK) { status = init_backends(app); }
+    if (status == ENGINE_RESULT_OK) { status = platform_window_create(&app->platform_vt, app->platform_backend, &win_cfg, &app->window); }
+    if (status == ENGINE_RESULT_OK) { status = audio_engine_create(allocator, &app->audio_vt, app->audio_backend, &audio_spec, &app->audio_engine); }
+    if (status == ENGINE_RESULT_OK) { status = input_manager_create(allocator, NULL, string_view_empty(), &app->input_mgr); }
+    if (status == ENGINE_RESULT_OK) { status = engine_app_pacer_init(&app->pacer, app->is_headless, ENGINE_APP_HEADLESS_MAX_FRAMES); }
+    if (status == ENGINE_RESULT_OK) { status = time_accumulator_init(&app->time_accum, &time_cfg); }
+    if (status == ENGINE_RESULT_OK) { status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO); }
+    if (status == ENGINE_RESULT_OK) { status = dungeon_game_create(allocator, DUNGEON_GEN_DEFAULT_SEED, &app->dungeon_game); }
+    if (status == ENGINE_RESULT_OK) { status = dungeon_view_create(allocator, DUNGEON_VIEW_WIDTH, DUNGEON_VIEW_HEIGHT, &app->dungeon_view); }
+    if (status == ENGINE_RESULT_OK) { status = editor_overlay_create(allocator, win_cfg.width, win_cfg.height, &app->editor_overlay); }
     return status;
 }
 
@@ -119,21 +98,15 @@ EngineResult engine_app_create(
     char **argv,
     EngineApp **out_app)
 {
-    if (allocator == NULL || out_app == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (allocator == NULL || out_app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     *out_app = NULL;
     EngineApp *app = NULL;
     EngineResult status = allocator_alloc_zeroed(allocator, sizeof(EngineApp), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&app);
-    if (status != ENGINE_RESULT_OK) {
-        return status;
-    }
+    if (status != ENGINE_RESULT_OK) { return status; }
     app->allocator = allocator;
     app->is_headless = check_arg_flag(argc, argv, ENGINE_APP_FLAG_HEADLESS);
     status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless);
-    if (status == ENGINE_RESULT_OK) {
-        status = init_subsystems(app, allocator);
-    }
+    if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, allocator); }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_app_destroy(app));
         return status;
@@ -148,25 +121,19 @@ EngineResult engine_app_create(
 
 EngineResult engine_app_destroy(EngineApp *app)
 {
-    if (app == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Allocator *allocator = app->allocator;
-    if (app->editor_overlay != NULL) {
-        engine_result_ignore(editor_overlay_destroy(app->editor_overlay));
+    if (app->editor_pixels != NULL) {
+        size_t sz = (size_t)app->editor_px_w * (size_t)app->editor_px_h * sizeof(uint32_t);
+        engine_result_ignore(allocator_free(allocator, app->editor_pixels, sz));
     }
-    if (app->dungeon_view != NULL) {
-        engine_result_ignore(dungeon_view_destroy(app->dungeon_view));
-    }
-    if (app->dungeon_game != NULL) {
-        engine_result_ignore(dungeon_game_destroy(app->dungeon_game));
-    }
+    if (app->editor_overlay != NULL) { engine_result_ignore(editor_overlay_destroy(app->editor_overlay)); }
+    if (app->dungeon_view != NULL) { engine_result_ignore(dungeon_view_destroy(app->dungeon_view)); }
+    if (app->dungeon_game != NULL) { engine_result_ignore(dungeon_game_destroy(app->dungeon_game)); }
     engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
     engine_result_ignore(input_manager_destroy(app->input_mgr));
     engine_result_ignore(audio_engine_destroy(app->audio_engine));
-    if (app->window.is_open) {
-        engine_result_ignore(platform_window_destroy(&app->window));
-    }
+    if (app->window.is_open) { engine_result_ignore(platform_window_destroy(&app->window)); }
     if (app->audio_backend != NULL) {
         engine_result_ignore(app->is_headless ? mock_audio_backend_destroy((MockAudioBackend *)app->audio_backend) : sdl3_audio_backend_destroy((Sdl3AudioBackend *)app->audio_backend));
     }
@@ -190,50 +157,69 @@ static void process_frame_events(EngineApp *app)
         const PlatformEvent *ev = &events[idx];
         if (ev->type == PLATFORM_EVENT_WINDOW_CLOSE) {
             app->is_running = false;
+        } else if (ev->type == PLATFORM_EVENT_WINDOW_RESIZED) {
+            uint32_t nw = ev->data.window.width;
+            uint32_t nh = ev->data.window.height;
+            if (nw > U32_ZERO && nh > U32_ZERO) {
+                app->window.config.width = nw;
+                app->window.config.height = nh;
+            }
         } else if (ev->type == PLATFORM_EVENT_KEY_DOWN) {
             bool handled = editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode);
             if (!handled && app->dungeon_game != NULL) {
                 dungeon_menu_handle_key_down(dungeon_game_get_menu(app->dungeon_game), (uint32_t)ev->data.key.scancode);
             }
         } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION) {
-            if (app->editor_overlay != NULL && app->dungeon_view != NULL && app->window.config.width > U32_ZERO) {
-                float sx = (ev->data.mouse_motion.x * (float)dungeon_view_get_width(app->dungeon_view)) / (float)app->window.config.width;
-                float sy = (ev->data.mouse_motion.y * (float)dungeon_view_get_height(app->dungeon_view)) / (float)app->window.config.height;
-                editor_overlay_handle_mouse_motion(app->editor_overlay, sx, sy);
+            if (editor_overlay_is_active(app->editor_overlay)) {
+                editor_overlay_handle_mouse_motion(app->editor_overlay, ev->data.mouse_motion.x, ev->data.mouse_motion.y);
             }
         } else if (ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN || ev->type == PLATFORM_EVENT_MOUSE_BUTTON_UP) {
-            if (app->editor_overlay != NULL && app->dungeon_view != NULL && app->window.config.width > U32_ZERO) {
-                float sx = (ev->data.mouse_button.x * (float)dungeon_view_get_width(app->dungeon_view)) / (float)app->window.config.width;
-                float sy = (ev->data.mouse_button.y * (float)dungeon_view_get_height(app->dungeon_view)) / (float)app->window.config.height;
+            if (editor_overlay_is_active(app->editor_overlay)) {
                 bool is_down = (ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN);
-                editor_overlay_handle_mouse_button(app->editor_overlay, (uint32_t)ev->data.mouse_button.button, is_down, sx, sy);
+                editor_overlay_handle_mouse_button(app->editor_overlay, (uint32_t)ev->data.mouse_button.button, is_down, ev->data.mouse_button.x, ev->data.mouse_button.y);
             }
         }
         input_manager_process_event(app->input_mgr, ev);
     }
 }
 
+static void render_editor_frame(EngineApp *app)
+{
+    uint32_t win_w = app->window.config.width;
+    uint32_t win_h = app->window.config.height;
+    if (win_w == U32_ZERO || win_h == U32_ZERO) { return; }
+    if (app->editor_pixels == NULL || app->editor_px_w != win_w || app->editor_px_h != win_h) {
+        if (app->editor_pixels != NULL) {
+            size_t old_sz = (size_t)app->editor_px_w * (size_t)app->editor_px_h * sizeof(uint32_t);
+            engine_result_ignore(allocator_free(app->allocator, app->editor_pixels, old_sz));
+            app->editor_pixels = NULL;
+        }
+        size_t new_sz = (size_t)win_w * (size_t)win_h * sizeof(uint32_t);
+        if (allocator_alloc_zeroed(app->allocator, new_sz, MEMORY_PTR_ALIGNMENT_BYTES, (void **)&app->editor_pixels) == ENGINE_RESULT_OK) {
+            app->editor_px_w = win_w;
+            app->editor_px_h = win_h;
+        }
+    }
+    if (app->editor_pixels != NULL) {
+        engine_result_ignore(editor_overlay_render(app->editor_overlay, app->editor_pixels, win_w, win_h));
+        engine_result_ignore(platform_window_present_framebuffer(&app->window, app->editor_pixels, win_w, win_h));
+    }
+}
+
 EngineResult engine_app_run(EngineApp *app)
 {
-    if (app == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     while (app->is_running && engine_app_pacer_is_running(&app->pacer)) {
         double delta_sec = engine_app_pacer_begin_frame(&app->pacer);
-
         engine_result_ignore(frame_arena_begin_frame(&app->subsystems.frame_arena));
         process_frame_events(app);
-        if (!app->is_running) {
-            break;
-        }
+        if (!app->is_running) { break; }
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
             if (app->dungeon_game != NULL) {
                 engine_result_ignore(dungeon_game_handle_input(app->dungeon_game, input_manager_device_state(app->input_mgr)));
                 engine_result_ignore(dungeon_game_update(app->dungeon_game, (float)ENGINE_APP_FIXED_DT_SECONDS));
-                if (dungeon_menu_is_quit_requested(dungeon_game_get_menu_const(app->dungeon_game))) {
-                    app->is_running = false;
-                }
+                if (dungeon_menu_is_quit_requested(dungeon_game_get_menu_const(app->dungeon_game))) { app->is_running = false; }
             }
             engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
             engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
@@ -244,20 +230,12 @@ EngineResult engine_app_run(EngineApp *app)
         engine_result_ignore(camera_controller_2d_update(&app->camera_ctrl, (float)delta_sec, &cam_tf, &cam_comp));
         audio_engine_update(app->audio_engine);
         if (editor_overlay_is_active(app->editor_overlay)) {
-            uint32_t *px = dungeon_view_get_pixels_mut(app->dungeon_view);
-            uint32_t vw = dungeon_view_get_width(app->dungeon_view);
-            uint32_t vh = dungeon_view_get_height(app->dungeon_view);
-            if (px != NULL) {
-                engine_result_ignore(editor_overlay_render(app->editor_overlay, px, vw, vh));
-                engine_result_ignore(platform_window_present_framebuffer(&app->window, px, vw, vh));
-            }
+            render_editor_frame(app);
         } else if (app->dungeon_view != NULL && app->dungeon_game != NULL) {
             engine_result_ignore(dungeon_view_render(app->dungeon_view, app->dungeon_game, &app->window, (float)delta_sec));
         }
         engine_app_pacer_end_frame(&app->pacer, &app->window);
-        if (!engine_app_pacer_is_running(&app->pacer)) {
-            app->is_running = false;
-        }
+        if (!engine_app_pacer_is_running(&app->pacer)) { app->is_running = false; }
     }
     return ENGINE_RESULT_OK;
 }

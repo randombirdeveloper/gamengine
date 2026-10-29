@@ -171,6 +171,23 @@ static void editor_process_events(EditorApp *app)
         const PlatformEvent *ev = &events[i];
         if (ev->type == PLATFORM_EVENT_WINDOW_CLOSE) {
             app->is_running = false;
+        } else if (ev->type == PLATFORM_EVENT_WINDOW_RESIZED) {
+            uint32_t nw = ev->data.window.width;
+            uint32_t nh = ev->data.window.height;
+            if (nw >= EDITOR_APP_MIN_WINDOW_WIDTH && nh >= EDITOR_APP_MIN_WINDOW_HEIGHT &&
+                (nw != app->width || nh != app->height)) {
+                size_t old_sz = (size_t)app->width * (size_t)app->height * sizeof(uint32_t);
+                size_t new_sz = (size_t)nw * (size_t)nh * sizeof(uint32_t);
+                uint32_t *new_pixels = NULL;
+                if (allocator_alloc_zeroed(app->allocator, new_sz, MEMORY_PTR_ALIGNMENT_BYTES, (void **)&new_pixels) == ENGINE_RESULT_OK) {
+                    if (app->pixels != NULL) {
+                        engine_result_ignore(allocator_free(app->allocator, app->pixels, old_sz));
+                    }
+                    app->pixels = new_pixels;
+                    app->width = nw;
+                    app->height = nh;
+                }
+            }
         } else if (ev->type == PLATFORM_EVENT_KEY_DOWN) {
             editor_overlay_handle_key_down(app->overlay, (uint32_t)ev->data.key.scancode);
         } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION) {
