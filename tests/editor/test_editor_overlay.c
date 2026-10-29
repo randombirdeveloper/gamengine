@@ -99,11 +99,46 @@ static void test_editor_overlay_invalid_arguments(TestCaseContext *ctx)
     TEST_CHECK_NULL(ctx, editor_overlay_get_context(NULL));
 }
 
+static void test_editor_overlay_unity_features(TestCaseContext *ctx)
+{
+    EditorOverlay *overlay = NULL;
+    TEST_CHECK_OK(ctx, editor_overlay_create(ctx->allocator, TEST_OVERLAY_WIDTH, TEST_OVERLAY_HEIGHT, &overlay));
+
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_context_menu(overlay));
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_asset_browser(overlay));
+    TEST_CHECK_NOT_NULL(ctx, editor_overlay_get_attribute_editor(overlay));
+    TEST_CHECK_TRUE(ctx, editor_overlay_get_layout_preset(overlay) == EDITOR_LAYOUT_2_BY_3);
+
+    editor_overlay_set_layout_preset(overlay, EDITOR_LAYOUT_DEFAULT);
+    TEST_CHECK_TRUE(ctx, editor_overlay_get_layout_preset(overlay) == EDITOR_LAYOUT_DEFAULT);
+
+    editor_overlay_set_active(overlay, true);
+
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_mouse_button(overlay, (uint32_t)PLATFORM_MOUSE_BUTTON_LEFT, true, TEST_OVERLAY_BTN_LAYOUT_X, TEST_OVERLAY_BTN_MODE_Y));
+    TEST_CHECK_TRUE(ctx, editor_overlay_get_layout_preset(overlay) != EDITOR_LAYOUT_DEFAULT);
+
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_mouse_button(overlay, (uint32_t)PLATFORM_MOUSE_BUTTON_RIGHT, true, TEST_OVERLAY_MOUSE_X, TEST_OVERLAY_ASSET_CLICK_Y));
+    EditorContextMenu *menu = editor_overlay_get_context_menu(overlay);
+    TEST_CHECK_TRUE(ctx, editor_context_menu_is_open(menu));
+
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_mouse_button(overlay, (uint32_t)PLATFORM_MOUSE_BUTTON_LEFT, true, TEST_OVERLAY_MOUSE_X, TEST_OVERLAY_ASSET_CLICK_Y));
+    TEST_CHECK_FALSE(ctx, editor_context_menu_is_open(menu));
+
+    TEST_CHECK_NULL(ctx, editor_overlay_get_context_menu(NULL));
+    TEST_CHECK_NULL(ctx, editor_overlay_get_asset_browser(NULL));
+    TEST_CHECK_NULL(ctx, editor_overlay_get_attribute_editor(NULL));
+    TEST_CHECK_TRUE(ctx, editor_overlay_get_layout_preset(NULL) == EDITOR_LAYOUT_2_BY_3);
+    editor_overlay_set_layout_preset(NULL, EDITOR_LAYOUT_WIDE);
+
+    TEST_CHECK_OK(ctx, editor_overlay_destroy(overlay));
+}
+
 static const TestCaseDesc OVERLAY_TEST_CASES[] = {
     { TEST_CASE_EDITOR_OVERLAY_LIFECYCLE, test_editor_overlay_lifecycle_and_toggle },
     { TEST_CASE_EDITOR_OVERLAY_KEYS, test_editor_overlay_keys_and_modes },
     { TEST_CASE_EDITOR_OVERLAY_RENDER, test_editor_overlay_render },
-    { TEST_CASE_EDITOR_OVERLAY_INVALID, test_editor_overlay_invalid_arguments }
+    { TEST_CASE_EDITOR_OVERLAY_INVALID, test_editor_overlay_invalid_arguments },
+    { TEST_CASE_EDITOR_OVERLAY_UNITY, test_editor_overlay_unity_features }
 };
 
 void test_editor_overlay_register_suite(TestRunner *runner)

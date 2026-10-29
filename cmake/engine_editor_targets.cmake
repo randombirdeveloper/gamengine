@@ -43,6 +43,21 @@ add_library(engine_editor STATIC
     src/editor/editor_dialog_proj_defs.h
     src/editor/editor_dialog_proj.h
     src/editor/editor_dialog_proj.c
+    src/editor/editor_theme_defs.h
+    src/editor/editor_theme.h
+    src/editor/editor_theme.c
+    src/editor/editor_layout_presets_defs.h
+    src/editor/editor_layout_presets.h
+    src/editor/editor_layout_presets.c
+    src/editor/editor_asset_browser_defs.h
+    src/editor/editor_asset_browser.h
+    src/editor/editor_asset_browser.c
+    src/editor/editor_context_menu_defs.h
+    src/editor/editor_context_menu.h
+    src/editor/editor_context_menu.c
+    src/editor/editor_attribute_editor_defs.h
+    src/editor/editor_attribute_editor.h
+    src/editor/editor_attribute_editor.c
     src/editor/editor_app_defs.h
     src/editor/editor_app.h
     src/editor/editor_app.c

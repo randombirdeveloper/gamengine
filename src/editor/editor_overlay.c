@@ -8,6 +8,10 @@ struct EditorOverlay {
     Allocator *allocator;
     EditorContext context;
     EditorView *view;
+    EditorContextMenu context_menu;
+    EditorAssetBrowser asset_browser;
+    EditorAttributeEditor attr_editor;
+    EditorLayoutPreset layout_preset;
     bool is_active;
     uint32_t width;
     uint32_t height;
@@ -36,6 +40,16 @@ EngineResult editor_overlay_create(
     if (res == ENGINE_RESULT_OK) {
         res = editor_view_create(allocator, width, height, &overlay->view);
     }
+    if (res == ENGINE_RESULT_OK) {
+        res = editor_context_menu_init(&overlay->context_menu);
+    }
+    if (res == ENGINE_RESULT_OK) {
+        res = editor_asset_browser_init(&overlay->asset_browser);
+    }
+    if (res == ENGINE_RESULT_OK) {
+        res = editor_attr_editor_init(&overlay->attr_editor);
+    }
+    overlay->layout_preset = EDITOR_LAYOUT_2_BY_3;
     if (res != ENGINE_RESULT_OK) {
         if (overlay->view != NULL) {
             engine_result_ignore(editor_view_destroy(overlay->view));
@@ -191,8 +205,22 @@ bool editor_overlay_handle_mouse_button(
     }
     editor_context_set_mouse_pos(&overlay->context, mouse_x, mouse_y);
     editor_context_set_mouse_down(&overlay->context, is_down);
-    if (!is_down || button != (uint32_t)PLATFORM_MOUSE_BUTTON_LEFT) {
+    if (!is_down) {
         return false;
+    }
+    if (button == (uint32_t)PLATFORM_MOUSE_BUTTON_RIGHT) {
+        if (mouse_y >= EDITOR_OVERLAY_ASSETS_MIN_Y) {
+            engine_result_ignore(editor_context_menu_open(&overlay->context_menu, mouse_x, mouse_y));
+            return true;
+        }
+        return false;
+    }
+    if (button != (uint32_t)PLATFORM_MOUSE_BUTTON_LEFT) {
+        return false;
+    }
+    if (editor_context_menu_is_open(&overlay->context_menu)) {
+        engine_result_ignore(editor_context_menu_close(&overlay->context_menu));
+        return true;
     }
     if (mouse_y < EDITOR_OVERLAY_TB_HEIGHT) {
         if (mouse_x >= EDITOR_OVERLAY_BTN_MODE_MIN_X && mouse_x <= EDITOR_OVERLAY_BTN_MODE_MAX_X) {
@@ -208,6 +236,10 @@ bool editor_overlay_handle_mouse_button(
         if (mouse_x >= EDITOR_OVERLAY_BTN_TOOL_MIN_X && mouse_x <= EDITOR_OVERLAY_BTN_TOOL_MAX_X) {
             uint32_t next_tool = ((uint32_t)overlay->context.tool + EDITOR_OVERLAY_STEP) % EDITOR_OVERLAY_TOTAL_TOOLS;
             engine_result_ignore(editor_context_set_tool(&overlay->context, (EditorTool)next_tool));
+            return true;
+        }
+        if (mouse_x >= EDITOR_OVERLAY_BTN_LAYOUT_MIN_X && mouse_x <= EDITOR_OVERLAY_BTN_LAYOUT_MAX_X) {
+            overlay->layout_preset = editor_layout_next_preset(overlay->layout_preset);
             return true;
         }
         return false;
@@ -233,4 +265,31 @@ bool editor_overlay_handle_mouse_button(
 EditorContext *editor_overlay_get_context(EditorOverlay *overlay)
 {
     return (overlay != NULL) ? &overlay->context : NULL;
+}
+
+EditorContextMenu *editor_overlay_get_context_menu(EditorOverlay *overlay)
+{
+    return (overlay != NULL) ? &overlay->context_menu : NULL;
+}
+
+EditorAssetBrowser *editor_overlay_get_asset_browser(EditorOverlay *overlay)
+{
+    return (overlay != NULL) ? &overlay->asset_browser : NULL;
+}
+
+EditorAttributeEditor *editor_overlay_get_attribute_editor(EditorOverlay *overlay)
+{
+    return (overlay != NULL) ? &overlay->attr_editor : NULL;
+}
+
+EditorLayoutPreset editor_overlay_get_layout_preset(const EditorOverlay *overlay)
+{
+    return (overlay != NULL) ? overlay->layout_preset : EDITOR_LAYOUT_2_BY_3;
+}
+
+void editor_overlay_set_layout_preset(EditorOverlay *overlay, EditorLayoutPreset preset)
+{
+    if (overlay != NULL) {
+        overlay->layout_preset = preset;
+    }
 }

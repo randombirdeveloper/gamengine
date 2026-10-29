@@ -1,0 +1,37 @@
+#ifndef EDITOR_EDITOR_LAYOUT_PRESETS_DEFS_H
+#define EDITOR_EDITOR_LAYOUT_PRESETS_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define LAYOUT_PRESET_COUNT ((size_t)4U)
+
+#define LAYOUT_NAME_DEFAULT "Default"
+#define LAYOUT_NAME_2_BY_3 "2 by 3"
+#define LAYOUT_NAME_TALL "Tall"
+#define LAYOUT_NAME_WIDE "Wide"
+
+#define LAYOUT_RATIO_DEF_LEFT (0.20f)
+#define LAYOUT_RATIO_DEF_RIGHT (0.25f)
+#define LAYOUT_RATIO_DEF_BOTTOM (0.25f)
+
+#define LAYOUT_RATIO_2BY3_LEFT (0.45f)
+#define LAYOUT_RATIO_2BY3_RIGHT (0.28f)
+#define LAYOUT_RATIO_2BY3_BOTTOM (0.50f)
+
+#define LAYOUT_RATIO_TALL_LEFT (0.55f)
+#define LAYOUT_RATIO_TALL_RIGHT (0.25f)
+#define LAYOUT_RATIO_TALL_BOTTOM (0.20f)
+
+#define LAYOUT_RATIO_WIDE_LEFT (0.18f)
+#define LAYOUT_RATIO_WIDE_RIGHT (0.22f)
+#define LAYOUT_RATIO_WIDE_BOTTOM (0.35f)
+
+typedef enum EditorLayoutPreset {
+    EDITOR_LAYOUT_DEFAULT = 0,
+    EDITOR_LAYOUT_2_BY_3 = 1,
+    EDITOR_LAYOUT_TALL = 2,
+    EDITOR_LAYOUT_WIDE = 3
+} EditorLayoutPreset;
+
+#endif

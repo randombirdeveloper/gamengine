@@ -100,20 +100,16 @@ void editor_panels_draw_inspector(
     editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_SCALE, rx, ry, PANELS_COLOR_TEXT_PRIMARY, PANELS_DRAW_FONT_SCALE);
     ry += PANELS_DRAW_ROW_HEIGHT + PANELS_DRAW_PAD_Y;
 
-    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_SEC_CONTROLLER, rx, ry, PANELS_COLOR_TEXT_KEYWORD, PANELS_DRAW_FONT_SCALE);
+    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_SEC_SCRIPT, rx, ry, PANELS_COLOR_TEXT_KEYWORD, PANELS_DRAW_FONT_SCALE);
     ry += PANELS_DRAW_ROW_HEIGHT;
-    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_CTRL_MODE, rx, ry, PANELS_COLOR_TEXT_PRIMARY, PANELS_DRAW_FONT_SCALE);
+    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_ATTR_SPEED, rx, ry, PANELS_COLOR_TEXT_VALUE, PANELS_DRAW_FONT_SCALE);
     ry += PANELS_DRAW_ROW_HEIGHT;
-    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_CTRL_SPEED, rx, ry, PANELS_COLOR_TEXT_VALUE, PANELS_DRAW_FONT_SCALE);
+    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_ATTR_JUMP, rx, ry, PANELS_COLOR_TEXT_VALUE, PANELS_DRAW_FONT_SCALE);
     ry += PANELS_DRAW_ROW_HEIGHT;
-    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_CTRL_STAMINA, rx, ry, PANELS_COLOR_LOG_INFO, PANELS_DRAW_FONT_SCALE);
+    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_ATTR_STAMINA, rx, ry, PANELS_COLOR_TEXT_VALUE, PANELS_DRAW_FONT_SCALE);
     ry += PANELS_DRAW_ROW_HEIGHT + PANELS_DRAW_PAD_Y;
 
-    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_SEC_INVENTORY, rx, ry, PANELS_COLOR_TEXT_KEYWORD, PANELS_DRAW_FONT_SCALE);
-    ry += PANELS_DRAW_ROW_HEIGHT;
-    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_INV_SLOTS, rx, ry, PANELS_COLOR_TEXT_PRIMARY, PANELS_DRAW_FONT_SCALE);
-    ry += PANELS_DRAW_ROW_HEIGHT;
-    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_INV_WEIGHT, rx, ry, PANELS_COLOR_TEXT_VALUE, PANELS_DRAW_FONT_SCALE);
+    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_BTN_ADD_COMP, rx, ry, PANELS_COLOR_ACCENT_BLUE, PANELS_DRAW_FONT_SCALE);
 }
 
 void editor_panels_draw_assets(
@@ -126,20 +122,25 @@ void editor_panels_draw_assets(
         return;
     }
     static const char *ASSETS[PANELS_TOTAL_ASSET_ITEMS] = {
-        PANELS_STR_ASSET_DIR_SCENES,
-        PANELS_STR_ASSET_DIR_TEXTURES,
-        PANELS_STR_ASSET_DIR_SCRIPTS,
+        PANELS_STR_ASSET_DIR_MOVEMENTS,
+        PANELS_STR_ASSET_FILE_SCRIPT,
+        PANELS_STR_ASSET_FILE_CAM,
         PANELS_STR_ASSET_FILE_SCENE,
-        PANELS_STR_ASSET_FILE_BP,
-        PANELS_STR_ASSET_FILE_TEX
+        PANELS_STR_ASSET_FILE_TEX,
+        PANELS_STR_RIGHT_CLICK_HINT
     };
     draw_header(pixels, fb_w, fb_h, rect, PANELS_STR_ASSETS, PANELS_COLOR_TEXT_DIM);
     int32_t rx = (int32_t)rect->x + PANELS_DRAW_PAD_X;
     int32_t ry = (int32_t)rect->y + PANELS_DRAW_HEADER_HEIGHT + PANELS_DRAW_PAD_Y;
 
+    editor_font_draw_string(pixels, fb_w, fb_h, PANELS_STR_BREADCRUMB, rx, ry, PANELS_COLOR_TEXT_KEYWORD, PANELS_DRAW_FONT_SCALE);
+    ry += PANELS_DRAW_ROW_HEIGHT;
+
     for (size_t i = PANELS_DRAW_ZERO_SZ; i < PANELS_TOTAL_ASSET_ITEMS; i += PANELS_DRAW_ONE_SZ) {
         int32_t row_y = ry + ((int32_t)i * PANELS_DRAW_ROW_HEIGHT);
-        uint32_t col = (i < PANELS_DRAW_TOTAL_DIR_ITEMS_COUNT) ? PANELS_COLOR_TAG_DIR : PANELS_COLOR_TAG_FILE;
+        uint32_t col = (i == PANELS_DRAW_ZERO_SZ) ? PANELS_COLOR_TAG_DIR :
+                       (i == PANELS_TOTAL_ASSET_ITEMS - PANELS_DRAW_ONE_SZ) ? PANELS_COLOR_TEXT_DIM :
+                       PANELS_COLOR_TAG_FILE;
         editor_font_draw_string(pixels, fb_w, fb_h, ASSETS[i], rx, row_y, col, PANELS_DRAW_FONT_SCALE);
     }
 }

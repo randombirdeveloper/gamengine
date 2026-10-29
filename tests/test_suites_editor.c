@@ -17,6 +17,11 @@
 #include "editor/test_editor_item_palette.h"
 #include "editor/test_editor_menu_bar.h"
 #include "editor/test_editor_dialog_proj.h"
+#include "editor/test_editor_theme.h"
+#include "editor/test_editor_layout_presets.h"
+#include "editor/test_editor_asset_browser.h"
+#include "editor/test_editor_context_menu.h"
+#include "editor/test_editor_attribute_editor.h"
 #include "editor/test_editor_app.h"
 #include "editor/test_editor_main.h"
 
@@ -40,6 +45,11 @@ void test_suites_editor_register(TestRunner *runner)
     test_editor_item_palette_register_suite(runner);
     test_editor_menu_bar_register_suite(runner);
     test_editor_dialog_proj_register_suite(runner);
+    test_editor_theme_register_suite(runner);
+    test_editor_layout_presets_register_suite(runner);
+    test_editor_asset_browser_register_suite(runner);
+    test_editor_context_menu_register_suite(runner);
+    test_editor_attribute_editor_register_suite(runner);
     test_editor_app_register_suite(runner);
     test_editor_main_register_suite(runner);
 }

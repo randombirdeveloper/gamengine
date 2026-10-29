@@ -1,0 +1,43 @@
+#ifndef EDITOR_EDITOR_THEME_DEFS_H
+#define EDITOR_EDITOR_THEME_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define THEME_COLOR_BG_DARK ((uint32_t)0x1E1E1EU)
+#define THEME_COLOR_PANEL_BG ((uint32_t)0x282828U)
+#define THEME_COLOR_PANEL_HEADER ((uint32_t)0x2D2D2DU)
+#define THEME_COLOR_BORDER ((uint32_t)0x383838U)
+#define THEME_COLOR_TAB_ACTIVE ((uint32_t)0x3C3C3CU)
+#define THEME_COLOR_TAB_INACTIVE ((uint32_t)0x2A2A2AU)
+#define THEME_COLOR_ACCENT_BLUE ((uint32_t)0x007ACCU)
+#define THEME_COLOR_INPUT_BG ((uint32_t)0x222222U)
+#define THEME_COLOR_INPUT_BORDER ((uint32_t)0x444444U)
+#define THEME_COLOR_BUTTON_BG ((uint32_t)0x3A3A3AU)
+#define THEME_COLOR_BUTTON_HOVER ((uint32_t)0x484848U)
+#define THEME_COLOR_TEXT_PRIMARY ((uint32_t)0xC8C8C8U)
+#define THEME_COLOR_TEXT_DIM ((uint32_t)0x808080U)
+#define THEME_COLOR_TEXT_ACCENT ((uint32_t)0x4FC1FFU)
+#define THEME_COLOR_BADGE_SCRIPT ((uint32_t)0x4EC9B0U)
+#define THEME_COLOR_BADGE_TEXTURE ((uint32_t)0xCE9178U)
+#define THEME_COLOR_BADGE_SCENE ((uint32_t)0x9CDCFEU)
+#define THEME_COLOR_SELECTION ((uint32_t)0x264F78U)
+
+#define THEME_STR_ARROW_EXPANDED "v "
+#define THEME_STR_ARROW_COLLAPSED "> "
+
+#define THEME_TAB_HEIGHT ((int32_t)18)
+#define THEME_TAB_PAD_X ((int32_t)8)
+#define THEME_BORDER_THICK ((int32_t)1)
+#define THEME_ACCENT_LINE_THICK ((int32_t)2)
+#define THEME_INPUT_HEIGHT ((int32_t)14)
+
+#define THEME_ZERO_I32 ((int32_t)0)
+#define THEME_ONE_I32 ((int32_t)1)
+#define THEME_TWO_I32 ((int32_t)2)
+#define THEME_THREE_I32 ((int32_t)3)
+#define THEME_FOUR_I32 ((int32_t)4)
+#define THEME_ZERO_SZ ((size_t)0U)
+#define THEME_ONE_SZ ((size_t)1U)
+
+#endif

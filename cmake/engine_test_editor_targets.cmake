@@ -55,6 +55,21 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_dialog_proj_defs.h
     tests/editor/test_editor_dialog_proj.h
     tests/editor/test_editor_dialog_proj.c
+    tests/editor/test_editor_theme_defs.h
+    tests/editor/test_editor_theme.h
+    tests/editor/test_editor_theme.c
+    tests/editor/test_editor_layout_presets_defs.h
+    tests/editor/test_editor_layout_presets.h
+    tests/editor/test_editor_layout_presets.c
+    tests/editor/test_editor_asset_browser_defs.h
+    tests/editor/test_editor_asset_browser.h
+    tests/editor/test_editor_asset_browser.c
+    tests/editor/test_editor_context_menu_defs.h
+    tests/editor/test_editor_context_menu.h
+    tests/editor/test_editor_context_menu.c
+    tests/editor/test_editor_attribute_editor_defs.h
+    tests/editor/test_editor_attribute_editor.h
+    tests/editor/test_editor_attribute_editor.c
     tests/editor/test_editor_app_defs.h
     tests/editor/test_editor_app.h
     tests/editor/test_editor_app.c
