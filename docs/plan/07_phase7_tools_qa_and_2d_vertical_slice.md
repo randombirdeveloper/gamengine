@@ -54,7 +54,7 @@ Harden the 2D engine to commercial production quality through deterministic inpu
   - **Dependencies**: `P6-T08`, `P7-T01`.
   - **Responsibility Scope**: Spawn `100,000` ECS entities and `50,000` batched sprites + `5,000` 2D physics colliders in headless mode; step `300` frames; assert `os_heap_allocations_during_frames == COUNT_ZERO`, `frame_arena` never overflows configured budget, and teardown leaks `0` bytes.
 
-- [ ] **`P7-T06` — Corpus Malformed-Input Fuzzing (Config, VFS Archive, UTF-8 `i18n`, Scene, WAV/Atlas)**
+- [x] **`P7-T06` — Corpus Malformed-Input Fuzzing (Config, VFS Archive, UTF-8 `i18n`, Scene, WAV/Atlas)**
   - **Deliverables**: `tests/integration/test_corrupt_data_resilience.h` & `.c`.
   - **Dependencies**: `P6-T08`.
   - **Responsibility Scope**: Feed truncated bytes, bit-flipped headers, deep nesting, invalid UTF-8 sequences, negative sizes, and integer-overflow dimensions into every parser and asset loader; assert clean `EngineResult` error return, zero crashes, and zero memory leaks under `ninja-asan-ubsan`.
