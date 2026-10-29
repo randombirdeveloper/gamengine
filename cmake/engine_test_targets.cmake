@@ -38,6 +38,12 @@ add_executable(engine_test_runner
     tests/core/test_engine_app_defs.h
     tests/core/test_engine_app.h
     tests/core/test_engine_app.c
+    tests/core/test_engine_bootstrap_defs.h
+    tests/core/test_engine_bootstrap.h
+    tests/core/test_engine_bootstrap.c
+    tests/core/test_engine_subsystems_defs.h
+    tests/core/test_engine_subsystems.h
+    tests/core/test_engine_subsystems.c
     tests/memory/test_allocator_defs.h
     tests/memory/test_allocator.h
     tests/memory/test_allocator.c
@@ -202,6 +208,7 @@ target_include_directories(engine_test_runner
 
 target_link_libraries(engine_test_runner
     PRIVATE
+        engine_orchestration
         engine_debug
         engine_ecs
         engine_math

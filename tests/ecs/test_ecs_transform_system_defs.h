@@ -9,5 +9,8 @@
 #define TEST_ECS_TF_POS_X (5.0f)
 #define TEST_ECS_TF_POS_Y (10.0f)
 #define TEST_ECS_TF_POS_Z (15.0f)
+#define TEST_ECS_TF_TOLERANCE (0.001f)
+#define TEST_ECS_TF_NAME "Transform3D"
+#define TEST_ECS_TYPE_ZERO (0U)
 
 #endif

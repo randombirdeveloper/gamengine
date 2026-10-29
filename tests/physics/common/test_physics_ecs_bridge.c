@@ -1,26 +1,28 @@
 #include "physics/common/test_physics_ecs_bridge.h"
 #include <string.h>
 #include "framework/test_assertions.h"
+#include "math/vec2.h"
+#include "math/vec3.h"
 #include "physics/common/physics_ecs_bridge.h"
 #include "physics/common/test_physics_ecs_bridge_defs.h"
 
 static void test_physics_ecs_bridge_guards_fn(TestCaseContext *ctx)
 {
-    TEST_CHECK_RESULT(ctx, physics_ecs_bridge_step_2d(NULL, NULL, 0, 0.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, physics_ecs_bridge_step_3d(NULL, NULL, 0, 0.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, physics_ecs_bridge_step_2d(NULL, NULL, TEST_PHYSICS_BRIDGE_TYPE_ZERO, TEST_PHYSICS_BRIDGE_FLOAT_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, physics_ecs_bridge_step_3d(NULL, NULL, TEST_PHYSICS_BRIDGE_TYPE_ZERO, TEST_PHYSICS_BRIDGE_FLOAT_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 static void test_physics_ecs_bridge_step_2d_fn(TestCaseContext *ctx)
 {
     EcsWorld ecs;
-    TEST_CHECK_OK(ctx, ecs_world_init(&ecs, ctx->allocator, 16));
+    TEST_CHECK_OK(ctx, ecs_world_init(&ecs, ctx->allocator, TEST_PHYSICS_BRIDGE_CAPACITY));
 
     ComponentDescriptor desc = {
-        .name = "Transform3D",
+        .name = TEST_PHYSICS_BRIDGE_TF_NAME,
         .size = sizeof(Transform3D),
         .alignment = _Alignof(Transform3D)
     };
-    ComponentTypeId tf_type = 0;
+    ComponentTypeId tf_type = TEST_PHYSICS_BRIDGE_TYPE_ZERO;
     TEST_CHECK_OK(ctx, ecs_world_register_component(&ecs, &desc, &tf_type));
 
     EntityId ent;
@@ -34,17 +36,15 @@ static void test_physics_ecs_bridge_step_2d_fn(TestCaseContext *ctx)
     RigidBody2DComponent body = {
         .entity = ent,
         .position = vec2_zero(),
-        .rotation = 0.0f,
-        .linear_velocity = vec2_create(1.0f, 0.0f),
-        .inv_mass = 1.0f,
-        .gravity_scale = 0.0f,
+        .rotation = TEST_PHYSICS_BRIDGE_FLOAT_ZERO,
+        .linear_velocity = vec2_create(TEST_PHYSICS_BRIDGE_FLOAT_ONE, TEST_PHYSICS_BRIDGE_FLOAT_ZERO),
+        .inv_mass = TEST_PHYSICS_BRIDGE_FLOAT_ONE,
+        .gravity_scale = TEST_PHYSICS_BRIDGE_FLOAT_ZERO,
         .type = BODY_TYPE_2D_DYNAMIC
     };
-    Collider2DComponent col = {
-        .type = COLLIDER_2D_CIRCLE,
-        .radius = 1.0f
-    };
-    uint32_t b_idx = 0;
+    Collider2DComponent col;
+    TEST_CHECK_OK(ctx, collider_2d_create_circle(&col, TEST_PHYSICS_BRIDGE_RADIUS, TEST_PHYSICS_BRIDGE_TYPE_ZERO, false));
+    uint32_t b_idx = TEST_PHYSICS_BRIDGE_TYPE_ZERO;
     TEST_CHECK_OK(ctx, world_2d_add_body(&world2d, &body, &col, &b_idx));
 
     TEST_CHECK_OK(ctx, physics_ecs_bridge_step_2d(&world2d, &ecs, tf_type, TEST_PHYSICS_BRIDGE_DT));
@@ -59,31 +59,31 @@ static void test_physics_ecs_bridge_step_2d_fn(TestCaseContext *ctx)
 static void test_physics_ecs_bridge_step_3d_fn(TestCaseContext *ctx)
 {
     EcsWorld ecs;
-    TEST_CHECK_OK(ctx, ecs_world_init(&ecs, ctx->allocator, 16));
+    TEST_CHECK_OK(ctx, ecs_world_init(&ecs, ctx->allocator, TEST_PHYSICS_BRIDGE_CAPACITY));
 
     ComponentDescriptor desc = {
-        .name = "Transform3D",
+        .name = TEST_PHYSICS_BRIDGE_TF_NAME,
         .size = sizeof(Transform3D),
         .alignment = _Alignof(Transform3D)
     };
-    ComponentTypeId tf_type = 0;
+    ComponentTypeId tf_type = TEST_PHYSICS_BRIDGE_TYPE_ZERO;
     TEST_CHECK_OK(ctx, ecs_world_register_component(&ecs, &desc, &tf_type));
 
     EntityId ent;
     TEST_CHECK_OK(ctx, ecs_world_spawn(&ecs, &ent));
     Transform3D tf = transform3d_identity();
-    tf.position = vec3_create(0.0f, 10.0f, 0.0f);
+    tf.position = vec3_create(TEST_PHYSICS_BRIDGE_FLOAT_ZERO, TEST_PHYSICS_BRIDGE_POS_Y, TEST_PHYSICS_BRIDGE_FLOAT_ZERO);
     TEST_CHECK_OK(ctx, ecs_world_attach(&ecs, ent, tf_type, &tf));
 
     World3D world3d;
-    TEST_CHECK_OK(ctx, world_3d_init(&world3d, ctx->allocator, vec3_create(0.0f, -9.81f, 0.0f)));
+    TEST_CHECK_OK(ctx, world_3d_init(&world3d, ctx->allocator, vec3_create(TEST_PHYSICS_BRIDGE_FLOAT_ZERO, TEST_PHYSICS_BRIDGE_GRAVITY_Y, TEST_PHYSICS_BRIDGE_FLOAT_ZERO)));
 
     RigidBody3DComponent body;
-    TEST_CHECK_OK(ctx, rigidbody_3d_init(&body, BODY_TYPE_3D_DYNAMIC, 1.0f));
+    TEST_CHECK_OK(ctx, rigidbody_3d_init(&body, BODY_TYPE_3D_DYNAMIC, TEST_PHYSICS_BRIDGE_MASS));
     Collider3DComponent col;
-    TEST_CHECK_OK(ctx, collider_3d_init_sphere(&col, 1.0f));
+    TEST_CHECK_OK(ctx, collider_3d_init_sphere(&col, TEST_PHYSICS_BRIDGE_RADIUS));
 
-    uint32_t b_idx = 0;
+    uint32_t b_idx = TEST_PHYSICS_BRIDGE_TYPE_ZERO;
     TEST_CHECK_OK(ctx, world_3d_add_body(&world3d, ent, &body, &col, &tf, &b_idx));
 
     TEST_CHECK_OK(ctx, physics_ecs_bridge_step_3d(&world3d, &ecs, tf_type, TEST_PHYSICS_BRIDGE_DT));

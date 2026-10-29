@@ -8,11 +8,15 @@
 #include "core/clock_source.h"
 #include "core/core_defs.h"
 #include "core/engine_app_defs.h"
+#include "core/engine_bootstrap.h"
+#include "core/engine_subsystems.h"
 #include "core/string_view.h"
 #include "core/time_accumulator.h"
+#include "ecs/ecs_transform_system.h"
 #include "input/input_manager.h"
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
+#include "physics/common/physics_ecs_bridge.h"
 #include "platform/backend_mock/mock_platform_backend.h"
 #include "platform/backend_sdl3/sdl3_platform_backend.h"
 #include "platform/platform_window.h"
@@ -34,6 +38,8 @@ struct EngineApp {
     ClockSource clock;
     TimeAccumulator time_accum;
     CameraController2D camera_ctrl;
+    EngineBootstrap bootstrap;
+    EngineSubsystems subsystems;
 };
 
 static uint64_t app_clock_now_ticks(void *user_data)
@@ -106,7 +112,6 @@ EngineResult engine_app_create(
     EngineApp **out_app)
 {
     EngineApp *app = NULL;
-    EngineResult status = ENGINE_RESULT_OK;
     PlatformWindowConfig win_cfg = platform_window_config_default();
     AudioSpec audio_spec = audio_spec_default();
     ClockSourceVTable clock_vt = {app_clock_now_ticks, app_clock_frequency};
@@ -119,13 +124,24 @@ EngineResult engine_app_create(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     *out_app = NULL;
-    status = allocator_alloc_zeroed(allocator, sizeof(EngineApp), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&app);
+    EngineResult status = allocator_alloc_zeroed(allocator, sizeof(EngineApp), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&app);
     if (status != ENGINE_RESULT_OK) {
         return status;
     }
     app->allocator = allocator;
     app->is_headless = check_headless_flag(argc, argv);
     app->headless_frame_limit = ENGINE_APP_HEADLESS_MAX_FRAMES;
+
+    status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless);
+    if (status != ENGINE_RESULT_OK) {
+        engine_result_ignore(engine_app_destroy(app));
+        return status;
+    }
+    status = engine_subsystems_init(&app->subsystems, allocator, NULL);
+    if (status != ENGINE_RESULT_OK) {
+        engine_result_ignore(engine_app_destroy(app));
+        return status;
+    }
 
     status = init_backends(app);
     if (status == ENGINE_RESULT_OK) {
@@ -162,11 +178,11 @@ EngineResult engine_app_create(
 
 EngineResult engine_app_destroy(EngineApp *app)
 {
-    Allocator *allocator = NULL;
     if (app == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    allocator = app->allocator;
+    Allocator *allocator = app->allocator;
+    engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
     if (app->input_mgr != NULL) {
         engine_result_ignore(input_manager_destroy(app->input_mgr));
     }
@@ -190,6 +206,7 @@ EngineResult engine_app_destroy(EngineApp *app)
             engine_result_ignore(sdl3_platform_backend_destroy((Sdl3PlatformBackend *)app->platform_backend));
         }
     }
+    engine_result_ignore(engine_bootstrap_cleanup(&app->bootstrap));
     return allocator_free(allocator, app, sizeof(EngineApp));
 }
 
@@ -215,23 +232,26 @@ static void process_frame_events(EngineApp *app)
 
 EngineResult engine_app_run(EngineApp *app)
 {
-    uint64_t prev_ticks = U64_ZERO;
     if (app == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    prev_ticks = clock_source_now_ticks(&app->clock);
+    uint64_t prev_ticks = clock_source_now_ticks(&app->clock);
     while (app->is_running) {
         uint64_t curr_ticks = clock_source_now_ticks(&app->clock);
         double delta_sec = clock_source_elapsed_seconds(&app->clock, prev_ticks, curr_ticks);
         prev_ticks = curr_ticks;
 
+        engine_result_ignore(frame_arena_begin_frame(&app->subsystems.frame_arena));
         process_frame_events(app);
         if (!app->is_running) {
             break;
         }
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
+            engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
+            engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
         }
+        engine_result_ignore(ecs_transform_system_update(&app->subsystems.ecs, app->subsystems.transform_type));
         Transform3D cam_tf;
         CameraComponent cam_comp;
         engine_result_ignore(camera_controller_2d_update(&app->camera_ctrl, (float)delta_sec, &cam_tf, &cam_comp));

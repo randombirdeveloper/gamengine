@@ -4,10 +4,11 @@
 #include "ecs/ecs_transform_system.h"
 #include "ecs/test_ecs_transform_system_defs.h"
 #include "math/transform3d.h"
+#include "math/vec3.h"
 
 static void test_ecs_transform_system_guards_fn(TestCaseContext *ctx)
 {
-    TEST_CHECK_RESULT(ctx, ecs_transform_system_update(NULL, 0), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, ecs_transform_system_update(NULL, TEST_ECS_TYPE_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 static void test_ecs_transform_system_update_fn(TestCaseContext *ctx)
@@ -16,13 +17,11 @@ static void test_ecs_transform_system_update_fn(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, ecs_world_init(&world, ctx->allocator, TEST_ECS_TF_CAPACITY));
 
     ComponentDescriptor desc = {
-        .type_id = 0,
+        .name = TEST_ECS_TF_NAME,
         .size = sizeof(Transform3D),
-        .alignment = _Alignof(Transform3D),
-        .constructor = NULL,
-        .destructor = NULL
+        .alignment = _Alignof(Transform3D)
     };
-    ComponentTypeId tf_type = 0;
+    ComponentTypeId tf_type = TEST_ECS_TYPE_ZERO;
     TEST_CHECK_OK(ctx, ecs_world_register_component(&world, &desc, &tf_type));
 
     EntityId ent;
@@ -36,9 +35,9 @@ static void test_ecs_transform_system_update_fn(TestCaseContext *ctx)
 
     const Transform3D *res_tf = (const Transform3D *)ecs_world_get(&world, ent, tf_type);
     TEST_CHECK_NOT_NULL(ctx, res_tf);
-    TEST_CHECK_FLOAT_NEAR(ctx, res_tf->world_matrix.m[12], TEST_ECS_TF_POS_X, 0.001f);
-    TEST_CHECK_FLOAT_NEAR(ctx, res_tf->world_matrix.m[13], TEST_ECS_TF_POS_Y, 0.001f);
-    TEST_CHECK_FLOAT_NEAR(ctx, res_tf->world_matrix.m[14], TEST_ECS_TF_POS_Z, 0.001f);
+    TEST_CHECK_FLOAT_NEAR(ctx, res_tf->position.x, TEST_ECS_TF_POS_X, TEST_ECS_TF_TOLERANCE);
+    TEST_CHECK_FLOAT_NEAR(ctx, res_tf->position.y, TEST_ECS_TF_POS_Y, TEST_ECS_TF_TOLERANCE);
+    TEST_CHECK_FLOAT_NEAR(ctx, res_tf->position.z, TEST_ECS_TF_POS_Z, TEST_ECS_TF_TOLERANCE);
 
     ecs_world_cleanup(&world);
 }

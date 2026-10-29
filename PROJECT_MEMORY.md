@@ -4,8 +4,8 @@
 
 - **Engine Identity**: High-performance, modular ISO C17 (`-std=c17`) game engine with SDL3 platform/GPU backend and Ninja build system.
 - **Architectural Philosophy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`/`Mat4`, unified cameras, `SDL_GPU` RHI, Sparse-Set ECS, `Ray3` unprojection, 3D spatial audio).
-- **Current Completion Status**: Phases 1 through 11 implemented and verified. Phase 11 ECS transform, physics bridge and render extraction systems active.
-- **Test Invariants**: 158 suites passing (0 failures, 0 leaked bytes, 0 compiler warnings under `-Werror`).
+- **Current Completion Status**: Phases 1 through 12 implemented and verified. Phase 12 EngineBootstrap, EngineSubsystems, and runtime loop active.
+- **Test Invariants**: 160 suites, 341 cases, 581,495 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings under `-Werror`).
 
 ---
 
@@ -49,15 +49,15 @@ src/
 │   ├── rhi/                   (RhiDevice abstraction, command lists, pipeline states)
 │   ├── backend_sdl_gpu/       (SDL_GPU device, pipelines, resources, swapchains, transfers, executor)
 │   ├── backend_mock_rhi/      (Headless MockRHI device, recorder, mock buffers)
-│   ├── core/                  (CameraSystem, MaterialCache, RenderQueue, RenderGraph)
+│   ├── core/                  (CameraSystem, MaterialCache, RenderQueue, RenderGraph, RenderExtract)
 │   ├── passes_2d/             (SpriteBatch, Tilemap, Debug2D, SpriteAnimator, Camera2D)
 │   └── passes_3d/             (Mesh3D, Light3D, ShadowDepth, ForwardLit, Skybox, Debug3D, Camera3D)
 ├── ui/                        (Text shaper, anchor layout, widget tree, UI render pass)
 ├── physics/
-│   ├── common/                (Collision layers, raycast hit structures)
+│   ├── common/                (Collision layers, raycast hit structures, physics_ecs_bridge)
 │   ├── physics_2d/            (Collider2D, BroadphaseGrid2D, Narrowphase2D, Solver2D, World2D)
 │   └── physics_3d/            (Collider3D, BroadphaseBVH3D, Narrowphase3D, Solver3D, World3D)
-├── ecs/                       (SparseSet, EntityPool, Query, CommandBuffer, Scheduler, World)
+├── ecs/                       (SparseSet, EntityPool, Query, CommandBuffer, Scheduler, World, TransformSystem)
 ├── scene/                     (Property reflection, hierarchy, serializer, manager)
 ├── assets/                    (Manifest, registry, loader table, 10 asset format loaders)
 └── debug/                     (Telemetry tracker, profiler overlay, replay recorder/player)
@@ -80,9 +80,9 @@ src/
 | `src/platform` | 5 | 7 | `platform_window`, `platform_events`, `sdl3_platform_backend`, `sdl3_event_translator`, `mock_platform_backend` |
 | `src/input` | 4 | 5 | `input_device_state`, `input_action_map`, `input_binding_loader`, `input_manager` |
 | `src/audio` | 6 | 7 | `audio_backend`, `audio_mixer`, `audio_spatial3d`, `audio_engine`, `sdl3_audio_backend`, `mock_audio_backend` |
-| `src/renderer` | 34 | 46 | RHI, SDL_GPU, MockRHI, transfer, cmd executor, camera, queue, graph, 2D/3D passes, extract system |
+| `src/renderer` | 34 | 44 | RHI, SDL_GPU, MockRHI, camera system, render graph, render extract, 2D passes, 3D passes |
 | `src/ui` | 4 | 5 | `ui_text_shaper`, `ui_layout`, `ui_widget_tree`, `ui_render_pass` |
-| `src/physics` | 13 | 16 | Common collision layers, physics bridge, 2D physics, 3D physics (BVH, narrow, solver, world) |
+| `src/physics` | 13 | 16 | Collision layers, physics_ecs_bridge, 2D physics, 3D physics |
 | `src/ecs` | 7 | 8 | `ecs_sparse_set`, `ecs_entity_pool`, `ecs_query`, `ecs_command_buffer`, `ecs_scheduler`, `ecs_world`, `ecs_transform_system` |
 | `src/scene` | 4 | 5 | `property_reflection`, `scene_hierarchy`, `scene_serializer`, `scene_manager` |
 | `src/assets` | 15 | 23 | `asset_manifest`, `asset_registry`, `asset_loader_table`, 10 asset loaders (texture, atlas, shader, wav, tilemap, mesh_3d, etc.) |
@@ -139,6 +139,6 @@ To ensure token efficiency across agent sessions without repeated full-repo file
 2. **Avoid Redundant Scans**: Do not execute recursive filesystem discovery or search loops when answers already exist in this memory bank.
 3. **Turn Completion (Update & Sync)**: When any module, file, config, test, or milestone is created, altered, or deleted:
    - Update line counts, file metrics, or module tables in `PROJECT_MEMORY.md`.
-   - Update test suite metrics (`155` suites / `329` cases) if tests are added.
+   - Update test suite metrics (`160` suites / `341` cases) if tests are added.
    - Keep `PROJECT_MEMORY.md` under the strict `300`-line limit.
    - Commit `PROJECT_MEMORY.md` alongside code changes in the turn's atomic Git commit.

@@ -11,6 +11,6 @@
 #define TEST_ENGINE_APP_PROG_NAME "test_engine_app"
 #define TEST_ENGINE_APP_FLAG_HEADLESS "--headless"
 
-#define TEST_ENGINE_APP_OOM_MAX_CALLS ((uint64_t)25ULL)
+#define TEST_ENGINE_APP_OOM_MAX_CALLS ((uint64_t)120ULL)
 
 #endif
