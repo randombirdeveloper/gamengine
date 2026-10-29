@@ -84,6 +84,9 @@
 #include "scene/test_property_reflection.h"
 #include "scene/test_scene_hierarchy.h"
 #include "scene/test_scene_manager.h"
+#include "scene/test_scene_prefab_spawner.h"
+#include "debug/test_in_game_console.h"
+#include "integration/test_full_engine_runtime_loop.h"
 #include "scene/test_scene_serializer.h"
 #include "ui/test_ui_layout.h"
 #include "ui/test_ui_render_pass.h"
@@ -104,6 +107,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_property_reflection_register_suite(runner);
     test_scene_serializer_register_suite(runner);
     test_scene_manager_register_suite(runner);
+    test_scene_prefab_spawner_register_suite(runner);
 
     test_asset_manifest_register_suite(runner);
     test_asset_loader_table_register_suite(runner);
@@ -191,6 +195,8 @@ void test_suites_world_render_register(TestRunner *runner)
 
     test_telemetry_tracker_register_suite(runner);
     test_profiler_overlay_register_suite(runner);
+    test_in_game_console_register_suite(runner);
     test_replay_recorder_register_suite(runner);
     test_replay_player_register_suite(runner);
+    test_full_engine_runtime_loop_register_suite(runner);
 }

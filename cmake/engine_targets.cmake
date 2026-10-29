@@ -135,6 +135,9 @@ add_library(engine_debug STATIC
     src/debug/replay_recorder.c
     src/debug/replay_player.h
     src/debug/replay_player.c
+    src/debug/in_game_console_defs.h
+    src/debug/in_game_console.h
+    src/debug/in_game_console.c
 )
 
 add_dependencies(engine_debug compliance_audit)

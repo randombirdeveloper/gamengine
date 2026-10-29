@@ -197,6 +197,9 @@ add_executable(engine_test_runner
     tests/debug/test_replay_player_defs.h
     tests/debug/test_replay_player.h
     tests/debug/test_replay_player.c
+    tests/debug/test_in_game_console_defs.h
+    tests/debug/test_in_game_console.h
+    tests/debug/test_in_game_console.c
 )
 
 add_dependencies(engine_test_runner compliance_audit)

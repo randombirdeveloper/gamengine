@@ -74,12 +74,17 @@ add_library(engine_scene STATIC
     src/scene/scene_serializer.c
     src/scene/scene_manager.h
     src/scene/scene_manager.c
+    src/scene/scene_prefab_spawner_defs.h
+    src/scene/scene_prefab_spawner.h
+    src/scene/scene_prefab_spawner.c
 )
 
 add_dependencies(engine_scene compliance_audit)
 
 target_link_libraries(engine_scene
     PUBLIC
+        engine_passes_2d
+        engine_passes_3d
         engine_ecs
         engine_math
         engine_data

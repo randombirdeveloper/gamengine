@@ -68,6 +68,9 @@ target_sources(engine_test_runner PRIVATE
     tests/scene/test_scene_manager_defs.h
     tests/scene/test_scene_manager.h
     tests/scene/test_scene_manager.c
+    tests/scene/test_scene_prefab_spawner_defs.h
+    tests/scene/test_scene_prefab_spawner.h
+    tests/scene/test_scene_prefab_spawner.c
     tests/assets/test_asset_manifest_defs.h
     tests/assets/test_asset_manifest.h
     tests/assets/test_asset_manifest.c
@@ -188,6 +191,9 @@ target_sources(engine_test_runner PRIVATE
     tests/integration/test_3d_expansion_zero_regression_defs.h
     tests/integration/test_3d_expansion_zero_regression.h
     tests/integration/test_3d_expansion_zero_regression.c
+    tests/integration/test_full_engine_runtime_loop_defs.h
+    tests/integration/test_full_engine_runtime_loop.h
+    tests/integration/test_full_engine_runtime_loop.c
 )
 
 target_link_libraries(engine_test_runner
@@ -198,4 +204,7 @@ target_link_libraries(engine_test_runner
         engine_physics_2d
         engine_physics_3d
         engine_physics_bridge
+        engine_render_extract
+        engine_passes_2d
+        engine_passes_3d
 )

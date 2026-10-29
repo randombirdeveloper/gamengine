@@ -1,0 +1,22 @@
+#ifndef TESTS_DEBUG_TEST_IN_GAME_CONSOLE_DEFS_H
+#define TESTS_DEBUG_TEST_IN_GAME_CONSOLE_DEFS_H
+
+#define TEST_CONSOLE_SUITE_NAME "InGameConsole"
+#define TEST_CONSOLE_CASE_GUARDS "guards"
+#define TEST_CONSOLE_CASE_EXECUTE "execute_and_history"
+#define TEST_CONSOLE_CASE_VISIBILITY "visibility_toggle"
+
+#define TEST_CONSOLE_CMD_PING "ping"
+#define TEST_CONSOLE_CMD_PING_DESC "Ping command"
+#define TEST_CONSOLE_CMD_PONG "pong"
+#define TEST_CONSOLE_LINE_PING "ping hello world"
+#define TEST_CONSOLE_LINE_UNKNOWN "nonexistent_command"
+#define TEST_CONSOLE_EMPTY_LINE ""
+
+#define TEST_CONSOLE_RESP_CAP (128U)
+#define TEST_CONSOLE_COUNT_ZERO (0U)
+#define TEST_CONSOLE_COUNT_ONE (1U)
+#define TEST_CONSOLE_COUNT_TWO (2U)
+#define TEST_CONSOLE_ARGC_THREE (3)
+
+#endif
