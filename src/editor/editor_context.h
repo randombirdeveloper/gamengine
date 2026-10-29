@@ -13,6 +13,9 @@ typedef struct EditorContext {
     bool is_playing;
     float play_time;
     float time_scale;
+    float mouse_x;
+    float mouse_y;
+    bool is_mouse_down;
 } EditorContext;
 
 ENGINE_NODISCARD EngineResult editor_context_init(
@@ -48,5 +51,14 @@ EngineResult editor_context_set_play_state(
 ENGINE_NODISCARD EngineResult editor_context_advance_play_time(
     EditorContext *ctx,
     float delta_seconds);
+
+void editor_context_set_mouse_pos(
+    EditorContext *ctx,
+    float x,
+    float y);
+
+void editor_context_set_mouse_down(
+    EditorContext *ctx,
+    bool is_down);
 
 #endif

@@ -31,6 +31,13 @@ static void test_editor_context_init_and_modes(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, editor_context_set_tool(&editor_ctx, EDITOR_TOOL_SCALE));
     TEST_CHECK_TRUE(ctx, editor_ctx.tool == EDITOR_TOOL_SCALE);
 
+    editor_context_set_mouse_pos(&editor_ctx, TEST_CTX_MOUSE_X, TEST_CTX_MOUSE_Y);
+    TEST_CHECK_TRUE(ctx, editor_ctx.mouse_x == TEST_CTX_MOUSE_X);
+    editor_context_set_mouse_down(&editor_ctx, true);
+    TEST_CHECK_TRUE(ctx, editor_ctx.is_mouse_down);
+    editor_context_set_mouse_pos(NULL, TEST_CTX_ZERO_F32, TEST_CTX_ZERO_F32);
+    editor_context_set_mouse_down(NULL, false);
+
     TEST_CHECK_OK(ctx, editor_context_cleanup(&editor_ctx));
 }
 

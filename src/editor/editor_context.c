@@ -114,3 +114,23 @@ EngineResult editor_context_advance_play_time(
     }
     return ENGINE_RESULT_OK;
 }
+
+void editor_context_set_mouse_pos(
+    EditorContext *ctx,
+    float x,
+    float y)
+{
+    if (ctx != NULL) {
+        ctx->mouse_x = x;
+        ctx->mouse_y = y;
+    }
+}
+
+void editor_context_set_mouse_down(
+    EditorContext *ctx,
+    bool is_down)
+{
+    if (ctx != NULL) {
+        ctx->is_mouse_down = is_down;
+    }
+}

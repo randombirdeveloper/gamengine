@@ -168,3 +168,41 @@ void editor_panels_draw_console(
         editor_font_draw_string(pixels, fb_w, fb_h, LOGS[i], rx, row_y, PANELS_COLOR_LOG_INFO, PANELS_DRAW_FONT_SCALE);
     }
 }
+
+void editor_panels_draw_cursor(
+    uint32_t *pixels,
+    uint32_t fb_w,
+    uint32_t fb_h,
+    int32_t mouse_x,
+    int32_t mouse_y)
+{
+    if (pixels == NULL || mouse_x < PANELS_DRAW_ZERO_I32 || mouse_y < PANELS_DRAW_ZERO_I32 ||
+        mouse_x >= (int32_t)fb_w || mouse_y >= (int32_t)fb_h) {
+        return;
+    }
+    static const int32_t CURSOR_OFFSETS[PANELS_CURSOR_POINTS_COUNT][PANELS_DRAW_TWO_I32] = {
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_ZERO_I32},
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_ONE_I32},
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_TWO_I32},
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_THREE_I32},
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_FOUR_I32},
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_FIVE_I32},
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_SIX_I32},
+        {PANELS_DRAW_ZERO_I32, PANELS_DRAW_SEVEN_I32},
+        {PANELS_DRAW_ONE_I32, PANELS_DRAW_ONE_I32},
+        {PANELS_DRAW_ONE_I32, PANELS_DRAW_TWO_I32},
+        {PANELS_DRAW_ONE_I32, PANELS_DRAW_THREE_I32},
+        {PANELS_DRAW_ONE_I32, PANELS_DRAW_FOUR_I32},
+        {PANELS_DRAW_ONE_I32, PANELS_DRAW_FIVE_I32},
+        {PANELS_DRAW_TWO_I32, PANELS_DRAW_TWO_I32},
+        {PANELS_DRAW_TWO_I32, PANELS_DRAW_THREE_I32},
+        {PANELS_DRAW_TWO_I32, PANELS_DRAW_FOUR_I32}
+    };
+    for (size_t i = PANELS_DRAW_ZERO_SZ; i < PANELS_CURSOR_POINTS_COUNT; i += PANELS_DRAW_ONE_SZ) {
+        int32_t px = mouse_x + CURSOR_OFFSETS[i][PANELS_DRAW_ZERO_I32];
+        int32_t py = mouse_y + CURSOR_OFFSETS[i][PANELS_DRAW_ONE_I32];
+        if (px >= PANELS_DRAW_ZERO_I32 && px < (int32_t)fb_w && py >= PANELS_DRAW_ZERO_I32 && py < (int32_t)fb_h) {
+            pixels[(size_t)py * (size_t)fb_w + (size_t)px] = PANELS_COLOR_CURSOR_BODY;
+        }
+    }
+}

@@ -33,4 +33,11 @@ void editor_panels_draw_console(
     uint32_t fb_h,
     const UiRect *rect);
 
+void editor_panels_draw_cursor(
+    uint32_t *pixels,
+    uint32_t fb_w,
+    uint32_t fb_h,
+    int32_t mouse_x,
+    int32_t mouse_y);
+
 #endif

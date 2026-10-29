@@ -27,6 +27,8 @@
 #define PANELS_COLOR_TAG_FILE ((uint32_t)0x9CDCFEU)
 #define PANELS_COLOR_LOG_INFO ((uint32_t)0x4CAF50U)
 #define PANELS_COLOR_LOG_TIME ((uint32_t)0x808080U)
+#define PANELS_COLOR_CURSOR_BODY ((uint32_t)0xFFFFFFU)
+#define PANELS_COLOR_CURSOR_OUTLINE ((uint32_t)0x000000U)
 
 #define PANELS_STR_HIERARCHY " HIERARCHY"
 #define PANELS_STR_INSPECTOR " INSPECTOR"
@@ -71,10 +73,16 @@
 #define PANELS_TOTAL_ASSET_ITEMS ((size_t)6U)
 #define PANELS_TOTAL_LOG_ITEMS ((size_t)4U)
 #define PANELS_DRAW_TOTAL_DIR_ITEMS_COUNT ((size_t)3U)
+#define PANELS_CURSOR_POINTS_COUNT ((size_t)16U)
 
 #define PANELS_DRAW_ZERO_I32 ((int32_t)0)
 #define PANELS_DRAW_ONE_I32 ((int32_t)1)
 #define PANELS_DRAW_TWO_I32 ((int32_t)2)
+#define PANELS_DRAW_THREE_I32 ((int32_t)3)
+#define PANELS_DRAW_FOUR_I32 ((int32_t)4)
+#define PANELS_DRAW_FIVE_I32 ((int32_t)5)
+#define PANELS_DRAW_SIX_I32 ((int32_t)6)
+#define PANELS_DRAW_SEVEN_I32 ((int32_t)7)
 #define PANELS_DRAW_ZERO_SZ ((size_t)0U)
 #define PANELS_DRAW_ONE_SZ ((size_t)1U)
 

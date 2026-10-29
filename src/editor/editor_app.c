@@ -173,6 +173,11 @@ static void editor_process_events(EditorApp *app)
             app->is_running = false;
         } else if (ev->type == PLATFORM_EVENT_KEY_DOWN) {
             editor_overlay_handle_key_down(app->overlay, (uint32_t)ev->data.key.scancode);
+        } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION) {
+            editor_overlay_handle_mouse_motion(app->overlay, ev->data.mouse_motion.x, ev->data.mouse_motion.y);
+        } else if (ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN || ev->type == PLATFORM_EVENT_MOUSE_BUTTON_UP) {
+            bool is_down = (ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN);
+            editor_overlay_handle_mouse_button(app->overlay, (uint32_t)ev->data.mouse_button.button, is_down, ev->data.mouse_button.x, ev->data.mouse_button.y);
         }
         input_manager_process_event(app->input_mgr, ev);
     }

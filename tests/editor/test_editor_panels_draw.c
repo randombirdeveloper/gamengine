@@ -25,6 +25,7 @@ static void test_panels_draw_all(TestCaseContext *ctx)
     editor_panels_draw_inspector(pixels, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect, TEST_PANELS_DRAW_SELECT_IDX, EDITOR_MODE_3D);
     editor_panels_draw_assets(pixels, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect);
     editor_panels_draw_console(pixels, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect);
+    editor_panels_draw_cursor(pixels, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, TEST_PANELS_DRAW_CURSOR_X, TEST_PANELS_DRAW_CURSOR_Y);
     TEST_CHECK_TRUE(ctx, true);
 }
 
@@ -35,6 +36,7 @@ static void test_panels_draw_null_guards(TestCaseContext *ctx)
     editor_panels_draw_inspector(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect, TEST_PANELS_DRAW_ZERO_U32, EDITOR_MODE_2D);
     editor_panels_draw_assets(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect);
     editor_panels_draw_console(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, &rect);
+    editor_panels_draw_cursor(NULL, TEST_PANELS_DRAW_BUF_W, TEST_PANELS_DRAW_BUF_H, TEST_PANELS_DRAW_ZERO_I32, TEST_PANELS_DRAW_ZERO_I32);
     TEST_CHECK_TRUE(ctx, true);
 }
 

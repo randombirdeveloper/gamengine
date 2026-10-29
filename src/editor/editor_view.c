@@ -263,8 +263,13 @@ EngineResult editor_view_render(
     UiRect vp_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_VIEWPORT);
     UiRect hier_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_HIERARCHY);
     UiRect insp_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_INSPECTOR);
-    UiRect asset_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_ASSETS);
-    UiRect cons_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_CONSOLE);
+    UiRect bottom_rect = view_get_panel_rect(&view->dockspace, EDITOR_PANEL_ID_ASSETS);
+    UiRect asset_rect = bottom_rect;
+    UiRect cons_rect = bottom_rect;
+    float half_w = bottom_rect.width * EDITOR_F32_HALF;
+    asset_rect.width = half_w;
+    cons_rect.x = bottom_rect.x + half_w;
+    cons_rect.width = bottom_rect.width - half_w;
 
     uint32_t sel_idx = (context != NULL && context->has_selection) ? context->selected_entity.slot_index : EDITOR_VIEW_TWO;
     EditorMode mode = (context != NULL) ? context->mode : EDITOR_MODE_2D;
@@ -274,6 +279,10 @@ EngineResult editor_view_render(
     editor_panels_draw_inspector(pixels, width, height, &insp_rect, sel_idx, mode);
     editor_panels_draw_assets(pixels, width, height, &asset_rect);
     editor_panels_draw_console(pixels, width, height, &cons_rect);
+
+    if (context != NULL) {
+        editor_panels_draw_cursor(pixels, width, height, (int32_t)context->mouse_x, (int32_t)context->mouse_y);
+    }
 
     return ENGINE_RESULT_OK;
 }

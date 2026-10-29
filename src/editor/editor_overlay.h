@@ -35,6 +35,18 @@ bool editor_overlay_handle_key_down(
     EditorOverlay *overlay,
     uint32_t scancode);
 
+void editor_overlay_handle_mouse_motion(
+    EditorOverlay *overlay,
+    float mouse_x,
+    float mouse_y);
+
+bool editor_overlay_handle_mouse_button(
+    EditorOverlay *overlay,
+    uint32_t button,
+    bool is_down,
+    float mouse_x,
+    float mouse_y);
+
 ENGINE_NODISCARD EngineResult editor_overlay_render(
     EditorOverlay *overlay,
     uint32_t *pixels,

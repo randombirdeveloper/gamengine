@@ -55,6 +55,11 @@ static void test_editor_overlay_keys_and_modes(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, editor_overlay_handle_key_down(overlay, PLATFORM_SCANCODE_UP));
     TEST_CHECK_TRUE(ctx, ec != NULL && ec->has_selection);
 
+    editor_overlay_handle_mouse_motion(overlay, TEST_OVERLAY_MOUSE_X, TEST_OVERLAY_MOUSE_Y);
+    TEST_CHECK_TRUE(ctx, ec != NULL && ec->mouse_x == TEST_OVERLAY_MOUSE_X);
+    TEST_CHECK_TRUE(ctx, editor_overlay_handle_mouse_button(overlay, (uint32_t)PLATFORM_MOUSE_BUTTON_LEFT, true, TEST_OVERLAY_BTN_MODE_X, TEST_OVERLAY_BTN_MODE_Y));
+    TEST_CHECK_FALSE(ctx, editor_overlay_handle_mouse_button(NULL, (uint32_t)PLATFORM_MOUSE_BUTTON_LEFT, true, TEST_OVERLAY_ZERO_F32, TEST_OVERLAY_ZERO_F32));
+
     TEST_CHECK_OK(ctx, editor_overlay_destroy(overlay));
 }
 

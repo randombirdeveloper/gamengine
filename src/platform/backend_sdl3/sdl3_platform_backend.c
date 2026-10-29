@@ -64,14 +64,13 @@ static EngineResult sdl3_vtable_create_window(
     if (config->fullscreen) {
         flags |= SDL_WINDOW_FULLSCREEN;
     }
-    title = (config->title_utf8[INDEX_FIRST] != CHAR_NULL_TERMINATOR)
-                ? config->title_utf8
-                : PLATFORM_WINDOW_DEFAULT_TITLE;
+    title = (config->title_utf8[INDEX_FIRST] != CHAR_NULL_TERMINATOR) ? config->title_utf8 : PLATFORM_WINDOW_DEFAULT_TITLE;
     b->sdl_window = SDL_CreateWindow(title, (int)config->width, (int)config->height, flags);
     if (b->sdl_window == NULL) {
         return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE;
     }
     SDL_SetWindowMinimumSize(b->sdl_window, (int)config->min_width, (int)config->min_height);
+    (void)SDL_ShowCursor();
     out_window->native_handle = (void *)b->sdl_window;
     return ENGINE_RESULT_OK;
 }

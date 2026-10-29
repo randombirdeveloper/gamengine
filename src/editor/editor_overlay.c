@@ -153,6 +153,61 @@ EngineResult editor_overlay_render(
     return editor_view_render(overlay->view, &overlay->context, pixels, width, height);
 }
 
+void editor_overlay_handle_mouse_motion(
+    EditorOverlay *overlay,
+    float mouse_x,
+    float mouse_y)
+{
+    if (overlay != NULL) {
+        editor_context_set_mouse_pos(&overlay->context, mouse_x, mouse_y);
+    }
+}
+
+bool editor_overlay_handle_mouse_button(
+    EditorOverlay *overlay,
+    uint32_t button,
+    bool is_down,
+    float mouse_x,
+    float mouse_y)
+{
+    if (overlay == NULL || !overlay->is_active) {
+        return false;
+    }
+    editor_context_set_mouse_pos(&overlay->context, mouse_x, mouse_y);
+    editor_context_set_mouse_down(&overlay->context, is_down);
+    if (!is_down || button != (uint32_t)PLATFORM_MOUSE_BUTTON_LEFT) {
+        return false;
+    }
+    if (mouse_y < EDITOR_OVERLAY_TB_HEIGHT) {
+        if (mouse_x >= EDITOR_OVERLAY_BTN_MODE_MIN_X && mouse_x <= EDITOR_OVERLAY_BTN_MODE_MAX_X) {
+            EditorMode next = (overlay->context.mode == EDITOR_MODE_2D) ? EDITOR_MODE_3D : EDITOR_MODE_2D;
+            engine_result_ignore(editor_context_set_mode(&overlay->context, next));
+            return true;
+        }
+        if (mouse_x >= EDITOR_OVERLAY_BTN_PLAY_MIN_X && mouse_x <= EDITOR_OVERLAY_BTN_PLAY_MAX_X) {
+            bool play = overlay->context.is_playing;
+            engine_result_ignore(editor_context_set_play_state(&overlay->context, !play));
+            return true;
+        }
+        if (mouse_x >= EDITOR_OVERLAY_BTN_TOOL_MIN_X && mouse_x <= EDITOR_OVERLAY_BTN_TOOL_MAX_X) {
+            uint32_t next_tool = ((uint32_t)overlay->context.tool + EDITOR_OVERLAY_STEP) % EDITOR_OVERLAY_TOTAL_TOOLS;
+            engine_result_ignore(editor_context_set_tool(&overlay->context, (EditorTool)next_tool));
+            return true;
+        }
+        return false;
+    }
+    if (mouse_x <= EDITOR_OVERLAY_HIER_MAX_X && mouse_y >= EDITOR_OVERLAY_HIER_MIN_Y) {
+        float rel_y = mouse_y - EDITOR_OVERLAY_HIER_MIN_Y;
+        uint32_t row = (uint32_t)(rel_y / EDITOR_OVERLAY_HIER_ROW_H);
+        if (row <= EDITOR_OVERLAY_MAX_SELECT) {
+            Handle h = resource_handle_make(row, EDITOR_OVERLAY_GEN_ONE, EDITOR_OVERLAY_TYPE_ENTITY);
+            engine_result_ignore(editor_context_select_entity(&overlay->context, h));
+            return true;
+        }
+    }
+    return false;
+}
+
 EditorContext *editor_overlay_get_context(EditorOverlay *overlay)
 {
     return (overlay != NULL) ? &overlay->context : NULL;

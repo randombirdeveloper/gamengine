@@ -195,6 +195,19 @@ static void process_frame_events(EngineApp *app)
             if (!handled && app->dungeon_game != NULL) {
                 dungeon_menu_handle_key_down(dungeon_game_get_menu(app->dungeon_game), (uint32_t)ev->data.key.scancode);
             }
+        } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION) {
+            if (app->editor_overlay != NULL && app->dungeon_view != NULL && app->window.config.width > U32_ZERO) {
+                float sx = (ev->data.mouse_motion.x * (float)dungeon_view_get_width(app->dungeon_view)) / (float)app->window.config.width;
+                float sy = (ev->data.mouse_motion.y * (float)dungeon_view_get_height(app->dungeon_view)) / (float)app->window.config.height;
+                editor_overlay_handle_mouse_motion(app->editor_overlay, sx, sy);
+            }
+        } else if (ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN || ev->type == PLATFORM_EVENT_MOUSE_BUTTON_UP) {
+            if (app->editor_overlay != NULL && app->dungeon_view != NULL && app->window.config.width > U32_ZERO) {
+                float sx = (ev->data.mouse_button.x * (float)dungeon_view_get_width(app->dungeon_view)) / (float)app->window.config.width;
+                float sy = (ev->data.mouse_button.y * (float)dungeon_view_get_height(app->dungeon_view)) / (float)app->window.config.height;
+                bool is_down = (ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN);
+                editor_overlay_handle_mouse_button(app->editor_overlay, (uint32_t)ev->data.mouse_button.button, is_down, sx, sy);
+            }
         }
         input_manager_process_event(app->input_mgr, ev);
     }
