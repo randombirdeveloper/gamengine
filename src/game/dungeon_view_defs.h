@@ -75,4 +75,8 @@
 #define DUNGEON_VIEW_SLASH_ARC_STEPS ((int32_t)8)
 #define DUNGEON_VIEW_SLASH_INNER ((int32_t)8)
 
+#define DUNGEON_VIEW_TORCH_INNER ((float)50.0f)
+#define DUNGEON_VIEW_TORCH_OUTER ((float)180.0f)
+#define DUNGEON_VIEW_TORCH_AMBIENT ((float)0.2f)
+
 #endif

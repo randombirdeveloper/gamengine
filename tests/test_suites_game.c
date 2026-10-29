@@ -14,6 +14,15 @@
 #include "game/test_dungeon_ui.h"
 #include "game/test_dungeon_view.h"
 #include "game/test_dungeon_weapon.h"
+#include "game/test_dungeon_shake.h"
+#include "game/test_dungeon_particles.h"
+#include "game/test_dungeon_text.h"
+#include "game/test_dungeon_projectile.h"
+#include "game/test_dungeon_lighting.h"
+#include "game/test_dungeon_floor.h"
+#include "game/test_dungeon_save.h"
+#include "game/test_dungeon_trap.h"
+#include "game/test_dungeon_combat.h"
 
 void test_suites_game_register(TestRunner *runner)
 {
@@ -32,4 +41,13 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_menu_register_suite(runner);
     test_dungeon_ui_register_suite(runner);
     test_dungeon_view_register_suite(runner);
+    test_dungeon_shake_register_suite(runner);
+    test_dungeon_particles_register_suite(runner);
+    test_dungeon_text_register_suite(runner);
+    test_dungeon_projectile_register_suite(runner);
+    test_dungeon_lighting_register_suite(runner);
+    test_dungeon_floor_register_suite(runner);
+    test_dungeon_save_register_suite(runner);
+    test_dungeon_trap_register_suite(runner);
+    test_dungeon_combat_register_suite(runner);
 }

@@ -46,6 +46,33 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_view_defs.h
     tests/game/test_dungeon_view.h
     tests/game/test_dungeon_view.c
+    tests/game/test_dungeon_shake_defs.h
+    tests/game/test_dungeon_shake.h
+    tests/game/test_dungeon_shake.c
+    tests/game/test_dungeon_particles_defs.h
+    tests/game/test_dungeon_particles.h
+    tests/game/test_dungeon_particles.c
+    tests/game/test_dungeon_text_defs.h
+    tests/game/test_dungeon_text.h
+    tests/game/test_dungeon_text.c
+    tests/game/test_dungeon_projectile_defs.h
+    tests/game/test_dungeon_projectile.h
+    tests/game/test_dungeon_projectile.c
+    tests/game/test_dungeon_lighting_defs.h
+    tests/game/test_dungeon_lighting.h
+    tests/game/test_dungeon_lighting.c
+    tests/game/test_dungeon_floor_defs.h
+    tests/game/test_dungeon_floor.h
+    tests/game/test_dungeon_floor.c
+    tests/game/test_dungeon_save_defs.h
+    tests/game/test_dungeon_save.h
+    tests/game/test_dungeon_save.c
+    tests/game/test_dungeon_trap_defs.h
+    tests/game/test_dungeon_trap.h
+    tests/game/test_dungeon_trap.c
+    tests/game/test_dungeon_combat_defs.h
+    tests/game/test_dungeon_combat.h
+    tests/game/test_dungeon_combat.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

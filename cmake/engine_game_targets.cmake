@@ -35,6 +35,33 @@ add_library(engine_game STATIC
     src/game/dungeon_view_defs.h
     src/game/dungeon_view.h
     src/game/dungeon_view.c
+    src/game/dungeon_shake_defs.h
+    src/game/dungeon_shake.h
+    src/game/dungeon_shake.c
+    src/game/dungeon_particles_defs.h
+    src/game/dungeon_particles.h
+    src/game/dungeon_particles.c
+    src/game/dungeon_text_defs.h
+    src/game/dungeon_text.h
+    src/game/dungeon_text.c
+    src/game/dungeon_projectile_defs.h
+    src/game/dungeon_projectile.h
+    src/game/dungeon_projectile.c
+    src/game/dungeon_lighting_defs.h
+    src/game/dungeon_lighting.h
+    src/game/dungeon_lighting.c
+    src/game/dungeon_floor_defs.h
+    src/game/dungeon_floor.h
+    src/game/dungeon_floor.c
+    src/game/dungeon_save_defs.h
+    src/game/dungeon_save.h
+    src/game/dungeon_save.c
+    src/game/dungeon_trap_defs.h
+    src/game/dungeon_trap.h
+    src/game/dungeon_trap.c
+    src/game/dungeon_combat_defs.h
+    src/game/dungeon_combat.h
+    src/game/dungeon_combat.c
 )
 
 add_dependencies(engine_game compliance_audit)

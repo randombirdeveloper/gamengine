@@ -19,6 +19,9 @@ typedef struct DungeonPlayer {
     float swing_timer;
     bool is_attacking;
     bool is_moving;
+    float dash_timer;
+    float dash_cooldown;
+    bool is_dashing;
 } DungeonPlayer;
 
 ENGINE_NODISCARD EngineResult dungeon_player_init(
@@ -33,6 +36,9 @@ ENGINE_NODISCARD EngineResult dungeon_player_move(
     float delta_seconds);
 
 ENGINE_NODISCARD EngineResult dungeon_player_start_attack(
+    DungeonPlayer *player);
+
+ENGINE_NODISCARD EngineResult dungeon_player_dash(
     DungeonPlayer *player);
 
 ENGINE_NODISCARD EngineResult dungeon_player_update(

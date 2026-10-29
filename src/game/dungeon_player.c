@@ -1,5 +1,6 @@
 #include "game/dungeon_player.h"
 #include <math.h>
+#include "game/dungeon_defs.h"
 
 EngineResult dungeon_player_init(
     DungeonPlayer *player,
@@ -10,13 +11,16 @@ EngineResult dungeon_player_init(
     }
     player->position = spawn_position;
     player->facing_direction = DUNGEON_DIR_SOUTH;
-    player->max_health = DUNGEON_PLAYER_MAX_HP;
     player->health = DUNGEON_PLAYER_MAX_HP;
+    player->max_health = DUNGEON_PLAYER_MAX_HP;
     player->speed = DUNGEON_PLAYER_SPEED;
     player->attack_cooldown = DUNGEON_F32_ZERO;
     player->swing_timer = DUNGEON_F32_ZERO;
+    player->dash_timer = DUNGEON_F32_ZERO;
+    player->dash_cooldown = DUNGEON_F32_ZERO;
     player->is_attacking = false;
     player->is_moving = false;
+    player->is_dashing = false;
     return ENGINE_RESULT_OK;
 }
 
@@ -63,7 +67,8 @@ EngineResult dungeon_player_move(
     } else {
         player->facing_direction = (input_axis_y > DUNGEON_F32_ZERO) ? DUNGEON_DIR_SOUTH : DUNGEON_DIR_NORTH;
     }
-    float step = player->speed * delta_seconds;
+    float move_speed = player->is_dashing ? (player->speed * DUNGEON_DASH_SPEED_MULTIPLIER) : player->speed;
+    float step = move_speed * delta_seconds;
     float next_x = player->position.x + (normal_x * step);
     float next_y = player->position.y + (normal_y * step);
 
@@ -90,6 +95,19 @@ EngineResult dungeon_player_start_attack(DungeonPlayer *player)
     return ENGINE_RESULT_OK;
 }
 
+EngineResult dungeon_player_dash(DungeonPlayer *player)
+{
+    if (player == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (player->dash_cooldown <= DUNGEON_F32_ZERO) {
+        player->is_dashing = true;
+        player->dash_timer = DUNGEON_DASH_DURATION;
+        player->dash_cooldown = DUNGEON_DASH_COOLDOWN;
+    }
+    return ENGINE_RESULT_OK;
+}
+
 EngineResult dungeon_player_update(
     DungeonPlayer *player,
     float delta_seconds)
@@ -110,6 +128,19 @@ EngineResult dungeon_player_update(
             player->swing_timer = DUNGEON_F32_ZERO;
         }
     }
+    if (player->dash_cooldown > DUNGEON_F32_ZERO) {
+        player->dash_cooldown -= delta_seconds;
+        if (player->dash_cooldown < DUNGEON_F32_ZERO) {
+            player->dash_cooldown = DUNGEON_F32_ZERO;
+        }
+    }
+    if (player->is_dashing) {
+        player->dash_timer -= delta_seconds;
+        if (player->dash_timer <= DUNGEON_F32_ZERO) {
+            player->is_dashing = false;
+            player->dash_timer = DUNGEON_F32_ZERO;
+        }
+    }
     return ENGINE_RESULT_OK;
 }
 
@@ -119,6 +150,9 @@ EngineResult dungeon_player_take_damage(
 {
     if (player == NULL || damage < DUNGEON_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (player->is_dashing) {
+        return ENGINE_RESULT_OK;
     }
     player->health -= damage;
     if (player->health < DUNGEON_F32_ZERO) {

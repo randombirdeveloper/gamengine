@@ -1,0 +1,10 @@
+#ifndef GAME_DUNGEON_SAVE_DEFS_H
+#define GAME_DUNGEON_SAVE_DEFS_H
+
+#include <stdint.h>
+
+#define DUNGEON_SAVE_MAGIC (0x444E4753U)
+#define DUNGEON_SAVE_VERSION (1U)
+#define DUNGEON_SAVE_BUFFER_SIZE (64U)
+
+#endif

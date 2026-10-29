@@ -250,6 +250,7 @@
 #define DUNGEON_F32_ZERO (0.0f)
 #define DUNGEON_F32_ONE (1.0f)
 #define DUNGEON_F32_HALF (0.5f)
+#define DUNGEON_I32_ZERO (0)
 #define DUNGEON_U32_ZERO (0U)
 #define DUNGEON_U32_ONE (1U)
 #define DUNGEON_U32_TWO (2U)
@@ -267,5 +268,8 @@
 #define DUNGEON_FIXED_DT_F32 (1.0f / 60.0f)
 #define DUNGEON_SIZE_ZERO ((size_t)0U)
 #define DUNGEON_SIZE_ONE ((size_t)1U)
+#define DUNGEON_DASH_SPEED_MULTIPLIER (2.5f)
+#define DUNGEON_DASH_DURATION (0.2f)
+#define DUNGEON_DASH_COOLDOWN (0.8f)
 
 #endif

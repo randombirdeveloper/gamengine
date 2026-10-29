@@ -7,12 +7,18 @@
 #include "core/engine_result.h"
 #include "game/dungeon_defs.h"
 #include "game/dungeon_enemy.h"
+#include "game/dungeon_floor.h"
 #include "game/dungeon_gen.h"
 #include "game/dungeon_inventory.h"
 #include "game/dungeon_matrix.h"
 #include "game/dungeon_menu.h"
 #include "game/dungeon_minimap.h"
+#include "game/dungeon_particles.h"
 #include "game/dungeon_player.h"
+#include "game/dungeon_projectile.h"
+#include "game/dungeon_shake.h"
+#include "game/dungeon_text.h"
+#include "game/dungeon_trap.h"
 #include "input/input_device_state.h"
 #include "memory/allocator.h"
 
@@ -25,6 +31,12 @@ typedef struct DungeonGame {
     DungeonEnemyPool enemies;
     DungeonMinimap minimap;
     DungeonMenu *menu;
+    DungeonShake shake;
+    DungeonParticlePool particles;
+    DungeonFloatingTextPool texts;
+    DungeonProjectilePool projectiles;
+    DungeonTrapPool traps;
+    DungeonFloor floor;
     uint32_t state;
     uint64_t playthrough_seed;
     float victory_timer;
@@ -78,6 +90,24 @@ ENGINE_NODISCARD const DungeonMenu *dungeon_game_get_menu_const(
     const DungeonGame *game);
 
 ENGINE_NODISCARD bool dungeon_game_is_paused(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD const DungeonFloor *dungeon_game_get_floor(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD const DungeonShake *dungeon_game_get_shake(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD const DungeonParticlePool *dungeon_game_get_particles(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD const DungeonFloatingTextPool *dungeon_game_get_texts(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD const DungeonProjectilePool *dungeon_game_get_projectiles(
+    const DungeonGame *game);
+
+ENGINE_NODISCARD const DungeonTrapPool *dungeon_game_get_traps(
     const DungeonGame *game);
 
 #endif

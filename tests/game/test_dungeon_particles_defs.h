@@ -1,0 +1,19 @@
+#ifndef TESTS_TEST_DUNGEON_PARTICLES_DEFS_H
+#define TESTS_TEST_DUNGEON_PARTICLES_DEFS_H
+
+#define TEST_DUNGEON_PARTICLES_SUITE_NAME "game.dungeon_particles"
+#define TEST_CASE_DUNGEON_PARTICLES_BURST "dungeon_particles_lifecycle_and_burst"
+#define TEST_CASE_DUNGEON_PARTICLES_RENDER "dungeon_particles_render_and_wrapping"
+#define TEST_CASE_DUNGEON_PARTICLES_INVALID "dungeon_particles_invalid_args"
+
+#define TEST_PARTICLES_COUNT (8U)
+#define TEST_PARTICLES_LARGE_COUNT (200U)
+#define TEST_PARTICLES_CENTER_X (100.0f)
+#define TEST_PARTICLES_CENTER_Y (120.0f)
+#define TEST_PARTICLES_STEP_SEC (0.1f)
+#define TEST_PARTICLES_EXPIRE_SEC (1.5f)
+#define TEST_PARTICLES_BUF_W (64U)
+#define TEST_PARTICLES_BUF_H (64U)
+#define TEST_PARTICLES_BUF_SIZE (4096U)
+
+#endif
