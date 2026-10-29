@@ -100,6 +100,9 @@ add_library(engine_passes_2d STATIC
     src/renderer/passes_2d/tilemap_component.c
     src/renderer/passes_2d/tilemap_pass.h
     src/renderer/passes_2d/tilemap_pass.c
+    src/renderer/passes_2d/debug_2d_pass_defs.h
+    src/renderer/passes_2d/debug_2d_pass.h
+    src/renderer/passes_2d/debug_2d_pass.c
 )
 
 add_dependencies(engine_passes_2d compliance_audit)

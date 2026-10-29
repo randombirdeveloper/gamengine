@@ -62,6 +62,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/passes_2d/test_tilemap_pass_defs.h
     tests/renderer/passes_2d/test_tilemap_pass.h
     tests/renderer/passes_2d/test_tilemap_pass.c
+    tests/renderer/passes_2d/test_debug_2d_pass_defs.h
+    tests/renderer/passes_2d/test_debug_2d_pass.h
+    tests/renderer/passes_2d/test_debug_2d_pass.c
     tests/integration/test_headless_rhi_render_graph_defs.h
     tests/integration/test_headless_rhi_render_graph.h
     tests/integration/test_headless_rhi_render_graph.c

@@ -1,0 +1,14 @@
+#ifndef TESTS_RENDERER_PASSES_2D_TEST_DEBUG_2D_PASS_DEFS_H
+#define TESTS_RENDERER_PASSES_2D_TEST_DEBUG_2D_PASS_DEFS_H
+
+#define TEST_DEBUG_2D_SUITE "passes_2d.debug_2d_pass"
+#define TEST_DEBUG_2D_CASE_PRIMITIVES "debug_2d_primitives_and_capacity"
+#define TEST_DEBUG_2D_CASE_RENDER "debug_2d_render_and_clear"
+
+#define TEST_D2D_VIEWPORT_W 800.0f
+#define TEST_D2D_VIEWPORT_H 600.0f
+#define TEST_D2D_MAX_LINES 64U
+#define TEST_D2D_QUEUE_CAP 32U
+#define TEST_D2D_CMD_CAP 32U
+
+#endif

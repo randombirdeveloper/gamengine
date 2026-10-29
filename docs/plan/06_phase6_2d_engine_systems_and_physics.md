@@ -39,7 +39,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
   - **Responsibility Scope**: Bind UI text nodes directly to `LOCALE_KEY_*` `StringId`s + `I18nParam` bindings (zero raw strings!); perform UTF-8 multi-byte word wrapping and kerning across Turkish and English glyphs; compute anchored flex/box layouts; render 9-slice panels and SDF/bitmap text in screen-space orthographic pass; re-layout automatically on `locale_generation` change or DPI resize.
   - **Mandatory Tests**: `tests/ui/test_ui_text_shaper.c`, `test_ui_layout.c`, `test_ui_widget_tree.c`, `test_ui_render_pass.c` (with `.h` pairs).
 
-- [ ] **`P6-T04` — Wireframe `Debug2DPass` (Colliders, `AABB3` Bounds & Raycast Vectors)**
+- [x] **`P6-T04` — Wireframe `Debug2DPass` (Colliders, `AABB3` Bounds & Raycast Vectors)**
   - **Deliverables**: `src/renderer/passes_2d/debug_2d_pass.h` & `.c`.
   - **Dependencies**: `P5-T05`.
   - **Responsibility Scope**: Batch line/circle/box debug primitives toggled via config/action flags without allocating outside `FrameArena`.
