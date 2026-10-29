@@ -1,0 +1,20 @@
+#ifndef TESTS_GAME_TEST_DUNGEON_MINIMAP_DEFS_H
+#define TESTS_GAME_TEST_DUNGEON_MINIMAP_DEFS_H
+
+#define TEST_DUNGEON_MINIMAP_SUITE_NAME "game.dungeon_minimap"
+#define TEST_CASE_DUNGEON_MINIMAP_REVEAL "dungeon_minimap_reveal_and_explored"
+#define TEST_CASE_DUNGEON_MINIMAP_COORDS "dungeon_minimap_world_to_screen"
+#define TEST_CASE_DUNGEON_MINIMAP_INVALID_ARGS "dungeon_minimap_invalid_args"
+
+#define TEST_MINIMAP_SCREEN_X (20.0f)
+#define TEST_MINIMAP_SCREEN_Y (20.0f)
+#define TEST_MINIMAP_SIZE (128.0f)
+#define TEST_MINIMAP_SAMPLE_TILE_X (16U)
+#define TEST_MINIMAP_SAMPLE_TILE_Y (16U)
+#define TEST_MINIMAP_RADIUS (4U)
+#define TEST_MINIMAP_FAR_TILE_X (0U)
+#define TEST_MINIMAP_FAR_TILE_Y (0U)
+#define TEST_MINIMAP_SAMPLE_WORLD_X (512.0f)
+#define TEST_MINIMAP_SAMPLE_WORLD_Y (512.0f)
+
+#endif

@@ -1,0 +1,39 @@
+target_sources(engine_test_runner PRIVATE
+    tests/test_suites_game.h
+    tests/test_suites_game.c
+    tests/game/test_dungeon_tile_defs.h
+    tests/game/test_dungeon_tile.h
+    tests/game/test_dungeon_tile.c
+    tests/game/test_dungeon_matrix_defs.h
+    tests/game/test_dungeon_matrix.h
+    tests/game/test_dungeon_matrix.c
+    tests/game/test_dungeon_gen_defs.h
+    tests/game/test_dungeon_gen.h
+    tests/game/test_dungeon_gen.c
+    tests/game/test_dungeon_weapon_defs.h
+    tests/game/test_dungeon_weapon.h
+    tests/game/test_dungeon_weapon.c
+    tests/game/test_dungeon_inventory_defs.h
+    tests/game/test_dungeon_inventory.h
+    tests/game/test_dungeon_inventory.c
+    tests/game/test_dungeon_enemy_defs.h
+    tests/game/test_dungeon_enemy.h
+    tests/game/test_dungeon_enemy.c
+    tests/game/test_dungeon_player_defs.h
+    tests/game/test_dungeon_player.h
+    tests/game/test_dungeon_player.c
+    tests/game/test_dungeon_minimap_defs.h
+    tests/game/test_dungeon_minimap.h
+    tests/game/test_dungeon_minimap.c
+    tests/game/test_dungeon_game_defs.h
+    tests/game/test_dungeon_game.h
+    tests/game/test_dungeon_game.c
+    tests/game/test_dungeon_renderer_defs.h
+    tests/game/test_dungeon_renderer.h
+    tests/game/test_dungeon_renderer.c
+)
+
+target_link_libraries(engine_test_runner PRIVATE
+    engine_game
+    engine_backend_mock_rhi
+)

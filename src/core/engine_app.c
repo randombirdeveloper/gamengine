@@ -13,6 +13,7 @@
 #include "core/string_view.h"
 #include "core/time_accumulator.h"
 #include "ecs/ecs_transform_system.h"
+#include "game/dungeon_game.h"
 #include "input/input_manager.h"
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
@@ -40,6 +41,7 @@ struct EngineApp {
     CameraController2D camera_ctrl;
     EngineBootstrap bootstrap;
     EngineSubsystems subsystems;
+    DungeonGame *dungeon_game;
 };
 
 static uint64_t app_clock_now_ticks(void *user_data)
@@ -64,8 +66,8 @@ static bool check_headless_flag(int argc, char **argv)
     if (argv == NULL || argc <= ENGINE_APP_ARGC_ZERO) {
         return false;
     }
-    for (int i = ENGINE_APP_ARG_START; i < argc; i += ENGINE_APP_ARG_STEP) {
-        if (string_view_equals(string_view_from_cstr(argv[i]), headless_view)) {
+    for (int idx = ENGINE_APP_ARG_START; idx < argc; idx += ENGINE_APP_ARG_STEP) {
+        if (string_view_equals(string_view_from_cstr(argv[idx]), headless_view)) {
             return true;
         }
     }
@@ -74,11 +76,10 @@ static bool check_headless_flag(int argc, char **argv)
 
 static EngineResult init_backends(EngineApp *app)
 {
-    EngineResult status = ENGINE_RESULT_OK;
     if (app->is_headless) {
         MockPlatformBackend *mock_plat = NULL;
         MockAudioBackend *mock_audio = NULL;
-        status = mock_platform_backend_create(app->allocator, &mock_plat);
+        EngineResult status = mock_platform_backend_create(app->allocator, &mock_plat);
         if (status == ENGINE_RESULT_OK) {
             app->platform_backend = mock_plat;
             app->platform_vt = mock_platform_backend_vtable();
@@ -88,19 +89,19 @@ static EngineResult init_backends(EngineApp *app)
             app->audio_backend = mock_audio;
             app->audio_vt = mock_audio_backend_vtable();
         }
-    } else {
-        Sdl3PlatformBackend *sdl_plat = NULL;
-        Sdl3AudioBackend *sdl_audio = NULL;
-        status = sdl3_platform_backend_create(app->allocator, &sdl_plat);
-        if (status == ENGINE_RESULT_OK) {
-            app->platform_backend = sdl_plat;
-            app->platform_vt = sdl3_platform_backend_vtable();
-            status = sdl3_audio_backend_create(app->allocator, &sdl_audio);
-        }
-        if (status == ENGINE_RESULT_OK) {
-            app->audio_backend = sdl_audio;
-            app->audio_vt = sdl3_audio_backend_vtable();
-        }
+        return status;
+    }
+    Sdl3PlatformBackend *sdl_plat = NULL;
+    Sdl3AudioBackend *sdl_audio = NULL;
+    EngineResult status = sdl3_platform_backend_create(app->allocator, &sdl_plat);
+    if (status == ENGINE_RESULT_OK) {
+        app->platform_backend = sdl_plat;
+        app->platform_vt = sdl3_platform_backend_vtable();
+        status = sdl3_audio_backend_create(app->allocator, &sdl_audio);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        app->audio_backend = sdl_audio;
+        app->audio_vt = sdl3_audio_backend_vtable();
     }
     return status;
 }
@@ -115,10 +116,7 @@ EngineResult engine_app_create(
     PlatformWindowConfig win_cfg = platform_window_config_default();
     AudioSpec audio_spec = audio_spec_default();
     ClockSourceVTable clock_vt = {app_clock_now_ticks, app_clock_frequency};
-    TimeAccumulatorConfig time_cfg = {
-        ENGINE_APP_FIXED_DT_SECONDS,
-        ENGINE_APP_MAX_FRAME_CLAMP_SECONDS,
-        ENGINE_APP_TIME_SCALE_DEFAULT};
+    TimeAccumulatorConfig time_cfg = {ENGINE_APP_FIXED_DT_SECONDS, ENGINE_APP_MAX_FRAME_CLAMP_SECONDS, ENGINE_APP_TIME_SCALE_DEFAULT};
 
     if (allocator == NULL || out_app == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -133,17 +131,12 @@ EngineResult engine_app_create(
     app->headless_frame_limit = ENGINE_APP_HEADLESS_MAX_FRAMES;
 
     status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless);
-    if (status != ENGINE_RESULT_OK) {
-        engine_result_ignore(engine_app_destroy(app));
-        return status;
+    if (status == ENGINE_RESULT_OK) {
+        status = engine_subsystems_init(&app->subsystems, allocator, NULL);
     }
-    status = engine_subsystems_init(&app->subsystems, allocator, NULL);
-    if (status != ENGINE_RESULT_OK) {
-        engine_result_ignore(engine_app_destroy(app));
-        return status;
+    if (status == ENGINE_RESULT_OK) {
+        status = init_backends(app);
     }
-
-    status = init_backends(app);
     if (status == ENGINE_RESULT_OK) {
         win_cfg.width = ENGINE_APP_DEFAULT_WINDOW_WIDTH;
         win_cfg.height = ENGINE_APP_DEFAULT_WINDOW_HEIGHT;
@@ -167,6 +160,9 @@ EngineResult engine_app_create(
     if (status == ENGINE_RESULT_OK) {
         status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO);
     }
+    if (status == ENGINE_RESULT_OK) {
+        status = dungeon_game_create(allocator, DUNGEON_GEN_DEFAULT_SEED, &app->dungeon_game);
+    }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_app_destroy(app));
         return status;
@@ -182,6 +178,9 @@ EngineResult engine_app_destroy(EngineApp *app)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     Allocator *allocator = app->allocator;
+    if (app->dungeon_game != NULL) {
+        engine_result_ignore(dungeon_game_destroy(app->dungeon_game));
+    }
     engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
     if (app->input_mgr != NULL) {
         engine_result_ignore(input_manager_destroy(app->input_mgr));
@@ -193,18 +192,10 @@ EngineResult engine_app_destroy(EngineApp *app)
         engine_result_ignore(platform_window_destroy(&app->window));
     }
     if (app->audio_backend != NULL) {
-        if (app->is_headless) {
-            engine_result_ignore(mock_audio_backend_destroy((MockAudioBackend *)app->audio_backend));
-        } else {
-            engine_result_ignore(sdl3_audio_backend_destroy((Sdl3AudioBackend *)app->audio_backend));
-        }
+        engine_result_ignore(app->is_headless ? mock_audio_backend_destroy((MockAudioBackend *)app->audio_backend) : sdl3_audio_backend_destroy((Sdl3AudioBackend *)app->audio_backend));
     }
     if (app->platform_backend != NULL) {
-        if (app->is_headless) {
-            engine_result_ignore(mock_platform_backend_destroy((MockPlatformBackend *)app->platform_backend));
-        } else {
-            engine_result_ignore(sdl3_platform_backend_destroy((Sdl3PlatformBackend *)app->platform_backend));
-        }
+        engine_result_ignore(app->is_headless ? mock_platform_backend_destroy((MockPlatformBackend *)app->platform_backend) : sdl3_platform_backend_destroy((Sdl3PlatformBackend *)app->platform_backend));
     }
     engine_result_ignore(engine_bootstrap_cleanup(&app->bootstrap));
     return allocator_free(allocator, app, sizeof(EngineApp));
@@ -219,14 +210,14 @@ static void process_frame_events(EngineApp *app)
     if (platform_window_poll_events(&app->window, events, ENGINE_APP_EVENT_QUEUE_CAPACITY, &event_count) != ENGINE_RESULT_OK) {
         return;
     }
-    for (size_t i = INDEX_FIRST; i < event_count; i += INDEX_STEP) {
-        const PlatformEvent *ev = &events[i];
-        if (ev->type == PLATFORM_EVENT_WINDOW_CLOSE) {
+    for (size_t idx = INDEX_FIRST; idx < event_count; idx += INDEX_STEP) {
+        const PlatformEvent *event_item = &events[idx];
+        if (event_item->type == PLATFORM_EVENT_WINDOW_CLOSE) {
             app->is_running = false;
-        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && ev->data.key.scancode == PLATFORM_SCANCODE_ESCAPE) {
+        } else if (event_item->type == PLATFORM_EVENT_KEY_DOWN && event_item->data.key.scancode == PLATFORM_SCANCODE_ESCAPE) {
             app->is_running = false;
         }
-        input_manager_process_event(app->input_mgr, ev);
+        input_manager_process_event(app->input_mgr, event_item);
     }
 }
 
@@ -248,6 +239,10 @@ EngineResult engine_app_run(EngineApp *app)
         }
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
+            if (app->dungeon_game != NULL) {
+                engine_result_ignore(dungeon_game_handle_input(app->dungeon_game, input_manager_device_state(app->input_mgr)));
+                engine_result_ignore(dungeon_game_update(app->dungeon_game, (float)ENGINE_APP_FIXED_DT_SECONDS));
+            }
             engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
             engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
         }
@@ -275,6 +270,11 @@ bool engine_app_is_running(const EngineApp *app)
 CameraController2D *engine_app_get_camera_controller(EngineApp *app)
 {
     return (app != NULL) ? &app->camera_ctrl : NULL;
+}
+
+DungeonGame *engine_app_get_dungeon_game(EngineApp *app)
+{
+    return (app != NULL) ? app->dungeon_game : NULL;
 }
 
 int engine_app_main(int argc, char **argv)

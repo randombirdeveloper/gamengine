@@ -55,3 +55,29 @@ err_rhi_device_failure = "Graphics RHI device operation failed."
 err_rhi_shader_invalid = "Shader binary or pipeline metadata is invalid."
 err_asset_corrupt_format = "Asset binary format or checksum is corrupt."
 err_unknown = "Unspecified engine diagnostic code."
+
+[dungeon.weapons]
+dagger = "Dagger"
+sword = "Sword"
+axe = "Battleaxe"
+greatsword = "Greatsword"
+warhammer = "Warhammer"
+
+[dungeon.enchants]
+none = "None"
+fire = "Fire"
+ice = "Ice"
+lightning = "Lightning"
+poison = "Poison"
+void = "Void"
+
+[dungeon.ui]
+hud_hp = "HP: {hp} / {max_hp}"
+hud_gold = "Gold: {gold}"
+hud_weapon = "Weapon: {name} Lv.{level}"
+hud_enchant = "Enchant: {enchant}"
+prompt_upgrade = "Press [E] to upgrade weapon ({cost} gold)"
+prompt_enchant = "Press [1-5] to enchant weapon"
+game_over = "YOU PERISHED"
+victory = "DUNGEON CLEARED! BOSS DEFEATED!"
+minimap_title = "Dungeon Map"

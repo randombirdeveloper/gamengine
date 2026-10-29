@@ -1,0 +1,16 @@
+#ifndef TESTS_GAME_TEST_DUNGEON_MATRIX_DEFS_H
+#define TESTS_GAME_TEST_DUNGEON_MATRIX_DEFS_H
+
+#define TEST_DUNGEON_MATRIX_SUITE_NAME "game.dungeon_matrix"
+#define TEST_CASE_DUNGEON_MATRIX_INIT_BOUNDS "dungeon_matrix_init_and_bounds"
+#define TEST_CASE_DUNGEON_MATRIX_GET_SET_COORDS "dungeon_matrix_get_set_and_coords"
+#define TEST_CASE_DUNGEON_MATRIX_INVALID_ARGS "dungeon_matrix_invalid_args"
+
+#define TEST_MATRIX_SAMPLE_COL (5U)
+#define TEST_MATRIX_SAMPLE_ROW (7U)
+#define TEST_MATRIX_OUT_OF_BOUNDS_COL (40U)
+#define TEST_MATRIX_OUT_OF_BOUNDS_ROW (50U)
+#define TEST_MATRIX_SAMPLE_WORLD_X (176.0f)
+#define TEST_MATRIX_SAMPLE_WORLD_Y (240.0f)
+
+#endif

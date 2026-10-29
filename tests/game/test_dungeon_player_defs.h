@@ -1,0 +1,18 @@
+#ifndef TESTS_GAME_TEST_DUNGEON_PLAYER_DEFS_H
+#define TESTS_GAME_TEST_DUNGEON_PLAYER_DEFS_H
+
+#define TEST_DUNGEON_PLAYER_SUITE_NAME "game.dungeon_player"
+#define TEST_CASE_DUNGEON_PLAYER_MOVE_COLLISION "dungeon_player_movement_and_collision"
+#define TEST_CASE_DUNGEON_PLAYER_COMBAT_HEALTH "dungeon_player_combat_and_health"
+#define TEST_CASE_DUNGEON_PLAYER_INVALID_ARGS "dungeon_player_invalid_args"
+
+#define TEST_PLAYER_SPAWN_X (100.0f)
+#define TEST_PLAYER_SPAWN_Y (100.0f)
+#define TEST_PLAYER_MOVE_AXIS_POS (1.0f)
+#define TEST_PLAYER_MOVE_AXIS_NEG (-1.0f)
+#define TEST_PLAYER_DELTA_TIME (0.016f)
+#define TEST_PLAYER_SAMPLE_DAMAGE (25.0f)
+#define TEST_PLAYER_SAMPLE_HEAL (20.0f)
+#define TEST_PLAYER_SAMPLE_REACH (32.0f)
+
+#endif

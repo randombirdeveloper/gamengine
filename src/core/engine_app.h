@@ -8,6 +8,7 @@
 
 typedef struct EngineApp EngineApp;
 typedef struct CameraController2D CameraController2D;
+typedef struct DungeonGame DungeonGame;
 
 ENGINE_NODISCARD EngineResult engine_app_create(
     Allocator *allocator,
@@ -25,6 +26,9 @@ ENGINE_NODISCARD bool engine_app_is_running(
     const EngineApp *app);
 
 ENGINE_NODISCARD CameraController2D *engine_app_get_camera_controller(
+    EngineApp *app);
+
+ENGINE_NODISCARD DungeonGame *engine_app_get_dungeon_game(
     EngineApp *app);
 
 ENGINE_NODISCARD int engine_app_main(

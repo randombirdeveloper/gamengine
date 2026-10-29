@@ -55,3 +55,29 @@ err_rhi_device_failure = "Grafik RHI aygıt işlemi başarısız oldu."
 err_rhi_shader_invalid = "Gölgelendirici ikili verisi veya ardışık düzeni geçersiz."
 err_asset_corrupt_format = "Varlık ikili biçimi veya sağlama toplamı bozuk."
 err_unknown = "Tanımlanmamış motor tanılama kodu."
+
+[dungeon.weapons]
+dagger = "Bıçak"
+sword = "Kılıç"
+axe = "Balta"
+greatsword = "Büyük Kılıç"
+warhammer = "Savaş Çekici"
+
+[dungeon.enchants]
+none = "Yok"
+fire = "Alev"
+ice = "Buz"
+lightning = "Şimşek"
+poison = "Zehir"
+void = "Hiçlik"
+
+[dungeon.ui]
+hud_hp = "Can: {hp} / {max_hp}"
+hud_gold = "Altın: {gold}"
+hud_weapon = "Silah: {name} Sv.{level}"
+hud_enchant = "Efsun: {enchant}"
+prompt_upgrade = "Silahı yükseltmek için [E] tuşuna basın ({cost} altın)"
+prompt_enchant = "Silahı efsunlamak için [1-5] tuşlarına basın"
+game_over = "ÖLDÜNÜZ"
+victory = "ZİNDAN TEMİZLENDİ! BOSS MAĞLUP EDİLDİ!"
+minimap_title = "Zindan Haritası"
