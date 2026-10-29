@@ -22,4 +22,16 @@ void dungeon_sprite_draw(
     bool flip_x,
     uint32_t enchant_glow);
 
+void dungeon_sprite_draw_knight(
+    uint32_t *pixels,
+    uint32_t fb_width,
+    uint32_t fb_height,
+    int32_t center_x,
+    int32_t center_y,
+    uint32_t frame,
+    bool flip_x,
+    uint32_t enchant_glow,
+    uint32_t weapon_tier,
+    uint32_t combo_step);
+
 #endif

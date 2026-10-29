@@ -7,6 +7,7 @@
 #include "game/dungeon_particles.h"
 #include "game/dungeon_projectile.h"
 #include "game/dungeon_shake.h"
+#include "game/dungeon_slash.h"
 #include "game/dungeon_sprite.h"
 #include "game/dungeon_text.h"
 #include "game/dungeon_tile.h"
@@ -134,7 +135,23 @@ static void view_render_entities(DungeonView *v, const DungeonGame *game, float 
     uint32_t pframe = dungeon_sprite_compute_frame(v->elapsed_time, game->player.is_moving, game->player.is_attacking);
     bool pflip = (game->player.facing_direction == DUNGEON_DIR_WEST);
     uint32_t glow_hex = view_get_enchant_hex(game->inventory.weapon.enchantment);
-    dungeon_sprite_draw(v->pixels, v->width, v->height, DUNGEON_SPRITE_TYPE_KNIGHT, px, py, pframe, pflip, glow_hex);
+    dungeon_sprite_draw_knight(v->pixels, v->width, v->height, px, py, pframe, pflip, glow_hex, game->inventory.weapon.tier, game->player.combo_count);
+    if (game->player.is_attacking) {
+        engine_result_ignore(dungeon_slash_render(
+            v->pixels,
+            v->width,
+            v->height,
+            game->player.position.x,
+            game->player.position.y,
+            cam_x,
+            cam_y,
+            game->player.facing_direction,
+            game->inventory.weapon.tier,
+            game->player.combo_count,
+            game->player.swing_timer,
+            game->player.attack_cooldown,
+            glow_hex));
+    }
 }
 
 static void view_render_minimap(DungeonView *v, const DungeonGame *game)

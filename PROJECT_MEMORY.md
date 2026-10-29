@@ -14,7 +14,7 @@
   - Visual Scripting (Blueprint Subsystem): BlueprintNode container & pin typing, BlueprintGraph DAG connection routing and cycle validation, BlueprintCompiler linear bytecode generator, BlueprintVm step/run deterministic interpreter with host action callbacks.
   - Textual Scripting Bridge: ScriptContext runtime lifecycle, script file registration via `@scripts://` logical VFS mounts, native function bindings, reflection bridging for ECS and spatial math.
   - Ready-Made Gameplay Systems: CharacterController (2D/3D sprint controller, stamina drain/recovery dynamics, jump impulse, airborne gravity), InventorySystem (extensible item registry, stackable grid slots, stack split/merge, weight-capacity limits, slot swapping).
-- **Test Metrics**: 207 suites, 496 cases, 588,311 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Test Metrics**: 208 suites, 499 cases, 588,319 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -59,7 +59,7 @@
 | `src/scene` | 4/5 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection` | Node trees, parent-child transforms, text/binary scene serialization |
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
-| `src/game` | 24/27 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile`, `DungeonView`, `DungeonFont`, `DungeonSprite`, `DungeonMenu`, `DungeonUI`, `DungeonShake`, `DungeonParticles`, `DungeonText`, `DungeonProjectile`, `DungeonLighting`, `DungeonFloor`, `DungeonSave`, `DungeonTrap`, `DungeonCombat` | Procedural dungeon, weapons, enchantments, pixel art, pause CRT menu, minimap, victory/defeat screens, screen shake, particles, floating text, dash, projectiles, 2D lighting, traps, biomes, save/load |
+| `src/game` | 25/29 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile`, `DungeonView`, `DungeonFont`, `DungeonSprite`, `DungeonMenu`, `DungeonUI`, `DungeonShake`, `DungeonParticles`, `DungeonText`, `DungeonProjectile`, `DungeonLighting`, `DungeonFloor`, `DungeonSave`, `DungeonTrap`, `DungeonCombat`, `DungeonSlash` | Procedural dungeon, weapons, combo slashes, enchantments, pixel art, pause CRT menu, minimap, victory/defeat screens, screen shake, particles, floating text, dash, projectiles, 2D lighting, traps, biomes, save/load |
 | `src/editor` | 11/12 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, `EditorPanelHierarchy`, `EditorPanelInspector`, `EditorPanelAssets`, `EditorPanelConsole` | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, scene hierarchy, component inspector, VFS asset browser, console log viewer |
 | `src/blueprint` | 4/5 | `BlueprintNode`, `BlueprintGraph`, `BlueprintCompiler`, `BlueprintVm` | Visual scripting node graph DAG, pin type checking, bytecode compilation, deterministic VM execution |
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
@@ -152,7 +152,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 188 suites, 420 cases, 587,245 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 208 suites, 499 cases, 588,319 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

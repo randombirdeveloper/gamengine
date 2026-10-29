@@ -21,6 +21,8 @@ EngineResult dungeon_player_init(
     player->is_attacking = false;
     player->is_moving = false;
     player->is_dashing = false;
+    player->combo_count = DUNGEON_U32_ZERO;
+    player->combo_timer = DUNGEON_F32_ZERO;
     return ENGINE_RESULT_OK;
 }
 
@@ -92,6 +94,12 @@ EngineResult dungeon_player_start_attack(DungeonPlayer *player)
     player->is_attacking = true;
     player->swing_timer = DUNGEON_PLAYER_SWING_DURATION;
     player->attack_cooldown = DUNGEON_PLAYER_ATTACK_COOLDOWN;
+    if (player->combo_timer > DUNGEON_F32_ZERO) {
+        player->combo_count = (player->combo_count + DUNGEON_U32_ONE) % DUNGEON_COMBO_MAX_STEPS;
+    } else {
+        player->combo_count = DUNGEON_COMBO_STEP_FIRST;
+    }
+    player->combo_timer = DUNGEON_COMBO_WINDOW_SECONDS;
     return ENGINE_RESULT_OK;
 }
 
@@ -139,6 +147,13 @@ EngineResult dungeon_player_update(
         if (player->dash_timer <= DUNGEON_F32_ZERO) {
             player->is_dashing = false;
             player->dash_timer = DUNGEON_F32_ZERO;
+        }
+    }
+    if (player->combo_timer > DUNGEON_F32_ZERO) {
+        player->combo_timer -= delta_seconds;
+        if (player->combo_timer <= DUNGEON_F32_ZERO) {
+            player->combo_timer = DUNGEON_F32_ZERO;
+            player->combo_count = DUNGEON_COMBO_STEP_FIRST;
         }
     }
     return ENGINE_RESULT_OK;
@@ -200,4 +215,12 @@ EngineResult dungeon_player_get_attack_hitbox(
     *out_center = vec3_create(player->position.x + offset_x, player->position.y + offset_y, DUNGEON_F32_ZERO);
     *out_radius = offset_dist;
     return ENGINE_RESULT_OK;
+}
+
+uint32_t dungeon_player_get_combo(const DungeonPlayer *player)
+{
+    if (player == NULL) {
+        return DUNGEON_U32_ZERO;
+    }
+    return player->combo_count;
 }

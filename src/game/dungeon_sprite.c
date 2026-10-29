@@ -1,4 +1,5 @@
 #include "game/dungeon_sprite.h"
+#include "game/dungeon_defs.h"
 
 static void sprite_rect(uint32_t *pixels, uint32_t fb_w, uint32_t fb_h, int32_t x, int32_t y, int32_t w, int32_t h, uint32_t color)
 {
@@ -20,37 +21,76 @@ static void sprite_block(uint32_t *pixels, uint32_t fb_w, uint32_t fb_h, int32_t
     sprite_rect(pixels, fb_w, fb_h, bx + (mx * DUNGEON_SPRITE_I2), by + (py * DUNGEON_SPRITE_I2), pw * DUNGEON_SPRITE_I2, ph * DUNGEON_SPRITE_I2, color);
 }
 
-static void draw_knight(uint32_t *pixels, uint32_t fb_w, uint32_t fb_h, int32_t bx, int32_t by, uint32_t frame, bool flip_x, uint32_t glow)
+static void draw_knight_weapon(uint32_t *pixels, uint32_t fb_w, uint32_t fb_h, int32_t bx, int32_t by, int32_t bob, uint32_t frame, bool flip_x, uint32_t glow, uint32_t weapon_tier, uint32_t combo_step)
 {
+    uint32_t sw_col = (glow != DUNGEON_PAL_TRANSPARENT) ? glow : DUNGEON_PAL_KNIGHT_SWORD;
+    if (weapon_tier == DUNGEON_WEAPON_TIER_DAGGER) {
+        if (frame == DUNGEON_SPRITE_FRAME_ATTACK) {
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I11, DUNGEON_SPRITE_I7, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_DAGGER_BLADE);
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I10, DUNGEON_SPRITE_I7, DUNGEON_SPRITE_I1, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_DAGGER_HILT);
+        } else {
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I12, DUNGEON_SPRITE_I7 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_DAGGER_BLADE);
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I12, DUNGEON_SPRITE_I11 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_DAGGER_HILT);
+        }
+    } else if (weapon_tier == DUNGEON_WEAPON_TIER_AXE) {
+        if (frame == DUNGEON_SPRITE_FRAME_ATTACK) {
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I11, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_AXE_HEAD);
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I12, DUNGEON_SPRITE_I7, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I6, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_AXE_WOOD);
+        } else {
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I13, DUNGEON_SPRITE_I3 + bob, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I3, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_AXE_HEAD);
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I13, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I6, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_AXE_WOOD);
+        }
+    } else {
+        if (frame == DUNGEON_SPRITE_FRAME_ATTACK) {
+            int32_t sw_y = (combo_step == DUNGEON_SPRITE_U2) ? DUNGEON_SPRITE_I4 : (combo_step == DUNGEON_SPRITE_U1) ? DUNGEON_SPRITE_I8 : DUNGEON_SPRITE_I6;
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I11, sw_y, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, sw_col);
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I13, sw_y - DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I6, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_GOLD);
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I14, sw_y - DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I3, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SLASH);
+        } else {
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I12, DUNGEON_SPRITE_I4 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I7, flip_x, DUNGEON_SPRITE_SIZE_16, sw_col);
+            sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I11, DUNGEON_SPRITE_I9 + bob, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_GOLD);
+        }
+    }
+}
+
+void dungeon_sprite_draw_knight(uint32_t *pixels, uint32_t fb_width, uint32_t fb_height, int32_t center_x, int32_t center_y, uint32_t frame, bool flip_x, uint32_t enchant_glow, uint32_t weapon_tier, uint32_t combo_step)
+{
+    if (pixels == NULL || fb_width == DUNGEON_SPRITE_U0 || fb_height == DUNGEON_SPRITE_U0) {
+        return;
+    }
+    int32_t bx = center_x - DUNGEON_SPRITE_SIZE_16;
+    int32_t by = center_y - DUNGEON_SPRITE_SIZE_16;
     int32_t bob = (frame == DUNGEON_SPRITE_FRAME_WALK_1) ? DUNGEON_SPRITE_I1 : DUNGEON_SPRITE_I0;
     int32_t leg_l = (frame == DUNGEON_SPRITE_FRAME_WALK_1) ? -DUNGEON_SPRITE_I1 : (frame == DUNGEON_SPRITE_FRAME_WALK_2) ? DUNGEON_SPRITE_I1 : DUNGEON_SPRITE_I0;
     int32_t leg_r = -leg_l;
-    uint32_t sw_col = (glow != DUNGEON_PAL_TRANSPARENT) ? glow : DUNGEON_PAL_KNIGHT_SWORD;
 
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I1, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I7, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_CAPE_DARK);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I6, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_CAPE);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I1, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I7, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_CAPE_DARK);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I6, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_CAPE);
 
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I7, DUNGEON_SPRITE_I1 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_CREST);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I2 + bob, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_HELM);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I7, DUNGEON_SPRITE_I4 + bob, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_VISOR);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I9, DUNGEON_SPRITE_I4 + bob, DUNGEON_SPRITE_I1, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_WHITE);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I0 + bob, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_PLUME);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I7, DUNGEON_SPRITE_I1 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_CREST);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I2 + bob, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_HELM);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I7, DUNGEON_SPRITE_I4 + bob, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_VISOR);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I9, DUNGEON_SPRITE_I4 + bob, DUNGEON_SPRITE_I1, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_WHITE);
 
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_STEEL);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I10, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_STEEL);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_ARMOR);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I9 + bob, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_GOLD);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_STEEL);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I10, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_STEEL);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_ARMOR);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I6 + bob, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_HIGHLIGHT);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I9 + bob, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_GOLD);
 
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I11 + leg_l, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SHADOW);
-    sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I8, DUNGEON_SPRITE_I11 + leg_r, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SHADOW);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I7 + bob, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SHIELD_BORDER);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I8 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SHIELD_BLUE);
 
-    if (frame == DUNGEON_SPRITE_FRAME_ATTACK) {
-        sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I11, DUNGEON_SPRITE_I6, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I2, flip_x, DUNGEON_SPRITE_SIZE_16, sw_col);
-        sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I13, DUNGEON_SPRITE_I4, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I7, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_GOLD);
-        sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I14, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I3, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SLASH);
-    } else {
-        sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I12, DUNGEON_SPRITE_I4 + bob, DUNGEON_SPRITE_I2, DUNGEON_SPRITE_I7, flip_x, DUNGEON_SPRITE_SIZE_16, sw_col);
-        sprite_block(pixels, fb_w, fb_h, bx, by, DUNGEON_SPRITE_I11, DUNGEON_SPRITE_I9 + bob, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I1, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_GOLD);
-    }
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I5, DUNGEON_SPRITE_I11 + leg_l, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SHADOW);
+    sprite_block(pixels, fb_width, fb_height, bx, by, DUNGEON_SPRITE_I8, DUNGEON_SPRITE_I11 + leg_r, DUNGEON_SPRITE_I3, DUNGEON_SPRITE_I4, flip_x, DUNGEON_SPRITE_SIZE_16, DUNGEON_PAL_KNIGHT_SHADOW);
+
+    draw_knight_weapon(pixels, fb_width, fb_height, bx, by, bob, frame, flip_x, enchant_glow, weapon_tier, combo_step);
+}
+
+static void draw_knight(uint32_t *pixels, uint32_t fb_w, uint32_t fb_h, int32_t bx, int32_t by, uint32_t frame, bool flip_x, uint32_t glow)
+{
+    dungeon_sprite_draw_knight(pixels, fb_w, fb_h, bx + DUNGEON_SPRITE_SIZE_16, by + DUNGEON_SPRITE_SIZE_16, frame, flip_x, glow, DUNGEON_WEAPON_TIER_SWORD, DUNGEON_SPRITE_U0);
 }
 
 static void draw_goblin(uint32_t *pixels, uint32_t fb_w, uint32_t fb_h, int32_t bx, int32_t by, uint32_t frame, bool flip_x)

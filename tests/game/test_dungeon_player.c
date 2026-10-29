@@ -38,6 +38,8 @@ static void test_dungeon_player_combat_and_health(TestCaseContext *ctx)
     Vec3 spawn_pos = vec3_create(TEST_PLAYER_SPAWN_X, TEST_PLAYER_SPAWN_Y, DUNGEON_F32_ZERO);
     TEST_CHECK_OK(ctx, dungeon_player_init(&player, spawn_pos));
     TEST_CHECK_TRUE(ctx, player.health == DUNGEON_PLAYER_MAX_HP);
+    TEST_CHECK_U32_EQ(ctx, dungeon_player_get_combo(&player), DUNGEON_COMBO_STEP_FIRST);
+    TEST_CHECK_U32_EQ(ctx, dungeon_player_get_combo(NULL), DUNGEON_U32_ZERO);
 
     TEST_CHECK_OK(ctx, dungeon_player_take_damage(&player, TEST_PLAYER_SAMPLE_DAMAGE));
     TEST_CHECK_TRUE(ctx, player.health == (DUNGEON_PLAYER_MAX_HP - TEST_PLAYER_SAMPLE_DAMAGE));
@@ -51,6 +53,7 @@ static void test_dungeon_player_combat_and_health(TestCaseContext *ctx)
     TEST_CHECK_FALSE(ctx, player.is_attacking);
     TEST_CHECK_OK(ctx, dungeon_player_start_attack(&player));
     TEST_CHECK_TRUE(ctx, player.is_attacking);
+    TEST_CHECK_U32_EQ(ctx, dungeon_player_get_combo(&player), DUNGEON_COMBO_STEP_FIRST);
     TEST_CHECK_RESULT(ctx, dungeon_player_start_attack(&player), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);
 
     Vec3 hitbox_center;
@@ -60,6 +63,16 @@ static void test_dungeon_player_combat_and_health(TestCaseContext *ctx)
 
     TEST_CHECK_OK(ctx, dungeon_player_update(&player, DUNGEON_PLAYER_SWING_DURATION + DUNGEON_PLAYER_ATTACK_COOLDOWN));
     TEST_CHECK_FALSE(ctx, player.is_attacking);
+
+    TEST_CHECK_OK(ctx, dungeon_player_start_attack(&player));
+    TEST_CHECK_U32_EQ(ctx, dungeon_player_get_combo(&player), DUNGEON_COMBO_STEP_SECOND);
+
+    TEST_CHECK_OK(ctx, dungeon_player_update(&player, DUNGEON_PLAYER_SWING_DURATION + DUNGEON_PLAYER_ATTACK_COOLDOWN));
+    TEST_CHECK_OK(ctx, dungeon_player_start_attack(&player));
+    TEST_CHECK_U32_EQ(ctx, dungeon_player_get_combo(&player), DUNGEON_COMBO_STEP_FINISHER);
+
+    TEST_CHECK_OK(ctx, dungeon_player_update(&player, DUNGEON_COMBO_WINDOW_SECONDS + DUNGEON_F32_ONE));
+    TEST_CHECK_U32_EQ(ctx, dungeon_player_get_combo(&player), DUNGEON_COMBO_STEP_FIRST);
 }
 
 static void test_dungeon_player_invalid_args(TestCaseContext *ctx)

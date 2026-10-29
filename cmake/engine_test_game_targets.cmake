@@ -73,6 +73,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_combat_defs.h
     tests/game/test_dungeon_combat.h
     tests/game/test_dungeon_combat.c
+    tests/game/test_dungeon_slash_defs.h
+    tests/game/test_dungeon_slash.h
+    tests/game/test_dungeon_slash.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

@@ -13,6 +13,10 @@ EngineResult dungeon_combat_apply_player_attack(DungeonGame *game)
     float hitbox_radius = DUNGEON_F32_ZERO;
     engine_result_ignore(dungeon_player_get_attack_hitbox(&game->player, game->inventory.weapon.reach, &hitbox_center, &hitbox_radius));
     float total_damage = dungeon_weapon_get_total_damage(&game->inventory.weapon);
+    float combo_mult = (game->player.combo_count == DUNGEON_COMBO_STEP_FINISHER) ? DUNGEON_COMBO_MULT_FINISHER :
+                       (game->player.combo_count == DUNGEON_COMBO_STEP_SECOND) ? DUNGEON_COMBO_MULT_SECOND : DUNGEON_COMBO_MULT_FIRST;
+    total_damage *= combo_mult;
+    uint32_t text_color = (game->player.combo_count == DUNGEON_COMBO_STEP_FINISHER) ? DUNGEON_HEX_TEXT_CRIT : DUNGEON_HEX_TEXT_DAMAGE;
 
     for (uint32_t i = DUNGEON_U32_ZERO; i < game->enemies.enemy_count; ++i) {
         DungeonEnemy *enemy = &game->enemies.enemies[i];
@@ -26,7 +30,7 @@ EngineResult dungeon_combat_apply_player_attack(DungeonGame *game)
             uint32_t gold_drop = DUNGEON_U32_ZERO;
             uint32_t rune_drop = DUNGEON_ITEM_TYPE_NONE;
             engine_result_ignore(dungeon_enemy_take_damage(&game->enemies, i, total_damage, &gold_drop, &rune_drop));
-            engine_result_ignore(dungeon_text_spawn(&game->texts, enemy->position.x, enemy->position.y, (uint32_t)total_damage, DUNGEON_HEX_TEXT_DAMAGE));
+            engine_result_ignore(dungeon_text_spawn(&game->texts, enemy->position.x, enemy->position.y, (uint32_t)total_damage, text_color));
             engine_result_ignore(dungeon_particles_emit_burst(&game->particles, enemy->position.x, enemy->position.y, DUNGEON_COMBAT_BURST_HIT_COUNT, DUNGEON_HEX_PARTICLE_BLOOD, DUNGEON_COMBAT_BURST_SPEED, DUNGEON_COMBAT_BURST_LIFE));
             engine_result_ignore(dungeon_shake_add_trauma(&game->shake, DUNGEON_SHAKE_TRAUMA_LIGHT));
 
@@ -154,6 +158,10 @@ EngineResult dungeon_combat_handle_input(DungeonGame *game, const InputDeviceSta
 
     if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_SPACE)) {
         engine_result_ignore(dungeon_player_start_attack(&game->player));
+        if (game->inventory.weapon.tier == DUNGEON_WEAPON_TIER_DAGGER) {
+            game->player.attack_cooldown = DUNGEON_PLAYER_COOLDOWN_DAGGER;
+            game->player.swing_timer = DUNGEON_PLAYER_SWING_DAGGER;
+        }
         engine_result_ignore(dungeon_combat_apply_player_attack(game));
     }
     if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_LSHIFT)) {

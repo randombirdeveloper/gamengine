@@ -62,6 +62,9 @@ add_library(engine_game STATIC
     src/game/dungeon_combat_defs.h
     src/game/dungeon_combat.h
     src/game/dungeon_combat.c
+    src/game/dungeon_slash_defs.h
+    src/game/dungeon_slash.h
+    src/game/dungeon_slash.c
 )
 
 add_dependencies(engine_game compliance_audit)

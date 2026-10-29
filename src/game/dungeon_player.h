@@ -22,6 +22,8 @@ typedef struct DungeonPlayer {
     float dash_timer;
     float dash_cooldown;
     bool is_dashing;
+    uint32_t combo_count;
+    float combo_timer;
 } DungeonPlayer;
 
 ENGINE_NODISCARD EngineResult dungeon_player_init(
@@ -58,5 +60,8 @@ ENGINE_NODISCARD EngineResult dungeon_player_get_attack_hitbox(
     float weapon_reach,
     Vec3 *out_center,
     float *out_radius);
+
+ENGINE_NODISCARD uint32_t dungeon_player_get_combo(
+    const DungeonPlayer *player);
 
 #endif
