@@ -78,7 +78,7 @@ Build the dimension-agnostic spatial and data-oriented simulation core: SIMD-ali
 
 ## Track B — Responsibility: `ROLE-QA` (ECS & Scene Scale Verification)
 
-- [ ] **`P4-T07` — Scene Roundtrip & 50,000-Entity Hierarchy Integration Test**
+- [x] **`P4-T07` — Scene Roundtrip & 50,000-Entity Hierarchy Integration Test**
   - **Deliverables**: `tests/integration/test_ecs_scene_asset_roundtrip.h` & `.c`.
   - **Dependencies**: `P4-T05`, `P4-T06`.
   - **Responsibility Scope**: Deserialize a multi-level hierarchical `.scene` from `MockVfsBackend`, resolve referenced `AssetHandle`s, propagate `Transform3D` + `Pose2D` matrices across `50,000` entities, serialize back to VFS, assert bit-exact structural equivalence, and verify `0` leaked bytes on `SceneArena` reset.

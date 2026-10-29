@@ -80,6 +80,9 @@ target_sources(engine_test_runner PRIVATE
     tests/assets/test_asset_registry_defs.h
     tests/assets/test_asset_registry.h
     tests/assets/test_asset_registry.c
+    tests/integration/test_ecs_scene_asset_roundtrip_defs.h
+    tests/integration/test_ecs_scene_asset_roundtrip.h
+    tests/integration/test_ecs_scene_asset_roundtrip.c
 )
 
 target_link_libraries(engine_test_runner

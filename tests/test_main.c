@@ -50,6 +50,7 @@
 #include "input/test_input_manager.h"
 #include "integration/test_headless_platform_input_audio.h"
 #include "integration/test_vfs_config_i18n_pipeline.h"
+#include "integration/test_ecs_scene_asset_roundtrip.h"
 #include "log/test_log_context.h"
 #include "log/test_log_sink_memory.h"
 #include "log/test_log_sink_vfs.h"
@@ -189,6 +190,7 @@ int main(int argc, char **argv)
 
     test_vfs_config_i18n_pipeline_register_suite(&runner);
     test_headless_platform_input_audio_register_suite(&runner);
+    test_ecs_scene_asset_roundtrip_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }
