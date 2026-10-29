@@ -1,0 +1,16 @@
+#ifndef TESTS_PHYSICS_PHYSICS_2D_TEST_SOLVER_2D_DEFS_H
+#define TESTS_PHYSICS_PHYSICS_2D_TEST_SOLVER_2D_DEFS_H
+
+#define TEST_SOLVER_SUITE "Solver2D"
+#define TEST_SOLVER_CASE_VEL "test_solver_velocity_collision"
+#define TEST_SOLVER_CASE_POS "test_solver_position_penetration"
+
+#define TEST_SOLVER_MASS 1.0f
+#define TEST_SOLVER_SPEED 2.0f
+#define TEST_SOLVER_PENETRATION 0.1f
+#define TEST_SOLVER_DT 0.016f
+#define TEST_SOLVER_ITERS 10U
+#define TEST_SOLVER_BODY_COUNT 2U
+#define TEST_SOLVER_CONTACT_COUNT 1U
+
+#endif

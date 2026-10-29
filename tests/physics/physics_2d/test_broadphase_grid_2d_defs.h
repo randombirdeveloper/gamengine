@@ -1,0 +1,16 @@
+#ifndef TESTS_PHYSICS_PHYSICS_2D_TEST_BROADPHASE_GRID_2D_DEFS_H
+#define TESTS_PHYSICS_PHYSICS_2D_TEST_BROADPHASE_GRID_2D_DEFS_H
+
+#define TEST_BROADPHASE_SUITE "BroadphaseGrid2D"
+#define TEST_BROADPHASE_CASE_INIT "test_broadphase_init_and_clear"
+#define TEST_BROADPHASE_CASE_PAIRS "test_broadphase_pair_generation"
+
+#define TEST_BP_CELL_SIZE 2.0f
+#define TEST_BP_BODY_0 0U
+#define TEST_BP_BODY_1 1U
+#define TEST_BP_BODY_2 2U
+#define TEST_BP_LAYER_DEFAULT 0U
+#define TEST_BP_FAR_MIN 10.0f
+#define TEST_BP_FAR_MAX 12.0f
+
+#endif

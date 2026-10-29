@@ -145,3 +145,29 @@ target_link_libraries(engine_physics_common
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_physics_2d STATIC
+    src/physics/physics_2d/physics_2d_defs.h
+    src/physics/physics_2d/collider_2d_component.h
+    src/physics/physics_2d/collider_2d_component.c
+    src/physics/physics_2d/broadphase_grid_2d.h
+    src/physics/physics_2d/broadphase_grid_2d.c
+    src/physics/physics_2d/narrowphase_2d.h
+    src/physics/physics_2d/narrowphase_2d.c
+    src/physics/physics_2d/solver_2d.h
+    src/physics/physics_2d/solver_2d.c
+    src/physics/physics_2d/world_2d.h
+    src/physics/physics_2d/world_2d.c
+)
+
+add_dependencies(engine_physics_2d compliance_audit)
+
+target_link_libraries(engine_physics_2d
+    PUBLIC
+        engine_physics_common
+        engine_ecs
+        engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

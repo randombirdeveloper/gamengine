@@ -107,6 +107,21 @@ target_sources(engine_test_runner PRIVATE
     tests/physics/common/test_raycast_hit_defs.h
     tests/physics/common/test_raycast_hit.h
     tests/physics/common/test_raycast_hit.c
+    tests/physics/physics_2d/test_collider_2d_component_defs.h
+    tests/physics/physics_2d/test_collider_2d_component.h
+    tests/physics/physics_2d/test_collider_2d_component.c
+    tests/physics/physics_2d/test_broadphase_grid_2d_defs.h
+    tests/physics/physics_2d/test_broadphase_grid_2d.h
+    tests/physics/physics_2d/test_broadphase_grid_2d.c
+    tests/physics/physics_2d/test_narrowphase_2d_defs.h
+    tests/physics/physics_2d/test_narrowphase_2d.h
+    tests/physics/physics_2d/test_narrowphase_2d.c
+    tests/physics/physics_2d/test_solver_2d_defs.h
+    tests/physics/physics_2d/test_solver_2d.h
+    tests/physics/physics_2d/test_solver_2d.c
+    tests/physics/physics_2d/test_world_2d_defs.h
+    tests/physics/physics_2d/test_world_2d.h
+    tests/physics/physics_2d/test_world_2d.c
 )
 
 target_link_libraries(engine_test_runner
@@ -114,4 +129,5 @@ target_link_libraries(engine_test_runner
         engine_assets
         engine_scene
         engine_physics_common
+        engine_physics_2d
 )

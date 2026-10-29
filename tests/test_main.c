@@ -118,6 +118,11 @@
 #include "renderer/passes_2d/test_sprite_animator.h"
 #include "physics/common/test_collision_layers.h"
 #include "physics/common/test_raycast_hit.h"
+#include "physics/physics_2d/test_collider_2d_component.h"
+#include "physics/physics_2d/test_broadphase_grid_2d.h"
+#include "physics/physics_2d/test_narrowphase_2d.h"
+#include "physics/physics_2d/test_solver_2d.h"
+#include "physics/physics_2d/test_world_2d.h"
 #include "ui/test_ui_text_shaper.h"
 #include "ui/test_ui_layout.h"
 #include "ui/test_ui_widget_tree.h"
@@ -261,6 +266,11 @@ int main(int argc, char **argv)
     test_sprite_animator_register_suite(&runner);
     test_collision_layers_register_suite(&runner);
     test_raycast_hit_register_suite(&runner);
+    test_collider_2d_component_register_suite(&runner);
+    test_broadphase_grid_2d_register_suite(&runner);
+    test_narrowphase_2d_register_suite(&runner);
+    test_solver_2d_register_suite(&runner);
+    test_world_2d_register_suite(&runner);
     test_headless_rhi_render_graph_register_suite(&runner);
     test_ui_text_shaper_register_suite(&runner);
     test_ui_layout_register_suite(&runner);

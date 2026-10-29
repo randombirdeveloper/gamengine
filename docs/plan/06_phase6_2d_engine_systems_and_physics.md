@@ -66,7 +66,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
   - **Responsibility Scope**: Load named 32-bit collision categories and symmetric mask matrices from `@config://physics.cfg`; define dimension-agnostic `PhysicsRayHit3D` (`EntityId`, `Vec3 point`, `Vec3 normal`, `float distance`) shared between 2D and Phase-8 3D physics.
   - **Mandatory Tests**: `tests/physics/common/test_collision_layers.h` & `.c`.
 
-- [ ] **`P6-T07` — Fixed-Timestep 2D Physics World (Broadphase, Narrowphase & Impulse Solver)**
+- [x] **`P6-T07` — Fixed-Timestep 2D Physics World (Broadphase, Narrowphase & Impulse Solver)**
   - **Deliverables**:
     - `src/physics/physics_2d/physics_2d_defs.h`
     - `src/physics/physics_2d/collider_2d_component.h` & `.c`
