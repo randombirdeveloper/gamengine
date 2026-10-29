@@ -6,7 +6,9 @@
 #include <stdint.h>
 #include "core/engine_result.h"
 #include "math/aabb3.h"
+#include "math/frustum.h"
 #include "math/mat4.h"
+#include "math/ray3.h"
 #include "math/vec2.h"
 #include "math/vec3.h"
 #include "math/vec4.h"
@@ -18,6 +20,8 @@
 #define LIGHT_3D_TYPE_SPOT (3U)
 
 #define MESH_3D_MAX_MATERIAL_OVERRIDES (16U)
+#define PASSES_3D_MAX_VISIBLE_MESHES (1024U)
+#define PASSES_3D_MAX_LIGHTS (16U)
 
 #define PASSES_3D_INDEX_ZERO (0U)
 #define PASSES_3D_U32_ZERO (0U)
@@ -62,5 +66,38 @@
 #define FIELD_NAME_LIGHT_SHADOW_RES "shadow_map_resolution"
 
 #define PASSES_3D_SCHEMA_VERSION_ONE (1U)
+
+#define SHADOW_DEPTH_PASS_NAME "ShadowDepthPass"
+#define FORWARD_LIT_PASS_NAME "ForwardLitPass"
+#define SKYBOX_PASS_NAME "SkyboxPass"
+#define DEBUG_3D_PASS_NAME "Debug3DPass"
+
+#define SHADOW_DEPTH_LAYER (0U)
+#define FORWARD_LIT_LAYER (1U)
+#define SKYBOX_LAYER (2U)
+#define DEBUG_3D_LAYER (3U)
+
+#define DEBUG_3D_MAX_LINES (4096U)
+#define DEBUG_3D_VERTICES_PER_LINE (2U)
+#define DEBUG_3D_BOX_LINE_COUNT (12U)
+#define DEBUG_3D_BOX_VERTICES (24U)
+#define DEBUG_3D_AXES_LINE_COUNT (3U)
+#define DEBUG_3D_AXES_VERTICES (6U)
+#define DEBUG_3D_ALIGN_VERTEX (16U)
+
+#define SKYBOX_CUBE_VERTICES (36U)
+
+#define PASSES_3D_UP_VECTOR_Y (1.0f)
+#define PASSES_3D_SHADOW_DISTANCE (50.0f)
+#define PASSES_3D_SHADOW_NEAR (0.1f)
+#define PASSES_3D_SHADOW_FAR (100.0f)
+#define PASSES_3D_SHADOW_EXTENT (20.0f)
+#define PASSES_3D_CLEAR_DEPTH_ONE (1.0f)
+#define PASSES_3D_CLEAR_STENCIL_ZERO (0U)
+
+typedef struct DebugVertex3D {
+    Vec3 position;
+    Vec4 color;
+} DebugVertex3D;
 
 #endif

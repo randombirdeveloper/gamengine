@@ -157,6 +157,14 @@ add_library(engine_passes_3d STATIC
     src/renderer/passes_3d/mesh_3d_component.c
     src/renderer/passes_3d/light_3d_component.h
     src/renderer/passes_3d/light_3d_component.c
+    src/renderer/passes_3d/shadow_depth_pass.h
+    src/renderer/passes_3d/shadow_depth_pass.c
+    src/renderer/passes_3d/forward_lit_pass.h
+    src/renderer/passes_3d/forward_lit_pass.c
+    src/renderer/passes_3d/skybox_pass.h
+    src/renderer/passes_3d/skybox_pass.c
+    src/renderer/passes_3d/debug_3d_pass.h
+    src/renderer/passes_3d/debug_3d_pass.c
 )
 
 add_dependencies(engine_passes_3d compliance_audit)

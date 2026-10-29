@@ -61,6 +61,10 @@
 #include "renderer/passes_2d/test_tilemap_pass.h"
 #include "renderer/passes_3d/test_mesh_3d_component.h"
 #include "renderer/passes_3d/test_light_3d_component.h"
+#include "renderer/passes_3d/test_shadow_depth_pass.h"
+#include "renderer/passes_3d/test_forward_lit_pass.h"
+#include "renderer/passes_3d/test_skybox_pass.h"
+#include "renderer/passes_3d/test_debug_3d_pass.h"
 #include "renderer/rhi/test_rhi_cmd_list.h"
 #include "renderer/rhi/test_rhi_device.h"
 #include "renderer/rhi/test_rhi_types.h"
@@ -141,6 +145,10 @@ void test_suites_world_render_register(TestRunner *runner)
     test_camera_controller_2d_register_suite(runner);
     test_mesh_3d_component_register_suite(runner);
     test_light_3d_component_register_suite(runner);
+    test_shadow_depth_pass_register_suite(runner);
+    test_forward_lit_pass_register_suite(runner);
+    test_skybox_pass_register_suite(runner);
+    test_debug_3d_pass_register_suite(runner);
 
     test_collision_layers_register_suite(runner);
     test_raycast_hit_register_suite(runner);

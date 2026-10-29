@@ -92,6 +92,18 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/passes_3d/test_light_3d_component_defs.h
     tests/renderer/passes_3d/test_light_3d_component.h
     tests/renderer/passes_3d/test_light_3d_component.c
+    tests/renderer/passes_3d/test_shadow_depth_pass_defs.h
+    tests/renderer/passes_3d/test_shadow_depth_pass.h
+    tests/renderer/passes_3d/test_shadow_depth_pass.c
+    tests/renderer/passes_3d/test_forward_lit_pass_defs.h
+    tests/renderer/passes_3d/test_forward_lit_pass.h
+    tests/renderer/passes_3d/test_forward_lit_pass.c
+    tests/renderer/passes_3d/test_skybox_pass_defs.h
+    tests/renderer/passes_3d/test_skybox_pass.h
+    tests/renderer/passes_3d/test_skybox_pass.c
+    tests/renderer/passes_3d/test_debug_3d_pass_defs.h
+    tests/renderer/passes_3d/test_debug_3d_pass.h
+    tests/renderer/passes_3d/test_debug_3d_pass.c
 )
 
 target_link_libraries(engine_test_runner
