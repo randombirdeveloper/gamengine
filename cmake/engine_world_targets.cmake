@@ -111,6 +111,9 @@ add_library(engine_assets STATIC
     src/assets/loader_tilemap_defs.h
     src/assets/loader_tilemap.h
     src/assets/loader_tilemap.c
+    src/assets/loader_animation_clip_defs.h
+    src/assets/loader_animation_clip.h
+    src/assets/loader_animation_clip.c
 )
 
 add_dependencies(engine_assets compliance_audit)

@@ -49,7 +49,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
 
 ## Track B — Responsibility: `ROLE-SIM` (2D Physics, Animation & Camera Controllers Engineer)
 
-- [ ] **`P6-T05` — Data-Driven 2D Sprite Frame & State-Machine Animation System**
+- [x] **`P6-T05` — Data-Driven 2D Sprite Frame & State-Machine Animation System**
   - **Deliverables**:
     - `src/renderer/passes_2d/sprite_animator.h` & `.c`
     - `src/assets/loader_animation_clip.h` & `.c`

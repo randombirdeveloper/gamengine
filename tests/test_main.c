@@ -109,11 +109,13 @@
 #include "renderer/core/test_render_graph.h"
 #include "assets/test_loader_sprite_atlas.h"
 #include "assets/test_loader_tilemap.h"
+#include "assets/test_loader_animation_clip.h"
 #include "renderer/passes_2d/test_sprite_component.h"
 #include "renderer/passes_2d/test_sprite_batch_pass.h"
 #include "renderer/passes_2d/test_tilemap_component.h"
 #include "renderer/passes_2d/test_tilemap_pass.h"
 #include "renderer/passes_2d/test_debug_2d_pass.h"
+#include "renderer/passes_2d/test_sprite_animator.h"
 #include "ui/test_ui_text_shaper.h"
 #include "ui/test_ui_layout.h"
 #include "ui/test_ui_widget_tree.h"
@@ -163,6 +165,7 @@ int main(int argc, char **argv)
     test_loader_font_atlas_register_suite(&runner);
     test_loader_sprite_atlas_register_suite(&runner);
     test_loader_tilemap_register_suite(&runner);
+    test_loader_animation_clip_register_suite(&runner);
     test_asset_registry_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
@@ -253,6 +256,7 @@ int main(int argc, char **argv)
     test_tilemap_component_register_suite(&runner);
     test_tilemap_pass_register_suite(&runner);
     test_debug_2d_pass_register_suite(&runner);
+    test_sprite_animator_register_suite(&runner);
     test_headless_rhi_render_graph_register_suite(&runner);
     test_ui_text_shaper_register_suite(&runner);
     test_ui_layout_register_suite(&runner);

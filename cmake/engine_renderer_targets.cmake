@@ -103,6 +103,9 @@ add_library(engine_passes_2d STATIC
     src/renderer/passes_2d/debug_2d_pass_defs.h
     src/renderer/passes_2d/debug_2d_pass.h
     src/renderer/passes_2d/debug_2d_pass.c
+    src/renderer/passes_2d/sprite_animator_defs.h
+    src/renderer/passes_2d/sprite_animator.h
+    src/renderer/passes_2d/sprite_animator.c
 )
 
 add_dependencies(engine_passes_2d compliance_audit)
@@ -110,6 +113,7 @@ add_dependencies(engine_passes_2d compliance_audit)
 target_link_libraries(engine_passes_2d
     PUBLIC
         engine_renderer_core
+        engine_assets
         engine_rhi
         engine_math
         engine_foundation
