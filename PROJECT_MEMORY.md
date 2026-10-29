@@ -4,8 +4,8 @@
 
 - **Engine Identity**: High-performance, modular ISO C17 (`-std=c17`) game engine with SDL3 platform/GPU backend and Ninja build system.
 - **Architectural Philosophy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`/`Mat4`, unified cameras, `SDL_GPU` RHI, Sparse-Set ECS, `Ray3` unprojection, 3D spatial audio).
-- **Current Completion Status**: Phases 1 through 10 implemented and verified. Phase 10 3D render pass mesh submission and render queue isolation active.
-- **Test Invariants**: 155 suites, 329 cases, 581,099 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings under `-Werror`).
+- **Current Completion Status**: Phases 1 through 11 implemented and verified. Phase 11 ECS transform, physics bridge and render extraction systems active.
+- **Test Invariants**: 158 suites passing (0 failures, 0 leaked bytes, 0 compiler warnings under `-Werror`).
 
 ---
 
@@ -80,10 +80,10 @@ src/
 | `src/platform` | 5 | 7 | `platform_window`, `platform_events`, `sdl3_platform_backend`, `sdl3_event_translator`, `mock_platform_backend` |
 | `src/input` | 4 | 5 | `input_device_state`, `input_action_map`, `input_binding_loader`, `input_manager` |
 | `src/audio` | 6 | 7 | `audio_backend`, `audio_mixer`, `audio_spatial3d`, `audio_engine`, `sdl3_audio_backend`, `mock_audio_backend` |
-| `src/renderer` | 33 | 43 | RHI, SDL_GPU, MockRHI, camera system, render graph, 2D passes (sprite, tilemap), 3D passes (mesh, light, shadow, forward, skybox) |
+| `src/renderer` | 34 | 46 | RHI, SDL_GPU, MockRHI, transfer, cmd executor, camera, queue, graph, 2D/3D passes, extract system |
 | `src/ui` | 4 | 5 | `ui_text_shaper`, `ui_layout`, `ui_widget_tree`, `ui_render_pass` |
-| `src/physics` | 12 | 15 | Common collision layers, 2D physics (grid, narrow, solver, world), 3D physics (BVH, narrow, solver, world) |
-| `src/ecs` | 6 | 7 | `ecs_sparse_set`, `ecs_entity_pool`, `ecs_query`, `ecs_command_buffer`, `ecs_scheduler`, `ecs_world` |
+| `src/physics` | 13 | 16 | Common collision layers, physics bridge, 2D physics, 3D physics (BVH, narrow, solver, world) |
+| `src/ecs` | 7 | 8 | `ecs_sparse_set`, `ecs_entity_pool`, `ecs_query`, `ecs_command_buffer`, `ecs_scheduler`, `ecs_world`, `ecs_transform_system` |
 | `src/scene` | 4 | 5 | `property_reflection`, `scene_hierarchy`, `scene_serializer`, `scene_manager` |
 | `src/assets` | 15 | 23 | `asset_manifest`, `asset_registry`, `asset_loader_table`, 10 asset loaders (texture, atlas, shader, wav, tilemap, mesh_3d, etc.) |
 | `src/debug` | 4 | 5 | `telemetry_tracker`, `profiler_overlay`, `replay_recorder`, `replay_player` |

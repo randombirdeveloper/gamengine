@@ -1,0 +1,11 @@
+#ifndef ECS_ECS_TRANSFORM_SYSTEM_DEFS_H
+#define ECS_ECS_TRANSFORM_SYSTEM_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define ECS_TRANSFORM_SYSTEM_INDEX_ZERO (0U)
+#define ECS_TRANSFORM_SYSTEM_COUNT_ZERO (0U)
+#define ECS_TRANSFORM_SYSTEM_COUNT_ONE (1U)
+
+#endif

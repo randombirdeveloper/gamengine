@@ -188,3 +188,21 @@ target_link_libraries(engine_passes_3d
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_render_extract STATIC
+    src/renderer/core/render_extract_system_defs.h
+    src/renderer/core/render_extract_system.h
+    src/renderer/core/render_extract_system.c
+)
+
+add_dependencies(engine_render_extract compliance_audit)
+
+target_link_libraries(engine_render_extract
+    PUBLIC
+        engine_passes_2d
+        engine_passes_3d
+        engine_ecs
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

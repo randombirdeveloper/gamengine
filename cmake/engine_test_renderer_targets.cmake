@@ -56,6 +56,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/core/test_render_graph_defs.h
     tests/renderer/core/test_render_graph.h
     tests/renderer/core/test_render_graph.c
+    tests/renderer/core/test_render_extract_system_defs.h
+    tests/renderer/core/test_render_extract_system.h
+    tests/renderer/core/test_render_extract_system.c
     tests/renderer/passes_2d/test_sprite_component_defs.h
     tests/renderer/passes_2d/test_sprite_component.h
     tests/renderer/passes_2d/test_sprite_component.c
@@ -123,5 +126,6 @@ target_link_libraries(engine_test_runner
         engine_renderer_core
         engine_passes_2d
         engine_passes_3d
+        engine_render_extract
         engine_ui
 )

@@ -3,6 +3,7 @@
 
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
+#include "ecs/ecs_world.h"
 #include "math/ray3.h"
 #include "math/transform3d.h"
 #include "memory/allocator.h"
@@ -52,6 +53,16 @@ ENGINE_NODISCARD EngineResult world_3d_get_transform(
     const World3D *world,
     uint32_t body_index,
     Transform3D *out_transform);
+
+ENGINE_NODISCARD EngineResult world_3d_sync_to_ecs(
+    const World3D *world,
+    EcsWorld *ecs,
+    ComponentTypeId transform_type);
+
+ENGINE_NODISCARD EngineResult world_3d_sync_from_ecs(
+    World3D *world,
+    const EcsWorld *ecs,
+    ComponentTypeId transform_type);
 
 ENGINE_NODISCARD EngineResult world_3d_raycast(
     const World3D *world,

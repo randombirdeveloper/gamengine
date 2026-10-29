@@ -22,6 +22,7 @@
 #include "ecs/test_ecs_entity_pool.h"
 #include "ecs/test_ecs_query.h"
 #include "ecs/test_ecs_scheduler.h"
+#include "ecs/test_ecs_transform_system.h"
 #include "ecs/test_ecs_sparse_set.h"
 #include "ecs/test_ecs_world.h"
 #include "integration/test_corrupt_data_resilience.h"
@@ -34,6 +35,7 @@
 #include "integration/test_vfs_config_i18n_pipeline.h"
 #include "physics/common/test_collision_layers.h"
 #include "physics/common/test_raycast_hit.h"
+#include "physics/common/test_physics_ecs_bridge.h"
 #include "physics/physics_2d/test_broadphase_grid_2d.h"
 #include "physics/physics_2d/test_collider_2d_component.h"
 #include "physics/physics_2d/test_narrowphase_2d.h"
@@ -59,6 +61,7 @@
 #include "renderer/core/test_camera_system.h"
 #include "renderer/core/test_material_cache.h"
 #include "renderer/core/test_render_graph.h"
+#include "renderer/core/test_render_extract_system.h"
 #include "renderer/core/test_render_queue.h"
 #include "renderer/passes_2d/test_camera_controller_2d.h"
 #include "renderer/passes_2d/test_debug_2d_pass.h"
@@ -94,6 +97,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_ecs_query_register_suite(runner);
     test_ecs_command_buffer_register_suite(runner);
     test_ecs_scheduler_register_suite(runner);
+    test_ecs_transform_system_register_suite(runner);
 
     test_scene_hierarchy_register_suite(runner);
     test_property_reflection_register_suite(runner);
@@ -147,6 +151,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_material_cache_register_suite(runner);
     test_render_queue_register_suite(runner);
     test_render_graph_register_suite(runner);
+    test_render_extract_system_register_suite(runner);
 
     test_sprite_component_register_suite(runner);
     test_sprite_batch_pass_register_suite(runner);
@@ -165,6 +170,7 @@ void test_suites_world_render_register(TestRunner *runner)
 
     test_collision_layers_register_suite(runner);
     test_raycast_hit_register_suite(runner);
+    test_physics_ecs_bridge_register_suite(runner);
     test_collider_2d_component_register_suite(runner);
     test_broadphase_grid_2d_register_suite(runner);
     test_narrowphase_2d_register_suite(runner);

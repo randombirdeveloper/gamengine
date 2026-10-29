@@ -199,3 +199,45 @@ uint32_t world_3d_get_contact_count(
 {
     return world != NULL ? world->contact_count : PHYSICS_3D_U32_ZERO;
 }
+
+ENGINE_NODISCARD EngineResult world_3d_sync_to_ecs(
+    const World3D *world,
+    EcsWorld *ecs,
+    ComponentTypeId transform_type)
+{
+    if (world == NULL || ecs == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    for (uint32_t i = PHYSICS_3D_U32_ZERO; i < world->body_count; i += PHYSICS_3D_U32_ONE) {
+        EntityId ent = world->entities[i];
+        if (!entity_id_is_valid(ent) || !ecs_world_is_alive(ecs, ent)) {
+            continue;
+        }
+        Transform3D *tf = (Transform3D *)ecs_world_get_mut(ecs, ent, transform_type);
+        if (tf != NULL) {
+            *tf = world->transforms[i];
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
+ENGINE_NODISCARD EngineResult world_3d_sync_from_ecs(
+    World3D *world,
+    const EcsWorld *ecs,
+    ComponentTypeId transform_type)
+{
+    if (world == NULL || ecs == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    for (uint32_t i = PHYSICS_3D_U32_ZERO; i < world->body_count; i += PHYSICS_3D_U32_ONE) {
+        EntityId ent = world->entities[i];
+        if (!entity_id_is_valid(ent) || !ecs_world_is_alive(ecs, ent)) {
+            continue;
+        }
+        const Transform3D *tf = (const Transform3D *)ecs_world_get(ecs, ent, transform_type);
+        if (tf != NULL) {
+            world->transforms[i] = *tf;
+        }
+    }
+    return ENGINE_RESULT_OK;
+}

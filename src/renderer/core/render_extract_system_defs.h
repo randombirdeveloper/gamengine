@@ -1,0 +1,11 @@
+#ifndef RENDERER_CORE_RENDER_EXTRACT_SYSTEM_DEFS_H
+#define RENDERER_CORE_RENDER_EXTRACT_SYSTEM_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define RENDER_EXTRACT_COUNT_ZERO (0U)
+#define RENDER_EXTRACT_COUNT_ONE (1U)
+#define RENDER_EXTRACT_COUNT_TWO (2U)
+
+#endif

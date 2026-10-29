@@ -1,0 +1,11 @@
+#ifndef TESTS_RENDERER_CORE_TEST_RENDER_EXTRACT_SYSTEM_DEFS_H
+#define TESTS_RENDERER_CORE_TEST_RENDER_EXTRACT_SYSTEM_DEFS_H
+
+#define TEST_RENDER_EXTRACT_SUITE_NAME "test_render_extract_system"
+#define TEST_RENDER_EXTRACT_CASE_GUARDS "test_render_extract_system_guards"
+#define TEST_RENDER_EXTRACT_CASE_SPRITES "test_render_extract_system_sprites"
+#define TEST_RENDER_EXTRACT_CASE_MESHES "test_render_extract_system_meshes"
+
+#define TEST_RENDER_EXTRACT_CAPACITY (16U)
+
+#endif

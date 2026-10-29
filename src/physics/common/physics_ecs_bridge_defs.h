@@ -1,0 +1,11 @@
+#ifndef PHYSICS_COMMON_PHYSICS_ECS_BRIDGE_DEFS_H
+#define PHYSICS_COMMON_PHYSICS_ECS_BRIDGE_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define PHYSICS_BRIDGE_DELTA_MIN (0.0001f)
+#define PHYSICS_BRIDGE_U32_ZERO (0U)
+#define PHYSICS_BRIDGE_U32_ONE (1U)
+
+#endif

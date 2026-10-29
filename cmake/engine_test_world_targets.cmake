@@ -53,6 +53,9 @@ target_sources(engine_test_runner PRIVATE
     tests/ecs/test_ecs_scheduler_defs.h
     tests/ecs/test_ecs_scheduler.h
     tests/ecs/test_ecs_scheduler.c
+    tests/ecs/test_ecs_transform_system_defs.h
+    tests/ecs/test_ecs_transform_system.h
+    tests/ecs/test_ecs_transform_system.c
     tests/scene/test_scene_hierarchy_defs.h
     tests/scene/test_scene_hierarchy.h
     tests/scene/test_scene_hierarchy.c
@@ -119,6 +122,9 @@ target_sources(engine_test_runner PRIVATE
     tests/physics/common/test_raycast_hit_defs.h
     tests/physics/common/test_raycast_hit.h
     tests/physics/common/test_raycast_hit.c
+    tests/physics/common/test_physics_ecs_bridge_defs.h
+    tests/physics/common/test_physics_ecs_bridge.h
+    tests/physics/common/test_physics_ecs_bridge.c
     tests/physics/physics_2d/test_collider_2d_component_defs.h
     tests/physics/physics_2d/test_collider_2d_component.h
     tests/physics/physics_2d/test_collider_2d_component.c
@@ -188,4 +194,5 @@ target_link_libraries(engine_test_runner
         engine_physics_common
         engine_physics_2d
         engine_physics_3d
+        engine_physics_bridge
 )

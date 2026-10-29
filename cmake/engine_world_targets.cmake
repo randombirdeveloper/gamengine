@@ -49,12 +49,16 @@ add_library(engine_ecs STATIC
     src/ecs/ecs_command_buffer.c
     src/ecs/ecs_scheduler.h
     src/ecs/ecs_scheduler.c
+    src/ecs/ecs_transform_system_defs.h
+    src/ecs/ecs_transform_system.h
+    src/ecs/ecs_transform_system.c
 )
 
 add_dependencies(engine_ecs compliance_audit)
 
 target_link_libraries(engine_ecs
     PUBLIC
+        engine_math
         engine_foundation
     PRIVATE
         engine_strict_c17_flags
@@ -202,6 +206,24 @@ target_link_libraries(engine_physics_3d
         engine_physics_common
         engine_ecs
         engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)
+
+add_library(engine_physics_bridge STATIC
+    src/physics/common/physics_ecs_bridge_defs.h
+    src/physics/common/physics_ecs_bridge.h
+    src/physics/common/physics_ecs_bridge.c
+)
+
+add_dependencies(engine_physics_bridge compliance_audit)
+
+target_link_libraries(engine_physics_bridge
+    PUBLIC
+        engine_physics_2d
+        engine_physics_3d
+        engine_ecs
         engine_foundation
     PRIVATE
         engine_strict_c17_flags

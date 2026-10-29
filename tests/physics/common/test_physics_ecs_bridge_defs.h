@@ -1,0 +1,11 @@
+#ifndef TESTS_PHYSICS_COMMON_TEST_PHYSICS_ECS_BRIDGE_DEFS_H
+#define TESTS_PHYSICS_COMMON_TEST_PHYSICS_ECS_BRIDGE_DEFS_H
+
+#define TEST_PHYSICS_BRIDGE_SUITE_NAME "test_physics_ecs_bridge"
+#define TEST_PHYSICS_BRIDGE_CASE_GUARDS "test_physics_ecs_bridge_guards"
+#define TEST_PHYSICS_BRIDGE_CASE_STEP2D "test_physics_ecs_bridge_step_2d"
+#define TEST_PHYSICS_BRIDGE_CASE_STEP3D "test_physics_ecs_bridge_step_3d"
+
+#define TEST_PHYSICS_BRIDGE_DT (0.01666f)
+
+#endif
