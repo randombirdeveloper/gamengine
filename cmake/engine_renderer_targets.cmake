@@ -165,6 +165,8 @@ add_library(engine_passes_3d STATIC
     src/renderer/passes_3d/skybox_pass.c
     src/renderer/passes_3d/debug_3d_pass.h
     src/renderer/passes_3d/debug_3d_pass.c
+    src/renderer/passes_3d/camera_controller_3d.h
+    src/renderer/passes_3d/camera_controller_3d.c
 )
 
 add_dependencies(engine_passes_3d compliance_audit)

@@ -59,7 +59,7 @@ Prove and execute the engine's **2D-First, 3D-Ready** architectural guarantee: a
 
 ## Track C — Responsibility: `ROLE-SIM` (3D Camera Controllers & 3D Physics World)
 
-- [ ] **`P8-T04` — 3D Perspective Orbit / First-Person Camera Controller**
+- [x] **`P8-T04` — 3D Perspective Orbit / First-Person Camera Controller**
   - **Deliverables**: `src/renderer/passes_3d/camera_controller_3d.h` & `.c`.
   - **Dependencies**: `P3-T05`, `P5-T04`.
   - **Responsibility Scope**: Drive `(Transform3DComponent, CameraComponent [PERSPECTIVE])` from `InputManager` `Axis3D` movement and `Axis2D` look pitch/yaw quaternions using sensitivity and pitch-clamp limits from `@config://renderer.cfg`.

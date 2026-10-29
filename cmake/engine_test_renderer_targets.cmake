@@ -104,6 +104,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/passes_3d/test_debug_3d_pass_defs.h
     tests/renderer/passes_3d/test_debug_3d_pass.h
     tests/renderer/passes_3d/test_debug_3d_pass.c
+    tests/renderer/passes_3d/test_camera_controller_3d_defs.h
+    tests/renderer/passes_3d/test_camera_controller_3d.h
+    tests/renderer/passes_3d/test_camera_controller_3d.c
 )
 
 target_link_libraries(engine_test_runner
