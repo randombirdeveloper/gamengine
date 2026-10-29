@@ -31,6 +31,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_renderer_defs.h
     tests/game/test_dungeon_renderer.h
     tests/game/test_dungeon_renderer.c
+    tests/game/test_dungeon_view_defs.h
+    tests/game/test_dungeon_view.h
+    tests/game/test_dungeon_view.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

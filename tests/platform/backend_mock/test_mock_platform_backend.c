@@ -38,6 +38,10 @@ static void test_queue_events_and_window_lifecycle(TestCaseContext *ctx)
     vtable = mock_platform_backend_vtable();
     TEST_CHECK_TRUE(ctx, vtable.init != NULL);
     TEST_CHECK_TRUE(ctx, vtable.create_window != NULL);
+    TEST_CHECK_TRUE(ctx, vtable.present_framebuffer != NULL);
+    uint32_t dummy_px = U32_ZERO;
+    TEST_CHECK_OK(ctx, vtable.present_framebuffer(mock, &window, &dummy_px, 1, 1));
+    TEST_CHECK_RESULT(ctx, vtable.present_framebuffer(mock, &window, NULL, 0, 0), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_FALSE(ctx, mock_platform_backend_is_window_created(mock));
     TEST_CHECK_OK(ctx, vtable.create_window(mock, &cfg, &window));

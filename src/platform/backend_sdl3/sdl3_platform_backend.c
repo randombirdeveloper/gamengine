@@ -211,6 +211,33 @@ static void sdl3_vtable_delay_ms(void *user_data, uint32_t ms)
     SDL_Delay((uint64_t)ms);
 }
 
+static EngineResult sdl3_vtable_present_framebuffer(
+    void *user_data,
+    PlatformWindow *window,
+    const uint32_t *pixels,
+    uint32_t width,
+    uint32_t height)
+{
+    Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
+    (void)window;
+    if (b == NULL || b->sdl_window == NULL || pixels == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    SDL_Surface *surf = SDL_GetWindowSurface(b->sdl_window);
+    if (surf == NULL) {
+        return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE;
+    }
+    int pitch = (int)(width * sizeof(uint32_t));
+    SDL_Surface *src = SDL_CreateSurfaceFrom((int)width, (int)height, SDL_PIXELFORMAT_XRGB8888, (void *)pixels, pitch);
+    if (src == NULL) {
+        return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE;
+    }
+    SDL_BlitSurfaceScaled(src, NULL, surf, NULL, SDL_SCALEMODE_NEAREST);
+    SDL_DestroySurface(src);
+    SDL_UpdateWindowSurface(b->sdl_window);
+    return ENGINE_RESULT_OK;
+}
+
 PlatformBackendVTable sdl3_platform_backend_vtable(void)
 {
     PlatformBackendVTable vt = {0};
@@ -225,6 +252,7 @@ PlatformBackendVTable sdl3_platform_backend_vtable(void)
     vt.set_window_title = sdl3_vtable_set_window_title;
     vt.get_native_window_handle = sdl3_vtable_get_native_window_handle;
     vt.delay_ms = sdl3_vtable_delay_ms;
+    vt.present_framebuffer = sdl3_vtable_present_framebuffer;
     return vt;
 }
 

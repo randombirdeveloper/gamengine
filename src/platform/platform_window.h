@@ -63,6 +63,12 @@ typedef struct PlatformBackendVTable {
     void (*delay_ms)(
         void *user_data,
         uint32_t ms);
+    EngineResult (*present_framebuffer)(
+        void *user_data,
+        PlatformWindow *window,
+        const uint32_t *pixels,
+        uint32_t width,
+        uint32_t height);
 } PlatformBackendVTable;
 
 struct PlatformWindow {
@@ -119,5 +125,11 @@ bool platform_window_is_open(const PlatformWindow *window);
 bool platform_window_has_focus(const PlatformWindow *window);
 
 void platform_window_delay_ms(const PlatformWindow *window, uint32_t ms);
+
+ENGINE_NODISCARD EngineResult platform_window_present_framebuffer(
+    PlatformWindow *window,
+    const uint32_t *pixels,
+    uint32_t width,
+    uint32_t height);
 
 #endif

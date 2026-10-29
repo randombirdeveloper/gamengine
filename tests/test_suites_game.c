@@ -8,6 +8,7 @@
 #include "game/test_dungeon_player.h"
 #include "game/test_dungeon_renderer.h"
 #include "game/test_dungeon_tile.h"
+#include "game/test_dungeon_view.h"
 #include "game/test_dungeon_weapon.h"
 
 void test_suites_game_register(TestRunner *runner)
@@ -22,4 +23,5 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_minimap_register_suite(runner);
     test_dungeon_game_register_suite(runner);
     test_dungeon_renderer_register_suite(runner);
+    test_dungeon_view_register_suite(runner);
 }

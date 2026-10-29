@@ -128,6 +128,7 @@ static void test_window_create_events_and_destroy(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, platform_window_destroy(&window));
     TEST_CHECK_FALSE(ctx, platform_window_is_open(&window));
     TEST_CHECK_TRUE(ctx, backend.destroyed);
+    TEST_CHECK_RESULT(ctx, platform_window_present_framebuffer(NULL, NULL, 0, 0), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 static void test_events_scancode_lookup_and_categories(TestCaseContext *ctx)

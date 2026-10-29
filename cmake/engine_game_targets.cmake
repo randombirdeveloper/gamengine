@@ -20,6 +20,9 @@ add_library(engine_game STATIC
     src/game/dungeon_game.c
     src/game/dungeon_renderer.h
     src/game/dungeon_renderer.c
+    src/game/dungeon_view_defs.h
+    src/game/dungeon_view.h
+    src/game/dungeon_view.c
 )
 
 add_dependencies(engine_game compliance_audit)

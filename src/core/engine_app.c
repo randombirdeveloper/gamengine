@@ -14,6 +14,7 @@
 #include "core/time_accumulator.h"
 #include "ecs/ecs_transform_system.h"
 #include "game/dungeon_game.h"
+#include "game/dungeon_view.h"
 #include "input/input_manager.h"
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
@@ -42,6 +43,7 @@ struct EngineApp {
     EngineBootstrap bootstrap;
     EngineSubsystems subsystems;
     DungeonGame *dungeon_game;
+    DungeonView *dungeon_view;
 };
 
 static uint64_t app_clock_now_ticks(void *user_data)
@@ -76,28 +78,15 @@ static bool check_headless_flag(int argc, char **argv)
 
 static EngineResult init_backends(EngineApp *app)
 {
-    if (app->is_headless) {
-        MockPlatformBackend *plat = NULL;
-        MockAudioBackend *audio = NULL;
-        EngineResult s = mock_platform_backend_create(app->allocator, &plat);
-        app->platform_backend = plat;
-        app->platform_vt = mock_platform_backend_vtable();
-        if (s == ENGINE_RESULT_OK) {
-            s = mock_audio_backend_create(app->allocator, &audio);
-            app->audio_backend = audio;
-            app->audio_vt = mock_audio_backend_vtable();
-        }
-        return s;
-    }
-    Sdl3PlatformBackend *plat = NULL;
-    Sdl3AudioBackend *audio = NULL;
-    EngineResult s = sdl3_platform_backend_create(app->allocator, &plat);
-    app->platform_backend = plat;
-    app->platform_vt = sdl3_platform_backend_vtable();
+    EngineResult s = app->is_headless ?
+        mock_platform_backend_create(app->allocator, (MockPlatformBackend **)&app->platform_backend) :
+        sdl3_platform_backend_create(app->allocator, (Sdl3PlatformBackend **)&app->platform_backend);
+    app->platform_vt = app->is_headless ? mock_platform_backend_vtable() : sdl3_platform_backend_vtable();
     if (s == ENGINE_RESULT_OK) {
-        s = sdl3_audio_backend_create(app->allocator, &audio);
-        app->audio_backend = audio;
-        app->audio_vt = sdl3_audio_backend_vtable();
+        s = app->is_headless ?
+            mock_audio_backend_create(app->allocator, (MockAudioBackend **)&app->audio_backend) :
+            sdl3_audio_backend_create(app->allocator, (Sdl3AudioBackend **)&app->audio_backend);
+        app->audio_vt = app->is_headless ? mock_audio_backend_vtable() : sdl3_audio_backend_vtable();
     }
     return s;
 }
@@ -134,6 +123,9 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     if (status == ENGINE_RESULT_OK) {
         status = dungeon_game_create(allocator, DUNGEON_GEN_DEFAULT_SEED, &app->dungeon_game);
     }
+    if (status == ENGINE_RESULT_OK) {
+        status = dungeon_view_create(allocator, DUNGEON_VIEW_WIDTH, DUNGEON_VIEW_HEIGHT, &app->dungeon_view);
+    }
     return status;
 }
 
@@ -155,7 +147,6 @@ EngineResult engine_app_create(
     app->allocator = allocator;
     app->is_headless = check_headless_flag(argc, argv);
     app->headless_frame_limit = ENGINE_APP_HEADLESS_MAX_FRAMES;
-
     status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless);
     if (status == ENGINE_RESULT_OK) {
         status = init_subsystems(app, allocator);
@@ -175,6 +166,9 @@ EngineResult engine_app_destroy(EngineApp *app)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     Allocator *allocator = app->allocator;
+    if (app->dungeon_view != NULL) {
+        engine_result_ignore(dungeon_view_destroy(app->dungeon_view));
+    }
     if (app->dungeon_game != NULL) {
         engine_result_ignore(dungeon_game_destroy(app->dungeon_game));
     }
@@ -261,6 +255,9 @@ EngineResult engine_app_run(EngineApp *app)
         CameraComponent cam_comp;
         engine_result_ignore(camera_controller_2d_update(&app->camera_ctrl, (float)delta_sec, &cam_tf, &cam_comp));
         audio_engine_update(app->audio_engine);
+        if (app->dungeon_view != NULL && app->dungeon_game != NULL) {
+            engine_result_ignore(dungeon_view_render(app->dungeon_view, app->dungeon_game, &app->window, (float)delta_sec));
+        }
         pace_frame_rate(app, curr_ticks);
     }
     return ENGINE_RESULT_OK;
@@ -281,15 +278,18 @@ DungeonGame *engine_app_get_dungeon_game(EngineApp *app)
     return (app != NULL) ? app->dungeon_game : NULL;
 }
 
+DungeonView *engine_app_get_dungeon_view(EngineApp *app)
+{
+    return (app != NULL) ? app->dungeon_view : NULL;
+}
+
 int engine_app_main(int argc, char **argv)
 {
     OsMemoryBackend os_mem = {0};
     Allocator *allocator = NULL;
     EngineApp *app = NULL;
-    if (os_memory_backend_init(&os_mem, &allocator) != ENGINE_RESULT_OK) {
-        return EXIT_CODE_FAILURE;
-    }
-    if (engine_app_create(allocator, argc, argv, &app) != ENGINE_RESULT_OK) {
+    if (os_memory_backend_init(&os_mem, &allocator) != ENGINE_RESULT_OK ||
+        engine_app_create(allocator, argc, argv, &app) != ENGINE_RESULT_OK) {
         return EXIT_CODE_FAILURE;
     }
     EngineResult status = engine_app_run(app);

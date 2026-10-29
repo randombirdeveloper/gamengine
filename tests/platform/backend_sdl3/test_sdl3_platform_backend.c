@@ -23,6 +23,7 @@ static void test_sdl3_platform_create_destroy(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, vtable.get_window_size != NULL);
     TEST_CHECK_TRUE(ctx, vtable.get_dpi_scale != NULL);
     TEST_CHECK_TRUE(ctx, vtable.set_window_title != NULL);
+    TEST_CHECK_TRUE(ctx, vtable.present_framebuffer != NULL);
 
     TEST_CHECK_OK(ctx, sdl3_platform_backend_destroy(backend));
 }
@@ -32,6 +33,9 @@ static void test_sdl3_platform_invalid_args(TestCaseContext *ctx)
     Sdl3PlatformBackend *backend = NULL;
     PlatformBackendVTable vtable = sdl3_platform_backend_vtable();
 
+    TEST_CHECK_TRUE(
+        ctx,
+        vtable.present_framebuffer(NULL, NULL, NULL, 0, 0) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_TRUE(
         ctx,
         sdl3_platform_backend_create(NULL, &backend) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);

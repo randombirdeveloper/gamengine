@@ -168,6 +168,21 @@ static void mock_delay_ms(void *user_data, uint32_t ms)
     (void)ms;
 }
 
+static EngineResult mock_present_framebuffer(
+    void *user_data,
+    PlatformWindow *window,
+    const uint32_t *pixels,
+    uint32_t width,
+    uint32_t height)
+{
+    (void)user_data;
+    (void)window;
+    if (pixels == NULL || width == U32_ZERO || height == U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    return ENGINE_RESULT_OK;
+}
+
 PlatformBackendVTable mock_platform_backend_vtable(void)
 {
     PlatformBackendVTable vt = {0};
@@ -182,6 +197,7 @@ PlatformBackendVTable mock_platform_backend_vtable(void)
     vt.set_window_title = mock_set_window_title;
     vt.get_native_window_handle = mock_get_native_handle;
     vt.delay_ms = mock_delay_ms;
+    vt.present_framebuffer = mock_present_framebuffer;
     return vt;
 }
 

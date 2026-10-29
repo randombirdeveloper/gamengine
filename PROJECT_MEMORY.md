@@ -7,7 +7,7 @@
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 12 complete; Phase 13 procedural dungeon game implemented with matrix generation, brick-red tile blocks, weapon upgrading, glowing enchantments, inventory, enemies, boss, and minimap.
-- **Test Metrics**: 174 suites, 378 cases, 586,849 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Test Metrics**: 175 suites, 381 cases, 586,928 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -52,7 +52,7 @@
 | `src/scene` | 4/5 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection` | Node trees, parent-child transforms, text/binary scene serialization |
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
-| `src/game` | 10/11 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile` | Procedural brick matrix dungeon, weapon gold upgrades, glowing enchantments, enemy/boss AI, minimap |
+| `src/game` | 11/14 | `DungeonGame`, `DungeonMatrix`, `DungeonGen`, `DungeonWeapon`, `DungeonInventory`, `DungeonEnemy`, `DungeonPlayer`, `DungeonMinimap`, `DungeonRenderer`, `DungeonTile`, `DungeonView` | Procedural brick matrix dungeon, weapon gold upgrades, glowing enchantments, enemy/boss AI, minimap, window framebuffer presentation |
 
 ---
 
@@ -141,7 +141,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 164 suites, 350 cases, 586,405 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 175 suites, 381 cases, 586,928 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

@@ -166,3 +166,15 @@ void platform_window_delay_ms(const PlatformWindow *window, uint32_t ms)
         window->vtable.delay_ms(window->backend_user_data, ms);
     }
 }
+
+EngineResult platform_window_present_framebuffer(
+    PlatformWindow *window,
+    const uint32_t *pixels,
+    uint32_t width,
+    uint32_t height)
+{
+    if (window == NULL || window->vtable.present_framebuffer == NULL || pixels == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    return window->vtable.present_framebuffer(window->backend_user_data, window, pixels, width, height);
+}
