@@ -23,6 +23,7 @@
 #include "integration/test_ecs_scene_asset_roundtrip.h"
 #include "integration/test_headless_platform_input_audio.h"
 #include "integration/test_headless_rhi_render_graph.h"
+#include "integration/test_scale_100k_ecs_50k_sprites.h"
 #include "integration/test_vertical_slice_data_validation.h"
 #include "integration/test_vfs_config_i18n_pipeline.h"
 #include "physics/common/test_collision_layers.h"
@@ -96,6 +97,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_ecs_scene_asset_roundtrip_register_suite(runner);
     test_headless_rhi_render_graph_register_suite(runner);
     test_vertical_slice_data_validation_register_suite(runner);
+    test_scale_100k_ecs_50k_sprites_register_suite(runner);
 
     test_rhi_types_register_suite(runner);
     test_rhi_cmd_list_register_suite(runner);

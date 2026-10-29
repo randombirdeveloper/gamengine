@@ -143,6 +143,9 @@ target_sources(engine_test_runner PRIVATE
     tests/integration/test_vertical_slice_data_validation_defs.h
     tests/integration/test_vertical_slice_data_validation.h
     tests/integration/test_vertical_slice_data_validation.c
+    tests/integration/test_scale_100k_ecs_50k_sprites_defs.h
+    tests/integration/test_scale_100k_ecs_50k_sprites.h
+    tests/integration/test_scale_100k_ecs_50k_sprites.c
 )
 
 target_link_libraries(engine_test_runner

@@ -49,7 +49,7 @@ Harden the 2D engine to commercial production quality through deterministic inpu
 
 ## Track C — Responsibility: `ROLE-QA` & `ROLE-INFRA` (Stress, Fuzz, Sanitizer & Compliance Sign-Off)
 
-- [ ] **`P7-T05` — High-Scale Performance & Zero-Frame-Heap Stress Suite**
+- [x] **`P7-T05` — High-Scale Performance & Zero-Frame-Heap Stress Suite**
   - **Deliverables**: `tests/integration/test_scale_100k_ecs_50k_sprites.h` & `.c`.
   - **Dependencies**: `P6-T08`, `P7-T01`.
   - **Responsibility Scope**: Spawn `100,000` ECS entities and `50,000` batched sprites + `5,000` 2D physics colliders in headless mode; step `300` frames; assert `os_heap_allocations_during_frames == COUNT_ZERO`, `frame_arena` never overflows configured budget, and teardown leaks `0` bytes.
