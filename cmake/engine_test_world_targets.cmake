@@ -122,6 +122,24 @@ target_sources(engine_test_runner PRIVATE
     tests/physics/physics_2d/test_world_2d_defs.h
     tests/physics/physics_2d/test_world_2d.h
     tests/physics/physics_2d/test_world_2d.c
+    tests/audio/test_audio_backend_defs.h
+    tests/audio/test_audio_backend.h
+    tests/audio/test_audio_backend.c
+    tests/audio/backend_mock/test_mock_audio_backend_defs.h
+    tests/audio/backend_mock/test_mock_audio_backend.h
+    tests/audio/backend_mock/test_mock_audio_backend.c
+    tests/audio/backend_sdl3/test_sdl3_audio_backend_defs.h
+    tests/audio/backend_sdl3/test_sdl3_audio_backend.h
+    tests/audio/backend_sdl3/test_sdl3_audio_backend.c
+    tests/audio/test_audio_mixer_defs.h
+    tests/audio/test_audio_mixer.h
+    tests/audio/test_audio_mixer.c
+    tests/audio/test_audio_spatial3d_defs.h
+    tests/audio/test_audio_spatial3d.h
+    tests/audio/test_audio_spatial3d.c
+    tests/audio/test_audio_engine_defs.h
+    tests/audio/test_audio_engine.h
+    tests/audio/test_audio_engine.c
 )
 
 target_link_libraries(engine_test_runner

@@ -131,12 +131,17 @@ add_library(engine_debug STATIC
     src/debug/telemetry_tracker.c
     src/debug/profiler_overlay.h
     src/debug/profiler_overlay.c
+    src/debug/replay_recorder.h
+    src/debug/replay_recorder.c
+    src/debug/replay_player.h
+    src/debug/replay_player.c
 )
 
 add_dependencies(engine_debug compliance_audit)
 
 target_link_libraries(engine_debug
     PUBLIC
+        engine_platform_input_audio
         engine_ui
         engine_data
         engine_foundation

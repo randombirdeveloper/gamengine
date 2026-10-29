@@ -24,7 +24,7 @@ Harden the 2D engine to commercial production quality through deterministic inpu
   - **Responsibility Scope**: Render toggleable diagnostic HUD through `UiCanvasPass` with 100% localized labels (`debug.overlay.frame_time`, `debug.overlay.draw_calls`, `debug.overlay.arena_usage`) toggled by a rebindable `ActionId` from `@config://input_bindings.cfg`.
   - **Mandatory Tests**: `tests/debug/test_profiler_overlay.h` & `.c`.
 
-- [ ] **`P7-T03` — Deterministic Input Stream Recorder & Bit-Exact Headless Replay Runner**
+- [x] **`P7-T03` — Deterministic Input Stream Recorder & Bit-Exact Headless Replay Runner**
   - **Deliverables**:
     - `src/debug/replay_recorder.h` & `.c`
     - `src/debug/replay_player.h` & `.c`

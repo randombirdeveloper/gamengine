@@ -112,7 +112,7 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_create_text(
     UiTextAlign align,
     uint32_t *out_idx)
 {
-    if (tree == NULL || transform == NULL || font == NULL || out_idx == NULL) {
+    if (tree == NULL || transform == NULL || out_idx == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     EngineResult res = ui_widget_tree_alloc_slot(tree, parent_idx, transform, UI_WIDGET_TYPE_TEXT, out_idx);

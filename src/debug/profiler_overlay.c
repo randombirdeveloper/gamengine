@@ -9,7 +9,7 @@ ENGINE_NODISCARD EngineResult profiler_overlay_init(
     I18nContext *i18n,
     const AssetFontAtlas *font)
 {
-    if (overlay == NULL || allocator == NULL || tracker == NULL || i18n == NULL) {
+    if (overlay == NULL || allocator == NULL || tracker == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     memset(overlay, (int)TELEMETRY_U32_ZERO, sizeof(ProfilerOverlay));

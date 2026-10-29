@@ -1,0 +1,27 @@
+#ifndef TESTS_DEBUG_TEST_REPLAY_PLAYER_DEFS_H
+#define TESTS_DEBUG_TEST_REPLAY_PLAYER_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_SUITE_REPLAY_PLAYER "test_replay_player"
+#define TEST_CASE_PLAYER_INIT_CLEANUP "test_replay_player_init_cleanup"
+#define TEST_CASE_PLAYER_CORRUPT_STREAM "test_replay_player_corrupt_stream"
+#define TEST_CASE_PLAYER_BIT_EXACT "test_replay_player_bit_exact"
+#define TEST_CASE_PLAYER_INVALID_ARGS "test_replay_player_invalid_args"
+
+#define TEST_PLAYER_U32_ZERO 0U
+#define TEST_PLAYER_U32_ONE 1U
+#define TEST_PLAYER_SEED 0xCAFEBABEULL
+#define TEST_PLAYER_INIT_CAP 64U
+#define TEST_PLAYER_TICK_COUNT 3600U
+#define TEST_PLAYER_EVENT_INTERVAL 30U
+#define TEST_PLAYER_ENTITY_COUNT 8U
+#define TEST_PLAYER_DT 0.016666667f
+#define TEST_PLAYER_INIT_VEL_X 1.0f
+#define TEST_PLAYER_INIT_VEL_Y -1.0f
+#define TEST_PLAYER_MOD_100 100U
+#define TEST_PLAYER_MOD_5 5U
+#define TEST_PLAYER_GARBAGE_SIZE 64
+#define TEST_PLAYER_GARBAGE_BYTE 0xAA
+
+#endif

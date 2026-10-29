@@ -1,5 +1,11 @@
 add_executable(engine_test_runner
     tests/test_main.c
+    tests/test_suites_foundation.h
+    tests/test_suites_foundation.c
+    tests/test_suites_system.h
+    tests/test_suites_system.c
+    tests/test_suites_world_render.h
+    tests/test_suites_world_render.c
     tests/framework/test_defs.h
     tests/framework/test_runner.h
     tests/framework/test_runner.c
@@ -170,24 +176,6 @@ add_executable(engine_test_runner
     tests/input/test_input_manager_defs.h
     tests/input/test_input_manager.h
     tests/input/test_input_manager.c
-    tests/audio/test_audio_backend_defs.h
-    tests/audio/test_audio_backend.h
-    tests/audio/test_audio_backend.c
-    tests/audio/backend_mock/test_mock_audio_backend_defs.h
-    tests/audio/backend_mock/test_mock_audio_backend.h
-    tests/audio/backend_mock/test_mock_audio_backend.c
-    tests/audio/backend_sdl3/test_sdl3_audio_backend_defs.h
-    tests/audio/backend_sdl3/test_sdl3_audio_backend.h
-    tests/audio/backend_sdl3/test_sdl3_audio_backend.c
-    tests/audio/test_audio_mixer_defs.h
-    tests/audio/test_audio_mixer.h
-    tests/audio/test_audio_mixer.c
-    tests/audio/test_audio_spatial3d_defs.h
-    tests/audio/test_audio_spatial3d.h
-    tests/audio/test_audio_spatial3d.c
-    tests/audio/test_audio_engine_defs.h
-    tests/audio/test_audio_engine.h
-    tests/audio/test_audio_engine.c
     tests/integration/test_headless_platform_input_audio_defs.h
     tests/integration/test_headless_platform_input_audio.h
     tests/integration/test_headless_platform_input_audio.c
@@ -197,6 +185,12 @@ add_executable(engine_test_runner
     tests/debug/test_profiler_overlay_defs.h
     tests/debug/test_profiler_overlay.h
     tests/debug/test_profiler_overlay.c
+    tests/debug/test_replay_recorder_defs.h
+    tests/debug/test_replay_recorder.h
+    tests/debug/test_replay_recorder.c
+    tests/debug/test_replay_player_defs.h
+    tests/debug/test_replay_player.h
+    tests/debug/test_replay_player.c
 )
 
 add_dependencies(engine_test_runner compliance_audit)
