@@ -23,6 +23,7 @@
 #include "game/test_dungeon_save.h"
 #include "game/test_dungeon_trap.h"
 #include "game/test_dungeon_combat.h"
+#include "game/test_dungeon_slash.h"
 
 void test_suites_game_register(TestRunner *runner)
 {
@@ -50,4 +51,5 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_save_register_suite(runner);
     test_dungeon_trap_register_suite(runner);
     test_dungeon_combat_register_suite(runner);
+    test_dungeon_slash_register_suite(runner);
 }
