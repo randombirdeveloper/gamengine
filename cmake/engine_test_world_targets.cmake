@@ -140,6 +140,9 @@ target_sources(engine_test_runner PRIVATE
     tests/audio/test_audio_engine_defs.h
     tests/audio/test_audio_engine.h
     tests/audio/test_audio_engine.c
+    tests/integration/test_vertical_slice_data_validation_defs.h
+    tests/integration/test_vertical_slice_data_validation.h
+    tests/integration/test_vertical_slice_data_validation.c
 )
 
 target_link_libraries(engine_test_runner

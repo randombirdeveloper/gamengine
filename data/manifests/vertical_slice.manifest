@@ -1,0 +1,23 @@
+[asset.hero_atlas]
+type = "sprite_atlas"
+uri = "@assets://atlases/hero.atlas"
+
+[asset.arena_tilemap]
+type = "tilemap"
+uri = "@assets://tilemaps/arena.tilemap"
+
+[asset.hero_walk_anim]
+type = "animation_clip"
+uri = "@assets://animations/hero_walk.anim"
+
+[asset.bgm_theme]
+type = "audio_wav"
+uri = "@assets://audio/bgm_theme.wav"
+
+[asset.coin_sfx]
+type = "audio_wav"
+uri = "@assets://audio/coin.wav"
+
+[asset.ui_font]
+type = "font_atlas"
+uri = "@assets://fonts/ui_font.fnt"

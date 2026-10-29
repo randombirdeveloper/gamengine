@@ -36,7 +36,7 @@ Harden the 2D engine to commercial production quality through deterministic inpu
 
 ## Track B — Responsibility: `ROLE-DATA` & `ROLE-SIM` (Data-Driven 2D Reference Vertical Slice)
 
-- [ ] **`P7-T04` — Complete Multi-Language (`en-US` & `tr-TR`) External Data Pack**
+- [x] **`P7-T04` — Complete Multi-Language (`en-US` & `tr-TR`) External Data Pack**
   - **Deliverables**:
     - `data/configs/` (complete validated production configs)
     - `data/locales/en-US.loc` & `data/locales/tr-TR.loc` (100% key parity including Turkish diacritics, plural forms, and reordered grammar tokens)

@@ -1,0 +1,8 @@
+#ifndef TESTS_INTEGRATION_TEST_VERTICAL_SLICE_DATA_VALIDATION_H
+#define TESTS_INTEGRATION_TEST_VERTICAL_SLICE_DATA_VALIDATION_H
+
+#include "framework/test_runner.h"
+
+void test_vertical_slice_data_validation_register_suite(TestRunner *runner);
+
+#endif
