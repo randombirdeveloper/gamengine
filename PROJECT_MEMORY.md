@@ -1,144 +1,162 @@
 # Game Engine Project Memory Bank
 
-## 1. Executive Project Summary
+## 1. Executive Identity and Architecture
 
-- **Engine Identity**: High-performance, modular ISO C17 (`-std=c17`) game engine with SDL3 platform/GPU backend and Ninja build system.
-- **Architectural Philosophy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`/`Mat4`, unified cameras, `SDL_GPU` RHI, Sparse-Set ECS, `Ray3` unprojection, 3D spatial audio).
-- **Current Completion Status**: Phases 1 through 12 implemented and verified. Phase 12 EngineBootstrap, EngineSubsystems, and runtime loop active.
-- **Test Invariants**: 160 suites, 341 cases, 581,495 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings under `-Werror`).
+- **Engine Standard**: Pure ISO C17 (`-std=c17`), zero compiler warnings under `-Werror` / `/WX`, zero global mutable state, zero magic literals.
+- **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
+- **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
+- **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
+- **Subsystem Milestone**: Phases 1 through 12 implemented and verified. Phase 12 runtime loop with `EngineBootstrap` and `EngineSubsystems` active.
+- **Test Metrics**: 161 suites, 344 cases, 581,543 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
-## 2. Toolchain and Build Environment
+## 2. Toolchain, Presets, and Operational Commands
 
-- **C Compiler**: GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT).
-- **Build Generator**: Ninja 1.13.2.
-- **Toolchain Location**: `C:\Users\Syrox\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin`.
-- **CMake**: Version 3.26+ at `C:\Program Files\CMake\bin\cmake.exe`.
-- **Media / Hardware Layer**: SDL3 prebuilt MinGW binary distribution fetched via CMake `_deps/sdl3_mingw_prebuilt-src`.
-- **Presets Defined** (`CMakePresets.json`):
-  - `ninja-debug`: Debug build (`-g`), sanitizers off.
+- **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.
+- **Build Tools**: Ninja 1.13.2, CMake 3.26+ at `C:\Program Files\CMake\bin`.
+- **SDL3 Distribution**: MinGW binary distribution fetched via CMake `_deps/sdl3_mingw_prebuilt-src`.
+- **Defined Presets** (`CMakePresets.json`):
+  - `ninja-debug`: Debug symbols (`-g`), assertions active, sanitizers off.
   - `ninja-asan-ubsan`: AddressSanitizer and UndefinedBehaviorSanitizer enabled.
   - `ninja-headless-ci`: Automated test suite in headless mode.
-  - `ninja-release`: Optimized release build with IPO/LTO.
-- **Primary Commands**:
+  - `ninja-release`: Release optimizations (`-O3`), IPO/LTO active.
+- **Operational Commands**:
   - Build: `ninja -C build/ninja-debug`
-  - Test: `ctest --test-dir build/ninja-debug --output-on-failure`
-  - Test Binary: `.\build\ninja-debug\engine_test_runner.exe`
-  - Compliance: `powershell -ExecutionPolicy Bypass -File .agents/skills/rule-compliance-auditor/scripts/verify_compliance.ps1`
+  - Run All Tests: `ctest --test-dir build/ninja-debug --output-on-failure`
+  - Direct Test Binary: `.\build\ninja-debug\engine_test_runner.exe`
+  - Suite Filter: `.\build\ninja-debug\engine_test_runner.exe --suite=<name>`
+  - Compliance Gate: `powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/rule-compliance-auditor/scripts/verify_compliance.ps1`
 
 ---
 
-## 3. Subsystem Domain Topology
+## 3. Subsystem Domain Topology (18 Domains)
 
-```
-src/
-├── main.c                     (Bootstrap entrypoint <= 30 lines)
-├── core/                      (App lifecycle, EngineResult, string_view, fnv1a, clocks)
-├── memory/                    (Allocators: OS, Tracking, Failing, Arena, Frame, Pool, Freelist)
-├── containers/                (Handle, DenseArray, SlotMap, HashTable, StringIntern, RingBuffer)
-├── math/                      (Vec2/3/4, Quat, Mat4, AABB3, Ray3, Frustum, Transform3D, Transform2D)
-├── log/                       (LogContext, LogSinkMemory, LogSinkVfs)
-├── vfs/                       (VFS path routing, OS/Archive/Mock backends, mount tables)
-├── config/                    (Lexer, parser, schema validation, typed store, live reload)
-├── i18n/                      (UTF-8 validator, plural rules, translation catalogs, formatter)
-├── platform/                  (Windowing, events, SDL3 backend, Mock platform)
-├── input/                     (Device state, action mappings, config loader, input manager)
-├── audio/                     (Mixer, 3D spatializer, audio engine, SDL3 & Mock backends)
-├── renderer/
-│   ├── rhi/                   (RhiDevice abstraction, command lists, pipeline states)
-│   ├── backend_sdl_gpu/       (SDL_GPU device, pipelines, resources, swapchains, transfers, executor)
-│   ├── backend_mock_rhi/      (Headless MockRHI device, recorder, mock buffers)
-│   ├── core/                  (CameraSystem, MaterialCache, RenderQueue, RenderGraph, RenderExtract)
-│   ├── passes_2d/             (SpriteBatch, Tilemap, Debug2D, SpriteAnimator, Camera2D)
-│   └── passes_3d/             (Mesh3D, Light3D, ShadowDepth, ForwardLit, Skybox, Debug3D, Camera3D)
-├── ui/                        (Text shaper, anchor layout, widget tree, UI render pass)
-├── physics/
-│   ├── common/                (Collision layers, raycast hit structures, physics_ecs_bridge)
-│   ├── physics_2d/            (Collider2D, BroadphaseGrid2D, Narrowphase2D, Solver2D, World2D)
-│   └── physics_3d/            (Collider3D, BroadphaseBVH3D, Narrowphase3D, Solver3D, World3D)
-├── ecs/                       (SparseSet, EntityPool, Query, CommandBuffer, Scheduler, World, TransformSystem)
-├── scene/                     (Property reflection, hierarchy, serializer, manager)
-├── assets/                    (Manifest, registry, loader table, 10 asset format loaders)
-└── debug/                     (Telemetry tracker, profiler overlay, replay recorder/player)
-```
-
----
-
-## 4. Module Inventory by Directory
-
-| Domain | C Files | H Files | Key Modules |
+| Domain | C/H | Primary Structs | Architectural Responsibility |
 | :--- | :--- | :--- | :--- |
-| `src/core` | 6 | 13 | `engine_app`, `engine_result`, `string_view`, `hash_fnv1a`, `clock_source`, `time_accumulator` |
-| `src/memory` | 8 | 9 | `allocator`, `os_memory_backend`, `tracking_allocator`, `failing_allocator`, `linear_arena`, `frame_arena`, `pool_allocator`, `freelist_allocator` |
-| `src/containers` | 6 | 12 | `handle`, `dense_array`, `slot_map`, `hash_table`, `string_intern`, `ring_buffer` |
-| `src/math` | 12 | 13 | `scalar_ops`, `random_pcg`, `vec2`, `vec3`, `vec4`, `quat`, `mat4`, `aabb3`, `ray3`, `frustum`, `transform3d`, `transform2d_adapter` |
-| `src/log` | 3 | 4 | `log_context`, `log_sink_memory`, `log_sink_vfs` |
-| `src/vfs` | 7 | 8 | `vfs_path`, `vfs_backend`, `vfs_backend_os`, `vfs_backend_archive`, `vfs_backend_mock`, `vfs_archive_format`, `vfs_context` |
-| `src/config` | 6 | 8 | `config_lexer`, `config_parser`, `config_schema`, `config_number`, `config_store`, `config_watcher` |
-| `src/i18n` | 6 | 7 | `i18n_utf8`, `i18n_plural`, `i18n_catalog`, `i18n_manifest`, `i18n_formatter`, `i18n_context` |
-| `src/platform` | 5 | 7 | `platform_window`, `platform_events`, `sdl3_platform_backend`, `sdl3_event_translator`, `mock_platform_backend` |
-| `src/input` | 4 | 5 | `input_device_state`, `input_action_map`, `input_binding_loader`, `input_manager` |
-| `src/audio` | 6 | 7 | `audio_backend`, `audio_mixer`, `audio_spatial3d`, `audio_engine`, `sdl3_audio_backend`, `mock_audio_backend` |
-| `src/renderer` | 34 | 44 | RHI, SDL_GPU, MockRHI, camera system, render graph, render extract, 2D passes, 3D passes |
-| `src/ui` | 4 | 5 | `ui_text_shaper`, `ui_layout`, `ui_widget_tree`, `ui_render_pass` |
-| `src/physics` | 13 | 16 | Collision layers, physics_ecs_bridge, 2D physics, 3D physics |
-| `src/ecs` | 7 | 8 | `ecs_sparse_set`, `ecs_entity_pool`, `ecs_query`, `ecs_command_buffer`, `ecs_scheduler`, `ecs_world`, `ecs_transform_system` |
-| `src/scene` | 4 | 5 | `property_reflection`, `scene_hierarchy`, `scene_serializer`, `scene_manager` |
-| `src/assets` | 15 | 23 | `asset_manifest`, `asset_registry`, `asset_loader_table`, 10 asset loaders (texture, atlas, shader, wav, tilemap, mesh_3d, etc.) |
-| `src/debug` | 4 | 5 | `telemetry_tracker`, `profiler_overlay`, `replay_recorder`, `replay_player` |
+| `src/core` | 6/13 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks |
+| `src/memory` | 8/9 | `Allocator`, `OsMemoryBackend`, `TrackingAllocator`, `LinearArena`, `FrameArena`, `PoolAllocator`, `FreelistAllocator` | Zero direct OS heap calls, per-frame O(1) reset, OOM test sweeps |
+| `src/containers` | 6/12 | `Handle`, `DenseArray`, `SlotMap`, `HashTable`, `StringIntern`, `RingBuffer` | Generational indexing (32b index / 24b gen / 8b type), Robin Hood hashing |
+| `src/math` | 12/13 | `Vec2/3/4`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `Transform3D`, `Transform2D` | Unified SIMD/scalar math, TRS matrices, raycasts, bounding volumes |
+| `src/log` | 3/4 | `LogContext`, `LogSinkMemory`, `LogSinkVfs` | Severity routing, buffered thread-safe sinks, zero heap per log |
+| `src/vfs` | 7/8 | `VfsContext`, `VfsPath`, `VfsBackendOs`, `VfsBackendMock`, `VfsBackendArchive` | Virtual mount dispatch (`@config`, `@locales`, `@assets`, `@scenes`, `@user`) |
+| `src/config` | 6/8 | `ConfigStore`, `ConfigLexer`, `ConfigParser`, `ConfigSchema`, `ConfigWatcher` | Typed configuration store (bool, int64, float64, str, tuple, arr), hot reload |
+| `src/i18n` | 6/7 | `I18nContext`, `I18nCatalog`, `I18nManifest`, `I18nFormatter`, `I18nUtf8` | UTF-8 validator, locale lookup (`en-US`, `tr-TR`), plural categories |
+| `src/platform` | 5/7 | `PlatformWindow`, `PlatformBackendVTable`, `Sdl3PlatformBackend`, `MockPlatformBackend` | Abstract windowing, DPI, event pump, headless mocks |
+| `src/input` | 4/5 | `InputManager`, `InputActionMap`, `InputDeviceState`, `InputBindingLoader` | Action chord mapping, analog deadzones, multi-device input state |
+| `src/audio` | 6/7 | `AudioEngine`, `AudioMixer`, `AudioSpatial3D`, `Sdl3AudioBackend`, `MockAudioBackend` | 3D spatial attenuation (rolloff models), bus mixing, stream output |
+| `src/renderer` | 34/44 | `RhiDevice`, `RenderGraph`, `RenderQueue`, `CameraSystem`, `MaterialCache`, passes | RHI isolation, SDL_GPU pipelines, 2D sprite/tilemap, 3D shadow/PBR |
+| `src/ui` | 4/5 | `UiWidgetTree`, `UiLayout`, `UiTextShaper`, `UiRenderPass` | Flex/anchor layout, font glyph shaping, Turkish Unicode, batch draw |
+| `src/physics` | 13/16 | `World2D`, `World3D`, `PhysicsEcsBridge`, `Collider2D/3D`, `BroadphaseGrid2D/BVH3D` | 2D/3D dual simulation, collision matrix, raycasts, impulse solvers |
+| `src/ecs` | 7/8 | `EcsWorld`, `EcsSparseSet`, `EcsEntityPool`, `EcsQuery`, `EcsScheduler`, `TransformSystem` | Cache-friendly archetype/sparse-set ECS, deferred command buffers |
+| `src/scene` | 4/5 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection` | Node trees, parent-child transforms, text/binary scene serialization |
+| `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
+| `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
 
 ---
 
-## 5. External Assets and Configuration Maps
+## 4. Canonical Core APIs and Types
 
-- **Mount Table**: `data/bootstrap/mounts.cfg` (`@config`, `@locales`, `@assets`, `@user`, `@save`).
-- **Configuration Files** (`data/configs/`):
-  - `engine.cfg`: Core loop, window size, headless flag, tick rate.
-  - `audio.cfg`: Master volume, channel count, device settings.
-  - `input_bindings.cfg`: Keyboard, mouse, gamepad action mappings.
-  - `memory.cfg`: Default arena and pool size budgets.
-  - `physics.cfg`: 2D/3D fixed timestep, gravity, solver iteration limits.
-  - `renderer.cfg`: VSync, resolution, RHI backend selection, MSAA.
-  - `user.cfg`: User overrides and player preferences.
-- **Locales** (`data/locales/`):
-  - `en-US.loc`, `tr-TR.loc`, indexed by `locale_manifest.cfg`.
-- **Manifests** (`data/manifests/`):
-  - `shaders.manifest`: Shader stage bindings and layouts.
-  - `vertical_slice.manifest`: Composite demo asset bindings.
-- **Scenes** (`data/scenes/`):
-  - `vertical_slice_2d.scene`: Playable 2D vertical slice scene.
-  - `vertical_slice_3d.scene`: Hybrid 3D expansion reference scene.
-- **Shaders** (`data/shaders/`):
-  - `sprite_batch.vert.glsl` / `sprite_batch.frag.glsl`
-  - `shadow_depth.vert.glsl` / `shadow_depth.frag.glsl`
-  - `mesh_forward_pbr.vert.glsl` / `mesh_forward_pbr.frag.glsl`
-  - `skybox.vert.glsl` / `skybox.frag.glsl`
+- `EngineResult`: `ENGINE_RESULT_OK` (0), `ENGINE_RESULT_ERR_INVALID_ARGUMENT`, `ENGINE_RESULT_ERR_OUT_OF_MEMORY`, `ENGINE_RESULT_ERR_NOT_FOUND`, `ENGINE_RESULT_ERR_CAPACITY_EXCEEDED`, `ENGINE_RESULT_ERR_IO_FAILURE`.
+- `Allocator`: Injected pointer; functions `allocator_alloc`, `allocator_alloc_zeroed`, `allocator_realloc`, `allocator_free`.
+- `StringView`: Non-owning view `{ const char *bytes; size_t length_bytes; }`; `string_view_from_cstr`, `string_view_from_parts`, `string_view_equals`, `string_view_slice`.
+- `Handle`: 64-bit packed identifier (32-bit slot index, 24-bit generation, 8-bit resource type tag); `handle_is_valid`, `handle_pack_u64`, `handle_unpack_u64`.
+- `Transform3D`: Unified spatial transform `{ Vec3 position; Quat rotation; Vec3 scale; }`; converts to `Mat4` via `mat4_trs(pos, rot, scale)`.
+- `ComponentDescriptor`: `{ const char *name; size_t size; size_t alignment; }`; registered via `ecs_world_register_component`.
 
 ---
 
-## 6. Mandatory Constitutional Invariants
+## 5. Runtime Execution and Frame Pipeline
 
-1. **Zero Comments**: Absolute prohibition of `//`, `/*`, `*/`, `#` comments in scripts, or HTML comments in Markdown.
-2. **300-Line Ceiling**: Every `.c`, `.h`, `.md`, `.cmake`, or `.ps1` file must be `<= 300` physical lines.
-3. **1:1 Pairing**: Every `.c` file has an identically named `.h` file in the same directory (except `src/main.c`).
-4. **1:1 Test Mirror**: Every `src/<domain>/<module>.c` must have `tests/<domain>/test_<module>.c` and `.h`.
-5. **Zero Magic Literals**: All numbers, strings, and masks live in `*_defs.h` via `#define` or `enum`.
-6. **Allocator Injection**: Zero direct OS heap calls (`malloc`/`free`) outside `os_memory_backend.c`.
-7. **SDL3 Isolation**: `<SDL3/...>` only allowed in `backend_sdl3` and `backend_sdl_gpu` folders.
-8. **Dimension Agnosticism**: Core interfaces remain 3D-ready (`Vec3`, `Quat`, `Mat4`, `Ray3`, `RhiDevice`).
-9. **Automatic Git Commit**: Every modifying turn must pass compliance and create an atomic Conventional Commit.
+- **Monotonic Clocks**: `clock_source_now_ticks` computes high-resolution nanosecond delta time.
+- **Frame Arena Reset**: `frame_arena_begin_frame` resets transient scratch allocator in O(1) time.
+- **Event Dispatch**: `platform_window_poll_events` drains window and OS events into `InputManager`.
+- **Fixed Timestep Accumulator**: `time_accumulator_update` steps fixed physics ticks (60Hz default, 16.66ms).
+- **Physics ECS Bridge**: `physics_ecs_bridge_step_2d` and `step_3d` resolve collisions and update `Transform3D`.
+- **Transform Propagation**: `ecs_transform_system_update` normalizes quaternions and cascades world matrices.
+- **Camera Updates**: `camera_controller_2d_update` / `3d` updates view and projection matrices.
+- **Spatial Audio**: `audio_engine_update` computes listener orientation and emitter attenuation.
+- **Render Extraction**: `render_extract_system` extracts active sprites and meshes into `RenderQueue`.
+- **Render Graph Submission**: Passes execute in DAG topological order, recording and submitting to `RhiDevice`.
 
 ---
 
-## 7. Memory Maintenance and Update Protocol
+## 6. Memory Model and Allocator Contracts
 
-To ensure token efficiency across agent sessions without repeated full-repo file scans:
+- `OsMemoryBackend`: Exclusive point of OS heap calls; manages aligned system allocations.
+- `TrackingAllocator`: Monitors active bytes, peak watermark, allocation count; catches leaks and double frees.
+- `FailingAllocator`: Injects synthetic OOM on exact N-th call for 100% deterministic failure testing.
+- `LinearArena`: Scratch memory with fast pointer bump and checkpoint rollback.
+- `FrameArena`: 2MB per-frame scratch memory reset at frame start; zero allocations in hot loop.
+- `PoolAllocator`: Fixed-stride O(1) chunk allocation with 64-byte SIMD alignment.
+- `FreelistAllocator`: Variable-size allocations with boundary-tag block coalescing.
 
-1. **Turn Kickoff (Read First)**: Read `PROJECT_MEMORY.md` immediately upon starting a turn to acquire full architectural context.
-2. **Avoid Redundant Scans**: Do not execute recursive filesystem discovery or search loops when answers already exist in this memory bank.
-3. **Turn Completion (Update & Sync)**: When any module, file, config, test, or milestone is created, altered, or deleted:
-   - Update line counts, file metrics, or module tables in `PROJECT_MEMORY.md`.
-   - Update test suite metrics (`160` suites / `341` cases) if tests are added.
-   - Keep `PROJECT_MEMORY.md` under the strict `300`-line limit.
-   - Commit `PROJECT_MEMORY.md` alongside code changes in the turn's atomic Git commit.
+---
+
+## 7. VFS Mounts, Configs, and Localization Mapping
+
+- **Mount Table**:
+  - `config` -> `data/configs/` (`engine.cfg`, `audio.cfg`, `physics.cfg`, `renderer.cfg`, `input_bindings.cfg`, `memory.cfg`, `user.cfg`)
+  - `locales` -> `data/locales/` (`locale_manifest.cfg`, `en-US.loc`, `tr-TR.loc`)
+  - `assets` -> `data/assets/` (textures, sounds, models, atlases, tilemaps, fonts)
+  - `scenes` -> `data/scenes/` (`vertical_slice_2d.scene`, `vertical_slice_3d.scene`)
+  - `user` -> `data/user/` (save states, user overrides)
+- **URI Format**: Logical URI `@scheme://relative/path` validated by `vfs_path_parse_uri`.
+- **Mount API Invariant**: Plain scheme string passed to `vfs_context_mount` (`"config"` not `"@config"`).
+- **Config Store**: Hierarchical dot-separated keys (`engine.window.width`), typed values (`int64`, `float64`, `bool`, `string`, `tuple`, `array`).
+- **I18N**: Keyed by `LOCALE_KEY_*` constants, UTF-8 validated, plural category evaluation (`one`, `other`).
+
+---
+
+## 8. ECS Components, RHI Passes, and Physics Pipeline
+
+- **Component Registry**:
+  - `Transform3D`: Position (`Vec3`), Rotation (`Quat`), Scale (`Vec3`).
+  - `Sprite2DComponent`: Texture handle, UV min/max (`Vec2`), size (`Vec2`), color (`Vec4`), layer, z-order.
+  - `StaticMesh3DComponent`: Mesh asset ID (`uint32_t`), material ID (`uint32_t`), shadow casting flag.
+  - `CameraComponent`: Orthographic/Perspective, FOV/ortho size, near, far, aspect ratio.
+  - `Light3DComponent`: Directional/Point/Spot, color (`Vec3`), intensity, attenuation range.
+  - `RigidBody2D` / `Collider2D`: Dynamic/Static/Kinematic, mass, friction, restitution, Circle/Box/Capsule shapes.
+  - `RigidBody3D` / `Collider3D`: 3D linear/angular velocity, inertia tensor, Sphere/Box/Capsule colliders.
+- **Render Passes & Shaders**:
+  - 2D: `SpriteBatchPass` (instanced quads, texture sort), `TilemapPass` (chunked culling), `Debug2DPass`.
+  - 3D: `ShadowDepthPass` (depth map), `ForwardLitPass` (PBR ambient/dir/point), `SkyboxPass`, `Debug3DPass`.
+  - Shaders (`data/shaders/`): `sprite_batch`, `shadow_depth`, `mesh_forward_pbr`, `skybox`.
+- **Physics Simulation**:
+  - 2D: Uniform spatial hash broadphase, SAT/Circle narrowphase, sequential impulse solver.
+  - 3D: Dynamic BVH broadphase, GJK/EPA/primitive narrowphase, constraint solver.
+
+---
+
+## 9. Audio, UI, and Asset Architecture
+
+- **Audio Specs**: 48,000 Hz, 32-bit float stereo; 3D inverse-distance attenuation rolloff, multi-bus mixer.
+- **UI System**: Anchor-based layout with min/max bounds; UTF-8 text shaper with Turkish glyph coverage; batch quad render.
+- **Asset Pipeline**: 10 binary format loaders (`texture`, `atlas`, `shader`, `wav`, `tilemap`, `mesh_3d`, `font`, `material`, `scene`, `package`).
+- **Scene Graph**: Transform hierarchies, component serialization, slot-map entity persistence.
+- **Telemetry & Debug**: Ring-buffer frame timings, profiler HUD overlay, bit-exact replay stream serialization.
+
+---
+
+## 10. Test Framework and Verification Fixtures
+
+- **Test Architecture**: 161 suites, 344 cases, 581,543 assertions with zero leaks across all nominal and failure paths.
+- **Core Fixtures**:
+  - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
+  - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.
+  - `fixture_vfs_create_mock`: In-memory isolated virtual filesystem with mock mount tables.
+  - `fixture_rhi_create_mock`: Headless mock GPU device recording calls without hardware dependency.
+
+---
+
+## 11. Constitutional Invariants and Maintenance Protocol
+
+- **Zero Comments**: Absolute prohibition of `//`, `/*`, `*/`, `#` comments in scripts, or HTML comments in Markdown.
+- **300-Line Ceiling**: Every `.c`, `.h`, `.md`, `.cmake`, or `.ps1` file must be `<= 300` physical lines.
+- **1:1 Pairing**: Every `.c` file has an identically named `.h` file in the same directory (except `src/main.c`).
+- **1:1 Test Mirror**: Every `src/<domain>/<module>.c` must have `tests/<domain>/test_<module>.c` and `.h`.
+- **Zero Magic Literals**: All numbers, strings, and masks live in `*_defs.h` via `#define` or `enum`.
+- **Allocator Injection**: Zero direct OS heap calls (`malloc`/`free`) outside `os_memory_backend.c`.
+- **SDL3 Isolation**: `<SDL3/...>` only allowed in `backend_sdl3` and `backend_sdl_gpu` folders.
+- **Dimension Agnosticism**: Core interfaces remain 3D-ready (`Vec3`, `Quat`, `Mat4`, `Ray3`, `RhiDevice`).
+- **Maintenance Protocol**: Read `PROJECT_MEMORY.md` at turn kickoff; update metrics, tables, and invariants before committing; never bypass compliance or leave dirty Git tree.

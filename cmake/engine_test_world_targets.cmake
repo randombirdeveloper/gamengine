@@ -83,6 +83,9 @@ target_sources(engine_test_runner PRIVATE
     tests/assets/test_asset_registry_defs.h
     tests/assets/test_asset_registry.h
     tests/assets/test_asset_registry.c
+    tests/assets/test_asset_hot_reload_watcher_defs.h
+    tests/assets/test_asset_hot_reload_watcher.h
+    tests/assets/test_asset_hot_reload_watcher.c
     tests/assets/test_loader_texture_defs.h
     tests/assets/test_loader_texture.h
     tests/assets/test_loader_texture.c

@@ -2,6 +2,7 @@
 #include "assets/test_asset_loader_table.h"
 #include "assets/test_asset_manifest.h"
 #include "assets/test_asset_registry.h"
+#include "assets/test_asset_hot_reload_watcher.h"
 #include "assets/test_loader_animation_clip.h"
 #include "assets/test_loader_audio_wav.h"
 #include "assets/test_loader_font_atlas.h"
@@ -119,6 +120,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_loader_material_3d_register_suite(runner);
     test_loader_cubemap_register_suite(runner);
     test_asset_registry_register_suite(runner);
+    test_asset_hot_reload_watcher_register_suite(runner);
 
     test_vfs_config_i18n_pipeline_register_suite(runner);
     test_headless_platform_input_audio_register_suite(runner);

@@ -96,6 +96,9 @@ add_library(engine_assets STATIC
     src/assets/asset_manifest.c
     src/assets/asset_registry.h
     src/assets/asset_registry.c
+    src/assets/asset_hot_reload_watcher_defs.h
+    src/assets/asset_hot_reload_watcher.h
+    src/assets/asset_hot_reload_watcher.c
     src/assets/loader_raw_binary.h
     src/assets/loader_raw_binary.c
     src/assets/loader_audio_wav.h
