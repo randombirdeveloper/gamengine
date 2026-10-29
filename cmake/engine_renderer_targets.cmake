@@ -113,3 +113,30 @@ target_link_libraries(engine_passes_2d
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_ui STATIC
+    src/ui/ui_defs.h
+    src/ui/ui_text_shaper.h
+    src/ui/ui_text_shaper.c
+    src/ui/ui_layout.h
+    src/ui/ui_layout.c
+    src/ui/ui_widget_tree.h
+    src/ui/ui_widget_tree.c
+    src/ui/ui_render_pass.h
+    src/ui/ui_render_pass.c
+)
+
+add_dependencies(engine_ui compliance_audit)
+
+target_link_libraries(engine_ui
+    PUBLIC
+        engine_renderer_core
+        engine_passes_2d
+        engine_assets
+        engine_data
+        engine_rhi
+        engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

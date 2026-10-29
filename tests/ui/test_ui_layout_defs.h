@@ -1,0 +1,16 @@
+#ifndef TESTS_UI_TEST_UI_LAYOUT_DEFS_H
+#define TESTS_UI_TEST_UI_LAYOUT_DEFS_H
+
+#define TEST_UI_LAYOUT_SUITE "ui.layout"
+#define TEST_UI_LAYOUT_CASE_ANCHORS "layout_anchors_and_pivot"
+#define TEST_UI_LAYOUT_CASE_FLEX "layout_flex_arrangement"
+
+#define TEST_LAYOUT_PARENT_W 800.0f
+#define TEST_LAYOUT_PARENT_H 600.0f
+#define TEST_LAYOUT_WIDGET_W 200.0f
+#define TEST_LAYOUT_WIDGET_H 100.0f
+#define TEST_LAYOUT_CHILD_COUNT 3U
+#define TEST_LAYOUT_SPACING 10.0f
+#define TEST_LAYOUT_PADDING 5.0f
+
+#endif

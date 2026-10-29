@@ -65,6 +65,18 @@ target_sources(engine_test_runner PRIVATE
     tests/integration/test_headless_rhi_render_graph_defs.h
     tests/integration/test_headless_rhi_render_graph.h
     tests/integration/test_headless_rhi_render_graph.c
+    tests/ui/test_ui_text_shaper_defs.h
+    tests/ui/test_ui_text_shaper.h
+    tests/ui/test_ui_text_shaper.c
+    tests/ui/test_ui_layout_defs.h
+    tests/ui/test_ui_layout.h
+    tests/ui/test_ui_layout.c
+    tests/ui/test_ui_widget_tree_defs.h
+    tests/ui/test_ui_widget_tree.h
+    tests/ui/test_ui_widget_tree.c
+    tests/ui/test_ui_render_pass_defs.h
+    tests/ui/test_ui_render_pass.h
+    tests/ui/test_ui_render_pass.c
 )
 
 target_link_libraries(engine_test_runner
@@ -74,4 +86,5 @@ target_link_libraries(engine_test_runner
         engine_backend_sdl_gpu
         engine_renderer_core
         engine_passes_2d
+        engine_ui
 )

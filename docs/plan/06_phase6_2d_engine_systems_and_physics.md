@@ -28,7 +28,7 @@ Deliver the complete, production-ready 2D game engine capabilities—instanced s
   - **Responsibility Scope**: Partition multi-layer 2D tilemaps into spatial chunks (`chunk_size_tiles` from `@config://renderer.cfg`), cache static chunk vertex buffers on GPU, rebuild dirty chunks incrementally on tile mutation, and frustum-cull chunks via `AABB3` + `RhiTexture` `2D_ARRAY` sampling (zero UV seam bleeding).
   - **Mandatory Tests**: `tests/renderer/passes_2d/test_tilemap_pass.h` & `.c`.
 
-- [ ] **`P6-T03` — UTF-8 Text Shaper, Resolution-Independent UI Layout & `UiCanvasPass`**
+- [x] **`P6-T03` — UTF-8 Text Shaper, Resolution-Independent UI Layout & `UiCanvasPass`**
   - **Deliverables**:
     - `src/ui/ui_defs.h`
     - `src/ui/ui_text_shaper.h` & `.c`

@@ -1,0 +1,101 @@
+#ifndef UI_UI_WIDGET_TREE_H
+#define UI_UI_WIDGET_TREE_H
+
+#include "assets/asset_defs.h"
+#include "containers/string_intern_defs.h"
+#include "core/compiler_attributes.h"
+#include "core/engine_result.h"
+#include "i18n/i18n_context.h"
+#include "memory/allocator.h"
+#include "renderer/rhi/rhi_types.h"
+#include "ui/ui_defs.h"
+#include "ui/ui_text_shaper.h"
+
+typedef struct UiWidget {
+    uint32_t index;
+    uint32_t parent_index;
+    uint32_t children[UI_MAX_CHILDREN];
+    uint32_t child_count;
+    UiWidgetType type;
+    UiTransform transform;
+    UiRect computed_rect;
+    bool visible;
+    bool active;
+    bool dirty;
+    Vec4 color;
+    RhiTextureHandle texture;
+    UiNineSlice nine_slice;
+    bool is_nine_slice;
+    bool has_texture;
+    StringId locale_key_id;
+    I18nFormatParam params[UI_MAX_PARAM_COUNT];
+    uint32_t param_count;
+    const AssetFontAtlas *font;
+    UiTextAlign align;
+    UiShapedText shaped;
+} UiWidget;
+
+typedef struct UiWidgetTree {
+    Allocator *allocator;
+    I18nContext *i18n;
+    uint32_t last_locale_gen;
+    UiWidget widgets[UI_MAX_WIDGETS];
+    uint32_t widget_count;
+} UiWidgetTree;
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_init(
+    UiWidgetTree *tree,
+    Allocator *allocator,
+    I18nContext *i18n);
+
+EngineResult ui_widget_tree_cleanup(
+    UiWidgetTree *tree);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_create_panel(
+    UiWidgetTree *tree,
+    uint32_t parent_idx,
+    const UiTransform *transform,
+    Vec4 bg_color,
+    uint32_t *out_idx);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_create_nine_slice(
+    UiWidgetTree *tree,
+    uint32_t parent_idx,
+    const UiTransform *transform,
+    RhiTextureHandle texture,
+    UiNineSlice slice,
+    Vec4 color,
+    uint32_t *out_idx);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_create_text(
+    UiWidgetTree *tree,
+    uint32_t parent_idx,
+    const UiTransform *transform,
+    StringId key_id,
+    const AssetFontAtlas *font,
+    Vec4 color,
+    UiTextAlign align,
+    uint32_t *out_idx);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_set_text_params(
+    UiWidgetTree *tree,
+    uint32_t widget_idx,
+    const I18nFormatParam *params,
+    uint32_t count);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_update_layout(
+    UiWidgetTree *tree,
+    float canvas_w,
+    float canvas_h);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_find_at_point(
+    const UiWidgetTree *tree,
+    Vec2 pt,
+    uint32_t *out_idx);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_get(
+    const UiWidgetTree *tree,
+    uint32_t idx,
+    const UiWidget **out_widget);
+
+#endif

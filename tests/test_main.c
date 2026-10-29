@@ -113,6 +113,10 @@
 #include "renderer/passes_2d/test_sprite_batch_pass.h"
 #include "renderer/passes_2d/test_tilemap_component.h"
 #include "renderer/passes_2d/test_tilemap_pass.h"
+#include "ui/test_ui_text_shaper.h"
+#include "ui/test_ui_layout.h"
+#include "ui/test_ui_widget_tree.h"
+#include "ui/test_ui_render_pass.h"
 
 int main(int argc, char **argv)
 {
@@ -248,6 +252,10 @@ int main(int argc, char **argv)
     test_tilemap_component_register_suite(&runner);
     test_tilemap_pass_register_suite(&runner);
     test_headless_rhi_render_graph_register_suite(&runner);
+    test_ui_text_shaper_register_suite(&runner);
+    test_ui_layout_register_suite(&runner);
+    test_ui_widget_tree_register_suite(&runner);
+    test_ui_render_pass_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }
