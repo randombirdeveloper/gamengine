@@ -83,3 +83,27 @@ target_link_libraries(engine_scene
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_assets STATIC
+    src/assets/asset_defs.h
+    src/assets/asset_loader_table.h
+    src/assets/asset_loader_table.c
+    src/assets/asset_manifest.h
+    src/assets/asset_manifest.c
+    src/assets/asset_registry.h
+    src/assets/asset_registry.c
+    src/assets/loader_raw_binary.h
+    src/assets/loader_raw_binary.c
+    src/assets/loader_audio_wav.h
+    src/assets/loader_audio_wav.c
+)
+
+add_dependencies(engine_assets compliance_audit)
+
+target_link_libraries(engine_assets
+    PUBLIC
+        engine_data
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

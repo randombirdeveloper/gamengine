@@ -195,6 +195,7 @@ add_dependencies(engine_app compliance_audit)
 
 target_link_libraries(engine_app
     PRIVATE
+        engine_assets
         engine_scene
         engine_ecs
         engine_math

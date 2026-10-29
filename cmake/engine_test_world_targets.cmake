@@ -65,9 +65,25 @@ target_sources(engine_test_runner PRIVATE
     tests/scene/test_scene_manager_defs.h
     tests/scene/test_scene_manager.h
     tests/scene/test_scene_manager.c
+    tests/assets/test_asset_manifest_defs.h
+    tests/assets/test_asset_manifest.h
+    tests/assets/test_asset_manifest.c
+    tests/assets/test_asset_loader_table_defs.h
+    tests/assets/test_asset_loader_table.h
+    tests/assets/test_asset_loader_table.c
+    tests/assets/test_loader_raw_binary_defs.h
+    tests/assets/test_loader_raw_binary.h
+    tests/assets/test_loader_raw_binary.c
+    tests/assets/test_loader_audio_wav_defs.h
+    tests/assets/test_loader_audio_wav.h
+    tests/assets/test_loader_audio_wav.c
+    tests/assets/test_asset_registry_defs.h
+    tests/assets/test_asset_registry.h
+    tests/assets/test_asset_registry.c
 )
 
 target_link_libraries(engine_test_runner
     PRIVATE
+        engine_assets
         engine_scene
 )

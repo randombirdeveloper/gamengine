@@ -63,7 +63,7 @@ Build the dimension-agnostic spatial and data-oriented simulation core: SIMD-ali
   - **Responsibility Scope**: Topologically sorted parent-to-child `Mat4` world propagation (supporting mixed 2D and 3D nodes!) and generic `ComponentReflectionDesc` table-driven `.scene` loader/saver via VFS `@scenes://` with entity-ID remapping and schema version checks.
   - **Mandatory Tests**: `tests/scene/test_scene_hierarchy.c`, `test_property_reflection.c`, `test_scene_serializer.c`, `test_scene_manager.c` (with `.h` pairs).
 
-- [ ] **`P4-T06` — Polymorphic `AssetRegistry`, Manifest Resolver & Hot-Reload Lifecycle**
+- [x] **`P4-T06` — Polymorphic `AssetRegistry`, Manifest Resolver & Hot-Reload Lifecycle**
   - **Deliverables**:
     - `src/assets/asset_defs.h`
     - `src/assets/asset_manifest.h` & `.c`

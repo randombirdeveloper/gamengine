@@ -1,0 +1,20 @@
+#ifndef TESTS_ASSETS_TEST_LOADER_AUDIO_WAV_DEFS_H
+#define TESTS_ASSETS_TEST_LOADER_AUDIO_WAV_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define TEST_WAV_SUITE_NAME "asset.loader_audio_wav"
+#define TEST_WAV_CASE_PCM "wav_load_pcm_16bit_and_unload"
+#define TEST_WAV_CASE_CORRUPT "wav_corrupt_headers_and_oom"
+
+#define TEST_WAV_SAMPLE_RATE (44100U)
+#define TEST_WAV_CHANNELS (2U)
+#define TEST_WAV_BITS (16U)
+#define TEST_WAV_FRAME_COUNT (16U)
+#define TEST_WAV_TOTAL_SAMPLES (TEST_WAV_FRAME_COUNT * TEST_WAV_CHANNELS)
+#define TEST_WAV_DATA_BYTES (TEST_WAV_TOTAL_SAMPLES * 2U)
+#define TEST_WAV_HEADER_BYTES (44U)
+#define TEST_WAV_FILE_BYTES (TEST_WAV_HEADER_BYTES + TEST_WAV_DATA_BYTES)
+
+#endif

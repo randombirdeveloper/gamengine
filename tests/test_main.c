@@ -26,6 +26,11 @@
 #include "scene/test_property_reflection.h"
 #include "scene/test_scene_serializer.h"
 #include "scene/test_scene_manager.h"
+#include "assets/test_asset_manifest.h"
+#include "assets/test_asset_loader_table.h"
+#include "assets/test_loader_raw_binary.h"
+#include "assets/test_loader_audio_wav.h"
+#include "assets/test_asset_registry.h"
 #include "core/test_clock_source.h"
 #include "core/test_engine_app.h"
 #include "core/test_engine_result.h"
@@ -116,6 +121,11 @@ int main(int argc, char **argv)
     test_property_reflection_register_suite(&runner);
     test_scene_serializer_register_suite(&runner);
     test_scene_manager_register_suite(&runner);
+    test_asset_manifest_register_suite(&runner);
+    test_asset_loader_table_register_suite(&runner);
+    test_loader_raw_binary_register_suite(&runner);
+    test_loader_audio_wav_register_suite(&runner);
+    test_asset_registry_register_suite(&runner);
 
     test_allocator_register_suite(&runner);
     test_os_memory_backend_register_suite(&runner);
