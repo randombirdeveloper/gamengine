@@ -38,6 +38,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_device_defs.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_device.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_device.c
+    tests/renderer/core/test_camera_system_defs.h
+    tests/renderer/core/test_camera_system.h
+    tests/renderer/core/test_camera_system.c
 )
 
 target_link_libraries(engine_test_runner
@@ -45,4 +48,5 @@ target_link_libraries(engine_test_runner
         engine_rhi
         engine_backend_mock_rhi
         engine_backend_sdl_gpu
+        engine_renderer_core
 )

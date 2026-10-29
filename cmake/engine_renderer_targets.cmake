@@ -65,3 +65,19 @@ target_link_libraries(engine_backend_sdl_gpu
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_renderer_core STATIC
+    src/renderer/core/camera_defs.h
+    src/renderer/core/camera_system.h
+    src/renderer/core/camera_system.c
+)
+
+add_dependencies(engine_renderer_core compliance_audit)
+
+target_link_libraries(engine_renderer_core
+    PUBLIC
+        engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)

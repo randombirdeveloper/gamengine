@@ -38,7 +38,7 @@ Implement the dimension-agnostic GPU rendering backbone: `RhiDevice` VTable abst
   - **Responsibility Scope**: Wrap `SDL_CreateGPUDevice`, swapchain resize & present modes (`VSYNC`, `IMMEDIATE`, `MAILBOX` from `@config://renderer.cfg`), transfer-buffer staging uploads, depth-stencil target resizing, and command buffer submission strictly behind `RhiDeviceVTable`.
   - **Mandatory Tests**: `tests/renderer/backend_sdl_gpu/test_sdl_gpu_format_mapping.h` & `.c` (descriptor translation unit tests runnable headlessly).
 
-- [ ] **`P5-T04` — Unified Orthographic & Perspective `CameraSystem` + Screen-to-World `Ray3`**
+- [x] **`P5-T04` — Unified Orthographic & Perspective `CameraSystem` + Screen-to-World `Ray3`**
   - **Deliverables**:
     - `src/renderer/core/camera_defs.h`
     - `src/renderer/core/camera_system.h` & `.c`
