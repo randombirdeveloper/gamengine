@@ -1,0 +1,79 @@
+[shader.sprite_batch_vs]
+stage = "vertex"
+spirv_uri = "@shaders://spirv/sprite_batch.vert.spv"
+dxil_uri = "@shaders://dxil/sprite_batch.vert.dxil"
+msl_uri = "@shaders://msl/sprite_batch.vert.msl"
+entry_point = "main_vs"
+uniform_buffer_count = 1
+storage_buffer_count = 0
+sampler_count = 0
+
+[shader.sprite_batch_fs]
+stage = "fragment"
+spirv_uri = "@shaders://spirv/sprite_batch.frag.spv"
+dxil_uri = "@shaders://dxil/sprite_batch.frag.dxil"
+msl_uri = "@shaders://msl/sprite_batch.frag.msl"
+entry_point = "main_fs"
+uniform_buffer_count = 0
+storage_buffer_count = 0
+sampler_count = 1
+
+[shader.mesh_forward_pbr_vs]
+stage = "vertex"
+spirv_uri = "@shaders://spirv/mesh_forward_pbr.vert.spv"
+dxil_uri = "@shaders://dxil/mesh_forward_pbr.vert.dxil"
+msl_uri = "@shaders://msl/mesh_forward_pbr.vert.msl"
+entry_point = "main_vs"
+uniform_buffer_count = 2
+storage_buffer_count = 0
+sampler_count = 0
+
+[shader.mesh_forward_pbr_fs]
+stage = "fragment"
+spirv_uri = "@shaders://spirv/mesh_forward_pbr.frag.spv"
+dxil_uri = "@shaders://dxil/mesh_forward_pbr.frag.dxil"
+msl_uri = "@shaders://msl/mesh_forward_pbr.frag.msl"
+entry_point = "main_fs"
+uniform_buffer_count = 2
+storage_buffer_count = 0
+sampler_count = 4
+
+[shader.shadow_depth_vs]
+stage = "vertex"
+spirv_uri = "@shaders://spirv/shadow_depth.vert.spv"
+dxil_uri = "@shaders://dxil/shadow_depth.vert.dxil"
+msl_uri = "@shaders://msl/shadow_depth.vert.msl"
+entry_point = "main_vs"
+uniform_buffer_count = 2
+storage_buffer_count = 0
+sampler_count = 0
+
+[shader.shadow_depth_fs]
+stage = "fragment"
+spirv_uri = "@shaders://spirv/shadow_depth.frag.spv"
+dxil_uri = "@shaders://dxil/shadow_depth.frag.dxil"
+msl_uri = "@shaders://msl/shadow_depth.frag.msl"
+entry_point = "main_fs"
+uniform_buffer_count = 0
+storage_buffer_count = 0
+sampler_count = 0
+
+[shader.skybox_vs]
+stage = "vertex"
+spirv_uri = "@shaders://spirv/skybox.vert.spv"
+dxil_uri = "@shaders://dxil/skybox.vert.dxil"
+msl_uri = "@shaders://msl/skybox.vert.msl"
+entry_point = "main_vs"
+uniform_buffer_count = 1
+storage_buffer_count = 0
+sampler_count = 0
+
+[shader.skybox_fs]
+stage = "fragment"
+spirv_uri = "@shaders://spirv/skybox.frag.spv"
+dxil_uri = "@shaders://dxil/skybox.frag.dxil"
+msl_uri = "@shaders://msl/skybox.frag.msl"
+entry_point = "main_fs"
+uniform_buffer_count = 0
+storage_buffer_count = 0
+sampler_count = 1
