@@ -59,7 +59,7 @@ Harden the 2D engine to commercial production quality through deterministic inpu
   - **Dependencies**: `P6-T08`.
   - **Responsibility Scope**: Feed truncated bytes, bit-flipped headers, deep nesting, invalid UTF-8 sequences, negative sizes, and integer-overflow dimensions into every parser and asset loader; assert clean `EngineResult` error return, zero crashes, and zero memory leaks under `ninja-asan-ubsan`.
 
-- [ ] **`P7-T07` — Full Phase 1–7 Constitutional Compliance & Sanitizer Release Gate**
+- [x] **`P7-T07` — Full Phase 1–7 Constitutional Compliance & Sanitizer Release Gate**
   - **Deliverables**: Clean execution across `ninja-debug`, `ninja-asan-ubsan`, `ninja-headless-ci`, and `ninja-release`.
   - **Dependencies**: `P7-T03`, `P7-T04`, `P7-T05`, `P7-T06`.
   - **Responsibility Scope**: Verify `100%` of `.c` files have matching `.h` and `test_*.c` suites, `0` files exceed `300` lines, `0` comments exist anywhere, `0` magic values exist, and ASan + UBSan report `0` issues across all suites.
