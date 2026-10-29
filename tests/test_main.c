@@ -86,6 +86,9 @@
 #include "vfs/test_vfs_backend_os.h"
 #include "vfs/test_vfs_context.h"
 #include "vfs/test_vfs_path.h"
+#include "renderer/rhi/test_rhi_types.h"
+#include "renderer/rhi/test_rhi_cmd_list.h"
+#include "renderer/rhi/test_rhi_device.h"
 
 int main(int argc, char **argv)
 {
@@ -191,6 +194,10 @@ int main(int argc, char **argv)
     test_vfs_config_i18n_pipeline_register_suite(&runner);
     test_headless_platform_input_audio_register_suite(&runner);
     test_ecs_scene_asset_roundtrip_register_suite(&runner);
+
+    test_rhi_types_register_suite(&runner);
+    test_rhi_cmd_list_register_suite(&runner);
+    test_rhi_device_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }

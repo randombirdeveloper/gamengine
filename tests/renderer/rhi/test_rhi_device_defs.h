@@ -1,0 +1,27 @@
+#ifndef TESTS_RENDERER_RHI_TEST_RHI_DEVICE_DEFS_H
+#define TESTS_RENDERER_RHI_TEST_RHI_DEVICE_DEFS_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+#define TEST_DEV_CALL_COUNT_ZERO (0U)
+#define TEST_DEV_CALL_COUNT_ONE (1U)
+#define TEST_DEV_ZERO_U32 (0U)
+#define TEST_DEV_ZERO_SIZE (0U)
+
+#define TEST_DEV_SLOT_INDEX (42U)
+#define TEST_DEV_GENERATION (7U)
+
+#define TEST_DEV_SWAPCHAIN_WIDTH (1920U)
+#define TEST_DEV_SWAPCHAIN_HEIGHT (1080U)
+
+#define TEST_DEV_BUFFER_SIZE (512U)
+#define TEST_DEV_OFFSET_ZERO (0U)
+#define TEST_DEV_TEX_SIZE (128U)
+#define TEST_DEV_PITCH_BYTES (512U)
+
+#define TEST_RHI_DEVICE_SUITE_NAME "rhi_device"
+#define TEST_RHI_DEVICE_CASE_DISPATCH "rhi_device_dispatch_all"
+#define TEST_RHI_DEVICE_CASE_GUARDS "rhi_device_null_guards"
+
+#endif

@@ -8,7 +8,7 @@ Implement the dimension-agnostic GPU rendering backbone: `RhiDevice` VTable abst
 
 ## Track A — Responsibility: `ROLE-RENDER` (RHI, `SDL_GPU`, Camera & Render Core Engineer)
 
-- [ ] **`P5-T01` — `RhiDevice` VTable, Resource Handles & Declarative Pipeline Descriptors**
+- [x] **`P5-T01` — `RhiDevice` VTable, Resource Handles & Declarative Pipeline Descriptors**
   - **Deliverables**:
     - `src/renderer/rhi/rhi_defs.h`
     - `src/renderer/rhi/rhi_types.h` & `.c`
