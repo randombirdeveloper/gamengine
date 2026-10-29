@@ -1,0 +1,11 @@
+#ifndef TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_FORMAT_MAPPING_DEFS_H
+#define TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_FORMAT_MAPPING_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_FMT_SUITE_NAME "sdl_gpu_format_mapping"
+#define TEST_FMT_CASE_TEXTURE_VERTEX "sdl_gpu_map_texture_and_vertex_formats"
+#define TEST_FMT_CASE_PIPELINE_STATES "sdl_gpu_map_pipeline_states_and_modes"
+#define TEST_FMT_UNKNOWN_MODE "UNKNOWN_MODE"
+
+#endif

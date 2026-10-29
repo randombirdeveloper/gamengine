@@ -92,6 +92,13 @@
 #include "renderer/backend_mock_rhi/test_mock_rhi_resources.h"
 #include "renderer/backend_mock_rhi/test_mock_rhi_recorder.h"
 #include "renderer/backend_mock_rhi/test_mock_rhi_device.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_format_mapping.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_state_mapping.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_pipeline.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_pipeline_cache.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_swapchain.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_resources.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_device.h"
 
 int main(int argc, char **argv)
 {
@@ -205,6 +212,14 @@ int main(int argc, char **argv)
     test_mock_rhi_resources_register_suite(&runner);
     test_mock_rhi_recorder_register_suite(&runner);
     test_mock_rhi_device_register_suite(&runner);
+
+    test_sdl_gpu_format_mapping_register_suite(&runner);
+    test_sdl_gpu_state_mapping_register_suite(&runner);
+    test_sdl_gpu_pipeline_register_suite(&runner);
+    test_sdl_gpu_pipeline_cache_register_suite(&runner);
+    test_sdl_gpu_swapchain_register_suite(&runner);
+    test_sdl_gpu_resources_register_suite(&runner);
+    test_sdl_gpu_device_register_suite(&runner);
 
     return test_runner_execute(&runner, argc, argv);
 }

@@ -1,0 +1,14 @@
+#ifndef TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_RESOURCES_DEFS_H
+#define TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_RESOURCES_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_RES_BUF_SIZE (256U)
+#define TEST_RES_TEX_SIZE (64U)
+#define TEST_RES_SLOT_ZERO (0U)
+
+#define TEST_SDL_GPU_RESOURCES_SUITE_NAME "sdl_gpu_resources"
+#define TEST_SDL_GPU_RESOURCES_CASE_LIFECYCLE "sdl_gpu_resources_lifecycle"
+#define TEST_SDL_GPU_RESOURCES_CASE_GUARDS "sdl_gpu_resources_guards"
+
+#endif

@@ -36,3 +36,32 @@ target_link_libraries(engine_backend_mock_rhi
     PRIVATE
         engine_strict_c17_flags
 )
+
+add_library(engine_backend_sdl_gpu STATIC
+    src/renderer/backend_sdl_gpu/sdl_gpu_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_format_mapping.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_format_mapping.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_state_mapping.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_state_mapping.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_pipeline.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_pipeline.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_pipeline_cache.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_pipeline_cache.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_resources.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_resources.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_swapchain.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_swapchain.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_device.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_device.c
+)
+
+add_dependencies(engine_backend_sdl_gpu compliance_audit)
+
+target_link_libraries(engine_backend_sdl_gpu
+    PUBLIC
+        engine_rhi
+        engine_foundation
+        SDL3::SDL3
+    PRIVATE
+        engine_strict_c17_flags
+)

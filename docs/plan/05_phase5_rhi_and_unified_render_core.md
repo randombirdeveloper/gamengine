@@ -27,7 +27,7 @@ Implement the dimension-agnostic GPU rendering backbone: `RhiDevice` VTable abst
   - **Responsibility Scope**: Implement `RhiDeviceVTable` purely in memory (`TrackingAllocator`-backed), recording every resource creation/destruction, render pass clear color/depth, pipeline bind, uniform upload, and indexed draw call for exact unit-test assertions, plus configurable device-failure injection.
   - **Mandatory Tests**: `tests/renderer/backend_mock_rhi/test_mock_rhi_device.h` & `.c` (resource leak detection if a texture/buffer handle is left undestroyed at shutdown!).
 
-- [ ] **`P5-T03` — Production SDL3 `SDL_GPUDevice` Backend (`backend_sdl_gpu`)**
+- [x] **`P5-T03` — Production SDL3 `SDL_GPUDevice` Backend (`backend_sdl_gpu`)**
   - **Deliverables**:
     - `src/renderer/backend_sdl_gpu/sdl_gpu_defs.h`
     - `src/renderer/backend_sdl_gpu/sdl_gpu_resources.h` & `.c`

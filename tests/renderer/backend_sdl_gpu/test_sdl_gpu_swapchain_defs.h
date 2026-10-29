@@ -1,0 +1,15 @@
+#ifndef TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_SWAPCHAIN_DEFS_H
+#define TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_SWAPCHAIN_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_SWAP_WIDTH (1280U)
+#define TEST_SWAP_HEIGHT (720U)
+#define TEST_SWAP_NEW_WIDTH (1920U)
+#define TEST_SWAP_NEW_HEIGHT (1080U)
+
+#define TEST_SDL_GPU_SWAPCHAIN_SUITE_NAME "sdl_gpu_swapchain"
+#define TEST_SDL_GPU_SWAPCHAIN_CASE_LIFECYCLE "sdl_gpu_swapchain_lifecycle"
+#define TEST_SDL_GPU_SWAPCHAIN_CASE_GUARDS "sdl_gpu_swapchain_guards"
+
+#endif

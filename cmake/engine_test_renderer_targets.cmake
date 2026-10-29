@@ -17,10 +17,32 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/backend_mock_rhi/test_mock_rhi_device_defs.h
     tests/renderer/backend_mock_rhi/test_mock_rhi_device.h
     tests/renderer/backend_mock_rhi/test_mock_rhi_device.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_format_mapping_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_format_mapping.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_format_mapping.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_state_mapping_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_state_mapping.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_state_mapping.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_pipeline_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_pipeline.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_pipeline.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_pipeline_cache_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_pipeline_cache.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_pipeline_cache.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_swapchain_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_swapchain.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_swapchain.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_resources_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_resources.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_resources.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_device_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_device.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_device.c
 )
 
 target_link_libraries(engine_test_runner
     PRIVATE
         engine_rhi
         engine_backend_mock_rhi
+        engine_backend_sdl_gpu
 )

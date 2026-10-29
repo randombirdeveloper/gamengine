@@ -1,0 +1,16 @@
+#ifndef TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_PIPELINE_DEFS_H
+#define TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_PIPELINE_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_PIPE_SLOT_ZERO (0U)
+#define TEST_PIPE_SLOT_ONE (1U)
+#define TEST_PIPE_OFFSET_ZERO (0U)
+#define TEST_PIPE_STRIDE_THIRTYTWO (32U)
+#define TEST_PIPE_GEN_VALID (1U)
+
+#define TEST_SDL_GPU_PIPELINE_SUITE_NAME "sdl_gpu_pipeline"
+#define TEST_SDL_GPU_PIPELINE_CASE_CREATE "sdl_gpu_pipeline_create_and_destroy"
+#define TEST_SDL_GPU_PIPELINE_CASE_GUARDS "sdl_gpu_pipeline_guards"
+
+#endif

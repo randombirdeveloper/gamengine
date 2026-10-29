@@ -1,0 +1,15 @@
+#ifndef TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_PIPELINE_CACHE_DEFS_H
+#define TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_PIPELINE_CACHE_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_PC_SLOT_ZERO (0U)
+#define TEST_PC_BYTECODE_SIZE (32U)
+#define TEST_PC_ENTRYPOINT "main"
+#define TEST_PC_GEN_VALID (1U)
+
+#define TEST_SDL_GPU_PIPELINE_CACHE_SUITE_NAME "sdl_gpu_pipeline_cache"
+#define TEST_SDL_GPU_PIPELINE_CACHE_CASE_LIFECYCLE "sdl_gpu_pipeline_cache_lifecycle"
+#define TEST_SDL_GPU_PIPELINE_CACHE_CASE_GUARDS "sdl_gpu_pipeline_cache_guards"
+
+#endif
