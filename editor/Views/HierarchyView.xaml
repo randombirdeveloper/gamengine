@@ -22,7 +22,7 @@
                     <Border Width="24" Height="2" Background="{StaticResource UnityAccent}" VerticalAlignment="Bottom" Margin="0,0,0,-6"/>
                 </StackPanel>
                 <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="4,2" ToolTip="Add GameObject" Click="OnAddEntityMenuClick">
-                    <Path Data="{StaticResource GeoPlus}" Stroke="#CCCCCC" StrokeThickness="1.5" Width="10" Height="10"/>
+                    <Path Data="{StaticResource GeoPlus}" Stroke="#CCCCCC" StrokeThickness="1.5" Stretch="Uniform" Width="10" Height="10"/>
                 </Button>
             </Grid>
         </Border>
@@ -34,7 +34,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Path Data="{StaticResource GeoSearch}" Stroke="#888888" StrokeThickness="1.2" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <Path Data="{StaticResource GeoSearch}" Stroke="#888888" StrokeThickness="1.2" Stretch="Uniform" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
                     <TextBox Grid.Column="1" x:Name="SearchBox" Background="Transparent" Foreground="#EDEDED" BorderThickness="0" Padding="0" FontSize="11" TextChanged="OnSearchTextChanged"/>
                     <TextBlock Grid.Column="1" Text="Search Hierarchy..." Foreground="#777777" Margin="2,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                         <TextBlock.Style>
@@ -80,7 +80,7 @@
                             <CheckBox Grid.Column="0" IsChecked="{Binding IsVisible, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Toggle Visibility"/>
                             <TextBlock Grid.Column="1" Text="{Binding IconBadge}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="#EDEDED" VerticalAlignment="Center"/>
-                            <Path Grid.Column="3" Data="{StaticResource GeoLock}" Stroke="#555555" StrokeThickness="1" Width="9" Height="9" Margin="8,0,0,0" ToolTip="Lock" VerticalAlignment="Center"/>
+                            <Path Grid.Column="3" Data="{StaticResource GeoLock}" Stroke="#555555" StrokeThickness="1" Stretch="Uniform" Width="9" Height="9" Margin="8,0,0,0" ToolTip="Lock" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                 </HierarchicalDataTemplate>

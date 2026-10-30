@@ -20,7 +20,15 @@ public partial class InspectorView : UserControl
     {
         TransformPanel.Children.Clear();
         DynamicComponentsPanel.Children.Clear();
-        if (ViewModel?.SelectedEntity == null) return;
+        if (ViewModel?.SelectedEntity == null)
+        {
+            EmptyInspectorBorder.Visibility = Visibility.Visible;
+            ContentScrollViewer.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        EmptyInspectorBorder.Visibility = Visibility.Collapsed;
+        ContentScrollViewer.Visibility = Visibility.Visible;
 
         var t = ViewModel.SelectedEntity.Transform;
         TransformPanel.Children.Add(CreateVector3Row("Position", () => t.PositionX, v => t.PositionX = v,

@@ -41,7 +41,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool Is3DMode { get => _is3DMode; set { _is3DMode = value; OnPropertyChanged(); } }
     public float CameraX { get => _cameraX; set { _cameraX = value; OnPropertyChanged(); } }
     public float CameraY { get => _cameraY; set { _cameraY = value; OnPropertyChanged(); } }
-    public float CameraZoom { get => _cameraZoom; set { _cameraZoom = Math.Clamp(value, 0.1f, 10.0f); OnPropertyChanged(); } }
+    public float CameraZoom { get => _cameraZoom; set { _cameraZoom = Math.Clamp(value, 0.25f, 4.0f); OnPropertyChanged(); } }
     public bool IsGameRunning => _engineRunner.IsRunning;
     public bool IsBuilding { get => _isBuilding; set { _isBuilding = value; OnPropertyChanged(); } }
     public string BuildStatus { get => _buildStatus; set { _buildStatus = value; OnPropertyChanged(); } }

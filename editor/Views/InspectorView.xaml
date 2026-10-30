@@ -16,7 +16,15 @@
             </StackPanel>
         </Border>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <Border x:Name="EmptyInspectorBorder" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20" Visibility="Collapsed">
+            <StackPanel HorizontalAlignment="Center">
+                <Path Data="{StaticResource GeoCube}" Stroke="#555555" StrokeThickness="1.5" Stretch="Uniform" Width="32" Height="32" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="No GameObject Selected" Foreground="#999999" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                <TextBlock Text="Select an entity to inspect" Foreground="#666666" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="ContentScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="8">
                 <Border Background="#202020" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,0,0,8">
                     <StackPanel>
@@ -29,14 +37,11 @@
                             <CheckBox IsChecked="{Binding SelectedEntity.IsActive, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <Border Grid.Column="1" Background="#161616" BorderBrush="#383838" BorderThickness="1" CornerRadius="3" Padding="4,2">
                                 <DockPanel>
-                                    <Path Data="{StaticResource GeoCube}" Stroke="#60A5FA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource GeoTag}" Stroke="#60A5FA" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding SelectedEntity.Name, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="0"/>
                                 </DockPanel>
                             </Border>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
-                                <CheckBox Margin="0,0,4,0"/>
-                                <TextBlock Text="Static" Foreground="#B8B8B8" FontSize="10"/>
-                            </StackPanel>
+                            <CheckBox Grid.Column="2" Content="Static" Foreground="#D4D4D8" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -70,11 +75,11 @@
                         <Border Background="#202020" BorderBrush="#333333" BorderThickness="0,0,0,1" Padding="6,4">
                             <Grid>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Data="{StaticResource GeoMove}" Fill="#2196F3" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource GeoMove}" Fill="#2196F3" Stretch="Uniform" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Transform" Foreground="#EDEDED" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Button Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" Padding="4,2" ToolTip="Reset Transform" Click="OnResetTransformClick">
-                                    <Path Data="{StaticResource GeoReset}" Stroke="#888888" StrokeThickness="1.2" Width="10" Height="10"/>
+                                    <Path Data="{StaticResource GeoReset}" Stroke="#888888" StrokeThickness="1.2" Stretch="Uniform" Width="10" Height="10"/>
                                 </Button>
                             </Grid>
                         </Border>
@@ -86,44 +91,44 @@
 
                 <Button Background="#2D2D30" BorderBrush="#3E3E42" Padding="8,5" Margin="0,4,0,16" Click="OnAddComponentClick">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Path Data="{StaticResource GeoPlus}" Stroke="#34D399" StrokeThickness="1.5" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <Path Data="{StaticResource GeoPlus}" Stroke="#34D399" StrokeThickness="1.5" Stretch="Uniform" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Add Component" Foreground="#EDEDED" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Button.ContextMenu>
                         <ContextMenu MinWidth="220">
                             <MenuItem Header="SpriteRenderer" Click="OnAddSpriteRendererClick">
                                 <MenuItem.Icon>
-                                    <Path Data="{StaticResource GeoImage}" Stroke="#A78BFA" StrokeThickness="1.2" Width="11" Height="11"/>
+                                    <Path Data="{StaticResource GeoImage}" Stroke="#A78BFA" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="Collider2D" Click="OnAddColliderClick">
                                 <MenuItem.Icon>
-                                    <Path Data="{StaticResource GeoRect}" Stroke="#34D399" StrokeThickness="1.2" Width="11" Height="11"/>
+                                    <Path Data="{StaticResource GeoRect}" Stroke="#34D399" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="Rigidbody" Click="OnAddRigidbodyClick">
                                 <MenuItem.Icon>
-                                    <Path Data="{StaticResource GeoCube}" Stroke="#F87171" StrokeThickness="1.2" Width="11" Height="11"/>
+                                    <Path Data="{StaticResource GeoCube}" Stroke="#F87171" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="Light" Click="OnAddLightClick">
                                 <MenuItem.Icon>
-                                    <Path Data="{StaticResource GeoLight}" Stroke="#FBBF24" StrokeThickness="1.2" Width="11" Height="11"/>
+                                    <Path Data="{StaticResource GeoLight}" Stroke="#FBBF24" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="Camera" Click="OnAddCameraClick">
                                 <MenuItem.Icon>
-                                    <Path Data="{StaticResource GeoCamera}" Stroke="#60A5FA" StrokeThickness="1.2" Width="11" Height="11"/>
+                                    <Path Data="{StaticResource GeoCamera}" Stroke="#60A5FA" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="AudioSource" Click="OnAddAudioClick">
                                 <MenuItem.Icon>
-                                    <Path Data="{StaticResource GeoAudio}" Stroke="#38BDF8" StrokeThickness="1.2" Width="11" Height="11"/>
+                                    <Path Data="{StaticResource GeoAudio}" Stroke="#38BDF8" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="ScriptComponent" Click="OnAddScriptClick">
                                 <MenuItem.Icon>
-                                    <Path Data="{StaticResource GeoScript}" Stroke="#4ADE80" StrokeThickness="1.2" Width="11" Height="11"/>
+                                    <Path Data="{StaticResource GeoScript}" Stroke="#4ADE80" StrokeThickness="1.2" Stretch="Uniform" Width="11" Height="11"/>
                                 </MenuItem.Icon>
                             </MenuItem>
                         </ContextMenu>

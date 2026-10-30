@@ -96,16 +96,25 @@
         <Setter Property="Foreground" Value="{StaticResource UnityText}"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type CheckBox}">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border x:Name="CheckBorder" Width="14" Height="14" Background="#161616" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="3" VerticalAlignment="Center" Margin="0,0,5,0">
-                            <Path x:Name="CheckMark" Data="{StaticResource GeoCheck}" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="1" Visibility="Collapsed"/>
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="CheckBorder" Grid.Column="0" Width="14" Height="14" Background="#161616" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="3" VerticalAlignment="Center">
+                            <Path x:Name="CheckMark" Data="{StaticResource GeoCheck}" Stroke="#FFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Margin="2" Visibility="Collapsed"/>
                         </Border>
-                        <ContentPresenter VerticalAlignment="Center"/>
-                    </StackPanel>
+                        <ContentPresenter x:Name="ContentSite" Grid.Column="1" ContentSource="Content" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="HasContent" Value="False">
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ContentSite" Property="Margin" Value="0"/>
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="CheckBorder" Property="Background" Value="#2196F3"/>
                             <Setter TargetName="CheckBorder" Property="BorderBrush" Value="#2196F3"/>
@@ -113,6 +122,9 @@
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="CheckBorder" Property="BorderBrush" Value="#2196F3"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

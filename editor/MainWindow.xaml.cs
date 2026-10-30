@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Win32;
 using GameEngine.Editor.ViewModels;
 using GameEngine.Editor.Views;
@@ -31,7 +32,10 @@ public partial class MainWindow : Window
             }
             else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
             {
-                BtnPlay.Content = ViewModel.IsGameRunning ? "▶ Running..." : "▶ Play Game";
+                BtnPlay.Background = ViewModel.IsGameRunning ?
+                    new SolidColorBrush(Color.FromRgb(37, 99, 235)) :
+                    Brushes.Transparent;
+                BtnPlay.ToolTip = ViewModel.IsGameRunning ? "Running (Click to Stop)" : "Play (Ctrl+P)";
             }
         };
 

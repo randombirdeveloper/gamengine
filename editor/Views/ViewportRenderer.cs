@@ -16,10 +16,10 @@ public static class ViewportRenderer
         double cy = height / 2.0 + vm.CameraY * vm.CameraZoom;
         double step = 50.0 * vm.CameraZoom;
         while (step < 20.0) step *= 2.0;
-        while (step > 120.0) step /= 2.0;
+        while (step > 100.0) step /= 2.0;
 
-        var minorPen = new SolidColorBrush(Color.FromArgb(30, 255, 255, 255));
-        var majorPen = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255));
+        var minorPen = new SolidColorBrush(Color.FromArgb(25, 255, 255, 255));
+        var majorPen = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255));
 
         int idx = 0;
         for (double x = cx % step; x < width; x += step, idx++)
@@ -73,13 +73,13 @@ public static class ViewportRenderer
 
     private static void DrawCameraEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
     {
-        double fw = 60 * zoom;
-        double fh = 40 * zoom;
+        double fw = Math.Clamp(60 * zoom, 40, 100);
+        double fh = Math.Clamp(40 * zoom, 25, 70);
         var frustum = new Polygon
         {
             Points = new PointCollection { new(ex, ey), new(ex + fw, ey - fh / 2), new(ex + fw, ey + fh / 2) },
-            Fill = new SolidColorBrush(Color.FromArgb(25, 56, 189, 248)),
-            Stroke = new SolidColorBrush(Color.FromArgb(120, 56, 189, 248)),
+            Fill = new SolidColorBrush(Color.FromArgb(20, 56, 189, 248)),
+            Stroke = new SolidColorBrush(Color.FromArgb(100, 56, 189, 248)),
             StrokeThickness = 1,
             StrokeDashArray = new DoubleCollection { 3, 2 }
         };
@@ -105,28 +105,29 @@ public static class ViewportRenderer
     private static void DrawLightEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
     {
         var light = ent.GetComponent<LightComponent>();
-        double r = (light != null ? light.Range : 120.0f) * zoom;
-
-        var rangeCircle = new Ellipse
+        if (light?.LightType == "Point")
         {
-            Width = r * 2, Height = r * 2,
-            Stroke = new SolidColorBrush(Color.FromArgb(60, 251, 191, 36)),
-            Fill = new SolidColorBrush(Color.FromArgb(15, 251, 191, 36)),
-            StrokeDashArray = new DoubleCollection { 4, 3 },
-            StrokeThickness = 1,
-            IsHitTestVisible = false
-        };
-        Canvas.SetLeft(rangeCircle, ex - r);
-        Canvas.SetTop(rangeCircle, ey - r);
-        canvas.Children.Add(rangeCircle);
+            double r = Math.Clamp(light.Range * zoom, 30, 160);
+            var circle = new Ellipse
+            {
+                Width = r * 2, Height = r * 2,
+                Stroke = new SolidColorBrush(Color.FromArgb(50, 251, 191, 36)),
+                Fill = new SolidColorBrush(Color.FromArgb(12, 251, 191, 36)),
+                StrokeDashArray = new DoubleCollection { 4, 3 },
+                IsHitTestVisible = false
+            };
+            Canvas.SetLeft(circle, ex - r);
+            Canvas.SetTop(circle, ey - r);
+            canvas.Children.Add(circle);
+        }
 
         for (int i = 0; i < 8; i++)
         {
             double ang = i * Math.PI / 4.0;
             double x1 = ex + Math.Cos(ang) * 14;
             double y1 = ey + Math.Sin(ang) * 14;
-            double x2 = ex + Math.Cos(ang) * 22;
-            double y2 = ey + Math.Sin(ang) * 22;
+            double x2 = ex + Math.Cos(ang) * 20;
+            double y2 = ey + Math.Sin(ang) * 20;
             canvas.Children.Add(new Line { X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Stroke = new SolidColorBrush(Color.FromRgb(251, 191, 36)), StrokeThickness = 1.5 });
         }
 
@@ -149,12 +150,12 @@ public static class ViewportRenderer
 
     private static void DrawSpriteOrPlatformEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
     {
-        double ew = Math.Max(24.0, 32.0 * ent.Transform.ScaleX * zoom);
-        double eh = Math.Max(16.0, 32.0 * ent.Transform.ScaleY * zoom);
-
         bool isPlatform = ent.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) ||
                           ent.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) ||
                           ent.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase);
+
+        double ew = Math.Clamp(32.0 * ent.Transform.ScaleX * zoom, 28.0, 500.0);
+        double eh = Math.Clamp(32.0 * ent.Transform.ScaleY * zoom, 16.0, 200.0);
 
         var container = new Border
         {
@@ -217,15 +218,15 @@ public static class ViewportRenderer
     {
         var border = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(190, 20, 20, 20)),
+            Background = new SolidColorBrush(Color.FromArgb(210, 20, 20, 20)),
             CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(4, 1, 4, 1),
+            Padding = new Thickness(5, 2, 5, 2),
             IsHitTestVisible = false
         };
         border.Child = new TextBlock
         {
             Text = name,
-            Foreground = isSelected ? Brushes.Gold : new SolidColorBrush(Color.FromRgb(237, 237, 237)),
+            Foreground = isSelected ? Brushes.Gold : new SolidColorBrush(Color.FromRgb(240, 240, 240)),
             FontSize = 10,
             FontWeight = isSelected ? FontWeights.Bold : FontWeights.Normal
         };
