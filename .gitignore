@@ -1,6 +1,7 @@
 build/
 out/
 bin/
+dist/
 editor/bin/
 editor/obj/
 .cache/

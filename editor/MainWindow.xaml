@@ -29,6 +29,9 @@
                     <TextBlock Text="▲ Aether Engine" FontWeight="Bold" Foreground="#FFFFFF" Margin="4,0,12,0" VerticalAlignment="Center"/>
                     <Menu Background="Transparent" VerticalAlignment="Center">
                         <MenuItem Header="File" Padding="6,2">
+                            <MenuItem Header="New Project..." InputGestureText="Ctrl+Shift+N" Click="OnNewProjectClick"/>
+                            <MenuItem Header="Open Project..." InputGestureText="Ctrl+Shift+O" Click="OnOpenProjectClick"/>
+                            <Separator/>
                             <MenuItem Header="New Scene" Click="OnNewSceneClick"/>
                             <MenuItem Header="New 2D Platformer Template" Click="OnNewPlatformerTemplateClick"/>
                             <MenuItem Header="New Dungeon Template" Click="OnNewDungeonTemplateClick"/>

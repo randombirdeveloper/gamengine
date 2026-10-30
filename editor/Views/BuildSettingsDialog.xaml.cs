@@ -50,12 +50,14 @@ public partial class BuildSettingsDialog : Window
             _builtExePath = Path.Combine(outDir, $"{title}.exe");
             StatusLabel.Text = $"Status: Build Succeeded! Ready at {_builtExePath}";
             BtnRunGame.Visibility = Visibility.Visible;
-            MessageBox.Show($"Oyun derleme işlemi başarıyla tamamlandı!\n\nDosya: {_builtExePath}",
-                "Derleme Tamamlandı", MessageBoxButton.OK, MessageBoxImage.Information);
+            var resultDlg = new BuildResultDialog(true, title, _builtExePath) { Owner = this };
+            resultDlg.ShowDialog();
         }
         else
         {
             StatusLabel.Text = "Status: Build Failed! Check compilation log above.";
+            var resultDlg = new BuildResultDialog(false, title, "", "Ninja derleme işlemi sırasında hata oluştu.") { Owner = this };
+            resultDlg.ShowDialog();
         }
     }
 

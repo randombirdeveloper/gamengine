@@ -1,0 +1,92 @@
+<Window x:Class="GameEngine.Editor.Views.NewProjectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Yeni Proje Oluştur - Aether Engine Studio"
+        Width="640" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#1A1A1C" Foreground="#E0E0E0"
+        FontFamily="Segoe UI, -apple-system, sans-serif" FontSize="11">
+
+    <Border Background="#1E1E20" BorderBrush="#333336" BorderThickness="1" CornerRadius="8" Margin="12" Padding="18">
+        <StackPanel>
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="38" Height="38" CornerRadius="8" Background="#1E3A8A" BorderBrush="#3B82F6" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="✦" Foreground="#93C5FD" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Yeni Oyun Projesi Başlat" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,2"/>
+                    <TextBlock Text="Şablon seçin, proje adını ve dizinini belirleyin." Foreground="#9CA3AF"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Proje Adı:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <TextBox x:Name="TxtProjectName" Text="MyAwesomeGame" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5" Margin="0,0,0,12" TextChanged="OnInputsChanged"/>
+
+            <TextBlock Text="Proje Konumu (Dizin):" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtLocation" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5" TextChanged="OnInputsChanged"/>
+                <Button Grid.Column="1" Content="Klasör Seç..." Background="#2A2A30" Foreground="#E0E0E0" BorderBrush="#3F3F48" Padding="12,5" Margin="6,0,0,0" Click="OnBrowseLocationClick"/>
+            </Grid>
+
+            <TextBlock Text="Başlangıç Şablonu:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <RadioButton x:Name="RbPlatformer" Grid.Column="0" IsChecked="True" GroupName="Templates" Margin="0,0,6,0">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
+                        <StackPanel>
+                            <TextBlock Text="🏃 2D Platformer" FontWeight="Bold" Foreground="#34D399" Margin="0,0,0,3"/>
+                            <TextBlock Text="Fizik motoru, platform zeminler, zıplama ve karakter kontrolü." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
+                        </StackPanel>
+                    </Border>
+                </RadioButton>
+
+                <RadioButton x:Name="RbDungeon" Grid.Column="1" GroupName="Templates" Margin="0,0,6,0">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
+                        <StackPanel>
+                            <TextBlock Text="⚔ Top-Down Dungeon" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,3"/>
+                            <TextBlock Text="Zindan haritası, oda üretimi, kılıç kombosu ve düşman spawner." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
+                        </StackPanel>
+                    </Border>
+                </RadioButton>
+
+                <RadioButton x:Name="RbEmpty" Grid.Column="2" GroupName="Templates">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
+                        <StackPanel>
+                            <TextBlock Text="◻ Boş Sahne (Empty)" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,3"/>
+                            <TextBlock Text="Temiz ve minimum bileşenli başlangıç sahnesi." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
+                        </StackPanel>
+                    </Border>
+                </RadioButton>
+            </Grid>
+
+            <Border Background="#141416" BorderBrush="#2A2A2E" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Oluşturulacak Proje Yolu:" Foreground="#888888" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                    <TextBlock x:Name="TxtTargetPath" Text="C:\..." Foreground="#A7F3D0" FontFamily="Consolas" FontSize="10" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="1" Content="✨ Projeyi Oluştur ve Aç" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="16,8" Margin="0,0,8,0" Click="OnCreateProjectClick"/>
+                <Button Grid.Column="2" Content="İptal" Background="#2A2A30" Foreground="#CCCCCC" BorderBrush="#3E3E48" Padding="14,8" Click="OnCancelClick"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

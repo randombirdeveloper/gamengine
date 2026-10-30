@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.Services;
+using GameEngine.Editor.Views;
 
 namespace GameEngine.Editor.ViewModels;
 
@@ -193,7 +194,23 @@ public sealed class MainViewModel : INotifyPropertyChanged
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, "MyAwesomeGame");
         IsBuilding = false;
         BuildStatus = success ? "Build Succeeded!" : "Build Failed!";
-        if (success) MessageBox.Show($"Oyun başarıyla derlendi ve hazırlandı!\n\nKonum: {distDir}\\MyAwesomeGame.exe", "Derleme Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
+        string exePath = Path.Combine(distDir, "MyAwesomeGame.exe");
+        var dlg = new BuildResultDialog(success, "MyAwesomeGame", exePath);
+        dlg.ShowDialog();
+    }
+
+    public void OpenProject(string projectPath)
+    {
+        string manifestPath = Path.Combine(projectPath, "project.manifest");
+        var manifest = ProjectService.LoadProject(manifestPath);
+        if (manifest != null)
+        {
+            _workspaceRoot = projectPath;
+            string scenePath = Path.Combine(projectPath, "data", "scenes", "main.scene");
+            LoadSceneFromDisk(scenePath);
+            RefreshAssets();
+            AddLog($"[PROJECT] Opened project '{manifest.ProjectName}' at {projectPath}.");
+        }
     }
 
     public void SaveCurrentScene()

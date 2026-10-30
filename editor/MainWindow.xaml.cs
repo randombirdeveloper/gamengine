@@ -94,6 +94,31 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() == true) _ = ViewModel.BuildGameAsync();
     }
 
+    private void OnNewProjectClick(object sender, RoutedEventArgs e)
+    {
+        var dlg = new NewProjectDialog(ViewModel.WorkspaceRoot) { Owner = this };
+        if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath))
+        {
+            ViewModel.OpenProject(dlg.CreatedProjectPath);
+            ViewportPanel.Redraw();
+        }
+    }
+
+    private void OnOpenProjectClick(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "Proje Manifestini Seçin",
+            Filter = "Project Manifest (*.manifest)|*.manifest|All Files (*.*)|*.*",
+            InitialDirectory = ViewModel.WorkspaceRoot
+        };
+        if (dlg.ShowDialog() == true && System.IO.Path.GetDirectoryName(dlg.FileName) is { } dir)
+        {
+            ViewModel.OpenProject(dir);
+            ViewportPanel.Redraw();
+        }
+    }
+
     private void OnNewSceneClick(object sender, RoutedEventArgs e)
     {
         ViewModel.ActiveScene = Models.Scene.CreateDefault2D();
