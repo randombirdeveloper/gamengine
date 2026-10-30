@@ -43,10 +43,6 @@ public partial class ViewportView : UserControl
 
     private void UpdateHud()
     {
-        if (ViewModel == null) return;
-        ModeText.Text = ViewModel.Is3DMode ? "3D Perspective" : "2D Orthographic";
-        CoordsText.Text = $"Cam: ({ViewModel.CameraX:F1}, {ViewModel.CameraY:F1}) | Zoom: {ViewModel.CameraZoom:F2}x | Tool: {ViewModel.ActiveTool}";
-        SelectedText.Text = ViewModel.SelectedEntity != null ? $"Selected: {ViewModel.SelectedEntity.Name}" : "Selected: None";
     }
 
     private void OnViewportMouseDown(object sender, MouseButtonEventArgs e)

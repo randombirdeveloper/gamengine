@@ -3,17 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:GameEngine.Editor.Views"
         Title="Aether Engine - Studio Editor"
-        Height="840" Width="1380" MinHeight="600" MinWidth="900"
+        Height="900" Width="1520" MinHeight="680" MinWidth="1100"
         WindowStartupLocation="CenterScreen" Background="#1E1E1E" Foreground="#EDEDED"
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True" FontFamily="Segoe UI, -apple-system, sans-serif" FontSize="11">
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="24"/>
+            <RowDefinition Height="26"/>
             <RowDefinition Height="40"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="20"/>
+            <RowDefinition Height="22"/>
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" Background="#1F1F1F" BorderBrush="#141414" BorderThickness="0,0,0,1" Padding="4,0">
@@ -25,7 +25,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="▲ Aether Engine" FontWeight="Bold" Foreground="#FFFFFF" Margin="4,0,12,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Aether Studio" FontWeight="Bold" Foreground="#FFFFFF" Margin="6,0,16,0" VerticalAlignment="Center"/>
                     <Menu Background="Transparent" VerticalAlignment="Center">
                         <MenuItem Header="File" Padding="6,2">
                             <MenuItem Header="New Project..." InputGestureText="Ctrl+Shift+N" Click="OnNewProjectClick"/>
@@ -77,6 +77,12 @@
                             <MenuItem Header="Particle System" Click="OnAddComponentParticleClick"/>
                             <MenuItem Header="Tilemap Component" Click="OnAddComponentTilemapClick"/>
                         </MenuItem>
+                        <MenuItem Header="Debug" Padding="6,2">
+                            <MenuItem Header="Run Game" InputGestureText="F5" Click="OnPlayClick"/>
+                            <MenuItem Header="Stop Game" InputGestureText="Shift+F5" Click="OnStopClick"/>
+                            <Separator/>
+                            <MenuItem Header="Build and Run" InputGestureText="Ctrl+F5" Click="OnBuildClick"/>
+                        </MenuItem>
                         <MenuItem Header="Window" Padding="6,2">
                             <MenuItem Header="i18n Localization Editor..." Click="OnLocalizationClick"/>
                             <MenuItem Header="Sprite Sheet Slicer..." Click="OnSpriteSlicerClick"/>
@@ -92,15 +98,11 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ComboBox x:Name="ComboLayout" FontSize="10" Padding="4,1" Margin="0,0,8,0" SelectionChanged="OnLayoutChanged">
+                    <ComboBox x:Name="ComboLayout" FontSize="10" Padding="6,2" Margin="0,0,4,0" SelectionChanged="OnLayoutChanged">
                         <ComboBoxItem Content="Default 2x3" IsSelected="True"/>
                         <ComboBoxItem Content="Wide Viewport"/>
                         <ComboBoxItem Content="Tall Hierarchy"/>
                     </ComboBox>
-                    <TextBlock Text="☁ Collab Online" Foreground="#34D399" FontSize="10" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <Border Background="#2196F3" CornerRadius="10" Width="16" Height="16">
-                        <TextBlock Text="U" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
@@ -152,22 +154,16 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ComboBox x:Name="ComboLayers" FontSize="10" Padding="6,2" Margin="0,0,6,0" SelectionChanged="OnLayerChanged">
+                    <ComboBox x:Name="ComboLayers" FontSize="10" Padding="6,2" Margin="0,0,8,0" SelectionChanged="OnLayerChanged">
                         <ComboBoxItem Content="Layers: All" IsSelected="True"/>
                         <ComboBoxItem Content="Default Layer"/>
                         <ComboBoxItem Content="Foreground Layer"/>
                         <ComboBoxItem Content="Collision Layer"/>
                     </ComboBox>
-                    <Border Background="#162E1C" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="3" Padding="6,2" Margin="0,0,6,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="● " Foreground="#22C55E" FontWeight="Bold"/>
-                            <TextBlock Text="Live Sync" Foreground="#86EFAC" FontSize="10"/>
-                        </StackPanel>
-                    </Border>
-                    <Button Background="#2E2E32" BorderBrush="#3A3A3A" Padding="10,3" Margin="0,0,6,0" Click="OnBuildClick">
+                    <Button Background="#2E2E32" BorderBrush="#3A3A3A" Padding="12,4" Margin="0,0,6,0" Click="OnBuildClick">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource GeoBuild}" Stroke="#34D399" StrokeThickness="1.2" Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Build EXE" Foreground="#E0E0E0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock Text="Build Game" Foreground="#E0E0E0" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -183,11 +179,11 @@
 
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="256" MinWidth="160" x:Name="ColHierarchy"/>
+                    <ColumnDefinition Width="280" MinWidth="200" x:Name="ColHierarchy"/>
                     <ColumnDefinition Width="4"/>
                     <ColumnDefinition Width="4*" MinWidth="300" x:Name="ColViewport"/>
                     <ColumnDefinition Width="4"/>
-                    <ColumnDefinition Width="288" MinWidth="220" x:Name="ColInspector"/>
+                    <ColumnDefinition Width="320" MinWidth="240" x:Name="ColInspector"/>
                 </Grid.ColumnDefinitions>
                 <views:HierarchyView Grid.Column="0" x:Name="HierarchyPanel"/>
                 <GridSplitter Grid.Column="1" Width="4" Background="#181818" HorizontalAlignment="Center"/>
@@ -208,32 +204,32 @@
                     <Border Grid.Row="0" Background="#202020" BorderBrush="#181818" BorderThickness="0,0,0,1" Padding="4,0">
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Button x:Name="BtnTabProject" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Padding="8,2" Click="OnTabProjectClick">
-                                    <TextBlock Text="📁 Project" Foreground="#FFFFFF" FontWeight="SemiBold"/>
+                                <Button x:Name="BtnTabProject" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Padding="12,4" Click="OnTabProjectClick">
+                                    <TextBlock Text="Project" Foreground="#FFFFFF" FontWeight="SemiBold"/>
                                 </Button>
-                                <Button x:Name="BtnTabConsole" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabConsoleClick">
-                                    <TextBlock Text="📄 Console" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabConsole" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabConsoleClick">
+                                    <TextBlock Text="Console" Foreground="#C0C0C0"/>
                                 </Button>
-                                <Button x:Name="BtnTabTilemap" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabTilemapClick">
-                                    <TextBlock Text="🧱 Tiles" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabTilemap" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabTilemapClick">
+                                    <TextBlock Text="Tilemap" Foreground="#C0C0C0"/>
                                 </Button>
-                                <Button x:Name="BtnTabGraph" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabGraphClick">
-                                    <TextBlock Text="⚡ Node Graph" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabGraph" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabGraphClick">
+                                    <TextBlock Text="Visual Script" Foreground="#C0C0C0"/>
                                 </Button>
-                                <Button x:Name="BtnTabAnimator" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabAnimatorClick">
-                                    <TextBlock Text="🎬 Animator" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabAnimator" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabAnimatorClick">
+                                    <TextBlock Text="Animator" Foreground="#C0C0C0"/>
                                 </Button>
-                                <Button x:Name="BtnTabMixer" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabMixerClick">
-                                    <TextBlock Text="🔊 Mixer" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabMixer" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabMixerClick">
+                                    <TextBlock Text="Audio Mixer" Foreground="#C0C0C0"/>
                                 </Button>
-                                <Button x:Name="BtnTabTimeline" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabTimelineClick">
-                                    <TextBlock Text="⏱ Timeline" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabTimeline" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabTimelineClick">
+                                    <TextBlock Text="Timeline" Foreground="#C0C0C0"/>
                                 </Button>
-                                <Button x:Name="BtnTabProfiler" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabProfilerClick">
-                                    <TextBlock Text="📊 Profiler" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabProfiler" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabProfilerClick">
+                                    <TextBlock Text="Profiler" Foreground="#C0C0C0"/>
                                 </Button>
-                                <Button x:Name="BtnTabHistory" Background="Transparent" BorderThickness="0" Padding="8,2" Click="OnTabHistoryClick">
-                                    <TextBlock Text="↺ History" Foreground="#C0C0C0"/>
+                                <Button x:Name="BtnTabHistory" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabHistoryClick">
+                                    <TextBlock Text="History" Foreground="#C0C0C0"/>
                                 </Button>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -258,15 +254,15 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="3" Background="#1B1B1B" BorderBrush="#141414" BorderThickness="0,1,0,0" Padding="8,0">
+        <Border Grid.Row="3" Background="#18181B" BorderBrush="#141416" BorderThickness="0,1,0,0" Padding="10,0">
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="✓ " Foreground="#34D399" FontWeight="Bold"/>
-                    <TextBlock x:Name="StatusSceneText" Text="Ready" Foreground="#AAAAAA"/>
+                    <TextBlock Text="● " Foreground="#34D399" FontSize="9" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusSceneText" Text="Ready" Foreground="#A0A0A5" Margin="0,0,16,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock Text="PC, Mac &amp; Linux Standalone" Foreground="#777777" Margin="0,0,12,0"/>
-                    <TextBlock Text="DX12 / Vulkan" Foreground="#555555"/>
+                    <TextBlock x:Name="StatusSelectionText" Text="Selected: None" Foreground="#A0A0A5" Margin="0,0,16,0"/>
+                    <TextBlock x:Name="StatusCameraText" Text="Cam: (0.0, 0.0) | 1.0x" Foreground="#71717A" Margin="0,0,12,0"/>
                 </StackPanel>
             </Grid>
         </Border>

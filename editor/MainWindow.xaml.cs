@@ -23,6 +23,11 @@ public partial class MainWindow : Window
             {
                 InspectorPanel.OnEntityChanged();
                 ViewportPanel.Redraw();
+                StatusSelectionText.Text = ViewModel.SelectedEntity != null ? $"Selected: {ViewModel.SelectedEntity.Name}" : "Selected: None";
+            }
+            else if (e.PropertyName is nameof(ViewModel.CameraX) or nameof(ViewModel.CameraY) or nameof(ViewModel.CameraZoom))
+            {
+                StatusCameraText.Text = $"Cam: ({ViewModel.CameraX:F1}, {ViewModel.CameraY:F1}) | {ViewModel.CameraZoom:F1}x";
             }
             else if (e.PropertyName == nameof(ViewModel.ActiveScene))
             {
@@ -76,7 +81,10 @@ public partial class MainWindow : Window
 
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z) { ViewModel.Undo(); ViewportPanel.Redraw(); e.Handled = true; }
+        if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None) { ViewModel.TogglePlayGame(); e.Handled = true; }
+        else if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Shift) { if (ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); e.Handled = true; }
+        else if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Control) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z) { ViewModel.Undo(); ViewportPanel.Redraw(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Y) { ViewModel.Redo(); ViewportPanel.Redraw(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { ViewModel.SaveCurrentScene(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
@@ -208,4 +216,20 @@ public partial class MainWindow : Window
     private void OnImportAssetClick(object sender, RoutedEventArgs e) => AssetsPanel.ImportAssetWithDialog();
     private void OnRefreshAssetsClick(object sender, RoutedEventArgs e) => ViewModel.RefreshAssets();
     private void OnExitClick(object sender, RoutedEventArgs e) => Close();
+
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (ViewModel.ActiveScene.IsDirty)
+        {
+            var res = MessageBox.Show(
+                $"'{ViewModel.ActiveScene.Name}' sahnesinde kaydedilmemiş değişiklikler var.\n\nKapatmadan önce kaydetmek istiyor musunuz?",
+                "Sahneyi Kaydet",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Question);
+
+            if (res == MessageBoxResult.Yes) ViewModel.SaveCurrentScene();
+            else if (res == MessageBoxResult.Cancel) { e.Cancel = true; return; }
+        }
+        base.OnClosing(e);
+    }
 }

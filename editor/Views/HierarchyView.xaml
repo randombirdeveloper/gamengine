@@ -69,7 +69,7 @@
             </TreeView.ContextMenu>
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate DataType="{x:Type models:Entity}" ItemsSource="{Binding Children}">
-                    <Border CornerRadius="3" Padding="4,2" Margin="1,1">
+                    <Border CornerRadius="3" Padding="6,3" Margin="0,1">
                         <Grid HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -78,10 +78,12 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <CheckBox Grid.Column="0" IsChecked="{Binding IsVisible, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Toggle Visibility"/>
-                            <TextBlock Grid.Column="1" Text="{Binding IconBadge}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="#EDEDED" VerticalAlignment="Center"/>
-                            <Path Grid.Column="3" Data="{StaticResource GeoLock}" Stroke="#555555" StrokeThickness="1" Stretch="Uniform" Width="9" Height="9" Margin="8,0,0,0" ToolTip="Lock" VerticalAlignment="Center"/>
+                            <CheckBox Grid.Column="0" IsChecked="{Binding IsVisible, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Visibility"/>
+                            <Border Grid.Column="1" Background="#28282C" CornerRadius="2" Padding="4,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding IconBadge}" Foreground="#9E9EA8" FontSize="8" FontWeight="SemiBold"/>
+                            </Border>
+                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="#E4E4E7" FontSize="11" VerticalAlignment="Center"/>
+                            <Path Grid.Column="3" Data="{StaticResource GeoLock}" Stroke="#555555" StrokeThickness="1" Stretch="Uniform" Width="9" Height="9" Margin="8,0,4,0" ToolTip="Lock" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                 </HierarchicalDataTemplate>

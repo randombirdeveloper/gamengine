@@ -58,12 +58,12 @@ public sealed class Entity : INotifyPropertyChanged
     {
         get
         {
-            if (HasComponent<CameraComponent>()) return "🎥";
-            if (HasComponent<LightComponent>()) return "💡";
-            if (HasComponent<AudioSourceComponent>()) return "🎵";
-            if (HasComponent<SpriteRendererComponent>()) return "🖼";
-            if (HasComponent<RigidbodyComponent>()) return "📦";
-            return "🔷";
+            if (HasComponent<CameraComponent>()) return "CAM";
+            if (HasComponent<LightComponent>()) return "LGT";
+            if (HasComponent<AudioSourceComponent>()) return "AUD";
+            if (HasComponent<SpriteRendererComponent>()) return "SPR";
+            if (HasComponent<RigidbodyComponent>()) return "RB";
+            return "OBJ";
         }
     }
 

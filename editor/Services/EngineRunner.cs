@@ -19,8 +19,13 @@ public sealed class EngineRunner
         string exePath = Path.Combine(workspaceRoot, "build", "ninja-debug", "engine_app.exe");
         if (!File.Exists(exePath))
         {
-            OutputReceived?.Invoke($"[ERROR] Game executable not found at: {exePath}");
-            return false;
+            string alt = Path.Combine(workspaceRoot, "dist", "GameBuild", "MyAwesomeGame.exe");
+            if (File.Exists(alt)) exePath = alt;
+            else
+            {
+                OutputReceived?.Invoke($"[ERROR] Game executable not found at: {exePath}");
+                return false;
+            }
         }
 
         string args = string.IsNullOrEmpty(scenePath) ? "" : $"--scene \"{scenePath}\"";
@@ -30,22 +35,12 @@ public sealed class EngineRunner
             FileName = exePath,
             Arguments = args,
             WorkingDirectory = workspaceRoot,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = false
+            UseShellExecute = true
         };
-
-        string machinePath = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.Machine) ?? "";
-        string userPath = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.User) ?? "";
-        string current = startInfo.EnvironmentVariables["Path"] ?? "";
-        startInfo.EnvironmentVariables["Path"] = $"{current};{machinePath};{userPath}";
 
         try
         {
             _engineProcess = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
-            _engineProcess.OutputDataReceived += (_, e) => { if (e.Data != null) OutputReceived?.Invoke(e.Data); };
-            _engineProcess.ErrorDataReceived += (_, e) => { if (e.Data != null) OutputReceived?.Invoke($"[ERR] {e.Data}"); };
             _engineProcess.Exited += (_, _) =>
             {
                 StateChanged?.Invoke(false);
@@ -53,8 +48,6 @@ public sealed class EngineRunner
             };
 
             _engineProcess.Start();
-            _engineProcess.BeginOutputReadLine();
-            _engineProcess.BeginErrorReadLine();
             StateChanged?.Invoke(true);
             OutputReceived?.Invoke($"[GAME] Started game process (PID: {_engineProcess.Id}).");
             return true;
