@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using System.Windows.Threading;
 using GameEngine.Editor.Models;
 
@@ -10,16 +9,13 @@ namespace GameEngine.Editor.Services;
 
 public sealed class GameSimulationRunner
 {
-    private sealed class Arrow { public float X, Y, Vx, Vy, Life = 2.0f; public bool IsPlayer; }
-    private sealed class FloatText { public float X, Y, Life = 1.0f; public string Text = ""; public Brush Color = Brushes.White; }
-
     private readonly DispatcherTimer _timer;
     private Canvas? _canvas;
     private Scene? _scene;
     private Entity? _hero;
     private readonly HashSet<Key> _keys = [];
-    private readonly List<Arrow> _arrows = [];
-    private readonly List<FloatText> _texts = [];
+    private readonly List<SimArrow> _arrows = [];
+    private readonly List<SimFloatText> _texts = [];
     private float _pulseTime;
     private int _gold, _heroHp = 100, _heroMaxHp = 100, _ammo = 30, _level = 1;
     private float _heroFacingX = 1.0f, _heroFacingY = 0.0f;
@@ -38,10 +34,7 @@ public sealed class GameSimulationRunner
     {
         _canvas = canvas; _scene = scene;
         _hero = scene.RootEntities.FirstOrDefault(e => e.Tag == "Player" || e.Name.Contains("Hero"));
-        _heroHp = _heroMaxHp = 100;
-        _gold = 0;
-        _ammo = 30;
-        _level = 1;
+        _heroHp = _heroMaxHp = 100; _gold = 0; _ammo = 30; _level = 1;
         _arrows.Clear(); _texts.Clear(); _keys.Clear();
         IsRunning = true;
         _timer.Start();
@@ -67,11 +60,10 @@ public sealed class GameSimulationRunner
             _ammo--;
             float dx = (float)mouseWorld.X - hx, dy = (float)mouseWorld.Y - hy;
             float len = MathF.Max(0.01f, MathF.Sqrt(dx * dx + dy * dy));
-            _arrows.Add(new Arrow { X = hx, Y = hy, Vx = (dx / len) * 450.0f, Vy = (dy / len) * 450.0f, IsPlayer = true });
+            _arrows.Add(new SimArrow { X = hx, Y = hy, Vx = (dx / len) * 450.0f, Vy = (dy / len) * 450.0f, IsPlayer = true });
         }
         else
         {
-            float hitRadius = 55.0f;
             foreach (var ent in _scene?.RootEntities ?? Enumerable.Empty<Entity>())
             {
                 if (!ent.IsActive) continue;
@@ -79,7 +71,7 @@ public sealed class GameSimulationRunner
                 var enemy = ent.GetComponent<EnemyComponent>();
                 float ex = ent.Transform.PositionX, ey = ent.Transform.PositionY;
                 float d = MathF.Sqrt(MathF.Pow(ex - hx, 2) + MathF.Pow(ey - hy, 2));
-                if (d <= hitRadius)
+                if (d <= 55.0f)
                 {
                     if (wall != null && wall.Health > 0)
                     {
@@ -143,7 +135,7 @@ public sealed class GameSimulationRunner
         UpdateArrows(dt);
         UpdatePickups();
         UpdateTexts(dt);
-        RenderGameView();
+        GameSimulationRenderer.Render(_canvas, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo);
     }
 
     private void UpdateEnemies(float dt)
@@ -252,77 +244,5 @@ public sealed class GameSimulationRunner
         }
     }
 
-    private void SpawnText(float x, float y, string msg, Brush col) => _texts.Add(new FloatText { X = x, Y = y, Text = msg, Color = col });
-
-    private void RenderGameView()
-    {
-        if (_canvas == null || _hero == null) return;
-        _canvas.Children.Clear();
-        double w = _canvas.ActualWidth, h = _canvas.ActualHeight;
-        if (w <= 0 || h <= 0) return;
-
-        double cx = w / 2.0 - _hero.Transform.PositionX;
-        double cy = h / 2.0 + _hero.Transform.PositionY;
-
-        foreach (var ent in _scene!.RootEntities)
-        {
-            if (!ent.IsActive) continue;
-            double ex = cx + ent.Transform.PositionX, ey = cy - ent.Transform.PositionY;
-            var wall = ent.GetComponent<DestructibleWallComponent>();
-            if (wall != null && wall.Health > 0)
-            {
-                byte glow = (byte)(160 + MathF.Sin(_pulseTime) * 80);
-                var wb = new Border { Width = 32, Height = 32, Background = new SolidColorBrush(Color.FromArgb(glow, 234, 179, 8)), BorderBrush = Brushes.Gold, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(2) };
-                Canvas.SetLeft(wb, ex - 16); Canvas.SetTop(wb, ey - 16); _canvas.Children.Add(wb);
-            }
-            var chest = ent.GetComponent<ChestComponent>();
-            if (chest != null)
-            {
-                var cb = new Border { Width = 26, Height = 20, Background = chest.IsOpened ? Brushes.Gray : Brushes.Goldenrod, BorderBrush = Brushes.White, BorderThickness = new Thickness(1) };
-                Canvas.SetLeft(cb, ex - 13); Canvas.SetTop(cb, ey - 10); _canvas.Children.Add(cb);
-            }
-            var enemy = ent.GetComponent<EnemyComponent>();
-            if (enemy != null && enemy.Health > 0)
-            {
-                var eb = new Ellipse { Width = 28, Height = 28, Fill = Brushes.Crimson, Stroke = Brushes.Black, StrokeThickness = 1.5 };
-                Canvas.SetLeft(eb, ex - 14); Canvas.SetTop(eb, ey - 14); _canvas.Children.Add(eb);
-            }
-        }
-
-        double hx = cx + _hero.Transform.PositionX, hy = cy - _hero.Transform.PositionY;
-        var heroEl = new Ellipse { Width = 30, Height = 30, Fill = Brushes.DodgerBlue, Stroke = Brushes.White, StrokeThickness = 2 };
-        Canvas.SetLeft(heroEl, hx - 15); Canvas.SetTop(heroEl, hy - 15); _canvas.Children.Add(heroEl);
-
-        foreach (var a in _arrows)
-        {
-            var arr = new Ellipse { Width = 6, Height = 6, Fill = Brushes.Yellow };
-            Canvas.SetLeft(arr, cx + a.X - 3); Canvas.SetTop(arr, cy - a.Y - 3); _canvas.Children.Add(arr);
-        }
-
-        foreach (var t in _texts)
-        {
-            var tb = new TextBlock { Text = t.Text, Foreground = t.Color, FontWeight = FontWeights.Bold, FontSize = 11 };
-            Canvas.SetLeft(tb, cx + t.X - 20); Canvas.SetTop(tb, cy - t.Y); _canvas.Children.Add(tb);
-        }
-
-        RenderHud(w);
-    }
-
-    private void RenderHud(double w)
-    {
-        var hud = new Border
-        {
-            Background = new SolidColorBrush(Color.FromArgb(200, 15, 23, 42)), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(10)
-        };
-        var sp = new StackPanel { Orientation = Orientation.Horizontal };
-        void AddBadge(string label, string val, Brush col) { sp.Children.Add(new TextBlock { Text = $"{label}: ", Foreground = Brushes.Silver, FontSize = 11, FontWeight = FontWeights.Bold }); sp.Children.Add(new TextBlock { Text = $"{val}  |  ", Foreground = col, FontSize = 11, FontWeight = FontWeights.Bold }); }
-        AddBadge("FLOOR", $"{_level}/20", Brushes.Cyan);
-        AddBadge("HP", $"{_heroHp}/{_heroMaxHp}", Brushes.Crimson);
-        AddBadge("GOLD", $"{_gold}", Brushes.Gold);
-        AddBadge("ARROWS", $"{_ammo}", Brushes.LightGreen);
-        AddBadge("ARMOR", _hero?.GetComponent<ArmorComponent>()?.ArmorType ?? "Iron", Brushes.LightSteelBlue);
-        hud.Child = sp;
-        Canvas.SetLeft(hud, 10); Canvas.SetTop(hud, 10);
-        _canvas!.Children.Add(hud);
-    }
+    private void SpawnText(float x, float y, string msg, Brush col) => _texts.Add(new SimFloatText { X = x, Y = y, Text = msg, Color = col });
 }

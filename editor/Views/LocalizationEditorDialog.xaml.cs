@@ -116,11 +116,11 @@ public partial class LocalizationEditorDialog : Window
         var missing = _allItems.Where(i => string.IsNullOrWhiteSpace(i.EnValue) || string.IsNullOrWhiteSpace(i.TrValue)).ToList();
         if (missing.Count == 0)
         {
-            MessageBox.Show("Tüm anahtarlar eksiksiz çevrilmiş durumda! Hiçbir eksik metin bulunamadı.", "Doğrulama Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
+            StudioDialog.ShowInfo(this, "Doğrulama Başarılı", "Tüm anahtarlar eksiksiz çevrilmiş durumda! Hiçbir eksik metin bulunamadı.");
         }
         else
         {
-            MessageBox.Show($"Toplam {missing.Count} anahtarda eksik çeviri tespit edildi!", "Eksik Çeviri Uyarısı", MessageBoxButton.OK, MessageBoxImage.Warning);
+            StudioDialog.ShowWarning(this, "Eksik Çeviri Uyarısı", $"Toplam {missing.Count} anahtarda eksik çeviri tespit edildi!");
             GridLocales.ItemsSource = missing;
         }
     }
@@ -134,7 +134,7 @@ public partial class LocalizationEditorDialog : Window
         SaveLocFile(trPath, item => item.TrValue);
 
         TxtStatus.Text = $"Locales saved successfully at {DateTime.Now:HH:mm:ss}";
-        MessageBox.Show("Yerelleştirme dosyaları başarıyla kaydedildi!", "Kayıt Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
+        StudioDialog.ShowInfo(this, "Kayıt Başarılı", "Yerelleştirme dosyaları başarıyla kaydedildi!");
     }
 
     private void SaveLocFile(string path, Func<LocaleEntryItem, string> valSelector)

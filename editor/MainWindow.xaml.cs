@@ -161,7 +161,7 @@ public partial class MainWindow : Window
     {
         if (ViewModel.SelectedEntity == null)
         {
-            MessageBox.Show("Lütfen önce Hiyerarşiden veya Sahneden bir nesne seçin.", "Bileşen Ekleme", MessageBoxButton.OK, MessageBoxImage.Information);
+            Views.StudioDialog.ShowInfo(this, "Bileşen Ekleme", "Lütfen önce Hiyerarşiden veya Sahneden bir nesne seçin.");
             return;
         }
         if (!ViewModel.SelectedEntity.HasComponent<T>())
@@ -193,7 +193,7 @@ public partial class MainWindow : Window
         else if (ComboLayout.SelectedIndex == 1) OnLayoutWideClick(sender, e);
         else if (ComboLayout.SelectedIndex == 2) OnLayoutTallClick(sender, e);
     }
-    private void OnAboutClick(object sender, RoutedEventArgs e) => MessageBox.Show("Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nSyrox Engine Team", "About", MessageBoxButton.OK, MessageBoxImage.Information);
+    private void OnAboutClick(object sender, RoutedEventArgs e) => Views.StudioDialog.ShowInfo(this, "Hakkında", "Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nSyrox Engine Team");
 
     private void SelectBottomTab(int tabIndex)
     {
@@ -227,14 +227,9 @@ public partial class MainWindow : Window
     {
         if (ViewModel.ActiveScene.IsDirty)
         {
-            var res = MessageBox.Show(
-                $"'{ViewModel.ActiveScene.Name}' sahnesinde kaydedilmemiş değişiklikler var.\n\nKapatmadan önce kaydetmek istiyor musunuz?",
-                "Sahneyi Kaydet",
-                MessageBoxButton.YesNoCancel,
-                MessageBoxImage.Question);
-
-            if (res == MessageBoxResult.Yes) ViewModel.SaveCurrentScene();
-            else if (res == MessageBoxResult.Cancel) { e.Cancel = true; return; }
+            var res = Views.StudioDialog.ShowSavePrompt(this, ViewModel.ActiveScene.Name);
+            if (res == Views.StudioDialogResult.Ok) ViewModel.SaveCurrentScene();
+            else if (res == Views.StudioDialogResult.Cancel) { e.Cancel = true; return; }
         }
         base.OnClosing(e);
     }

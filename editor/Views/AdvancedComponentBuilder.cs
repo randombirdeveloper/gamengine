@@ -62,7 +62,7 @@ public static class AdvancedComponentBuilder
                 int gx = (int)(nav.TargetX / nav.CellSize);
                 int gy = (int)(nav.TargetY / nav.CellSize);
                 var path = PathfindingService.FindPath(nav, sx, sy, gx, gy);
-                MessageBox.Show($"Found A* Path with {path.Count} waypoints from ({sx},{sy}) to ({gx},{gy})!", "Pathfinding", MessageBoxButton.OK, MessageBoxImage.Information);
+                StudioDialog.ShowInfo(null, "Pathfinding", $"Found A* Path with {path.Count} waypoints from ({sx},{sy}) to ({gx},{gy})!");
             };
             panel.Children.Add(btnPath);
             return true;

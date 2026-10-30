@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.ViewModels;
@@ -14,6 +15,22 @@ public partial class InspectorView : UserControl
     {
         InitializeComponent();
         DataContextChanged += (_, _) => OnEntityChanged();
+    }
+
+    private void NotifyTransformChanged()
+    {
+        if (ViewModel != null)
+        {
+            ViewModel.ActiveScene.IsDirty = true;
+            if (ViewModel.SelectedEntity != null)
+            {
+                ViewModel.LiveSync.SendTransform(ViewModel.SelectedEntity);
+            }
+            if (Application.Current?.MainWindow is MainWindow mw)
+            {
+                mw.ViewportPanel.Redraw();
+            }
+        }
     }
 
     public void OnEntityChanged()
@@ -55,14 +72,23 @@ public partial class InspectorView : UserControl
 
             var sp = new StackPanel();
             sp.Children.Add(headerGrid);
-            sp.Children.Add(ComponentEditorBuilder.BuildEditor(c, ViewModel.SelectedEntity));
+            sp.Children.Add(ComponentEditorBuilder.BuildEditor(c, ViewModel.SelectedEntity,
+                onRemoved: () =>
+                {
+                    OnEntityChanged();
+                    NotifyTransformChanged();
+                },
+                onModified: () =>
+                {
+                    NotifyTransformChanged();
+                }));
             box.Child = sp;
 
             DynamicComponentsPanel.Children.Add(box);
         }
     }
 
-    private static Grid CreateVector3Row(string label, Func<float> getX, Action<float> setX,
+    private Grid CreateVector3Row(string label, Func<float> getX, Action<float> setX,
         Func<float> getY, Action<float> setY, Func<float> getZ, Action<float> setZ)
     {
         var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
@@ -90,7 +116,7 @@ public partial class InspectorView : UserControl
         return grid;
     }
 
-    private static Border CreateAxisBox(string axis, Color axisCol, float initial, Action<float> setter)
+    private Border CreateAxisBox(string axis, Color axisCol, float initial, Action<float> setter)
     {
         var border = new Border
         {
@@ -126,7 +152,23 @@ public partial class InspectorView : UserControl
             Padding = new Thickness(2, 1, 3, 1),
             FontSize = 10
         };
-        tb.LostFocus += (_, _) => { if (float.TryParse(tb.Text, out float val)) setter(val); };
+        Action apply = () =>
+        {
+            if (float.TryParse(tb.Text, out float val))
+            {
+                setter(val);
+                NotifyTransformChanged();
+            }
+        };
+        tb.LostFocus += (_, _) => apply();
+        tb.KeyDown += (_, ke) =>
+        {
+            if (ke.Key == Key.Enter)
+            {
+                apply();
+                tb.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+            }
+        };
         Grid.SetColumn(tb, 1);
         g.Children.Add(tb);
 
@@ -143,6 +185,7 @@ public partial class InspectorView : UserControl
             t.RotationX = 0; t.RotationY = 0; t.RotationZ = 0;
             t.ScaleX = 1; t.ScaleY = 1; t.ScaleZ = 1;
             OnEntityChanged();
+            NotifyTransformChanged();
         }
     }
 
@@ -161,6 +204,7 @@ public partial class InspectorView : UserControl
         {
             ViewModel.SelectedEntity.Components.Add(factory());
             OnEntityChanged();
+            NotifyTransformChanged();
         }
     }
 

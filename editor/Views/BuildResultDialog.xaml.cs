@@ -81,7 +81,7 @@ public partial class BuildResultDialog : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Klasör açılamadı: {ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            StudioDialog.ShowError(this, "Hata", $"Klasör açılamadı: {ex.Message}");
         }
     }
 
@@ -99,12 +99,12 @@ public partial class BuildResultDialog : Window
             }
             else
             {
-                MessageBox.Show("Yürütülebilir oyun dosyası bulunamadı!", "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
+                StudioDialog.ShowWarning(this, "Hata", "Yürütülebilir oyun dosyası bulunamadı!");
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Oyun başlatılamadı: {ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            StudioDialog.ShowError(this, "Hata", $"Oyun başlatılamadı: {ex.Message}");
         }
     }
 

@@ -57,7 +57,7 @@ public partial class SpriteSlicerDialog : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to load image: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            StudioDialog.ShowError(this, "Hata", $"Resim yüklenemedi: {ex.Message}");
         }
     }
 
@@ -105,7 +105,7 @@ public partial class SpriteSlicerDialog : Window
     {
         if (_bitmap == null || _frames.Count == 0)
         {
-            MessageBox.Show("Please load an image with valid slice parameters first.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+            StudioDialog.ShowWarning(this, "Uyarı", "Lütfen önce geçerli dilimleme parametrelerine sahip bir resim yükleyin.");
             return;
         }
 
@@ -113,7 +113,7 @@ public partial class SpriteSlicerDialog : Window
         string vfsPath = $"@assets://textures/{System.IO.Path.GetFileName(TxtTexturePath.Text)}";
         string outPath = SpriteSlicerService.ExportAtlasFile(vfsPath, _bitmap.PixelWidth, _bitmap.PixelHeight, _frames, outDir);
 
-        MessageBox.Show($"Atlas başarıyla oluşturuldu!\n\nKonum: {outPath}\nDilimlenen Kare Sayısı: {_frames.Count}", "Dilimleme Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
+        StudioDialog.ShowInfo(this, "Dilimleme Başarılı", $"Atlas başarıyla oluşturuldu!\n\nKonum: {outPath}\nDilimlenen Kare Sayısı: {_frames.Count}");
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e)

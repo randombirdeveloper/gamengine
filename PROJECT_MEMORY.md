@@ -79,6 +79,10 @@
     - General-Purpose Dynamic Engine Architecture (`engine.dll`): Shared engine library exporting clean C ABI (`ENGINE_API`) via `src/core/engine_export_defs.h`; decoupled game module lifecycle (`GameModuleVTable` in `game_module.h`) allowing arbitrary games to be developed without engine recompilation.
     - Zero CMD Console Popups: Executables built with Win32 GUI subsystem (`-mwindows` / `IMAGE_SUBSYSTEM_WINDOWS_GUI`) and launcher configured with `CreateNoWindow = true`, eliminating all black command prompt windows.
     - Expanded 20-Level Dungeon ECS Hierarchy & Scene Generator: DestructibleWallComponent, ChestComponent, ArmorComponent, EnemyComponent, GoldPickupComponent, and BowComponent visible and inspectable in Scene view.
+    - Custom Dark Studio Modal Suite (`StudioDialog`): 100% elimination of MessageBox.Show; custom dark modals (#1C1C1C, vector SVG icons, dynamic buttons) for alerts, confirmations, errors, and unsaved changes.
+    - Dynamic Inspector Component Removal & Real-Time Sync: Component cards remove instantly from visual tree on '✕ Remove Component'; two-way Scale/Transform editing triggers LiveSync and immediate Viewport redraw on Enter/LostFocus.
+    - Precision Viewport Picking & Entity Spawning: Dual VisualTreeHelper and collider-aware AABB hit-testing for effortless multi-entity and platform selection; rich component scaffolding on drag-and-drop spawn and deep entity duplication.
+    - Simulation Decoupling: Partitioned into GameSimulationRunner, GameSimulationRenderer, and GameSimulationModels maintaining <= 300 physical lines across all editor modules.
 - **Test Metrics**: 242 suites, 617 cases, 589,351 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---

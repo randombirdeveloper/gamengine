@@ -53,7 +53,7 @@ public partial class NewProjectDialog : Window
 
         if (string.IsNullOrEmpty(name))
         {
-            MessageBox.Show("Lütfen geçerli bir proje adı girin.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+            StudioDialog.ShowWarning(this, "Uyarı", "Lütfen geçerli bir proje adı girin.");
             return;
         }
 
@@ -65,7 +65,7 @@ public partial class NewProjectDialog : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Dizin oluşturulamadı: {ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                StudioDialog.ShowError(this, "Hata", $"Dizin oluşturulamadı: {ex.Message}");
                 return;
             }
         }
@@ -83,7 +83,7 @@ public partial class NewProjectDialog : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Proje oluşturulurken bir hata oluştu: {ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            StudioDialog.ShowError(this, "Hata", $"Proje oluşturulurken bir hata oluştu: {ex.Message}");
         }
     }
 

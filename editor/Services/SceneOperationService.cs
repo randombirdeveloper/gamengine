@@ -11,22 +11,56 @@ public sealed class SceneOperationService
         ent.Transform.PositionX = worldX;
         ent.Transform.PositionY = worldY;
 
-        if (itemType.Contains("Sprite") || itemType.EndsWith(".png"))
+        if (itemType.Contains("Floor", StringComparison.OrdinalIgnoreCase) ||
+            itemType.Contains("Platform", StringComparison.OrdinalIgnoreCase) ||
+            itemType.Contains("Ground", StringComparison.OrdinalIgnoreCase))
         {
-            ent.Components.Add(new SpriteRendererComponent { TexturePath = itemType.EndsWith(".png") ? itemType : "@assets://textures/hero.png" });
+            ent.Name = itemType.Contains("Platform", StringComparison.OrdinalIgnoreCase) ? "Platform" : "Floor";
+            ent.Transform.ScaleX = 10.0f;
+            ent.Transform.ScaleY = 1.0f;
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/floor.png", ColorHex = "#2D3748" });
+            ent.Components.Add(new ColliderComponent { SizeX = 320.0f, SizeY = 32.0f, ShapeType = "Box2D" });
+            ent.Components.Add(new RigidbodyComponent { BodyType = "Static" });
+        }
+        else if (itemType.Contains("Sprite", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = Path.GetFileNameWithoutExtension(itemType);
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = itemType.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? itemType : "@assets://textures/hero.png" });
             ent.Components.Add(new ColliderComponent { SizeX = 32.0f, SizeY = 32.0f });
         }
-        else if (itemType.Contains("Light"))
+        else if (itemType.Contains("Light", StringComparison.OrdinalIgnoreCase))
         {
-            ent.Components.Add(new LightComponent { LightType = "Point" });
+            ent.Name = "PointLight";
+            ent.Components.Add(new LightComponent { LightType = "Point", Intensity = 1.5f, Range = 120.0f, ColorHex = "#F59E0B" });
         }
-        else if (itemType.Contains("Camera"))
+        else if (itemType.Contains("Camera", StringComparison.OrdinalIgnoreCase))
         {
+            ent.Name = "MainCamera";
             ent.Components.Add(new CameraComponent());
         }
-        else if (itemType.Contains("Physics") || itemType.Contains("Body"))
+        else if (itemType.Contains("Physics", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.Contains("Body", StringComparison.OrdinalIgnoreCase))
         {
-            ent.Components.Add(new RigidbodyComponent());
+            ent.Name = "PhysicsObject";
+            ent.Components.Add(new RigidbodyComponent { BodyType = "Dynamic", Mass = 1.0f });
+            ent.Components.Add(new ColliderComponent { SizeX = 32.0f, SizeY = 32.0f, ShapeType = "Box2D" });
+        }
+        else if (itemType.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = Path.GetFileNameWithoutExtension(itemType);
+            ent.Components.Add(new AudioSourceComponent { ClipPath = itemType, Volume = 1.0f });
+        }
+        else if (itemType.EndsWith(".c", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = Path.GetFileNameWithoutExtension(itemType);
+            ent.Components.Add(new ScriptComponent { ScriptFile = itemType });
+        }
+        else if (itemType.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = Path.GetFileNameWithoutExtension(itemType);
+            ent.Components.Add(new SpriteRendererComponent());
             ent.Components.Add(new ColliderComponent());
         }
 
@@ -34,11 +68,47 @@ public sealed class SceneOperationService
         return ent;
     }
 
+    public static Component? CloneComponent(Component src)
+    {
+        return src switch
+        {
+            SpriteRendererComponent s => new SpriteRendererComponent { TexturePath = s.TexturePath, ColorHex = s.ColorHex, SortingOrder = s.SortingOrder },
+            ColliderComponent c => new ColliderComponent { SizeX = c.SizeX, SizeY = c.SizeY, ShapeType = c.ShapeType, IsTrigger = c.IsTrigger },
+            RigidbodyComponent r => new RigidbodyComponent { BodyType = r.BodyType, Mass = r.Mass, GravityScale = r.GravityScale },
+            LightComponent l => new LightComponent { LightType = l.LightType, ColorHex = l.ColorHex, Intensity = l.Intensity, Range = l.Range },
+            CameraComponent cm => new CameraComponent { Projection = cm.Projection, FovOrSize = cm.FovOrSize, NearPlane = cm.NearPlane, FarPlane = cm.FarPlane },
+            AudioSourceComponent a => new AudioSourceComponent { ClipPath = a.ClipPath, Volume = a.Volume, Loop = a.Loop },
+            ScriptComponent sc => new ScriptComponent { ScriptFile = sc.ScriptFile },
+            DestructibleWallComponent dw => new DestructibleWallComponent { Health = dw.Health, MaxHealth = dw.MaxHealth, IsSecret = dw.IsSecret, PulseSpeed = dw.PulseSpeed, RevealRoomName = dw.RevealRoomName },
+            ChestComponent ch => new ChestComponent { ChestType = ch.ChestType, GoldReward = ch.GoldReward, RequiresKey = ch.RequiresKey, ItemReward = ch.ItemReward, IsOpened = ch.IsOpened },
+            EnemyComponent en => new EnemyComponent { EnemyType = en.EnemyType, Health = en.Health, MaxHealth = en.MaxHealth, AttackDamage = en.AttackDamage, MoveSpeed = en.MoveSpeed, GoldDrop = en.GoldDrop, AggroRadius = en.AggroRadius },
+            GoldPickupComponent gp => new GoldPickupComponent { Amount = gp.Amount, IsCollected = gp.IsCollected },
+            BowComponent bw => new BowComponent { Ammo = bw.Ammo, Damage = bw.Damage, ArrowSpeed = bw.ArrowSpeed },
+            ArmorComponent ar => new ArmorComponent { ArmorType = ar.ArmorType, Defense = ar.Defense, Durability = ar.Durability },
+            _ => null
+        };
+    }
+
     public static Entity DuplicateEntity(Scene scene, Entity source)
     {
         var clone = scene.CreateEntity($"{source.Name}_Copy");
+        clone.Tag = source.Tag;
+        clone.Layer = source.Layer;
         clone.Transform.PositionX = source.Transform.PositionX + 20.0f;
         clone.Transform.PositionY = source.Transform.PositionY + 20.0f;
+        clone.Transform.PositionZ = source.Transform.PositionZ;
+        clone.Transform.RotationX = source.Transform.RotationX;
+        clone.Transform.RotationY = source.Transform.RotationY;
+        clone.Transform.RotationZ = source.Transform.RotationZ;
+        clone.Transform.ScaleX = source.Transform.ScaleX;
+        clone.Transform.ScaleY = source.Transform.ScaleY;
+        clone.Transform.ScaleZ = source.Transform.ScaleZ;
+        foreach (var comp in source.Components)
+        {
+            if (comp is TransformComponent) continue;
+            var clonedComp = CloneComponent(comp);
+            if (clonedComp != null) clone.Components.Add(clonedComp);
+        }
         return clone;
     }
 

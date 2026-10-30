@@ -19,7 +19,6 @@ public partial class ViewportView : UserControl
     private double _rotateStartAngle;
     private bool _isGameTab;
     private readonly GameSimulationRunner _gameRunner = new();
-
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
     public ViewportView()
@@ -46,16 +45,41 @@ public partial class ViewportView : UserControl
     {
         Focus();
         _lastMousePos = _mouseDownPos = e.GetPosition(this);
-        if (_isGameTab)
-        {
-            _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos);
-            return;
-        }
+        if (_isGameTab) { _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos); return; }
         if (e.ChangedButton == MouseButton.Middle || (e.ChangedButton == MouseButton.Right && Keyboard.IsKeyDown(Key.LeftAlt)))
         {
             _dragMode = DragMode.Pan; CaptureMouse(); return;
         }
         if (e.ChangedButton == MouseButton.Left) HandleLeftMouseDown(_lastMousePos);
+    }
+
+    private Entity? FindEntityAt(Point mousePos, float wx, float wy)
+    {
+        if (ViewModel == null) return null;
+        HitTestResult result = VisualTreeHelper.HitTest(EntitiesCanvas, mousePos);
+        DependencyObject? d = result?.VisualHit;
+        while (d != null && d != EntitiesCanvas)
+        {
+            if (d is FrameworkElement fe && fe.Tag is Entity e) return e;
+            d = VisualTreeHelper.GetParent(d);
+        }
+        foreach (var ent in ViewModel.ActiveScene.RootEntities)
+        {
+            float hw = 24.0f, hh = 20.0f;
+            if (ent.GetComponent<ColliderComponent>() is ColliderComponent col && col.SizeX > 0 && col.SizeY > 0)
+            {
+                hw = Math.Max(hw, col.SizeX * 0.5f * Math.Abs(ent.Transform.ScaleX));
+                hh = Math.Max(hh, col.SizeY * 0.5f * Math.Abs(ent.Transform.ScaleY));
+            }
+            else
+            {
+                bool isPlat = ent.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase);
+                hw = Math.Max(hw, (isPlat ? 160.0f : 32.0f) * 0.5f * Math.Abs(ent.Transform.ScaleX));
+                hh = Math.Max(hh, 32.0f * 0.5f * Math.Abs(ent.Transform.ScaleY));
+            }
+            if (wx >= ent.Transform.PositionX - hw && wx <= ent.Transform.PositionX + hw && wy >= ent.Transform.PositionY - hh && wy <= ent.Transform.PositionY + hh) return ent;
+        }
+        return null;
     }
 
     private void HandleLeftMouseDown(Point mousePos)
@@ -65,12 +89,7 @@ public partial class ViewportView : UserControl
         float wx = (float)((mousePos.X - cx) / ViewModel.CameraZoom), wy = (float)((cy - mousePos.Y) / ViewModel.CameraZoom);
         if (ViewModel.SelectedEntity != null && CheckGizmoHit(mousePos, cx, cy)) return;
 
-        Entity? hit = null;
-        foreach (var ent in ViewModel.ActiveScene.RootEntities)
-        {
-            float hw = Math.Max(16.0f, ent.Transform.ScaleX * 16.0f), hh = Math.Max(12.0f, ent.Transform.ScaleY * 16.0f);
-            if (wx >= ent.Transform.PositionX - hw && wx <= ent.Transform.PositionX + hw && wy >= ent.Transform.PositionY - hh && wy <= ent.Transform.PositionY + hh) { hit = ent; break; }
-        }
+        Entity? hit = FindEntityAt(mousePos, wx, wy);
         if (hit != null)
         {
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.ToggleSelect(hit); else ViewModel.SelectedEntity = hit;
@@ -216,21 +235,9 @@ public partial class ViewportView : UserControl
         else if (e.Key == Key.Y && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) { ViewModel.Redo(); Redraw(); }
     }
 
-    private void OnViewportKeyUp(object sender, KeyEventArgs e)
-    {
-        if (_isGameTab) _gameRunner.HandleKeyUp(e.Key);
-    }
-
-    private void OnViewportMouseWheel(object sender, MouseWheelEventArgs e)
-    {
-        if (ViewModel != null && !_isGameTab) { ViewModel.CameraZoom *= (e.Delta > 0 ? 1.15f : 0.85f); Redraw(); }
-    }
-
-    private void OnViewportDragOver(object sender, DragEventArgs e)
-    {
-        e.Effects = (e.Data.GetDataPresent(DataFormats.StringFormat) || e.Data.GetDataPresent(DataFormats.FileDrop)) ? DragDropEffects.Copy : DragDropEffects.None;
-        e.Handled = true;
-    }
+    private void OnViewportKeyUp(object sender, KeyEventArgs e) { if (_isGameTab) _gameRunner.HandleKeyUp(e.Key); }
+    private void OnViewportMouseWheel(object sender, MouseWheelEventArgs e) { if (ViewModel != null && !_isGameTab) { ViewModel.CameraZoom *= (e.Delta > 0 ? 1.15f : 0.85f); Redraw(); } }
+    private void OnViewportDragOver(object sender, DragEventArgs e) { e.Effects = (e.Data.GetDataPresent(DataFormats.StringFormat) || e.Data.GetDataPresent(DataFormats.FileDrop)) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
 
     private void OnViewportDrop(object sender, DragEventArgs e)
     {
@@ -259,6 +266,7 @@ public partial class ViewportView : UserControl
     {
         if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; BtnToggle2D3D.Content = ViewModel.Is3DMode ? "3D" : "2D"; Redraw(); }
     }
+
     public void SetTab(bool isScene)
     {
         _isGameTab = !isScene;
@@ -266,15 +274,13 @@ public partial class ViewportView : UserControl
         BtnSceneTab.Foreground = isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
         BtnGameTab.Background = !isScene ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
         BtnGameTab.Foreground = !isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
-        SimBanner.Visibility = isScene ? Visibility.Collapsed : Visibility.Visible;
-        GameCanvas.Visibility = isScene ? Visibility.Collapsed : Visibility.Visible;
-        GridCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
-        EntitiesCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
-        GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
+        SimBanner.Visibility = GameCanvas.Visibility = isScene ? Visibility.Collapsed : Visibility.Visible;
+        GridCanvas.Visibility = EntitiesCanvas.Visibility = GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
         if (isScene) { _gameRunner.Stop(); Redraw(); }
         else if (ViewModel != null) { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View." : "[VIEWPORT] Switched to Live Game View.");
     }
+
     private void OnSceneTabClick(object sender, RoutedEventArgs e) => SetTab(true);
     private void OnGameTabClick(object sender, RoutedEventArgs e) => SetTab(false);
     private void OnShadedClick(object sender, RoutedEventArgs e)
