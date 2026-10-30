@@ -88,13 +88,19 @@ public sealed class BuildService
             File.Copy(sdlDll, Path.Combine(outputDir, "SDL3.dll"), true);
         }
 
-        string dataSrc = Path.Combine(workspaceRoot, "data");
+        string engineRoot = ResolveEngineRoot(workspaceRoot);
         string dataDest = Path.Combine(outputDir, "data");
-        if (Directory.Exists(dataSrc))
+        string engineData = Path.Combine(engineRoot, "data");
+        if (Directory.Exists(engineData))
         {
-            CopyDirectory(dataSrc, dataDest);
-            LogReceived?.Invoke($"[PACKAGED] Copied asset data tree to {dataDest}");
+            CopyDirectory(engineData, dataDest);
         }
+        string projectData = Path.Combine(workspaceRoot, "data");
+        if (Directory.Exists(projectData) && !string.Equals(projectData, engineData, StringComparison.OrdinalIgnoreCase))
+        {
+            CopyDirectory(projectData, dataDest);
+        }
+        LogReceived?.Invoke($"[PACKAGED] Copied asset data tree to {dataDest}");
 
         string manifestSrc = Path.Combine(workspaceRoot, "project.manifest");
         if (File.Exists(manifestSrc))
