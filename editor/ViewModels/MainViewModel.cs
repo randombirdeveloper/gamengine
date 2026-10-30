@@ -259,6 +259,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void Undo() { if (History.CanUndo) { History.Undo(); AddLog("[HISTORY] Undo performed."); } }
     public void Redo() { if (History.CanRedo) { History.Redo(); AddLog("[HISTORY] Redo performed."); } }
     public void LoadTemplatePlatformer() { ActiveScene = SceneTemplateService.Create2DPlatformerScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded 2D Platformer template."); }
+    public void LoadTemplateMarioPlatformer() { ActiveScene = MarioPlatformerBuilder.BuildMarioLevel(); SelectedEntity = ActiveScene.FindEntity("Mario"); History.Clear(); AddLog("[SCENE] Loaded Super Mario World 1-1 template."); }
     public void LoadTemplateDungeon() { ActiveScene = SceneTemplateService.CreateDungeonScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded Dungeon template."); }
 
     private static string DetermineWorkspaceRoot()

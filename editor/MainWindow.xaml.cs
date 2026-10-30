@@ -139,6 +139,7 @@ public partial class MainWindow : Window
 
     public void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.Redraw(); }
     private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplatePlatformer(); ViewportPanel.Redraw(); }
+    private void OnNewMarioPlatformerClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateMarioPlatformer(); ViewportPanel.Redraw(); }
     private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateDungeon(); ViewportPanel.Redraw(); }
     private void OnOpenSceneClick(object sender, RoutedEventArgs e)
     {

@@ -56,6 +56,7 @@ public partial class CommandPaletteDialog : Window
         AddCommand("Save Scene", "Persist current scene layout to disk", "Ctrl+S", () => { if (Application.Current.MainWindow is MainWindow mw) mw.OnSaveSceneClick(this, new RoutedEventArgs()); });
         AddCommand("New Scene", "Create an empty scene", "Ctrl+N", () => { if (Application.Current.MainWindow is MainWindow mw) mw.OnNewSceneClick(this, new RoutedEventArgs()); });
         AddCommand("Load Platformer Template", "Load 2D action platformer demo", "", () => _vm.LoadTemplatePlatformer());
+        AddCommand("Generate Mario Platformer Level (MCP)", "Generate Super Mario World 1-1 level via MCP", "Mario", () => _vm.LoadTemplateMarioPlatformer());
         AddCommand("Load Dungeon Template", "Load 20-level roguelike dungeon", "", () => _vm.LoadTemplateDungeon());
         AddCommand("Reset Camera", "Return camera to home origin", "H", () => _vm.ResetCamera());
         AddCommand("Toggle 2D / 3D Mode", "Switch spatial projection mode", "F2", () => _vm.Is3DMode = !_vm.Is3DMode);

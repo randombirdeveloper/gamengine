@@ -132,4 +132,36 @@ public static class McpTransformExecutor
         }
         return McpToolCallResult.Success($"Viewport mode updated: Is3DMode={viewModel.Is3DMode}.");
     }
+
+    public static McpToolCallResult ExecuteComponentUpdate(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var nameProp) ? nameProp.GetString() ?? "" : "";
+        string componentType = arguments.TryGetProperty("type", out var typeProp) ? typeProp.GetString() ?? "" : "";
+
+        var entity = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (entity == null) return McpToolCallResult.Failure("Entity not found.");
+
+        var component = entity.Components.FirstOrDefault(comp => comp.TypeName.Equals(componentType, StringComparison.OrdinalIgnoreCase));
+        if (component == null) return McpToolCallResult.Failure($"Component '{componentType}' not found on '{entity.Name}'.");
+
+        if (component is SpriteRendererComponent sprite)
+        {
+            if (arguments.TryGetProperty("texture", out var texProp)) sprite.TexturePath = texProp.GetString() ?? sprite.TexturePath;
+            if (arguments.TryGetProperty("color", out var colProp)) sprite.ColorHex = colProp.GetString() ?? sprite.ColorHex;
+        }
+        else if (component is ColliderComponent collider)
+        {
+            if (arguments.TryGetProperty("sizeX", out var sxProp)) collider.SizeX = (float)sxProp.GetDouble();
+            if (arguments.TryGetProperty("sizeY", out var syProp)) collider.SizeY = (float)syProp.GetDouble();
+            if (arguments.TryGetProperty("isTrigger", out var trigProp)) collider.IsTrigger = trigProp.GetBoolean();
+        }
+        else if (component is RigidbodyComponent rigidbody)
+        {
+            if (arguments.TryGetProperty("bodyType", out var btProp)) rigidbody.BodyType = btProp.GetString() ?? rigidbody.BodyType;
+            if (arguments.TryGetProperty("mass", out var massProp)) rigidbody.Mass = (float)massProp.GetDouble();
+        }
+
+        viewModel.ActiveScene.IsDirty = true;
+        return McpToolCallResult.Success($"Updated '{componentType}' on '{entity.Name}'.");
+    }
 }

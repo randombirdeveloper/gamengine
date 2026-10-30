@@ -33,6 +33,7 @@
                             <Separator/>
                             <MenuItem Header="New Scene" Click="OnNewSceneClick"/>
                             <MenuItem Header="New 2D Platformer Template" Click="OnNewPlatformerTemplateClick"/>
+                            <MenuItem Header="New Mario Platformer Level" Click="OnNewMarioPlatformerClick"/>
                             <MenuItem Header="New Dungeon Template" Click="OnNewDungeonTemplateClick"/>
                             <Separator/>
                             <MenuItem Header="Open Scene..." Click="OnOpenSceneClick"/>

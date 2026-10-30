@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.ViewModels;
@@ -22,6 +23,8 @@ public static class McpToolExecutor
                 "scene_create_entity" => ExecuteCreateEntity(arguments, viewModel),
                 "scene_duplicate_entity" => ExecuteDuplicateEntity(arguments, viewModel),
                 "scene_delete_entity" => ExecuteDeleteEntity(arguments, viewModel),
+                "scene_generate_mario_level" => ExecuteGenerateMarioLevel(viewModel),
+                "scene_save" => ExecuteSceneSave(arguments, viewModel),
                 "scene_set_entity_state" => ExecuteSetEntityState(arguments, viewModel),
 
                 "transform_get" => McpTransformExecutor.ExecuteTransformGet(arguments, viewModel),
@@ -30,6 +33,7 @@ public static class McpToolExecutor
 
                 "component_add" => McpTransformExecutor.ExecuteComponentAdd(arguments, viewModel),
                 "component_remove" => McpTransformExecutor.ExecuteComponentRemove(arguments, viewModel),
+                "component_update" => McpTransformExecutor.ExecuteComponentUpdate(arguments, viewModel),
 
                 "model_import" => ExecuteModelImport(arguments, viewModel),
                 "model_create_primitive" => ExecuteModelCreatePrimitive(arguments, viewModel),
@@ -208,5 +212,27 @@ public static class McpToolExecutor
     {
         viewModel.AddLog("[MCP] Build execution requested via Model Context Protocol.");
         return McpToolCallResult.Success("Build triggered successfully.");
+    }
+
+    private static McpToolCallResult ExecuteGenerateMarioLevel(MainViewModel viewModel)
+    {
+        viewModel.ActiveScene = MarioPlatformerBuilder.BuildMarioLevel();
+        viewModel.SelectedEntity = viewModel.ActiveScene.FindEntity("Mario");
+        viewModel.AddLog("[MCP] Generated Super Mario World 1-1 platformer level via Model Context Protocol.");
+        return McpToolCallResult.Success($"Generated Mario level '{viewModel.ActiveScene.Name}' with {viewModel.ActiveScene.RootEntities.Count} entities.");
+    }
+
+    private static McpToolCallResult ExecuteSceneSave(JsonElement arguments, MainViewModel viewModel)
+    {
+        string filePath = arguments.TryGetProperty("filePath", out var pathProp) ? pathProp.GetString() ?? "" : "";
+        if (string.IsNullOrEmpty(filePath))
+        {
+            filePath = Path.Combine(viewModel.WorkspaceRoot, "data", "scenes", $"{viewModel.ActiveScene.Name.ToLowerInvariant()}.scene");
+        }
+        string? targetDirectory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(targetDirectory)) Directory.CreateDirectory(targetDirectory);
+        SceneSerializer.SaveScene(viewModel.ActiveScene, filePath);
+        viewModel.AddLog($"[MCP] Saved active scene '{viewModel.ActiveScene.Name}' to '{filePath}'.");
+        return McpToolCallResult.Success($"Saved scene to '{filePath}'.");
     }
 }

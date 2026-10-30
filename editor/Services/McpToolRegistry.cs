@@ -10,6 +10,8 @@ public static class McpToolRegistry
             new("scene_find_entity", "Finds entity by name or tag in the active scene."),
             new("scene_create_entity", "Creates a new entity in the scene with position, rotation, and scale."),
             new("scene_duplicate_entity", "Duplicates an existing entity with all attached components."),
+            new("scene_generate_mario_level", "Generates a complete Mario-style 2D platformer level in the active scene."),
+            new("scene_save", "Saves the active scene to a target file path or default disk location."),
             new("scene_delete_entity", "Deletes an entity from the active scene by name or identifier."),
             new("scene_reparent_entity", "Sets or clears the parent entity for a child entity."),
             new("scene_set_entity_state", "Updates entity active, visible, or locked state."),
@@ -70,6 +72,7 @@ public static class McpToolRegistry
         [
             new("audit_scene_3d", "Audits active 3D scene camera coverage, lighting, and performance."),
             new("generate_3d_environment", "Generates a complete 3D environment layout with meshes, lights, and collision."),
+            new("generate_mario_platformer", "Generates and configures a complete Mario-style platformer game scene."),
             new("setup_character_ik", "Guides character limb IK chain setup with Two-Bone solver and pole vector.")
         ];
     }
