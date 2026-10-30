@@ -56,9 +56,22 @@
                         <ColumnDefinition Width="120"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
+                    <TextBlock Text="Platform Preset:" VerticalAlignment="Center" Foreground="#AAAAAA"/>
+                    <ComboBox x:Name="ComboPlatform" Grid.Column="1" Background="#1E1E1E" Foreground="#FFFFFF">
+                        <ComboBoxItem Content="Windows (x64 Native Standalone)" IsSelected="True"/>
+                        <ComboBoxItem Content="Linux (POSIX x64 ELF)"/>
+                        <ComboBoxItem Content="WebAssembly (HTML5 / Emscripten)"/>
+                    </ComboBox>
+                </Grid>
+                <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
                     <TextBlock Text="Output Path:" VerticalAlignment="Center" Foreground="#AAAAAA"/>
                     <TextBox x:Name="TxtOutputPath" Grid.Column="1" Text="dist\GameBuild" Background="#1E1E1E" Foreground="#FFFFFF" Padding="6,3"/>
                 </Grid>
+                <CheckBox x:Name="ChkBundlePkg" Content="Bundle Assets into .pkg Binary Archive" IsChecked="True" Foreground="#D4D4D8" Margin="120,4,0,0"/>
             </StackPanel>
         </Border>
 

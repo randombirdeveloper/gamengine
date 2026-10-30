@@ -1,0 +1,32 @@
+<UserControl x:Class="GameEngine.Editor.Views.AiStateMachineView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource UnityPanel}"
+             Foreground="{StaticResource UnityText}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource UnityPanelHeader}" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,0,1" Padding="8,0">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="AI Behavior Graph: " Foreground="#888888" FontSize="11"/>
+                    <TextBlock x:Name="TxtMachineName" Text="DungeonMobBrain" FontWeight="SemiBold" Foreground="#38BDF8" FontSize="11" Margin="4,0,12,0"/>
+                    <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="3" Padding="6,2">
+                        <TextBlock x:Name="TxtActiveState" Text="Active State: Idle" Foreground="#F59E0B" FontSize="10" FontWeight="Bold"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Test Trigger Alert" Background="#2A2A2E" Foreground="#CCCCCC" BorderBrush="#3E3E42" Padding="8,3" Margin="0,0,6,0" Click="OnTestAlertClick"/>
+                    <Button Content="Test Trigger Chase" Background="#2A2A2E" Foreground="#CCCCCC" BorderBrush="#3E3E42" Padding="8,3" Margin="0,0,6,0" Click="OnTestChaseClick"/>
+                    <Button Content="Reset AI" Background="#2A2A2E" Foreground="#CCCCCC" BorderBrush="#3E3E42" Padding="8,3" Click="OnResetAiClick"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Canvas x:Name="GraphCanvas" Grid.Row="1" Background="#161618" ClipToBounds="True"/>
+    </Grid>
+</UserControl>

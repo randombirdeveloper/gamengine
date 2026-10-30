@@ -44,6 +44,8 @@
                             <MenuItem Header="Exit" Click="OnExitClick"/>
                         </MenuItem>
                         <MenuItem Header="Edit" Padding="6,2">
+                            <MenuItem Header="Command Palette..." InputGestureText="Ctrl+P" Click="OnCommandPaletteClick"/>
+                            <Separator/>
                             <MenuItem Header="Undo" InputGestureText="Ctrl+Z" Click="OnUndoClick"/>
                             <MenuItem Header="Redo" InputGestureText="Ctrl+Y" Click="OnRedoClick"/>
                             <Separator/>
@@ -231,6 +233,9 @@
                                 <Button x:Name="BtnTabHistory" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabHistoryClick">
                                     <TextBlock Text="History" Foreground="#C0C0C0"/>
                                 </Button>
+                                <Button x:Name="BtnTabAiState" Background="Transparent" BorderThickness="0" Padding="12,4" Click="OnTabAiStateClick">
+                                    <TextBlock Text="AI Brain" Foreground="#C0C0C0"/>
+                                </Button>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock Text="Zoom:" Foreground="#A0A0A0" Margin="0,0,4,0"/>
@@ -249,6 +254,7 @@
                         <views:AnimationTimelineView x:Name="TimelinePanel" Visibility="Collapsed"/>
                         <views:ProfilerGraphView x:Name="ProfilerPanel" Visibility="Collapsed"/>
                         <views:HistoryView x:Name="UndoHistoryPanel" Visibility="Collapsed"/>
+                        <views:AiStateMachineView x:Name="AiStatePanel" Visibility="Collapsed"/>
                     </Grid>
                 </Grid>
             </Border>

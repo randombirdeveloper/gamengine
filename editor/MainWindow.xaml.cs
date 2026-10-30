@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = ViewModel;
+        KeyDown += (_, e) => { if ((e.Key is Key.P or Key.K) && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) { OpenCommandPalette(); e.Handled = true; } };
 
         ViewModel.PropertyChanged += (_, e) =>
         {
@@ -115,7 +116,7 @@ public partial class MainWindow : Window
     }
     private void OnAssetZoomChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => AssetsPanel?.SetCardZoom(e.NewValue);
 
-    private void OnBuildClick(object sender, RoutedEventArgs e) => _ = ViewModel.BuildGameAsync();
+    public void OnBuildClick(object sender, RoutedEventArgs e) => _ = ViewModel.BuildGameAsync();
     private void OnBuildSettingsClick(object sender, RoutedEventArgs e)
     {
         var dlg = new BuildSettingsDialog(ViewModel.WorkspaceRoot) { Owner = this };
@@ -134,7 +135,7 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() == true && System.IO.Path.GetDirectoryName(dlg.FileName) is { } dir) { ViewModel.OpenProject(dir); ViewportPanel.Redraw(); }
     }
 
-    private void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.Redraw(); }
+    public void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.Redraw(); }
     private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplatePlatformer(); ViewportPanel.Redraw(); }
     private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateDungeon(); ViewportPanel.Redraw(); }
     private void OnOpenSceneClick(object sender, RoutedEventArgs e)
@@ -143,7 +144,7 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() == true) { ViewModel.LoadSceneFromDisk(dlg.FileName); ViewportPanel.Redraw(); }
     }
 
-    private void OnSaveSceneClick(object sender, RoutedEventArgs e) => ViewModel.SaveCurrentScene();
+    public void OnSaveSceneClick(object sender, RoutedEventArgs e) => ViewModel.SaveCurrentScene();
     private void OnUndoClick(object sender, RoutedEventArgs e) { ViewModel.Undo(); ViewportPanel.Redraw(); }
     private void OnRedoClick(object sender, RoutedEventArgs e) { ViewModel.Redo(); ViewportPanel.Redraw(); }
     private void OnDuplicateClick(object sender, RoutedEventArgs e) { ViewModel.DuplicateSelectedEntity(); ViewportPanel.Redraw(); }
@@ -197,8 +198,8 @@ public partial class MainWindow : Window
 
     private void SelectBottomTab(int tabIndex)
     {
-        Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabAnimator, BtnTabMixer, BtnTabTimeline, BtnTabProfiler, BtnTabHistory];
-        UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, AnimatorPanel, AudioMixerPanel, TimelinePanel, ProfilerPanel, UndoHistoryPanel];
+        Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabAnimator, BtnTabMixer, BtnTabTimeline, BtnTabProfiler, BtnTabHistory, BtnTabAiState];
+        UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, AnimatorPanel, AudioMixerPanel, TimelinePanel, ProfilerPanel, UndoHistoryPanel, AiStatePanel];
         for (int i = 0; i < tabs.Length; i++)
         {
             bool active = (i == tabIndex);
@@ -218,6 +219,10 @@ public partial class MainWindow : Window
     private void OnTabTimelineClick(object sender, RoutedEventArgs e) => SelectBottomTab(6);
     private void OnTabProfilerClick(object sender, RoutedEventArgs e) => SelectBottomTab(7);
     private void OnTabHistoryClick(object sender, RoutedEventArgs e) => SelectBottomTab(8);
+    private void OnTabAiStateClick(object sender, RoutedEventArgs e) => SelectBottomTab(9);
+
+    public void OnCommandPaletteClick(object sender, RoutedEventArgs e) => OpenCommandPalette();
+    public void OpenCommandPalette() => new Views.CommandPaletteDialog(ViewModel) { Owner = this }.ShowDialog();
 
     private void OnImportAssetClick(object sender, RoutedEventArgs e) => AssetsPanel.ImportAssetWithDialog();
     private void OnRefreshAssetsClick(object sender, RoutedEventArgs e) => ViewModel.RefreshAssets();

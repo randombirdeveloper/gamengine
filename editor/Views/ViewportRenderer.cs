@@ -47,6 +47,17 @@ public static class ViewportRenderer
             if (!ent.IsActive || !ent.IsVisible) continue;
             double ex = cx + ent.Transform.PositionX * vm.CameraZoom;
             double ey = cy - ent.Transform.PositionY * vm.CameraZoom;
+            if (ent.GetComponent<LightComponent>() is LightComponent light && light.LightType == "Point")
+            {
+                ViewportPostProcess.RenderDynamicShadows(canvas, vm, cx, cy, ent, ex, ey, light.Range * vm.CameraZoom);
+            }
+        }
+
+        foreach (var ent in vm.ActiveScene.RootEntities)
+        {
+            if (!ent.IsActive || !ent.IsVisible) continue;
+            double ex = cx + ent.Transform.PositionX * vm.CameraZoom;
+            double ey = cy - ent.Transform.PositionY * vm.CameraZoom;
             bool isSelected = (ent == vm.SelectedEntity);
 
             if (ent.HasComponent<CameraComponent>()) DrawCameraEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
@@ -57,6 +68,8 @@ public static class ViewportRenderer
             else if (ent.HasComponent<GoldPickupComponent>()) DrawGoldEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
             else DrawSpriteOrPlatformEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
         }
+
+        ViewportPostProcess.RenderVignette(canvas, width, height);
     }
 
     private static void DrawDestructibleWall(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)

@@ -47,6 +47,12 @@ public partial class BuildSettingsDialog : Window
 
         if (success)
         {
+            if (ChkBundlePkg.IsChecked == true)
+            {
+                string pkgPath = Path.Combine(outDir, "game_assets.pkg");
+                int count = ExportPresetService.PackageAssetBundle(_workspaceRoot, pkgPath);
+                OnLogReceived($"[PACKAGE] Bundled {count} asset(s) into '{Path.GetFileName(pkgPath)}'.");
+            }
             _builtExePath = Path.Combine(outDir, $"{title}.exe");
             StatusLabel.Text = $"Status: Build Succeeded! Ready at {_builtExePath}";
             BtnRunGame.Visibility = Visibility.Visible;

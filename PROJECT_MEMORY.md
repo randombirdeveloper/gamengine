@@ -87,6 +87,11 @@
     - Developer Quickstart & Extension Architecture: Documented in docs/architecture/09_developer_quickstart_and_extension_guide.md with simplified Entity.AddComponent/RemoveComponent API.
     - Precision Viewport Picking & Entity Spawning: Dual VisualTreeHelper and collider-aware AABB hit-testing for effortless multi-entity and platform selection; rich component scaffolding on drag-and-drop spawn and deep entity duplication.
     - Simulation Decoupling: Partitioned into GameSimulationRunner, GameSimulationRenderer, and GameSimulationModels maintaining <= 300 physical lines across all editor modules.
+    - Quick Search & Command Palette (CommandPaletteDialog): Floating Ctrl+P / Ctrl+K palette filtering Entities, Assets, and Engine Commands with keyboard navigation.
+    - 2D Dynamic Lighting & Shadow Casting (ViewportPostProcess): Real-time shadow polygon projection from colliders and walls around point lights with vignette post-processing.
+    - Tilemap Auto-Collider Generator (TilemapColliderService): Automatic scanning of tile layers to generate optimized merged contiguous box colliders.
+    - Visual AI State Machine Debugger (AiStateMachineView): 10th drawer tab with interactive node DAG (Idle, Patrol, Alert, Chase, Attack, Flee) and live triggers.
+    - Multi-Platform Export & Asset Bundling (ExportPresetService): Windows x64, Linux, and WebAssembly presets with binary .pkg asset packager.
 - **Test Metrics**: 242 suites, 617 cases, 589,351 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
