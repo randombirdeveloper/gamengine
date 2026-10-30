@@ -13,6 +13,7 @@ static void test_floor_lifecycle_and_advance(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, floor.current_floor, DUNGEON_FLOOR_START);
     TEST_CHECK_U32_EQ(ctx, floor.current_biome, DUNGEON_BIOME_CATACOMBS);
     TEST_CHECK_FLOAT_NEAR(ctx, floor.difficulty_multiplier, 1.0f, TEST_FLOOR_EPSILON);
+    TEST_CHECK_FALSE(ctx, dungeon_floor_is_boss_floor(&floor));
 
     uint32_t wall_col = 0U;
     uint32_t floor_col = 0U;
@@ -39,6 +40,7 @@ static void test_floor_invalid_args(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, dungeon_floor_init(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, dungeon_floor_advance(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, dungeon_floor_get_colors(NULL, &wall_col, &floor_col), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_FALSE(ctx, dungeon_floor_is_boss_floor(NULL));
 
     DungeonFloor floor;
     TEST_CHECK_OK(ctx, dungeon_floor_init(&floor));

@@ -76,6 +76,21 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_slash_defs.h
     tests/game/test_dungeon_slash.h
     tests/game/test_dungeon_slash.c
+    tests/game/test_dungeon_wall_defs.h
+    tests/game/test_dungeon_wall.h
+    tests/game/test_dungeon_wall.c
+    tests/game/test_dungeon_armor_defs.h
+    tests/game/test_dungeon_armor.h
+    tests/game/test_dungeon_armor.c
+    tests/game/test_dungeon_chest_defs.h
+    tests/game/test_dungeon_chest.h
+    tests/game/test_dungeon_chest.c
+    tests/game/test_dungeon_loot_defs.h
+    tests/game/test_dungeon_loot.h
+    tests/game/test_dungeon_loot.c
+    tests/game/test_dungeon_bow_defs.h
+    tests/game/test_dungeon_bow.h
+    tests/game/test_dungeon_bow.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

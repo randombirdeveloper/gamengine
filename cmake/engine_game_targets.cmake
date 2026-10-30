@@ -65,6 +65,21 @@ add_library(engine_game STATIC
     src/game/dungeon_slash_defs.h
     src/game/dungeon_slash.h
     src/game/dungeon_slash.c
+    src/game/dungeon_wall_defs.h
+    src/game/dungeon_wall.h
+    src/game/dungeon_wall.c
+    src/game/dungeon_armor_defs.h
+    src/game/dungeon_armor.h
+    src/game/dungeon_armor.c
+    src/game/dungeon_chest_defs.h
+    src/game/dungeon_chest.h
+    src/game/dungeon_chest.c
+    src/game/dungeon_loot_defs.h
+    src/game/dungeon_loot.h
+    src/game/dungeon_loot.c
+    src/game/dungeon_bow_defs.h
+    src/game/dungeon_bow.h
+    src/game/dungeon_bow.c
 )
 
 add_dependencies(engine_game compliance_audit)

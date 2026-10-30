@@ -36,6 +36,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public SelectionService Selection { get; } = new();
     public LiveSyncService LiveSync { get; } = new();
     public HistoryService History { get; } = new();
+    public Plugins.PluginManager Plugins { get; }
 
     public Entity? SelectedEntity
     {
@@ -76,7 +77,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         LiveSync.Start();
 
         RefreshAssets();
-        AddLog("[ENGINE] Studio Editor initialized with Live Sync & Gizmo Suite.");
+        Plugins = new Plugins.PluginManager(this);
+        Plugins.RegisterPlugin(new Plugins.DungeonGeneratorPlugin());
+        Plugins.RegisterPlugin(new Plugins.GamePreviewPlugin());
+        AddLog("[ENGINE] Studio Editor initialized with Plugin Architecture.");
     }
 
     public void AddLog(string msg)
