@@ -248,5 +248,39 @@ public partial class MainWindow : Window
             "About Game Engine Studio", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
+    private void OnTabProjectClick(object sender, RoutedEventArgs e)
+    {
+        BtnTabProject.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(40, 40, 40));
+        BtnTabProject.BorderThickness = new Thickness(0, 2, 0, 0);
+        BtnTabProject.Foreground = System.Windows.Media.Brushes.White;
+        BtnTabConsole.Background = System.Windows.Media.Brushes.Transparent;
+        BtnTabConsole.BorderThickness = new Thickness(0);
+        BtnTabConsole.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(136, 136, 136));
+        AssetsPanel.Visibility = Visibility.Visible;
+        ConsolePanel.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnTabConsoleClick(object sender, RoutedEventArgs e)
+    {
+        BtnTabConsole.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(40, 40, 40));
+        BtnTabConsole.BorderThickness = new Thickness(0, 2, 0, 0);
+        BtnTabConsole.Foreground = System.Windows.Media.Brushes.White;
+        BtnTabProject.Background = System.Windows.Media.Brushes.Transparent;
+        BtnTabProject.BorderThickness = new Thickness(0);
+        BtnTabProject.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(136, 136, 136));
+        ConsolePanel.Visibility = Visibility.Visible;
+        AssetsPanel.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnImportAssetClick(object sender, RoutedEventArgs e)
+    {
+        AssetsPanel.ImportAssetWithDialog();
+    }
+
+    private void OnRefreshAssetsClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.RefreshAssets();
+    }
+
     private void OnExitClick(object sender, RoutedEventArgs e) => Close();
 }

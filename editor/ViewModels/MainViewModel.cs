@@ -24,6 +24,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _isBuilding = false;
     private string _buildStatus = "Ready";
     private string _workspaceRoot = "";
+    private int _infoCount = 0;
+    private int _warningCount = 0;
+    private int _errorCount = 0;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -42,12 +45,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool IsGameRunning => _engineRunner.IsRunning;
     public bool IsBuilding { get => _isBuilding; set { _isBuilding = value; OnPropertyChanged(); } }
     public string BuildStatus { get => _buildStatus; set { _buildStatus = value; OnPropertyChanged(); } }
+    public int InfoCount { get => _infoCount; private set { _infoCount = value; OnPropertyChanged(); } }
+    public int WarningCount { get => _warningCount; private set { _warningCount = value; OnPropertyChanged(); } }
+    public int ErrorCount { get => _errorCount; private set { _errorCount = value; OnPropertyChanged(); } }
 
     public HistoryService History { get; } = new();
     public float GridSnap { get; set; } = 0.0f;
 
     public ObservableCollection<string> ConsoleLogs { get; } = new();
-
+    public ObservableCollection<ConsoleLogItem> LogEntries { get; } = new();
     public ObservableCollection<AssetItem> AssetItems => _assetDb.RootItems;
 
     public MainViewModel()
@@ -65,9 +71,42 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         Application.Current?.Dispatcher?.Invoke(() =>
         {
-            ConsoleLogs.Add($"[{DateTime.Now:HH:mm:ss}] {msg}");
+            string ts = DateTime.Now.ToString("HH:mm:ss");
+            string sev = "Info";
+            string icon = "ℹ";
+            string fg = "#DEDEDE";
+            string bg = "#1E293B";
+
+            if (msg.Contains("[ERROR]", StringComparison.OrdinalIgnoreCase) || msg.Contains("Failed", StringComparison.OrdinalIgnoreCase))
+            {
+                sev = "Error"; icon = "❌"; fg = "#F87171"; bg = "#7F1D1D";
+                ErrorCount++;
+            }
+            else if (msg.Contains("[WARN]", StringComparison.OrdinalIgnoreCase) || msg.Contains("Warning", StringComparison.OrdinalIgnoreCase))
+            {
+                sev = "Warning"; icon = "⚠"; fg = "#FBBF24"; bg = "#78350F";
+                WarningCount++;
+            }
+            else
+            {
+                InfoCount++;
+            }
+
+            ConsoleLogs.Add($"[{ts}] {msg}");
+            LogEntries.Add(new ConsoleLogItem { Timestamp = ts, Message = msg, Severity = sev, IconText = icon, ForegroundHex = fg, BadgeBgHex = bg });
+
+            if (LogEntries.Count > 500) { LogEntries.RemoveAt(0); }
             if (ConsoleLogs.Count > 500) { ConsoleLogs.RemoveAt(0); }
         });
+    }
+
+    public void ClearLogs()
+    {
+        ConsoleLogs.Clear();
+        LogEntries.Clear();
+        InfoCount = 0;
+        WarningCount = 0;
+        ErrorCount = 0;
     }
 
     public void RefreshAssets()
@@ -75,6 +114,25 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (Directory.Exists(Path.Combine(_workspaceRoot, "data")))
         {
             _assetDb.ScanWorkspace(_workspaceRoot);
+        }
+    }
+
+    public void ImportFilesToAssets(IEnumerable<string> filePaths, string? preferredFolder = null)
+    {
+        int count = 0;
+        foreach (string file in filePaths)
+        {
+            if (File.Exists(file))
+            {
+                string targetDir = AssetDatabaseService.ResolveTargetFolder(_workspaceRoot, Path.GetExtension(file), preferredFolder);
+                AssetDatabaseService.ImportFile(file, targetDir);
+                count++;
+            }
+        }
+        if (count > 0)
+        {
+            RefreshAssets();
+            AddLog($"[ASSET] Successfully imported {count} asset(s).");
         }
     }
 
@@ -101,9 +159,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void DuplicateSelectedEntity()
     {
         if (SelectedEntity == null) return;
-        var clone = ActiveScene.CreateEntity($"{SelectedEntity.Name}_Copy");
-        clone.Transform.PositionX = SelectedEntity.Transform.PositionX + 20.0f;
-        clone.Transform.PositionY = SelectedEntity.Transform.PositionY + 20.0f;
+        var clone = SceneOperationService.DuplicateEntity(ActiveScene, SelectedEntity);
         SelectedEntity = clone;
         AddLog($"[SCENE] Duplicated entity into '{clone.Name}'.");
     }
@@ -160,19 +216,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void SaveCurrentScene()
     {
-        string path = string.IsNullOrEmpty(ActiveScene.FilePath) ?
-            Path.Combine(_workspaceRoot, "data", "scenes", $"{ActiveScene.Name}.scene") :
-            ActiveScene.FilePath;
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        SceneSerializer.SaveScene(ActiveScene, path);
+        string path = SceneOperationService.SaveScene(ActiveScene, _workspaceRoot);
         AddLog($"[SCENE] Scene saved to {path}.");
     }
 
     public void LoadSceneFromDisk(string path)
     {
-        if (File.Exists(path))
+        var scene = SceneOperationService.LoadScene(path);
+        if (scene != null)
         {
-            ActiveScene = SceneSerializer.LoadScene(path);
+            ActiveScene = scene;
             SelectedEntity = null;
             AddLog($"[SCENE] Loaded scene from {path}.");
         }
@@ -180,31 +233,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void SpawnFromDrop(string itemType, float worldX, float worldY)
     {
-        var ent = ActiveScene.CreateEntity(itemType);
-        ent.Transform.PositionX = worldX;
-        ent.Transform.PositionY = worldY;
-
-        if (itemType.Contains("Sprite") || itemType.EndsWith(".png"))
-        {
-            ent.Components.Add(new SpriteRendererComponent { TexturePath = itemType.EndsWith(".png") ? itemType : "@assets://textures/hero.png" });
-            ent.Components.Add(new ColliderComponent { SizeX = 32.0f, SizeY = 32.0f });
-        }
-        else if (itemType.Contains("Light"))
-        {
-            ent.Components.Add(new LightComponent { LightType = "Point" });
-        }
-        else if (itemType.Contains("Camera"))
-        {
-            ent.Components.Add(new CameraComponent());
-        }
-        else if (itemType.Contains("Physics") || itemType.Contains("Body"))
-        {
-            ent.Components.Add(new RigidbodyComponent());
-            ent.Components.Add(new ColliderComponent());
-        }
-
-        SelectedEntity = ent;
-        History.Execute(new CreateEntityCommand(ActiveScene, ent));
+        SelectedEntity = SceneOperationService.SpawnFromDrop(ActiveScene, itemType, worldX, worldY, History);
         AddLog($"[SCENE] Dropped and spawned '{itemType}' at ({worldX:F1}, {worldY:F1}).");
     }
 

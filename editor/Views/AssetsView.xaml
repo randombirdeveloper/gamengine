@@ -2,56 +2,123 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:services="clr-namespace:GameEngine.Editor.Services"
-             Background="#252526"
-             Foreground="#CCCCCC">
+             Background="{StaticResource UnityBg}"
+             Foreground="{StaticResource UnityText}"
+             AllowDrop="True"
+             DragOver="OnDragOver"
+             Drop="OnDropFiles">
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="180" MinWidth="120" MaxWidth="350"/>
+            <ColumnDefinition Width="4"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="0" Background="#2D2D30" BorderBrush="#3F3F46" BorderThickness="0,0,0,1" Padding="4">
-            <StackPanel Orientation="Horizontal">
-                <Button Content="🔄 Refresh" Background="#333333" Foreground="#FFFFFF" Padding="6,2" Margin="2" Click="OnRefreshClick"/>
-                <Button Content="📂 Open Explorer" Background="#333333" Foreground="#FFFFFF" Padding="6,2" Margin="2" Click="OnOpenExplorerClick"/>
-                <TextBlock Text="Tip: Drag items into Scene View to place them!" Foreground="#888888" VerticalAlignment="Center" Margin="10,0,0,0"/>
-            </StackPanel>
+        <Border Grid.Column="0" Background="#222222" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Background="{StaticResource UnityPanelHeader}" Height="26" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,0,1" Padding="6,0">
+                    <TextBlock Text="FOLDERS" FontSize="9" FontWeight="Bold" Foreground="{StaticResource UnityTextMuted}" VerticalAlignment="Center"/>
+                </Border>
+                <TreeView x:Name="FolderTree" Background="Transparent" BorderThickness="0"
+                          ItemsSource="{Binding AssetItems}" SelectedItemChanged="OnFolderSelected">
+                    <TreeView.ItemContainerStyle>
+                        <Style TargetType="TreeViewItem">
+                            <Setter Property="IsExpanded" Value="True"/>
+                            <Setter Property="Foreground" Value="{StaticResource UnityText}"/>
+                            <Setter Property="Padding" Value="4,2"/>
+                            <Style.Resources>
+                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2C5D88"/>
+                                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2C5D88"/>
+                            </Style.Resources>
+                        </Style>
+                    </TreeView.ItemContainerStyle>
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate DataType="{x:Type services:AssetItem}" ItemsSource="{Binding Children}">
+                            <StackPanel Orientation="Horizontal" Margin="2">
+                                <TextBlock Text="{Binding IconText}" Foreground="#F59E0B" Margin="0,0,6,0" FontSize="11"/>
+                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource UnityText}" FontSize="11"/>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+            </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="200"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" Background="{StaticResource UnityBorder}"/>
 
-            <TreeView x:Name="FolderTree" Grid.Column="0" Background="#1E1E1E" BorderThickness="0" Foreground="#CCCCCC"
-                      ItemsSource="{Binding AssetItems}" SelectedItemChanged="OnFolderSelected">
-                <TreeView.ItemTemplate>
-                    <HierarchicalDataTemplate DataType="{x:Type services:AssetItem}" ItemsSource="{Binding Children}">
-                        <StackPanel Orientation="Horizontal" Margin="2">
-                            <TextBlock Text="{Binding IconText}" Margin="0,0,4,0"/>
-                            <TextBlock Text="{Binding Name}" Foreground="#CCCCCC"/>
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
-                </TreeView.ItemTemplate>
-            </TreeView>
+        <Grid Grid.Column="2" Background="{StaticResource UnityBg}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="28"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <GridSplitter Grid.Column="1" Width="4" Background="#3F3F46" HorizontalAlignment="Center"/>
+            <Border Grid.Row="0" Background="{StaticResource UnityPanelHeader}" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,0,1" Padding="8,2">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="📥 Import" Background="#333333" Foreground="#FFFFFF" Padding="8,2" Margin="2,0" FontSize="10" Click="OnImportClick"/>
+                        <Button Content="📂 Explorer" Background="#333333" Foreground="#FFFFFF" Padding="8,2" Margin="2,0" FontSize="10" Click="OnOpenExplorerClick"/>
+                        <Button Content="🔄 Refresh" Background="#333333" Foreground="#FFFFFF" Padding="8,2" Margin="2,0" FontSize="10" Click="OnRefreshClick"/>
+                        <TextBox x:Name="SearchBox" Width="100" Margin="4,0,0,0" Padding="4,1" FontSize="10" TextChanged="OnSearchTextChanged"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="BreadcrumbText" Text="Assets" Foreground="{StaticResource UnityText}" FontWeight="SemiBold" FontSize="11"/>
+                        <TextBlock Text=" (Drag external files here to import)" Foreground="{StaticResource UnityTextMuted}" FontSize="10" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
-            <ListBox x:Name="FilesList" Grid.Column="2" Background="#252526" BorderThickness="0" Foreground="#CCCCCC"
-                     PreviewMouseLeftButtonDown="OnFileListMouseDown" MouseDoubleClick="OnFileDoubleClicked">
+            <ListBox x:Name="AssetGridList" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     PreviewMouseLeftButtonDown="OnAssetMouseDown"
+                     MouseDoubleClick="OnAssetDoubleClicked">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" Margin="4"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Margin" Value="4"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="CardBorder" Width="82" Height="86" Background="#242424" BorderBrush="#2B2B2B" BorderThickness="1" CornerRadius="4">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="CardBorder" Property="Background" Value="#303030"/>
+                                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource UnityAccent}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource UnitySelect}"/>
+                                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource UnityAccent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Border Background="#2D2D30" CornerRadius="4" Padding="6,4" Margin="2" BorderBrush="#3F3F46" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding IconText}" FontSize="14" Margin="0,0,6,0"/>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                                    <TextBlock Text="{Binding RelativePath}" FontSize="10" Foreground="#888888"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
+                    <DataTemplate DataType="{x:Type services:AssetItem}">
+                        <Grid Margin="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="42"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Width="38" Height="38" Background="#1D1D1D" CornerRadius="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding IconText}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="10" Foreground="{StaticResource UnityText}"
+                                       HorizontalAlignment="Center" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="72" Margin="0,3,0,0"/>
+                            <TextBlock Grid.Row="2" Text="{Binding Category}" FontSize="8" Foreground="{StaticResource UnityTextMuted}"
+                                       HorizontalAlignment="Center" TextAlignment="Center" Margin="0,1,0,0"/>
+                        </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

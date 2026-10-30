@@ -11,6 +11,7 @@ public sealed class AssetItem
     public bool IsDirectory { get; set; }
     public string Category { get; set; } = "File";
     public string IconText { get; set; } = "📄";
+    public string BadgeColor { get; set; } = "#8C8C8C";
     public ObservableCollection<AssetItem> Children { get; } = new();
 }
 
@@ -21,13 +22,52 @@ public sealed class AssetDatabaseService
     public void ScanWorkspace(string workspaceRoot)
     {
         RootItems.Clear();
-        string dataDir = Path.Combine(workspaceRoot, "data");
-        if (!Directory.Exists(dataDir)) { return; }
+        string assetsDir = Path.Combine(workspaceRoot, "data", "assets");
+        EnsureStandardDirectories(assetsDir);
 
-        var root = ScanDirectory(dataDir, dataDir);
-        foreach (var item in root.Children)
+        var root = ScanDirectory(assetsDir, assetsDir);
+        root.Name = "Assets";
+        root.IconText = "📁";
+        root.BadgeColor = "#F59E0B";
+        RootItems.Add(root);
+    }
+
+    public static string ImportFile(string sourceFilePath, string targetDirectory)
+    {
+        Directory.CreateDirectory(targetDirectory);
+        string fileName = Path.GetFileName(sourceFilePath);
+        string destPath = Path.Combine(targetDirectory, fileName);
+        File.Copy(sourceFilePath, destPath, true);
+        return destPath;
+    }
+
+    public static string ResolveTargetFolder(string workspaceRoot, string extension, string? preferredFolder = null)
+    {
+        if (!string.IsNullOrEmpty(preferredFolder) && Directory.Exists(preferredFolder))
         {
-            RootItems.Add(item);
+            return preferredFolder;
+        }
+
+        string assetsDir = Path.Combine(workspaceRoot, "data", "assets");
+        return extension.ToLowerInvariant() switch
+        {
+            ".png" or ".jpg" or ".jpeg" or ".bmp" or ".tga" => Path.Combine(assetsDir, "textures"),
+            ".wav" or ".ogg" or ".mp3" or ".flac" => Path.Combine(assetsDir, "audio"),
+            ".scene" => Path.Combine(assetsDir, "scenes"),
+            ".c" or ".h" or ".lua" or ".cs" => Path.Combine(assetsDir, "scripts"),
+            ".mat" or ".material" => Path.Combine(assetsDir, "materials"),
+            ".prefab" => Path.Combine(assetsDir, "prefabs"),
+            _ => assetsDir
+        };
+    }
+
+    private static void EnsureStandardDirectories(string assetsDir)
+    {
+        Directory.CreateDirectory(assetsDir);
+        string[] standard = ["materials", "prefabs", "scenes", "scripts", "textures", "audio"];
+        foreach (string sub in standard)
+        {
+            Directory.CreateDirectory(Path.Combine(assetsDir, sub));
         }
     }
 
@@ -40,7 +80,8 @@ public sealed class AssetDatabaseService
             RelativePath = Path.GetRelativePath(baseDataPath, dirPath),
             IsDirectory = true,
             Category = "Folder",
-            IconText = "📁"
+            IconText = "📁",
+            BadgeColor = "#F59E0B"
         };
 
         foreach (var subDir in Directory.GetDirectories(dirPath))
@@ -53,6 +94,7 @@ public sealed class AssetDatabaseService
             string ext = Path.GetExtension(file).ToLowerInvariant();
             string cat = GetCategory(ext);
             string icon = GetIcon(cat);
+            string color = GetBadgeColor(cat);
 
             dirItem.Children.Add(new AssetItem
             {
@@ -61,7 +103,8 @@ public sealed class AssetDatabaseService
                 RelativePath = Path.GetRelativePath(baseDataPath, file),
                 IsDirectory = false,
                 Category = cat,
-                IconText = icon
+                IconText = icon,
+                BadgeColor = color
             });
         }
 
@@ -72,10 +115,12 @@ public sealed class AssetDatabaseService
     {
         return ext switch
         {
-            ".png" or ".jpg" or ".bmp" or ".tga" => "Texture",
-            ".wav" or ".ogg" or ".mp3" => "Audio",
+            ".png" or ".jpg" or ".jpeg" or ".bmp" or ".tga" => "Texture",
+            ".wav" or ".ogg" or ".mp3" or ".flac" => "Audio",
             ".scene" => "Scene",
             ".c" or ".h" or ".lua" or ".cs" => "Script",
+            ".mat" or ".material" => "Material",
+            ".prefab" => "Prefab",
             ".cfg" or ".json" or ".manifest" => "Config",
             ".glsl" or ".hlsl" or ".vert" or ".frag" => "Shader",
             _ => "File"
@@ -90,9 +135,27 @@ public sealed class AssetDatabaseService
             "Audio" => "🎵",
             "Scene" => "🎬",
             "Script" => "📜",
+            "Material" => "🎨",
+            "Prefab" => "📦",
             "Config" => "⚙",
             "Shader" => "✨",
             _ => "📄"
+        };
+    }
+
+    private static string GetBadgeColor(string category)
+    {
+        return category switch
+        {
+            "Texture" => "#A78BFA",
+            "Audio" => "#34D399",
+            "Scene" => "#60A5FA",
+            "Script" => "#4ADE80",
+            "Material" => "#F472B6",
+            "Prefab" => "#38BDF8",
+            "Config" => "#FBBF24",
+            "Shader" => "#C084FC",
+            _ => "#94A3B8"
         };
     }
 }

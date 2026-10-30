@@ -8,13 +8,12 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - C# .NET 8 WPF Visual Studio Editor (`GameEngine.Editor`):
-    - Unity-Style Desktop UI: 4-pane dark theme docking layout (Hierarchy, Scene Viewport, Inspector, Project Assets / Console) with dynamic splitters & layout presets (Default, Wide, Tall).
-    - Drag & Drop Scene Editing: Drag assets from Project Explorer directly into Viewport canvas to spawn and position entities.
-    - Transform Gizmos & Snapping: Interactive X (Crimson) and Y (ForestGreen) axis translation gizmos, yellow center free handle, grid snapping (8px, 16px, 32px, 64px).
-    - Visual Component Gizmos: Real-time rendering of light range dashed circles, collider wireframe rectangles/circles, and camera frustum bounds.
-    - Undo / Redo History Stack (`HistoryService`): Full command pattern undo (`Ctrl+Z`) and redo (`Ctrl+Y`) for entity creation, deletion, and transform movements.
-    - Rich Component Inspector (`ComponentEditorBuilder`): Dedicated reflection editors with sliders, dropdowns, and removal buttons for Transform3D, SpriteRenderer, Collider2D, Rigidbody, Light, Camera, AudioSource, ScriptComponent.
-    - Scene Templates (`SceneTemplateService`): Pre-built rich production templates (2D Platformer with physics platforms & coins, Top-Down Dungeon with torches & ambient lighting, Empty Scene).
+    - Modern Grey-White-Dark Studio Theme (Aether Engine / Unity Pro style): Monochromatic palette (#1E1E1E bg, #282828 panels, #202020 headers, #181818 borders, #2C5D88 select, #2196F3 accent).
+    - Top Menu Bar & Segmented Toolbar: 24px header (File, Edit, Assets, GameObject, Component, Window, Help), 40px toolbar (Hand, Move, Rotate, Scale, Rect, Pivot/Global, Play/Pause/Step, Build EXE).
+    - Modern Hierarchy & Inspector: Search filtering, eye visibility, lock icons, #2C5D88 selection, colored coordinate pills (X #F87171, Y #34D399, Z #60A5FA), Active/Static checks, component cards.
+    - 3D Scene Viewport: Scene/Game tabs, top-right 3D Orientation Cube Gizmo (X, Y, Z, Persp), live simulation banner, infinite grid, transform gizmos.
+    - Modern Dual-Pane Project Browser: Left folder tree (#222222, 180px) with amber folder icons; Right asset card grid (82x86 tiles with 38x38 icon boxes and ellipsis titles); breadcrumbs, Import dialog, Explorer launcher, live search; full Windows Explorer drag-and-drop file import (DataFormats.FileDrop) with smart category routing (textures, audio, scenes, scripts, materials, prefabs).
+    - Modern Studio Console: #202020 header with Clear button, real-time Info/Warn/Error counters, search filter, auto-scroll toggle, and monospace log cards with colored icon badges and timestamps.
     - In-Editor Executable Builder & Dialog (`BuildSettingsDialog`): Configurable game title, target FPS, resolution, output path, progress bar, real-time Ninja compilation log, and standalone executable packaging.
     - Live Game Runner (`EngineRunner`): Real-time `[ ▶ Play Game ]` (F5) and `[ ⏹ Stop ]` launching engine process with edited scene.
   - Interactive Menu Bar & Actions: `EditorMenuBar` with 8 top-level menus (`File`, `Edit`, `Assets`, `GameObject`, `Component`, `Window`, `Build`, `Help`), hit testing, dropdown rasterization, action dispatch.
