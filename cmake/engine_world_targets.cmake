@@ -141,6 +141,12 @@ add_library(engine_assets STATIC
     src/assets/loader_material_3d.c
     src/assets/loader_cubemap.h
     src/assets/loader_cubemap.c
+    src/assets/mesh_obj_defs.h
+    src/assets/mesh_obj_loader.h
+    src/assets/mesh_obj_loader.c
+    src/assets/asset_cooker_defs.h
+    src/assets/asset_cooker.h
+    src/assets/asset_cooker.c
 )
 
 add_dependencies(engine_assets compliance_audit)

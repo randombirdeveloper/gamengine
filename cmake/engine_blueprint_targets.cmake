@@ -8,6 +8,9 @@ add_library(engine_blueprint STATIC
     src/blueprint/blueprint_compiler.c
     src/blueprint/blueprint_vm.h
     src/blueprint/blueprint_vm.c
+    src/blueprint/blueprint_serializer_defs.h
+    src/blueprint/blueprint_serializer.h
+    src/blueprint/blueprint_serializer.c
 )
 
 add_dependencies(engine_blueprint compliance_audit)

@@ -15,6 +15,8 @@
 #include "assets/test_loader_mesh_3d.h"
 #include "assets/test_loader_material_3d.h"
 #include "assets/test_loader_cubemap.h"
+#include "assets/test_mesh_obj_loader.h"
+#include "assets/test_asset_cooker.h"
 #include "debug/test_profiler_overlay.h"
 #include "debug/test_replay_player.h"
 #include "debug/test_replay_recorder.h"
@@ -127,6 +129,8 @@ void test_suites_world_render_register(TestRunner *runner)
     test_loader_mesh_3d_register_suite(runner);
     test_loader_material_3d_register_suite(runner);
     test_loader_cubemap_register_suite(runner);
+    test_mesh_obj_loader_register_suite(runner);
+    test_asset_cooker_register_suite(runner);
     test_asset_registry_register_suite(runner);
     test_asset_hot_reload_watcher_register_suite(runner);
 

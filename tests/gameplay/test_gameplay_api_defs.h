@@ -1,0 +1,15 @@
+#ifndef TESTS_GAMEPLAY_TEST_GAMEPLAY_API_DEFS_H
+#define TESTS_GAMEPLAY_TEST_GAMEPLAY_API_DEFS_H
+
+#define TEST_GAMEPLAY_API_SUITE_NAME "gameplay.api"
+#define TEST_GAMEPLAY_API_CASE_TRANSFORMS "gameplay_api_transforms"
+#define TEST_GAMEPLAY_API_CASE_RAYCAST "gameplay_api_raycast"
+#define TEST_GAMEPLAY_API_CASE_GUARDS "gameplay_api_guards"
+
+#define TEST_GAMEPLAY_POS_X 10.0f
+#define TEST_GAMEPLAY_POS_Y 20.0f
+#define TEST_GAMEPLAY_POS_Z 30.0f
+#define TEST_GAMEPLAY_DELTA_X 2.0f
+#define TEST_GAMEPLAY_DELTA_Y 3.0f
+
+#endif

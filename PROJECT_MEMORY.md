@@ -92,7 +92,12 @@
     - Tilemap Auto-Collider Generator (TilemapColliderService): Automatic scanning of tile layers to generate optimized merged contiguous box colliders.
     - Visual AI State Machine Debugger (AiStateMachineView): 10th drawer tab with interactive node DAG (Idle, Patrol, Alert, Chase, Attack, Flee) and live triggers.
     - Multi-Platform Export & Asset Bundling (ExportPresetService): Windows x64, Linux, and WebAssembly presets with binary .pkg asset packager.
-- **Test Metrics**: 242 suites, 617 cases, 589,351 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+    - Native Viewport Embedding (NativeViewportService): Win32 window parenting (SetParent, MoveWindow) for high-performance direct engine window embedding.
+    - 3D OBJ Mesh Loading (MeshObjLoader): Wavefront .obj parser generating Vertex3D buffers and AABB3 bounding boxes.
+    - Asset Cooker (.pak Arşivleyici): Unified asset packaging pipeline packing logical directory assets into binary archives.
+    - Visual Scripting Serialization (BlueprintSerializer): Binary graph and pin connection round-trip persistence for BlueprintVm.
+    - Gameplay Scripting Bridge (GameplayApi): C ABI entity translation, position access, distance checks, and raycasting.
+- **Test Metrics**: 246 suites, 629 cases, 589,507 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 

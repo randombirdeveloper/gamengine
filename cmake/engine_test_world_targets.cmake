@@ -125,6 +125,12 @@ target_sources(engine_test_runner PRIVATE
     tests/assets/test_loader_cubemap_defs.h
     tests/assets/test_loader_cubemap.h
     tests/assets/test_loader_cubemap.c
+    tests/assets/test_mesh_obj_loader_defs.h
+    tests/assets/test_mesh_obj_loader.h
+    tests/assets/test_mesh_obj_loader.c
+    tests/assets/test_asset_cooker_defs.h
+    tests/assets/test_asset_cooker.h
+    tests/assets/test_asset_cooker.c
     tests/integration/test_ecs_scene_asset_roundtrip_defs.h
     tests/integration/test_ecs_scene_asset_roundtrip.h
     tests/integration/test_ecs_scene_asset_roundtrip.c

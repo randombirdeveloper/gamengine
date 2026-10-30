@@ -7,6 +7,9 @@ target_sources(engine_test_runner PRIVATE
     tests/gameplay/test_inventory_system_defs.h
     tests/gameplay/test_inventory_system.h
     tests/gameplay/test_inventory_system.c
+    tests/gameplay/test_gameplay_api_defs.h
+    tests/gameplay/test_gameplay_api.h
+    tests/gameplay/test_gameplay_api.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

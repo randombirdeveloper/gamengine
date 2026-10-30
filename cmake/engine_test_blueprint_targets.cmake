@@ -13,6 +13,9 @@ target_sources(engine_test_runner PRIVATE
     tests/blueprint/test_blueprint_vm_defs.h
     tests/blueprint/test_blueprint_vm.h
     tests/blueprint/test_blueprint_vm.c
+    tests/blueprint/test_blueprint_serializer_defs.h
+    tests/blueprint/test_blueprint_serializer.h
+    tests/blueprint/test_blueprint_serializer.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE
