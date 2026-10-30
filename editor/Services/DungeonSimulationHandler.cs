@@ -6,6 +6,10 @@ namespace GameEngine.Editor.Services;
 
 public static class DungeonSimulationHandler
 {
+    public static readonly string[] WeaponNames = ["BIÇAK", "KILIÇ", "BALTA", "BÜYÜK KILIÇ", "SAVAŞ ÇEKİCİ"];
+    public static readonly int[] WeaponDamages = [15, 35, 65, 110, 180];
+    public static readonly int[] WeaponUpgradeCosts = [40, 80, 150, 250, 0];
+
     public static void HandleAttack(
         Scene scene,
         Entity hero,
@@ -13,6 +17,8 @@ public static class DungeonSimulationHandler
         List<SimFloatText> texts,
         ref int ammo,
         ref int gold,
+        ref int potions,
+        int weaponTier,
         bool isRanged,
         Point mouseWorld)
     {
@@ -22,7 +28,7 @@ public static class DungeonSimulationHandler
         {
             if (ammo <= 0)
             {
-                texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = "NO AMMO!", Color = Brushes.Red });
+                texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = "OK TÜKENDİ!", Color = Brushes.Red });
                 return;
             }
             ammo--;
@@ -33,6 +39,7 @@ public static class DungeonSimulationHandler
             return;
         }
 
+        int meleeDamage = weaponTier < WeaponDamages.Length ? WeaponDamages[weaponTier] : 15;
         foreach (var entity in scene.RootEntities)
         {
             if (!entity.IsActive) continue;
@@ -41,37 +48,76 @@ public static class DungeonSimulationHandler
             float entityX = entity.Transform.PositionX;
             float entityY = entity.Transform.PositionY;
             float distance = MathF.Sqrt(MathF.Pow(entityX - heroX, 2) + MathF.Pow(entityY - heroY, 2));
-            if (distance <= 55.0f)
+            if (distance <= 60.0f)
             {
                 if (wall != null && wall.Health > 0)
                 {
                     wall.Health--;
-                    texts.Add(new SimFloatText { X = entityX, Y = entityY + 15, Text = $"-1 HP ({wall.Health} left)", Color = Brushes.Orange });
+                    texts.Add(new SimFloatText { X = entityX, Y = entityY + 15, Text = $"-1 HP ({wall.Health} kaldı)", Color = Brushes.Orange });
                     if (wall.Health <= 0)
                     {
                         entity.IsActive = false;
-                        texts.Add(new SimFloatText { X = entityX, Y = entityY + 25, Text = $"SECRET BROKEN! {wall.RevealRoomName}", Color = Brushes.Yellow });
+                        texts.Add(new SimFloatText { X = entityX, Y = entityY + 25, Text = $"GİZLİ ODA AÇILDI! {wall.RevealRoomName}", Color = Brushes.Yellow });
                     }
                 }
                 else if (enemy != null && enemy.Health > 0)
                 {
-                    enemy.Health -= 25;
-                    texts.Add(new SimFloatText { X = entityX, Y = entityY + 15, Text = "-25", Color = Brushes.Red });
+                    enemy.Health -= meleeDamage;
+                    texts.Add(new SimFloatText { X = entityX, Y = entityY + 15, Text = $"-{meleeDamage}", Color = Brushes.Crimson });
                     if (enemy.Health <= 0)
                     {
                         entity.IsActive = false;
                         gold += enemy.GoldDrop;
-                        texts.Add(new SimFloatText { X = entityX, Y = entityY + 25, Text = $"+{enemy.GoldDrop} Gold!", Color = Brushes.Gold });
+                        texts.Add(new SimFloatText { X = entityX, Y = entityY + 25, Text = $"+{enemy.GoldDrop} Altın!", Color = Brushes.Gold });
+                        if (Random.Shared.Next(0, 100) < 35)
+                        {
+                            potions++;
+                            texts.Add(new SimFloatText { X = entityX, Y = entityY + 40, Text = "+1 İKSİR!", Color = Brushes.LightGreen });
+                        }
                     }
                 }
             }
         }
     }
 
-    public static void HandleInteract(Scene scene, Entity hero, List<SimFloatText> texts, ref int gold)
+    public static void HandleInteract(
+        Scene scene,
+        Entity hero,
+        List<SimFloatText> texts,
+        ref int gold,
+        ref int weaponTier,
+        ref int level,
+        ref int potions)
     {
         float heroX = hero.Transform.PositionX;
         float heroY = hero.Transform.PositionY;
+
+        var portal = scene.RootEntities.FirstOrDefault(e => e.Name.Contains("Portal") || e.Name.Contains("Exit"));
+        if (portal != null)
+        {
+            float portalDist = MathF.Sqrt(MathF.Pow(portal.Transform.PositionX - heroX, 2) + MathF.Pow(portal.Transform.PositionY - heroY, 2));
+            if (portalDist < 60.0f)
+            {
+                int remainingEnemies = scene.RootEntities.Count(e => e.IsActive && e.HasComponent<EnemyComponent>() && (e.GetComponent<EnemyComponent>()?.Health ?? 0) > 0);
+                if (remainingEnemies == 0)
+                {
+                    if (level < 20)
+                    {
+                        level++;
+                        texts.Add(new SimFloatText { X = heroX, Y = heroY + 35, Text = $"KAT {level} / 20 GEÇİLDİ!", Color = Brushes.Cyan });
+                        RespawnLevel(scene, level);
+                        hero.Transform.PositionX = 0;
+                        hero.Transform.PositionY = 0;
+                        return;
+                    }
+                    texts.Add(new SimFloatText { X = heroX, Y = heroY + 35, Text = "*** ZİNDAN FETHEDİLDİ! ZAFER! ***", Color = Brushes.Gold });
+                    return;
+                }
+                texts.Add(new SimFloatText { X = heroX, Y = heroY + 25, Text = $"KAPI KİLİTLİ! {remainingEnemies} CANAVAR KALDI", Color = Brushes.OrangeRed });
+                return;
+            }
+        }
+
         foreach (var entity in scene.RootEntities)
         {
             if (!entity.IsActive) continue;
@@ -83,9 +129,51 @@ public static class DungeonSimulationHandler
                 {
                     chest.IsOpened = true;
                     gold += chest.GoldReward;
-                    texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 25, Text = $"CHEST OPENED! +{chest.GoldReward}g +{chest.ItemReward}", Color = Brushes.Gold });
+                    potions++;
+                    texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 25, Text = $"SANDIK AÇILDI! +{chest.GoldReward} Altın +1 İksir", Color = Brushes.Gold });
+                    return;
                 }
             }
+        }
+
+        if (weaponTier < 4)
+        {
+            int cost = WeaponUpgradeCosts[weaponTier];
+            if (gold >= cost)
+            {
+                gold -= cost;
+                weaponTier++;
+                texts.Add(new SimFloatText { X = heroX, Y = heroY + 30, Text = $"SİLAH GELİŞTİRİLDİ: {WeaponNames[weaponTier]}!", Color = Brushes.Gold });
+            }
+            else
+            {
+                texts.Add(new SimFloatText { X = heroX, Y = heroY + 30, Text = $"YETERSİZ ALTIN! ({cost} Altın Gerekli)", Color = Brushes.OrangeRed });
+            }
+        }
+        else
+        {
+            texts.Add(new SimFloatText { X = heroX, Y = heroY + 30, Text = "SİLAH SON SEVİYEDE!", Color = Brushes.Silver });
+        }
+    }
+
+    public static void HandleDrinkPotion(Entity hero, List<SimFloatText> texts, ref int heroHp, int heroMaxHp, ref int potions)
+    {
+        float heroX = hero.Transform.PositionX;
+        float heroY = hero.Transform.PositionY;
+        if (potions > 0 && heroHp < heroMaxHp)
+        {
+            potions--;
+            int healAmount = Math.Min(35, heroMaxHp - heroHp);
+            heroHp += healAmount;
+            texts.Add(new SimFloatText { X = heroX, Y = heroY + 25, Text = $"+{healAmount} HP", Color = Brushes.LightGreen });
+        }
+        else if (potions <= 0)
+        {
+            texts.Add(new SimFloatText { X = heroX, Y = heroY + 25, Text = "İKSİR TÜKENDİ!", Color = Brushes.Red });
+        }
+        else
+        {
+            texts.Add(new SimFloatText { X = heroX, Y = heroY + 25, Text = "CAN ZATEN DOLU!", Color = Brushes.Silver });
         }
     }
 
@@ -105,7 +193,7 @@ public static class DungeonSimulationHandler
             float deltaX = heroX - entityX;
             float deltaY = heroY - entityY;
             float distance = MathF.Sqrt(deltaX * deltaX + deltaY * deltaY);
-            if (distance < enemy.AggroRadius && distance > 20.0f)
+            if (distance < enemy.AggroRadius && distance > 22.0f)
             {
                 entity.Transform.PositionX += (deltaX / distance) * enemy.MoveSpeed * deltaTime;
                 entity.Transform.PositionY += (deltaY / distance) * enemy.MoveSpeed * deltaTime;
@@ -122,15 +210,9 @@ public static class DungeonSimulationHandler
                     heroHp = 100;
                     hero.Transform.PositionX = 0;
                     hero.Transform.PositionY = 0;
-                    texts.Add(new SimFloatText { X = 0, Y = 0, Text = "RESPAWNED!", Color = Brushes.Red });
+                    texts.Add(new SimFloatText { X = 0, Y = 0, Text = "KAHRAMAN DÜŞTÜ... YENİDEN DOĞDU!", Color = Brushes.Red });
                 }
             }
-        }
-        if (activeEnemies == 0 && level < 20)
-        {
-            level++;
-            texts.Add(new SimFloatText { X = heroX, Y = heroY + 35, Text = $"FLOOR CLEARED! ADVANCING TO LEVEL {level}", Color = Brushes.Cyan });
-            RespawnLevel(scene, level);
         }
     }
 
@@ -154,12 +236,12 @@ public static class DungeonSimulationHandler
                     if (distance < 22.0f)
                     {
                         enemy.Health -= 20;
-                        texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 15, Text = "-20 Arrow", Color = Brushes.LightGreen });
+                        texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 15, Text = "-20 Ok", Color = Brushes.LightGreen });
                         if (enemy.Health <= 0)
                         {
                             entity.IsActive = false;
                             gold += enemy.GoldDrop;
-                            texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 25, Text = $"+{enemy.GoldDrop} Gold!", Color = Brushes.Gold });
+                            texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 25, Text = $"+{enemy.GoldDrop} Altın!", Color = Brushes.Gold });
                         }
                         arrows.RemoveAt(arrowIndex);
                         break;
@@ -185,18 +267,25 @@ public static class DungeonSimulationHandler
                     goldComponent.IsCollected = true;
                     entity.IsActive = false;
                     gold += goldComponent.Amount;
-                    texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"+{goldComponent.Amount} GOLD", Color = Brushes.Gold });
+                    texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"+{goldComponent.Amount} ALTIN", Color = Brushes.Gold });
                 }
             }
         }
     }
 
-    private static void RespawnLevel(Scene scene, int level)
+    public static void RespawnLevel(Scene scene, int level)
     {
+        float scaleMultiplier = 1.0f + 0.15f * (level - 1);
         foreach (var entity in scene.RootEntities)
         {
             var enemy = entity.GetComponent<EnemyComponent>();
-            if (enemy != null) { entity.IsActive = true; enemy.Health = enemy.MaxHealth + (level * 10); }
+            if (enemy != null)
+            {
+                entity.IsActive = true;
+                enemy.Health = (int)(enemy.MaxHealth * scaleMultiplier);
+                enemy.AttackDamage = (int)(enemy.AttackDamage * scaleMultiplier);
+                enemy.GoldDrop = (int)(enemy.GoldDrop * scaleMultiplier);
+            }
             var chest = entity.GetComponent<ChestComponent>();
             if (chest != null) { entity.IsActive = true; chest.IsOpened = false; }
             var wall = entity.GetComponent<DestructibleWallComponent>();

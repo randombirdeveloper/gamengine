@@ -21,6 +21,8 @@ public sealed class GameSimulationRunner
     private int _heroHp = 100;
     private int _heroMaxHp = 100;
     private int _ammo = 30;
+    private int _potions = 2;
+    private int _weaponTier = 0;
     private int _level = 1;
     private float _heroFacingX = 1.0f;
     private float _velocityY = 0.0f;
@@ -70,6 +72,8 @@ public sealed class GameSimulationRunner
         _heroHp = _heroMaxHp = 100;
         _gold = 0;
         _ammo = 30;
+        _potions = 2;
+        _weaponTier = 0;
         _level = 1;
         _velocityY = 0.0f;
         _isGrounded = false;
@@ -87,19 +91,31 @@ public sealed class GameSimulationRunner
         _canvas?.Children.Clear();
     }
 
-    public void HandleKeyDown(Key inputKey) => _keys.Add(inputKey);
+    public void HandleKeyDown(Key inputKey)
+    {
+        _keys.Add(inputKey);
+        if (inputKey is Key.D1 or Key.NumPad1) HandleDrinkPotion();
+        else if (inputKey == Key.E) HandleInteract();
+    }
+
     public void HandleKeyUp(Key inputKey) => _keys.Remove(inputKey);
 
     public void HandleAttack(bool isRanged, Point mouseWorld)
     {
         if (!IsRunning || _hero == null || _scene == null) return;
-        DungeonSimulationHandler.HandleAttack(_scene, _hero, _arrows, _texts, ref _ammo, ref _gold, isRanged, mouseWorld);
+        DungeonSimulationHandler.HandleAttack(_scene, _hero, _arrows, _texts, ref _ammo, ref _gold, ref _potions, _weaponTier, isRanged, mouseWorld);
     }
 
     public void HandleInteract()
     {
         if (!IsRunning || _hero == null || _scene == null) return;
-        DungeonSimulationHandler.HandleInteract(_scene, _hero, _texts, ref _gold);
+        DungeonSimulationHandler.HandleInteract(_scene, _hero, _texts, ref _gold, ref _weaponTier, ref _level, ref _potions);
+    }
+
+    public void HandleDrinkPotion()
+    {
+        if (!IsRunning || _hero == null) return;
+        DungeonSimulationHandler.HandleDrinkPotion(_hero, _texts, ref _heroHp, _heroMaxHp, ref _potions);
     }
 
     private void Tick()
@@ -125,7 +141,7 @@ public sealed class GameSimulationRunner
         }
 
         UpdateTexts(deltaTime);
-        GameSimulationRenderer.Render(_canvas, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _is3DScene, _isDungeonScene);
+        GameSimulationRenderer.Render(_canvas, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene);
     }
 
     private void Update3DMovement(float deltaTime)

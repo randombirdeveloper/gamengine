@@ -24,6 +24,7 @@ public static class McpToolExecutor
                 "scene_duplicate_entity" => ExecuteDuplicateEntity(arguments, viewModel),
                 "scene_delete_entity" => ExecuteDeleteEntity(arguments, viewModel),
                 "scene_generate_mario_level" => ExecuteGenerateMarioLevel(viewModel),
+                "scene_generate_dungeon_crawler" => ExecuteGenerateDungeonCrawler(viewModel),
                 "scene_save" => ExecuteSceneSave(arguments, viewModel),
                 "scene_set_entity_state" => ExecuteSetEntityState(arguments, viewModel),
 
@@ -220,6 +221,14 @@ public static class McpToolExecutor
         viewModel.SelectedEntity = viewModel.ActiveScene.FindEntity("Mario");
         viewModel.AddLog("[MCP] Generated Super Mario World 1-1 platformer level via Model Context Protocol.");
         return McpToolCallResult.Success($"Generated Mario level '{viewModel.ActiveScene.Name}' with {viewModel.ActiveScene.RootEntities.Count} entities.");
+    }
+
+    private static McpToolCallResult ExecuteGenerateDungeonCrawler(MainViewModel viewModel)
+    {
+        viewModel.ActiveScene = DungeonLevelBuilder.BuildDungeonLevel();
+        viewModel.SelectedEntity = viewModel.ActiveScene.FindEntity("Hero");
+        viewModel.AddLog("[MCP] Generated authentic C17 Dungeon Crawler template scene via Model Context Protocol.");
+        return McpToolCallResult.Success($"Generated Dungeon Crawler scene '{viewModel.ActiveScene.Name}' with {viewModel.ActiveScene.RootEntities.Count} entities.");
     }
 
     private static McpToolCallResult ExecuteSceneSave(JsonElement arguments, MainViewModel viewModel)

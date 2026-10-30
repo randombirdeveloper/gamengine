@@ -11,6 +11,7 @@ public static class McpToolRegistry
             new("scene_create_entity", "Creates a new entity in the scene with position, rotation, and scale."),
             new("scene_duplicate_entity", "Duplicates an existing entity with all attached components."),
             new("scene_generate_mario_level", "Generates a complete Mario-style 2D platformer level in the active scene."),
+            new("scene_generate_dungeon_crawler", "Generates an authentic C17 top-down dungeon crawler template scene with 20 levels."),
             new("scene_save", "Saves the active scene to a target file path or default disk location."),
             new("scene_delete_entity", "Deletes an entity from the active scene by name or identifier."),
             new("scene_reparent_entity", "Sets or clears the parent entity for a child entity."),
