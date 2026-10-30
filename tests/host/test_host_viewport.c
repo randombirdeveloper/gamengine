@@ -53,6 +53,18 @@ static void test_host_viewport_lifecycle_and_render(TestCaseContext *ctx)
     res = host_viewport_destroy(game_vp);
     TEST_CHECK_OK(ctx, res);
 
+    host_set_dungeon_mode(host, false);
+    HostViewport *ecs_game_vp = NULL;
+    res = host_viewport_create(host, HOST_VIEW_GAME, TEST_VIEWPORT_W, TEST_VIEWPORT_H, &ecs_game_vp);
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_NOT_NULL(ctx, ecs_game_vp);
+    HostFrame ecs_frame = {0};
+    res = host_viewport_render(ecs_game_vp, &ecs_frame);
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_NOT_NULL(ctx, ecs_frame.pixels);
+    res = host_viewport_destroy(ecs_game_vp);
+    TEST_CHECK_OK(ctx, res);
+
     res = host_destroy(host);
     TEST_CHECK_OK(ctx, res);
 }

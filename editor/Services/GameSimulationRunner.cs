@@ -63,11 +63,25 @@ public sealed class GameSimulationRunner
             _hero.Components.Add(new SpriteRendererComponent());
         }
 
-        _is3DScene = scene.RootEntities.Any(entity => entity.HasComponent<Mesh3DComponent>());
-        _isDungeonScene = !_is3DScene && scene.RootEntities.Any(entity =>
-            entity.HasComponent<EnemyComponent>() ||
+        string mod = scene.GameModule?.ToLowerInvariant() ?? "";
+        if (mod == "3d" || scene.RootEntities.Any(entity => entity.HasComponent<Mesh3DComponent>()))
+        {
+            _is3DScene = true;
+            _isDungeonScene = false;
+        }
+        else if (mod == "dungeon" || (mod == "" && scene.RootEntities.Any(entity =>
             entity.HasComponent<DestructibleWallComponent>() ||
-            entity.HasComponent<ChestComponent>());
+            entity.HasComponent<ChestComponent>() ||
+            entity.HasComponent<BowComponent>())))
+        {
+            _is3DScene = false;
+            _isDungeonScene = true;
+        }
+        else
+        {
+            _is3DScene = false;
+            _isDungeonScene = false;
+        }
 
         _heroHp = _heroMaxHp = 100;
         _gold = 0;

@@ -6,7 +6,7 @@ public static class SceneTemplateService
 {
     public static Scene CreateEmptyScene(string name = "EmptyScene")
     {
-        var scene = new Scene { Name = name };
+        var scene = new Scene { Name = name, GameModule = "generic" };
         var camera = scene.CreateEntity("Main Camera");
         camera.Transform.PositionX = 0.0f;
         camera.Transform.PositionY = 3.0f;
@@ -26,7 +26,7 @@ public static class SceneTemplateService
 
     public static Scene Create3DSandboxScene(string name = "Sandbox3D")
     {
-        var scene = new Scene { Name = name };
+        var scene = new Scene { Name = name, GameModule = "3d" };
 
         var camera = scene.CreateEntity("Main Camera 3D");
         camera.Transform.PositionX = 0.0f;
@@ -66,7 +66,7 @@ public static class SceneTemplateService
 
     public static Scene Create2DPlatformerScene()
     {
-        var scene = new Scene { Name = "Platformer2D" };
+        var scene = new Scene { Name = "Platformer2D", GameModule = "platformer" };
 
         var camera = scene.CreateEntity("Main Camera");
         camera.Transform.PositionZ = -10.0f;

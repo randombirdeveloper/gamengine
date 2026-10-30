@@ -204,7 +204,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         IsPlayingInEditor = !IsPlayingInEditor;
         if (Host != null)
         {
-            if (IsPlayingInEditor) { HostSyncService.SyncFullScene(Host, ActiveScene); Host.StartPlay(); }
+            if (IsPlayingInEditor) { Host.IsDungeonMode = (ActiveScene.GameModule == "dungeon"); HostSyncService.SyncFullScene(Host, ActiveScene); Host.StartPlay(); }
             else Host.StopPlay();
         }
         InEditorPlayChanged?.Invoke(IsPlayingInEditor);

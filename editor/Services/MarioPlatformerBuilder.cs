@@ -6,7 +6,7 @@ public static class MarioPlatformerBuilder
 {
     public static Scene BuildMarioLevel(string sceneName = "SuperMario_World1_1")
     {
-        var scene = new Scene { Name = sceneName };
+        var scene = new Scene { Name = sceneName, GameModule = "platformer" };
 
         var camera = scene.CreateEntity("Main Camera");
         camera.Transform.PositionZ = -10.0f;

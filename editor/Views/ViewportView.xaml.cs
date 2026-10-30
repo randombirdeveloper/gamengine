@@ -26,7 +26,7 @@ public partial class ViewportView : UserControl
     public ViewportView()
     {
         InitializeComponent();
-        Loaded += (_, _) => { if (ViewModel?.Host != null) NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene); Redraw(); };
+        Loaded += (_, _) => { ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, !_isGameTab); if (ViewModel?.Host != null) NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene); Redraw(); };
         SizeChanged += (_, _) => Redraw();
         MouseDown += OnViewportMouseDown; MouseMove += OnViewportMouseMove; MouseUp += OnViewportMouseUp;
         MouseWheel += OnViewportMouseWheel; KeyDown += OnViewportKeyDown; KeyUp += OnViewportKeyUp;
@@ -254,10 +254,7 @@ public partial class ViewportView : UserControl
     public void SetTab(bool isScene)
     {
         _isGameTab = !isScene;
-        BtnSceneTab.Background = isScene ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
-        BtnSceneTab.Foreground = isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
-        BtnGameTab.Background = !isScene ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
-        BtnGameTab.Foreground = !isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
+        ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, isScene);
         bool hasHost = ViewModel?.Host != null;
         SimBanner.Visibility = Visibility.Collapsed;
         GameCanvas.Visibility = (!isScene && !hasHost) ? Visibility.Visible : Visibility.Collapsed;
@@ -273,7 +270,7 @@ public partial class ViewportView : UserControl
         else if (ViewModel != null)
         {
             _playModeSnapshot = ViewModel.ActiveScene.Clone();
-            if (hasHost) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); ViewModel.Host!.StartPlay(); }
+            if (hasHost) { ViewModel.Host!.IsDungeonMode = (ViewModel.ActiveScene.GameModule == "dungeon"); HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); ViewModel.Host!.StartPlay(); }
             else { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
             Focus();
         }

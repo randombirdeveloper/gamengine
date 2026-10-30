@@ -80,6 +80,13 @@ ENGINE_API void *host_get_dungeon_game(
 ENGINE_API void *host_get_dungeon_view(
     EngineHost *host);
 
+ENGINE_API bool host_is_dungeon_mode(
+    const EngineHost *host);
+
+ENGINE_API void host_set_dungeon_mode(
+    EngineHost *host,
+    bool is_dungeon);
+
 ENGINE_API void host_input_key(
     EngineHost *host,
     uint32_t scancode,

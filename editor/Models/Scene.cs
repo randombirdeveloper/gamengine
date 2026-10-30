@@ -8,6 +8,7 @@ public sealed class Scene : INotifyPropertyChanged
 {
     private string _name = "SampleScene";
     private string _filePath = "";
+    private string _gameModule = "generic";
     private bool _isDirty = false;
     private uint _nextEntityId = 1;
 
@@ -17,6 +18,12 @@ public sealed class Scene : INotifyPropertyChanged
     {
         get => _name;
         set { if (_name != value) { _name = value; OnPropertyChanged(); } }
+    }
+
+    public string GameModule
+    {
+        get => _gameModule;
+        set { if (_gameModule != value) { _gameModule = value; OnPropertyChanged(); } }
     }
 
     public string FilePath
@@ -60,6 +67,7 @@ public sealed class Scene : INotifyPropertyChanged
         {
             Name = Name,
             FilePath = FilePath,
+            GameModule = GameModule,
             IsDirty = IsDirty,
             _nextEntityId = _nextEntityId
         };
@@ -85,7 +93,7 @@ public sealed class Scene : INotifyPropertyChanged
 
     public static Scene CreateDefault2D()
     {
-        var scene = new Scene { Name = "Main2DScene" };
+        var scene = new Scene { Name = "Main2DScene", GameModule = "platformer" };
 
         var camera = scene.CreateEntity("Main Camera");
         camera.Transform.PositionX = 0.0f;

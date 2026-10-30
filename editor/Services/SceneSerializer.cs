@@ -37,18 +37,19 @@ public static class SceneSerializer
 public sealed class SceneDto
 {
     public string Name { get; set; } = "Scene";
+    public string GameModule { get; set; } = "generic";
     public List<EntityDto> Entities { get; set; } = new();
 
     public static SceneDto FromScene(Scene scene)
     {
-        var dto = new SceneDto { Name = scene.Name };
+        var dto = new SceneDto { Name = scene.Name, GameModule = scene.GameModule };
         foreach (var ent in scene.RootEntities) dto.Entities.Add(EntityDto.FromEntity(ent));
         return dto;
     }
 
     public Scene ToScene()
     {
-        var scene = new Scene { Name = Name };
+        var scene = new Scene { Name = Name, GameModule = string.IsNullOrEmpty(GameModule) ? "generic" : GameModule };
         foreach (var eDto in Entities) scene.RootEntities.Add(eDto.ToEntity());
         return scene;
     }

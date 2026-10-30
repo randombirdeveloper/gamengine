@@ -6,7 +6,7 @@ public static class DungeonLevelBuilder
 {
     public static Scene BuildDungeonLevel(string sceneName = "DungeonCrawl_Level1")
     {
-        var scene = new Scene { Name = sceneName };
+        var scene = new Scene { Name = sceneName, GameModule = "dungeon" };
 
         var camera = scene.CreateEntity("Dungeon Camera");
         camera.Transform.PositionZ = -10.0f;

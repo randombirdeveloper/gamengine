@@ -217,6 +217,12 @@ public sealed class EngineHost : IDisposable
     public HostPlayState PlayState => _handle != IntPtr.Zero ? NativeMethods.host_play_get_state(_handle) : HostPlayState.Stopped;
     public bool IsPlaying => _handle != IntPtr.Zero && NativeMethods.host_play_is_playing(_handle);
 
+    public bool IsDungeonMode
+    {
+        get => _handle != IntPtr.Zero && NativeMethods.host_is_dungeon_mode(_handle);
+        set { if (_handle != IntPtr.Zero) NativeMethods.host_set_dungeon_mode(_handle, value); }
+    }
+
     private void ThrowIfDisposed()
     {
         if (_isDisposed || _handle == IntPtr.Zero) throw new ObjectDisposedException(nameof(EngineHost));

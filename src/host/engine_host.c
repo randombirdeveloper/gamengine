@@ -35,6 +35,7 @@ struct EngineHost {
     bool has_history;
     bool has_dungeon;
     bool has_log_sink;
+    bool is_dungeon_mode;
 };
 
 static void set_last_error(EngineHost *host, const char *err_msg)
@@ -156,6 +157,7 @@ EngineResult host_create(
     }
 
     host->is_initialized = true;
+    host->is_dungeon_mode = true;
     *out_host = host;
     return ENGINE_RESULT_OK;
 }
@@ -232,7 +234,7 @@ EngineResult host_tick(EngineHost *host, float delta_time_seconds)
         engine_result_ignore(ecs_transform_system_update(&host->subsystems.ecs, host->subsystems.transform_type));
     }
 
-    if (host->has_dungeon && host->play_state == HOST_PLAY_PLAYING) {
+    if (host->has_dungeon && host->play_state == HOST_PLAY_PLAYING && host->is_dungeon_mode) {
         engine_result_ignore(dungeon_game_handle_input(host->dungeon_game, &host->input_state));
         engine_result_ignore(dungeon_game_update(host->dungeon_game, delta_time_seconds));
         input_device_state_new_frame(&host->input_state);
@@ -258,6 +260,8 @@ HostPlayState host_get_play_state(const EngineHost *host) { return (host != NULL
 void host_set_play_state(EngineHost *host, HostPlayState state) { if (host != NULL) host->play_state = state; }
 void *host_get_dungeon_game(EngineHost *host) { return (host != NULL) ? (void *)host->dungeon_game : NULL; }
 void *host_get_dungeon_view(EngineHost *host) { return (host != NULL) ? (void *)host->dungeon_view : NULL; }
+bool host_is_dungeon_mode(const EngineHost *host) { return (host != NULL) && host->is_dungeon_mode; }
+void host_set_dungeon_mode(EngineHost *host, bool is_dungeon) { if (host != NULL) host->is_dungeon_mode = is_dungeon; }
 
 void host_input_key(EngineHost *host, uint32_t scancode, bool is_down)
 {

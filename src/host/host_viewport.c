@@ -159,7 +159,7 @@ EngineResult host_viewport_render(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
-    if (viewport->kind == HOST_VIEW_GAME && viewport->host != NULL) {
+    if (viewport->kind == HOST_VIEW_GAME && viewport->host != NULL && host_is_dungeon_mode(viewport->host)) {
         DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(viewport->host);
         DungeonView *dv = (DungeonView *)host_get_dungeon_view(viewport->host);
         if (dg != NULL && dv != NULL) {
