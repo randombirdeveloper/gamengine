@@ -29,6 +29,7 @@
 #include "game/test_dungeon_chest.h"
 #include "game/test_dungeon_loot.h"
 #include "game/test_dungeon_bow.h"
+#include "game/test_dungeon_scene_bridge.h"
 
 void test_suites_game_register(TestRunner *runner)
 {
@@ -62,4 +63,5 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_chest_register_suite(runner);
     test_dungeon_loot_register_suite(runner);
     test_dungeon_bow_register_suite(runner);
+    test_dungeon_scene_bridge_register_suite(runner);
 }

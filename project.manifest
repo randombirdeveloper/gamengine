@@ -1,0 +1,11 @@
+{
+  "ProjectName": "MyAwesomeGame",
+  "Author": "Developer",
+  "EngineVersion": "2.0.0",
+  "TargetFps": 60,
+  "WindowWidth": 1280,
+  "WindowHeight": 720,
+  "StartScene": "@scenes://main.scene",
+  "Is3DMode": false,
+  "VfsRoot": "data"
+}

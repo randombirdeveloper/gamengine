@@ -91,6 +91,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_bow_defs.h
     tests/game/test_dungeon_bow.h
     tests/game/test_dungeon_bow.c
+    tests/game/test_dungeon_scene_bridge_defs.h
+    tests/game/test_dungeon_scene_bridge.h
+    tests/game/test_dungeon_scene_bridge.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

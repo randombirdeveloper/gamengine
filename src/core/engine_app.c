@@ -13,6 +13,7 @@
 #include "ecs/ecs_transform_system.h"
 #include "editor/editor_overlay.h"
 #include "game/dungeon_game.h"
+#include "game/dungeon_scene_bridge.h"
 #include "game/dungeon_view.h"
 #include "input/input_manager.h"
 #include "memory/memory_defs.h"
@@ -57,6 +58,18 @@ static bool check_arg_flag(int argc, char **argv, const char *flag)
     return false;
 }
 
+static const char *get_arg_value(int argc, char **argv, const char *flag)
+{
+    StringView view = string_view_from_cstr(flag);
+    if (argv == NULL || argc <= ENGINE_APP_ARGC_ZERO) { return NULL; }
+    for (int idx = ENGINE_APP_ARG_START; idx < argc - ENGINE_APP_ARG_STEP; idx += ENGINE_APP_ARG_STEP) {
+        if (string_view_equals(string_view_from_cstr(argv[idx]), view)) {
+            return argv[idx + ENGINE_APP_ARG_STEP];
+        }
+    }
+    return NULL;
+}
+
 static EngineResult init_backends(EngineApp *app)
 {
     EngineResult s = app->is_headless ?
@@ -92,6 +105,27 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     return status;
 }
 
+static EngineResult load_startup_scene(EngineApp *app, int argc, char **argv, Allocator *allocator)
+{
+    const char *scene_arg = get_arg_value(argc, argv, ENGINE_APP_FLAG_SCENE);
+    if (scene_arg != NULL && app->dungeon_game != NULL) {
+        return dungeon_scene_bridge_load_vfs(app->dungeon_game, &app->bootstrap.vfs, string_view_from_cstr(scene_arg), allocator);
+    }
+    if (!app->is_headless && app->dungeon_game != NULL) {
+        EngineResult s = dungeon_scene_bridge_load_vfs(app->dungeon_game, &app->bootstrap.vfs, string_view_from_cstr(ENGINE_APP_URI_MAIN_SCENE), allocator);
+        if (s == ENGINE_RESULT_ERR_OUT_OF_MEMORY) { return s; }
+        if (s != ENGINE_RESULT_OK) {
+            s = dungeon_scene_bridge_load_vfs(app->dungeon_game, &app->bootstrap.vfs, string_view_from_cstr(ENGINE_APP_URI_AUTOSAVE_SCENE), allocator);
+            if (s == ENGINE_RESULT_ERR_OUT_OF_MEMORY) { return s; }
+            if (s != ENGINE_RESULT_OK) {
+                s = dungeon_scene_bridge_load_vfs(app->dungeon_game, &app->bootstrap.vfs, string_view_from_cstr(ENGINE_APP_URI_DUNGEON_SCENE), allocator);
+                if (s == ENGINE_RESULT_ERR_OUT_OF_MEMORY) { return s; }
+            }
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
 EngineResult engine_app_create(
     Allocator *allocator,
     int argc,
@@ -107,6 +141,7 @@ EngineResult engine_app_create(
     app->is_headless = check_arg_flag(argc, argv, ENGINE_APP_FLAG_HEADLESS);
     status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless);
     if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, allocator); }
+    if (status == ENGINE_RESULT_OK) { status = load_startup_scene(app, argc, argv, allocator); }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_app_destroy(app));
         return status;

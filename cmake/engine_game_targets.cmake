@@ -80,6 +80,9 @@ add_library(engine_game STATIC
     src/game/dungeon_bow_defs.h
     src/game/dungeon_bow.h
     src/game/dungeon_bow.c
+    src/game/dungeon_scene_bridge_defs.h
+    src/game/dungeon_scene_bridge.h
+    src/game/dungeon_scene_bridge.c
 )
 
 add_dependencies(engine_game compliance_audit)

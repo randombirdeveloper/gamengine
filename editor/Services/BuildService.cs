@@ -101,6 +101,11 @@ public sealed class BuildService
         {
             File.Copy(manifestSrc, Path.Combine(outputDir, "project.manifest"), true);
         }
+        else
+        {
+            string defaultManifest = "{\n  \"ProjectName\": \"" + gameName + "\",\n  \"Author\": \"Developer\",\n  \"EngineVersion\": \"2.0.0\",\n  \"TargetFps\": 60,\n  \"WindowWidth\": 1280,\n  \"WindowHeight\": 720,\n  \"StartScene\": \"@scenes://main.scene\",\n  \"Is3DMode\": false,\n  \"VfsRoot\": \"data\"\n}\n";
+            File.WriteAllText(Path.Combine(outputDir, "project.manifest"), defaultManifest);
+        }
 
         LogReceived?.Invoke($"[READY] Standalone executable created: {destExe}");
         return true;

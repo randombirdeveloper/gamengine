@@ -79,6 +79,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         LiveSync.LogReceived += msg => AddLog(msg);
         LiveSync.Start();
 
+        TryLoadInitialScene();
         RefreshAssets();
         Plugins = new Plugins.PluginManager(this);
         Plugins.RegisterPlugin(new Plugins.DungeonGeneratorPlugin());
@@ -214,6 +215,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (IsBuilding) return;
         IsBuilding = true;
         BuildStatus = "C17 Ninja motor derleyicisi başlatılıyor...";
+        string sDir = Path.Combine(_workspaceRoot, "data", "scenes");
+        Directory.CreateDirectory(sDir);
+        SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "main.scene"));
+        SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "editor_autosave.scene"));
         string distDir = Path.Combine(_workspaceRoot, "dist", "GameBuild");
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, "MyAwesomeGame");
         IsBuilding = false;
@@ -261,6 +266,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void LoadTemplatePlatformer() { ActiveScene = SceneTemplateService.Create2DPlatformerScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded 2D Platformer template."); }
     public void LoadTemplateMarioPlatformer() { ActiveScene = MarioPlatformerBuilder.BuildMarioLevel(); SelectedEntity = ActiveScene.FindEntity("Mario"); History.Clear(); AddLog("[SCENE] Loaded Super Mario World 1-1 template."); }
     public void LoadTemplateDungeon() { ActiveScene = SceneTemplateService.CreateDungeonScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded Dungeon template."); }
+
+    private void TryLoadInitialScene()
+    {
+        string p1 = Path.Combine(_workspaceRoot, "data", "scenes", "main.scene");
+        string p2 = Path.Combine(_workspaceRoot, "data", "scenes", "dungeon_crawl.scene");
+        string target = File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : "");
+        if (!string.IsNullOrEmpty(target))
+        {
+            var loaded = SceneOperationService.LoadScene(target);
+            if (loaded != null) _activeScene = loaded;
+        }
+    }
 
     private static string DetermineWorkspaceRoot()
     {

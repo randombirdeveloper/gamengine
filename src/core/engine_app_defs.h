@@ -17,6 +17,10 @@
 #define ENGINE_APP_CONFIG_URI_INPUT "@config://input_bindings.cfg"
 #define ENGINE_APP_FLAG_HEADLESS "--headless"
 #define ENGINE_APP_FLAG_EDITOR "--editor"
+#define ENGINE_APP_FLAG_SCENE "--scene"
+#define ENGINE_APP_URI_AUTOSAVE_SCENE "@scenes://editor_autosave.scene"
+#define ENGINE_APP_URI_MAIN_SCENE "@scenes://main.scene"
+#define ENGINE_APP_URI_DUNGEON_SCENE "@scenes://dungeon_crawl.scene"
 
 #define ENGINE_APP_HEADLESS_MAX_FRAMES ((size_t)60U)
 #define ENGINE_APP_EVENT_QUEUE_CAPACITY ((size_t)64U)
