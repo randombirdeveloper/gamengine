@@ -104,11 +104,21 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="#202020" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="2" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="🖐" Background="Transparent" BorderThickness="0" Padding="6,2" ToolTip="View Tool (Q)"/>
-                            <Button Content="✥" Background="#383838" BorderThickness="0" Foreground="#FFFFFF" Padding="6,2" ToolTip="Move Tool (W)"/>
-                            <Button Content="↺" Background="Transparent" BorderThickness="0" Padding="6,2" ToolTip="Rotate Tool (E)"/>
-                            <Button Content="⤢" Background="Transparent" BorderThickness="0" Padding="6,2" ToolTip="Scale Tool (R)"/>
-                            <Button Content="◻" Background="Transparent" BorderThickness="0" Padding="6,2" ToolTip="Rect Tool (T)"/>
+                            <Button Background="Transparent" BorderThickness="0" Padding="6,4" ToolTip="View Tool (Q)">
+                                <Path Data="{StaticResource GeoHand}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="13" Height="13"/>
+                            </Button>
+                            <Button Background="#383838" BorderThickness="0" Padding="6,4" ToolTip="Move Tool (W)">
+                                <Path Data="{StaticResource GeoMove}" Fill="#FFFFFF" Width="13" Height="13"/>
+                            </Button>
+                            <Button Background="Transparent" BorderThickness="0" Padding="6,4" ToolTip="Rotate Tool (E)">
+                                <Path Data="{StaticResource GeoRotate}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="13" Height="13"/>
+                            </Button>
+                            <Button Background="Transparent" BorderThickness="0" Padding="6,4" ToolTip="Scale Tool (R)">
+                                <Path Data="{StaticResource GeoScale}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="13" Height="13"/>
+                            </Button>
+                            <Button Background="Transparent" BorderThickness="0" Padding="6,4" ToolTip="Rect Tool (T)">
+                                <Path Data="{StaticResource GeoRect}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="13" Height="13"/>
+                            </Button>
                         </StackPanel>
                     </Border>
 
@@ -124,15 +134,26 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Border Background="#202020" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="2">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="BtnPlay" Content="▶" Background="Transparent" BorderThickness="0" Foreground="#CCCCCC" Padding="12,3" ToolTip="Play (Ctrl+P)" Click="OnPlayClick"/>
-                            <Button Content="⏸" Background="Transparent" BorderThickness="0" Foreground="#888888" Padding="10,3" ToolTip="Pause" Click="OnStopClick"/>
-                            <Button Content="⏭" Background="Transparent" BorderThickness="0" Foreground="#888888" Padding="10,3" ToolTip="Step Frame"/>
+                            <Button x:Name="BtnPlay" Background="Transparent" BorderThickness="0" Padding="12,4" ToolTip="Play (Ctrl+P)" Click="OnPlayClick">
+                                <Path Data="{StaticResource GeoPlay}" Fill="#CCCCCC" Width="11" Height="11"/>
+                            </Button>
+                            <Button Background="Transparent" BorderThickness="0" Padding="10,4" ToolTip="Pause" Click="OnStopClick">
+                                <Path Data="{StaticResource GeoPause}" Fill="#888888" Width="11" Height="11"/>
+                            </Button>
+                            <Button Background="Transparent" BorderThickness="0" Padding="10,4" ToolTip="Step Frame">
+                                <Path Data="{StaticResource GeoStep}" Fill="#888888" Width="11" Height="11"/>
+                            </Button>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="🔨 Build EXE" Background="#2E2E32" BorderBrush="#3A3A3A" Foreground="#E0E0E0" FontWeight="SemiBold" Padding="12,3" Margin="0,0,6,0" Click="OnBuildClick"/>
+                    <Button Background="#2E2E32" BorderBrush="#3A3A3A" Padding="10,3" Margin="0,0,6,0" Click="OnBuildClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource GeoBuild}" Stroke="#34D399" StrokeThickness="1.2" Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Build EXE" Foreground="#E0E0E0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Border Background="#202020" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="6,2">
                         <TextBlock Text="Layers ▼" Foreground="#AAAAAA" VerticalAlignment="Center"/>
                     </Border>
@@ -175,11 +196,21 @@
                     <Border Grid.Row="0" Background="#202020" BorderBrush="#181818" BorderThickness="0,0,0,1" Padding="4,0">
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Button x:Name="BtnTabProject" Content="Project" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Foreground="#FFFFFF" FontWeight="SemiBold" Padding="12,2" Click="OnTabProjectClick"/>
-                                <Button x:Name="BtnTabConsole" Content="Console" Background="Transparent" BorderThickness="0" Foreground="#888888" Padding="12,2" Click="OnTabConsoleClick"/>
+                                <Button x:Name="BtnTabProject" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Padding="12,2" Click="OnTabProjectClick">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource GeoFolder}" Fill="#F59E0B" Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Project" Foreground="#FFFFFF" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnTabConsole" Background="Transparent" BorderThickness="0" Padding="12,2" Click="OnTabConsoleClick">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource GeoFile}" Stroke="#AAAAAA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Console" Foreground="#C0C0C0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock Text="Zoom:" Foreground="#666666" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Zoom:" Foreground="#A0A0A0" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                 <Slider x:Name="SliderAssetZoom" Width="60" Minimum="32" Maximum="96" Value="48" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Grid>

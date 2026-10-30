@@ -16,15 +16,15 @@
 
         <Border Grid.Column="0" Background="#222222" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,1,0">
             <DockPanel>
-                <Border DockPanel.Dock="Top" Background="{StaticResource UnityPanelHeader}" Height="26" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,0,1" Padding="6,0">
-                    <TextBlock Text="FOLDERS" FontSize="9" FontWeight="Bold" Foreground="{StaticResource UnityTextMuted}" VerticalAlignment="Center"/>
+                <Border DockPanel.Dock="Top" Background="{StaticResource UnityPanelHeader}" Height="26" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,0,1" Padding="8,0">
+                    <TextBlock Text="FOLDERS" FontSize="9" FontWeight="Bold" Foreground="#8C8C8C" VerticalAlignment="Center"/>
                 </Border>
                 <TreeView x:Name="FolderTree" Background="Transparent" BorderThickness="0"
                           ItemsSource="{Binding AssetItems}" SelectedItemChanged="OnFolderSelected">
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="TreeViewItem">
                             <Setter Property="IsExpanded" Value="True"/>
-                            <Setter Property="Foreground" Value="{StaticResource UnityText}"/>
+                            <Setter Property="Foreground" Value="#EDEDED"/>
                             <Setter Property="Padding" Value="4,2"/>
                             <Style.Resources>
                                 <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2C5D88"/>
@@ -35,8 +35,8 @@
                     <TreeView.ItemTemplate>
                         <HierarchicalDataTemplate DataType="{x:Type services:AssetItem}" ItemsSource="{Binding Children}">
                             <StackPanel Orientation="Horizontal" Margin="2">
-                                <TextBlock Text="{Binding IconText}" Foreground="#F59E0B" Margin="0,0,6,0" FontSize="11"/>
-                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource UnityText}" FontSize="11"/>
+                                <Path Data="{StaticResource GeoFolder}" Fill="#F59E0B" Width="11" Height="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Name}" Foreground="#EDEDED" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </HierarchicalDataTemplate>
                     </TreeView.ItemTemplate>
@@ -55,14 +55,34 @@
             <Border Grid.Row="0" Background="{StaticResource UnityPanelHeader}" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,0,1" Padding="8,2">
                 <DockPanel LastChildFill="True">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="📥 Import" Background="#333333" Foreground="#FFFFFF" Padding="8,2" Margin="2,0" FontSize="10" Click="OnImportClick"/>
-                        <Button Content="📂 Explorer" Background="#333333" Foreground="#FFFFFF" Padding="8,2" Margin="2,0" FontSize="10" Click="OnOpenExplorerClick"/>
-                        <Button Content="🔄 Refresh" Background="#333333" Foreground="#FFFFFF" Padding="8,2" Margin="2,0" FontSize="10" Click="OnRefreshClick"/>
-                        <TextBox x:Name="SearchBox" Width="100" Margin="4,0,0,0" Padding="4,1" FontSize="10" TextChanged="OnSearchTextChanged"/>
+                        <Button Background="#2D2D30" BorderBrush="#3E3E42" Padding="6,2" Margin="2,0" Click="OnImportClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource GeoBuild}" Stroke="#34D399" StrokeThickness="1.2" Width="10" Height="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Import" Foreground="#EDEDED" FontSize="10" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Background="#2D2D30" BorderBrush="#3E3E42" Padding="6,2" Margin="2,0" Click="OnOpenExplorerClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource GeoFolder}" Fill="#F59E0B" Width="10" Height="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Explorer" Foreground="#EDEDED" FontSize="10" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Background="#2D2D30" BorderBrush="#3E3E42" Padding="6,2" Margin="2,0" Click="OnRefreshClick">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource GeoReset}" Stroke="#60A5FA" StrokeThickness="1.2" Width="10" Height="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Refresh" Foreground="#EDEDED" FontSize="10" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Border Background="#161616" BorderBrush="#383838" BorderThickness="1" CornerRadius="3" Padding="4,2" Margin="4,0,0,0">
+                            <DockPanel>
+                                <Path Data="{StaticResource GeoSearch}" Stroke="#888888" StrokeThickness="1.2" Width="10" Height="10" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                <TextBox x:Name="SearchBox" Width="80" Background="Transparent" Foreground="#EDEDED" BorderThickness="0" Padding="0" FontSize="10" TextChanged="OnSearchTextChanged"/>
+                            </DockPanel>
+                        </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="BreadcrumbText" Text="Assets" Foreground="{StaticResource UnityText}" FontWeight="SemiBold" FontSize="11"/>
-                        <TextBlock Text=" (Drag external files here to import)" Foreground="{StaticResource UnityTextMuted}" FontSize="10" Margin="8,0,0,0"/>
+                        <TextBlock x:Name="BreadcrumbText" Text="Assets" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="11"/>
+                        <TextBlock Text=" (Drag external files here to import)" Foreground="#8C8C8C" FontSize="10" Margin="8,0,0,0"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -112,11 +132,43 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <Border Grid.Row="0" Width="38" Height="38" Background="#1D1D1D" CornerRadius="4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding IconText}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Path Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Data" Value="{StaticResource GeoFile}"/>
+                                            <Setter Property="Stroke" Value="#AAAAAA"/>
+                                            <Setter Property="StrokeThickness" Value="1.2"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Category}" Value="Folder">
+                                                    <Setter Property="Data" Value="{StaticResource GeoFolder}"/>
+                                                    <Setter Property="Fill" Value="#F59E0B"/>
+                                                    <Setter Property="Stroke" Value="Transparent"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Category}" Value="Scene">
+                                                    <Setter Property="Data" Value="{StaticResource GeoPlay}"/>
+                                                    <Setter Property="Fill" Value="#60A5FA"/>
+                                                    <Setter Property="Stroke" Value="Transparent"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Category}" Value="Texture">
+                                                    <Setter Property="Data" Value="{StaticResource GeoImage}"/>
+                                                    <Setter Property="Stroke" Value="#A78BFA"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Category}" Value="Audio">
+                                                    <Setter Property="Data" Value="{StaticResource GeoAudio}"/>
+                                                    <Setter Property="Stroke" Value="#34D399"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Category}" Value="Script">
+                                                    <Setter Property="Data" Value="{StaticResource GeoScript}"/>
+                                                    <Setter Property="Stroke" Value="#4ADE80"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
                             </Border>
-                            <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="10" Foreground="{StaticResource UnityText}"
+                            <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="10" Foreground="#EDEDED"
                                        HorizontalAlignment="Center" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="72" Margin="0,3,0,0"/>
-                            <TextBlock Grid.Row="2" Text="{Binding Category}" FontSize="8" Foreground="{StaticResource UnityTextMuted}"
+                            <TextBlock Grid.Row="2" Text="{Binding Category}" FontSize="8" Foreground="#8C8C8C"
                                        HorizontalAlignment="Center" TextAlignment="Center" Margin="0,1,0,0"/>
                         </Grid>
                     </DataTemplate>

@@ -13,8 +13,8 @@ public static class ComponentEditorBuilder
 
         if (comp is SpriteRendererComponent sprite)
         {
-            panel.Children.Add(CreateTextRow("Texture", sprite.TexturePath, v => sprite.TexturePath = v));
-            panel.Children.Add(CreateTextRow("Color", sprite.ColorHex, v => sprite.ColorHex = v));
+            panel.Children.Add(CreateTextRow("Texture", sprite.TexturePath, v => sprite.TexturePath = v, "📁"));
+            panel.Children.Add(CreateTextRow("Color", sprite.ColorHex, v => sprite.ColorHex = v, "🎨"));
             panel.Children.Add(CreateIntRow("Order", sprite.SortingOrder, v => sprite.SortingOrder = v));
         }
         else if (comp is ColliderComponent col)
@@ -33,7 +33,7 @@ public static class ComponentEditorBuilder
         else if (comp is LightComponent light)
         {
             panel.Children.Add(CreateComboRow("Type", light.LightType, ["Point", "Directional", "Spot"], v => light.LightType = v));
-            panel.Children.Add(CreateTextRow("Color", light.ColorHex, v => light.ColorHex = v));
+            panel.Children.Add(CreateTextRow("Color", light.ColorHex, v => light.ColorHex = v, "🎨"));
             panel.Children.Add(CreateFloatRow("Intensity", light.Intensity, v => light.Intensity = v));
             panel.Children.Add(CreateFloatRow("Range", light.Range, v => light.Range = v));
         }
@@ -46,14 +46,14 @@ public static class ComponentEditorBuilder
         }
         else if (comp is AudioSourceComponent audio)
         {
-            panel.Children.Add(CreateTextRow("Clip", audio.ClipPath, v => audio.ClipPath = v));
+            panel.Children.Add(CreateTextRow("Clip", audio.ClipPath, v => audio.ClipPath = v, "🎵"));
             panel.Children.Add(CreateFloatRow("Volume", audio.Volume, v => audio.Volume = v));
             panel.Children.Add(CreateBoolRow("Loop", audio.Loop, v => audio.Loop = v));
             panel.Children.Add(CreateBoolRow("Play On Awake", audio.PlayOnAwake, v => audio.PlayOnAwake = v));
         }
         else if (comp is ScriptComponent script)
         {
-            panel.Children.Add(CreateTextRow("Script", script.ScriptFile, v => script.ScriptFile = v));
+            panel.Children.Add(CreateTextRow("Script", script.ScriptFile, v => script.ScriptFile = v, "📜"));
         }
 
         var removeBtn = new Button
@@ -71,7 +71,7 @@ public static class ComponentEditorBuilder
         return panel;
     }
 
-    private static Grid CreateTextRow(string label, string initial, Action<string> setter)
+    private static Grid CreateTextRow(string label, string initial, Action<string> setter, string prefix = "Aa")
     {
         var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
@@ -80,35 +80,60 @@ public static class ComponentEditorBuilder
         var textBlock = new TextBlock
         {
             Text = label,
-            Foreground = new SolidColorBrush(Color.FromRgb(184, 184, 184)),
+            Foreground = new SolidColorBrush(Color.FromRgb(212, 212, 216)),
+            FontWeight = FontWeights.Medium,
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = 10
         };
         grid.Children.Add(textBlock);
 
+        var border = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(22, 22, 22)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(56, 56, 56)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(3),
+            Padding = new Thickness(4, 2, 4, 2)
+        };
+        var dp = new DockPanel();
+        var pfx = new TextBlock
+        {
+            Text = prefix,
+            Foreground = new SolidColorBrush(Color.FromRgb(120, 120, 120)),
+            FontSize = 9,
+            FontWeight = FontWeights.Bold,
+            Margin = new Thickness(0, 0, 4, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        DockPanel.SetDock(pfx, Dock.Left);
+        dp.Children.Add(pfx);
+
         var tb = new TextBox
         {
             Text = initial,
-            Background = new SolidColorBrush(Color.FromRgb(22, 22, 22)),
+            Background = Brushes.Transparent,
             Foreground = new SolidColorBrush(Color.FromRgb(240, 240, 240)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(56, 56, 56)),
-            Padding = new Thickness(4, 2, 4, 2),
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(0),
             FontSize = 10
         };
-        Grid.SetColumn(tb, 1);
         tb.LostFocus += (_, _) => setter(tb.Text);
-        grid.Children.Add(tb);
+        dp.Children.Add(tb);
+        border.Child = dp;
+
+        Grid.SetColumn(border, 1);
+        grid.Children.Add(border);
         return grid;
     }
 
     private static Grid CreateFloatRow(string label, float initial, Action<float> setter)
     {
-        return CreateTextRow(label, initial.ToString("F2"), s => { if (float.TryParse(s, out float v)) setter(v); });
+        return CreateTextRow(label, initial.ToString("F2"), s => { if (float.TryParse(s, out float v)) setter(v); }, "#");
     }
 
     private static Grid CreateIntRow(string label, int initial, Action<int> setter)
     {
-        return CreateTextRow(label, initial.ToString(), s => { if (int.TryParse(s, out int v)) setter(v); });
+        return CreateTextRow(label, initial.ToString(), s => { if (int.TryParse(s, out int v)) setter(v); }, "#");
     }
 
     private static Grid CreateBoolRow(string label, bool initial, Action<bool> setter)
@@ -120,7 +145,8 @@ public static class ComponentEditorBuilder
         grid.Children.Add(new TextBlock
         {
             Text = label,
-            Foreground = new SolidColorBrush(Color.FromRgb(184, 184, 184)),
+            Foreground = new SolidColorBrush(Color.FromRgb(212, 212, 216)),
+            FontWeight = FontWeights.Medium,
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = 10
         });
@@ -142,7 +168,8 @@ public static class ComponentEditorBuilder
         grid.Children.Add(new TextBlock
         {
             Text = label,
-            Foreground = new SolidColorBrush(Color.FromRgb(184, 184, 184)),
+            Foreground = new SolidColorBrush(Color.FromRgb(212, 212, 216)),
+            FontWeight = FontWeights.Medium,
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = 10
         });
