@@ -9,10 +9,22 @@
     <ApplicationTitle>Game Engine Studio</ApplicationTitle>
     <AssemblyName>GameEngine.Editor</AssemblyName>
     <RootNamespace>GameEngine.Editor</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
+
+  <Target Name="CopyNativeEngineBinaries" AfterTargets="Build">
+    <PropertyGroup>
+      <EngineBuildDir>$(MSBuildThisFileDirectory)..\build\ninja-debug</EngineBuildDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <NativeDlls Include="$(EngineBuildDir)\engine.dll" Condition="Exists('$(EngineBuildDir)\engine.dll')" />
+      <NativeDlls Include="$(EngineBuildDir)\SDL3.dll" Condition="Exists('$(EngineBuildDir)\SDL3.dll')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(NativeDlls)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

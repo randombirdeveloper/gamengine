@@ -12,7 +12,7 @@
     - Vector SVG Icon Library & Prefixed Inputs: 26+ resolution-independent vector path geometries (Hand, Move, Rotate, Scale, Rect, Play, Pause, Step, Build, Search, Eye, Lock, Camera, Light, Cube, Folder, File, Script, Image, Audio, Trash, Plus, Reset, Tag, ChevronDown).
     - Top Menu Bar & Segmented Toolbar: 24px header, 40px toolbar with crisp vector SVG tools (Hand Q, Move W, Rotate E, Scale R, Pivot/Global, Play/Pause/Step, Live Sync status badge, Build EXE).
     - Professional Multi-Tool Gizmo Suite & Selection (`GizmoRenderer`, `SelectionService`): Move (W) multi-axis handles, Rotate (E) circular degree ring with angle indicator, Scale (R) axial and uniform boxes, and rubberband Lasso box selection with multi-entity transform dragging.
-    - Real-Time Live IPC Sync (`LiveSyncService`): Asynchronous Named Pipe server (`\\.\pipe\GameEngineLiveSync`) live-syncing entity transform tweaks, spawns, and deletions to the running engine without restart.
+    - In-Process C17 EngineHost ABI (`src/host`): Direct native DLL loading (`engine.dll`), zero-overhead C-ABI handshake (`HOST_ABI_VERSION = 10000u`), 1:1 bidirectional ECS scene synchronization (`HostSyncService`), unmanaged log routing, native undo/redo via `EditorHistory`, and reflection catalog.
     - Animator State Machine Graph (`AnimatorGraphView`, `AnimatorModels`): Visual state graph editor with cubic Bezier transition arrows, condition badges, parameter triggers (Speed, IsGrounded, TriggerAttack), and live preview animation transitions.
     - Sprite Sheet Slicer & Atlas Generator (`SpriteSlicerDialog`, `SpriteSlicerService`): Texture slicing with cell size/padding controls, green dashed preview canvas, and engine `.atlas` manifest generator.
     - i18n Localization Manager (`LocalizationEditorDialog`): Bilingual `en-US.loc` / `tr-TR.loc` table editor with section/key grouping, search filtering, missing translation detection, and disk serialization.
@@ -76,7 +76,8 @@
     - Simulation Time Controller (`EditorSimController`: single-tick frame stepper, time scale speeds 0.1x to 4.0x, pause-on-collision).
     - Telemetry & Profiler HUD (`EditorProfilerHud`: real-time overlay tracking FPS, frame time ms, draw calls, active/peak memory, and physics latency).
     - Plugin Architecture & Extensibility (`IPluginContext`, `IEditorPlugin`, `PluginManager`, `BuiltinPlugins`): Lifecycle-managed plugin system allowing dynamic menus, tools, tabs, and inspectors.
-    - In-Editor Live Game Viewport Simulator (`GameSimulationRunner`): 60 FPS embedded simulation runner in Viewport Game tab supporting real-time WASD movement, sword slashes, bow projectile shooting, chest opening, and enemy AI, seamlessly toggled via toolbar Play button (zero external popups).
+    - Native Offscreen Viewport (`host_viewport` & `EngineViewportControl`): Real-time native engine rasterization (grid, axes, all ECS entities) directly blitted into WPF `WriteableBitmap` via unmanaged `Buffer.MemoryCopy`, eliminating disconnected canvas placeholders.
+    - Engine-Side Play Runtime (`host_play`): Unified play/pause/step/stop runtime state machine driven by the engine's fixed-step loop with bidirectional ECS scene synchronization (`HostSyncService`).
     - General-Purpose Dynamic Engine Architecture (`engine.dll`): Shared engine library exporting clean C ABI (`ENGINE_API`) via `src/core/engine_export_defs.h`; decoupled game module lifecycle (`GameModuleVTable` in `game_module.h`) allowing arbitrary games to be developed without engine recompilation.
     - Zero CMD Console Popups: Executables built with Win32 GUI subsystem (`-mwindows` / `IMAGE_SUBSYSTEM_WINDOWS_GUI`) and launcher configured with `CreateNoWindow = true`, eliminating all black command prompt windows.
     - Expanded 20-Level Dungeon ECS Hierarchy & Scene Generator: DestructibleWallComponent, ChestComponent, ArmorComponent, EnemyComponent, GoldPickupComponent, and BowComponent visible and inspectable in Scene view.
@@ -244,7 +245,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 246 suites, 629 cases, 589,507 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 255 suites, 649 cases, 589,683 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

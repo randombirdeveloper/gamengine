@@ -15,6 +15,7 @@ public sealed class Entity : INotifyPropertyChanged
     private Entity? _parent;
 
     public uint Id { get; set; }
+    public ulong NativeHandle { get; set; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

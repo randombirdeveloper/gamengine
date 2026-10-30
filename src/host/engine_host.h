@@ -1,0 +1,77 @@
+#ifndef HOST_ENGINE_HOST_H
+#define HOST_ENGINE_HOST_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "core/compiler_attributes.h"
+#include "core/engine_bootstrap.h"
+#include "core/engine_export_defs.h"
+#include "core/engine_result.h"
+#include "core/engine_subsystems.h"
+#include "editor/editor_history.h"
+#include "host/host_defs.h"
+#include "host/host_log.h"
+#include "memory/allocator.h"
+#include "scene/scene_manager.h"
+
+typedef struct HostConfig {
+    const char *project_path;
+    uint32_t viewport_width;
+    uint32_t viewport_height;
+    bool is_headless;
+} HostConfig;
+
+typedef struct EngineHost EngineHost;
+
+ENGINE_API ENGINE_NODISCARD uint32_t host_abi_version(void);
+
+ENGINE_API ENGINE_NODISCARD EngineResult host_create(
+    const HostConfig *config,
+    Allocator *optional_allocator,
+    EngineHost **out_host);
+
+ENGINE_API EngineResult host_destroy(
+    EngineHost *host);
+
+ENGINE_API ENGINE_NODISCARD EngineResult host_tick(
+    EngineHost *host,
+    float delta_time_seconds);
+
+ENGINE_API void host_set_log_callback(
+    EngineHost *host,
+    HostLogCallback callback,
+    void *user_data);
+
+ENGINE_API const char *host_last_error(
+    const EngineHost *host);
+
+ENGINE_API bool host_is_initialized(
+    const EngineHost *host);
+
+ENGINE_API uint64_t host_get_tick_count(
+    const EngineHost *host);
+
+ENGINE_API EcsWorld *host_get_ecs_world(
+    EngineHost *host);
+
+ENGINE_API SceneManager *host_get_scene_manager(
+    EngineHost *host);
+
+ENGINE_API EditorHistory *host_get_history(
+    EngineHost *host);
+
+ENGINE_API EngineBootstrap *host_get_bootstrap(
+    EngineHost *host);
+
+ENGINE_API EngineSubsystems *host_get_subsystems(
+    EngineHost *host);
+
+ENGINE_API HostPlayState host_get_play_state(
+    const EngineHost *host);
+
+ENGINE_API void host_set_play_state(
+    EngineHost *host,
+    HostPlayState state);
+
+#endif

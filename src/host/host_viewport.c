@@ -1,0 +1,233 @@
+#include "host/host_viewport.h"
+#include <string.h>
+#include "core/core_defs.h"
+#include "math/transform3d.h"
+#include "memory/memory_defs.h"
+
+struct HostViewport {
+    EngineHost *host;
+    HostViewKind kind;
+    uint32_t width;
+    uint32_t height;
+    uint32_t *pixels;
+    size_t pixel_buffer_size;
+    float camera_x;
+    float camera_y;
+    float camera_zoom;
+    Allocator *allocator;
+};
+
+static void draw_rect_fast(
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height,
+    int32_t x0,
+    int32_t y0,
+    int32_t x1,
+    int32_t y1,
+    uint32_t color)
+{
+    if (x0 < (int32_t)HOST_U32_ZERO) { x0 = (int32_t)HOST_U32_ZERO; }
+    if (y0 < (int32_t)HOST_U32_ZERO) { y0 = (int32_t)HOST_U32_ZERO; }
+    if (x1 >= (int32_t)width) { x1 = (int32_t)width - (int32_t)HOST_U32_ONE; }
+    if (y1 >= (int32_t)height) { y1 = (int32_t)height - (int32_t)HOST_U32_ONE; }
+
+    for (int32_t y = y0; y <= y1; y += (int32_t)HOST_U32_ONE) {
+        uint32_t *row = pixels + ((size_t)y * (size_t)width);
+        for (int32_t x = x0; x <= x1; x += (int32_t)HOST_U32_ONE) {
+            row[x] = color;
+        }
+    }
+}
+
+EngineResult host_viewport_create(
+    EngineHost *host,
+    HostViewKind kind,
+    uint32_t width,
+    uint32_t height,
+    HostViewport **out_viewport)
+{
+    if (host == NULL || out_viewport == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_viewport = NULL;
+
+    if (width < HOST_MIN_VIEWPORT_DIM || height < HOST_MIN_VIEWPORT_DIM ||
+        width > HOST_MAX_VIEWPORT_DIM || height > HOST_MAX_VIEWPORT_DIM) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+
+    EngineBootstrap *boot = host_get_bootstrap(host);
+    if (boot == NULL || boot->allocator == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    Allocator *allocator = boot->allocator;
+
+    HostViewport *vp = NULL;
+    EngineResult res = allocator_alloc_zeroed(
+        allocator,
+        sizeof(HostViewport),
+        MEMORY_PTR_ALIGNMENT_BYTES,
+        (void **)&vp);
+    if (engine_result_is_error(res)) {
+        return res;
+    }
+
+    size_t buf_sz = (size_t)width * (size_t)height * sizeof(uint32_t);
+    res = allocator_alloc_zeroed(
+        allocator,
+        buf_sz,
+        MEMORY_DEFAULT_ALIGNMENT_BYTES,
+        (void **)&vp->pixels);
+    if (engine_result_is_error(res)) {
+        engine_result_ignore(allocator_free(allocator, vp, sizeof(HostViewport)));
+        return res;
+    }
+
+    vp->host = host;
+    vp->kind = kind;
+    vp->width = width;
+    vp->height = height;
+    vp->pixel_buffer_size = buf_sz;
+    vp->camera_zoom = HOST_DEFAULT_ZOOM;
+    vp->allocator = allocator;
+
+    *out_viewport = vp;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_viewport_destroy(HostViewport *viewport)
+{
+    if (viewport == NULL) {
+        return ENGINE_RESULT_OK;
+    }
+    Allocator *allocator = viewport->allocator;
+    if (allocator != NULL) {
+        if (viewport->pixels != NULL) {
+            engine_result_ignore(allocator_free(allocator, viewport->pixels, viewport->pixel_buffer_size));
+            viewport->pixels = NULL;
+        }
+        return allocator_free(allocator, viewport, sizeof(HostViewport));
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_viewport_resize(
+    HostViewport *viewport,
+    uint32_t new_width,
+    uint32_t new_height)
+{
+    if (viewport == NULL || new_width < HOST_MIN_VIEWPORT_DIM || new_height < HOST_MIN_VIEWPORT_DIM ||
+        new_width > HOST_MAX_VIEWPORT_DIM || new_height > HOST_MAX_VIEWPORT_DIM) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+
+    if (viewport->width == new_width && viewport->height == new_height) {
+        return ENGINE_RESULT_OK;
+    }
+
+    size_t new_sz = (size_t)new_width * (size_t)new_height * sizeof(uint32_t);
+    uint32_t *new_pixels = NULL;
+    EngineResult res = allocator_alloc_zeroed(
+        viewport->allocator,
+        new_sz,
+        MEMORY_DEFAULT_ALIGNMENT_BYTES,
+        (void **)&new_pixels);
+    if (engine_result_is_error(res)) {
+        return res;
+    }
+
+    if (viewport->pixels != NULL) {
+        engine_result_ignore(allocator_free(viewport->allocator, viewport->pixels, viewport->pixel_buffer_size));
+    }
+
+    viewport->pixels = new_pixels;
+    viewport->pixel_buffer_size = new_sz;
+    viewport->width = new_width;
+    viewport->height = new_height;
+
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_viewport_render(
+    HostViewport *viewport,
+    HostFrame *out_frame)
+{
+    if (viewport == NULL || out_frame == NULL || viewport->pixels == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+
+    uint32_t bg_color = (viewport->kind == HOST_VIEW_SCENE) ? HOST_COLOR_BG_SCENE : HOST_COLOR_BG_GAME;
+    size_t total_px = (size_t)viewport->width * (size_t)viewport->height;
+    for (size_t i = HOST_SZ_ZERO; i < total_px; i += HOST_SZ_ONE) {
+        viewport->pixels[i] = bg_color;
+    }
+
+    if (viewport->kind == HOST_VIEW_SCENE) {
+        int32_t cx = (int32_t)((float)viewport->width * HOST_HALF_FACTOR);
+        int32_t cy = (int32_t)((float)viewport->height * HOST_HALF_FACTOR);
+
+        draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
+            (int32_t)HOST_U32_ZERO, cy, (int32_t)viewport->width - (int32_t)HOST_U32_ONE, cy, HOST_COLOR_AXIS_X);
+        draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
+            cx, (int32_t)HOST_U32_ZERO, cx, (int32_t)viewport->height - (int32_t)HOST_U32_ONE, HOST_COLOR_AXIS_Y);
+
+        EcsWorld *world = host_get_ecs_world(viewport->host);
+        EngineSubsystems *sub = host_get_subsystems(viewport->host);
+        if (world != NULL && sub != NULL) {
+            size_t cap = world->entity_pool.capacity;
+            for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
+                if (world->entity_pool.alive_flags[i] == ECS_FLAG_ALIVE) {
+                    EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
+                    const Transform3D *tf = (const Transform3D *)ecs_world_get(world, id, sub->transform_type);
+                    if (tf != NULL) {
+                        int32_t ex = (int32_t)((float)cx + (tf->position.x - viewport->camera_x) * viewport->camera_zoom);
+                        int32_t ey = (int32_t)((float)cy - (tf->position.y - viewport->camera_y) * viewport->camera_zoom);
+                        int32_t box_half = HOST_ENTITY_BOX_HALF;
+                        draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
+                            ex - box_half, ey - box_half, ex + box_half, ey + box_half, HOST_COLOR_ENTITY_DEFAULT);
+                    }
+                }
+            }
+        }
+    }
+
+    out_frame->pixels = viewport->pixels;
+    out_frame->width = viewport->width;
+    out_frame->height = viewport->height;
+    out_frame->stride_bytes = viewport->width * (uint32_t)sizeof(uint32_t);
+
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_viewport_pan(HostViewport *viewport, float delta_x, float delta_y)
+{
+    if (viewport == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    viewport->camera_x += delta_x;
+    viewport->camera_y += delta_y;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_viewport_zoom(HostViewport *viewport, float zoom_factor)
+{
+    if (viewport == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    float new_zoom = viewport->camera_zoom * zoom_factor;
+    if (new_zoom < HOST_ZOOM_MIN) { new_zoom = HOST_ZOOM_MIN; }
+    if (new_zoom > HOST_ZOOM_MAX) { new_zoom = HOST_ZOOM_MAX; }
+    viewport->camera_zoom = new_zoom;
+    return ENGINE_RESULT_OK;
+}
+
+uint32_t host_viewport_get_width(const HostViewport *viewport)
+{
+    return (viewport != NULL) ? viewport->width : HOST_U32_ZERO;
+}
+
+uint32_t host_viewport_get_height(const HostViewport *viewport)
+{
+    return (viewport != NULL) ? viewport->height : HOST_U32_ZERO;
+}

@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using GameEngine.Editor.Interop;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.Services;
 using GameEngine.Editor.Views;
@@ -29,10 +30,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    public EngineHost? Host { get; }
+
     public Scene ActiveScene
     {
         get => _activeScene;
-        set { _activeScene = value; OnPropertyChanged(); }
+        set { _activeScene = value; HostSyncService.SyncFullScene(Host, _activeScene); OnPropertyChanged(); }
     }
 
     public SelectionService Selection { get; } = new();
@@ -72,6 +75,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public MainViewModel()
     {
         _workspaceRoot = DetermineWorkspaceRoot();
+        string searchDir = Path.Combine(_workspaceRoot, "build", "ninja-debug");
+        EngineHost.ConfigureDllResolver(searchDir);
+        try
+        {
+            Host = new EngineHost(_workspaceRoot, 1280, 720, false);
+            Host.LogReceived += (level, msg) => AddLog($"[ENGINE] {msg}");
+            AddLog($"[HOST] In-Process C17 EngineHost Connected (ABI {EngineHost.ExpectedAbiVersion})");
+        }
+        catch (Exception ex) { AddLog($"[HOST ERROR] Failed to connect native engine: {ex.Message}"); }
+
         _engineRunner.StateChanged += _ => OnPropertyChanged(nameof(IsGameRunning));
         _engineRunner.OutputReceived += msg => AddLog(msg);
         _buildService.LogReceived += msg => { AddLog(msg); if (IsBuilding && !string.IsNullOrWhiteSpace(msg)) BuildStatus = msg; };
@@ -80,6 +93,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         LiveSync.Start();
 
         TryLoadInitialScene();
+        HostSyncService.SyncFullScene(Host, _activeScene);
         RefreshAssets();
         Plugins = new Plugins.PluginManager(this);
         Plugins.RegisterPlugin(new Plugins.DungeonGeneratorPlugin());
@@ -97,13 +111,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
             string ts = DateTime.Now.ToString("HH:mm:ss");
             string sev = "Info", icon = "ℹ", fg = "#DEDEDE", bg = "#1E293B";
             if (msg.Contains("[ERROR]", StringComparison.OrdinalIgnoreCase) || msg.Contains("Failed", StringComparison.OrdinalIgnoreCase))
-            {
-                sev = "Error"; icon = "❌"; fg = "#F87171"; bg = "#7F1D1D"; ErrorCount++;
-            }
+            { sev = "Error"; icon = "❌"; fg = "#F87171"; bg = "#7F1D1D"; ErrorCount++; }
             else if (msg.Contains("[WARN]", StringComparison.OrdinalIgnoreCase) || msg.Contains("Warning", StringComparison.OrdinalIgnoreCase))
-            {
-                sev = "Warning"; icon = "⚠"; fg = "#FBBF24"; bg = "#78350F"; WarningCount++;
-            }
+            { sev = "Warning"; icon = "⚠"; fg = "#FBBF24"; bg = "#78350F"; WarningCount++; }
             else InfoCount++;
 
             ConsoleLogs.Add($"[{ts}] {msg}");
@@ -144,20 +154,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var ent = ActiveScene.CreateEntity(name);
         ent.Transform.PositionX = x; ent.Transform.PositionY = y;
         SelectedEntity = ent;
+        HostSyncService.SyncEntityCreated(Host, ent);
         LiveSync.SendEntityCreated(ent);
         AddLog($"[SCENE] Created entity '{name}' at ({x:F1}, {y:F1}).");
     }
 
     public void DeleteSelectedEntity()
     {
-        if (SelectedEntity != null)
-        {
-            string name = SelectedEntity.Name;
-            LiveSync.SendEntityDeleted(name);
-            ActiveScene.RemoveEntity(SelectedEntity);
-            SelectedEntity = null;
-            AddLog($"[SCENE] Removed entity '{name}'.");
-        }
+        if (SelectedEntity == null) return;
+        string name = SelectedEntity.Name;
+        HostSyncService.SyncEntityDeleted(Host, SelectedEntity);
+        LiveSync.SendEntityDeleted(name);
+        ActiveScene.RemoveEntity(SelectedEntity);
+        SelectedEntity = null;
+        AddLog($"[SCENE] Removed entity '{name}'.");
     }
 
     public void DuplicateSelectedEntity()
@@ -171,12 +181,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void FocusCameraOnSelected()
     {
-        if (SelectedEntity != null)
-        {
-            CameraX = SelectedEntity.Transform.PositionX;
-            CameraY = SelectedEntity.Transform.PositionY;
-            AddLog($"[CAMERA] Focused on '{SelectedEntity.Name}' ({CameraX}, {CameraY}).");
-        }
+        if (SelectedEntity == null) return;
+        CameraX = SelectedEntity.Transform.PositionX;
+        CameraY = SelectedEntity.Transform.PositionY;
+        AddLog($"[CAMERA] Focused on '{SelectedEntity.Name}' ({CameraX}, {CameraY}).");
     }
 
     public void ResetCamera()
@@ -194,20 +202,27 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void TogglePlayGame()
     {
         IsPlayingInEditor = !IsPlayingInEditor;
+        if (Host != null)
+        {
+            if (IsPlayingInEditor) { HostSyncService.SyncFullScene(Host, ActiveScene); Host.StartPlay(); }
+            else Host.StopPlay();
+        }
         InEditorPlayChanged?.Invoke(IsPlayingInEditor);
-        AddLog(IsPlayingInEditor ? "[GAME] In-Editor Live Game Simulation started." : "[GAME] In-Editor Live Game Simulation stopped.");
+        AddLog(IsPlayingInEditor ? "[GAME] In-Editor Engine Play started." : "[GAME] In-Editor Engine Play stopped.");
+    }
+
+    public void StepGame()
+    {
+        if (Host != null) { Host.StepPlay(); AddLog("[GAME] Engine single step."); }
     }
 
     public void LaunchStandaloneGame()
     {
-        if (_engineRunner.IsRunning) _engineRunner.StopGame();
-        else
-        {
-            string autoScenePath = Path.Combine(_workspaceRoot, "data", "scenes", "editor_autosave.scene");
-            Directory.CreateDirectory(Path.GetDirectoryName(autoScenePath)!);
-            SceneSerializer.SaveScene(ActiveScene, autoScenePath);
-            _engineRunner.StartGame(_workspaceRoot, "@scenes://editor_autosave.scene");
-        }
+        if (_engineRunner.IsRunning) { _engineRunner.StopGame(); return; }
+        string autoScenePath = Path.Combine(_workspaceRoot, "data", "scenes", "editor_autosave.scene");
+        Directory.CreateDirectory(Path.GetDirectoryName(autoScenePath)!);
+        SceneSerializer.SaveScene(ActiveScene, autoScenePath);
+        _engineRunner.StartGame(_workspaceRoot, "@scenes://editor_autosave.scene");
     }
 
     public async Task BuildGameAsync()
@@ -223,23 +238,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, "MyAwesomeGame");
         IsBuilding = false;
         BuildStatus = success ? "Derleme Başarıyla Tamamlandı!" : "Derleme Başarısız Oldu!";
-        string exePath = Path.Combine(distDir, "MyAwesomeGame.exe");
-        var dlg = new BuildResultDialog(success, "MyAwesomeGame", exePath);
-        dlg.ShowDialog();
+        new BuildResultDialog(success, "MyAwesomeGame", Path.Combine(distDir, "MyAwesomeGame.exe")).ShowDialog();
     }
 
     public void OpenProject(string projectPath)
     {
-        string manifestPath = Path.Combine(projectPath, "project.manifest");
-        var manifest = ProjectService.LoadProject(manifestPath);
-        if (manifest != null)
-        {
-            _workspaceRoot = projectPath;
-            string scenePath = Path.Combine(projectPath, "data", "scenes", "main.scene");
-            LoadSceneFromDisk(scenePath);
-            RefreshAssets();
-            AddLog($"[PROJECT] Opened project '{manifest.ProjectName}' at {projectPath}.");
-        }
+        var manifest = ProjectService.LoadProject(Path.Combine(projectPath, "project.manifest"));
+        if (manifest == null) return;
+        _workspaceRoot = projectPath;
+        LoadSceneFromDisk(Path.Combine(projectPath, "data", "scenes", "main.scene"));
+        RefreshAssets();
+        AddLog($"[PROJECT] Opened project '{manifest.ProjectName}' at {projectPath}.");
     }
 
     public void SaveCurrentScene()
@@ -272,11 +281,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         string p1 = Path.Combine(_workspaceRoot, "data", "scenes", "main.scene");
         string p2 = Path.Combine(_workspaceRoot, "data", "scenes", "dungeon_crawl.scene");
         string target = File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : "");
-        if (!string.IsNullOrEmpty(target))
-        {
-            var loaded = SceneOperationService.LoadScene(target);
-            if (loaded != null) _activeScene = loaded;
-        }
+        if (!string.IsNullOrEmpty(target) && SceneOperationService.LoadScene(target) is { } loaded) _activeScene = loaded;
     }
 
     private static string DetermineWorkspaceRoot()

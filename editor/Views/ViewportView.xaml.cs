@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using GameEngine.Editor.Interop;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.Services;
 using GameEngine.Editor.ViewModels;
@@ -25,7 +26,8 @@ public partial class ViewportView : UserControl
     public ViewportView()
     {
         InitializeComponent();
-        Loaded += (_, _) => Redraw(); SizeChanged += (_, _) => Redraw();
+        Loaded += (_, _) => { if (ViewModel?.Host != null) NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene); Redraw(); };
+        SizeChanged += (_, _) => Redraw();
         MouseDown += OnViewportMouseDown; MouseMove += OnViewportMouseMove; MouseUp += OnViewportMouseUp;
         MouseWheel += OnViewportMouseWheel; KeyDown += OnViewportKeyDown; KeyUp += OnViewportKeyUp;
         Drop += OnViewportDrop; DragOver += OnViewportDragOver;
@@ -45,11 +47,17 @@ public partial class ViewportView : UserControl
             return;
         }
 
-        if (ViewModel.Is3DMode)
+        if (ViewModel.Host != null)
         {
             GridCanvas.Children.Clear();
-            var viewerCameraPos = new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -10.0f);
-            Mesh3DRenderer.Render3DScene(EntitiesCanvas, ViewModel.ActiveScene, viewerCameraPos, 0.0f, 15.0f, 60.0f, ActualWidth, ActualHeight, ViewModel.SelectedEntity);
+            EntitiesCanvas.Children.Clear();
+            GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
+        }
+        else if (ViewModel.Is3DMode)
+        {
+            GridCanvas.Children.Clear();
+            var camPos = new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -10.0f);
+            Mesh3DRenderer.Render3DScene(EntitiesCanvas, ViewModel.ActiveScene, camPos, 0.0f, 15.0f, 60.0f, ActualWidth, ActualHeight, ViewModel.SelectedEntity);
             GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
         }
         else
@@ -176,6 +184,7 @@ public partial class ViewportView : UserControl
             if (_dragMode is DragMode.ScaleUniform or DragMode.ScaleY) ent.Transform.ScaleY = MathF.Max(0.1f, ent.Transform.ScaleY - (float)(delta.Y / 40.0));
         }
         ViewModel.ActiveScene.IsDirty = true;
+        HostSyncService.SyncTransform(ViewModel.Host, ent);
         ViewModel.LiveSync.SendTransform(ent);
         Redraw();
     }
@@ -257,8 +266,10 @@ public partial class ViewportView : UserControl
         BtnGameTab.Foreground = !isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
         SimBanner.Visibility = GameCanvas.Visibility = isScene ? Visibility.Collapsed : Visibility.Visible;
         GridCanvas.Visibility = EntitiesCanvas.Visibility = GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
+        if (ViewModel?.Host != null) NativeViewport.AttachHost(ViewModel.Host, isScene ? HostViewKind.Scene : HostViewKind.Game);
         if (isScene)
         {
+            if (ViewModel?.Host != null) ViewModel.Host.StopPlay();
             _gameRunner.Stop();
             if (_playModeSnapshot != null && ViewModel != null) { ViewModel.ActiveScene = _playModeSnapshot; _playModeSnapshot = null; }
             Redraw();
@@ -266,7 +277,8 @@ public partial class ViewportView : UserControl
         else if (ViewModel != null)
         {
             _playModeSnapshot = ViewModel.ActiveScene.Clone();
-            _gameRunner.Start(GameCanvas, ViewModel.ActiveScene);
+            if (ViewModel.Host != null) { HostSyncService.SyncFullScene(ViewModel.Host, ViewModel.ActiveScene); ViewModel.Host.StartPlay(); }
+            else _gameRunner.Start(GameCanvas, ViewModel.ActiveScene);
             Focus();
         }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View (Snapshot saved).");

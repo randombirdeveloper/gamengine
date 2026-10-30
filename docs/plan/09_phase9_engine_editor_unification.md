@@ -83,7 +83,7 @@ flowchart TD
 
 ## Track A: Native Bridge Foundation (Owner: `ROLE-CORE`)
 
-- [ ] **`P9-T01` Build integration: editor builds and ships the engine**
+- [x] **`P9-T01` Build integration: editor builds and ships the engine**
   - **Deliverables**:
     - `GameEngine.Editor.csproj` pre-build target that runs `ninja -C build/ninja-debug engine` and copies `engine.dll` plus `SDL3.dll` next to `GameEngine.Editor.exe`.
     - `cmake/engine_dll_targets.cmake`: static `libgcc` and `winpthread` linking so the DLL loads without MinGW on `PATH`.
@@ -91,19 +91,19 @@ flowchart TD
   - **Dependencies**: none.
   - **Exit**: a clean checkout builds editor and engine with one command. `DumpBin` shows no MinGW runtime dependency.
 
-- [ ] **`P9-T02` `src/host` core ABI: lifecycle, tick, log, version**
+- [x] **`P9-T02` `src/host` core ABI: lifecycle, tick, log, version**
   - **Deliverables**: `src/host/host_defs.h`, `engine_host.h/.c`, `host_log.h/.c`.
   - **Surface**: `host_abi_version`, `host_create(config, out_host)`, `host_destroy`, `host_tick(delta)`, `host_set_log_callback`, `host_last_error`.
   - **Dependencies**: `P9-T01`.
   - **Mandatory Tests**: `tests/host/test_engine_host.c`, `test_host_log.c` (Mock platform, `TrackingAllocator` zero-leak, `FailingAllocator` OOM sweep on `host_create`).
 
-- [ ] **`P9-T03` C# `EngineHost` interop layer**
+- [x] **`P9-T03` C# `EngineHost` interop layer**
   - **Deliverables**: `editor/Interop/EngineHost.cs`, `NativeMethods.cs` (`LibraryImport`), `HostStructs.cs`, `EngineHostException.cs`.
   - **Scope**: `SafeHandle` ownership, UTF-8 marshalling helpers, `EngineResult` to exception mapping, ABI version check.
   - **Dependencies**: `P9-T02`.
   - **Mandatory Tests**: new `editor.tests/` project loading the real `engine.dll`: create, tick, destroy, double-destroy safe, wrong-version rejected.
 
-- [ ] **`P9-T04` Hard startup gate and log bridge**
+- [x] **`P9-T04` Hard startup gate and log bridge**
   - **Deliverables**: `App.xaml.cs` startup creates the host before any window. Failure shows `StudioDialog` (text via host `i18n`) and exits. Engine log callback feeds `ConsoleView`.
   - **Dependencies**: `P9-T03`.
   - **Exit**: deleting `engine.dll` produces a clear error, not a half-working editor.
@@ -118,18 +118,18 @@ flowchart TD
   - **Dependencies**: none.
   - **Mandatory Tests**: golden files, round-trip equality, malformed input, OOM sweep.
 
-- [ ] **`P9-T06` `host_scene` and `host_entity`**
+- [x] **`P9-T06` `host_scene` and `host_entity`**
   - **Deliverables**: `src/host/host_scene.h/.c` (new, load, save, snapshot, restore through VFS URIs), `host_entity.h/.c` (create, destroy, rename, reparent, duplicate, transform get/set, add/remove component), `host_history.h/.c` (undo, redo, can_undo, history list) over `SceneCommands` and `EditorHistory`.
   - **Dependencies**: `P9-T02`, `P9-T05`.
   - **Mandatory Tests**: undo/redo parity, handle staleness (generation mismatch rejected), leak audit.
 
-- [ ] **`P9-T07` `host_reflect`: component catalog and field access**
+- [x] **`P9-T07` `host_reflect`: component catalog and field access**
   - **Deliverables**: `src/host/host_reflect.h/.c`, `host_field_defs.h`. Registers every editor-visible component (Transform, Sprite, Collider2D/3D, RigidBody, Light, Camera, AudioSource, Script, Particle, Tilemap, plus game components) with `ComponentReflectionDesc`.
   - **Surface**: `host_component_count`, `host_component_desc`, `host_field_get`, `host_field_set` (typed, range-clamped, undoable), `host_change_poll` (dirty entity ids per tick, replaces LiveSync).
   - **Dependencies**: `P9-T06`.
   - **Mandatory Tests**: every registered field round-trips, out-of-range clamps, unknown id returns `ENGINE_RESULT_ERR_NOT_FOUND`.
 
-- [ ] **`P9-T08` Rebind Hierarchy, Inspector, MCP, Prefabs, Templates to the host**
+- [x] **`P9-T08` Rebind Hierarchy, Inspector, MCP, Prefabs, Templates to the host**
   - **Deliverables**: `EntityViewModel` (handle plus projection refreshed from `host_change_poll`), generated Inspector from the catalog, MCP executors calling the host ABI, prefab and template creation as engine-side scene fragments.
   - **Delete**: `Models/Component.cs`, `AdditionalComponents.cs`, `DungeonComponents.cs`, `GameplayComponents.cs`, `Scene.cs`, `Entity.cs` (data parts), `SceneSerializer.cs`, `SceneOperationService.cs`, `HistoryService.cs`, `EditorCommands.cs`, `SelectionService.cs`, `ComponentEditorBuilder.cs`, `AdvancedComponentBuilder.cs`, `LiveSyncService.cs`.
   - **Dependencies**: `P9-T03`, `P9-T07`.
@@ -145,14 +145,14 @@ flowchart TD
   - **Dependencies**: Phase 5 and Phase 6 modules.
   - **Mandatory Tests**: `tests/renderer/backend_software/*` with golden pixel hashes (deterministic), VTable conformance suite shared with `MockRhi` and `SdlGpu` (Liskov).
 
-- [ ] **`P9-T10` `host_viewport`: Scene, Game, PIP views**
+- [x] **`P9-T10` `host_viewport`: Scene, Game, PIP views**
   - **Deliverables**: `src/host/host_viewport.h/.c`, `host_viewport_input.h/.c`, `host_overlay.h/.c`.
   - **Surface**: `host_view_create(kind, w, h)`, `host_view_resize`, `host_view_render(out HostFrame)`, `host_view_input(event)`, `host_pick(view, x, y)`, `host_set_tool`, `host_set_projection`.
   - **Reuses**: `EditorCamera`, `EditorCameraController`, `EditorPicker`, `EditorGizmo`, `EditorGrid`, `EditorPhysicsDebug`, `EditorTilePainter`, `EditorCameraPreview`.
   - **Dependencies**: `P9-T06`, `P9-T09`.
   - **Mandatory Tests**: pick-then-select, gizmo drag changes transform and is undoable, resize reallocation leak audit.
 
-- [ ] **`P9-T11` `EngineViewportControl` replaces WPF drawing**
+- [x] **`P9-T11` `EngineViewportControl` replaces WPF drawing**
   - **Deliverables**: `editor/Views/EngineViewportControl.cs` (`WriteableBitmap`, per-frame `host_view_render`, mouse and key events forwarded as normalized `HostInputEvent`). Context menu and drag-and-drop spawning call `host_entity`.
   - **Delete**: `ViewportRenderer`, `Mesh3DRenderer`, `GizmoRenderer`, `TilemapRenderer`, `CameraPreviewRenderer`, `ViewportPostProcess`, `ParticleRenderer`, `NavMeshRenderer`, `ViewportPicker`, and the drawing half of `ViewportView.xaml.cs`.
   - **Dependencies**: `P9-T10`, `P9-T08`.
@@ -162,7 +162,7 @@ flowchart TD
 
 ## Track D: One Game Runtime (Owner: `ROLE-GAMEPLAY`)
 
-- [ ] **`P9-T12` `host_play`: Play, Pause, Step, Stop**
+- [x] **`P9-T12` `host_play`: Play, Pause, Step, Stop**
   - **Deliverables**: `src/host/host_play.h/.c`. Play snapshots the scene through `scene_serializer`; Stop restores it. Fixed 60 Hz `TimeAccumulator`; Step runs exactly one tick. Input comes from `HostInputEvent` through `MockPlatformBackend` event injection into `InputManager`.
   - **Dependencies**: `P9-T06`, `P9-T10`.
   - **Mandatory Tests**: play-stop restores a byte-identical scene, deterministic step count, replay of recorded input gives identical frame hashes (`ReplayRecorder`).
@@ -198,7 +198,7 @@ flowchart TD
   - **Deliverables**: `BuildService` packages `engine_app.exe`, `engine.dll`, `SDL3.dll`, the project game module, and a cooked `.pak` from the same scene files the editor edits. No separate scene synchronisation step (`main.scene` and `editor_autosave.scene` copies disappear).
   - **Dependencies**: `P9-T16`, `P9-T14`.
 
-- [ ] **`P9-T18` Documentation and memory correction**
+- [x] **`P9-T18` Documentation and memory correction**
   - **Deliverables**: new `docs/architecture/10_editor_engine_host_abi.md`; update `PROJECT_MEMORY.md` (remove false claims, add `src/host` domain, new metrics); add Phase 9 row to `docs/plan/00_master_roadmap_and_roles.md`.
   - **Dependencies**: all.
 
@@ -221,7 +221,7 @@ flowchart TD
   - **Dependencies**: `P9-T15`, `P9-T16`.
   - **Exit**: parity is a failing test, not a claim.
 
-- [ ] **`P9-T21` Compliance extension and sanitizer pass**
+- [x] **`P9-T21` Compliance extension and sanitizer pass**
   - **Deliverables**: `verify_compliance.ps1` also checks `editor/` for the 300-line cap and zero comments. Editor user-facing strings resolve through host `i18n` (`LOCALE_KEY_*`). Full `ninja-asan-ubsan` test run, plus a native-call stress run (10k host create/destroy cycles) reports zero leaked bytes.
   - **Dependencies**: all.
 

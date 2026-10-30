@@ -1,0 +1,18 @@
+#ifndef TEST_HOST_ENTITY_DEFS_H
+#define TEST_HOST_ENTITY_DEFS_H
+
+#define TEST_HOST_ENTITY_SUITE_NAME "host.entity"
+#define TEST_ENTITY_POS_X 10.0f
+#define TEST_ENTITY_POS_Y 20.0f
+#define TEST_ENTITY_POS_Z 5.0f
+#define TEST_ENTITY_ROT_W 1.0f
+#define TEST_ENTITY_SCALE_X 2.0f
+#define TEST_ENTITY_SCALE_Y 2.0f
+#define TEST_ENTITY_SCALE_Z 2.0f
+#define TEST_ENTITY_MAX_QUERY 32u
+#define TEST_ENTITY_INVALID_HANDLE 0xFFFFFFFF00000000ULL
+
+#define TEST_CASE_HOST_ENTITY_SPAWN_AND_TRANSFORM "host_entity_spawn_and_transform"
+#define TEST_CASE_HOST_ENTITY_INVALID_ARGS "host_entity_invalid_args"
+
+#endif

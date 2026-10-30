@@ -1,0 +1,16 @@
+#ifndef TEST_HOST_VIEWPORT_DEFS_H
+#define TEST_HOST_VIEWPORT_DEFS_H
+
+#define TEST_HOST_VIEWPORT_SUITE_NAME "host.viewport"
+#define TEST_VIEWPORT_W 320u
+#define TEST_VIEWPORT_H 240u
+#define TEST_VIEWPORT_RESIZE_W 640u
+#define TEST_VIEWPORT_RESIZE_H 480u
+#define TEST_VIEWPORT_PAN_X 10.0f
+#define TEST_VIEWPORT_PAN_Y 20.0f
+#define TEST_VIEWPORT_ZOOM 1.5f
+
+#define TEST_CASE_HOST_VIEWPORT_LIFECYCLE "host_viewport_lifecycle_and_render"
+#define TEST_CASE_HOST_VIEWPORT_INVALID_ARGS "host_viewport_invalid_args"
+
+#endif
