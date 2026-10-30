@@ -229,6 +229,14 @@ public sealed class EngineHost : IDisposable
         return ptr != IntPtr.Zero ? (Marshal.PtrToStringAnsi(ptr) ?? "") : "";
     }
 
+    public void SendScancode(uint scancode, bool isDown)
+    {
+        if (_handle != IntPtr.Zero && !_isDisposed)
+        {
+            NativeMethods.host_input_key(_handle, scancode, isDown);
+        }
+    }
+
     public void Dispose()
     {
         if (_isDisposed) return;

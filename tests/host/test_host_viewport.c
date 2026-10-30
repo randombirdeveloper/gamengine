@@ -42,6 +42,17 @@ static void test_host_viewport_lifecycle_and_render(TestCaseContext *ctx)
     res = host_viewport_destroy(vp);
     TEST_CHECK_OK(ctx, res);
 
+    HostViewport *game_vp = NULL;
+    res = host_viewport_create(host, HOST_VIEW_GAME, TEST_VIEWPORT_W, TEST_VIEWPORT_H, &game_vp);
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_NOT_NULL(ctx, game_vp);
+    HostFrame game_frame = {0};
+    res = host_viewport_render(game_vp, &game_frame);
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_NOT_NULL(ctx, game_frame.pixels);
+    res = host_viewport_destroy(game_vp);
+    TEST_CHECK_OK(ctx, res);
+
     res = host_destroy(host);
     TEST_CHECK_OK(ctx, res);
 }

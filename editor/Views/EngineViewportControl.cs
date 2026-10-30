@@ -16,6 +16,7 @@ public sealed class EngineViewportControl : Image, IDisposable
     private Point _lastMousePos;
     private bool _isPanning;
     private bool _isDisposed;
+    private DateTime _lastTickTime = DateTime.UtcNow;
 
     public EngineViewportControl()
     {
@@ -128,6 +129,16 @@ public sealed class EngineViewportControl : Image, IDisposable
 
     private void OnRendering(object? sender, EventArgs e)
     {
+        DateTime now = DateTime.UtcNow;
+        float dt = (float)(now - _lastTickTime).TotalSeconds;
+        _lastTickTime = now;
+        if (dt <= 0.0f || dt > 0.1f) dt = 0.01666667f;
+
+        if (_host != null && !_isDisposed)
+        {
+            try { _host.Tick(dt); } catch { }
+        }
+
         RenderFrame();
     }
 

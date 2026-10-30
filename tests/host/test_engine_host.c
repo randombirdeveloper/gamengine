@@ -24,6 +24,11 @@ static void test_host_lifecycle_and_tick(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, host_get_history(host));
     TEST_CHECK_NOT_NULL(ctx, host_get_bootstrap(host));
     TEST_CHECK_NOT_NULL(ctx, host_get_subsystems(host));
+    TEST_CHECK_NOT_NULL(ctx, host_get_dungeon_game(host));
+    TEST_CHECK_NOT_NULL(ctx, host_get_dungeon_view(host));
+
+    host_input_key(host, TEST_HOST_U32_ONE, true);
+    host_input_key(host, TEST_HOST_U32_ONE, false);
 
     res = host_tick(host, TEST_HOST_TICK_DELTA);
     TEST_CHECK_OK(ctx, res);

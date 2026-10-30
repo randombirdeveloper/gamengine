@@ -209,4 +209,10 @@ internal static class NativeMethods
         IntPtr host,
         ulong entityHandle,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void host_input_key(
+        IntPtr host,
+        uint scancode,
+        [MarshalAs(UnmanagedType.I1)] bool isDown);
 }

@@ -1,6 +1,8 @@
 #include "host/host_viewport.h"
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/dungeon_game.h"
+#include "game/dungeon_view.h"
 #include "math/transform3d.h"
 #include "memory/memory_defs.h"
 
@@ -155,6 +157,33 @@ EngineResult host_viewport_render(
 {
     if (viewport == NULL || out_frame == NULL || viewport->pixels == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+
+    if (viewport->kind == HOST_VIEW_GAME && viewport->host != NULL) {
+        DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(viewport->host);
+        DungeonView *dv = (DungeonView *)host_get_dungeon_view(viewport->host);
+        if (dg != NULL && dv != NULL) {
+            engine_result_ignore(dungeon_view_render(dv, dg, NULL, HOST_DEFAULT_FIXED_DT_SEC));
+            const uint32_t *src_px = dungeon_view_get_pixel_buffer(dv);
+            uint32_t src_w = dungeon_view_get_width(dv);
+            uint32_t src_h = dungeon_view_get_height(dv);
+            if (src_px != NULL && src_w > HOST_U32_ZERO && src_h > HOST_U32_ZERO) {
+                for (uint32_t dy = HOST_U32_ZERO; dy < viewport->height; dy += HOST_U32_ONE) {
+                    uint32_t sy = (dy * src_h) / viewport->height;
+                    const uint32_t *src_row = src_px + ((size_t)sy * (size_t)src_w);
+                    uint32_t *dst_row = viewport->pixels + ((size_t)dy * (size_t)viewport->width);
+                    for (uint32_t dx = HOST_U32_ZERO; dx < viewport->width; dx += HOST_U32_ONE) {
+                        uint32_t sx = (dx * src_w) / viewport->width;
+                        dst_row[dx] = src_row[sx] | HOST_COLOR_ALPHA_MASK;
+                    }
+                }
+                out_frame->pixels = viewport->pixels;
+                out_frame->width = viewport->width;
+                out_frame->height = viewport->height;
+                out_frame->stride_bytes = viewport->width * (uint32_t)sizeof(uint32_t);
+                return ENGINE_RESULT_OK;
+            }
+        }
     }
 
     uint32_t bg_color = (viewport->kind == HOST_VIEW_SCENE) ? HOST_COLOR_BG_SCENE : HOST_COLOR_BG_GAME;

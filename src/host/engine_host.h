@@ -74,4 +74,15 @@ ENGINE_API void host_set_play_state(
     EngineHost *host,
     HostPlayState state);
 
+ENGINE_API void *host_get_dungeon_game(
+    EngineHost *host);
+
+ENGINE_API void *host_get_dungeon_view(
+    EngineHost *host);
+
+ENGINE_API void host_input_key(
+    EngineHost *host,
+    uint32_t scancode,
+    bool is_down);
+
 #endif

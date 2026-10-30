@@ -35,18 +35,7 @@ public partial class ViewportView : UserControl
 
     public void Redraw()
     {
-        if (ViewModel == null || ActualWidth <= 0 || ActualHeight <= 0) return;
-        if (_isGameTab)
-        {
-            if (_gameRunner.IsRunning) return;
-            var activeCamera = CameraPreviewRenderer.FindActiveCamera(ViewModel.ActiveScene);
-            if (activeCamera != null)
-            {
-                CameraPreviewRenderer.RenderLiveCameraView(GameCanvas, ViewModel.ActiveScene, activeCamera, ActualWidth, ActualHeight);
-            }
-            return;
-        }
-
+        if (ViewModel == null || ActualWidth <= 0 || ActualHeight <= 0 || _isGameTab) return;
         if (ViewModel.Is3DMode)
         {
             GridCanvas.Children.Clear();
@@ -63,18 +52,25 @@ public partial class ViewportView : UserControl
             NavMeshRenderer.DrawNavMesh(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
             GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
         }
-
         if (ViewModel.SelectedEntity?.HasComponent<CameraComponent>() == true)
-        {
             CameraPreviewRenderer.RenderCameraPipOverlay(GizmoCanvas, ViewModel.ActiveScene, ViewModel.SelectedEntity, ActualWidth, ActualHeight);
-        }
     }
 
     private void OnViewportMouseDown(object sender, MouseButtonEventArgs e)
     {
         Focus();
         _lastMousePos = _mouseDownPos = e.GetPosition(this);
-        if (_isGameTab) { _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos); return; }
+        if (_isGameTab)
+        {
+            if (ViewModel?.Host != null)
+            {
+                if (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right)
+                    ViewModel.Host.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, true);
+                return;
+            }
+            _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos);
+            return;
+        }
         if (e.ChangedButton == MouseButton.Middle || (e.ChangedButton == MouseButton.Right && Keyboard.IsKeyDown(Key.LeftAlt)))
         {
             _dragMode = DragMode.Pan; CaptureMouse(); return;
@@ -143,15 +139,8 @@ public partial class ViewportView : UserControl
         Point delta = new(cur.X - _lastMousePos.X, cur.Y - _lastMousePos.Y);
         _lastMousePos = cur;
         if (_isGameTab) return;
-        if (_dragMode == DragMode.Pan && ViewModel != null)
-        {
-            ViewModel.CameraX -= (float)(delta.X / ViewModel.CameraZoom); ViewModel.CameraY += (float)(delta.Y / ViewModel.CameraZoom); Redraw();
-        }
-        else if (_dragMode == DragMode.LassoBox)
-        {
-            GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel!, ActualWidth, ActualHeight);
-            GizmoRenderer.DrawLasso(GizmoCanvas, _mouseDownPos, cur);
-        }
+        if (_dragMode == DragMode.Pan && ViewModel != null) { ViewModel.CameraX -= (float)(delta.X / ViewModel.CameraZoom); ViewModel.CameraY += (float)(delta.Y / ViewModel.CameraZoom); Redraw(); }
+        else if (_dragMode == DragMode.LassoBox) { GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel!, ActualWidth, ActualHeight); GizmoRenderer.DrawLasso(GizmoCanvas, _mouseDownPos, cur); }
         else if (ViewModel?.SelectedEntity != null && _dragMode != DragMode.None) ApplyTransformDrag(cur, delta);
     }
 
@@ -160,17 +149,15 @@ public partial class ViewportView : UserControl
         var ent = ViewModel!.SelectedEntity!;
         if (_dragMode is DragMode.MoveFree or DragMode.MoveX or DragMode.MoveY)
         {
-            float dx = (float)(delta.X / ViewModel.CameraZoom), dy = (float)(delta.Y / ViewModel.CameraZoom);
-            if (_dragMode is DragMode.MoveFree or DragMode.MoveX) ent.Transform.PositionX += dx;
-            if (_dragMode is DragMode.MoveFree or DragMode.MoveY) ent.Transform.PositionY -= dy;
+            if (_dragMode is DragMode.MoveFree or DragMode.MoveX) ent.Transform.PositionX += (float)(delta.X / ViewModel.CameraZoom);
+            if (_dragMode is DragMode.MoveFree or DragMode.MoveY) ent.Transform.PositionY -= (float)(delta.Y / ViewModel.CameraZoom);
         }
         else if (_dragMode == DragMode.RotateAngle)
         {
             double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
             double curAngle = Math.Atan2(cur.Y - (cy - ent.Transform.PositionY * ViewModel.CameraZoom), cur.X - (cx + ent.Transform.PositionX * ViewModel.CameraZoom)) * (180.0 / Math.PI);
             float newRot = (float)(_dragStartRot - (curAngle - _rotateStartAngle));
-            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) newRot = MathF.Round(newRot / 15.0f) * 15.0f;
-            ent.Transform.RotationZ = newRot;
+            ent.Transform.RotationZ = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? MathF.Round(newRot / 15.0f) * 15.0f : newRot;
         }
         else if (_dragMode is DragMode.ScaleUniform or DragMode.ScaleX or DragMode.ScaleY)
         {
@@ -185,7 +172,12 @@ public partial class ViewportView : UserControl
 
     private void OnViewportMouseUp(object sender, MouseButtonEventArgs e)
     {
-        if (_isGameTab) return;
+        if (_isGameTab)
+        {
+            if (ViewModel?.Host != null && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right))
+                ViewModel.Host.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, false);
+            return;
+        }
         if (e.ChangedButton == MouseButton.Right && Math.Abs(e.GetPosition(this).X - _mouseDownPos.X) < 4) OpenContextMenu(e.GetPosition(this));
         if (_dragMode == DragMode.LassoBox && ViewModel != null)
         {
@@ -198,16 +190,26 @@ public partial class ViewportView : UserControl
         _dragMode = DragMode.None; ReleaseMouseCapture(); Redraw();
     }
 
-    private void OpenContextMenu(Point mousePos)
+    private void OpenContextMenu(Point mousePos) { if (ViewModel != null) ViewportContextMenu.Show(this, ViewModel, mousePos, ActualWidth, ActualHeight); }
+
+    private static uint KeyToScancode(Key key) => key switch
     {
-        if (ViewModel == null) return;
-        ViewportContextMenu.Show(this, ViewModel, mousePos, ActualWidth, ActualHeight);
-    }
+        Key.W => 23, Key.A => 1, Key.S => 19, Key.D => 4,
+        Key.Up => 78, Key.Left => 76, Key.Down => 77, Key.Right => 75,
+        Key.Space => 41, Key.E => 5, Key.D1 => 27, Key.D2 => 28,
+        Key.D3 => 29, Key.D4 => 30, Key.D5 => 31, Key.Escape => 38, Key.Enter => 37, _ => 0
+    };
 
     private void OnViewportKeyDown(object sender, KeyEventArgs e)
     {
         if (_isGameTab)
         {
+            if (ViewModel?.Host != null)
+            {
+                uint code = KeyToScancode(e.Key);
+                if (code > 0) ViewModel.Host.SendScancode(code, true);
+                e.Handled = true; return;
+            }
             _gameRunner.HandleKeyDown(e.Key);
             if (e.Key == Key.E) _gameRunner.HandleInteract();
             if (e.Key == Key.Space) _gameRunner.HandleAttack(false, new Point(0, 0));
@@ -223,7 +225,13 @@ public partial class ViewportView : UserControl
         else if (e.Key == Key.Y && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) { ViewModel.Redo(); Redraw(); }
     }
 
-    private void OnViewportKeyUp(object sender, KeyEventArgs e) { if (_isGameTab) _gameRunner.HandleKeyUp(e.Key); }
+    private void OnViewportKeyUp(object sender, KeyEventArgs e)
+    {
+        if (!_isGameTab) return;
+        if (ViewModel?.Host != null) { uint c = KeyToScancode(e.Key); if (c > 0) ViewModel.Host.SendScancode(c, false); e.Handled = true; return; }
+        _gameRunner.HandleKeyUp(e.Key);
+    }
+
     private void OnViewportMouseWheel(object sender, MouseWheelEventArgs e) { if (ViewModel != null && !_isGameTab) { ViewModel.CameraZoom *= (e.Delta > 0 ? 1.15f : 0.85f); Redraw(); } }
     private void OnViewportDragOver(object sender, DragEventArgs e) { e.Effects = (e.Data.GetDataPresent(DataFormats.StringFormat) || e.Data.GetDataPresent(DataFormats.FileDrop)) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
 
@@ -233,20 +241,12 @@ public partial class ViewportView : UserControl
         Point pt = e.GetPosition(this);
         double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
         float wx = (float)((pt.X - cx) / ViewModel.CameraZoom), wy = (float)((cy - pt.Y) / ViewModel.CameraZoom);
-        if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
-        {
-            ViewModel.ImportFilesToAssets(files); ViewModel.SpawnFromDrop(Path.GetFileName(files[0]), wx, wy);
-        }
+        if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0) { ViewModel.ImportFilesToAssets(files); ViewModel.SpawnFromDrop(Path.GetFileName(files[0]), wx, wy); }
         else if (e.Data.GetDataPresent(DataFormats.StringFormat)) ViewModel.SpawnFromDrop((string)e.Data.GetData(DataFormats.StringFormat), wx, wy);
         Redraw();
     }
 
-    private void OnSnapChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (ViewModel != null && ComboSnap.SelectedIndex >= 0)
-            ViewModel.GridSnap = ComboSnap.SelectedIndex switch { 1 => 8.0f, 2 => 16.0f, 3 => 32.0f, 4 => 64.0f, _ => 0.0f };
-    }
-
+    private void OnSnapChanged(object sender, SelectionChangedEventArgs e) { if (ViewModel != null && ComboSnap.SelectedIndex >= 0) ViewModel.GridSnap = ComboSnap.SelectedIndex switch { 1 => 8.0f, 2 => 16.0f, 3 => 32.0f, 4 => 64.0f, _ => 0.0f }; }
     private void OnResetCamClick(object sender, RoutedEventArgs e) { ViewModel?.ResetCamera(); Redraw(); }
     private void OnFocusClick(object sender, RoutedEventArgs e) { ViewModel?.FocusCameraOnSelected(); Redraw(); }
     private void OnToggle2D3DClick(object sender, RoutedEventArgs e) { if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; BtnToggle2D3D.Content = ViewModel.Is3DMode ? "3D" : "2D"; Redraw(); } }
@@ -258,12 +258,14 @@ public partial class ViewportView : UserControl
         BtnSceneTab.Foreground = isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
         BtnGameTab.Background = !isScene ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
         BtnGameTab.Foreground = !isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
-        SimBanner.Visibility = GameCanvas.Visibility = isScene ? Visibility.Collapsed : Visibility.Visible;
+        bool hasHost = ViewModel?.Host != null;
+        SimBanner.Visibility = Visibility.Collapsed;
+        GameCanvas.Visibility = (!isScene && !hasHost) ? Visibility.Visible : Visibility.Collapsed;
         GridCanvas.Visibility = EntitiesCanvas.Visibility = GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
-        if (ViewModel?.Host != null) NativeViewport.AttachHost(ViewModel.Host, isScene ? HostViewKind.Scene : HostViewKind.Game);
+        if (hasHost) NativeViewport.AttachHost(ViewModel!.Host!, isScene ? HostViewKind.Scene : HostViewKind.Game);
         if (isScene)
         {
-            if (ViewModel?.Host != null) ViewModel.Host.StopPlay();
+            if (hasHost) ViewModel!.Host!.StopPlay();
             _gameRunner.Stop();
             if (_playModeSnapshot != null && ViewModel != null) { ViewModel.ActiveScene = _playModeSnapshot; _playModeSnapshot = null; }
             Redraw();
@@ -271,8 +273,8 @@ public partial class ViewportView : UserControl
         else if (ViewModel != null)
         {
             _playModeSnapshot = ViewModel.ActiveScene.Clone();
-            if (ViewModel.Host != null) { HostSyncService.SyncFullScene(ViewModel.Host, ViewModel.ActiveScene); ViewModel.Host.StartPlay(); }
-            _gameRunner.Start(GameCanvas, ViewModel.ActiveScene);
+            if (hasHost) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); ViewModel.Host!.StartPlay(); }
+            else { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
             Focus();
         }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View (Snapshot saved).");

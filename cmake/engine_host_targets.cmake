@@ -25,6 +25,7 @@ target_link_libraries(engine_host
         engine_editor
         engine_game
         engine_orchestration
+        engine_platform_input_audio
         engine_scene
         engine_ecs
         engine_math
