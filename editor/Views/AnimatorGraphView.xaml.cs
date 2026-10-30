@@ -27,6 +27,7 @@ public partial class AnimatorGraphView : UserControl
 
     public void RedrawGraph()
     {
+        if (GraphCanvas == null) return;
         GraphCanvas.Children.Clear();
         DrawGridBackground();
 
@@ -140,7 +141,7 @@ public partial class AnimatorGraphView : UserControl
     private void SelectState(AnimatorState? state)
     {
         _selectedState = state;
-        if (state == null) return;
+        if (state == null || TxtStateName == null) return;
         TxtStateName.Text = state.Name;
         TxtStateClip.Text = state.ClipName;
         TxtStateSpeed.Text = state.Speed.ToString("F2");

@@ -144,6 +144,7 @@ public partial class AudioMixerView : UserControl
 
     private void DrawRolloffCurve()
     {
+        if (RolloffCanvas == null) return;
         RolloffCanvas.Children.Clear();
         double w = RolloffCanvas.ActualWidth > 0 ? RolloffCanvas.ActualWidth : 250;
         double h = RolloffCanvas.ActualHeight > 0 ? RolloffCanvas.ActualHeight : 140;

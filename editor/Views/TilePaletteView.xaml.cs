@@ -9,7 +9,7 @@ namespace GameEngine.Editor.Views;
 public partial class TilePaletteView : UserControl
 {
     public int ActiveTileId { get; private set; } = 1;
-    public bool IsEraseMode => RbErase.IsChecked == true;
+    public bool IsEraseMode => RbErase != null && RbErase.IsChecked == true;
 
     private readonly record struct TileDef(int Id, string Name, Color Color, string Icon);
     private readonly List<TileDef> _definitions =
@@ -81,6 +81,7 @@ public partial class TilePaletteView : UserControl
 
     private void OnToolModeChanged(object sender, RoutedEventArgs e)
     {
+        if (ActiveTileLabel == null) return;
         ActiveTileLabel.Text = IsEraseMode ? "Mode: Eraser" : $"Active: {GetActiveTileName()}";
     }
 
