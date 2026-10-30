@@ -196,16 +196,34 @@
                     <Border Grid.Row="0" Background="#202020" BorderBrush="#181818" BorderThickness="0,0,0,1" Padding="4,0">
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Button x:Name="BtnTabProject" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Padding="12,2" Click="OnTabProjectClick">
+                                <Button x:Name="BtnTabProject" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Padding="10,2" Click="OnTabProjectClick">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="{StaticResource GeoFolder}" Fill="#F59E0B" Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                        <Path Data="{StaticResource GeoFolder}" Fill="#F59E0B" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Project" Foreground="#FFFFFF" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <Button x:Name="BtnTabConsole" Background="Transparent" BorderThickness="0" Padding="12,2" Click="OnTabConsoleClick">
+                                <Button x:Name="BtnTabConsole" Background="Transparent" BorderThickness="0" Padding="10,2" Click="OnTabConsoleClick">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="{StaticResource GeoFile}" Stroke="#AAAAAA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                        <Path Data="{StaticResource GeoFile}" Stroke="#AAAAAA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Console" Foreground="#C0C0C0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnTabTilemap" Background="Transparent" BorderThickness="0" Padding="10,2" Click="OnTabTilemapClick">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource GeoRect}" Stroke="#AAAAAA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Tile Palette" Foreground="#C0C0C0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnTabGraph" Background="Transparent" BorderThickness="0" Padding="10,2" Click="OnTabGraphClick">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource GeoScript}" Fill="#AAAAAA" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Visual Script" Foreground="#C0C0C0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnTabHistory" Background="Transparent" BorderThickness="0" Padding="10,2" Click="OnTabHistoryClick">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource GeoRotate}" Stroke="#AAAAAA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="History" Foreground="#C0C0C0" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -219,6 +237,9 @@
                     <Grid Grid.Row="1">
                         <views:AssetsView x:Name="AssetsPanel" Visibility="Visible"/>
                         <views:ConsoleView x:Name="ConsolePanel" Visibility="Collapsed"/>
+                        <views:TilePaletteView x:Name="TilePalettePanel" Visibility="Collapsed"/>
+                        <views:NodeGraphView x:Name="NodeGraphPanel" Visibility="Collapsed"/>
+                        <views:HistoryView x:Name="UndoHistoryPanel" Visibility="Collapsed"/>
                     </Grid>
                 </Grid>
             </Border>

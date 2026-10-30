@@ -50,6 +50,50 @@ public static class ComponentEditorBuilder
             panel.Children.Add(CreateFloatRow("Volume", audio.Volume, v => audio.Volume = v));
             panel.Children.Add(CreateBoolRow("Loop", audio.Loop, v => audio.Loop = v));
             panel.Children.Add(CreateBoolRow("Play On Awake", audio.PlayOnAwake, v => audio.PlayOnAwake = v));
+
+            var audioBtns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 4) };
+            var btnPlay = new Button
+            {
+                Content = "▶ Test Play",
+                Padding = new Thickness(8, 2, 8, 2),
+                Margin = new Thickness(0, 0, 4, 0),
+                Background = new SolidColorBrush(Color.FromRgb(30, 60, 40)),
+                Foreground = new SolidColorBrush(Color.FromRgb(52, 211, 153)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129)),
+                FontSize = 10
+            };
+            btnPlay.Click += (_, _) => GameEngine.Editor.Services.AudioPlayerService.Instance.Play(audio.ClipPath);
+
+            var btnStop = new Button
+            {
+                Content = "⏹ Stop",
+                Padding = new Thickness(8, 2, 8, 2),
+                Background = new SolidColorBrush(Color.FromRgb(40, 40, 40)),
+                Foreground = new SolidColorBrush(Color.FromRgb(200, 200, 200)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(70, 70, 70)),
+                FontSize = 10
+            };
+            btnStop.Click += (_, _) => GameEngine.Editor.Services.AudioPlayerService.Instance.Stop();
+
+            audioBtns.Children.Add(btnPlay);
+            audioBtns.Children.Add(btnStop);
+            panel.Children.Add(audioBtns);
+        }
+        else if (comp is TilemapComponent tilemap)
+        {
+            panel.Children.Add(CreateIntRow("Tile Count", tilemap.TileCount, _ => { }));
+            var clearBtn = new Button
+            {
+                Content = "Clear All Tiles",
+                Padding = new Thickness(6, 2, 6, 2),
+                Margin = new Thickness(0, 4, 0, 4),
+                FontSize = 10,
+                Background = new SolidColorBrush(Color.FromRgb(40, 40, 45)),
+                Foreground = new SolidColorBrush(Color.FromRgb(220, 220, 220)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(65, 65, 75))
+            };
+            clearBtn.Click += (_, _) => tilemap.ClearAllTiles();
+            panel.Children.Add(clearBtn);
         }
         else if (comp is ScriptComponent script)
         {

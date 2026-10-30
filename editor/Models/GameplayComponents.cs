@@ -107,4 +107,30 @@ public sealed class TilemapComponent : Component
         get => _tileSize;
         set { if (_tileSize != value) { _tileSize = value; OnPropertyChanged(); } }
     }
+
+    public Dictionary<long, int> Tiles { get; } = new();
+    public int TileCount => Tiles.Count;
+
+    public static (int X, int Y) UnpackCoord(long key) => ((int)(key >> 32), (int)(uint)key);
+
+    public void SetTile(int x, int y, int tileId)
+    {
+        long key = PackCoord(x, y);
+        if (tileId <= 0) { Tiles.Remove(key); }
+        else { Tiles[key] = tileId; }
+        OnPropertyChanged(nameof(Tiles));
+    }
+
+    public int GetTile(int x, int y)
+    {
+        return Tiles.TryGetValue(PackCoord(x, y), out int id) ? id : 0;
+    }
+
+    public void ClearAllTiles()
+    {
+        Tiles.Clear();
+        OnPropertyChanged(nameof(Tiles));
+    }
+
+    private static long PackCoord(int x, int y) => ((long)x << 32) | (uint)y;
 }

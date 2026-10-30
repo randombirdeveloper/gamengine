@@ -20,6 +20,9 @@ public sealed class HistoryService
     public string UndoActionName => CanUndo ? _undoStack.Peek().Description : "";
     public string RedoActionName => CanRedo ? _redoStack.Peek().Description : "";
 
+    public IReadOnlyList<IEditorCommand> UndoHistory => _undoStack.ToList();
+    public IReadOnlyList<IEditorCommand> RedoHistory => _redoStack.ToList();
+
     public void Execute(IEditorCommand command)
     {
         command.Execute();

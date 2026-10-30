@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
@@ -252,29 +253,25 @@ public partial class MainWindow : Window
             "About Game Engine Studio", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    private void OnTabProjectClick(object sender, RoutedEventArgs e)
+    private void SelectBottomTab(int tabIndex)
     {
-        BtnTabProject.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(40, 40, 40));
-        BtnTabProject.BorderThickness = new Thickness(0, 2, 0, 0);
-        BtnTabProject.Foreground = System.Windows.Media.Brushes.White;
-        BtnTabConsole.Background = System.Windows.Media.Brushes.Transparent;
-        BtnTabConsole.BorderThickness = new Thickness(0);
-        BtnTabConsole.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(136, 136, 136));
-        AssetsPanel.Visibility = Visibility.Visible;
-        ConsolePanel.Visibility = Visibility.Collapsed;
+        Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabHistory];
+        UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, UndoHistoryPanel];
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            bool active = i == tabIndex;
+            tabs[i].Background = active ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
+            tabs[i].BorderThickness = active ? new Thickness(0, 2, 0, 0) : new Thickness(0);
+            tabs[i].Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(160, 160, 160));
+            panels[i].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
-    private void OnTabConsoleClick(object sender, RoutedEventArgs e)
-    {
-        BtnTabConsole.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(40, 40, 40));
-        BtnTabConsole.BorderThickness = new Thickness(0, 2, 0, 0);
-        BtnTabConsole.Foreground = System.Windows.Media.Brushes.White;
-        BtnTabProject.Background = System.Windows.Media.Brushes.Transparent;
-        BtnTabProject.BorderThickness = new Thickness(0);
-        BtnTabProject.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(136, 136, 136));
-        ConsolePanel.Visibility = Visibility.Visible;
-        AssetsPanel.Visibility = Visibility.Collapsed;
-    }
+    private void OnTabProjectClick(object sender, RoutedEventArgs e) => SelectBottomTab(0);
+    private void OnTabConsoleClick(object sender, RoutedEventArgs e) => SelectBottomTab(1);
+    private void OnTabTilemapClick(object sender, RoutedEventArgs e) => SelectBottomTab(2);
+    private void OnTabGraphClick(object sender, RoutedEventArgs e) => SelectBottomTab(3);
+    private void OnTabHistoryClick(object sender, RoutedEventArgs e) => SelectBottomTab(4);
 
     private void OnImportAssetClick(object sender, RoutedEventArgs e)
     {

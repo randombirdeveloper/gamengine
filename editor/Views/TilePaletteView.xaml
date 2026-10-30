@@ -1,0 +1,28 @@
+<UserControl x:Class="GameEngine.Editor.Views.TilePaletteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource UnityBg}"
+             Foreground="{StaticResource UnityText}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="28"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource UnityPanelHeader}" BorderBrush="{StaticResource UnityBorder}" BorderThickness="0,0,0,1" Padding="8,2">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="TILE PALETTE" FontSize="9" FontWeight="Bold" Foreground="#8C8C8C" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <RadioButton x:Name="RbBrush" Content="Paint" IsChecked="True" Foreground="#EDEDED" FontSize="10" Margin="0,0,8,0" VerticalAlignment="Center" Checked="OnToolModeChanged"/>
+                    <RadioButton x:Name="RbErase" Content="Erase" Foreground="#EDEDED" FontSize="10" Margin="0,0,8,0" VerticalAlignment="Center" Checked="OnToolModeChanged"/>
+                    <Button Content="Clear All" Background="#2D2D30" BorderBrush="#3E3E42" Padding="6,2" FontSize="10" Margin="4,0,0,0" Click="OnClearTilemapClick"/>
+                </StackPanel>
+                <TextBlock x:Name="ActiveTileLabel" Text="Active: Floor (Stone)" Foreground="#38BDF8" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <WrapPanel x:Name="TilesPanel" Margin="8" Orientation="Horizontal"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
