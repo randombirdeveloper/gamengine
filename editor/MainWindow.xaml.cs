@@ -1,0 +1,194 @@
+using System.Windows;
+using System.Windows.Input;
+using Microsoft.Win32;
+using GameEngine.Editor.ViewModels;
+
+namespace GameEngine.Editor;
+
+public partial class MainWindow : Window
+{
+    public MainViewModel ViewModel { get; } = new();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        DataContext = ViewModel;
+
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ViewModel.SelectedEntity))
+            {
+                InspectorPanel.OnEntityChanged();
+                ViewportPanel.Redraw();
+            }
+            else if (e.PropertyName == nameof(ViewModel.ActiveScene))
+            {
+                HierarchyPanel.RefreshTree();
+                InspectorPanel.OnEntityChanged();
+                ViewportPanel.Redraw();
+                StatusSceneText.Text = $"Active Scene: {ViewModel.ActiveScene.Name}";
+            }
+            else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
+            {
+                BtnPlay.Content = ViewModel.IsGameRunning ? "▶ Running..." : "▶ Play Game";
+            }
+        };
+
+        KeyDown += OnWindowKeyDown;
+    }
+
+    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S)
+        {
+            ViewModel.SaveCurrentScene();
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B)
+        {
+            _ = ViewModel.BuildGameAsync();
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D)
+        {
+            ViewModel.DuplicateSelectedEntity();
+            ViewportPanel.Redraw();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Delete)
+        {
+            ViewModel.DeleteSelectedEntity();
+            ViewportPanel.Redraw();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F)
+        {
+            ViewModel.FocusCameraOnSelected();
+            ViewportPanel.Redraw();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.H)
+        {
+            ViewModel.ResetCamera();
+            ViewportPanel.Redraw();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F5)
+        {
+            ViewModel.TogglePlayGame();
+            e.Handled = true;
+        }
+    }
+
+    private void OnNewSceneClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.ActiveScene = Models.Scene.CreateDefault2D();
+    }
+
+    private void OnOpenSceneClick(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Filter = "Scene Files (*.scene)|*.scene|All Files (*.*)|*.*",
+            InitialDirectory = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "scenes")
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            ViewModel.LoadSceneFromDisk(dlg.FileName);
+        }
+    }
+
+    private void OnSaveSceneClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SaveCurrentScene();
+    }
+
+    private async void OnBuildClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.BuildGameAsync();
+    }
+
+    private void OnPlayClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.TogglePlayGame();
+    }
+
+    private void OnStopClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsGameRunning)
+        {
+            ViewModel.TogglePlayGame();
+        }
+    }
+
+    private void OnToggle2D3DClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.Is3DMode = !ViewModel.Is3DMode;
+        ViewportPanel.Redraw();
+    }
+
+    private void OnDuplicateClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.DuplicateSelectedEntity();
+        ViewportPanel.Redraw();
+    }
+
+    private void OnDeleteClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.DeleteSelectedEntity();
+        ViewportPanel.Redraw();
+    }
+
+    private void OnFocusClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.FocusCameraOnSelected();
+        ViewportPanel.Redraw();
+    }
+
+    private void OnResetCamClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.ResetCamera();
+        ViewportPanel.Redraw();
+    }
+
+    private void OnCreateEmptyClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.CreateNewEntity("EmptyObject");
+        ViewportPanel.Redraw();
+    }
+
+    private void OnCreateSpriteClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SpawnFromDrop("SpriteRenderer", 0, 0);
+        ViewportPanel.Redraw();
+    }
+
+    private void OnCreateLightClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SpawnFromDrop("Light", 0, 80);
+        ViewportPanel.Redraw();
+    }
+
+    private void OnCreateCameraClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SpawnFromDrop("Camera", 0, 0);
+        ViewportPanel.Redraw();
+    }
+
+    private void OnCreatePhysicsBodyClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SpawnFromDrop("PhysicsBody", 0, 0);
+        ViewportPanel.Redraw();
+    }
+
+    private void OnAboutClick(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show("Game Engine Studio v1.0\n\nHigh-Performance 2D/3D Engine with Pure C17 Core, SDL3 Hardware RHI, and WPF Visual Editor.\n\nAuthor: Syrox Engine Team",
+            "About Game Engine Studio", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void OnExitClick(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+}

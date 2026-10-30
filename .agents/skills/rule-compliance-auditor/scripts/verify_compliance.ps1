@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 
 $MaxFileLines = 300
 $MaxMainLines = 30
-$ExcludedDirs = @('.git', 'build', 'out', '.cache', 'node_modules')
+$ExcludedDirs = @('.git', 'build', 'out', '.cache', 'node_modules', 'bin', 'obj')
 $TextExtensions = @(
     '.c', '.h', '.md', '.cmake', '.json', '.ps1',
     '.cfg', '.loc', '.manifest', '.scene', '.glsl', '.hlsl'

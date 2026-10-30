@@ -1,0 +1,129 @@
+<Window x:Class="GameEngine.Editor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:GameEngine.Editor.Views"
+        Title="Game Engine Studio - Unity Style 2D/3D Editor"
+        Height="800" Width="1280"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E" Foreground="#CCCCCC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0" Background="#2D2D30" Foreground="#CCCCCC" BorderBrush="#3F3F46" BorderThickness="0,0,0,1">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New Scene" Click="OnNewSceneClick"/>
+                <MenuItem Header="_Open Scene..." Click="OnOpenSceneClick"/>
+                <MenuItem Header="_Save Scene" InputGestureText="Ctrl+S" Click="OnSaveSceneClick"/>
+                <Separator Background="#3F3F46"/>
+                <MenuItem Header="_Build Executable (.exe)..." InputGestureText="Ctrl+B" Click="OnBuildClick"/>
+                <Separator Background="#3F3F46"/>
+                <MenuItem Header="E_xit" Click="OnExitClick"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Duplicate Entity" InputGestureText="Ctrl+D" Click="OnDuplicateClick"/>
+                <MenuItem Header="_Delete Entity" InputGestureText="Del" Click="OnDeleteClick"/>
+                <Separator Background="#3F3F46"/>
+                <MenuItem Header="_Focus Camera" InputGestureText="F" Click="OnFocusClick"/>
+                <MenuItem Header="_Reset Camera" InputGestureText="H" Click="OnResetCamClick"/>
+            </MenuItem>
+            <MenuItem Header="_GameObject">
+                <MenuItem Header="Create _Empty" Click="OnCreateEmptyClick"/>
+                <MenuItem Header="2D _Sprite" Click="OnCreateSpriteClick"/>
+                <MenuItem Header="_Light" Click="OnCreateLightClick"/>
+                <MenuItem Header="_Camera" Click="OnCreateCameraClick"/>
+                <MenuItem Header="_Physics Body" Click="OnCreatePhysicsBodyClick"/>
+            </MenuItem>
+            <MenuItem Header="_Build">
+                <MenuItem Header="_Build Game Executable" Click="OnBuildClick"/>
+                <MenuItem Header="_Run Game" InputGestureText="F5" Click="OnPlayClick"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About Game Engine Studio" Click="OnAboutClick"/>
+            </MenuItem>
+        </Menu>
+
+        <Border Grid.Row="1" Background="#252526" BorderBrush="#3F3F46" BorderThickness="0,0,0,1" Padding="6,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <RadioButton Content="🖐 Hand" Style="{StaticResource {x:Type ToggleButton}}" Background="#333333" Foreground="#FFFFFF" Padding="8,4" Margin="2,0"/>
+                    <RadioButton Content="✥ Move" IsChecked="True" Style="{StaticResource {x:Type ToggleButton}}" Background="#333333" Foreground="#FFFFFF" Padding="8,4" Margin="2,0"/>
+                    <RadioButton Content="↺ Rotate" Style="{StaticResource {x:Type ToggleButton}}" Background="#333333" Foreground="#FFFFFF" Padding="8,4" Margin="2,0"/>
+                    <RadioButton Content="⤢ Scale" Style="{StaticResource {x:Type ToggleButton}}" Background="#333333" Foreground="#FFFFFF" Padding="8,4" Margin="2,0"/>
+                    <Separator Width="1" Background="#3F3F46" Margin="8,2"/>
+                    <Button Content="2D / 3D" Background="#007ACC" Foreground="#FFFFFF" Padding="10,4" Margin="2,0" Click="OnToggle2D3DClick"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="BtnPlay" Content="▶ Play Game" Background="#388E3C" Foreground="#FFFFFF" FontWeight="Bold" Padding="16,4" Margin="4,0" Click="OnPlayClick"/>
+                    <Button Content="⏹ Stop" Background="#D32F2F" Foreground="#FFFFFF" Padding="10,4" Margin="4,0" Click="OnStopClick"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="🔨 Build Game EXE" Background="#E65100" Foreground="#FFFFFF" FontWeight="Bold" Padding="12,4" Margin="4,0" Click="OnBuildClick"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="1.5*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="240" MinWidth="160"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="4*" MinWidth="300"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="300" MinWidth="220"/>
+                </Grid.ColumnDefinitions>
+
+                <views:HierarchyView Grid.Column="0" x:Name="HierarchyPanel"/>
+                <GridSplitter Grid.Column="1" Width="4" Background="#3F3F46" HorizontalAlignment="Center"/>
+                <views:ViewportView Grid.Column="2" x:Name="ViewportPanel"/>
+                <GridSplitter Grid.Column="3" Width="4" Background="#3F3F46" HorizontalAlignment="Center"/>
+                <views:InspectorView Grid.Column="4" x:Name="InspectorPanel"/>
+            </Grid>
+
+            <GridSplitter Grid.Row="1" Height="4" Background="#3F3F46" HorizontalAlignment="Stretch"/>
+
+            <TabControl Grid.Row="2" Background="#252526" BorderBrush="#3F3F46" BorderThickness="0,1,0,0">
+                <TabItem Header="Project Assets" Background="#2D2D30" Foreground="#CCCCCC">
+                    <views:AssetsView x:Name="AssetsPanel"/>
+                </TabItem>
+                <TabItem Header="Console" Background="#2D2D30" Foreground="#CCCCCC">
+                    <views:ConsoleView x:Name="ConsolePanel"/>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <StatusBar Grid.Row="3" Background="#007ACC" Foreground="#FFFFFF">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusSceneText" Text="Active Scene: Main2DScene"/>
+            </StatusBarItem>
+            <Separator Background="#FFFFFF" Opacity="0.3"/>
+            <StatusBarItem>
+                <TextBlock x:Name="StatusEngineText" Text="Engine: Ready | MinGW C17 / Ninja 60Hz"/>
+            </StatusBarItem>
+            <Separator Background="#FFFFFF" Opacity="0.3"/>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock Text="{Binding BuildStatus}"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

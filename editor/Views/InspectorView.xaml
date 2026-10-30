@@ -1,0 +1,59 @@
+<UserControl x:Class="GameEngine.Editor.Views.InspectorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:GameEngine.Editor.Models"
+             Background="#252526"
+             Foreground="#CCCCCC">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="10">
+            <Border Background="#2D2D30" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox IsChecked="{Binding SelectedEntity.IsActive, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding SelectedEntity.Name, UpdateSourceTrigger=PropertyChanged}" Background="#1E1E1E" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" Padding="4,2"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Tag" Foreground="#888888" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" Text="{Binding SelectedEntity.Tag, UpdateSourceTrigger=PropertyChanged}" Background="#1E1E1E" Foreground="#CCCCCC" Padding="4,1"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Expander Header="Transform3D" IsExpanded="True" Background="#2D2D30" Foreground="#4EC9B0" FontWeight="Bold" Margin="0,0,0,8" BorderBrush="#3F3F46">
+                <StackPanel Background="#1E1E1E" Margin="0" x:Name="TransformPanel">
+                </StackPanel>
+            </Expander>
+
+            <ItemsControl x:Name="ComponentsList" ItemsSource="{Binding SelectedEntity.Components}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Expander Header="{Binding TypeName}" IsExpanded="True" Background="#2D2D30" Foreground="#CE9178" Margin="0,0,0,8" BorderBrush="#3F3F46">
+                            <ContentControl Content="{Binding}" ContentTemplateSelector="{x:Null}" Margin="4"/>
+                        </Expander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Content="+ Add Component" Background="#007ACC" Foreground="#FFFFFF" FontWeight="Bold" Padding="10,6" Margin="0,10,0,20" Click="OnAddComponentClick">
+                <Button.ContextMenu>
+                    <ContextMenu Background="#2D2D30" Foreground="#CCCCCC">
+                        <MenuItem Header="SpriteRenderer" Click="OnAddSpriteRendererClick"/>
+                        <MenuItem Header="Collider2D" Click="OnAddColliderClick"/>
+                        <MenuItem Header="Rigidbody" Click="OnAddRigidbodyClick"/>
+                        <MenuItem Header="Light" Click="OnAddLightClick"/>
+                        <MenuItem Header="Camera" Click="OnAddCameraClick"/>
+                        <MenuItem Header="ScriptComponent" Click="OnAddScriptClick"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

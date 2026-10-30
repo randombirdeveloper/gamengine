@@ -6,7 +6,14 @@
 - **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
-- **Subsystem Milestone**: Phases 1 through 17 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
+- **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
+  - C# .NET 8 WPF Visual Studio Editor (`GameEngine.Editor`):
+    - Unity-Style Desktop UI: 4-pane dark theme docking layout (Hierarchy, Scene Viewport, Inspector, Project Assets / Console) with resizable splitters.
+    - Drag & Drop Scene Editing: Drag assets from Project Explorer or Palette directly into Viewport canvas to spawn and position entities.
+    - Viewport Camera Navigation: Pan (right-drag/middle-drag), zoom (wheel scroll), 2D/3D toggle, entity focus (`F`), reset (`H`).
+    - Component Inspector: Live reflection property editing for Transform3D (X, Y, Z), SpriteRenderer, Collider2D/3D, Rigidbody, Light, Camera, and ScriptComponent.
+    - In-Editor Executable Builder (`BuildService`): One-click `[ 🔨 Build Game EXE ]` invoking Ninja and packaging standalone release into `dist/GameBuild/MyAwesomeGame.exe`.
+    - Live Game Runner (`EngineRunner`): Real-time `[ ▶ Play Game ]` and `[ ⏹ Stop ]` launching engine process with edited scene.
   - Interactive Menu Bar & Actions: `EditorMenuBar` with 8 top-level menus (`File`, `Edit`, `Assets`, `GameObject`, `Component`, `Window`, `Build`, `Help`), hit testing, dropdown rasterization, action dispatch.
   - Viewport Camera Controller: `EditorCameraController` with orbit (right-drag), pan (middle-drag / alt+left-drag), zoom (wheel scroll), entity focus (`F`), reset (`H`), 2D/3D mode toggle (`F2`).
   - Drag & Drop Scene Editing: `EditorDragDrop` state machine (`ASSET`, `HIERARCHY`, `PALETTE`, `ENTITY`), real-time ghost rendering badge, viewport drop entity instancing.
