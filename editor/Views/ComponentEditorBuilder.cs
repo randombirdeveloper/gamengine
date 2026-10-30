@@ -11,7 +11,10 @@ public static class ComponentEditorBuilder
     {
         var panel = new StackPanel { Margin = new Thickness(6) };
 
-        if (comp is SpriteRendererComponent sprite)
+        if (AdvancedComponentBuilder.TryBuildAdvanced(panel, comp, parent))
+        {
+        }
+        else if (comp is SpriteRendererComponent sprite)
         {
             panel.Children.Add(CreateTextRow("Texture", sprite.TexturePath, v => sprite.TexturePath = v, "📁"));
             panel.Children.Add(CreateTextRow("Color", sprite.ColorHex, v => sprite.ColorHex = v, "🎨"));

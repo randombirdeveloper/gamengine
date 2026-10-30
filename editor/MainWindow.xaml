@@ -226,6 +226,18 @@
                                         <TextBlock Text="History" Foreground="#C0C0C0" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
+                                <Button x:Name="BtnTabTimeline" Background="Transparent" BorderThickness="0" Padding="10,2" Click="OnTabTimelineClick">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource GeoStep}" Stroke="#AAAAAA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Timeline" Foreground="#C0C0C0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnTabProfiler" Background="Transparent" BorderThickness="0" Padding="10,2" Click="OnTabProfilerClick">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource GeoEye}" Stroke="#AAAAAA" StrokeThickness="1.2" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Profiler" Foreground="#C0C0C0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock Text="Zoom:" Foreground="#A0A0A0" Margin="0,0,4,0" VerticalAlignment="Center"/>
@@ -240,6 +252,8 @@
                         <views:TilePaletteView x:Name="TilePalettePanel" Visibility="Collapsed"/>
                         <views:NodeGraphView x:Name="NodeGraphPanel" Visibility="Collapsed"/>
                         <views:HistoryView x:Name="UndoHistoryPanel" Visibility="Collapsed"/>
+                        <views:AnimationTimelineView x:Name="TimelinePanel" Visibility="Collapsed"/>
+                        <views:ProfilerGraphView x:Name="ProfilerPanel" Visibility="Collapsed"/>
                     </Grid>
                 </Grid>
             </Border>

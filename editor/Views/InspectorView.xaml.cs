@@ -155,66 +155,24 @@ public partial class InspectorView : UserControl
         }
     }
 
-    private void OnAddSpriteRendererClick(object sender, RoutedEventArgs e)
+    private void AddComponentIfMissing<T>(Func<T> factory) where T : Component
     {
-        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<SpriteRendererComponent>())
+        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<T>())
         {
-            ViewModel.SelectedEntity.Components.Add(new SpriteRendererComponent());
+            ViewModel.SelectedEntity.Components.Add(factory());
             OnEntityChanged();
         }
     }
 
-    private void OnAddColliderClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<ColliderComponent>())
-        {
-            ViewModel.SelectedEntity.Components.Add(new ColliderComponent());
-            OnEntityChanged();
-        }
-    }
-
-    private void OnAddRigidbodyClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<RigidbodyComponent>())
-        {
-            ViewModel.SelectedEntity.Components.Add(new RigidbodyComponent());
-            OnEntityChanged();
-        }
-    }
-
-    private void OnAddLightClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<LightComponent>())
-        {
-            ViewModel.SelectedEntity.Components.Add(new LightComponent());
-            OnEntityChanged();
-        }
-    }
-
-    private void OnAddCameraClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<CameraComponent>())
-        {
-            ViewModel.SelectedEntity.Components.Add(new CameraComponent());
-            OnEntityChanged();
-        }
-    }
-
-    private void OnAddAudioClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<AudioSourceComponent>())
-        {
-            ViewModel.SelectedEntity.Components.Add(new AudioSourceComponent());
-            OnEntityChanged();
-        }
-    }
-
-    private void OnAddScriptClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel?.SelectedEntity != null && !ViewModel.SelectedEntity.HasComponent<ScriptComponent>())
-        {
-            ViewModel.SelectedEntity.Components.Add(new ScriptComponent());
-            OnEntityChanged();
-        }
-    }
+    private void OnAddSpriteRendererClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new SpriteRendererComponent());
+    private void OnAddColliderClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new ColliderComponent());
+    private void OnAddRigidbodyClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new RigidbodyComponent());
+    private void OnAddLightClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new LightComponent());
+    private void OnAddCameraClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new CameraComponent());
+    private void OnAddAudioClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new AudioSourceComponent());
+    private void OnAddScriptClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new ScriptComponent());
+    private void OnAddAnimationClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new AnimationComponent());
+    private void OnAddParticleClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new ParticleComponent());
+    private void OnAddMaterialClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new MaterialComponent());
+    private void OnAddNavGridClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new NavGridComponent());
 }

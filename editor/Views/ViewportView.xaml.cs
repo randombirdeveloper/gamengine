@@ -41,6 +41,8 @@ public partial class ViewportView : UserControl
         ViewportRenderer.DrawGrid(GridCanvas, ViewModel, ActualWidth, ActualHeight);
         ViewportRenderer.DrawEntities(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
         TilemapRenderer.DrawTilemaps(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
+        ParticleRenderer.DrawParticles(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
+        NavMeshRenderer.DrawNavMesh(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
         ViewportRenderer.DrawGizmos(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
     }
 

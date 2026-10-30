@@ -33,12 +33,14 @@ public partial class MainWindow : Window
             }
             else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
             {
-                BtnPlay.Background = ViewModel.IsGameRunning ?
-                    new SolidColorBrush(Color.FromRgb(37, 99, 235)) :
-                    Brushes.Transparent;
+                BtnPlay.Background = ViewModel.IsGameRunning ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
                 BtnPlay.ToolTip = ViewModel.IsGameRunning ? "Running (Click to Stop)" : "Play (Ctrl+P)";
             }
         };
+
+        var hotReload = new GameEngine.Editor.Services.ScriptHotReloadService();
+        hotReload.Start(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "scripts"));
+        hotReload.ScriptModified += p => Dispatcher.Invoke(() => ViewModel.AddLog($"[HOT-RELOAD] Script modified: {System.IO.Path.GetFileName(p)}. Recompiling..."));
 
         KeyDown += OnWindowKeyDown;
     }
@@ -255,8 +257,8 @@ public partial class MainWindow : Window
 
     private void SelectBottomTab(int tabIndex)
     {
-        Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabHistory];
-        UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, UndoHistoryPanel];
+        Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabHistory, BtnTabTimeline, BtnTabProfiler];
+        UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, UndoHistoryPanel, TimelinePanel, ProfilerPanel];
         for (int i = 0; i < tabs.Length; i++)
         {
             bool active = i == tabIndex;
@@ -272,16 +274,10 @@ public partial class MainWindow : Window
     private void OnTabTilemapClick(object sender, RoutedEventArgs e) => SelectBottomTab(2);
     private void OnTabGraphClick(object sender, RoutedEventArgs e) => SelectBottomTab(3);
     private void OnTabHistoryClick(object sender, RoutedEventArgs e) => SelectBottomTab(4);
+    private void OnTabTimelineClick(object sender, RoutedEventArgs e) => SelectBottomTab(5);
+    private void OnTabProfilerClick(object sender, RoutedEventArgs e) => SelectBottomTab(6);
 
-    private void OnImportAssetClick(object sender, RoutedEventArgs e)
-    {
-        AssetsPanel.ImportAssetWithDialog();
-    }
-
-    private void OnRefreshAssetsClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.RefreshAssets();
-    }
-
+    private void OnImportAssetClick(object sender, RoutedEventArgs e) => AssetsPanel.ImportAssetWithDialog();
+    private void OnRefreshAssetsClick(object sender, RoutedEventArgs e) => ViewModel.RefreshAssets();
     private void OnExitClick(object sender, RoutedEventArgs e) => Close();
 }
