@@ -4,8 +4,7 @@
         xmlns:views="clr-namespace:GameEngine.Editor.Views"
         Title="Aether Engine - Studio Editor"
         Height="840" Width="1380" MinHeight="600" MinWidth="900"
-        WindowStartupLocation="CenterScreen"
-        Background="#1E1E1E" Foreground="#EDEDED"
+        WindowStartupLocation="CenterScreen" Background="#1E1E1E" Foreground="#EDEDED"
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True" FontFamily="Segoe UI, -apple-system, sans-serif" FontSize="11">
 
@@ -67,6 +66,17 @@
                             <MenuItem Header="Camera" Click="OnCreateCameraClick"/>
                             <MenuItem Header="Physics Body" Click="OnCreatePhysicsBodyClick"/>
                         </MenuItem>
+                        <MenuItem Header="Component" Padding="6,2">
+                            <MenuItem Header="Sprite Renderer" Click="OnAddComponentSpriteClick"/>
+                            <MenuItem Header="Physics Collider" Click="OnAddComponentColliderClick"/>
+                            <MenuItem Header="Rigidbody" Click="OnAddComponentRigidbodyClick"/>
+                            <MenuItem Header="Light (Point/Spot)" Click="OnAddComponentLightClick"/>
+                            <MenuItem Header="Camera" Click="OnAddComponentCameraClick"/>
+                            <MenuItem Header="Audio Source" Click="OnAddComponentAudioClick"/>
+                            <MenuItem Header="C Script Component" Click="OnAddComponentScriptClick"/>
+                            <MenuItem Header="Particle System" Click="OnAddComponentParticleClick"/>
+                            <MenuItem Header="Tilemap Component" Click="OnAddComponentTilemapClick"/>
+                        </MenuItem>
                         <MenuItem Header="Window" Padding="6,2">
                             <MenuItem Header="i18n Localization Editor..." Click="OnLocalizationClick"/>
                             <MenuItem Header="Sprite Sheet Slicer..." Click="OnSpriteSlicerClick"/>
@@ -82,9 +92,11 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#2A2A2A" BorderBrush="#383838" BorderThickness="1" CornerRadius="3" Padding="6,1" Margin="0,0,8,0">
-                        <TextBlock Text="Default 2x3 Layout" Foreground="#CCCCCC" FontSize="10"/>
-                    </Border>
+                    <ComboBox x:Name="ComboLayout" FontSize="10" Padding="4,1" Margin="0,0,8,0" SelectionChanged="OnLayoutChanged">
+                        <ComboBoxItem Content="Default 2x3" IsSelected="True"/>
+                        <ComboBoxItem Content="Wide Viewport"/>
+                        <ComboBoxItem Content="Tall Hierarchy"/>
+                    </ComboBox>
                     <TextBlock Text="☁ Collab Online" Foreground="#34D399" FontSize="10" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <Border Background="#2196F3" CornerRadius="10" Width="16" Height="16">
                         <TextBlock Text="U" Foreground="#FFFFFF" FontWeight="Bold" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -118,9 +130,9 @@
                             </Button>
                         </StackPanel>
                     </Border>
-                    <Border Background="#202020" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="4,2">
-                        <TextBlock Text="Pivot | Global" Foreground="#E0E0E0" VerticalAlignment="Center" Margin="2,0"/>
-                    </Border>
+                    <Button x:Name="BtnCoordSpace" Background="#202020" BorderBrush="#333333" BorderThickness="1" Padding="8,2" Click="OnToggleCoordSpaceClick">
+                        <TextBlock x:Name="TxtCoordSpace" Text="Pivot (Local)" Foreground="#E0E0E0" VerticalAlignment="Center"/>
+                    </Button>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -132,14 +144,20 @@
                             <Button Background="Transparent" BorderThickness="0" Padding="10,4" ToolTip="Pause" Click="OnStopClick">
                                 <Path Data="{StaticResource GeoPause}" Fill="#888888" Width="11" Height="11"/>
                             </Button>
-                            <Button Background="Transparent" BorderThickness="0" Padding="10,4" ToolTip="Step Frame">
-                                <Path Data="{StaticResource GeoStep}" Fill="#888888" Width="11" Height="11"/>
+                            <Button x:Name="BtnStep" Background="Transparent" BorderThickness="0" Padding="10,4" ToolTip="Step Frame" Click="OnStepFrameClick">
+                                <Path Data="{StaticResource GeoStep}" Fill="#CCCCCC" Width="11" Height="11"/>
                             </Button>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="ComboLayers" FontSize="10" Padding="6,2" Margin="0,0,6,0" SelectionChanged="OnLayerChanged">
+                        <ComboBoxItem Content="Layers: All" IsSelected="True"/>
+                        <ComboBoxItem Content="Default Layer"/>
+                        <ComboBoxItem Content="Foreground Layer"/>
+                        <ComboBoxItem Content="Collision Layer"/>
+                    </ComboBox>
                     <Border Background="#162E1C" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="3" Padding="6,2" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="● " Foreground="#22C55E" FontWeight="Bold"/>
@@ -220,7 +238,7 @@
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock Text="Zoom:" Foreground="#A0A0A0" Margin="0,0,4,0"/>
-                                <Slider x:Name="SliderAssetZoom" Width="60" Minimum="32" Maximum="96" Value="48"/>
+                                <Slider x:Name="SliderAssetZoom" Width="60" Minimum="32" Maximum="96" Value="48" ValueChanged="OnAssetZoomChanged"/>
                             </StackPanel>
                         </Grid>
                     </Border>

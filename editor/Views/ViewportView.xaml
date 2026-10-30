@@ -13,8 +13,8 @@
         <Border Grid.Row="0" Background="#202020" BorderBrush="#181818" BorderThickness="0,0,0,1" Padding="4,0">
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Scene" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Foreground="#FFFFFF" FontWeight="SemiBold" Padding="12,2"/>
-                    <Button Content="Game" Background="Transparent" BorderThickness="0" Foreground="#888888" Padding="12,2"/>
+                    <Button x:Name="BtnSceneTab" Content="Scene" Background="#282828" BorderBrush="#2196F3" BorderThickness="0,2,0,0" Foreground="#FFFFFF" FontWeight="SemiBold" Padding="12,2" Click="OnSceneTabClick"/>
+                    <Button x:Name="BtnGameTab" Content="Game" Background="Transparent" BorderThickness="0" Foreground="#888888" Padding="12,2" Click="OnGameTabClick"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -25,9 +25,9 @@
                         <ComboBoxItem Content="Snap: 32px"/>
                         <ComboBoxItem Content="Snap: 64px"/>
                     </ComboBox>
-                    <Button Background="#252525" BorderBrush="#353535" Padding="6,1" Margin="0,0,4,0">
+                    <Button x:Name="BtnShaded" Background="#252525" BorderBrush="#353535" Padding="6,1" Margin="0,0,4,0" Click="OnShadedClick">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Shaded" Foreground="#EDEDED" FontSize="10" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtShadedMode" Text="Shaded" Foreground="#EDEDED" FontSize="10" VerticalAlignment="Center"/>
                             <Path Data="{StaticResource GeoChevronDown}" Stroke="#888888" StrokeThickness="1.5" Width="7" Height="7" Margin="4,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>

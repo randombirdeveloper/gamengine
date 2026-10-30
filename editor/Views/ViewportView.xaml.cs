@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.Services;
 using GameEngine.Editor.ViewModels;
@@ -22,15 +23,10 @@ public partial class ViewportView : UserControl
     public ViewportView()
     {
         InitializeComponent();
-        Loaded += (_, _) => Redraw();
-        SizeChanged += (_, _) => Redraw();
-        MouseDown += OnViewportMouseDown;
-        MouseMove += OnViewportMouseMove;
-        MouseUp += OnViewportMouseUp;
-        MouseWheel += OnViewportMouseWheel;
-        KeyDown += OnViewportKeyDown;
-        Drop += OnViewportDrop;
-        DragOver += OnViewportDragOver;
+        Loaded += (_, _) => Redraw(); SizeChanged += (_, _) => Redraw();
+        MouseDown += OnViewportMouseDown; MouseMove += OnViewportMouseMove; MouseUp += OnViewportMouseUp;
+        MouseWheel += OnViewportMouseWheel; KeyDown += OnViewportKeyDown;
+        Drop += OnViewportDrop; DragOver += OnViewportDragOver;
     }
 
     public void Redraw()
@@ -105,24 +101,20 @@ public partial class ViewportView : UserControl
         if (tool == "Rotate")
         {
             double dist = Math.Sqrt(Math.Pow(mousePos.X - ex, 2) + Math.Pow(mousePos.Y - ey, 2));
-            if (Math.Abs(dist - 46.0) < 14.0)
-            {
-                _rotateStartAngle = Math.Atan2(mousePos.Y - ey, mousePos.X - ex) * (180.0 / Math.PI);
-                StartEntityDrag(DragMode.RotateAngle); return true;
-            }
+            if (Math.Abs(dist - 46.0) >= 14.0) return false;
+            _rotateStartAngle = Math.Atan2(mousePos.Y - ey, mousePos.X - ex) * (180.0 / Math.PI);
+            StartEntityDrag(DragMode.RotateAngle); return true;
         }
-        else if (tool == "Scale")
+        if (tool == "Scale")
         {
             if (Math.Abs(mousePos.X - (ex + 48)) < 12 && Math.Abs(mousePos.Y - ey) < 12) { StartEntityDrag(DragMode.ScaleX); return true; }
             if (Math.Abs(mousePos.X - ex) < 12 && Math.Abs(mousePos.Y - (ey - 48)) < 12) { StartEntityDrag(DragMode.ScaleY); return true; }
             if (Math.Abs(mousePos.X - ex) < 10 && Math.Abs(mousePos.Y - ey) < 10) { StartEntityDrag(DragMode.ScaleUniform); return true; }
+            return false;
         }
-        else
-        {
-            if (Math.Abs(mousePos.X - (ex + 48)) < 12 && Math.Abs(mousePos.Y - ey) < 12) { StartEntityDrag(DragMode.MoveX); return true; }
-            if (Math.Abs(mousePos.X - ex) < 12 && Math.Abs(mousePos.Y - (ey - 48)) < 12) { StartEntityDrag(DragMode.MoveY); return true; }
-            if (mousePos.X >= ex + 6 && mousePos.X <= ex + 20 && mousePos.Y >= ey - 20 && mousePos.Y <= ey - 6) { StartEntityDrag(DragMode.MoveFree); return true; }
-        }
+        if (Math.Abs(mousePos.X - (ex + 48)) < 12 && Math.Abs(mousePos.Y - ey) < 12) { StartEntityDrag(DragMode.MoveX); return true; }
+        if (Math.Abs(mousePos.X - ex) < 12 && Math.Abs(mousePos.Y - (ey - 48)) < 12) { StartEntityDrag(DragMode.MoveY); return true; }
+        if (mousePos.X >= ex + 6 && mousePos.X <= ex + 20 && mousePos.Y >= ey - 20 && mousePos.Y <= ey - 6) { StartEntityDrag(DragMode.MoveFree); return true; }
         return false;
     }
 
@@ -227,10 +219,7 @@ public partial class ViewportView : UserControl
     private void OnViewportKeyDown(object sender, KeyEventArgs e)
     {
         if (ViewModel == null) return;
-        if (e.Key == Key.Q) ViewModel.ActiveTool = "Hand";
-        else if (e.Key == Key.W) ViewModel.ActiveTool = "Move";
-        else if (e.Key == Key.E) ViewModel.ActiveTool = "Rotate";
-        else if (e.Key == Key.R) ViewModel.ActiveTool = "Scale";
+        if (e.Key is Key.Q or Key.W or Key.E or Key.R) ViewModel.ActiveTool = e.Key switch { Key.Q => "Hand", Key.W => "Move", Key.E => "Rotate", _ => "Scale" };
         else if (e.Key == Key.F) { ViewModel.FocusCameraOnSelected(); Redraw(); }
         else if (e.Key == Key.H) { ViewModel.ResetCamera(); Redraw(); }
         else if (e.Key == Key.Delete) { ViewModel.DeleteSelectedEntity(); Redraw(); }
@@ -277,5 +266,25 @@ public partial class ViewportView : UserControl
 
     private void OnResetCamClick(object sender, RoutedEventArgs e) { ViewModel?.ResetCamera(); Redraw(); }
     private void OnFocusClick(object sender, RoutedEventArgs e) { ViewModel?.FocusCameraOnSelected(); Redraw(); }
-    private void OnToggle2D3DClick(object sender, RoutedEventArgs e) { if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; Redraw(); } }
+    private void OnToggle2D3DClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; BtnToggle2D3D.Content = ViewModel.Is3DMode ? "3D" : "2D"; Redraw(); }
+    }
+    private void SetTab(bool isScene)
+    {
+        BtnSceneTab.Background = isScene ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
+        BtnSceneTab.Foreground = isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
+        BtnGameTab.Background = !isScene ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
+        BtnGameTab.Foreground = !isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
+        SimBanner.Visibility = isScene ? Visibility.Collapsed : Visibility.Visible;
+        ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View." : "[VIEWPORT] Switched to Game Simulation View.");
+    }
+    private void OnSceneTabClick(object sender, RoutedEventArgs e) => SetTab(true);
+    private void OnGameTabClick(object sender, RoutedEventArgs e) => SetTab(false);
+    private void OnShadedClick(object sender, RoutedEventArgs e)
+    {
+        bool isWire = TxtShadedMode.Text == "Wireframe";
+        TxtShadedMode.Text = isWire ? "Shaded" : "Wireframe";
+        ViewModel?.AddLog($"[VIEWPORT] Render mode set to {TxtShadedMode.Text}."); Redraw();
+    }
 }

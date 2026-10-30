@@ -41,7 +41,7 @@
                                     <TextBox Text="{Binding SelectedEntity.Name, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="0"/>
                                 </DockPanel>
                             </Border>
-                            <CheckBox Grid.Column="2" Content="Static" Foreground="#D4D4D8" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            <CheckBox Grid.Column="2" Content="Static" IsChecked="{Binding SelectedEntity.IsLocked, Mode=TwoWay}" Foreground="#D4D4D8" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -50,7 +50,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,4,0">
                                 <TextBlock Text="Tag" Foreground="#B8B8B8" FontSize="10" Margin="0,0,0,2"/>
-                                <ComboBox SelectedIndex="0">
+                                <ComboBox Text="{Binding SelectedEntity.Tag, Mode=TwoWay}" IsEditable="True">
                                     <ComboBoxItem Content="Untagged"/>
                                     <ComboBoxItem Content="MainCamera"/>
                                     <ComboBoxItem Content="Player"/>
@@ -59,7 +59,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="4,0,0,0">
                                 <TextBlock Text="Layer" Foreground="#B8B8B8" FontSize="10" Margin="0,0,0,2"/>
-                                <ComboBox SelectedIndex="0">
+                                <ComboBox Text="{Binding SelectedEntity.Layer, Mode=TwoWay}" IsEditable="True">
                                     <ComboBoxItem Content="Default"/>
                                     <ComboBoxItem Content="TransparentFX"/>
                                     <ComboBoxItem Content="Water"/>

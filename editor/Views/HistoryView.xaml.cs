@@ -86,18 +86,7 @@ public partial class HistoryView : UserControl
         }
     }
 
-    private void OnUndoClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel?.History.Undo();
-    }
-
-    private void OnRedoClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel?.History.Redo();
-    }
-
-    private void OnClearClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel?.History.Clear();
-    }
+    private void OnUndoClick(object sender, RoutedEventArgs e) => ViewModel?.Undo();
+    private void OnRedoClick(object sender, RoutedEventArgs e) => ViewModel?.Redo();
+    private void OnClearClick(object sender, RoutedEventArgs e) => ViewModel?.History.Clear();
 }

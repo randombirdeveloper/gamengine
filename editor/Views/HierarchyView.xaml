@@ -61,6 +61,7 @@
                     <MenuItem Header="Create Camera" Click="OnCreateCameraClick"/>
                     <MenuItem Header="Create Physics Body" Click="OnCreatePhysicsBodyClick"/>
                     <Separator/>
+                    <MenuItem Header="Save as Prefab..." Click="OnSaveAsPrefabClick"/>
                     <MenuItem Header="Duplicate" InputGestureText="Ctrl+D" Click="OnDuplicateClick"/>
                     <MenuItem Header="Delete" InputGestureText="Del" Click="OnDeleteClick"/>
                     <MenuItem Header="Focus Camera" InputGestureText="F" Click="OnFocusClick"/>

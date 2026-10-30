@@ -71,17 +71,8 @@ public partial class MainWindow : Window
     private void OnToolRotateClick(object sender, RoutedEventArgs e) { ViewModel.ActiveTool = "Rotate"; ViewportPanel.Redraw(); }
     private void OnToolScaleClick(object sender, RoutedEventArgs e) { ViewModel.ActiveTool = "Scale"; ViewportPanel.Redraw(); }
 
-    private void OnSpriteSlicerClick(object sender, RoutedEventArgs e)
-    {
-        var dlg = new SpriteSlicerDialog(ViewModel.WorkspaceRoot) { Owner = this };
-        dlg.ShowDialog();
-    }
-
-    private void OnLocalizationClick(object sender, RoutedEventArgs e)
-    {
-        var dlg = new LocalizationEditorDialog(ViewModel.WorkspaceRoot) { Owner = this };
-        dlg.ShowDialog();
-    }
+    private void OnSpriteSlicerClick(object sender, RoutedEventArgs e) => new SpriteSlicerDialog(ViewModel.WorkspaceRoot) { Owner = this }.ShowDialog();
+    private void OnLocalizationClick(object sender, RoutedEventArgs e) => new LocalizationEditorDialog(ViewModel.WorkspaceRoot) { Owner = this }.ShowDialog();
 
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
@@ -95,8 +86,22 @@ public partial class MainWindow : Window
 
     private void OnPlayClick(object sender, RoutedEventArgs e) => ViewModel.TogglePlayGame();
     private void OnStopClick(object sender, RoutedEventArgs e) { if (ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); }
-    private void OnBuildClick(object sender, RoutedEventArgs e) => _ = ViewModel.BuildGameAsync();
+    private void OnStepFrameClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene.IsDirty = true; ViewportPanel.Redraw(); ViewModel.AddLog("[SIMULATION] Stepped 1 frame."); }
+    private void OnToggleCoordSpaceClick(object sender, RoutedEventArgs e)
+    {
+        bool isGlobal = TxtCoordSpace.Text.Contains("Pivot");
+        TxtCoordSpace.Text = isGlobal ? "Center (Global)" : "Pivot (Local)";
+        ViewModel.AddLog($"[TRANSFORM] Switched to {(isGlobal ? "Global" : "Local")} coordinate space.");
+        ViewportPanel.Redraw();
+    }
+    private void OnLayerChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ViewportPanel == null || ViewModel == null) return;
+        if (ComboLayers?.SelectedItem is ComboBoxItem item) { ViewModel.AddLog($"[LAYERS] Switched view filter to: {item.Content}"); ViewportPanel.Redraw(); }
+    }
+    private void OnAssetZoomChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => AssetsPanel?.SetCardZoom(e.NewValue);
 
+    private void OnBuildClick(object sender, RoutedEventArgs e) => _ = ViewModel.BuildGameAsync();
     private void OnBuildSettingsClick(object sender, RoutedEventArgs e)
     {
         var dlg = new BuildSettingsDialog(ViewModel.WorkspaceRoot) { Owner = this };
@@ -106,39 +111,18 @@ public partial class MainWindow : Window
     private void OnNewProjectClick(object sender, RoutedEventArgs e)
     {
         var dlg = new NewProjectDialog(ViewModel.WorkspaceRoot) { Owner = this };
-        if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath))
-        {
-            ViewModel.OpenProject(dlg.CreatedProjectPath);
-            ViewportPanel.Redraw();
-        }
+        if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath)) { ViewModel.OpenProject(dlg.CreatedProjectPath); ViewportPanel.Redraw(); }
     }
 
     private void OnOpenProjectClick(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog
-        {
-            Title = "Proje Manifestini Seçin",
-            Filter = "Project Manifest (*.manifest)|*.manifest|All Files (*.*)|*.*",
-            InitialDirectory = ViewModel.WorkspaceRoot
-        };
-        if (dlg.ShowDialog() == true && System.IO.Path.GetDirectoryName(dlg.FileName) is { } dir)
-        {
-            ViewModel.OpenProject(dir);
-            ViewportPanel.Redraw();
-        }
+        var dlg = new OpenFileDialog { Title = "Proje Manifestini Seçin", Filter = "Project Manifest (*.manifest)|*.manifest", InitialDirectory = ViewModel.WorkspaceRoot };
+        if (dlg.ShowDialog() == true && System.IO.Path.GetDirectoryName(dlg.FileName) is { } dir) { ViewModel.OpenProject(dir); ViewportPanel.Redraw(); }
     }
 
-    private void OnNewSceneClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.ActiveScene = Models.Scene.CreateDefault2D();
-        ViewModel.SelectedEntity = null;
-        ViewModel.History.Clear();
-        ViewportPanel.Redraw();
-    }
-
+    private void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.Redraw(); }
     private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplatePlatformer(); ViewportPanel.Redraw(); }
     private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateDungeon(); ViewportPanel.Redraw(); }
-
     private void OnOpenSceneClick(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog { Filter = "Scene Files (*.scene)|*.scene", InitialDirectory = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes") };
@@ -159,41 +143,48 @@ public partial class MainWindow : Window
     private void OnCreateCameraClick(object sender, RoutedEventArgs e) { ViewModel.SpawnFromDrop("Camera", 0, 0); ViewportPanel.Redraw(); }
     private void OnCreatePhysicsBodyClick(object sender, RoutedEventArgs e) { ViewModel.SpawnFromDrop("PhysicsBody", 0, 0); ViewportPanel.Redraw(); }
 
-    private void OnLayoutDefaultClick(object sender, RoutedEventArgs e)
+    private void AddComponentToSelected<T>(Func<T> factory) where T : Models.Component
     {
-        RowMain.Height = new GridLength(3, GridUnitType.Star);
-        RowBottom.Height = new GridLength(1.5, GridUnitType.Star);
-        ColHierarchy.Width = new GridLength(256);
-        ColInspector.Width = new GridLength(288);
+        if (ViewModel.SelectedEntity == null)
+        {
+            MessageBox.Show("Lütfen önce Hiyerarşiden veya Sahneden bir nesne seçin.", "Bileşen Ekleme", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (!ViewModel.SelectedEntity.HasComponent<T>())
+        {
+            ViewModel.SelectedEntity.Components.Add(factory());
+            InspectorPanel.OnEntityChanged();
+            ViewportPanel.Redraw();
+            ViewModel.AddLog($"[COMPONENT] Added {typeof(T).Name} to '{ViewModel.SelectedEntity.Name}'.");
+        }
     }
 
-    private void OnLayoutWideClick(object sender, RoutedEventArgs e)
-    {
-        RowMain.Height = new GridLength(4, GridUnitType.Star);
-        RowBottom.Height = new GridLength(1, GridUnitType.Star);
-        ColHierarchy.Width = new GridLength(200);
-        ColInspector.Width = new GridLength(240);
-    }
+    private void OnAddComponentSpriteClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.SpriteRendererComponent());
+    private void OnAddComponentColliderClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.ColliderComponent());
+    private void OnAddComponentRigidbodyClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.RigidbodyComponent());
+    private void OnAddComponentLightClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.LightComponent());
+    private void OnAddComponentCameraClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.CameraComponent());
+    private void OnAddComponentAudioClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.AudioSourceComponent());
+    private void OnAddComponentScriptClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.ScriptComponent());
+    private void OnAddComponentParticleClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.ParticleComponent());
+    private void OnAddComponentTilemapClick(object sender, RoutedEventArgs e) => AddComponentToSelected(() => new Models.TilemapComponent());
 
-    private void OnLayoutTallClick(object sender, RoutedEventArgs e)
+    private void OnLayoutDefaultClick(object sender, RoutedEventArgs e) { if (RowMain == null) return; RowMain.Height = new GridLength(3, GridUnitType.Star); RowBottom.Height = new GridLength(1.5, GridUnitType.Star); ColHierarchy.Width = new GridLength(256); ColInspector.Width = new GridLength(288); }
+    private void OnLayoutWideClick(object sender, RoutedEventArgs e) { if (RowMain == null) return; RowMain.Height = new GridLength(4, GridUnitType.Star); RowBottom.Height = new GridLength(1, GridUnitType.Star); ColHierarchy.Width = new GridLength(200); ColInspector.Width = new GridLength(240); }
+    private void OnLayoutTallClick(object sender, RoutedEventArgs e) { if (RowMain == null) return; RowMain.Height = new GridLength(2, GridUnitType.Star); RowBottom.Height = new GridLength(2, GridUnitType.Star); ColHierarchy.Width = new GridLength(320); ColInspector.Width = new GridLength(320); }
+    private void OnLayoutChanged(object sender, SelectionChangedEventArgs e)
     {
-        RowMain.Height = new GridLength(2, GridUnitType.Star);
-        RowBottom.Height = new GridLength(2, GridUnitType.Star);
-        ColHierarchy.Width = new GridLength(320);
-        ColInspector.Width = new GridLength(320);
+        if (ComboLayout == null || RowMain == null) return;
+        if (ComboLayout.SelectedIndex == 0) OnLayoutDefaultClick(sender, e);
+        else if (ComboLayout.SelectedIndex == 1) OnLayoutWideClick(sender, e);
+        else if (ComboLayout.SelectedIndex == 2) OnLayoutTallClick(sender, e);
     }
-
-    private void OnAboutClick(object sender, RoutedEventArgs e)
-    {
-        MessageBox.Show("Aether Engine Studio v2.0\n\nHigh-Performance 2D/3D Engine with Pure C17 Core, SDL3 Hardware RHI, and WPF Visual Editor.\n\nAuthor: Syrox Engine Team",
-            "About Aether Engine Studio", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
+    private void OnAboutClick(object sender, RoutedEventArgs e) => MessageBox.Show("Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nSyrox Engine Team", "About", MessageBoxButton.OK, MessageBoxImage.Information);
 
     private void SelectBottomTab(int tabIndex)
     {
         Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabAnimator, BtnTabMixer, BtnTabTimeline, BtnTabProfiler, BtnTabHistory];
         UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, AnimatorPanel, AudioMixerPanel, TimelinePanel, ProfilerPanel, UndoHistoryPanel];
-
         for (int i = 0; i < tabs.Length; i++)
         {
             bool active = (i == tabIndex);

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using GameEngine.Editor.Models;
+using GameEngine.Editor.Services;
 using GameEngine.Editor.ViewModels;
 
 namespace GameEngine.Editor.Views;
@@ -95,8 +96,16 @@ public partial class HierarchyView : UserControl
         }
     }
 
-    private void OnFocusClick(object sender, RoutedEventArgs e)
+    private void OnFocusClick(object sender, RoutedEventArgs e) => ViewModel?.FocusCameraOnSelected();
+
+    private void OnSaveAsPrefabClick(object sender, RoutedEventArgs e)
     {
-        ViewModel?.FocusCameraOnSelected();
+        if (ViewModel?.SelectedEntity != null)
+        {
+            string prefabsDir = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "assets", "prefabs");
+            string path = PrefabService.SaveEntityAsPrefab(ViewModel.SelectedEntity, prefabsDir);
+            ViewModel.RefreshAssets();
+            ViewModel.AddLog($"[PREFAB] Saved entity '{ViewModel.SelectedEntity.Name}' to {path}.");
+        }
     }
 }

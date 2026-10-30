@@ -34,10 +34,7 @@ public partial class AssetsView : UserControl
 
     private void OnFolderSelected(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        if (e.NewValue is AssetItem item)
-        {
-            DisplayFolder(item);
-        }
+        if (e.NewValue is AssetItem item) DisplayFolder(item);
     }
 
     private void DisplayFolder(AssetItem folder)
@@ -52,22 +49,12 @@ public partial class AssetsView : UserControl
     {
         if (_currentFolderItem == null) return;
         string filter = SearchBox.Text.Trim();
-        if (string.IsNullOrEmpty(filter))
-        {
-            AssetGridList.ItemsSource = _currentFolderItem.Children;
-        }
-        else
-        {
-            AssetGridList.ItemsSource = _currentFolderItem.Children
-                .Where(c => c.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
+        AssetGridList.ItemsSource = string.IsNullOrEmpty(filter) ?
+            _currentFolderItem.Children :
+            _currentFolderItem.Children.Where(c => c.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
-    private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
-    {
-        FilterItems();
-    }
+    private void OnSearchTextChanged(object sender, TextChangedEventArgs e) => FilterItems();
 
     private void OnAssetMouseDown(object sender, MouseButtonEventArgs e)
     {
@@ -79,53 +66,51 @@ public partial class AssetsView : UserControl
 
     private void OnAssetDoubleClicked(object sender, MouseButtonEventArgs e)
     {
-        if (AssetGridList.SelectedItem is AssetItem item)
+        if (AssetGridList.SelectedItem is not AssetItem item) return;
+        if (item.IsDirectory) DisplayFolder(item);
+        else if (item.Name.EndsWith(".scene", StringComparison.OrdinalIgnoreCase)) ViewModel?.LoadSceneFromDisk(item.FullPath);
+        else if (item.Name.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
         {
-            if (item.IsDirectory)
+            if (ViewModel != null)
             {
-                DisplayFolder(item);
-            }
-            else if (item.Name.EndsWith(".scene", StringComparison.OrdinalIgnoreCase))
-            {
-                ViewModel?.LoadSceneFromDisk(item.FullPath);
-            }
-            else
-            {
-                ViewModel?.AddLog($"[ASSET] Selected asset '{item.Name}' ({item.Category}).");
+                var ent = PrefabService.InstantiatePrefab(item.FullPath, ViewModel.ActiveScene, 0, 0, ViewModel.History);
+                if (ent != null)
+                {
+                    ViewModel.SelectedEntity = ent;
+                    ViewModel.LiveSync.SendEntityCreated(ent);
+                    ViewModel.AddLog($"[PREFAB] Instantiated '{item.Name}' into scene.");
+                }
             }
         }
+        else if (item.Name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || item.Name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase))
+        {
+            var dlg = new SpriteSlicerDialog(ViewModel?.WorkspaceRoot ?? "", item.FullPath) { Owner = Window.GetWindow(this) };
+            dlg.ShowDialog();
+        }
+        else if (item.Category == "Audio")
+        {
+            AudioPlayerService.Instance.Play(item.FullPath);
+            ViewModel?.AddLog($"[AUDIO] Playing sound preview for '{item.Name}'.");
+        }
+        else ViewModel?.AddLog($"[ASSET] Selected asset '{item.Name}' ({item.Category}).");
     }
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        if (e.Data.GetDataPresent(DataFormats.FileDrop))
-        {
-            e.Effects = DragDropEffects.Copy;
-            e.Handled = true;
-        }
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
     }
 
     private void OnDropFiles(object sender, DragEventArgs e)
     {
-        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
         {
-            var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-            if (files != null && files.Length > 0)
-            {
-                ViewModel?.ImportFilesToAssets(files, _currentFolderPath);
-                if (_currentFolderItem != null)
-                {
-                    ViewModel?.RefreshAssets();
-                    DisplayFolder(_currentFolderItem);
-                }
-            }
+            ViewModel?.ImportFilesToAssets(files, _currentFolderPath);
+            if (_currentFolderItem != null) { ViewModel?.RefreshAssets(); DisplayFolder(_currentFolderItem); }
         }
     }
 
-    public void ImportAssetWithDialog()
-    {
-        OnImportClick(this, new RoutedEventArgs());
-    }
+    public void ImportAssetWithDialog() => OnImportClick(this, new RoutedEventArgs());
 
     private void OnImportClick(object sender, RoutedEventArgs e)
     {
@@ -133,9 +118,8 @@ public partial class AssetsView : UserControl
         {
             Multiselect = true,
             Title = "Import Assets into Engine",
-            Filter = "All Assets|*.png;*.jpg;*.wav;*.ogg;*.mp3;*.scene;*.c;*.h;*.mat;*.prefab|Images|*.png;*.jpg;*.bmp|Audio|*.wav;*.ogg;*.mp3|Scenes|*.scene|Scripts|*.c;*.h;*.cs;*.lua|All Files|*.*"
+            Filter = "All Assets|*.png;*.jpg;*.wav;*.ogg;*.mp3;*.scene;*.c;*.h;*.mat;*.prefab|Images|*.png;*.jpg|Audio|*.wav;*.ogg;*.mp3|Scenes|*.scene|All Files|*.*"
         };
-
         if (dlg.ShowDialog() == true && dlg.FileNames.Length > 0)
         {
             ViewModel?.ImportFilesToAssets(dlg.FileNames, _currentFolderPath);
@@ -143,17 +127,16 @@ public partial class AssetsView : UserControl
         }
     }
 
-    private void OnRefreshClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel?.RefreshAssets();
-    }
+    private void OnRefreshClick(object sender, RoutedEventArgs e) => ViewModel?.RefreshAssets();
 
     private void OnOpenExplorerClick(object sender, RoutedEventArgs e)
     {
         string dir = _currentFolderPath ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "assets");
-        if (Directory.Exists(dir))
-        {
-            Process.Start(new ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
-        }
+        if (Directory.Exists(dir)) Process.Start(new ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
+    }
+
+    public void SetCardZoom(double size)
+    {
+        AssetGridList.FontSize = Math.Clamp(size / 6.0, 9.0, 14.0);
     }
 }
