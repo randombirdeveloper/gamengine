@@ -75,9 +75,11 @@
     - Simulation Time Controller (`EditorSimController`: single-tick frame stepper, time scale speeds 0.1x to 4.0x, pause-on-collision).
     - Telemetry & Profiler HUD (`EditorProfilerHud`: real-time overlay tracking FPS, frame time ms, draw calls, active/peak memory, and physics latency).
     - Plugin Architecture & Extensibility (`IPluginContext`, `IEditorPlugin`, `PluginManager`, `BuiltinPlugins`): Lifecycle-managed plugin system allowing dynamic menus, tools, tabs, and inspectors.
-    - In-Editor Live Game Viewport Simulator (`GameSimulationRunner`): 60 FPS embedded simulation runner in Viewport Game tab supporting real-time WASD movement, sword slashes, bow projectile shooting, chest opening, and enemy AI.
+    - In-Editor Live Game Viewport Simulator (`GameSimulationRunner`): 60 FPS embedded simulation runner in Viewport Game tab supporting real-time WASD movement, sword slashes, bow projectile shooting, chest opening, and enemy AI, seamlessly toggled via toolbar Play button (zero external popups).
+    - General-Purpose Dynamic Engine Architecture (`engine.dll`): Shared engine library exporting clean C ABI (`ENGINE_API`) via `src/core/engine_export_defs.h`; decoupled game module lifecycle (`GameModuleVTable` in `game_module.h`) allowing arbitrary games to be developed without engine recompilation.
+    - Zero CMD Console Popups: Executables built with Win32 GUI subsystem (`-mwindows` / `IMAGE_SUBSYSTEM_WINDOWS_GUI`) and launcher configured with `CreateNoWindow = true`, eliminating all black command prompt windows.
     - Expanded 20-Level Dungeon ECS Hierarchy & Scene Generator: DestructibleWallComponent, ChestComponent, ArmorComponent, EnemyComponent, GoldPickupComponent, and BowComponent visible and inspectable in Scene view.
-- **Test Metrics**: 241 suites, 614 cases, 589,314 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+- **Test Metrics**: 242 suites, 617 cases, 589,351 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -104,7 +106,7 @@
 
 | Domain | C/H | Primary Structs | Architectural Responsibility |
 | :--- | :--- | :--- | :--- |
-| `src/core` | 7/15 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView`, `EngineAppPacer` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks |
+| `src/core` | 8/17 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView`, `EngineAppPacer`, `GameModule` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks, DLL game module registry |
 | `src/memory` | 8/9 | `Allocator`, `OsMemoryBackend`, `TrackingAllocator`, `LinearArena`, `FrameArena`, `PoolAllocator`, `FreelistAllocator` | Zero direct OS heap calls, per-frame O(1) reset, OOM test sweeps |
 | `src/containers` | 6/12 | `Handle`, `DenseArray`, `SlotMap`, `HashTable`, `StringIntern`, `RingBuffer` | Generational indexing (32b index / 24b gen / 8b type), Robin Hood hashing |
 | `src/math` | 12/13 | `Vec2/3/4`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `Transform3D`, `Transform2D` | Unified SIMD/scalar math, TRS matrices, raycasts, bounding volumes |

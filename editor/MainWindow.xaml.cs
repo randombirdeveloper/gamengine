@@ -40,6 +40,12 @@ public partial class MainWindow : Window
             {
                 UpdateToolButtons(ViewModel.ActiveTool);
             }
+            else if (e.PropertyName == nameof(ViewModel.IsPlayingInEditor))
+            {
+                ViewportPanel.SetTab(!ViewModel.IsPlayingInEditor);
+                BtnPlay.Background = ViewModel.IsPlayingInEditor ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
+                BtnPlay.ToolTip = ViewModel.IsPlayingInEditor ? "Simulating in Viewport (Click to Stop)" : "Play (Ctrl+P)";
+            }
             else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
             {
                 BtnPlay.Background = ViewModel.IsGameRunning ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
@@ -82,7 +88,7 @@ public partial class MainWindow : Window
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None) { ViewModel.TogglePlayGame(); e.Handled = true; }
-        else if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Shift) { if (ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); e.Handled = true; }
+        else if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Shift) { if (ViewModel.IsPlayingInEditor || ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); e.Handled = true; }
         else if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Control) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z) { ViewModel.Undo(); ViewportPanel.Redraw(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Y) { ViewModel.Redo(); ViewportPanel.Redraw(); e.Handled = true; }
@@ -93,7 +99,7 @@ public partial class MainWindow : Window
     }
 
     private void OnPlayClick(object sender, RoutedEventArgs e) => ViewModel.TogglePlayGame();
-    private void OnStopClick(object sender, RoutedEventArgs e) { if (ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); }
+    private void OnStopClick(object sender, RoutedEventArgs e) { if (ViewModel.IsPlayingInEditor || ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); }
     private void OnStepFrameClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene.IsDirty = true; ViewportPanel.Redraw(); ViewModel.AddLog("[SIMULATION] Stepped 1 frame."); }
     private void OnToggleCoordSpaceClick(object sender, RoutedEventArgs e)
     {

@@ -1,0 +1,21 @@
+#ifndef CORE_GAME_MODULE_DEFS_H
+#define CORE_GAME_MODULE_DEFS_H
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#define GAME_MODULE_NAME_MAX_LEN (64U)
+#define GAME_MODULE_MAX_COUNT (16U)
+#define GAME_MODULE_VERSION_MAJOR (1U)
+#define GAME_MODULE_VERSION_MINOR (0U)
+
+#define GAME_MODULE_ZERO_U32 (0U)
+#define GAME_MODULE_ONE_U32 (1U)
+#define GAME_MODULE_ZERO_I32 (0)
+#define GAME_MODULE_NO_ACTIVE_INDEX (-1)
+#define GAME_MODULE_STR_MATCH (0)
+#define GAME_MODULE_ZERO_F32 (0.0f)
+
+#define GAME_MODULE_DEFAULT_NAME "default_game"
+
+#endif

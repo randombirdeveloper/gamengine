@@ -259,7 +259,7 @@ public partial class ViewportView : UserControl
     {
         if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; BtnToggle2D3D.Content = ViewModel.Is3DMode ? "3D" : "2D"; Redraw(); }
     }
-    private void SetTab(bool isScene)
+    public void SetTab(bool isScene)
     {
         _isGameTab = !isScene;
         BtnSceneTab.Background = isScene ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;

@@ -44,6 +44,9 @@ add_executable(engine_test_runner
     tests/core/test_engine_app_pacer_defs.h
     tests/core/test_engine_app_pacer.h
     tests/core/test_engine_app_pacer.c
+    tests/core/test_game_module_defs.h
+    tests/core/test_game_module.h
+    tests/core/test_game_module.c
     tests/core/test_engine_bootstrap_defs.h
     tests/core/test_engine_bootstrap.h
     tests/core/test_engine_bootstrap.c

@@ -24,6 +24,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _buildStatus = "Ready";
     private string _workspaceRoot = "";
     private int _infoCount, _warningCount, _errorCount;
+    private bool _isPlayingInEditor;
+    public event Action<bool>? InEditorPlayChanged;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -178,7 +180,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddLog("[CAMERA] Camera reset to home.");
     }
 
+    public bool IsPlayingInEditor
+    {
+        get => _isPlayingInEditor;
+        set { if (_isPlayingInEditor != value) { _isPlayingInEditor = value; OnPropertyChanged(); } }
+    }
+
     public void TogglePlayGame()
+    {
+        IsPlayingInEditor = !IsPlayingInEditor;
+        InEditorPlayChanged?.Invoke(IsPlayingInEditor);
+        AddLog(IsPlayingInEditor ? "[GAME] In-Editor Live Game Simulation started." : "[GAME] In-Editor Live Game Simulation stopped.");
+    }
+
+    public void LaunchStandaloneGame()
     {
         if (_engineRunner.IsRunning) _engineRunner.StopGame();
         else

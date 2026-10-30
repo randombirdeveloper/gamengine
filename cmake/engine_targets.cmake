@@ -1,6 +1,10 @@
 add_library(engine_foundation STATIC
     src/core/compiler_attributes.h
+    src/core/engine_export_defs.h
     src/core/core_defs.h
+    src/core/game_module_defs.h
+    src/core/game_module.h
+    src/core/game_module.c
     src/core/engine_result_defs.h
     src/core/engine_result.h
     src/core/engine_result.c
@@ -243,7 +247,7 @@ target_link_libraries(engine_orchestration
         engine_strict_c17_flags
 )
 
-add_executable(engine_app
+add_executable(engine_app WIN32
     src/main.c
     src/core/engine_app_defs.h
     src/core/engine_app.h
@@ -252,6 +256,10 @@ add_executable(engine_app
     src/core/engine_app_pacer.h
     src/core/engine_app_pacer.c
 )
+
+if(WIN32)
+    target_link_options(engine_app PRIVATE -mwindows)
+endif()
 
 add_dependencies(engine_app compliance_audit)
 
