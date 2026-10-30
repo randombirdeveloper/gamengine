@@ -54,6 +54,13 @@ public sealed class Entity : INotifyPropertyChanged
         set { if (_isLocked != value) { _isLocked = value; OnPropertyChanged(); } }
     }
 
+    private bool _isSelected = false;
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set { if (_isSelected != value) { _isSelected = value; OnPropertyChanged(); } }
+    }
+
     public string IconBadge
     {
         get
@@ -116,6 +123,28 @@ public sealed class Entity : INotifyPropertyChanged
     public bool HasComponent<T>() where T : Component
     {
         return GetComponent<T>() != null;
+    }
+
+    public T AddComponent<T>() where T : Component, new()
+    {
+        var existing = GetComponent<T>();
+        if (existing != null) return existing;
+        var comp = new T();
+        Components.Add(comp);
+        OnPropertyChanged(nameof(Components));
+        return comp;
+    }
+
+    public bool RemoveComponent<T>() where T : Component
+    {
+        var existing = GetComponent<T>();
+        if (existing != null && existing is not TransformComponent)
+        {
+            bool removed = Components.Remove(existing);
+            if (removed) OnPropertyChanged(nameof(Components));
+            return removed;
+        }
+        return false;
     }
 
     private void OnPropertyChanged([CallerMemberName] string? name = null)

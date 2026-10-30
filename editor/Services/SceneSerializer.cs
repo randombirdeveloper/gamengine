@@ -23,18 +23,10 @@ public static class SceneSerializer
 
     public static Scene LoadScene(string filePath)
     {
-        if (!File.Exists(filePath))
-        {
-            return Scene.CreateDefault2D();
-        }
-
+        if (!File.Exists(filePath)) return Scene.CreateDefault2D();
         string json = File.ReadAllText(filePath);
         var dto = JsonSerializer.Deserialize<SceneDto>(json, JsonOptions);
-        if (dto == null)
-        {
-            return Scene.CreateDefault2D();
-        }
-
+        if (dto == null) return Scene.CreateDefault2D();
         var scene = dto.ToScene();
         scene.FilePath = filePath;
         scene.IsDirty = false;
@@ -50,20 +42,14 @@ public sealed class SceneDto
     public static SceneDto FromScene(Scene scene)
     {
         var dto = new SceneDto { Name = scene.Name };
-        foreach (var ent in scene.RootEntities)
-        {
-            dto.Entities.Add(EntityDto.FromEntity(ent));
-        }
+        foreach (var ent in scene.RootEntities) dto.Entities.Add(EntityDto.FromEntity(ent));
         return dto;
     }
 
     public Scene ToScene()
     {
         var scene = new Scene { Name = Name };
-        foreach (var eDto in Entities)
-        {
-            scene.RootEntities.Add(eDto.ToEntity());
-        }
+        foreach (var eDto in Entities) scene.RootEntities.Add(eDto.ToEntity());
         return scene;
     }
 }
@@ -78,94 +64,90 @@ public sealed class EntityDto
     public float PosX { get; set; }
     public float PosY { get; set; }
     public float PosZ { get; set; }
+    public float RotX { get; set; }
+    public float RotY { get; set; }
     public float RotZ { get; set; }
     public float ScaleX { get; set; } = 1.0f;
     public float ScaleY { get; set; } = 1.0f;
+    public float ScaleZ { get; set; } = 1.0f;
     public string? TexturePath { get; set; }
+    public string? SpriteColor { get; set; }
+    public int SortingOrder { get; set; }
     public string? ColliderShape { get; set; }
     public float ColliderW { get; set; }
     public float ColliderH { get; set; }
+    public bool IsTrigger { get; set; }
     public string? RigidbodyType { get; set; }
+    public float Mass { get; set; } = 1.0f;
+    public float GravityScale { get; set; } = 1.0f;
     public string? LightType { get; set; }
+    public string? LightColor { get; set; }
+    public float LightIntensity { get; set; } = 1.0f;
+    public float LightRange { get; set; } = 150.0f;
+    public string? CameraProj { get; set; }
+    public float CameraFov { get; set; } = 5.0f;
+    public string? AudioClip { get; set; }
+    public float AudioVol { get; set; } = 1.0f;
+    public bool AudioLoop { get; set; }
     public string? ScriptPath { get; set; }
+    public int? WallHp { get; set; }
+    public string? WallSecretRoom { get; set; }
+    public string? ChestType { get; set; }
+    public int? ChestGold { get; set; }
+    public string? ChestItem { get; set; }
+    public string? EnemyType { get; set; }
+    public int? EnemyHp { get; set; }
+    public int? EnemyDamage { get; set; }
+    public int? GoldVal { get; set; }
+    public int? BowAmmo { get; set; }
+    public string? ArmorType { get; set; }
 
     public static EntityDto FromEntity(Entity ent)
     {
         var dto = new EntityDto
         {
-            Id = ent.Id,
-            Name = ent.Name,
-            Tag = ent.Tag,
-            Layer = ent.Layer,
-            IsActive = ent.IsActive,
-            PosX = ent.Transform.PositionX,
-            PosY = ent.Transform.PositionY,
-            PosZ = ent.Transform.PositionZ,
-            RotZ = ent.Transform.RotationZ,
-            ScaleX = ent.Transform.ScaleX,
-            ScaleY = ent.Transform.ScaleY
+            Id = ent.Id, Name = ent.Name, Tag = ent.Tag, Layer = ent.Layer, IsActive = ent.IsActive,
+            PosX = ent.Transform.PositionX, PosY = ent.Transform.PositionY, PosZ = ent.Transform.PositionZ,
+            RotX = ent.Transform.RotationX, RotY = ent.Transform.RotationY, RotZ = ent.Transform.RotationZ,
+            ScaleX = ent.Transform.ScaleX, ScaleY = ent.Transform.ScaleY, ScaleZ = ent.Transform.ScaleZ
         };
 
-        var sprite = ent.GetComponent<SpriteRendererComponent>();
-        if (sprite != null) { dto.TexturePath = sprite.TexturePath; }
-
-        var col = ent.GetComponent<ColliderComponent>();
-        if (col != null)
-        {
-            dto.ColliderShape = col.ShapeType;
-            dto.ColliderW = col.SizeX;
-            dto.ColliderH = col.SizeY;
-        }
-
-        var rb = ent.GetComponent<RigidbodyComponent>();
-        if (rb != null) { dto.RigidbodyType = rb.BodyType; }
-
-        var light = ent.GetComponent<LightComponent>();
-        if (light != null) { dto.LightType = light.LightType; }
-
-        var script = ent.GetComponent<ScriptComponent>();
-        if (script != null) { dto.ScriptPath = script.ScriptFile; }
-
+        if (ent.GetComponent<SpriteRendererComponent>() is SpriteRendererComponent s) { dto.TexturePath = s.TexturePath; dto.SpriteColor = s.ColorHex; dto.SortingOrder = s.SortingOrder; }
+        if (ent.GetComponent<ColliderComponent>() is ColliderComponent c) { dto.ColliderShape = c.ShapeType; dto.ColliderW = c.SizeX; dto.ColliderH = c.SizeY; dto.IsTrigger = c.IsTrigger; }
+        if (ent.GetComponent<RigidbodyComponent>() is RigidbodyComponent r) { dto.RigidbodyType = r.BodyType; dto.Mass = r.Mass; dto.GravityScale = r.GravityScale; }
+        if (ent.GetComponent<LightComponent>() is LightComponent l) { dto.LightType = l.LightType; dto.LightColor = l.ColorHex; dto.LightIntensity = l.Intensity; dto.LightRange = l.Range; }
+        if (ent.GetComponent<CameraComponent>() is CameraComponent cam) { dto.CameraProj = cam.Projection; dto.CameraFov = cam.FovOrSize; }
+        if (ent.GetComponent<AudioSourceComponent>() is AudioSourceComponent a) { dto.AudioClip = a.ClipPath; dto.AudioVol = a.Volume; dto.AudioLoop = a.Loop; }
+        if (ent.GetComponent<ScriptComponent>() is ScriptComponent sc) { dto.ScriptPath = sc.ScriptFile; }
+        if (ent.GetComponent<DestructibleWallComponent>() is DestructibleWallComponent w) { dto.WallHp = w.Health; dto.WallSecretRoom = w.RevealRoomName; }
+        if (ent.GetComponent<ChestComponent>() is ChestComponent ch) { dto.ChestType = ch.ChestType; dto.ChestGold = ch.GoldReward; dto.ChestItem = ch.ItemReward; }
+        if (ent.GetComponent<EnemyComponent>() is EnemyComponent en) { dto.EnemyType = en.EnemyType; dto.EnemyHp = en.Health; dto.EnemyDamage = en.AttackDamage; }
+        if (ent.GetComponent<GoldPickupComponent>() is GoldPickupComponent gp) { dto.GoldVal = gp.Amount; }
+        if (ent.GetComponent<BowComponent>() is BowComponent bw) { dto.BowAmmo = bw.Ammo; }
+        if (ent.GetComponent<ArmorComponent>() is ArmorComponent ar) { dto.ArmorType = ar.ArmorType; }
         return dto;
     }
 
     public Entity ToEntity()
     {
-        var ent = new Entity(Name)
-        {
-            Id = Id,
-            Tag = Tag,
-            Layer = Layer,
-            IsActive = IsActive
-        };
-        ent.Transform.PositionX = PosX;
-        ent.Transform.PositionY = PosY;
-        ent.Transform.PositionZ = PosZ;
-        ent.Transform.RotationZ = RotZ;
-        ent.Transform.ScaleX = ScaleX;
-        ent.Transform.ScaleY = ScaleY;
+        var ent = new Entity(Name) { Id = Id, Tag = Tag, Layer = Layer, IsActive = IsActive };
+        ent.Transform.PositionX = PosX; ent.Transform.PositionY = PosY; ent.Transform.PositionZ = PosZ;
+        ent.Transform.RotationX = RotX; ent.Transform.RotationY = RotY; ent.Transform.RotationZ = RotZ;
+        ent.Transform.ScaleX = ScaleX; ent.Transform.ScaleY = ScaleY; ent.Transform.ScaleZ = ScaleZ;
 
-        if (!string.IsNullOrEmpty(TexturePath))
-        {
-            ent.Components.Add(new SpriteRendererComponent { TexturePath = TexturePath });
-        }
-        if (!string.IsNullOrEmpty(ColliderShape))
-        {
-            ent.Components.Add(new ColliderComponent { ShapeType = ColliderShape, SizeX = ColliderW, SizeY = ColliderH });
-        }
-        if (!string.IsNullOrEmpty(RigidbodyType))
-        {
-            ent.Components.Add(new RigidbodyComponent { BodyType = RigidbodyType });
-        }
-        if (!string.IsNullOrEmpty(LightType))
-        {
-            ent.Components.Add(new LightComponent { LightType = LightType });
-        }
-        if (!string.IsNullOrEmpty(ScriptPath))
-        {
-            ent.Components.Add(new ScriptComponent { ScriptFile = ScriptPath });
-        }
-
+        if (!string.IsNullOrEmpty(TexturePath)) ent.Components.Add(new SpriteRendererComponent { TexturePath = TexturePath, ColorHex = SpriteColor ?? "#FFFFFF", SortingOrder = SortingOrder });
+        if (!string.IsNullOrEmpty(ColliderShape)) ent.Components.Add(new ColliderComponent { ShapeType = ColliderShape, SizeX = ColliderW, SizeY = ColliderH, IsTrigger = IsTrigger });
+        if (!string.IsNullOrEmpty(RigidbodyType)) ent.Components.Add(new RigidbodyComponent { BodyType = RigidbodyType, Mass = Mass, GravityScale = GravityScale });
+        if (!string.IsNullOrEmpty(LightType)) ent.Components.Add(new LightComponent { LightType = LightType, ColorHex = LightColor ?? "#FFDD88", Intensity = LightIntensity, Range = LightRange });
+        if (!string.IsNullOrEmpty(CameraProj)) ent.Components.Add(new CameraComponent { Projection = CameraProj, FovOrSize = CameraFov });
+        if (!string.IsNullOrEmpty(AudioClip)) ent.Components.Add(new AudioSourceComponent { ClipPath = AudioClip, Volume = AudioVol, Loop = AudioLoop });
+        if (!string.IsNullOrEmpty(ScriptPath)) ent.Components.Add(new ScriptComponent { ScriptFile = ScriptPath });
+        if (WallHp.HasValue) ent.Components.Add(new DestructibleWallComponent { Health = WallHp.Value, RevealRoomName = WallSecretRoom ?? "Secret Vault" });
+        if (!string.IsNullOrEmpty(ChestType)) ent.Components.Add(new ChestComponent { ChestType = ChestType, GoldReward = ChestGold ?? 100, ItemReward = ChestItem ?? "Health Potion" });
+        if (!string.IsNullOrEmpty(EnemyType)) ent.Components.Add(new EnemyComponent { EnemyType = EnemyType, Health = EnemyHp ?? 45, AttackDamage = EnemyDamage ?? 12 });
+        if (GoldVal.HasValue) ent.Components.Add(new GoldPickupComponent { Amount = GoldVal.Value });
+        if (BowAmmo.HasValue) ent.Components.Add(new BowComponent { Ammo = BowAmmo.Value });
+        if (!string.IsNullOrEmpty(ArmorType)) ent.Components.Add(new ArmorComponent { ArmorType = ArmorType });
         return ent;
     }
 }

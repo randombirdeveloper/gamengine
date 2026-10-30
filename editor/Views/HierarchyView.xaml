@@ -53,6 +53,12 @@
         </Border>
 
         <TreeView x:Name="EntityTree" Grid.Row="2" Background="{StaticResource UnityPanel}" BorderThickness="0" Foreground="#EDEDED" Padding="2" SelectedItemChanged="OnTreeSelectedItemChanged">
+            <TreeView.ItemContainerStyle>
+                <Style TargetType="{x:Type TreeViewItem}">
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+            </TreeView.ItemContainerStyle>
             <TreeView.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Create Empty" Click="OnCreateEmptyClick"/>

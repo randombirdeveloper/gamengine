@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.ViewModels;
+using Component = GameEngine.Editor.Models.Component;
 
 namespace GameEngine.Editor.Views;
 
@@ -48,12 +50,18 @@ public partial class InspectorView : UserControl
         ContentScrollViewer.Visibility = Visibility.Visible;
 
         var t = ViewModel.SelectedEntity.Transform;
-        TransformPanel.Children.Add(CreateVector3Row("Position", () => t.PositionX, v => t.PositionX = v,
-            () => t.PositionY, v => t.PositionY = v, () => t.PositionZ, v => t.PositionZ = v));
-        TransformPanel.Children.Add(CreateVector3Row("Rotation", () => t.RotationX, v => t.RotationX = v,
-            () => t.RotationY, v => t.RotationY = v, () => t.RotationZ, v => t.RotationZ = v));
-        TransformPanel.Children.Add(CreateVector3Row("Scale", () => t.ScaleX, v => t.ScaleX = v,
-            () => t.ScaleY, v => t.ScaleY = v, () => t.ScaleZ, v => t.ScaleZ = v));
+        TransformPanel.Children.Add(CreateVector3Row("Position", t,
+            nameof(t.PositionX), () => t.PositionX, v => t.PositionX = v,
+            nameof(t.PositionY), () => t.PositionY, v => t.PositionY = v,
+            nameof(t.PositionZ), () => t.PositionZ, v => t.PositionZ = v));
+        TransformPanel.Children.Add(CreateVector3Row("Rotation", t,
+            nameof(t.RotationX), () => t.RotationX, v => t.RotationX = v,
+            nameof(t.RotationY), () => t.RotationY, v => t.RotationY = v,
+            nameof(t.RotationZ), () => t.RotationZ, v => t.RotationZ = v));
+        TransformPanel.Children.Add(CreateVector3Row("Scale", t,
+            nameof(t.ScaleX), () => t.ScaleX, v => t.ScaleX = v,
+            nameof(t.ScaleY), () => t.ScaleY, v => t.ScaleY = v,
+            nameof(t.ScaleZ), () => t.ScaleZ, v => t.ScaleZ = v));
 
         foreach (var c in ViewModel.SelectedEntity.Components)
         {
@@ -88,8 +96,10 @@ public partial class InspectorView : UserControl
         }
     }
 
-    private Grid CreateVector3Row(string label, Func<float> getX, Action<float> setX,
-        Func<float> getY, Action<float> setY, Func<float> getZ, Action<float> setZ)
+    private Grid CreateVector3Row(string label, TransformComponent t,
+        string propX, Func<float> getX, Action<float> setX,
+        string propY, Func<float> getY, Action<float> setY,
+        string propZ, Func<float> getZ, Action<float> setZ)
     {
         var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(56) });
@@ -101,22 +111,22 @@ public partial class InspectorView : UserControl
         Grid.SetColumn(lbl, 0);
         grid.Children.Add(lbl);
 
-        var pX = CreateAxisBox("X", Color.FromRgb(248, 113, 113), getX(), setX);
+        var pX = CreateAxisBox("X", Color.FromRgb(248, 113, 113), getX, setX, t, propX);
         Grid.SetColumn(pX, 1);
         grid.Children.Add(pX);
 
-        var pY = CreateAxisBox("Y", Color.FromRgb(52, 211, 153), getY(), setY);
+        var pY = CreateAxisBox("Y", Color.FromRgb(52, 211, 153), getY, setY, t, propY);
         Grid.SetColumn(pY, 2);
         grid.Children.Add(pY);
 
-        var pZ = CreateAxisBox("Z", Color.FromRgb(96, 165, 250), getZ(), setZ);
+        var pZ = CreateAxisBox("Z", Color.FromRgb(96, 165, 250), getZ, setZ, t, propZ);
         Grid.SetColumn(pZ, 3);
         grid.Children.Add(pZ);
 
         return grid;
     }
 
-    private Border CreateAxisBox(string axis, Color axisCol, float initial, Action<float> setter)
+    private Border CreateAxisBox(string axis, Color axisCol, Func<float> getter, Action<float> setter, INotifyPropertyChanged source, string propName)
     {
         var border = new Border
         {
@@ -144,7 +154,7 @@ public partial class InspectorView : UserControl
 
         var tb = new TextBox
         {
-            Text = initial.ToString("F2"),
+            Text = getter().ToString("F2"),
             Background = Brushes.Transparent,
             Foreground = Brushes.White,
             BorderThickness = new Thickness(0),
@@ -152,6 +162,16 @@ public partial class InspectorView : UserControl
             Padding = new Thickness(2, 1, 3, 1),
             FontSize = 10
         };
+        PropertyChangedEventHandler syncHandler = (_, pe) =>
+        {
+            if (pe.PropertyName == propName && !tb.IsFocused)
+            {
+                tb.Text = getter().ToString("F2");
+            }
+        };
+        source.PropertyChanged += syncHandler;
+        tb.Unloaded += (_, _) => source.PropertyChanged -= syncHandler;
+
         Action apply = () =>
         {
             if (float.TryParse(tb.Text, out float val))

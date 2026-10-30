@@ -89,13 +89,17 @@ public sealed class SceneOperationService
         };
     }
 
-    public static Entity DuplicateEntity(Scene scene, Entity source)
+    public static Entity CloneEntity(Scene scene, Entity source)
     {
-        var clone = scene.CreateEntity($"{source.Name}_Copy");
+        var clone = scene.CreateEntity(source.Name);
+        clone.Id = source.Id;
         clone.Tag = source.Tag;
         clone.Layer = source.Layer;
-        clone.Transform.PositionX = source.Transform.PositionX + 20.0f;
-        clone.Transform.PositionY = source.Transform.PositionY + 20.0f;
+        clone.IsActive = source.IsActive;
+        clone.IsVisible = source.IsVisible;
+        clone.IsLocked = source.IsLocked;
+        clone.Transform.PositionX = source.Transform.PositionX;
+        clone.Transform.PositionY = source.Transform.PositionY;
         clone.Transform.PositionZ = source.Transform.PositionZ;
         clone.Transform.RotationX = source.Transform.RotationX;
         clone.Transform.RotationY = source.Transform.RotationY;
@@ -109,6 +113,20 @@ public sealed class SceneOperationService
             var clonedComp = CloneComponent(comp);
             if (clonedComp != null) clone.Components.Add(clonedComp);
         }
+        foreach (var child in source.Children)
+        {
+            var childClone = CloneEntity(scene, child);
+            clone.AddChild(childClone);
+        }
+        return clone;
+    }
+
+    public static Entity DuplicateEntity(Scene scene, Entity source)
+    {
+        var clone = CloneEntity(scene, source);
+        clone.Name = $"{source.Name}_Copy";
+        clone.Transform.PositionX += 20.0f;
+        clone.Transform.PositionY += 20.0f;
         return clone;
     }
 

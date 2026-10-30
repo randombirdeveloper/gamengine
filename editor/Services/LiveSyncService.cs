@@ -26,12 +26,17 @@ public sealed class LiveSyncService : IDisposable
 
     private async Task ListenLoop()
     {
+        bool hasLoggedListening = false;
         while (!_isDisposed)
         {
             try
             {
                 _pipeServer = new NamedPipeServerStream(PipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
-                LogReceived?.Invoke("[LIVE-SYNC] Listening for engine connection...");
+                if (!hasLoggedListening)
+                {
+                    LogReceived?.Invoke("[LIVE-SYNC] Ready for engine connection on \\\\.\\pipe\\" + PipeName);
+                    hasLoggedListening = true;
+                }
                 await _pipeServer.WaitForConnectionAsync();
                 _writer = new StreamWriter(_pipeServer, Encoding.UTF8) { AutoFlush = true };
                 LogReceived?.Invoke("[LIVE-SYNC] Engine connected! Real-time synchronization active.");
@@ -44,12 +49,8 @@ public sealed class LiveSyncService : IDisposable
                     LogReceived?.Invoke($"[LIVE-SYNC RECV] {line}");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                if (!_isDisposed)
-                {
-                    LogReceived?.Invoke($"[LIVE-SYNC] Reset: {ex.Message}");
-                }
             }
             finally
             {

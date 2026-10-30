@@ -54,6 +54,35 @@ public sealed class Scene : INotifyPropertyChanged
         IsDirty = true;
     }
 
+    public Scene Clone()
+    {
+        var clone = new Scene
+        {
+            Name = Name,
+            FilePath = FilePath,
+            IsDirty = IsDirty,
+            _nextEntityId = _nextEntityId
+        };
+        foreach (var ent in RootEntities)
+        {
+            var entClone = Services.SceneOperationService.CloneEntity(clone, ent);
+        }
+        return clone;
+    }
+
+    public Entity? FindEntity(string name)
+    {
+        foreach (var ent in RootEntities)
+        {
+            if (ent.Name == name) return ent;
+            foreach (var child in ent.Children)
+            {
+                if (child.Name == name) return child;
+            }
+        }
+        return null;
+    }
+
     public static Scene CreateDefault2D()
     {
         var scene = new Scene { Name = "Main2DScene" };

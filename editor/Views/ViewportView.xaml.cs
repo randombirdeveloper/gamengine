@@ -18,6 +18,7 @@ public partial class ViewportView : UserControl
     private float _dragStartX, _dragStartY, _dragStartRot;
     private double _rotateStartAngle;
     private bool _isGameTab;
+    private Scene? _playModeSnapshot;
     private readonly GameSimulationRunner _gameRunner = new();
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
@@ -245,7 +246,6 @@ public partial class ViewportView : UserControl
         Point pt = e.GetPosition(this);
         double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
         float wx = (float)((pt.X - cx) / ViewModel.CameraZoom), wy = (float)((cy - pt.Y) / ViewModel.CameraZoom);
-
         if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
         {
             ViewModel.ImportFilesToAssets(files); ViewModel.SpawnFromDrop(Path.GetFileName(files[0]), wx, wy);
@@ -262,10 +262,7 @@ public partial class ViewportView : UserControl
 
     private void OnResetCamClick(object sender, RoutedEventArgs e) { ViewModel?.ResetCamera(); Redraw(); }
     private void OnFocusClick(object sender, RoutedEventArgs e) { ViewModel?.FocusCameraOnSelected(); Redraw(); }
-    private void OnToggle2D3DClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; BtnToggle2D3D.Content = ViewModel.Is3DMode ? "3D" : "2D"; Redraw(); }
-    }
+    private void OnToggle2D3DClick(object sender, RoutedEventArgs e) { if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; BtnToggle2D3D.Content = ViewModel.Is3DMode ? "3D" : "2D"; Redraw(); } }
 
     public void SetTab(bool isScene)
     {
@@ -276,9 +273,14 @@ public partial class ViewportView : UserControl
         BtnGameTab.Foreground = !isScene ? Brushes.White : new SolidColorBrush(Color.FromRgb(136, 136, 136));
         SimBanner.Visibility = GameCanvas.Visibility = isScene ? Visibility.Collapsed : Visibility.Visible;
         GridCanvas.Visibility = EntitiesCanvas.Visibility = GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
-        if (isScene) { _gameRunner.Stop(); Redraw(); }
-        else if (ViewModel != null) { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
-        ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View." : "[VIEWPORT] Switched to Live Game View.");
+        if (isScene)
+        {
+            _gameRunner.Stop();
+            if (_playModeSnapshot != null && ViewModel != null) { ViewModel.ActiveScene = _playModeSnapshot; _playModeSnapshot = null; }
+            Redraw();
+        }
+        else if (ViewModel != null) { _playModeSnapshot = ViewModel.ActiveScene.Clone(); _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
+        ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View (Snapshot saved).");
     }
 
     private void OnSceneTabClick(object sender, RoutedEventArgs e) => SetTab(true);
