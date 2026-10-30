@@ -9,6 +9,7 @@
 struct EngineHost {
     Allocator *allocator;
     OsMemoryBackend os_backend;
+    OsMemoryBackend root_os_backend;
     bool owns_os_backend;
     EngineBootstrap bootstrap;
     EngineSubsystems subsystems;
@@ -56,15 +57,17 @@ EngineResult host_create(
     *out_host = NULL;
 
     Allocator *allocator = optional_allocator;
-    OsMemoryBackend os_backend = {0};
+    OsMemoryBackend root_os_backend = {0};
+    Allocator *root_allocator = NULL;
     bool owns_backend = false;
 
     if (allocator == NULL) {
-        EngineResult os_res = os_memory_backend_init(&os_backend, &allocator);
+        EngineResult os_res = os_memory_backend_init(&root_os_backend, &root_allocator);
         if (engine_result_is_error(os_res)) {
             return os_res;
         }
         owns_backend = true;
+        allocator = root_allocator;
     }
 
     EngineHost *host = NULL;
@@ -77,8 +80,16 @@ EngineResult host_create(
         return res;
     }
 
-    host->allocator = allocator;
-    host->os_backend = os_backend;
+    if (owns_backend) {
+        host->root_os_backend = root_os_backend;
+        EngineResult init_res = os_memory_backend_init(&host->os_backend, &host->allocator);
+        if (engine_result_is_error(init_res)) {
+            return init_res;
+        }
+        allocator = host->allocator;
+    } else {
+        host->allocator = allocator;
+    }
     host->owns_os_backend = owns_backend;
     set_last_error(host, HOST_ERR_MSG_NONE);
 
@@ -164,6 +175,14 @@ EngineResult host_destroy(EngineHost *host)
     }
 
     Allocator *allocator = host->allocator;
+    bool owns_os = host->owns_os_backend;
+    OsMemoryBackend root_os = host->root_os_backend;
+
+    if (owns_os) {
+        root_os.allocator_interface.allocator_state = &root_os;
+        return allocator_free(&root_os.allocator_interface, host, sizeof(EngineHost));
+    }
+
     return allocator_free(allocator, host, sizeof(EngineHost));
 }
 

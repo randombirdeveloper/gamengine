@@ -47,13 +47,7 @@ public partial class ViewportView : UserControl
             return;
         }
 
-        if (ViewModel.Host != null)
-        {
-            GridCanvas.Children.Clear();
-            EntitiesCanvas.Children.Clear();
-            GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
-        }
-        else if (ViewModel.Is3DMode)
+        if (ViewModel.Is3DMode)
         {
             GridCanvas.Children.Clear();
             var camPos = new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -10.0f);
@@ -278,7 +272,7 @@ public partial class ViewportView : UserControl
         {
             _playModeSnapshot = ViewModel.ActiveScene.Clone();
             if (ViewModel.Host != null) { HostSyncService.SyncFullScene(ViewModel.Host, ViewModel.ActiveScene); ViewModel.Host.StartPlay(); }
-            else _gameRunner.Start(GameCanvas, ViewModel.ActiveScene);
+            _gameRunner.Start(GameCanvas, ViewModel.ActiveScene);
             Focus();
         }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View (Snapshot saved).");

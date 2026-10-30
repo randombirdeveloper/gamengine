@@ -163,30 +163,30 @@ EngineResult host_viewport_render(
         viewport->pixels[i] = bg_color;
     }
 
-    if (viewport->kind == HOST_VIEW_SCENE) {
-        int32_t cx = (int32_t)((float)viewport->width * HOST_HALF_FACTOR);
-        int32_t cy = (int32_t)((float)viewport->height * HOST_HALF_FACTOR);
+    int32_t cx = (int32_t)((float)viewport->width * HOST_HALF_FACTOR);
+    int32_t cy = (int32_t)((float)viewport->height * HOST_HALF_FACTOR);
 
+    if (viewport->kind == HOST_VIEW_SCENE) {
         draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
             (int32_t)HOST_U32_ZERO, cy, (int32_t)viewport->width - (int32_t)HOST_U32_ONE, cy, HOST_COLOR_AXIS_X);
         draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
             cx, (int32_t)HOST_U32_ZERO, cx, (int32_t)viewport->height - (int32_t)HOST_U32_ONE, HOST_COLOR_AXIS_Y);
+    }
 
-        EcsWorld *world = host_get_ecs_world(viewport->host);
-        EngineSubsystems *sub = host_get_subsystems(viewport->host);
-        if (world != NULL && sub != NULL) {
-            size_t cap = world->entity_pool.capacity;
-            for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
-                if (world->entity_pool.alive_flags[i] == ECS_FLAG_ALIVE) {
-                    EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
-                    const Transform3D *tf = (const Transform3D *)ecs_world_get(world, id, sub->transform_type);
-                    if (tf != NULL) {
-                        int32_t ex = (int32_t)((float)cx + (tf->position.x - viewport->camera_x) * viewport->camera_zoom);
-                        int32_t ey = (int32_t)((float)cy - (tf->position.y - viewport->camera_y) * viewport->camera_zoom);
-                        int32_t box_half = HOST_ENTITY_BOX_HALF;
-                        draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
-                            ex - box_half, ey - box_half, ex + box_half, ey + box_half, HOST_COLOR_ENTITY_DEFAULT);
-                    }
+    EcsWorld *world = host_get_ecs_world(viewport->host);
+    EngineSubsystems *sub = host_get_subsystems(viewport->host);
+    if (world != NULL && sub != NULL) {
+        size_t cap = world->entity_pool.capacity;
+        for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
+            if (world->entity_pool.alive_flags[i] == ECS_FLAG_ALIVE) {
+                EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
+                const Transform3D *tf = (const Transform3D *)ecs_world_get(world, id, sub->transform_type);
+                if (tf != NULL) {
+                    int32_t ex = (int32_t)((float)cx + (tf->position.x - viewport->camera_x) * viewport->camera_zoom);
+                    int32_t ey = (int32_t)((float)cy - (tf->position.y - viewport->camera_y) * viewport->camera_zoom);
+                    int32_t box_half = HOST_ENTITY_BOX_HALF;
+                    draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
+                        ex - box_half, ey - box_half, ex + box_half, ey + box_half, HOST_COLOR_ENTITY_DEFAULT);
                 }
             }
         }

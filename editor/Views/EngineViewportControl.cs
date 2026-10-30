@@ -52,10 +52,9 @@ public sealed class EngineViewportControl : Image, IDisposable
     private void CreateNativeViewport()
     {
         if (_host == null || _host.NativeHandle == IntPtr.Zero) return;
-        uint w = Math.Clamp((uint)ActualWidth, 64, 3840);
-        uint h = Math.Clamp((uint)ActualHeight, 64, 3840);
-        if (w < 64) w = 640;
-        if (h < 64) h = 360;
+        int aw = (int)ActualWidth, ah = (int)ActualHeight;
+        uint w = (uint)(aw >= 64 ? Math.Min(aw, 3840) : 640);
+        uint h = (uint)(ah >= 64 ? Math.Min(ah, 3840) : 360);
 
         HostResult res = NativeMethods.host_viewport_create(_host.NativeHandle, _kind, w, h, out _viewportHandle);
         if (res == HostResult.Ok && _viewportHandle != IntPtr.Zero)
@@ -68,21 +67,23 @@ public sealed class EngineViewportControl : Image, IDisposable
 
     public void RenderFrame()
     {
-        if (_viewportHandle == IntPtr.Zero || _bitmap == null) return;
+        if (_viewportHandle == IntPtr.Zero) return;
 
         HostResult res = NativeMethods.host_viewport_render(_viewportHandle, out HostFrame frame);
         if (res == HostResult.Ok && frame.Pixels != IntPtr.Zero)
         {
+            if (_bitmap == null || _bitmap.PixelWidth != (int)frame.Width || _bitmap.PixelHeight != (int)frame.Height)
+            {
+                _bitmap = new WriteableBitmap((int)frame.Width, (int)frame.Height, 96, 96, PixelFormats.Bgr32, null);
+                Source = _bitmap;
+            }
             _bitmap.Lock();
             try
             {
                 unsafe
                 {
-                    Buffer.MemoryCopy(
-                        (void*)frame.Pixels,
-                        (void*)_bitmap.BackBuffer,
-                        (long)frame.StrideBytes * (long)frame.Height,
-                        (long)frame.StrideBytes * (long)frame.Height);
+                    long totalBytes = (long)frame.StrideBytes * (long)frame.Height;
+                    Buffer.MemoryCopy((void*)frame.Pixels, (void*)_bitmap.BackBuffer, totalBytes, totalBytes);
                 }
                 _bitmap.AddDirtyRect(new Int32Rect(0, 0, (int)frame.Width, (int)frame.Height));
             }
@@ -101,8 +102,10 @@ public sealed class EngineViewportControl : Image, IDisposable
             return;
         }
 
-        uint nw = Math.Clamp((uint)e.NewSize.Width, 64, 3840);
-        uint nh = Math.Clamp((uint)e.NewSize.Height, 64, 3840);
+        int ew = (int)e.NewSize.Width, eh = (int)e.NewSize.Height;
+        if (ew < 64 || eh < 64) return;
+        uint nw = (uint)Math.Min(ew, 3840);
+        uint nh = (uint)Math.Min(eh, 3840);
 
         HostResult res = NativeMethods.host_viewport_resize(_viewportHandle, nw, nh);
         if (res == HostResult.Ok)
