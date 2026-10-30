@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:GameEngine.Editor.Views"
         Title="Game Engine Studio - Unity Style 2D/3D Editor"
-        Height="800" Width="1280"
+        Height="840" Width="1360"
         MinHeight="600" MinWidth="900"
         WindowStartupLocation="CenterScreen"
         Background="#1E1E1E" Foreground="#CCCCCC">
@@ -19,14 +19,20 @@
         <Menu Grid.Row="0" Background="#2D2D30" Foreground="#CCCCCC" BorderBrush="#3F3F46" BorderThickness="0,0,0,1">
             <MenuItem Header="_File">
                 <MenuItem Header="_New Scene" Click="OnNewSceneClick"/>
+                <MenuItem Header="New _2D Platformer Template" Click="OnNewPlatformerTemplateClick"/>
+                <MenuItem Header="New _Top-Down Dungeon Template" Click="OnNewDungeonTemplateClick"/>
                 <MenuItem Header="_Open Scene..." Click="OnOpenSceneClick"/>
                 <MenuItem Header="_Save Scene" InputGestureText="Ctrl+S" Click="OnSaveSceneClick"/>
                 <Separator Background="#3F3F46"/>
                 <MenuItem Header="_Build Executable (.exe)..." InputGestureText="Ctrl+B" Click="OnBuildClick"/>
+                <MenuItem Header="Build _Settings &amp; Packaging..." Click="OnBuildSettingsClick"/>
                 <Separator Background="#3F3F46"/>
                 <MenuItem Header="E_xit" Click="OnExitClick"/>
             </MenuItem>
             <MenuItem Header="_Edit">
+                <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" Click="OnUndoClick"/>
+                <MenuItem Header="_Redo" InputGestureText="Ctrl+Y" Click="OnRedoClick"/>
+                <Separator Background="#3F3F46"/>
                 <MenuItem Header="_Duplicate Entity" InputGestureText="Ctrl+D" Click="OnDuplicateClick"/>
                 <MenuItem Header="_Delete Entity" InputGestureText="Del" Click="OnDeleteClick"/>
                 <Separator Background="#3F3F46"/>
@@ -40,9 +46,15 @@
                 <MenuItem Header="_Camera" Click="OnCreateCameraClick"/>
                 <MenuItem Header="_Physics Body" Click="OnCreatePhysicsBodyClick"/>
             </MenuItem>
+            <MenuItem Header="_Window">
+                <MenuItem Header="_Layout: Default (4-Pane)" Click="OnLayoutDefaultClick"/>
+                <MenuItem Header="_Layout: Wide Viewport" Click="OnLayoutWideClick"/>
+                <MenuItem Header="_Layout: Tall Hierarchy" Click="OnLayoutTallClick"/>
+            </MenuItem>
             <MenuItem Header="_Build">
-                <MenuItem Header="_Build Game Executable" Click="OnBuildClick"/>
+                <MenuItem Header="_Build Game Executable" InputGestureText="Ctrl+B" Click="OnBuildClick"/>
                 <MenuItem Header="_Run Game" InputGestureText="F5" Click="OnPlayClick"/>
+                <MenuItem Header="Build _Settings..." Click="OnBuildSettingsClick"/>
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_About Game Engine Studio" Click="OnAboutClick"/>
@@ -72,25 +84,26 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <Button Content="🔨 Build Game EXE" Background="#E65100" Foreground="#FFFFFF" FontWeight="Bold" Padding="12,4" Margin="4,0" Click="OnBuildClick"/>
+                    <Button Content="⚙ Build Settings" Background="#333333" Foreground="#FFFFFF" Padding="10,4" Margin="2,0" Click="OnBuildSettingsClick"/>
+                    <Button Content="🔨 Build Game EXE" Background="#E65100" Foreground="#FFFFFF" FontWeight="Bold" Padding="14,4" Margin="4,0" Click="OnBuildClick"/>
                 </StackPanel>
             </Grid>
         </Border>
 
         <Grid Grid.Row="2">
             <Grid.RowDefinitions>
-                <RowDefinition Height="3*"/>
+                <RowDefinition Height="3*" x:Name="RowMain"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="1.5*"/>
+                <RowDefinition Height="1.5*" x:Name="RowBottom"/>
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="240" MinWidth="160"/>
+                    <ColumnDefinition Width="260" MinWidth="160" x:Name="ColHierarchy"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="4*" MinWidth="300"/>
+                    <ColumnDefinition Width="4*" MinWidth="300" x:Name="ColViewport"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="300" MinWidth="220"/>
+                    <ColumnDefinition Width="320" MinWidth="220" x:Name="ColInspector"/>
                 </Grid.ColumnDefinitions>
 
                 <views:HierarchyView Grid.Column="0" x:Name="HierarchyPanel"/>
@@ -106,7 +119,7 @@
                 <TabItem Header="Project Assets" Background="#2D2D30" Foreground="#CCCCCC">
                     <views:AssetsView x:Name="AssetsPanel"/>
                 </TabItem>
-                <TabItem Header="Console" Background="#2D2D30" Foreground="#CCCCCC">
+                <TabItem Header="Console Output" Background="#2D2D30" Foreground="#CCCCCC">
                     <views:ConsoleView x:Name="ConsolePanel"/>
                 </TabItem>
             </TabControl>
@@ -118,7 +131,7 @@
             </StatusBarItem>
             <Separator Background="#FFFFFF" Opacity="0.3"/>
             <StatusBarItem>
-                <TextBlock x:Name="StatusEngineText" Text="Engine: Ready | MinGW C17 / Ninja 60Hz"/>
+                <TextBlock x:Name="StatusEngineText" Text="Engine: Ready | MinGW C17 Core / SDL3 / Ninja 60Hz"/>
             </StatusBarItem>
             <Separator Background="#FFFFFF" Opacity="0.3"/>
             <StatusBarItem HorizontalAlignment="Right">

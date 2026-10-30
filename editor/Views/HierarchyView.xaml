@@ -28,15 +28,19 @@
                     <MenuItem Header="Create 2D Sprite" Click="OnCreateSpriteClick"/>
                     <MenuItem Header="Create Light" Click="OnCreateLightClick"/>
                     <MenuItem Header="Create Camera" Click="OnCreateCameraClick"/>
+                    <MenuItem Header="Create Physics Body" Click="OnCreatePhysicsBodyClick"/>
+                    <MenuItem Header="Create Audio Source" Click="OnCreateAudioClick"/>
                     <Separator Background="#3F3F46"/>
                     <MenuItem Header="Duplicate (Ctrl+D)" Click="OnDuplicateClick"/>
                     <MenuItem Header="Delete (Del)" Click="OnDeleteClick"/>
+                    <MenuItem Header="Focus (F)" Click="OnFocusClick"/>
                 </ContextMenu>
             </TreeView.ContextMenu>
             <TreeView.ItemTemplate>
                 <HierarchicalDataTemplate DataType="{x:Type models:Entity}" ItemsSource="{Binding Children}">
                     <StackPanel Orientation="Horizontal" Margin="2">
-                        <TextBlock Text="🔷 " Foreground="#4EC9B0"/>
+                        <CheckBox IsChecked="{Binding IsVisible, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,4,0" ToolTip="Toggle Visibility"/>
+                        <TextBlock Text="{Binding IconBadge}" Margin="0,0,4,0"/>
                         <TextBlock Text="{Binding Name}" Foreground="#CCCCCC"/>
                     </StackPanel>
                 </HierarchicalDataTemplate>

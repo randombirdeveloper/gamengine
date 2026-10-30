@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using GameEngine.Editor.ViewModels;
+using GameEngine.Editor.Views;
 
 namespace GameEngine.Editor;
 
@@ -39,7 +40,19 @@ public partial class MainWindow : Window
 
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S)
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z)
+        {
+            ViewModel.Undo();
+            ViewportPanel.Redraw();
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Y)
+        {
+            ViewModel.Redo();
+            ViewportPanel.Redraw();
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S)
         {
             ViewModel.SaveCurrentScene();
             e.Handled = true;
@@ -85,6 +98,16 @@ public partial class MainWindow : Window
         ViewModel.ActiveScene = Models.Scene.CreateDefault2D();
     }
 
+    private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.LoadTemplatePlatformer();
+    }
+
+    private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.LoadTemplateDungeon();
+    }
+
     private void OnOpenSceneClick(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog
@@ -103,22 +126,60 @@ public partial class MainWindow : Window
         ViewModel.SaveCurrentScene();
     }
 
+    private void OnUndoClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.Undo();
+        ViewportPanel.Redraw();
+    }
+
+    private void OnRedoClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.Redo();
+        ViewportPanel.Redraw();
+    }
+
     private async void OnBuildClick(object sender, RoutedEventArgs e)
     {
         await ViewModel.BuildGameAsync();
     }
 
-    private void OnPlayClick(object sender, RoutedEventArgs e)
+    private void OnBuildSettingsClick(object sender, RoutedEventArgs e)
     {
-        ViewModel.TogglePlayGame();
+        string root = ViewModel.ActiveScene.FilePath;
+        if (string.IsNullOrEmpty(root)) root = AppDomain.CurrentDomain.BaseDirectory;
+        var dlg = new BuildSettingsDialog(AppDomain.CurrentDomain.BaseDirectory) { Owner = this };
+        dlg.ShowDialog();
     }
+
+    private void OnLayoutDefaultClick(object sender, RoutedEventArgs e)
+    {
+        ColHierarchy.Width = new GridLength(260);
+        ColInspector.Width = new GridLength(320);
+        RowMain.Height = new GridLength(3, GridUnitType.Star);
+        RowBottom.Height = new GridLength(1.5, GridUnitType.Star);
+    }
+
+    private void OnLayoutWideClick(object sender, RoutedEventArgs e)
+    {
+        ColHierarchy.Width = new GridLength(200);
+        ColInspector.Width = new GridLength(240);
+        RowMain.Height = new GridLength(4, GridUnitType.Star);
+        RowBottom.Height = new GridLength(1, GridUnitType.Star);
+    }
+
+    private void OnLayoutTallClick(object sender, RoutedEventArgs e)
+    {
+        ColHierarchy.Width = new GridLength(340);
+        ColInspector.Width = new GridLength(360);
+        RowMain.Height = new GridLength(2.5, GridUnitType.Star);
+        RowBottom.Height = new GridLength(2, GridUnitType.Star);
+    }
+
+    private void OnPlayClick(object sender, RoutedEventArgs e) => ViewModel.TogglePlayGame();
 
     private void OnStopClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel.IsGameRunning)
-        {
-            ViewModel.TogglePlayGame();
-        }
+        if (ViewModel.IsGameRunning) ViewModel.TogglePlayGame();
     }
 
     private void OnToggle2D3DClick(object sender, RoutedEventArgs e)
@@ -187,8 +248,5 @@ public partial class MainWindow : Window
             "About Game Engine Studio", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    private void OnExitClick(object sender, RoutedEventArgs e)
-    {
-        Close();
-    }
+    private void OnExitClick(object sender, RoutedEventArgs e) => Close();
 }

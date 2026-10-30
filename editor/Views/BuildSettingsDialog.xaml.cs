@@ -1,0 +1,72 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using GameEngine.Editor.Services;
+
+namespace GameEngine.Editor.Views;
+
+public partial class BuildSettingsDialog : Window
+{
+    private readonly BuildService _builder = new();
+    private string _builtExePath = "";
+    private readonly string _workspaceRoot;
+
+    public BuildSettingsDialog(string workspaceRoot)
+    {
+        InitializeComponent();
+        _workspaceRoot = workspaceRoot;
+        _builder.LogReceived += OnLogReceived;
+    }
+
+    private void OnLogReceived(string log)
+    {
+        Dispatcher.Invoke(() =>
+        {
+            BuildLogList.Items.Add(log);
+            BuildLogList.ScrollIntoView(log);
+        });
+    }
+
+    private async void OnBuildClick(object sender, RoutedEventArgs e)
+    {
+        BtnBuild.IsEnabled = false;
+        BuildProgress.Visibility = Visibility.Visible;
+        BuildProgress.IsIndeterminate = true;
+        StatusLabel.Text = "Status: Compiling C17 engine with Ninja...";
+        BuildLogList.Items.Clear();
+
+        string title = TxtGameTitle.Text.Trim();
+        if (string.IsNullOrEmpty(title)) title = "MyAwesomeGame";
+
+        string outDir = Path.Combine(_workspaceRoot, TxtOutputPath.Text.Trim());
+        bool success = await _builder.BuildGameExecutableAsync(_workspaceRoot, outDir, title);
+
+        BuildProgress.IsIndeterminate = false;
+        BuildProgress.Visibility = Visibility.Collapsed;
+        BtnBuild.IsEnabled = true;
+
+        if (success)
+        {
+            _builtExePath = Path.Combine(outDir, $"{title}.exe");
+            StatusLabel.Text = $"Status: Build Succeeded! Ready at {_builtExePath}";
+            BtnRunGame.Visibility = Visibility.Visible;
+            MessageBox.Show($"Oyun derleme işlemi başarıyla tamamlandı!\n\nDosya: {_builtExePath}",
+                "Derleme Tamamlandı", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        else
+        {
+            StatusLabel.Text = "Status: Build Failed! Check compilation log above.";
+        }
+    }
+
+    private void OnRunGameClick(object sender, RoutedEventArgs e)
+    {
+        if (File.Exists(_builtExePath))
+        {
+            Process.Start(new ProcessStartInfo(_builtExePath)
+            {
+                WorkingDirectory = Path.GetDirectoryName(_builtExePath)!
+            });
+        }
+    }
+}

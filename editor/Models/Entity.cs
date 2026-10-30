@@ -10,6 +10,8 @@ public sealed class Entity : INotifyPropertyChanged
     private string _tag = "Untagged";
     private string _layer = "Default";
     private bool _isActive = true;
+    private bool _isVisible = true;
+    private bool _isLocked = false;
     private Entity? _parent;
 
     public uint Id { get; set; }
@@ -38,6 +40,31 @@ public sealed class Entity : INotifyPropertyChanged
     {
         get => _isActive;
         set { if (_isActive != value) { _isActive = value; OnPropertyChanged(); } }
+    }
+
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set { if (_isVisible != value) { _isVisible = value; OnPropertyChanged(); } }
+    }
+
+    public bool IsLocked
+    {
+        get => _isLocked;
+        set { if (_isLocked != value) { _isLocked = value; OnPropertyChanged(); } }
+    }
+
+    public string IconBadge
+    {
+        get
+        {
+            if (HasComponent<CameraComponent>()) return "🎥";
+            if (HasComponent<LightComponent>()) return "💡";
+            if (HasComponent<AudioSourceComponent>()) return "🎵";
+            if (HasComponent<SpriteRendererComponent>()) return "🖼";
+            if (HasComponent<RigidbodyComponent>()) return "📦";
+            return "🔷";
+        }
     }
 
     public TransformComponent Transform { get; } = new();

@@ -81,4 +81,22 @@ public partial class HierarchyView : UserControl
     {
         ViewModel?.DeleteSelectedEntity();
     }
+
+    private void OnCreatePhysicsBodyClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel?.SpawnFromDrop("PhysicsBody", 0, 0);
+    }
+
+    private void OnCreateAudioClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.SelectedEntity != null)
+        {
+            ViewModel.SelectedEntity.Components.Add(new AudioSourceComponent());
+        }
+    }
+
+    private void OnFocusClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel?.FocusCameraOnSelected();
+    }
 }

@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using GameEngine.Editor.Models;
+using GameEngine.Editor.Services;
 using GameEngine.Editor.ViewModels;
 
 namespace GameEngine.Editor.Views;
@@ -13,6 +14,7 @@ public partial class ViewportView : UserControl
     private Point _lastMousePos;
     private bool _isPanning = false;
     private bool _isDraggingEntity = false;
+    private float _dragStartX, _dragStartY;
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
@@ -33,10 +35,10 @@ public partial class ViewportView : UserControl
     public void Redraw()
     {
         if (ViewModel == null || ActualWidth <= 0 || ActualHeight <= 0) return;
-
         UpdateHud();
-        DrawGrid();
-        DrawEntities();
+        ViewportRenderer.DrawGrid(GridCanvas, ViewModel, ActualWidth, ActualHeight);
+        ViewportRenderer.DrawEntities(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
+        ViewportRenderer.DrawGizmos(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
     }
 
     private void UpdateHud()
@@ -45,99 +47,6 @@ public partial class ViewportView : UserControl
         ModeText.Text = ViewModel.Is3DMode ? "3D Perspective Scene" : "2D Orthographic Scene";
         CoordsText.Text = $"Cam: ({ViewModel.CameraX:F1}, {ViewModel.CameraY:F1}) | Zoom: {ViewModel.CameraZoom:F2}x";
         SelectedText.Text = ViewModel.SelectedEntity != null ? $"Selected: {ViewModel.SelectedEntity.Name}" : "Selected: None";
-    }
-
-    private void DrawGrid()
-    {
-        GridCanvas.Children.Clear();
-        if (ViewModel == null) return;
-
-        double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom;
-        double cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
-        double step = 50.0 * ViewModel.CameraZoom;
-        if (step < 15.0) step *= 4.0;
-
-        var minorPen = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255));
-        var axisPenX = new SolidColorBrush(Color.FromArgb(160, 230, 70, 70));
-        var axisPenY = new SolidColorBrush(Color.FromArgb(160, 70, 230, 70));
-
-        for (double x = cx % step; x < ActualWidth; x += step)
-        {
-            var line = new Line { X1 = x, Y1 = 0, X2 = x, Y2 = ActualHeight, Stroke = minorPen, StrokeThickness = 1 };
-            GridCanvas.Children.Add(line);
-        }
-
-        for (double y = cy % step; y < ActualHeight; y += step)
-        {
-            var line = new Line { X1 = 0, Y1 = y, X2 = ActualWidth, Y2 = y, Stroke = minorPen, StrokeThickness = 1 };
-            GridCanvas.Children.Add(line);
-        }
-
-        if (cx >= 0 && cx <= ActualWidth)
-        {
-            GridCanvas.Children.Add(new Line { X1 = cx, Y1 = 0, X2 = cx, Y2 = ActualHeight, Stroke = axisPenY, StrokeThickness = 1.5 });
-        }
-        if (cy >= 0 && cy <= ActualHeight)
-        {
-            GridCanvas.Children.Add(new Line { X1 = 0, Y1 = cy, X2 = ActualWidth, Y2 = cy, Stroke = axisPenX, StrokeThickness = 1.5 });
-        }
-    }
-
-    private void DrawEntities()
-    {
-        EntitiesCanvas.Children.Clear();
-        if (ViewModel == null) return;
-
-        double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom;
-        double cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
-
-        foreach (var ent in ViewModel.ActiveScene.RootEntities)
-        {
-            if (!ent.IsActive) continue;
-
-            double ex = cx + ent.Transform.PositionX * ViewModel.CameraZoom;
-            double ey = cy - ent.Transform.PositionY * ViewModel.CameraZoom;
-            double ew = Math.Max(24.0, 32.0 * ent.Transform.ScaleX * ViewModel.CameraZoom);
-            double eh = Math.Max(24.0, 32.0 * ent.Transform.ScaleY * ViewModel.CameraZoom);
-
-            bool isSelected = (ent == ViewModel.SelectedEntity);
-
-            var rect = new Rectangle
-            {
-                Width = ew,
-                Height = eh,
-                Fill = GetEntityBrush(ent),
-                Stroke = isSelected ? Brushes.Gold : Brushes.WhiteSmoke,
-                StrokeThickness = isSelected ? 2.5 : 1.0,
-                RadiusX = 4,
-                RadiusY = 4,
-                Tag = ent
-            };
-
-            Canvas.SetLeft(rect, ex - ew / 2.0);
-            Canvas.SetTop(rect, ey - eh / 2.0);
-            EntitiesCanvas.Children.Add(rect);
-
-            var label = new TextBlock
-            {
-                Text = ent.Name,
-                Foreground = isSelected ? Brushes.Gold : Brushes.LightGray,
-                FontSize = 11,
-                FontWeight = isSelected ? FontWeights.Bold : FontWeights.Normal
-            };
-            Canvas.SetLeft(label, ex - ew / 2.0);
-            Canvas.SetTop(label, ey + eh / 2.0 + 2);
-            EntitiesCanvas.Children.Add(label);
-        }
-    }
-
-    private static Brush GetEntityBrush(Entity ent)
-    {
-        if (ent.HasComponent<LightComponent>()) return new SolidColorBrush(Color.FromRgb(240, 200, 80));
-        if (ent.HasComponent<CameraComponent>()) return new SolidColorBrush(Color.FromRgb(70, 160, 240));
-        if (ent.HasComponent<RigidbodyComponent>()) return new SolidColorBrush(Color.FromRgb(220, 80, 80));
-        if (ent.HasComponent<SpriteRendererComponent>()) return new SolidColorBrush(Color.FromRgb(80, 200, 140));
-        return new SolidColorBrush(Color.FromRgb(120, 120, 120));
     }
 
     private void OnViewportMouseDown(object sender, MouseButtonEventArgs e)
@@ -155,7 +64,12 @@ public partial class ViewportView : UserControl
             var hit = VisualTreeHelper.HitTest(EntitiesCanvas, _lastMousePos);
             if (hit?.VisualHit is Rectangle rect && rect.Tag is Entity ent)
             {
-                if (ViewModel != null) ViewModel.SelectedEntity = ent;
+                if (ViewModel != null)
+                {
+                    ViewModel.SelectedEntity = ent;
+                    _dragStartX = ent.Transform.PositionX;
+                    _dragStartY = ent.Transform.PositionY;
+                }
                 _isDraggingEntity = true;
                 CaptureMouse();
             }
@@ -181,8 +95,20 @@ public partial class ViewportView : UserControl
         }
         else if (_isDraggingEntity && ViewModel?.SelectedEntity != null)
         {
-            ViewModel.SelectedEntity.Transform.PositionX += (float)(delta.X / ViewModel.CameraZoom);
-            ViewModel.SelectedEntity.Transform.PositionY -= (float)(delta.Y / ViewModel.CameraZoom);
+            float dx = (float)(delta.X / ViewModel.CameraZoom);
+            float dy = (float)(delta.Y / ViewModel.CameraZoom);
+
+            float nx = ViewModel.SelectedEntity.Transform.PositionX + dx;
+            float ny = ViewModel.SelectedEntity.Transform.PositionY - dy;
+
+            if (ViewModel.GridSnap > 0.0f)
+            {
+                nx = MathF.Round(nx / ViewModel.GridSnap) * ViewModel.GridSnap;
+                ny = MathF.Round(ny / ViewModel.GridSnap) * ViewModel.GridSnap;
+            }
+
+            ViewModel.SelectedEntity.Transform.PositionX = nx;
+            ViewModel.SelectedEntity.Transform.PositionY = ny;
             ViewModel.ActiveScene.IsDirty = true;
             Redraw();
         }
@@ -190,6 +116,15 @@ public partial class ViewportView : UserControl
 
     private void OnViewportMouseUp(object sender, MouseButtonEventArgs e)
     {
+        if (_isDraggingEntity && ViewModel?.SelectedEntity != null)
+        {
+            var ent = ViewModel.SelectedEntity;
+            if (_dragStartX != ent.Transform.PositionX || _dragStartY != ent.Transform.PositionY)
+            {
+                ViewModel.History.Execute(new MoveEntityCommand(ent, _dragStartX, _dragStartY, ent.Transform.PositionX, ent.Transform.PositionY));
+            }
+        }
+
         _isPanning = false;
         _isDraggingEntity = false;
         ReleaseMouseCapture();
@@ -198,8 +133,7 @@ public partial class ViewportView : UserControl
     private void OnViewportMouseWheel(object sender, MouseWheelEventArgs e)
     {
         if (ViewModel == null) return;
-        float factor = e.Delta > 0 ? 1.15f : 0.85f;
-        ViewModel.CameraZoom *= factor;
+        ViewModel.CameraZoom *= (e.Delta > 0 ? 1.15f : 0.85f);
         Redraw();
     }
 
@@ -221,8 +155,27 @@ public partial class ViewportView : UserControl
         float worldX = (float)((pt.X - cx) / ViewModel.CameraZoom);
         float worldY = (float)((cy - pt.Y) / ViewModel.CameraZoom);
 
+        if (ViewModel.GridSnap > 0.0f)
+        {
+            worldX = MathF.Round(worldX / ViewModel.GridSnap) * ViewModel.GridSnap;
+            worldY = MathF.Round(worldY / ViewModel.GridSnap) * ViewModel.GridSnap;
+        }
+
         ViewModel.SpawnFromDrop(itemType, worldX, worldY);
         Redraw();
+    }
+
+    private void OnSnapChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ViewModel == null || ComboSnap.SelectedIndex < 0) return;
+        ViewModel.GridSnap = ComboSnap.SelectedIndex switch
+        {
+            1 => 8.0f,
+            2 => 16.0f,
+            3 => 32.0f,
+            4 => 64.0f,
+            _ => 0.0f
+        };
     }
 
     private void OnResetCamClick(object sender, RoutedEventArgs e)

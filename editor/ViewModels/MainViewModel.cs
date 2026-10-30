@@ -33,55 +33,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
         set { _activeScene = value; OnPropertyChanged(); }
     }
 
-    public Entity? SelectedEntity
-    {
-        get => _selectedEntity;
-        set { _selectedEntity = value; OnPropertyChanged(); }
-    }
-
-    public string ActiveTool
-    {
-        get => _activeTool;
-        set { _activeTool = value; OnPropertyChanged(); }
-    }
-
-    public bool Is3DMode
-    {
-        get => _is3DMode;
-        set { _is3DMode = value; OnPropertyChanged(); }
-    }
-
-    public float CameraX
-    {
-        get => _cameraX;
-        set { _cameraX = value; OnPropertyChanged(); }
-    }
-
-    public float CameraY
-    {
-        get => _cameraY;
-        set { _cameraY = value; OnPropertyChanged(); }
-    }
-
-    public float CameraZoom
-    {
-        get => _cameraZoom;
-        set { _cameraZoom = Math.Clamp(value, 0.1f, 10.0f); OnPropertyChanged(); }
-    }
-
+    public Entity? SelectedEntity { get => _selectedEntity; set { _selectedEntity = value; OnPropertyChanged(); } }
+    public string ActiveTool { get => _activeTool; set { _activeTool = value; OnPropertyChanged(); } }
+    public bool Is3DMode { get => _is3DMode; set { _is3DMode = value; OnPropertyChanged(); } }
+    public float CameraX { get => _cameraX; set { _cameraX = value; OnPropertyChanged(); } }
+    public float CameraY { get => _cameraY; set { _cameraY = value; OnPropertyChanged(); } }
+    public float CameraZoom { get => _cameraZoom; set { _cameraZoom = Math.Clamp(value, 0.1f, 10.0f); OnPropertyChanged(); } }
     public bool IsGameRunning => _engineRunner.IsRunning;
+    public bool IsBuilding { get => _isBuilding; set { _isBuilding = value; OnPropertyChanged(); } }
+    public string BuildStatus { get => _buildStatus; set { _buildStatus = value; OnPropertyChanged(); } }
 
-    public bool IsBuilding
-    {
-        get => _isBuilding;
-        set { _isBuilding = value; OnPropertyChanged(); }
-    }
-
-    public string BuildStatus
-    {
-        get => _buildStatus;
-        set { _buildStatus = value; OnPropertyChanged(); }
-    }
+    public HistoryService History { get; } = new();
+    public float GridSnap { get; set; } = 0.0f;
 
     public ObservableCollection<string> ConsoleLogs { get; } = new();
 
@@ -241,7 +204,42 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         SelectedEntity = ent;
+        History.Execute(new CreateEntityCommand(ActiveScene, ent));
         AddLog($"[SCENE] Dropped and spawned '{itemType}' at ({worldX:F1}, {worldY:F1}).");
+    }
+
+    public void Undo()
+    {
+        if (History.CanUndo)
+        {
+            History.Undo();
+            AddLog("[HISTORY] Undo performed.");
+        }
+    }
+
+    public void Redo()
+    {
+        if (History.CanRedo)
+        {
+            History.Redo();
+            AddLog("[HISTORY] Redo performed.");
+        }
+    }
+
+    public void LoadTemplatePlatformer()
+    {
+        ActiveScene = SceneTemplateService.Create2DPlatformerScene();
+        SelectedEntity = null;
+        History.Clear();
+        AddLog("[SCENE] Loaded 2D Platformer template scene.");
+    }
+
+    public void LoadTemplateDungeon()
+    {
+        ActiveScene = SceneTemplateService.CreateDungeonScene();
+        SelectedEntity = null;
+        History.Clear();
+        AddLog("[SCENE] Loaded Top-Down Dungeon template scene.");
     }
 
     private static string DetermineWorkspaceRoot()
