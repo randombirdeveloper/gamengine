@@ -40,6 +40,15 @@ public partial class MainWindow : Window
                 BtnPlay.Background = ViewModel.IsGameRunning ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
                 BtnPlay.ToolTip = ViewModel.IsGameRunning ? "Running (Click to Stop)" : "Play (Ctrl+P)";
             }
+            else if (e.PropertyName == nameof(ViewModel.IsBuilding))
+            {
+                BuildOverlay.Visibility = ViewModel.IsBuilding ? Visibility.Visible : Visibility.Collapsed;
+            }
+            else if (e.PropertyName == nameof(ViewModel.BuildStatus))
+            {
+                TxtBuildOverlayStatus.Text = ViewModel.BuildStatus;
+                TxtBuildOverlayLog.Text = ViewModel.BuildStatus;
+            }
         };
 
         var hotReload = new Services.ScriptHotReloadService();

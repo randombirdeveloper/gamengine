@@ -6,10 +6,12 @@ namespace GameEngine.Editor.Services;
 public sealed class BuildService
 {
     public event Action<string>? LogReceived;
+    public event Action<string>? StepChanged;
 
     public async Task<bool> BuildGameExecutableAsync(string workspaceRoot, string outputDir, string gameName = "MyGame")
     {
         LogReceived?.Invoke($"[BUILD] Starting compilation for {gameName}...");
+        StepChanged?.Invoke("Ninja derleme ortamı taranıyor...");
 
         string ninjaPath = FindNinjaExecutable();
         string buildDir = Path.Combine(workspaceRoot, "build", "ninja-debug");
@@ -19,6 +21,8 @@ public sealed class BuildService
             LogReceived?.Invoke($"[ERROR] Build directory not found: {buildDir}");
             return false;
         }
+
+        StepChanged?.Invoke("C17 ISO kaynak kodları ve SDL3 derleniyor...");
 
         var startInfo = new ProcessStartInfo
         {
@@ -63,6 +67,7 @@ public sealed class BuildService
     private bool PackageGame(string workspaceRoot, string buildDir, string outputDir, string gameName)
     {
         LogReceived?.Invoke($"[PACKAGE] Packaging game files into {outputDir}...");
+        StepChanged?.Invoke("Oyun dosyaları ve VFS varlıkları paketleniyor...");
         Directory.CreateDirectory(outputDir);
 
         string srcExe = Path.Combine(buildDir, "engine_app.exe");

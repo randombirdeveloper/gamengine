@@ -70,7 +70,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _workspaceRoot = DetermineWorkspaceRoot();
         _engineRunner.StateChanged += _ => OnPropertyChanged(nameof(IsGameRunning));
         _engineRunner.OutputReceived += msg => AddLog(msg);
-        _buildService.LogReceived += msg => AddLog(msg);
+        _buildService.LogReceived += msg => { AddLog(msg); if (IsBuilding && !string.IsNullOrWhiteSpace(msg)) BuildStatus = msg; };
+        _buildService.StepChanged += step => { if (IsBuilding) BuildStatus = step; };
         LiveSync.LogReceived += msg => AddLog(msg);
         LiveSync.Start();
 
@@ -189,11 +190,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (IsBuilding) return;
         IsBuilding = true;
-        BuildStatus = "Compiling & Packaging...";
+        BuildStatus = "C17 Ninja motor derleyicisi başlatılıyor...";
         string distDir = Path.Combine(_workspaceRoot, "dist", "GameBuild");
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, "MyAwesomeGame");
         IsBuilding = false;
-        BuildStatus = success ? "Build Succeeded!" : "Build Failed!";
+        BuildStatus = success ? "Derleme Başarıyla Tamamlandı!" : "Derleme Başarısız Oldu!";
         string exePath = Path.Combine(distDir, "MyAwesomeGame.exe");
         var dlg = new BuildResultDialog(success, "MyAwesomeGame", exePath);
         dlg.ShowDialog();

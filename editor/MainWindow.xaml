@@ -252,5 +252,19 @@
                 </StackPanel>
             </Grid>
         </Border>
+
+        <Border Grid.Row="0" Grid.RowSpan="4" x:Name="BuildOverlay" Background="#E60F0F12" Visibility="Collapsed">
+            <Border Background="#1C1C20" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="10" Padding="28" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel HorizontalAlignment="Center">
+                    <Border Width="48" Height="48" CornerRadius="24" Background="#1E3A8A" BorderBrush="#60A5FA" BorderThickness="1.5" Margin="0,0,0,14" HorizontalAlignment="Center">
+                        <TextBlock Text="⚙" Foreground="#93C5FD" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Oyun Paketleniyor ve Derleniyor..." Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="TxtBuildOverlayStatus" Text="C17 Ninja motor derleyicisi çalıştırılıyor..." Foreground="#38BDF8" HorizontalAlignment="Center" FontSize="11" Margin="0,0,0,14"/>
+                    <ProgressBar IsIndeterminate="True" Height="6" Background="#26262B" Foreground="#3B82F6" Width="360" Margin="0,0,0,12"/>
+                    <TextBlock x:Name="TxtBuildOverlayLog" Text="Derleme işlemi devam ediyor..." Foreground="#888890" FontSize="10" FontFamily="Consolas" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="380"/>
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
 </Window>
