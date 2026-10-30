@@ -56,6 +56,7 @@ public sealed class AssetDatabaseService
             ".scene" => Path.Combine(assetsDir, "scenes"),
             ".c" or ".h" or ".lua" or ".cs" => Path.Combine(assetsDir, "scripts"),
             ".mat" or ".material" => Path.Combine(assetsDir, "materials"),
+            ".obj" or ".gltf" or ".glb" or ".blend" or ".fbx" => Path.Combine(assetsDir, "models"),
             ".prefab" => Path.Combine(assetsDir, "prefabs"),
             _ => assetsDir
         };
@@ -64,7 +65,7 @@ public sealed class AssetDatabaseService
     private static void EnsureStandardDirectories(string assetsDir)
     {
         Directory.CreateDirectory(assetsDir);
-        string[] standard = ["materials", "prefabs", "scenes", "scripts", "textures", "audio"];
+        string[] standard = ["materials", "models", "prefabs", "scenes", "scripts", "textures", "audio"];
         foreach (string sub in standard)
         {
             Directory.CreateDirectory(Path.Combine(assetsDir, sub));
@@ -120,6 +121,7 @@ public sealed class AssetDatabaseService
             ".scene" => "Scene",
             ".c" or ".h" or ".lua" or ".cs" => "Script",
             ".mat" or ".material" => "Material",
+            ".obj" or ".gltf" or ".glb" or ".blend" or ".fbx" => "Model",
             ".prefab" => "Prefab",
             ".cfg" or ".json" or ".manifest" => "Config",
             ".glsl" or ".hlsl" or ".vert" or ".frag" => "Shader",
@@ -136,6 +138,7 @@ public sealed class AssetDatabaseService
             "Scene" => "🎬",
             "Script" => "📜",
             "Material" => "🎨",
+            "Model" => "🧊",
             "Prefab" => "📦",
             "Config" => "⚙",
             "Shader" => "✨",
@@ -152,6 +155,7 @@ public sealed class AssetDatabaseService
             "Scene" => "#60A5FA",
             "Script" => "#4ADE80",
             "Material" => "#F472B6",
+            "Model" => "#38BDF8",
             "Prefab" => "#38BDF8",
             "Config" => "#FBBF24",
             "Shader" => "#C084FC",

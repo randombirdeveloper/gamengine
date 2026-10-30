@@ -97,6 +97,10 @@
     - Asset Cooker (.pak Arşivleyici): Unified asset packaging pipeline packing logical directory assets into binary archives.
     - Visual Scripting Serialization (BlueprintSerializer): Binary graph and pin connection round-trip persistence for BlueprintVm.
     - Gameplay Scripting Bridge (GameplayApi): C ABI entity translation, position access, distance checks, and raycasting.
+    - 3D Modeling, Blender Drag-and-Drop & Auto 3D Camera (Mesh3DModels, ModelLoaderService, BlenderImportService, SceneTemplateService): Automatic 60-degree FOV perspective 3D camera auto-spawn, 3D Sandbox project template, Wavefront OBJ and procedural primitive loaders, and direct .blend/.gltf drag-and-drop ingestion with background conversion.
+    - Unity-Style Dual Viewport & Live Camera Preview (Mesh3DRenderer, CameraPreviewRenderer, ViewportView): Free-look 3D Scene View with perspective grid, RGB gizmos, and frustum wireframe; live Game View evaluated in real time from the active Camera entity; and 16:9 Picture-in-Picture (PIP) camera preview overlay.
+    - Inverse Kinematics & Advanced Animation (InverseKinematicsModels, InverseKinematicsSolver): Analytical Two-Bone IK with Law of Cosines, stretch clamping, and pole vector orientation; FABRIK multi-joint solver; Look-At target tracker; and raycast foot terrain alignment.
+    - Model Context Protocol 360-Degree Suite (McpProtocolModels, McpToolRegistry, McpToolExecutor, McpTransformExecutor, McpServerService): Complete JSON-RPC 2.0 MCP server over stdio and Named Pipe (\\.\pipe\AetherGameEngineMcp) exposing 36+ tools, resources, and prompts for live AI scene manipulation and inspection.
 - **Test Metrics**: 246 suites, 629 cases, 589,507 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---

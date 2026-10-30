@@ -117,6 +117,11 @@ public sealed class Scene : INotifyPropertyChanged
         return scene;
     }
 
+    public static Scene CreateDefault3D()
+    {
+        return Services.SceneTemplateService.Create3DSandboxScene();
+    }
+
     private void OnPropertyChanged([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

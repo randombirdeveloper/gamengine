@@ -38,6 +38,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public SelectionService Selection { get; } = new();
     public LiveSyncService LiveSync { get; } = new();
     public HistoryService History { get; } = new();
+    public McpServerService McpServer { get; }
     public Plugins.PluginManager Plugins { get; }
 
     public Entity? SelectedEntity
@@ -82,7 +83,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Plugins = new Plugins.PluginManager(this);
         Plugins.RegisterPlugin(new Plugins.DungeonGeneratorPlugin());
         Plugins.RegisterPlugin(new Plugins.GamePreviewPlugin());
+        McpServer = new McpServerService(this);
+        McpServer.StartNamedPipeServer();
         AddLog("[ENGINE] Studio Editor initialized with Plugin Architecture.");
+        AddLog("[MCP] Model Context Protocol server running on \\\\.\\pipe\\AetherGameEngineMcp");
     }
 
     public void AddLog(string msg)

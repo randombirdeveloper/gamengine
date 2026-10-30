@@ -42,8 +42,18 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <RadioButton x:Name="RbPlatformer" Grid.Column="0" IsChecked="True" GroupName="Templates" Margin="0,0,6,0">
+                <RadioButton x:Name="Rb3DSandbox" Grid.Column="0" IsChecked="True" GroupName="Templates" Margin="0,0,6,0">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
+                        <StackPanel>
+                            <TextBlock Text="🎲 3D Sandbox" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
+                            <TextBlock Text="3D Perspektif kamera, güneş ışığı ve zemin referans ızgarası." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
+                        </StackPanel>
+                    </Border>
+                </RadioButton>
+
+                <RadioButton x:Name="RbPlatformer" Grid.Column="1" GroupName="Templates" Margin="0,0,6,0">
                     <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
                         <StackPanel>
                             <TextBlock Text="🏃 2D Platformer" FontWeight="Bold" Foreground="#34D399" Margin="0,0,0,3"/>
@@ -52,7 +62,7 @@
                     </Border>
                 </RadioButton>
 
-                <RadioButton x:Name="RbDungeon" Grid.Column="1" GroupName="Templates" Margin="0,0,6,0">
+                <RadioButton x:Name="RbDungeon" Grid.Column="2" GroupName="Templates" Margin="0,0,6,0">
                     <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
                         <StackPanel>
                             <TextBlock Text="⚔ Top-Down Dungeon" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,3"/>
@@ -61,7 +71,7 @@
                     </Border>
                 </RadioButton>
 
-                <RadioButton x:Name="RbEmpty" Grid.Column="2" GroupName="Templates">
+                <RadioButton x:Name="RbEmpty" Grid.Column="3" GroupName="Templates">
                     <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
                         <StackPanel>
                             <TextBlock Text="◻ Boş Sahne (Empty)" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,3"/>

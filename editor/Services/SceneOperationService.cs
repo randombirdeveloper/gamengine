@@ -63,6 +63,25 @@ public sealed class SceneOperationService
             ent.Components.Add(new SpriteRendererComponent());
             ent.Components.Add(new ColliderComponent());
         }
+        else if (itemType.EndsWith(".obj", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.EndsWith(".gltf", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.EndsWith(".blend", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.Contains("Mesh3D", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.Contains("Model", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = Path.GetFileNameWithoutExtension(itemType);
+            string meshAssetPath = itemType;
+            if (itemType.EndsWith(".blend", StringComparison.OrdinalIgnoreCase))
+            {
+                string? convertedPath = BlenderImportService.ConvertBlendToGltf(itemType, Path.GetDirectoryName(itemType) ?? "");
+                if (!string.IsNullOrEmpty(convertedPath)) meshAssetPath = convertedPath;
+            }
+            ent.Components.Add(new Mesh3DComponent { MeshPath = meshAssetPath });
+            ent.Components.Add(new Material3DComponent());
+            ent.Components.Add(new ColliderComponent { ShapeType = "Box3D", SizeX = 1.0f, SizeY = 1.0f });
+        }
 
         history.Execute(new CreateEntityCommand(scene, ent));
         return ent;
@@ -85,6 +104,9 @@ public sealed class SceneOperationService
             GoldPickupComponent gp => new GoldPickupComponent { Amount = gp.Amount, IsCollected = gp.IsCollected },
             BowComponent bw => new BowComponent { Ammo = bw.Ammo, Damage = bw.Damage, ArrowSpeed = bw.ArrowSpeed },
             ArmorComponent ar => new ArmorComponent { ArmorType = ar.ArmorType, Defense = ar.Defense, Durability = ar.Durability },
+            Mesh3DComponent m => new Mesh3DComponent { MeshPath = m.MeshPath, PrimitiveType = m.PrimitiveType, IsWireframe = m.IsWireframe, CastShadows = m.CastShadows, ReceiveShadows = m.ReceiveShadows, TintColorHex = m.TintColorHex },
+            Material3DComponent mat => new Material3DComponent { AlbedoColorHex = mat.AlbedoColorHex, Roughness = mat.Roughness, Metallic = mat.Metallic, NormalMapPath = mat.NormalMapPath, EmissiveColorHex = mat.EmissiveColorHex, EmissiveIntensity = mat.EmissiveIntensity },
+            InverseKinematicsComponent ik => new InverseKinematicsComponent { SolverType = ik.SolverType, TargetEntityName = ik.TargetEntityName, TargetPositionX = ik.TargetPositionX, TargetPositionY = ik.TargetPositionY, TargetPositionZ = ik.TargetPositionZ, PoleVectorEntityName = ik.PoleVectorEntityName, PoleVectorX = ik.PoleVectorX, PoleVectorY = ik.PoleVectorY, PoleVectorZ = ik.PoleVectorZ, Weight = ik.Weight, ChainLength = ik.ChainLength, MaxIterations = ik.MaxIterations, Tolerance = ik.Tolerance, EnableGroundAlignment = ik.EnableGroundAlignment, GroundOffset = ik.GroundOffset },
             _ => null
         };
     }

@@ -8,8 +8,58 @@ public static class SceneTemplateService
     {
         var scene = new Scene { Name = name };
         var camera = scene.CreateEntity("Main Camera");
+        camera.Transform.PositionX = 0.0f;
+        camera.Transform.PositionY = 3.0f;
         camera.Transform.PositionZ = -10.0f;
-        camera.Components.Add(new CameraComponent());
+        camera.Transform.RotationX = 15.0f;
+        camera.Components.Add(new CameraComponent { Projection = "Perspective", FovOrSize = 60.0f, NearPlane = 0.1f, FarPlane = 1000.0f });
+
+        var light = scene.CreateEntity("Sun Light");
+        light.Transform.PositionY = 100.0f;
+        light.Transform.RotationX = 45.0f;
+        light.Transform.RotationY = -30.0f;
+        light.Components.Add(new LightComponent { LightType = "Directional", Intensity = 1.0f, ColorHex = "#FFFFEE" });
+
+        scene.IsDirty = false;
+        return scene;
+    }
+
+    public static Scene Create3DSandboxScene(string name = "Sandbox3D")
+    {
+        var scene = new Scene { Name = name };
+
+        var camera = scene.CreateEntity("Main Camera 3D");
+        camera.Transform.PositionX = 0.0f;
+        camera.Transform.PositionY = 3.0f;
+        camera.Transform.PositionZ = -10.0f;
+        camera.Transform.RotationX = 15.0f;
+        camera.Components.Add(new CameraComponent { Projection = "Perspective", FovOrSize = 60.0f, NearPlane = 0.1f, FarPlane = 1000.0f });
+
+        var sun = scene.CreateEntity("Directional Sun");
+        sun.Transform.PositionY = 100.0f;
+        sun.Transform.RotationX = 50.0f;
+        sun.Transform.RotationY = -30.0f;
+        sun.Components.Add(new LightComponent { LightType = "Directional", Intensity = 1.2f, ColorHex = "#FFF8E7" });
+
+        var ground = scene.CreateEntity("Ground_Plane_3D");
+        ground.Transform.PositionX = 0.0f;
+        ground.Transform.PositionY = 0.0f;
+        ground.Transform.PositionZ = 0.0f;
+        ground.Transform.ScaleX = 20.0f;
+        ground.Transform.ScaleY = 0.2f;
+        ground.Transform.ScaleZ = 20.0f;
+        ground.Components.Add(new Mesh3DComponent { PrimitiveType = "Plane", TintColorHex = "#334155" });
+        ground.Components.Add(new Material3DComponent { AlbedoColorHex = "#223042", Roughness = 0.8f });
+        ground.Components.Add(new ColliderComponent { ShapeType = "Box3D", SizeX = 20.0f, SizeY = 0.2f });
+
+        var cube = scene.CreateEntity("Sample_Cube_3D");
+        cube.Transform.PositionX = 0.0f;
+        cube.Transform.PositionY = 1.0f;
+        cube.Transform.PositionZ = 0.0f;
+        cube.Components.Add(new Mesh3DComponent { PrimitiveType = "Cube", TintColorHex = "#38BDF8" });
+        cube.Components.Add(new Material3DComponent { AlbedoColorHex = "#38BDF8", Roughness = 0.3f, Metallic = 0.2f });
+        cube.Components.Add(new ColliderComponent { ShapeType = "Box3D", SizeX = 1.0f, SizeY = 1.0f });
+
         scene.IsDirty = false;
         return scene;
     }

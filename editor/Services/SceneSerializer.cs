@@ -101,6 +101,13 @@ public sealed class EntityDto
     public int? GoldVal { get; set; }
     public int? BowAmmo { get; set; }
     public string? ArmorType { get; set; }
+    public string? MeshPath { get; set; }
+    public string? MeshPrimitive { get; set; }
+    public string? MaterialColor { get; set; }
+    public float? MaterialRoughness { get; set; }
+    public float? MaterialMetallic { get; set; }
+    public string? IkType { get; set; }
+    public string? IkTarget { get; set; }
 
     public static EntityDto FromEntity(Entity ent)
     {
@@ -125,6 +132,9 @@ public sealed class EntityDto
         if (ent.GetComponent<GoldPickupComponent>() is GoldPickupComponent gp) { dto.GoldVal = gp.Amount; }
         if (ent.GetComponent<BowComponent>() is BowComponent bw) { dto.BowAmmo = bw.Ammo; }
         if (ent.GetComponent<ArmorComponent>() is ArmorComponent ar) { dto.ArmorType = ar.ArmorType; }
+        if (ent.GetComponent<Mesh3DComponent>() is Mesh3DComponent m) { dto.MeshPath = m.MeshPath; dto.MeshPrimitive = m.PrimitiveType; }
+        if (ent.GetComponent<Material3DComponent>() is Material3DComponent mat) { dto.MaterialColor = mat.AlbedoColorHex; dto.MaterialRoughness = mat.Roughness; dto.MaterialMetallic = mat.Metallic; }
+        if (ent.GetComponent<InverseKinematicsComponent>() is InverseKinematicsComponent ik) { dto.IkType = ik.SolverType; dto.IkTarget = ik.TargetEntityName; }
         return dto;
     }
 
@@ -148,6 +158,9 @@ public sealed class EntityDto
         if (GoldVal.HasValue) ent.Components.Add(new GoldPickupComponent { Amount = GoldVal.Value });
         if (BowAmmo.HasValue) ent.Components.Add(new BowComponent { Ammo = BowAmmo.Value });
         if (!string.IsNullOrEmpty(ArmorType)) ent.Components.Add(new ArmorComponent { ArmorType = ArmorType });
+        if (!string.IsNullOrEmpty(MeshPath)) ent.Components.Add(new Mesh3DComponent { MeshPath = MeshPath, PrimitiveType = MeshPrimitive ?? "Custom" });
+        if (!string.IsNullOrEmpty(MaterialColor)) ent.Components.Add(new Material3DComponent { AlbedoColorHex = MaterialColor, Roughness = MaterialRoughness ?? 0.5f, Metallic = MaterialMetallic ?? 0.0f });
+        if (!string.IsNullOrEmpty(IkType)) ent.Components.Add(new InverseKinematicsComponent { SolverType = IkType, TargetEntityName = IkTarget ?? "IK_Target" });
         return ent;
     }
 }

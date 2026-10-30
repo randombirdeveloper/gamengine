@@ -33,13 +33,38 @@ public partial class ViewportView : UserControl
 
     public void Redraw()
     {
-        if (ViewModel == null || ActualWidth <= 0 || ActualHeight <= 0 || _isGameTab) return;
-        ViewportRenderer.DrawGrid(GridCanvas, ViewModel, ActualWidth, ActualHeight);
-        ViewportRenderer.DrawEntities(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
-        TilemapRenderer.DrawTilemaps(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
-        ParticleRenderer.DrawParticles(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
-        NavMeshRenderer.DrawNavMesh(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
-        GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
+        if (ViewModel == null || ActualWidth <= 0 || ActualHeight <= 0) return;
+        if (_isGameTab)
+        {
+            var activeCamera = CameraPreviewRenderer.FindActiveCamera(ViewModel.ActiveScene);
+            if (activeCamera != null)
+            {
+                CameraPreviewRenderer.RenderLiveCameraView(GameCanvas, ViewModel.ActiveScene, activeCamera, ActualWidth, ActualHeight);
+            }
+            return;
+        }
+
+        if (ViewModel.Is3DMode)
+        {
+            GridCanvas.Children.Clear();
+            var viewerCameraPos = new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -10.0f);
+            Mesh3DRenderer.Render3DScene(EntitiesCanvas, ViewModel.ActiveScene, viewerCameraPos, 0.0f, 15.0f, 60.0f, ActualWidth, ActualHeight, ViewModel.SelectedEntity);
+            GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
+        }
+        else
+        {
+            ViewportRenderer.DrawGrid(GridCanvas, ViewModel, ActualWidth, ActualHeight);
+            ViewportRenderer.DrawEntities(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
+            TilemapRenderer.DrawTilemaps(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
+            ParticleRenderer.DrawParticles(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
+            NavMeshRenderer.DrawNavMesh(EntitiesCanvas, ViewModel, ActualWidth, ActualHeight);
+            GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
+        }
+
+        if (ViewModel.SelectedEntity?.HasComponent<CameraComponent>() == true)
+        {
+            CameraPreviewRenderer.RenderCameraPipOverlay(GizmoCanvas, ViewModel.ActiveScene, ViewModel.SelectedEntity, ActualWidth, ActualHeight);
+        }
     }
 
     private void OnViewportMouseDown(object sender, MouseButtonEventArgs e)
@@ -54,35 +79,6 @@ public partial class ViewportView : UserControl
         if (e.ChangedButton == MouseButton.Left) HandleLeftMouseDown(_lastMousePos);
     }
 
-    private Entity? FindEntityAt(Point mousePos, float wx, float wy)
-    {
-        if (ViewModel == null) return null;
-        HitTestResult result = VisualTreeHelper.HitTest(EntitiesCanvas, mousePos);
-        DependencyObject? d = result?.VisualHit;
-        while (d != null && d != EntitiesCanvas)
-        {
-            if (d is FrameworkElement fe && fe.Tag is Entity e) return e;
-            d = VisualTreeHelper.GetParent(d);
-        }
-        foreach (var ent in ViewModel.ActiveScene.RootEntities)
-        {
-            float hw = 24.0f, hh = 20.0f;
-            if (ent.GetComponent<ColliderComponent>() is ColliderComponent col && col.SizeX > 0 && col.SizeY > 0)
-            {
-                hw = Math.Max(hw, col.SizeX * 0.5f * Math.Abs(ent.Transform.ScaleX));
-                hh = Math.Max(hh, col.SizeY * 0.5f * Math.Abs(ent.Transform.ScaleY));
-            }
-            else
-            {
-                bool isPlat = ent.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase);
-                hw = Math.Max(hw, (isPlat ? 160.0f : 32.0f) * 0.5f * Math.Abs(ent.Transform.ScaleX));
-                hh = Math.Max(hh, 32.0f * 0.5f * Math.Abs(ent.Transform.ScaleY));
-            }
-            if (wx >= ent.Transform.PositionX - hw && wx <= ent.Transform.PositionX + hw && wy >= ent.Transform.PositionY - hh && wy <= ent.Transform.PositionY + hh) return ent;
-        }
-        return null;
-    }
-
     private void HandleLeftMouseDown(Point mousePos)
     {
         if (ViewModel == null) return;
@@ -90,7 +86,7 @@ public partial class ViewportView : UserControl
         float wx = (float)((mousePos.X - cx) / ViewModel.CameraZoom), wy = (float)((cy - mousePos.Y) / ViewModel.CameraZoom);
         if (ViewModel.SelectedEntity != null && CheckGizmoHit(mousePos, cx, cy)) return;
 
-        Entity? hit = FindEntityAt(mousePos, wx, wy);
+        Entity? hit = ViewportPicker.FindEntityAt(EntitiesCanvas, ViewModel, mousePos, wx, wy);
         if (hit != null)
         {
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.ToggleSelect(hit); else ViewModel.SelectedEntity = hit;
@@ -198,23 +194,10 @@ public partial class ViewportView : UserControl
         _dragMode = DragMode.None; ReleaseMouseCapture(); Redraw();
     }
 
-    private void OpenContextMenu(Point pos)
+    private void OpenContextMenu(Point mousePos)
     {
         if (ViewModel == null) return;
-        double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
-        float wx = (float)((pos.X - cx) / ViewModel.CameraZoom), wy = (float)((cy - pos.Y) / ViewModel.CameraZoom);
-        var menu = new ContextMenu();
-        void Add(string h, Action a) { var item = new MenuItem { Header = h }; item.Click += (_, _) => a(); menu.Items.Add(item); }
-        Add("Create 2D Sprite", () => ViewModel.SpawnFromDrop("Sprite_New", wx, wy));
-        Add("Create Platform", () => ViewModel.SpawnFromDrop("Floor_Platform", wx, wy));
-        Add("Create Player", () => ViewModel.SpawnFromDrop("Player", wx, wy));
-        Add("Create Point Light", () => ViewModel.SpawnFromDrop("Point Light", wx, wy));
-        Add("Create Camera", () => ViewModel.SpawnFromDrop("Camera", wx, wy));
-        menu.Items.Add(new Separator());
-        Add("Duplicate (Ctrl+D)", () => ViewModel.DuplicateSelectedEntity());
-        Add("Delete (Del)", () => ViewModel.DeleteSelectedEntity());
-        Add("Focus (F)", () => ViewModel.FocusCameraOnSelected());
-        menu.IsOpen = true;
+        ViewportContextMenu.Show(this, ViewModel, mousePos, ActualWidth, ActualHeight);
     }
 
     private void OnViewportKeyDown(object sender, KeyEventArgs e)

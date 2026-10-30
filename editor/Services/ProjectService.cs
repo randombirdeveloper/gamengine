@@ -12,6 +12,7 @@ public static class ProjectService
         Directory.CreateDirectory(fullProjectPath);
         Directory.CreateDirectory(Path.Combine(fullProjectPath, "data", "scenes"));
         Directory.CreateDirectory(Path.Combine(fullProjectPath, "data", "assets"));
+        Directory.CreateDirectory(Path.Combine(fullProjectPath, "data", "assets", "models"));
         Directory.CreateDirectory(Path.Combine(fullProjectPath, "data", "scripts"));
         Directory.CreateDirectory(Path.Combine(fullProjectPath, "data", "configs"));
 
@@ -31,9 +32,10 @@ public static class ProjectService
 
         Scene initialScene = templateType switch
         {
+            "3D Sandbox" => SceneTemplateService.Create3DSandboxScene(),
             "2D Platformer" => SceneTemplateService.Create2DPlatformerScene(),
             "Top-Down Dungeon" => SceneTemplateService.CreateDungeonScene(),
-            _ => Scene.CreateDefault2D()
+            _ => SceneTemplateService.CreateEmptyScene()
         };
         initialScene.Name = "main";
         string scenePath = Path.Combine(fullProjectPath, "data", "scenes", "main.scene");

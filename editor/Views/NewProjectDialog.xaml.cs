@@ -70,8 +70,9 @@ public partial class NewProjectDialog : Window
             }
         }
 
-        string template = "2D Platformer";
-        if (RbDungeon.IsChecked == true) template = "Top-Down Dungeon";
+        string template = "3D Sandbox";
+        if (RbPlatformer.IsChecked == true) template = "2D Platformer";
+        else if (RbDungeon.IsChecked == true) template = "Top-Down Dungeon";
         else if (RbEmpty.IsChecked == true) template = "Empty Scene";
 
         try

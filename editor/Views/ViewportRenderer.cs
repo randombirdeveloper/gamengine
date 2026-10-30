@@ -62,6 +62,7 @@ public static class ViewportRenderer
 
             if (ent.HasComponent<CameraComponent>()) DrawCameraEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
             else if (ent.HasComponent<LightComponent>()) DrawLightEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
+            else if (ent.HasComponent<Mesh3DComponent>()) DrawMesh3DBadge(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
             else if (ent.HasComponent<DestructibleWallComponent>()) DrawDestructibleWall(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
             else if (ent.HasComponent<ChestComponent>()) DrawChestEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
             else if (ent.HasComponent<EnemyComponent>()) DrawEnemyEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
@@ -70,6 +71,22 @@ public static class ViewportRenderer
         }
 
         ViewportPostProcess.RenderVignette(canvas, width, height);
+    }
+
+    private static void DrawMesh3DBadge(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
+    {
+        double sz = Math.Clamp(36.0 * zoom, 28.0, 100.0);
+        var b = new Border
+        {
+            Width = sz, Height = sz, CornerRadius = new CornerRadius(4),
+            Background = new SolidColorBrush(Color.FromRgb(30, 58, 138)),
+            BorderBrush = isSelected ? SelectionCyan : new SolidColorBrush(Color.FromRgb(56, 189, 248)),
+            BorderThickness = new Thickness(isSelected ? 2 : 1), Tag = ent,
+            Child = new TextBlock { Text = "3D", FontSize = 9, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+        };
+        Canvas.SetLeft(b, ex - sz / 2.0); Canvas.SetTop(b, ey - sz / 2.0);
+        canvas.Children.Add(b);
+        if (isSelected) { DrawSelectionBox(canvas, ex, ey, sz, sz); DrawLabel(canvas, ent.Name, ex, ey + sz / 2.0 + 6); }
     }
 
     private static void DrawDestructibleWall(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
