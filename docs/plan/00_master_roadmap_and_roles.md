@@ -60,6 +60,7 @@ flowchart TD
 | **Phase 6** | [`06_phase6_2d_engine_systems_and_physics.md`](./06_phase6_2d_engine_systems_and_physics.md) | Instanced `SpriteBatchPass`, chunk-culled `TilemapPass`, localized `UiCanvasPass`, fixed-step `Physics2D` |
 | **Phase 7** | [`07_phase7_tools_qa_and_2d_vertical_slice.md`](./07_phase7_tools_qa_and_2d_vertical_slice.md) | Input replay determinism, localized profiler HUD, 100k-entity stress/OOM sweeps, playable 2D reference demo |
 | **Phase 8** | [`08_phase8_3d_expansion_architecture_plan.md`](./08_phase8_3d_expansion_architecture_plan.md) | Plug-in `Mesh3DLoader`, `StaticMeshPass`, `ForwardPbrPass`, `ShadowPass`, and `Physics3D` with zero core edits |
+| **Phase 9** | [`09_phase9_engine_editor_unification.md`](./09_phase9_engine_editor_unification.md) | WPF editor hosts `engine.dll` in-process: one ECS scene, one renderer, one game runtime, engine-side Undo/Play, parity-tested standalone build |
 
 ---
 
