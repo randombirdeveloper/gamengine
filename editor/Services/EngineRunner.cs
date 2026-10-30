@@ -16,7 +16,8 @@ public sealed class EngineRunner
     {
         if (IsRunning) { return false; }
 
-        string exePath = Path.Combine(workspaceRoot, "build", "ninja-debug", "engine_app.exe");
+        string root = ResolveEngineRoot(workspaceRoot);
+        string exePath = Path.Combine(root, "build", "ninja-debug", "engine_app.exe");
         if (!File.Exists(exePath))
         {
             string alt = Path.Combine(workspaceRoot, "dist", "GameBuild", "MyAwesomeGame.exe");
@@ -76,5 +77,13 @@ public sealed class EngineRunner
         {
             OutputReceived?.Invoke($"[STOP EXCEPTION] {ex.Message}");
         }
+    }
+
+    private static string ResolveEngineRoot(string root)
+    {
+        if (File.Exists(Path.Combine(root, "build", "ninja-debug", "engine_app.exe"))) return root;
+        string? parent = Path.GetDirectoryName(root);
+        if (parent != null && File.Exists(Path.Combine(parent, "build", "ninja-debug", "engine_app.exe"))) return parent;
+        return root;
     }
 }

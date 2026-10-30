@@ -99,10 +99,12 @@ public partial class MainWindow : Window
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { ViewModel.SaveCurrentScene(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D) { ViewModel.DuplicateSelectedEntity(); ViewportPanel.Redraw(); e.Handled = true; }
+        else if (e.Key == Key.F6) { ViewModel.LaunchStandaloneGame(); e.Handled = true; }
         else if (e.Key == Key.Delete) { ViewModel.DeleteSelectedEntity(); ViewportPanel.Redraw(); e.Handled = true; }
     }
 
     private void OnPlayClick(object sender, RoutedEventArgs e) => ViewModel.TogglePlayGame();
+    private void OnRunStandaloneClick(object sender, RoutedEventArgs e) => ViewModel.LaunchStandaloneGame();
     private void OnPauseClick(object sender, RoutedEventArgs e) => ViewModel.AddLog("[SIMULATION] Simulation paused.");
     private void OnStopClick(object sender, RoutedEventArgs e) { if (ViewModel.IsPlayingInEditor || ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); }
     private void OnStepFrameClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene.IsDirty = true; ViewportPanel.Redraw(); ViewModel.AddLog("[SIMULATION] Stepped 1 frame."); }

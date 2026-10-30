@@ -27,20 +27,20 @@ public static class GameSimulationRenderer
         bool isDungeonScene)
     {
         canvas.Children.Clear();
-        double canvasWidth = canvas.ActualWidth;
-        double canvasHeight = canvas.ActualHeight;
-        if (canvasWidth <= 0 || canvasHeight <= 0) return;
+        double screenWidth = canvas.ActualWidth;
+        double screenHeight = canvas.ActualHeight;
+        if (screenWidth <= 0 || screenHeight <= 0) return;
 
         if (is3DScene)
         {
-            Render3DMode(canvas, scene, hero, canvasWidth, canvasHeight);
+            Render3DMode(canvas, scene, hero, screenWidth, screenHeight);
             return;
         }
 
         Render2DMode(
             canvas, scene, hero, arrows, texts, pulseTime,
             level, heroHp, heroMaxHp, gold, ammo, potions, weaponTier,
-            isDungeonScene, canvasWidth, canvasHeight);
+            isDungeonScene, screenWidth, screenHeight);
     }
 
     private static void Render3DMode(Canvas canvas, Scene scene, Entity hero, double screenWidth, double screenHeight)
@@ -85,16 +85,15 @@ public static class GameSimulationRenderer
         double screenWidth,
         double screenHeight)
     {
-        var (c1, c2, _) = GetBiomeColors(level);
-        var bg = new Rectangle { Width = screenWidth, Height = screenHeight, Fill = new SolidColorBrush(c1) };
-        canvas.Children.Add(bg);
+        var blackBg = new Rectangle { Width = screenWidth, Height = screenHeight, Fill = new SolidColorBrush(Color.FromRgb(7, 5, 9)) };
+        canvas.Children.Add(blackBg);
 
         double cameraCenterX = screenWidth / 2.0 - hero.Transform.PositionX;
         double cameraCenterY = screenHeight / 2.0 + hero.Transform.PositionY;
 
         if (isDungeonScene)
         {
-            RenderFloorCheckerboard(canvas, cameraCenterX, cameraCenterY, screenWidth, screenHeight, c1, c2);
+            RenderFloorCheckerboard(canvas, cameraCenterX, cameraCenterY, screenWidth, screenHeight, level);
         }
 
         foreach (var entity in scene.RootEntities)
@@ -106,6 +105,11 @@ public static class GameSimulationRenderer
         }
 
         GameSimulationHudRenderer.RenderHeroAvatar(canvas, hero, cameraCenterX, cameraCenterY);
+
+        if (isDungeonScene)
+        {
+            RenderTorchRadialLighting(canvas, screenWidth, screenHeight);
+        }
 
         foreach (var arrow in arrows)
         {
@@ -128,20 +132,26 @@ public static class GameSimulationRenderer
             isDungeonScene, screenWidth, screenHeight);
     }
 
-    private static void RenderFloorCheckerboard(Canvas canvas, double cx, double cy, double sw, double sh, Color c1, Color c2)
+    private static void RenderFloorCheckerboard(Canvas canvas, double cx, double cy, double sw, double sh, int level)
     {
-        int startX = (int)((-cx) / 32) - 1;
-        int endX = (int)((sw - cx) / 32) + 1;
-        int startY = (int)((-cy) / 32) - 1;
-        int endY = (int)((sh - cy) / 32) + 1;
-        var brush2 = new SolidColorBrush(c2);
+        int minX = (int)((-cx) / 32) - 1;
+        int maxX = (int)((sw - cx) / 32) + 1;
+        int minY = (int)((-cy) / 32) - 1;
+        int maxY = (int)((sh - cy) / 32) + 1;
 
-        for (int y = startY; y <= endY; y++)
+        var brush1 = new SolidColorBrush(Color.FromRgb(25, 27, 34));
+        var brush2 = new SolidColorBrush(Color.FromRgb(36, 39, 49));
+
+        for (int y = minY; y <= maxY; y++)
         {
-            for (int x = startX; x <= endX; x++)
+            for (int x = minX; x <= maxX; x++)
             {
-                if ((x + y) % 2 != 0) continue;
-                var tile = new Rectangle { Width = 32, Height = 32, Fill = brush2 };
+                var tile = new Rectangle
+                {
+                    Width = 32,
+                    Height = 32,
+                    Fill = ((x + y) % 2 == 0) ? brush1 : brush2
+                };
                 Canvas.SetLeft(tile, cx + x * 32);
                 Canvas.SetTop(tile, cy + y * 32);
                 canvas.Children.Add(tile);
@@ -149,22 +159,34 @@ public static class GameSimulationRenderer
         }
     }
 
+    private static void RenderTorchRadialLighting(Canvas canvas, double sw, double sh)
+    {
+        var gradient = new RadialGradientBrush
+        {
+            Center = new Point(0.5, 0.5),
+            GradientOrigin = new Point(0.5, 0.5),
+            RadiusX = 0.5,
+            RadiusY = 0.5
+        };
+        gradient.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.0));
+        gradient.GradientStops.Add(new GradientStop(Color.FromArgb(40, 0, 0, 0), 0.4));
+        gradient.GradientStops.Add(new GradientStop(Color.FromArgb(160, 0, 0, 0), 0.75));
+        gradient.GradientStops.Add(new GradientStop(Color.FromArgb(235, 5, 3, 7), 1.0));
+
+        var vignette = new Rectangle
+        {
+            Width = sw,
+            Height = sh,
+            Fill = gradient,
+            IsHitTestVisible = false
+        };
+        Canvas.SetLeft(vignette, 0);
+        Canvas.SetTop(vignette, 0);
+        canvas.Children.Add(vignette);
+    }
+
     private static void RenderSceneEntity(Canvas canvas, Entity entity, double sx, double sy, float pulse, bool isDungeon)
     {
-        if (entity.Name.Contains("Torch") || entity.HasComponent<LightComponent>())
-        {
-            var torchGlow = new Ellipse
-            {
-                Width = 96,
-                Height = 96,
-                Fill = new RadialGradientBrush(Color.FromArgb(45, 251, 191, 36), Colors.Transparent)
-            };
-            Canvas.SetLeft(torchGlow, sx - 48);
-            Canvas.SetTop(torchGlow, sy - 48);
-            canvas.Children.Add(torchGlow);
-            return;
-        }
-
         if (entity.Name.Contains("Portal"))
         {
             byte glow = (byte)(180 + MathF.Sin(pulse) * 60);
@@ -215,18 +237,61 @@ public static class GameSimulationRenderer
         {
             float pw = (col?.SizeX ?? 120.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);
             float ph = (col?.SizeY ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleY);
-            var border = new Border
-            {
-                Width = pw,
-                Height = ph,
-                Background = isDungeon ? new SolidColorBrush(Color.FromRgb(139, 37, 24)) : new SolidColorBrush(Color.FromRgb(30, 41, 59)),
-                BorderBrush = isDungeon ? new SolidColorBrush(Color.FromRgb(45, 12, 8)) : new SolidColorBrush(Color.FromRgb(34, 197, 94)),
-                BorderThickness = new Thickness(isDungeon ? 2 : 0, isDungeon ? 2 : 3, isDungeon ? 2 : 0, isDungeon ? 2 : 0)
-            };
-            Canvas.SetLeft(border, sx - pw / 2.0);
-            Canvas.SetTop(border, sy - ph / 2.0);
-            canvas.Children.Add(border);
+            RenderBrickWallBlock(canvas, sx, sy, pw, ph);
         }
+    }
+
+    private static void RenderBrickWallBlock(Canvas canvas, double sx, double sy, float width, float height)
+    {
+        var wallContainer = new Canvas { Width = width, Height = height, ClipToBounds = true };
+        int tilesX = (int)MathF.Ceiling(width / 32.0f);
+        int tilesY = (int)MathF.Ceiling(height / 32.0f);
+
+        var brickBrush = new SolidColorBrush(Color.FromRgb(140, 46, 34));
+        var mortarBrush = new SolidColorBrush(Color.FromRgb(43, 13, 10));
+        var highlightBrush = new SolidColorBrush(Color.FromRgb(171, 60, 46));
+
+        for (int ty = 0; ty < tilesY; ty++)
+        {
+            for (int tx = 0; tx < tilesX; tx++)
+            {
+                double bx = tx * 32;
+                double by = ty * 32;
+                var baseRect = new Rectangle { Width = 32, Height = 32, Fill = brickBrush };
+                Canvas.SetLeft(baseRect, bx);
+                Canvas.SetTop(baseRect, by);
+                wallContainer.Children.Add(baseRect);
+
+                var horizMortar = new Rectangle { Width = 32, Height = 2, Fill = mortarBrush };
+                Canvas.SetLeft(horizMortar, bx);
+                Canvas.SetTop(horizMortar, by + 15);
+                wallContainer.Children.Add(horizMortar);
+
+                var topVertMortar = new Rectangle { Width = 2, Height = 15, Fill = mortarBrush };
+                Canvas.SetLeft(topVertMortar, bx + 15);
+                Canvas.SetTop(topVertMortar, by);
+                wallContainer.Children.Add(topVertMortar);
+
+                var botLeftMortar = new Rectangle { Width = 1, Height = 15, Fill = mortarBrush };
+                Canvas.SetLeft(botLeftMortar, bx);
+                Canvas.SetTop(botLeftMortar, by + 17);
+                wallContainer.Children.Add(botLeftMortar);
+
+                var botRightMortar = new Rectangle { Width = 1, Height = 15, Fill = mortarBrush };
+                Canvas.SetLeft(botRightMortar, bx + 31);
+                Canvas.SetTop(botRightMortar, by + 17);
+                wallContainer.Children.Add(botRightMortar);
+
+                var highlight = new Rectangle { Width = 32, Height = 1, Fill = highlightBrush };
+                Canvas.SetLeft(highlight, bx);
+                Canvas.SetTop(highlight, by);
+                wallContainer.Children.Add(highlight);
+            }
+        }
+
+        Canvas.SetLeft(wallContainer, sx - width / 2.0);
+        Canvas.SetTop(wallContainer, sy - height / 2.0);
+        canvas.Children.Add(wallContainer);
     }
 
     private static void RenderEnemySprite(Canvas canvas, EnemyComponent enemy, double sx, double sy)
@@ -253,13 +318,4 @@ public static class GameSimulationRenderer
         Canvas.SetTop(body, sy - size / 2.0);
         canvas.Children.Add(body);
     }
-
-    private static (Color, Color, Color) GetBiomeColors(int level) => ((level - 1) / 4) switch
-    {
-        0 => (Color.FromRgb(24, 27, 34), Color.FromRgb(34, 38, 48), Color.FromRgb(139, 37, 24)),
-        1 => (Color.FromRgb(48, 16, 8), Color.FromRgb(64, 24, 12), Color.FromRgb(160, 40, 20)),
-        2 => (Color.FromRgb(16, 32, 48), Color.FromRgb(24, 44, 64), Color.FromRgb(48, 96, 140)),
-        3 => (Color.FromRgb(16, 36, 16), Color.FromRgb(24, 48, 24), Color.FromRgb(32, 100, 32)),
-        _ => (Color.FromRgb(22, 12, 32), Color.FromRgb(32, 18, 44), Color.FromRgb(80, 24, 110))
-    };
 }

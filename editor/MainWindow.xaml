@@ -166,6 +166,12 @@
                         <ComboBoxItem Content="Foreground Layer"/>
                         <ComboBoxItem Content="Collision Layer"/>
                     </ComboBox>
+                    <Button x:Name="BtnRunStandalone" Background="#1E3A5F" BorderBrush="#2563EB" Padding="10,4" Margin="0,0,6,0" ToolTip="Run Standalone C17 / SDL3 Game (F6)" Click="OnRunStandaloneClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource GeoPlay}" Fill="#60A5FA" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Run Standalone (C17)" Foreground="#E0E0E0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button Background="#2E2E32" BorderBrush="#3A3A3A" Padding="12,4" Margin="0,0,6,0" Click="OnBuildClick">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource GeoBuild}" Stroke="#34D399" StrokeThickness="1.2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>

@@ -10,61 +10,77 @@ public static class GameSimulationHudRenderer
 {
     public static void RenderHeroAvatar(Canvas canvas, Entity hero, double cameraCenterX, double cameraCenterY)
     {
-        double heroScreenX = cameraCenterX + hero.Transform.PositionX;
-        double heroScreenY = cameraCenterY - hero.Transform.PositionY;
+        double hx = cameraCenterX + hero.Transform.PositionX;
+        double hy = cameraCenterY - hero.Transform.PositionY;
 
-        var shadow = new Ellipse { Width = 32, Height = 8, Fill = new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)) };
-        Canvas.SetLeft(shadow, heroScreenX - 16);
-        Canvas.SetTop(shadow, heroScreenY + 12);
+        var shadow = new Ellipse { Width = 32, Height = 10, Fill = new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)) };
+        Canvas.SetLeft(shadow, hx - 16);
+        Canvas.SetTop(shadow, hy + 10);
         canvas.Children.Add(shadow);
 
-        var body = new Border
-        {
-            Width = 26,
-            Height = 34,
-            Background = new SolidColorBrush(Color.FromRgb(37, 99, 235)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(147, 197, 253)),
-            BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(6)
-        };
-        var visor = new Border
-        {
-            Width = 14,
-            Height = 5,
-            Background = new SolidColorBrush(Color.FromRgb(240, 249, 255)),
-            CornerRadius = new CornerRadius(1),
-            Margin = new Thickness(0, 4, 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Center
-        };
-        body.Child = visor;
-        Canvas.SetLeft(body, heroScreenX - 13);
-        Canvas.SetTop(body, heroScreenY - 17);
-        canvas.Children.Add(body);
+        var knightRoot = new Canvas { Width = 32, Height = 32 };
+
+        var cape = new Rectangle { Width = 14, Height = 16, Fill = new SolidColorBrush(Color.FromRgb(15, 23, 42)) };
+        Canvas.SetLeft(cape, 9);
+        Canvas.SetTop(cape, 10);
+        knightRoot.Children.Add(cape);
+
+        var body = new Rectangle { Width = 14, Height = 12, Fill = new SolidColorBrush(Color.FromRgb(37, 99, 235)) };
+        Canvas.SetLeft(body, 9);
+        Canvas.SetTop(body, 12);
+        knightRoot.Children.Add(body);
+
+        var belt = new Rectangle { Width = 14, Height = 3, Fill = new SolidColorBrush(Color.FromRgb(245, 158, 11)) };
+        Canvas.SetLeft(belt, 9);
+        Canvas.SetTop(belt, 18);
+        knightRoot.Children.Add(belt);
+
+        var helm = new Rectangle { Width = 14, Height = 10, Fill = new SolidColorBrush(Color.FromRgb(156, 163, 175)) };
+        Canvas.SetLeft(helm, 9);
+        Canvas.SetTop(helm, 3);
+        knightRoot.Children.Add(helm);
+
+        var plume = new Rectangle { Width = 6, Height = 4, Fill = new SolidColorBrush(Color.FromRgb(56, 189, 248)) };
+        Canvas.SetLeft(plume, 13);
+        Canvas.SetTop(plume, 0);
+        knightRoot.Children.Add(plume);
+
+        var visor = new Rectangle { Width = 10, Height = 3, Fill = new SolidColorBrush(Color.FromRgb(17, 24, 39)) };
+        Canvas.SetLeft(visor, 11);
+        Canvas.SetTop(visor, 6);
+        knightRoot.Children.Add(visor);
+
+        var eyeGleam = new Rectangle { Width = 2, Height = 2, Fill = Brushes.White };
+        Canvas.SetLeft(eyeGleam, 17);
+        Canvas.SetTop(eyeGleam, 6);
+        knightRoot.Children.Add(eyeGleam);
 
         var shield = new Border
         {
-            Width = 10,
-            Height = 16,
+            Width = 6,
+            Height = 14,
             Background = new SolidColorBrush(Color.FromRgb(30, 64, 175)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(217, 119, 6)),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(3)
-        };
-        Canvas.SetLeft(shield, heroScreenX - 22);
-        Canvas.SetTop(shield, heroScreenY - 6);
-        canvas.Children.Add(shield);
-
-        var sword = new Border
-        {
-            Width = 4,
-            Height = 22,
-            Background = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
             BorderBrush = new SolidColorBrush(Color.FromRgb(245, 158, 11)),
-            BorderThickness = new Thickness(1)
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(2)
         };
-        Canvas.SetLeft(sword, heroScreenX + 13);
-        Canvas.SetTop(sword, heroScreenY - 8);
-        canvas.Children.Add(sword);
+        Canvas.SetLeft(shield, 4);
+        Canvas.SetTop(shield, 11);
+        knightRoot.Children.Add(shield);
+
+        var swordBlade = new Rectangle { Width = 3, Height = 16, Fill = new SolidColorBrush(Color.FromRgb(226, 232, 240)) };
+        Canvas.SetLeft(swordBlade, 24);
+        Canvas.SetTop(swordBlade, 8);
+        knightRoot.Children.Add(swordBlade);
+
+        var swordHilt = new Rectangle { Width = 7, Height = 3, Fill = new SolidColorBrush(Color.FromRgb(245, 158, 11)) };
+        Canvas.SetLeft(swordHilt, 22);
+        Canvas.SetTop(swordHilt, 16);
+        knightRoot.Children.Add(swordHilt);
+
+        Canvas.SetLeft(knightRoot, hx - 16);
+        Canvas.SetTop(knightRoot, hy - 16);
+        canvas.Children.Add(knightRoot);
     }
 
     public static void RenderHud(
@@ -96,29 +112,38 @@ public static class GameSimulationHudRenderer
 
     private static void RenderDungeonTopLeft(Canvas canvas, int level, int heroHp, int heroMaxHp, int gold)
     {
-        var container = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(16, 14, 0, 0) };
+        var root = new StackPanel { Orientation = Orientation.Vertical };
 
         var hpFrame = new Border
         {
-            Width = 160,
-            Height = 20,
-            Background = new SolidColorBrush(Color.FromRgb(58, 16, 16)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(142, 109, 62)),
+            Width = 190,
+            Height = 24,
+            Background = Brushes.Black,
+            BorderBrush = new SolidColorBrush(Color.FromRgb(56, 189, 248)),
             BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(3)
+            CornerRadius = new CornerRadius(2),
+            Padding = new Thickness(2)
         };
         var hpGrid = new Grid();
-        double fillRatio = Math.Clamp((double)heroHp / Math.Max(1, heroMaxHp), 0.0, 1.0);
+        double ratio = Math.Clamp((double)heroHp / Math.Max(1, heroMaxHp), 0.0, 1.0);
         var hpBar = new Rectangle
         {
-            Fill = new SolidColorBrush(Color.FromRgb(46, 204, 113)),
+            Fill = new SolidColorBrush(Color.FromRgb(34, 197, 94)),
             HorizontalAlignment = HorizontalAlignment.Left,
-            Width = Math.Max(0.0, 156 * fillRatio),
+            Width = Math.Max(0.0, 182 * ratio),
             Height = 16
+        };
+        var hpShine = new Rectangle
+        {
+            Fill = new SolidColorBrush(Color.FromRgb(167, 243, 208)),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Width = Math.Max(0.0, 182 * ratio),
+            Height = 3
         };
         var hpText = new TextBlock
         {
-            Text = $"HP: {heroHp} / {heroMaxHp}",
+            Text = $"HP:   {heroHp}   /   {heroMaxHp}",
             Foreground = Brushes.White,
             FontWeight = FontWeights.Bold,
             FontSize = 10,
@@ -126,80 +151,91 @@ public static class GameSimulationHudRenderer
             VerticalAlignment = VerticalAlignment.Center
         };
         hpGrid.Children.Add(hpBar);
+        hpGrid.Children.Add(hpShine);
         hpGrid.Children.Add(hpText);
         hpFrame.Child = hpGrid;
-        container.Children.Add(hpFrame);
+        root.Children.Add(hpFrame);
 
-        var goldPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-        var coin = new Ellipse { Width = 10, Height = 10, Fill = new SolidColorBrush(Color.FromRgb(241, 196, 15)), Margin = new Thickness(0, 2, 6, 0) };
-        var goldText = new TextBlock { Text = $"ALTIN: {gold}", Foreground = new SolidColorBrush(Color.FromRgb(241, 196, 15)), FontWeight = FontWeights.Bold, FontSize = 12 };
+        var goldPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 6, 0, 0) };
+        var coin = new Ellipse { Width = 11, Height = 11, Fill = new SolidColorBrush(Color.FromRgb(241, 196, 15)), Margin = new Thickness(0, 1, 6, 0) };
+        var goldText = new TextBlock { Text = $"ALTIN:   {gold}", Foreground = new SolidColorBrush(Color.FromRgb(241, 196, 15)), FontWeight = FontWeights.Bold, FontSize = 12 };
         goldPanel.Children.Add(coin);
         goldPanel.Children.Add(goldText);
-        container.Children.Add(goldPanel);
+        root.Children.Add(goldPanel);
 
         string biome = ((level - 1) / 4) switch { 0 => "ZİNDAN MEZARLIĞI", 1 => "CEHENNEM ÇUKURU", 2 => "BUZUL HİSARI", 3 => "ZEHİRLİ LAĞIM", _ => "BOŞLUK KRİPTİ" };
-        var floorText = new TextBlock { Text = $"KAT: {level} / 20  [{biome}]", Foreground = new SolidColorBrush(Color.FromRgb(56, 189, 248)), FontWeight = FontWeights.Bold, FontSize = 11, Margin = new Thickness(0, 4, 0, 0) };
-        container.Children.Add(floorText);
+        var floorText = new TextBlock { Text = $"KAT: {level} / 20  [{biome}]", Foreground = new SolidColorBrush(Color.FromRgb(147, 197, 253)), FontWeight = FontWeights.Bold, FontSize = 10, Margin = new Thickness(2, 3, 0, 0) };
+        root.Children.Add(floorText);
 
-        Canvas.SetLeft(container, 16);
-        Canvas.SetTop(container, 14);
-        canvas.Children.Add(container);
+        Canvas.SetLeft(root, 18);
+        Canvas.SetTop(root, 16);
+        canvas.Children.Add(root);
     }
 
     private static void RenderDungeonMinimap(Canvas canvas, Entity hero, double screenWidth)
     {
-        var minimapBorder = new Border
+        var minimap = new Border
         {
-            Width = 84,
-            Height = 84,
-            Background = new SolidColorBrush(Color.FromRgb(22, 19, 28)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(142, 109, 62)),
-            BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(4)
+            Width = 90,
+            Height = 90,
+            Background = new SolidColorBrush(Color.FromRgb(15, 13, 20)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(212, 175, 55)),
+            BorderThickness = new Thickness(3),
+            CornerRadius = new CornerRadius(3)
         };
-        var mapCanvas = new Canvas { Width = 80, Height = 80, ClipToBounds = true };
-        var room1 = new Rectangle { Width = 28, Height = 24, Fill = new SolidColorBrush(Color.FromRgb(45, 55, 72)) };
-        Canvas.SetLeft(room1, 26);
-        Canvas.SetTop(room1, 28);
-        mapCanvas.Children.Add(room1);
+        var mapCanvas = new Canvas { Width = 84, Height = 84, ClipToBounds = true };
+        var room = new Rectangle { Width = 34, Height = 28, Fill = new SolidColorBrush(Color.FromRgb(140, 46, 34)) };
+        Canvas.SetLeft(room, 25);
+        Canvas.SetTop(room, 28);
+        mapCanvas.Children.Add(room);
 
-        double dotX = 40.0 + (hero.Transform.PositionX * 0.12);
-        double dotY = 40.0 - (hero.Transform.PositionY * 0.12);
-        var heroDot = new Ellipse { Width = 6, Height = 6, Fill = new SolidColorBrush(Color.FromRgb(231, 76, 60)) };
-        Canvas.SetLeft(heroDot, Math.Clamp(dotX - 3, 2, 72));
-        Canvas.SetTop(heroDot, Math.Clamp(dotY - 3, 2, 72));
+        double dotX = 42.0 + (hero.Transform.PositionX * 0.12);
+        double dotY = 42.0 - (hero.Transform.PositionY * 0.12);
+        var heroDot = new Ellipse { Width = 6, Height = 6, Fill = new SolidColorBrush(Color.FromRgb(56, 189, 248)) };
+        Canvas.SetLeft(heroDot, Math.Clamp(dotX - 3, 4, 74));
+        Canvas.SetTop(heroDot, Math.Clamp(dotY - 3, 4, 74));
         mapCanvas.Children.Add(heroDot);
 
-        minimapBorder.Child = mapCanvas;
-        Canvas.SetLeft(minimapBorder, screenWidth - 100);
-        Canvas.SetTop(minimapBorder, 14);
-        canvas.Children.Add(minimapBorder);
+        minimap.Child = mapCanvas;
+        Canvas.SetLeft(minimap, screenWidth - 108);
+        Canvas.SetTop(minimap, 16);
+        canvas.Children.Add(minimap);
     }
 
     private static void RenderDungeonWeaponCard(Canvas canvas, int weaponTier)
     {
         var card = new Border
         {
-            Width = 210,
-            Height = 62,
+            Width = 240,
+            Height = 64,
             Background = new SolidColorBrush(Color.FromRgb(22, 19, 28)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(142, 109, 62)),
-            BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(8, 4, 8, 4)
+            BorderBrush = new SolidColorBrush(Color.FromRgb(212, 175, 55)),
+            BorderThickness = new Thickness(3),
+            CornerRadius = new CornerRadius(2),
+            Padding = new Thickness(8, 6, 8, 6)
         };
-        var stack = new StackPanel { Orientation = Orientation.Vertical };
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var slot = new Border { Width = 32, Height = 32, Background = new SolidColorBrush(Color.FromRgb(100, 116, 139)), BorderBrush = Brushes.White, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        Grid.SetColumn(slot, 0);
+        grid.Children.Add(slot);
+
+        var stack = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         string wName = weaponTier < DungeonSimulationHandler.WeaponNames.Length ? DungeonSimulationHandler.WeaponNames[weaponTier] : "BIÇAK";
         int wDmg = weaponTier < DungeonSimulationHandler.WeaponDamages.Length ? DungeonSimulationHandler.WeaponDamages[weaponTier] : 15;
         string upgradeStr = weaponTier < 4 ? $"[E] GELİŞTİR ({DungeonSimulationHandler.WeaponUpgradeCosts[weaponTier]} ALTIN)" : "[SON SEVİYE]";
 
-        stack.Children.Add(new TextBlock { Text = $"SİLAH: {wName}", Foreground = new SolidColorBrush(Color.FromRgb(236, 240, 241)), FontWeight = FontWeights.Bold, FontSize = 12 });
-        stack.Children.Add(new TextBlock { Text = $"HASAR: {wDmg}", Foreground = new SolidColorBrush(Color.FromRgb(149, 165, 166)), FontSize = 10, Margin = new Thickness(0, 1, 0, 1) });
+        stack.Children.Add(new TextBlock { Text = $"SILAH:   {wName}", Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = 12 });
+        stack.Children.Add(new TextBlock { Text = $"HASAR:   {wDmg}", Foreground = new SolidColorBrush(Color.FromRgb(156, 163, 175)), FontSize = 11 });
         stack.Children.Add(new TextBlock { Text = upgradeStr, Foreground = new SolidColorBrush(Color.FromRgb(241, 196, 15)), FontWeight = FontWeights.Bold, FontSize = 10 });
+        Grid.SetColumn(stack, 1);
+        grid.Children.Add(stack);
 
-        card.Child = stack;
-        Canvas.SetLeft(card, 16);
-        Canvas.SetBottom(card, 16);
+        card.Child = grid;
+        Canvas.SetLeft(card, 18);
+        Canvas.SetBottom(card, 18);
         canvas.Children.Add(card);
     }
 
@@ -208,21 +244,20 @@ public static class GameSimulationHudRenderer
         var card = new Border
         {
             Width = 230,
-            Height = 62,
+            Height = 44,
             Background = new SolidColorBrush(Color.FromRgb(22, 19, 28)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(142, 109, 62)),
-            BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(4),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(212, 175, 55)),
+            BorderThickness = new Thickness(3),
+            CornerRadius = new CornerRadius(2),
             Padding = new Thickness(8, 4, 8, 4)
         };
-        var stack = new StackPanel { Orientation = Orientation.Vertical };
-        stack.Children.Add(new TextBlock { Text = $"[1] İKSİR: {potions} ADET (+35 HP)", Foreground = new SolidColorBrush(Color.FromRgb(46, 204, 113)), FontWeight = FontWeights.Bold, FontSize = 12 });
-        stack.Children.Add(new TextBlock { Text = "[BOŞLUK] SALDIRI | [E] ETKİLEŞİM", Foreground = new SolidColorBrush(Color.FromRgb(189, 195, 199)), FontSize = 10, Margin = new Thickness(0, 1, 0, 1) });
-        stack.Children.Add(new TextBlock { Text = "[WASD] HAREKET | [SAĞ TIK] OK", Foreground = new SolidColorBrush(Color.FromRgb(149, 165, 166)), FontSize = 9 });
+        var stack = new StackPanel { Orientation = Orientation.Vertical, VerticalAlignment = VerticalAlignment.Center };
+        stack.Children.Add(new TextBlock { Text = $"[1]   IKSIR:   {potions}   ADET", Foreground = new SolidColorBrush(Color.FromRgb(241, 196, 15)), FontWeight = FontWeights.Bold, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
+        stack.Children.Add(new TextBlock { Text = "[BOŞLUK] SALDIRI  |  [WASD] HAREKET", Foreground = new SolidColorBrush(Color.FromRgb(156, 163, 175)), FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center });
 
         card.Child = stack;
-        Canvas.SetLeft(card, 236);
-        Canvas.SetBottom(card, 16);
+        Canvas.SetLeft(card, (screenWidth - 230) / 2.0);
+        Canvas.SetBottom(card, 18);
         canvas.Children.Add(card);
     }
 
