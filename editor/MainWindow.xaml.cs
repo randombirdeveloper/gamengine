@@ -47,6 +47,7 @@ public partial class MainWindow : Window
                 BtnPlay.Background = ViewModel.IsPlayingInEditor ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
                 if (BtnPlay.Content is System.Windows.Shapes.Path playPath) playPath.Fill = ViewModel.IsPlayingInEditor ? Brushes.White : new SolidColorBrush(Color.FromRgb(204, 204, 204));
                 if (BtnPause.Content is System.Windows.Shapes.Path pausePath) pausePath.Fill = ViewModel.IsPlayingInEditor ? new SolidColorBrush(Color.FromRgb(204, 204, 204)) : new SolidColorBrush(Color.FromRgb(136, 136, 136));
+                if (BtnStop.Content is System.Windows.Shapes.Path stopPath) stopPath.Fill = ViewModel.IsPlayingInEditor ? new SolidColorBrush(Color.FromRgb(239, 68, 68)) : new SolidColorBrush(Color.FromRgb(136, 136, 136));
                 BtnPlay.ToolTip = ViewModel.IsPlayingInEditor ? "Simulating in Viewport (Click to Stop)" : "Play (Ctrl+P)";
             }
             else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
@@ -102,6 +103,7 @@ public partial class MainWindow : Window
     }
 
     private void OnPlayClick(object sender, RoutedEventArgs e) => ViewModel.TogglePlayGame();
+    private void OnPauseClick(object sender, RoutedEventArgs e) => ViewModel.AddLog("[SIMULATION] Simulation paused.");
     private void OnStopClick(object sender, RoutedEventArgs e) { if (ViewModel.IsPlayingInEditor || ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); }
     private void OnStepFrameClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene.IsDirty = true; ViewportPanel.Redraw(); ViewModel.AddLog("[SIMULATION] Stepped 1 frame."); }
     private void OnToggleCoordSpaceClick(object sender, RoutedEventArgs e)

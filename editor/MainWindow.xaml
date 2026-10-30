@@ -119,19 +119,19 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#202020" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="2" Margin="0,0,6,0">
+                    <Border Background="#1C1C1E" BorderBrush="#333336" BorderThickness="1" CornerRadius="5" Padding="3,2" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="BtnToolHand" Width="28" Height="24" Background="Transparent" BorderThickness="0" Padding="0" ToolTip="View Tool (Q)" Click="OnToolHandClick">
-                                <Path Data="{StaticResource GeoHand}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnToolHand" Width="32" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="View Tool (Q)" Click="OnToolHandClick">
+                                <Path Data="{StaticResource GeoHand}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
-                            <Button x:Name="BtnToolMove" Width="28" Height="24" Background="#383838" BorderThickness="0" Padding="0" ToolTip="Move Tool (W)" Click="OnToolMoveClick">
-                                <Path Data="{StaticResource GeoMove}" Fill="#FFFFFF" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnToolMove" Width="32" Height="26" Background="#383838" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Move Tool (W)" Click="OnToolMoveClick">
+                                <Path Data="{StaticResource GeoMove}" Fill="#FFFFFF" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
-                            <Button x:Name="BtnToolRotate" Width="28" Height="24" Background="Transparent" BorderThickness="0" Padding="0" ToolTip="Rotate Tool (E)" Click="OnToolRotateClick">
-                                <Path Data="{StaticResource GeoRotate}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnToolRotate" Width="32" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Rotate Tool (E)" Click="OnToolRotateClick">
+                                <Path Data="{StaticResource GeoRotate}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
-                            <Button x:Name="BtnToolScale" Width="28" Height="24" Background="Transparent" BorderThickness="0" Padding="0" ToolTip="Scale Tool (R)" Click="OnToolScaleClick">
-                                <Path Data="{StaticResource GeoScale}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnToolScale" Width="32" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Scale Tool (R)" Click="OnToolScaleClick">
+                                <Path Data="{StaticResource GeoScale}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
                         </StackPanel>
                     </Border>
@@ -141,16 +141,19 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Border Background="#202020" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="2">
+                    <Border Background="#1C1C1E" BorderBrush="#333336" BorderThickness="1" CornerRadius="5" Padding="3,2">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="BtnPlay" Width="30" Height="24" Background="Transparent" BorderThickness="0" Padding="0" ToolTip="Play (Ctrl+P)" Click="OnPlayClick">
-                                <Path Data="{StaticResource GeoPlay}" Fill="#CCCCCC" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnPlay" Width="36" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Play (F5 / Ctrl+P)" Click="OnPlayClick">
+                                <Path Data="{StaticResource GeoPlay}" Fill="#CCCCCC" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
-                            <Button x:Name="BtnPause" Width="30" Height="24" Background="Transparent" BorderThickness="0" Padding="0" ToolTip="Pause" Click="OnStopClick">
-                                <Path Data="{StaticResource GeoPause}" Fill="#888888" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnPause" Width="36" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Pause" Click="OnPauseClick">
+                                <Path Data="{StaticResource GeoPause}" Fill="#888888" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
-                            <Button x:Name="BtnStep" Width="30" Height="24" Background="Transparent" BorderThickness="0" Padding="0" ToolTip="Step Frame" Click="OnStepFrameClick">
-                                <Path Data="{StaticResource GeoStep}" Fill="#CCCCCC" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnStop" Width="36" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Stop (Shift+F5)" Click="OnStopClick">
+                                <Path Data="{StaticResource GeoStop}" Fill="#888888" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button x:Name="BtnStep" Width="36" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Step Frame" Click="OnStepFrameClick">
+                                <Path Data="{StaticResource GeoStep}" Fill="#CCCCCC" Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
                         </StackPanel>
                     </Border>

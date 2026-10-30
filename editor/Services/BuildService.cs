@@ -13,8 +13,9 @@ public sealed class BuildService
         LogReceived?.Invoke($"[BUILD] Starting compilation for {gameName}...");
         StepChanged?.Invoke("Ninja derleme ortamı taranıyor...");
 
+        string engineRoot = ResolveEngineRoot(workspaceRoot);
         string ninjaPath = FindNinjaExecutable();
-        string buildDir = Path.Combine(workspaceRoot, "build", "ninja-debug");
+        string buildDir = Path.Combine(engineRoot, "build", "ninja-debug");
 
         if (!Directory.Exists(buildDir))
         {
@@ -28,7 +29,7 @@ public sealed class BuildService
         {
             FileName = ninjaPath,
             Arguments = $"-C \"{buildDir}\" engine_app",
-            WorkingDirectory = workspaceRoot,
+            WorkingDirectory = engineRoot,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -40,8 +41,8 @@ public sealed class BuildService
         try
         {
             using var process = new Process { StartInfo = startInfo };
-            process.OutputDataReceived += (_, e) => { if (e.Data != null) LogReceived?.Invoke(e.Data); };
-            process.ErrorDataReceived += (_, e) => { if (e.Data != null) LogReceived?.Invoke($"[STDERR] {e.Data}"); };
+            process.OutputDataReceived += (_, eventArgs) => { if (eventArgs.Data != null) LogReceived?.Invoke(eventArgs.Data); };
+            process.ErrorDataReceived += (_, eventArgs) => { if (eventArgs.Data != null) LogReceived?.Invoke($"[STDERR] {eventArgs.Data}"); };
 
             process.Start();
             process.BeginOutputReadLine();
@@ -57,9 +58,9 @@ public sealed class BuildService
             LogReceived?.Invoke("[BUILD SUCCESS] Compilation finished successfully.");
             return PackageGame(workspaceRoot, buildDir, outputDir, gameName);
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            LogReceived?.Invoke($"[BUILD EXCEPTION] {ex.Message}");
+            LogReceived?.Invoke($"[BUILD EXCEPTION] {exception.Message}");
             return false;
         }
     }
@@ -95,6 +96,12 @@ public sealed class BuildService
             LogReceived?.Invoke($"[PACKAGED] Copied asset data tree to {dataDest}");
         }
 
+        string manifestSrc = Path.Combine(workspaceRoot, "project.manifest");
+        if (File.Exists(manifestSrc))
+        {
+            File.Copy(manifestSrc, Path.Combine(outputDir, "project.manifest"), true);
+        }
+
         LogReceived?.Invoke($"[READY] Standalone executable created: {destExe}");
         return true;
     }
@@ -102,18 +109,49 @@ public sealed class BuildService
     private static void CopyDirectory(string sourceDir, string targetDir)
     {
         Directory.CreateDirectory(targetDir);
-        foreach (var file in Directory.GetFiles(sourceDir))
+        foreach (var filePath in Directory.GetFiles(sourceDir))
         {
-            File.Copy(file, Path.Combine(targetDir, Path.GetFileName(file)), true);
+            File.Copy(filePath, Path.Combine(targetDir, Path.GetFileName(filePath)), true);
         }
-        foreach (var sub in Directory.GetDirectories(sourceDir))
+        foreach (var subDir in Directory.GetDirectories(sourceDir))
         {
-            CopyDirectory(sub, Path.Combine(targetDir, Path.GetFileName(sub)));
+            CopyDirectory(subDir, Path.Combine(targetDir, Path.GetFileName(subDir)));
         }
+    }
+
+    private static string ResolveEngineRoot(string startDir)
+    {
+        string? current = startDir;
+        while (!string.IsNullOrEmpty(current))
+        {
+            if (Directory.Exists(Path.Combine(current, "build", "ninja-debug")) || File.Exists(Path.Combine(current, "CMakeLists.txt")))
+            {
+                return current;
+            }
+            current = Path.GetDirectoryName(current);
+        }
+        string? baseDir = AppDomain.CurrentDomain.BaseDirectory;
+        while (!string.IsNullOrEmpty(baseDir))
+        {
+            if (Directory.Exists(Path.Combine(baseDir, "build", "ninja-debug")) || File.Exists(Path.Combine(baseDir, "CMakeLists.txt")))
+            {
+                return baseDir;
+            }
+            baseDir = Path.GetDirectoryName(baseDir);
+        }
+        return startDir;
     }
 
     private static string FindNinjaExecutable()
     {
+        string localWinget = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Microsoft", "WinGet", "Packages");
+        if (Directory.Exists(localWinget))
+        {
+            string? match = Directory.GetFiles(localWinget, "ninja.exe", SearchOption.AllDirectories).FirstOrDefault();
+            if (!string.IsNullOrEmpty(match)) return match;
+        }
         return "ninja";
     }
 
