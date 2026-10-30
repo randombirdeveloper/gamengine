@@ -45,6 +45,8 @@ public partial class MainWindow : Window
             {
                 ViewportPanel.SetTab(!ViewModel.IsPlayingInEditor);
                 BtnPlay.Background = ViewModel.IsPlayingInEditor ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
+                if (BtnPlay.Content is System.Windows.Shapes.Path playPath) playPath.Fill = ViewModel.IsPlayingInEditor ? Brushes.White : new SolidColorBrush(Color.FromRgb(204, 204, 204));
+                if (BtnPause.Content is System.Windows.Shapes.Path pausePath) pausePath.Fill = ViewModel.IsPlayingInEditor ? new SolidColorBrush(Color.FromRgb(204, 204, 204)) : new SolidColorBrush(Color.FromRgb(136, 136, 136));
                 BtnPlay.ToolTip = ViewModel.IsPlayingInEditor ? "Simulating in Viewport (Click to Stop)" : "Play (Ctrl+P)";
             }
             else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
@@ -200,13 +202,13 @@ public partial class MainWindow : Window
     {
         Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabAnimator, BtnTabMixer, BtnTabTimeline, BtnTabProfiler, BtnTabHistory, BtnTabAiState];
         UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, AnimatorPanel, AudioMixerPanel, TimelinePanel, ProfilerPanel, UndoHistoryPanel, AiStatePanel];
-        for (int i = 0; i < tabs.Length; i++)
+        for (int tabIndexCursor = 0; tabIndexCursor < tabs.Length; tabIndexCursor++)
         {
-            bool active = (i == tabIndex);
-            tabs[i].Background = active ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
-            tabs[i].BorderThickness = active ? new Thickness(0, 2, 0, 0) : new Thickness(0);
-            tabs[i].Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(160, 160, 160));
-            panels[i].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            bool active = (tabIndexCursor == tabIndex);
+            tabs[tabIndexCursor].Background = active ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
+            tabs[tabIndexCursor].BorderThickness = active ? new Thickness(0, 2, 0, 0) : new Thickness(0);
+            tabs[tabIndexCursor].Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(160, 160, 160));
+            panels[tabIndexCursor].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 

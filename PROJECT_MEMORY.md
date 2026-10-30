@@ -240,7 +240,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 236 suites, 599 cases, 589,187 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 246 suites, 629 cases, 589,507 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

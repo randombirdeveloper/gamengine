@@ -36,6 +36,7 @@ public partial class ViewportView : UserControl
         if (ViewModel == null || ActualWidth <= 0 || ActualHeight <= 0) return;
         if (_isGameTab)
         {
+            if (_gameRunner.IsRunning) return;
             var activeCamera = CameraPreviewRenderer.FindActiveCamera(ViewModel.ActiveScene);
             if (activeCamera != null)
             {
@@ -262,7 +263,12 @@ public partial class ViewportView : UserControl
             if (_playModeSnapshot != null && ViewModel != null) { ViewModel.ActiveScene = _playModeSnapshot; _playModeSnapshot = null; }
             Redraw();
         }
-        else if (ViewModel != null) { _playModeSnapshot = ViewModel.ActiveScene.Clone(); _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
+        else if (ViewModel != null)
+        {
+            _playModeSnapshot = ViewModel.ActiveScene.Clone();
+            _gameRunner.Start(GameCanvas, ViewModel.ActiveScene);
+            Focus();
+        }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View (Snapshot saved).");
     }
 

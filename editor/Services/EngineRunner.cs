@@ -36,7 +36,7 @@ public sealed class EngineRunner
             Arguments = args,
             WorkingDirectory = workspaceRoot,
             UseShellExecute = false,
-            CreateNoWindow = true,
+            CreateNoWindow = false,
             WindowStyle = ProcessWindowStyle.Normal
         };
 
