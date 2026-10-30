@@ -1,0 +1,47 @@
+<UserControl x:Class="GameEngine.Editor.Views.AudioMixerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#1E1E1E" Foreground="#E0E0E0"
+             FontFamily="Segoe UI, -apple-system, sans-serif" FontSize="11">
+
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="280"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#242426" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,8,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Multi-Bus Audio Mixer Console" FontWeight="Bold" Foreground="#38BDF8" FontSize="12" Margin="0,0,0,12"/>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="ChannelsPanel" Orientation="Horizontal"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="1" Background="#242426" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="12">
+            <StackPanel>
+                <TextBlock Text="3D Spatial Rolloff Attenuation" FontWeight="Bold" Foreground="#38BDF8" FontSize="12" Margin="0,0,0,8"/>
+                <TextBlock Text="Curve Model: Inverse Distance Rolloff" Foreground="#AAAAAA" Margin="0,0,0,6"/>
+
+                <Border Background="#161618" BorderBrush="#333333" BorderThickness="1" CornerRadius="3" Height="140" Margin="0,0,0,10">
+                    <Canvas x:Name="RolloffCanvas"/>
+                </Border>
+
+                <Grid Margin="0,0,0,6">
+                    <TextBlock Text="Min Distance: 1.0 m" Foreground="#888888"/>
+                    <TextBlock Text="Max Distance: 50.0 m" HorizontalAlignment="Right" Foreground="#888888"/>
+                </Grid>
+
+                <Border Background="#1E1E20" CornerRadius="3" Padding="8">
+                    <StackPanel>
+                        <TextBlock Text="Audio Engine Telemetry" FontWeight="SemiBold" Foreground="#34D399" Margin="0,0,0,4"/>
+                        <TextBlock Text="Sample Rate: 48,000 Hz Stereo" Foreground="#CCCCCC"/>
+                        <TextBlock Text="Backend: SDL_AudioStream" Foreground="#CCCCCC"/>
+                        <TextBlock Text="Active Audio Voices: 3 / 32" Foreground="#CCCCCC"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

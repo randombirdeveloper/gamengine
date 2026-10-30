@@ -15,18 +15,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly AssetDatabaseService _assetDb = new();
 
     private Scene _activeScene = Scene.CreateDefault2D();
-    private Entity? _selectedEntity;
     private string _activeTool = "Move";
-    private bool _is3DMode = false;
-    private float _cameraX = 0.0f;
-    private float _cameraY = 0.0f;
+    private bool _is3DMode;
+    private float _cameraX, _cameraY;
     private float _cameraZoom = 1.0f;
-    private bool _isBuilding = false;
+    private bool _isBuilding;
     private string _buildStatus = "Ready";
     private string _workspaceRoot = "";
-    private int _infoCount = 0;
-    private int _warningCount = 0;
-    private int _errorCount = 0;
+    private int _infoCount, _warningCount, _errorCount;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -36,7 +32,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
         set { _activeScene = value; OnPropertyChanged(); }
     }
 
-    public Entity? SelectedEntity { get => _selectedEntity; set { _selectedEntity = value; OnPropertyChanged(); } }
+    public SelectionService Selection { get; } = new();
+    public LiveSyncService LiveSync { get; } = new();
+    public HistoryService History { get; } = new();
+
+    public Entity? SelectedEntity
+    {
+        get => Selection.PrimarySelected;
+        set
+        {
+            Selection.SelectSingle(value);
+            OnPropertyChanged();
+        }
+    }
+
     public string ActiveTool { get => _activeTool; set { _activeTool = value; OnPropertyChanged(); } }
     public bool Is3DMode { get => _is3DMode; set { _is3DMode = value; OnPropertyChanged(); } }
     public float CameraX { get => _cameraX; set { _cameraX = value; OnPropertyChanged(); } }
@@ -48,13 +57,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public int InfoCount { get => _infoCount; private set { _infoCount = value; OnPropertyChanged(); } }
     public int WarningCount { get => _warningCount; private set { _warningCount = value; OnPropertyChanged(); } }
     public int ErrorCount { get => _errorCount; private set { _errorCount = value; OnPropertyChanged(); } }
-
-    public HistoryService History { get; } = new();
-    public float GridSnap { get; set; } = 0.0f;
+    public float GridSnap { get; set; }
 
     public ObservableCollection<string> ConsoleLogs { get; } = new();
     public ObservableCollection<ConsoleLogItem> LogEntries { get; } = new();
     public ObservableCollection<AssetItem> AssetItems => _assetDb.RootItems;
+    public string WorkspaceRoot => _workspaceRoot;
 
     public MainViewModel()
     {
@@ -62,9 +70,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _engineRunner.StateChanged += _ => OnPropertyChanged(nameof(IsGameRunning));
         _engineRunner.OutputReceived += msg => AddLog(msg);
         _buildService.LogReceived += msg => AddLog(msg);
+        LiveSync.LogReceived += msg => AddLog(msg);
+        LiveSync.Start();
 
         RefreshAssets();
-        AddLog("[ENGINE] Studio Editor initialized.");
+        AddLog("[ENGINE] Studio Editor initialized with Live Sync & Gizmo Suite.");
     }
 
     public void AddLog(string msg)
@@ -72,49 +82,33 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Application.Current?.Dispatcher?.Invoke(() =>
         {
             string ts = DateTime.Now.ToString("HH:mm:ss");
-            string sev = "Info";
-            string icon = "ℹ";
-            string fg = "#DEDEDE";
-            string bg = "#1E293B";
-
+            string sev = "Info", icon = "ℹ", fg = "#DEDEDE", bg = "#1E293B";
             if (msg.Contains("[ERROR]", StringComparison.OrdinalIgnoreCase) || msg.Contains("Failed", StringComparison.OrdinalIgnoreCase))
             {
-                sev = "Error"; icon = "❌"; fg = "#F87171"; bg = "#7F1D1D";
-                ErrorCount++;
+                sev = "Error"; icon = "❌"; fg = "#F87171"; bg = "#7F1D1D"; ErrorCount++;
             }
             else if (msg.Contains("[WARN]", StringComparison.OrdinalIgnoreCase) || msg.Contains("Warning", StringComparison.OrdinalIgnoreCase))
             {
-                sev = "Warning"; icon = "⚠"; fg = "#FBBF24"; bg = "#78350F";
-                WarningCount++;
+                sev = "Warning"; icon = "⚠"; fg = "#FBBF24"; bg = "#78350F"; WarningCount++;
             }
-            else
-            {
-                InfoCount++;
-            }
+            else InfoCount++;
 
             ConsoleLogs.Add($"[{ts}] {msg}");
             LogEntries.Add(new ConsoleLogItem { Timestamp = ts, Message = msg, Severity = sev, IconText = icon, ForegroundHex = fg, BadgeBgHex = bg });
-
-            if (LogEntries.Count > 500) { LogEntries.RemoveAt(0); }
-            if (ConsoleLogs.Count > 500) { ConsoleLogs.RemoveAt(0); }
+            if (LogEntries.Count > 500) LogEntries.RemoveAt(0);
+            if (ConsoleLogs.Count > 500) ConsoleLogs.RemoveAt(0);
         });
     }
 
     public void ClearLogs()
     {
-        ConsoleLogs.Clear();
-        LogEntries.Clear();
-        InfoCount = 0;
-        WarningCount = 0;
-        ErrorCount = 0;
+        ConsoleLogs.Clear(); LogEntries.Clear();
+        InfoCount = 0; WarningCount = 0; ErrorCount = 0;
     }
 
     public void RefreshAssets()
     {
-        if (Directory.Exists(Path.Combine(_workspaceRoot, "data")))
-        {
-            _assetDb.ScanWorkspace(_workspaceRoot);
-        }
+        if (Directory.Exists(Path.Combine(_workspaceRoot, "data"))) _assetDb.ScanWorkspace(_workspaceRoot);
     }
 
     public void ImportFilesToAssets(IEnumerable<string> filePaths, string? preferredFolder = null)
@@ -129,19 +123,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 count++;
             }
         }
-        if (count > 0)
-        {
-            RefreshAssets();
-            AddLog($"[ASSET] Successfully imported {count} asset(s).");
-        }
+        if (count > 0) { RefreshAssets(); AddLog($"[ASSET] Successfully imported {count} asset(s)."); }
     }
 
     public void CreateNewEntity(string name, float x = 0.0f, float y = 0.0f)
     {
         var ent = ActiveScene.CreateEntity(name);
-        ent.Transform.PositionX = x;
-        ent.Transform.PositionY = y;
+        ent.Transform.PositionX = x; ent.Transform.PositionY = y;
         SelectedEntity = ent;
+        LiveSync.SendEntityCreated(ent);
         AddLog($"[SCENE] Created entity '{name}' at ({x:F1}, {y:F1}).");
     }
 
@@ -150,6 +140,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (SelectedEntity != null)
         {
             string name = SelectedEntity.Name;
+            LiveSync.SendEntityDeleted(name);
             ActiveScene.RemoveEntity(SelectedEntity);
             SelectedEntity = null;
             AddLog($"[SCENE] Removed entity '{name}'.");
@@ -161,6 +152,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (SelectedEntity == null) return;
         var clone = SceneOperationService.DuplicateEntity(ActiveScene, SelectedEntity);
         SelectedEntity = clone;
+        LiveSync.SendEntityCreated(clone);
         AddLog($"[SCENE] Duplicated entity into '{clone.Name}'.");
     }
 
@@ -176,18 +168,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void ResetCamera()
     {
-        CameraX = 0.0f;
-        CameraY = 0.0f;
-        CameraZoom = 1.0f;
+        CameraX = 0.0f; CameraY = 0.0f; CameraZoom = 1.0f;
         AddLog("[CAMERA] Camera reset to home.");
     }
 
     public void TogglePlayGame()
     {
-        if (_engineRunner.IsRunning)
-        {
-            _engineRunner.StopGame();
-        }
+        if (_engineRunner.IsRunning) _engineRunner.StopGame();
         else
         {
             string autoScenePath = Path.Combine(_workspaceRoot, "data", "scenes", "editor_autosave.scene");
@@ -203,15 +190,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         IsBuilding = true;
         BuildStatus = "Compiling & Packaging...";
         string distDir = Path.Combine(_workspaceRoot, "dist", "GameBuild");
-
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, "MyAwesomeGame");
         IsBuilding = false;
         BuildStatus = success ? "Build Succeeded!" : "Build Failed!";
-        if (success)
-        {
-            MessageBox.Show($"Oyun başarıyla derlendi ve hazırlandı!\n\nKonum: {distDir}\\MyAwesomeGame.exe",
-                "Derleme Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
+        if (success) MessageBox.Show($"Oyun başarıyla derlendi ve hazırlandı!\n\nKonum: {distDir}\\MyAwesomeGame.exe", "Derleme Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     public void SaveCurrentScene()
@@ -223,70 +205,31 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void LoadSceneFromDisk(string path)
     {
         var scene = SceneOperationService.LoadScene(path);
-        if (scene != null)
-        {
-            ActiveScene = scene;
-            SelectedEntity = null;
-            AddLog($"[SCENE] Loaded scene from {path}.");
-        }
+        if (scene != null) { ActiveScene = scene; SelectedEntity = null; AddLog($"[SCENE] Loaded scene from {path}."); }
     }
 
     public void SpawnFromDrop(string itemType, float worldX, float worldY)
     {
         SelectedEntity = SceneOperationService.SpawnFromDrop(ActiveScene, itemType, worldX, worldY, History);
+        if (SelectedEntity != null) LiveSync.SendEntityCreated(SelectedEntity);
         AddLog($"[SCENE] Dropped and spawned '{itemType}' at ({worldX:F1}, {worldY:F1}).");
     }
 
-    public void Undo()
-    {
-        if (History.CanUndo)
-        {
-            History.Undo();
-            AddLog("[HISTORY] Undo performed.");
-        }
-    }
-
-    public void Redo()
-    {
-        if (History.CanRedo)
-        {
-            History.Redo();
-            AddLog("[HISTORY] Redo performed.");
-        }
-    }
-
-    public void LoadTemplatePlatformer()
-    {
-        ActiveScene = SceneTemplateService.Create2DPlatformerScene();
-        SelectedEntity = null;
-        History.Clear();
-        AddLog("[SCENE] Loaded 2D Platformer template scene.");
-    }
-
-    public void LoadTemplateDungeon()
-    {
-        ActiveScene = SceneTemplateService.CreateDungeonScene();
-        SelectedEntity = null;
-        History.Clear();
-        AddLog("[SCENE] Loaded Top-Down Dungeon template scene.");
-    }
+    public void Undo() { if (History.CanUndo) { History.Undo(); AddLog("[HISTORY] Undo performed."); } }
+    public void Redo() { if (History.CanRedo) { History.Redo(); AddLog("[HISTORY] Redo performed."); } }
+    public void LoadTemplatePlatformer() { ActiveScene = SceneTemplateService.Create2DPlatformerScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded 2D Platformer template."); }
+    public void LoadTemplateDungeon() { ActiveScene = SceneTemplateService.CreateDungeonScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded Dungeon template."); }
 
     private static string DetermineWorkspaceRoot()
     {
         string dir = AppDomain.CurrentDomain.BaseDirectory;
         while (!string.IsNullOrEmpty(dir))
         {
-            if (File.Exists(Path.Combine(dir, "CMakeLists.txt")) || Directory.Exists(Path.Combine(dir, "src")))
-            {
-                return dir;
-            }
+            if (File.Exists(Path.Combine(dir, "CMakeLists.txt")) || Directory.Exists(Path.Combine(dir, "src"))) return dir;
             dir = Path.GetDirectoryName(dir) ?? "";
         }
         return Directory.GetCurrentDirectory();
     }
 
-    private void OnPropertyChanged([CallerMemberName] string? name = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-    }
+    private void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

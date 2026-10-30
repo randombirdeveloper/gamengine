@@ -238,49 +238,6 @@ public static class ViewportRenderer
 
     public static void DrawGizmos(Canvas canvas, MainViewModel vm, double width, double height)
     {
-        canvas.Children.Clear();
-        if (vm.SelectedEntity == null) return;
-
-        var ent = vm.SelectedEntity;
-        double cx = width / 2.0 - vm.CameraX * vm.CameraZoom;
-        double cy = height / 2.0 + vm.CameraY * vm.CameraZoom;
-        double ex = cx + ent.Transform.PositionX * vm.CameraZoom;
-        double ey = cy - ent.Transform.PositionY * vm.CameraZoom;
-
-        double len = 48.0;
-        var redBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68));
-        var greenBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129));
-
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + len, Y2 = ey, Stroke = redBrush, StrokeThickness = 2.5 });
-        var arrowX = new Polygon
-        {
-            Points = new PointCollection { new(ex + len, ey - 5), new(ex + len + 10, ey), new(ex + len, ey + 5) },
-            Fill = redBrush
-        };
-        canvas.Children.Add(arrowX);
-
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex, Y2 = ey - len, Stroke = greenBrush, StrokeThickness = 2.5 });
-        var arrowY = new Polygon
-        {
-            Points = new PointCollection { new(ex - 5, ey - len), new(ex, ey - len - 10), new(ex + 5, ey - len) },
-            Fill = greenBrush
-        };
-        canvas.Children.Add(arrowY);
-
-        var quad = new Rectangle
-        {
-            Width = 14, Height = 14,
-            Fill = new SolidColorBrush(Color.FromArgb(80, 56, 189, 248)),
-            Stroke = new SolidColorBrush(Color.FromRgb(56, 189, 248)),
-            StrokeThickness = 1
-        };
-        Canvas.SetLeft(quad, ex + 6);
-        Canvas.SetTop(quad, ey - 20);
-        canvas.Children.Add(quad);
-
-        var center = new Ellipse { Width = 8, Height = 8, Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(33, 150, 243)), StrokeThickness = 2 };
-        Canvas.SetLeft(center, ex - 4);
-        Canvas.SetTop(center, ey - 4);
-        canvas.Children.Add(center);
+        GizmoRenderer.RenderGizmo(canvas, vm, width, height);
     }
 }

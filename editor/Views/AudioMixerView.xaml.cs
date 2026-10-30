@@ -1,0 +1,167 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+
+namespace GameEngine.Editor.Views;
+
+public sealed class MixerChannelState
+{
+    public string Name { get; set; } = "Master";
+    public double VolumeDb { get; set; } = 0.0;
+    public bool IsMuted { get; set; }
+    public bool IsSolo { get; set; }
+}
+
+public partial class AudioMixerView : UserControl
+{
+    private readonly List<MixerChannelState> _channels = new()
+    {
+        new() { Name = "Master", VolumeDb = 0.0 },
+        new() { Name = "BGM", VolumeDb = -3.0 },
+        new() { Name = "SFX", VolumeDb = 0.0 },
+        new() { Name = "Ambient", VolumeDb = -6.0 },
+        new() { Name = "UI", VolumeDb = -2.0 }
+    };
+
+    private readonly List<ProgressBar> _vuBars = new();
+    private readonly DispatcherTimer _timer = new();
+    private readonly Random _rand = new();
+
+    public AudioMixerView()
+    {
+        InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            BuildChannelStrips();
+            DrawRolloffCurve();
+            _timer.Interval = TimeSpan.FromMilliseconds(50);
+            _timer.Tick += OnVuTick;
+            _timer.Start();
+        };
+        Unloaded += (_, _) => _timer.Stop();
+    }
+
+    private void BuildChannelStrips()
+    {
+        ChannelsPanel.Children.Clear();
+        _vuBars.Clear();
+
+        foreach (var ch in _channels)
+        {
+            var strip = new Border
+            {
+                Width = 90,
+                Background = new SolidColorBrush(Color.FromRgb(30, 30, 32)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(50, 50, 54)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                Margin = new Thickness(0, 0, 8, 0),
+                Padding = new Thickness(6)
+            };
+
+            var sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = ch.Name, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 8) });
+
+            var meterRow = new Grid { Height = 140, Margin = new Thickness(0, 0, 0, 8) };
+            meterRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            meterRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
+
+            var slider = new Slider
+            {
+                Orientation = Orientation.Vertical,
+                Minimum = -60.0,
+                Maximum = 6.0,
+                Value = ch.VolumeDb,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            var txtDb = new TextBlock { Text = $"{ch.VolumeDb:F1} dB", Foreground = new SolidColorBrush(Color.FromRgb(56, 189, 248)), FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 4) };
+            slider.ValueChanged += (_, e) =>
+            {
+                ch.VolumeDb = e.NewValue;
+                txtDb.Text = $"{e.NewValue:F1} dB";
+            };
+            Grid.SetColumn(slider, 0);
+            meterRow.Children.Add(slider);
+
+            var vuBar = new ProgressBar
+            {
+                Orientation = Orientation.Vertical,
+                Minimum = 0,
+                Maximum = 100,
+                Value = 40,
+                Foreground = new SolidColorBrush(Color.FromRgb(52, 211, 153)),
+                Background = new SolidColorBrush(Color.FromRgb(20, 20, 20)),
+                Width = 10
+            };
+            Grid.SetColumn(vuBar, 1);
+            meterRow.Children.Add(vuBar);
+            _vuBars.Add(vuBar);
+
+            sp.Children.Add(meterRow);
+            sp.Children.Add(txtDb);
+
+            var btnRow = new UniformGrid { Columns = 2, Margin = new Thickness(0, 4, 0, 0) };
+            var btnMute = new Button { Content = "M", Background = new SolidColorBrush(Color.FromRgb(50, 50, 50)), Foreground = Brushes.White, Margin = new Thickness(1) };
+            btnMute.Click += (_, _) =>
+            {
+                ch.IsMuted = !ch.IsMuted;
+                btnMute.Background = ch.IsMuted ? new SolidColorBrush(Color.FromRgb(239, 68, 68)) : new SolidColorBrush(Color.FromRgb(50, 50, 50));
+            };
+            var btnSolo = new Button { Content = "S", Background = new SolidColorBrush(Color.FromRgb(50, 50, 50)), Foreground = Brushes.White, Margin = new Thickness(1) };
+            btnSolo.Click += (_, _) =>
+            {
+                ch.IsSolo = !ch.IsSolo;
+                btnSolo.Background = ch.IsSolo ? new SolidColorBrush(Color.FromRgb(245, 158, 11)) : new SolidColorBrush(Color.FromRgb(50, 50, 50));
+            };
+            btnRow.Children.Add(btnMute);
+            btnRow.Children.Add(btnSolo);
+            sp.Children.Add(btnRow);
+
+            strip.Child = sp;
+            ChannelsPanel.Children.Add(strip);
+        }
+    }
+
+    private void OnVuTick(object? sender, EventArgs e)
+    {
+        for (int i = 0; i < _vuBars.Count && i < _channels.Count; i++)
+        {
+            var ch = _channels[i];
+            if (ch.IsMuted)
+            {
+                _vuBars[i].Value = 0;
+            }
+            else
+            {
+                double target = Math.Clamp(50 + ch.VolumeDb * 1.5 + _rand.Next(-10, 15), 0, 100);
+                _vuBars[i].Value = target;
+            }
+        }
+    }
+
+    private void DrawRolloffCurve()
+    {
+        RolloffCanvas.Children.Clear();
+        double w = RolloffCanvas.ActualWidth > 0 ? RolloffCanvas.ActualWidth : 250;
+        double h = RolloffCanvas.ActualHeight > 0 ? RolloffCanvas.ActualHeight : 140;
+
+        var polyline = new Polyline
+        {
+            Stroke = new SolidColorBrush(Color.FromRgb(56, 189, 248)),
+            StrokeThickness = 2.0
+        };
+
+        for (int x = 10; x < w - 10; x += 4)
+        {
+            double distNorm = (x - 10.0) / (w - 20.0);
+            double gain = 1.0 / (1.0 + distNorm * 5.0);
+            double y = (h - 20.0) - (gain * (h - 30.0));
+            polyline.Points.Add(new Point(x, y));
+        }
+
+        RolloffCanvas.Children.Add(polyline);
+    }
+}
