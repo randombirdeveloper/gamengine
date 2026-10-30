@@ -63,7 +63,7 @@ public partial class InspectorView : UserControl
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        var lbl = new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(140, 140, 140)), VerticalAlignment = VerticalAlignment.Center, FontSize = 10 };
+        var lbl = new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(190, 190, 190)), VerticalAlignment = VerticalAlignment.Center, FontSize = 10 };
         Grid.SetColumn(lbl, 0);
         grid.Children.Add(lbl);
 

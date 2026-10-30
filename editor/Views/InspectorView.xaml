@@ -33,7 +33,7 @@
                             <TextBox Grid.Column="1" Text="{Binding SelectedEntity.Name, UpdateSourceTrigger=PropertyChanged}" Background="#181818" Foreground="#FFFFFF" FontWeight="Bold" Padding="4,2"/>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
                                 <CheckBox Margin="0,0,4,0"/>
-                                <TextBlock Text="Static" Foreground="#888888" FontSize="10"/>
+                                <TextBlock Text="Static" Foreground="#B8B8B8" FontSize="10"/>
                             </StackPanel>
                         </Grid>
                         <Grid>
@@ -42,8 +42,8 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,4,0">
-                                <TextBlock Text="Tag" Foreground="#888888" FontSize="10" Margin="0,0,0,2"/>
-                                <ComboBox Background="#181818" Foreground="#DEDEDE" SelectedIndex="0">
+                                <TextBlock Text="Tag" Foreground="#B8B8B8" FontSize="10" Margin="0,0,0,2"/>
+                                <ComboBox SelectedIndex="0">
                                     <ComboBoxItem Content="Untagged"/>
                                     <ComboBoxItem Content="MainCamera"/>
                                     <ComboBoxItem Content="Player"/>
@@ -51,8 +51,8 @@
                                 </ComboBox>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="4,0,0,0">
-                                <TextBlock Text="Layer" Foreground="#888888" FontSize="10" Margin="0,0,0,2"/>
-                                <ComboBox Background="#181818" Foreground="#DEDEDE" SelectedIndex="0">
+                                <TextBlock Text="Layer" Foreground="#B8B8B8" FontSize="10" Margin="0,0,0,2"/>
+                                <ComboBox SelectedIndex="0">
                                     <ComboBoxItem Content="Default"/>
                                     <ComboBoxItem Content="TransparentFX"/>
                                     <ComboBoxItem Content="Water"/>

@@ -6,7 +6,12 @@
         Height="840" Width="1380"
         MinHeight="600" MinWidth="900"
         WindowStartupLocation="CenterScreen"
-        Background="#1E1E1E" Foreground="#DEDEDE"
+        Background="#1E1E1E" Foreground="#EDEDED"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
         FontFamily="Segoe UI, -apple-system, sans-serif" FontSize="11">
 
     <Grid>
@@ -27,49 +32,50 @@
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="▲ Aether Engine" FontWeight="Bold" Foreground="#FFFFFF" Margin="4,0,12,0" VerticalAlignment="Center"/>
-                    <Menu Background="Transparent" Foreground="#CCCCCC" VerticalAlignment="Center">
-                        <MenuItem Header="File" Foreground="#CCCCCC" Padding="6,2">
+                    <Menu Background="Transparent" VerticalAlignment="Center">
+                        <MenuItem Header="File" Padding="6,2">
                             <MenuItem Header="New Scene" Click="OnNewSceneClick"/>
                             <MenuItem Header="New 2D Platformer Template" Click="OnNewPlatformerTemplateClick"/>
                             <MenuItem Header="New Dungeon Template" Click="OnNewDungeonTemplateClick"/>
+                            <Separator/>
                             <MenuItem Header="Open Scene..." Click="OnOpenSceneClick"/>
-                            <MenuItem Header="Save Scene (Ctrl+S)" Click="OnSaveSceneClick"/>
-                            <Separator Background="#3A3A3A"/>
-                            <MenuItem Header="Build Executable (Ctrl+B)..." Click="OnBuildClick"/>
+                            <MenuItem Header="Save Scene" InputGestureText="Ctrl+S" Click="OnSaveSceneClick"/>
+                            <Separator/>
+                            <MenuItem Header="Build Executable..." InputGestureText="Ctrl+B" Click="OnBuildClick"/>
                             <MenuItem Header="Build Settings..." Click="OnBuildSettingsClick"/>
-                            <Separator Background="#3A3A3A"/>
+                            <Separator/>
                             <MenuItem Header="Exit" Click="OnExitClick"/>
                         </MenuItem>
-                        <MenuItem Header="Edit" Foreground="#CCCCCC" Padding="6,2">
-                            <MenuItem Header="Undo (Ctrl+Z)" Click="OnUndoClick"/>
-                            <MenuItem Header="Redo (Ctrl+Y)" Click="OnRedoClick"/>
-                            <Separator Background="#3A3A3A"/>
-                            <MenuItem Header="Duplicate (Ctrl+D)" Click="OnDuplicateClick"/>
-                            <MenuItem Header="Delete (Del)" Click="OnDeleteClick"/>
-                            <Separator Background="#3A3A3A"/>
-                            <MenuItem Header="Focus (F)" Click="OnFocusClick"/>
-                            <MenuItem Header="Reset Camera (H)" Click="OnResetCamClick"/>
+                        <MenuItem Header="Edit" Padding="6,2">
+                            <MenuItem Header="Undo" InputGestureText="Ctrl+Z" Click="OnUndoClick"/>
+                            <MenuItem Header="Redo" InputGestureText="Ctrl+Y" Click="OnRedoClick"/>
+                            <Separator/>
+                            <MenuItem Header="Duplicate" InputGestureText="Ctrl+D" Click="OnDuplicateClick"/>
+                            <MenuItem Header="Delete" InputGestureText="Del" Click="OnDeleteClick"/>
+                            <Separator/>
+                            <MenuItem Header="Focus" InputGestureText="F" Click="OnFocusClick"/>
+                            <MenuItem Header="Reset Camera" InputGestureText="H" Click="OnResetCamClick"/>
                         </MenuItem>
-                        <MenuItem Header="Assets" Foreground="#CCCCCC" Padding="6,2">
+                        <MenuItem Header="Assets" Padding="6,2">
                             <MenuItem Header="Import New Asset..." Click="OnImportAssetClick"/>
                             <MenuItem Header="Refresh Database" Click="OnRefreshAssetsClick"/>
                         </MenuItem>
-                        <MenuItem Header="GameObject" Foreground="#CCCCCC" Padding="6,2">
+                        <MenuItem Header="GameObject" Padding="6,2">
                             <MenuItem Header="Create Empty" Click="OnCreateEmptyClick"/>
                             <MenuItem Header="2D Sprite" Click="OnCreateSpriteClick"/>
                             <MenuItem Header="Light" Click="OnCreateLightClick"/>
                             <MenuItem Header="Camera" Click="OnCreateCameraClick"/>
                             <MenuItem Header="Physics Body" Click="OnCreatePhysicsBodyClick"/>
                         </MenuItem>
-                        <MenuItem Header="Component" Foreground="#CCCCCC" Padding="6,2">
+                        <MenuItem Header="Component" Padding="6,2">
                             <MenuItem Header="Add Component..." Click="OnBuildSettingsClick"/>
                         </MenuItem>
-                        <MenuItem Header="Window" Foreground="#CCCCCC" Padding="6,2">
+                        <MenuItem Header="Window" Padding="6,2">
                             <MenuItem Header="Default 2x3 Layout" Click="OnLayoutDefaultClick"/>
                             <MenuItem Header="Wide Viewport" Click="OnLayoutWideClick"/>
                             <MenuItem Header="Tall Hierarchy" Click="OnLayoutTallClick"/>
                         </MenuItem>
-                        <MenuItem Header="Help" Foreground="#CCCCCC" Padding="6,2">
+                        <MenuItem Header="Help" Padding="6,2">
                             <MenuItem Header="About Aether Engine" Click="OnAboutClick"/>
                         </MenuItem>
                     </Menu>

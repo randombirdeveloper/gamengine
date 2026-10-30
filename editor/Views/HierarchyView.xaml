@@ -24,7 +24,7 @@
         <Border Grid.Row="1" Background="#242424" BorderBrush="#202020" BorderThickness="0,0,0,1" Padding="6">
             <Grid>
                 <TextBox x:Name="SearchBox" Background="#181818" Foreground="#DEDEDE" BorderBrush="#333333" BorderThickness="1" Padding="6,2" TextChanged="OnSearchTextChanged"/>
-                <TextBlock Text="Search Hierarchy..." Foreground="#666666" Margin="8,4,0,0" IsHitTestVisible="False">
+                <TextBlock Text="Search Hierarchy..." Foreground="#888888" Margin="8,4,0,0" IsHitTestVisible="False">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -66,7 +66,7 @@
 
                             <CheckBox Grid.Column="0" IsChecked="{Binding IsVisible, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Toggle Visibility"/>
                             <TextBlock Grid.Column="1" Text="{Binding IconBadge}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="#DEDEDE" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="#EDEDED" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="3" Text="🔒" Foreground="#555555" Margin="8,0,0,0" ToolTip="Lock" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>

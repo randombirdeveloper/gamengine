@@ -15,25 +15,30 @@ public static class ViewportRenderer
         double cx = width / 2.0 - vm.CameraX * vm.CameraZoom;
         double cy = height / 2.0 + vm.CameraY * vm.CameraZoom;
         double step = 50.0 * vm.CameraZoom;
-        if (step < 15.0) step *= 4.0;
+        while (step < 20.0) step *= 2.0;
+        while (step > 120.0) step /= 2.0;
 
-        var minorPen = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255));
-        for (double x = cx % step; x < width; x += step)
+        var minorPen = new SolidColorBrush(Color.FromArgb(30, 255, 255, 255));
+        var majorPen = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255));
+
+        int idx = 0;
+        for (double x = cx % step; x < width; x += step, idx++)
         {
-            canvas.Children.Add(new Line { X1 = x, Y1 = 0, X2 = x, Y2 = height, Stroke = minorPen, StrokeThickness = 1 });
+            canvas.Children.Add(new Line { X1 = x, Y1 = 0, X2 = x, Y2 = height, Stroke = (idx % 4 == 0) ? majorPen : minorPen, StrokeThickness = 1 });
         }
-        for (double y = cy % step; y < height; y += step)
+        idx = 0;
+        for (double y = cy % step; y < height; y += step, idx++)
         {
-            canvas.Children.Add(new Line { X1 = 0, Y1 = y, X2 = width, Y2 = y, Stroke = minorPen, StrokeThickness = 1 });
+            canvas.Children.Add(new Line { X1 = 0, Y1 = y, X2 = width, Y2 = y, Stroke = (idx % 4 == 0) ? majorPen : minorPen, StrokeThickness = 1 });
         }
 
         if (cx >= 0 && cx <= width)
         {
-            canvas.Children.Add(new Line { X1 = cx, Y1 = 0, X2 = cx, Y2 = height, Stroke = Brushes.ForestGreen, StrokeThickness = 1.5 });
+            canvas.Children.Add(new Line { X1 = cx, Y1 = 0, X2 = cx, Y2 = height, Stroke = new SolidColorBrush(Color.FromRgb(16, 185, 129)), StrokeThickness = 1.5 });
         }
         if (cy >= 0 && cy <= height)
         {
-            canvas.Children.Add(new Line { X1 = 0, Y1 = cy, X2 = width, Y2 = cy, Stroke = Brushes.Crimson, StrokeThickness = 1.5 });
+            canvas.Children.Add(new Line { X1 = 0, Y1 = cy, X2 = width, Y2 = cy, Stroke = new SolidColorBrush(Color.FromRgb(239, 68, 68)), StrokeThickness = 1.5 });
         }
     }
 
@@ -49,38 +54,185 @@ public static class ViewportRenderer
 
             double ex = cx + ent.Transform.PositionX * vm.CameraZoom;
             double ey = cy - ent.Transform.PositionY * vm.CameraZoom;
-            double ew = Math.Max(24.0, 32.0 * ent.Transform.ScaleX * vm.CameraZoom);
-            double eh = Math.Max(24.0, 32.0 * ent.Transform.ScaleY * vm.CameraZoom);
-
             bool isSelected = (ent == vm.SelectedEntity);
 
-            var rect = new Rectangle
+            if (ent.HasComponent<CameraComponent>())
             {
-                Width = ew,
-                Height = eh,
-                Fill = GetEntityBrush(ent),
-                Stroke = isSelected ? Brushes.Gold : Brushes.WhiteSmoke,
-                StrokeThickness = isSelected ? 2.5 : 1.0,
-                RadiusX = 4,
-                RadiusY = 4,
-                Tag = ent
-            };
-
-            Canvas.SetLeft(rect, ex - ew / 2.0);
-            Canvas.SetTop(rect, ey - eh / 2.0);
-            canvas.Children.Add(rect);
-
-            var label = new TextBlock
+                DrawCameraEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
+            }
+            else if (ent.HasComponent<LightComponent>())
             {
-                Text = $"{ent.IconBadge} {ent.Name}",
-                Foreground = isSelected ? Brushes.Gold : Brushes.LightGray,
-                FontSize = 11,
-                FontWeight = isSelected ? FontWeights.Bold : FontWeights.Normal
-            };
-            Canvas.SetLeft(label, ex - ew / 2.0);
-            Canvas.SetTop(label, ey + eh / 2.0 + 2);
-            canvas.Children.Add(label);
+                DrawLightEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
+            }
+            else
+            {
+                DrawSpriteOrPlatformEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
+            }
         }
+    }
+
+    private static void DrawCameraEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
+    {
+        double fw = 60 * zoom;
+        double fh = 40 * zoom;
+        var frustum = new Polygon
+        {
+            Points = new PointCollection { new(ex, ey), new(ex + fw, ey - fh / 2), new(ex + fw, ey + fh / 2) },
+            Fill = new SolidColorBrush(Color.FromArgb(25, 56, 189, 248)),
+            Stroke = new SolidColorBrush(Color.FromArgb(120, 56, 189, 248)),
+            StrokeThickness = 1,
+            StrokeDashArray = new DoubleCollection { 3, 2 }
+        };
+        canvas.Children.Add(frustum);
+
+        var body = new Border
+        {
+            Width = 32, Height = 24,
+            Background = new SolidColorBrush(Color.FromRgb(30, 41, 59)),
+            BorderBrush = isSelected ? Brushes.Gold : new SolidColorBrush(Color.FromRgb(56, 189, 248)),
+            BorderThickness = new Thickness(isSelected ? 2 : 1.5),
+            CornerRadius = new CornerRadius(3),
+            Child = new TextBlock { Text = "📷", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            Tag = ent
+        };
+        Canvas.SetLeft(body, ex - 16);
+        Canvas.SetTop(body, ey - 12);
+        canvas.Children.Add(body);
+
+        DrawLabel(canvas, ent.Name, ex, ey + 16, isSelected);
+    }
+
+    private static void DrawLightEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
+    {
+        var light = ent.GetComponent<LightComponent>();
+        double r = (light != null ? light.Range : 120.0f) * zoom;
+
+        var rangeCircle = new Ellipse
+        {
+            Width = r * 2, Height = r * 2,
+            Stroke = new SolidColorBrush(Color.FromArgb(60, 251, 191, 36)),
+            Fill = new SolidColorBrush(Color.FromArgb(15, 251, 191, 36)),
+            StrokeDashArray = new DoubleCollection { 4, 3 },
+            StrokeThickness = 1,
+            IsHitTestVisible = false
+        };
+        Canvas.SetLeft(rangeCircle, ex - r);
+        Canvas.SetTop(rangeCircle, ey - r);
+        canvas.Children.Add(rangeCircle);
+
+        for (int i = 0; i < 8; i++)
+        {
+            double ang = i * Math.PI / 4.0;
+            double x1 = ex + Math.Cos(ang) * 14;
+            double y1 = ey + Math.Sin(ang) * 14;
+            double x2 = ex + Math.Cos(ang) * 22;
+            double y2 = ey + Math.Sin(ang) * 22;
+            canvas.Children.Add(new Line { X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Stroke = new SolidColorBrush(Color.FromRgb(251, 191, 36)), StrokeThickness = 1.5 });
+        }
+
+        var disc = new Border
+        {
+            Width = 26, Height = 26,
+            Background = new SolidColorBrush(Color.FromRgb(245, 158, 11)),
+            BorderBrush = isSelected ? Brushes.Gold : new SolidColorBrush(Color.FromRgb(254, 240, 138)),
+            BorderThickness = new Thickness(isSelected ? 2 : 1.5),
+            CornerRadius = new CornerRadius(13),
+            Child = new TextBlock { Text = "💡", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            Tag = ent
+        };
+        Canvas.SetLeft(disc, ex - 13);
+        Canvas.SetTop(disc, ey - 13);
+        canvas.Children.Add(disc);
+
+        DrawLabel(canvas, ent.Name, ex, ey + 16, isSelected);
+    }
+
+    private static void DrawSpriteOrPlatformEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
+    {
+        double ew = Math.Max(24.0, 32.0 * ent.Transform.ScaleX * zoom);
+        double eh = Math.Max(16.0, 32.0 * ent.Transform.ScaleY * zoom);
+
+        bool isPlatform = ent.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) ||
+                          ent.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) ||
+                          ent.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase);
+
+        var container = new Border
+        {
+            Width = ew, Height = eh,
+            CornerRadius = new CornerRadius(3),
+            Tag = ent
+        };
+
+        if (isPlatform)
+        {
+            container.Background = new SolidColorBrush(Color.FromRgb(20, 83, 45));
+            container.BorderBrush = new SolidColorBrush(Color.FromRgb(34, 197, 94));
+            container.BorderThickness = new Thickness(1, 3, 1, 1);
+        }
+        else
+        {
+            container.Background = new SolidColorBrush(Color.FromRgb(30, 41, 59));
+            container.BorderBrush = isSelected ? Brushes.Gold : new SolidColorBrush(Color.FromRgb(96, 165, 250));
+            container.BorderThickness = new Thickness(isSelected ? 2 : 1);
+            container.Child = new TextBlock { Text = ent.IconBadge, FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        }
+
+        Canvas.SetLeft(container, ex - ew / 2.0);
+        Canvas.SetTop(container, ey - eh / 2.0);
+        canvas.Children.Add(container);
+
+        if (isSelected)
+        {
+            DrawSelectionBox(canvas, ex, ey, ew, eh);
+        }
+
+        DrawLabel(canvas, ent.Name, ex, ey + eh / 2.0 + 4, isSelected);
+    }
+
+    private static void DrawSelectionBox(Canvas canvas, double ex, double ey, double ew, double eh)
+    {
+        var box = new Rectangle
+        {
+            Width = ew + 6, Height = eh + 6,
+            Stroke = new SolidColorBrush(Color.FromRgb(0, 168, 255)),
+            StrokeThickness = 1.5,
+            StrokeDashArray = new DoubleCollection { 3, 2 },
+            IsHitTestVisible = false
+        };
+        Canvas.SetLeft(box, ex - (ew + 6) / 2.0);
+        Canvas.SetTop(box, ey - (eh + 6) / 2.0);
+        canvas.Children.Add(box);
+
+        double[][] corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        foreach (var c in corners)
+        {
+            var h = new Rectangle { Width = 6, Height = 6, Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(0, 168, 255)), StrokeThickness = 1, IsHitTestVisible = false };
+            Canvas.SetLeft(h, ex + c[0] * (ew / 2.0 + 3) - 3);
+            Canvas.SetTop(h, ey + c[1] * (eh / 2.0 + 3) - 3);
+            canvas.Children.Add(h);
+        }
+    }
+
+    private static void DrawLabel(Canvas canvas, string name, double x, double y, bool isSelected)
+    {
+        var border = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(190, 20, 20, 20)),
+            CornerRadius = new CornerRadius(3),
+            Padding = new Thickness(4, 1, 4, 1),
+            IsHitTestVisible = false
+        };
+        border.Child = new TextBlock
+        {
+            Text = name,
+            Foreground = isSelected ? Brushes.Gold : new SolidColorBrush(Color.FromRgb(237, 237, 237)),
+            FontSize = 10,
+            FontWeight = isSelected ? FontWeights.Bold : FontWeights.Normal
+        };
+        border.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Canvas.SetLeft(border, x - border.DesiredSize.Width / 2.0);
+        Canvas.SetTop(border, y);
+        canvas.Children.Add(border);
     }
 
     public static void DrawGizmos(Canvas canvas, MainViewModel vm, double width, double height)
@@ -94,42 +246,40 @@ public static class ViewportRenderer
         double ex = cx + ent.Transform.PositionX * vm.CameraZoom;
         double ey = cy - ent.Transform.PositionY * vm.CameraZoom;
 
-        var light = ent.GetComponent<LightComponent>();
-        if (light != null)
+        double len = 48.0;
+        var redBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68));
+        var greenBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + len, Y2 = ey, Stroke = redBrush, StrokeThickness = 2.5 });
+        var arrowX = new Polygon
         {
-            double r = light.Range * vm.CameraZoom;
-            var circle = new Ellipse { Width = r * 2, Height = r * 2, Stroke = Brushes.Yellow, StrokeDashArray = new DoubleCollection { 4, 2 }, StrokeThickness = 1.0, Opacity = 0.5 };
-            Canvas.SetLeft(circle, ex - r);
-            Canvas.SetTop(circle, ey - r);
-            canvas.Children.Add(circle);
-        }
+            Points = new PointCollection { new(ex + len, ey - 5), new(ex + len + 10, ey), new(ex + len, ey + 5) },
+            Fill = redBrush
+        };
+        canvas.Children.Add(arrowX);
 
-        var col = ent.GetComponent<ColliderComponent>();
-        if (col != null)
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex, Y2 = ey - len, Stroke = greenBrush, StrokeThickness = 2.5 });
+        var arrowY = new Polygon
         {
-            double cw = col.SizeX * vm.CameraZoom;
-            double ch = col.SizeY * vm.CameraZoom;
-            var box = new Rectangle { Width = cw, Height = ch, Stroke = Brushes.LimeGreen, StrokeThickness = 1.5, Opacity = 0.8 };
-            Canvas.SetLeft(box, ex - cw / 2.0);
-            Canvas.SetTop(box, ey - ch / 2.0);
-            canvas.Children.Add(box);
-        }
+            Points = new PointCollection { new(ex - 5, ey - len), new(ex, ey - len - 10), new(ex + 5, ey - len) },
+            Fill = greenBrush
+        };
+        canvas.Children.Add(arrowY);
 
-        double len = 45.0;
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + len, Y2 = ey, Stroke = Brushes.Crimson, StrokeThickness = 3 });
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex, Y2 = ey - len, Stroke = Brushes.LimeGreen, StrokeThickness = 3 });
-        var centerBox = new Rectangle { Width = 10, Height = 10, Fill = Brushes.Gold };
-        Canvas.SetLeft(centerBox, ex - 5);
-        Canvas.SetTop(centerBox, ey - 5);
-        canvas.Children.Add(centerBox);
-    }
+        var quad = new Rectangle
+        {
+            Width = 14, Height = 14,
+            Fill = new SolidColorBrush(Color.FromArgb(80, 56, 189, 248)),
+            Stroke = new SolidColorBrush(Color.FromRgb(56, 189, 248)),
+            StrokeThickness = 1
+        };
+        Canvas.SetLeft(quad, ex + 6);
+        Canvas.SetTop(quad, ey - 20);
+        canvas.Children.Add(quad);
 
-    private static Brush GetEntityBrush(Entity ent)
-    {
-        if (ent.HasComponent<LightComponent>()) return new SolidColorBrush(Color.FromRgb(240, 200, 80));
-        if (ent.HasComponent<CameraComponent>()) return new SolidColorBrush(Color.FromRgb(70, 160, 240));
-        if (ent.HasComponent<RigidbodyComponent>()) return new SolidColorBrush(Color.FromRgb(220, 80, 80));
-        if (ent.HasComponent<SpriteRendererComponent>()) return new SolidColorBrush(Color.FromRgb(80, 200, 140));
-        return new SolidColorBrush(Color.FromRgb(120, 120, 120));
+        var center = new Ellipse { Width = 8, Height = 8, Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(33, 150, 243)), StrokeThickness = 2 };
+        Canvas.SetLeft(center, ex - 4);
+        Canvas.SetTop(center, ey - 4);
+        canvas.Children.Add(center);
     }
 }
