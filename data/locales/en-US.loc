@@ -1,5 +1,5 @@
 [app.window]
-title = "Modular 2D/3D Engine Runtime"
+title = "MyAwesomeGame"
 
 [ui.menu]
 start_game = "Start Game"
@@ -26,7 +26,7 @@ arena_stats = "Frame Arena: {used_kb} / {cap_kb} KB"
 frame_time = "Frame Time: {frame_ms} ms"
 draw_calls = "Draw Calls: {draw_calls}"
 arena_usage = "Arena: {used_kb} / {cap_kb} KB"
-title = "Engine Diagnostic Profiler"
+title = "MyAwesomeGame"
 
 [diag.errors]
 config_missing_key = "Required configuration key [{key_path}] is missing."
