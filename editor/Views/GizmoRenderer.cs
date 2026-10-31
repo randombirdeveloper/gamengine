@@ -16,26 +16,46 @@ public static class GizmoRenderer
     private static readonly Brush CyanBrush = new SolidColorBrush(Color.FromRgb(56, 189, 248));
     private static readonly Brush WhiteBrush = Brushes.White;
 
+    public static bool GetEntityScreenCenter(MainViewModel vm, Entity ent, double width, double height, out double ex, out double ey)
+    {
+        if (vm.Is3DMode)
+        {
+            float camDist = 10.0f / Math.Clamp(vm.CameraZoom, 0.25f, 4.0f);
+            var camPos = new System.Numerics.Vector3(vm.CameraX, vm.CameraY + 2.0f, -camDist);
+            var vp = Mesh3DRenderer.ComputeViewMatrix(camPos, vm.CameraYaw, vm.CameraPitch)
+                * Mesh3DRenderer.ComputeProjectionMatrix(60.0f, (float)(width / Math.Max(1.0, height)), 0.1f, 1000.0f);
+            var worldPos = new System.Numerics.Vector3(ent.Transform.PositionX, ent.Transform.PositionY, ent.Transform.PositionZ);
+            if (Mesh3DRenderer.ProjectToScreen(worldPos, vp, width, height, out Point pt, out _))
+            {
+                ex = pt.X; ey = pt.Y; return true;
+            }
+            ex = width / 2.0; ey = height / 2.0; return false;
+        }
+        double cx = width / 2.0 - vm.CameraX * vm.CameraZoom;
+        double cy = height / 2.0 + vm.CameraY * vm.CameraZoom;
+        ex = cx + ent.Transform.PositionX * vm.CameraZoom;
+        ey = cy - ent.Transform.PositionY * vm.CameraZoom;
+        return true;
+    }
+
     public static void RenderGizmo(Canvas canvas, MainViewModel vm, double width, double height)
     {
         canvas.Children.Clear();
         if (vm.SelectedEntity == null) return;
 
         var ent = vm.SelectedEntity;
-        double cx = width / 2.0 - vm.CameraX * vm.CameraZoom;
-        double cy = height / 2.0 + vm.CameraY * vm.CameraZoom;
-        double ex = cx + ent.Transform.PositionX * vm.CameraZoom;
-        double ey = cy - ent.Transform.PositionY * vm.CameraZoom;
+        if (!GetEntityScreenCenter(vm, ent, width, height, out double ex, out double ey)) return;
 
         string tool = vm.ActiveTool;
-        float angle = vm.IsLocalCoordSpace ? ent.Transform.RotationZ : 0.0f;
+        float dispRot = vm.Is3DMode ? ent.Transform.RotationY : ent.Transform.RotationZ;
+        float angle = vm.IsLocalCoordSpace ? dispRot : 0.0f;
         if (tool == "Rotate")
         {
-            DrawRotateGizmo(canvas, ex, ey, ent.Transform.RotationZ);
+            DrawRotateGizmo(canvas, ex, ey, dispRot);
         }
         else if (tool == "Scale")
         {
-            DrawScaleGizmo(canvas, ex, ey, ent.Transform.RotationZ);
+            DrawScaleGizmo(canvas, ex, ey, dispRot);
         }
         else
         {

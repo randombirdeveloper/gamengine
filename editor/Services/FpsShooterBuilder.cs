@@ -34,11 +34,11 @@ public static class FpsShooterBuilder
         AddWallOrCover(scene, "PerimeterWall_West", -18.0f, 2.2f, 7.5f, 0.8f, 4.4f, 55.0f, "#334155");
         AddWallOrCover(scene, "PerimeterWall_East", 18.0f, 2.2f, 7.5f, 0.8f, 4.4f, 55.0f, "#334155");
 
-        AddWallOrCover(scene, "ShootingBooth_DividerL", -4.5f, 1.1f, -8.0f, 3.2f, 1.1f, 0.6f, "#475569");
-        AddWallOrCover(scene, "ShootingBooth_DividerR", 4.5f, 1.1f, -8.0f, 3.2f, 1.1f, 0.6f, "#475569");
-        AddWallOrCover(scene, "TacticalCover_MidL", -6.5f, 0.9f, 2.0f, 2.8f, 1.8f, 0.7f, "#64748B");
-        AddWallOrCover(scene, "TacticalCover_MidR", 6.5f, 0.9f, 2.0f, 2.8f, 1.8f, 0.7f, "#64748B");
-        AddWallOrCover(scene, "TacticalBunker_Center", 0.0f, 0.85f, 9.0f, 3.4f, 1.7f, 0.8f, "#475569");
+        AddWallOrCover(scene, "ShootingBooth_DividerL", -4.5f, 0.6f, -8.0f, 3.2f, 1.2f, 0.6f, "#475569");
+        AddWallOrCover(scene, "ShootingBooth_DividerR", 4.5f, 0.6f, -8.0f, 3.2f, 1.2f, 0.6f, "#475569");
+        AddWallOrCover(scene, "TacticalCover_MidL", -6.5f, 0.6f, 2.0f, 2.8f, 1.2f, 0.7f, "#64748B");
+        AddWallOrCover(scene, "TacticalCover_MidR", 6.5f, 0.6f, 2.0f, 2.8f, 1.2f, 0.7f, "#64748B");
+        AddWallOrCover(scene, "TacticalBunker_Center", 0.0f, 0.55f, 9.0f, 3.4f, 1.1f, 0.8f, "#475569");
 
         AddPolygonTarget(scene, "PolygonTarget_10m_L", -3.5f, 0.0f, -2.0f, 60, 0.0f, "#F59E0B");
         AddPolygonTarget(scene, "PolygonTarget_10m_R", 3.5f, 0.0f, -2.0f, 60, 0.0f, "#F59E0B");
@@ -89,7 +89,7 @@ public static class FpsShooterBuilder
         wall.Transform.ScaleX = sx; wall.Transform.ScaleY = sy; wall.Transform.ScaleZ = sz;
         wall.Components.Add(new Mesh3DComponent { PrimitiveType = "Cube", MeshPath = "Cube", TintColorHex = colorHex });
         wall.Components.Add(new Material3DComponent { ShaderName = "PBR_Standard", AlbedoColorHex = colorHex, Roughness = 0.7f });
-        wall.Components.Add(new ColliderComponent { ShapeType = "Box3D", SizeX = sx, SizeY = sz });
+        wall.Components.Add(new ColliderComponent { ShapeType = "Box3D", SizeX = 1.0f, SizeY = 1.0f });
     }
 
     private static void AddPolygonTarget(Scene scene, string name, float x, float y, float z, int hp, float patrolRange, string colorHex)

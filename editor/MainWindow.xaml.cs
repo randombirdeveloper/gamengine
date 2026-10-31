@@ -129,7 +129,7 @@ public partial class MainWindow : Window
         else if (item.Contains("Mario")) ViewModel.LoadTemplateMarioPlatformer();
         else if (item.Contains("Platformer")) ViewModel.LoadTemplatePlatformer();
         else if (item.Contains("Dungeon")) ViewModel.LoadTemplateDungeon();
-        ViewportPanel.Redraw(); UpdateTitleAndSaveBadge();
+        ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge();
     }
 
     private void BindPluginMenuItems()
@@ -212,15 +212,15 @@ public partial class MainWindow : Window
     private void OnAssetZoomChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => AssetsPanel?.SetCardZoom(e.NewValue);
     public void OnBuildClick(object sender, RoutedEventArgs e) => _ = ViewModel.BuildGameAsync();
     private void OnBuildSettingsClick(object sender, RoutedEventArgs e) { var dlg = new BuildSettingsDialog(ViewModel.WorkspaceRoot) { Owner = this }; if (dlg.ShowDialog() == true) _ = ViewModel.BuildGameAsync(); }
-    private void OnNewProjectClick(object sender, RoutedEventArgs e) { var dlg = new NewProjectDialog(ViewModel.WorkspaceRoot) { Owner = this }; if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath)) { ViewModel.OpenProject(dlg.CreatedProjectPath); RefreshSceneSwitcher(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); } }
-    private void OnOpenProjectClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Title = "Proje Manifestini Seçin", Filter = "Project Manifest (*.manifest)|*.manifest", InitialDirectory = ViewModel.WorkspaceRoot }; if (dlg.ShowDialog() == true && Path.GetDirectoryName(dlg.FileName) is { } dir) { ViewModel.OpenProject(dir); RefreshSceneSwitcher(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); } }
-    private void OnCloseProjectClick(object sender, RoutedEventArgs e) { ViewModel.CloseProject(); RefreshSceneSwitcher(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
-    public void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.Is3DMode = false; ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
-    private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplatePlatformer(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
-    private void OnNewMarioPlatformerClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateMarioPlatformer(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
-    private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateDungeon(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
-    private void OnNewFpsShooterTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateFpsShooter(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
-    private void OnOpenSceneClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Filter = "Scene Files (*.scene)|*.scene", InitialDirectory = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes") }; if (dlg.ShowDialog() == true) { ViewModel.LoadSceneFromDisk(dlg.FileName); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); } }
+    private void OnNewProjectClick(object sender, RoutedEventArgs e) { var dlg = new NewProjectDialog(ViewModel.WorkspaceRoot) { Owner = this }; if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath)) { ViewModel.OpenProject(dlg.CreatedProjectPath); RefreshSceneSwitcher(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); } }
+    private void OnOpenProjectClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Title = "Proje Manifestini Seçin", Filter = "Project Manifest (*.manifest)|*.manifest", InitialDirectory = ViewModel.WorkspaceRoot }; if (dlg.ShowDialog() == true && Path.GetDirectoryName(dlg.FileName) is { } dir) { ViewModel.OpenProject(dir); RefreshSceneSwitcher(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); } }
+    private void OnCloseProjectClick(object sender, RoutedEventArgs e) { ViewModel.CloseProject(); RefreshSceneSwitcher(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); }
+    public void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.Is3DMode = false; ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); }
+    private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplatePlatformer(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); }
+    private void OnNewMarioPlatformerClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateMarioPlatformer(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); }
+    private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateDungeon(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); }
+    private void OnNewFpsShooterTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateFpsShooter(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); }
+    private void OnOpenSceneClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Filter = "Scene Files (*.scene)|*.scene", InitialDirectory = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes") }; if (dlg.ShowDialog() == true) { ViewModel.LoadSceneFromDisk(dlg.FileName); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); } }
     public void OnSaveSceneClick(object sender, RoutedEventArgs e) { ViewModel.SaveCurrentScene(); RefreshSceneSwitcher(); UpdateTitleAndSaveBadge(); }
     public void OnSaveSceneAsClick(object sender, RoutedEventArgs e) { string initDir = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes"); Directory.CreateDirectory(initDir); var dlg = new SaveFileDialog { Title = "Sahneyi Farklı Kaydet", Filter = "Scene Files (*.scene)|*.scene", InitialDirectory = initDir, FileName = $"{ViewModel.ActiveScene.Name}.scene" }; if (dlg.ShowDialog() == true) { ViewModel.SaveSceneAs(dlg.FileName); RefreshSceneSwitcher(); UpdateTitleAndSaveBadge(); } }
     public void OnSaveProjectClick(object sender, RoutedEventArgs e) { ViewModel.SaveProjectAndAll(); RefreshSceneSwitcher(); UpdateTitleAndSaveBadge(); }

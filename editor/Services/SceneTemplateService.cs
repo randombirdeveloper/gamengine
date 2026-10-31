@@ -171,9 +171,9 @@ public static class SceneTemplateService
     private static void AddPlatform(Scene scene, string name, float x, float y, float scaleX, float w, float h, string hex)
     {
         var p = scene.CreateEntity(name);
-        p.Transform.PositionX = x; p.Transform.PositionY = y; p.Transform.ScaleX = scaleX;
+        p.Transform.PositionX = x; p.Transform.PositionY = y; p.Transform.ScaleX = 1.0f;
         p.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/tiles.png", ColorHex = hex });
-        p.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = w, SizeY = h });
+        p.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = w > 0 ? w : scaleX * 32.0f, SizeY = h });
     }
 
     private static void AddMovingPlatform(Scene scene, string name, float x, float y, float w, float h, string prop, float minV, float maxV, float dur)

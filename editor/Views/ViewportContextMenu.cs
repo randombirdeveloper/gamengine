@@ -70,18 +70,41 @@ public static class ViewportContextMenu
 
         if (viewModel.SelectedEntity is { } sel)
         {
+            AddItem(contextMenu, "Rotate +45°", () =>
+            {
+                sel.Transform.RotationZ = (sel.Transform.RotationZ + 45.0f) % 360.0f;
+                if (viewModel.Is3DMode) sel.Transform.RotationY = (sel.Transform.RotationY + 45.0f) % 360.0f;
+                Services.HostSyncService.SyncTransform(viewModel.Host, sel);
+            });
+            AddItem(contextMenu, "Rotate -45°", () =>
+            {
+                sel.Transform.RotationZ = (sel.Transform.RotationZ - 45.0f) % 360.0f;
+                if (viewModel.Is3DMode) sel.Transform.RotationY = (sel.Transform.RotationY - 45.0f) % 360.0f;
+                Services.HostSyncService.SyncTransform(viewModel.Host, sel);
+            });
             AddItem(contextMenu, "Reset Rotation (0°)", () =>
             {
                 sel.Transform.RotationX = 0; sel.Transform.RotationY = 0; sel.Transform.RotationZ = 0;
+                Services.HostSyncService.SyncTransform(viewModel.Host, sel);
             });
             AddItem(contextMenu, "Reset Scale (1, 1, 1)", () =>
             {
                 sel.Transform.ScaleX = 1; sel.Transform.ScaleY = 1; sel.Transform.ScaleZ = 1;
+                Services.HostSyncService.SyncTransform(viewModel.Host, sel);
             });
+            AddItem(contextMenu, "Save as Prefab...", () => Services.PrefabService.SaveEntityAsPrefab(sel, System.IO.Path.Combine(viewModel.WorkspaceRoot, "data", "prefabs")));
             AddItem(contextMenu, sel.IsVisible ? "Hide Selected Object" : "Show Selected Object", () => sel.IsVisible = !sel.IsVisible);
             AddItem(contextMenu, sel.IsLocked ? "Unlock Selected Object" : "Lock Selected Object", () => sel.IsLocked = !sel.IsLocked);
             contextMenu.Items.Add(new Separator());
         }
+
+        var menuTemplates = new MenuItem { Header = "Load Starter Template" };
+        AddItem(menuTemplates, "3D FPS Shooter & Polygon Simulator", () => viewModel.LoadTemplateFpsShooter());
+        AddItem(menuTemplates, "Super Mario World 1-1", () => viewModel.LoadTemplateMarioPlatformer());
+        AddItem(menuTemplates, "2D Platformer Deluxe", () => viewModel.LoadTemplatePlatformer());
+        AddItem(menuTemplates, "Multi-Room RPG Dungeon", () => viewModel.LoadTemplateDungeon());
+        contextMenu.Items.Add(menuTemplates);
+        contextMenu.Items.Add(new Separator());
 
         AddItem(contextMenu, "Duplicate (Ctrl+D)", () => viewModel.DuplicateSelectedEntity());
         AddItem(contextMenu, "Delete (Del)", () => viewModel.DeleteSelectedEntity());

@@ -241,6 +241,42 @@ public static class Mesh3DRenderer
         }
     }
 
+    public static void RenderFirstPersonWeapon3D(Canvas canvas, bool isAds, float recoilKick, float reloadTimer, float muzzleFlashTimer, double sw, double sh)
+    {
+        var mesh = ModelLoaderService.GetOrLoadMesh("@assets://models/assault_rifle.obj", "Custom");
+        float aspect = (float)(sw / Math.Max(1.0, sh));
+        Matrix4x4 proj = ComputeProjectionMatrix(55.0f, aspect, 0.05f, 10.0f);
+        float rad = MathF.PI / 180.0f;
+        float rx = (-recoilKick * 12.0f + (reloadTimer > 0.0f ? 26.0f : 0.0f)) * rad;
+        float ry = (isAds ? 0.0f : -5.0f) * rad;
+        Vector3 gunPos = new(isAds ? 0.0f : 0.28f, (isAds ? -0.15f : -0.24f) - recoilKick * 0.03f - (reloadTimer > 0.0f ? 0.12f : 0.0f), (isAds ? 0.48f : 0.65f) - recoilKick * 0.06f);
+        Matrix4x4 world = Matrix4x4.CreateScale(0.24f, 0.24f, 0.32f) * Matrix4x4.CreateFromYawPitchRoll(ry, rx, 0.0f) * Matrix4x4.CreateTranslation(gunPos);
+        Matrix4x4 mvp = world * proj;
+
+        if (muzzleFlashTimer > 0.0f && ProjectToScreen(Vector3.Transform(new Vector3(0.0f, 0.08f, 1.35f), world), proj, sw, sh, out Point fp, out _))
+        {
+            var flash = new Ellipse { Width = 44, Height = 44, Fill = new SolidColorBrush(Color.FromArgb(225, 250, 204, 21)), Stroke = Brushes.OrangeRed, StrokeThickness = 2, IsHitTestVisible = false };
+            Canvas.SetLeft(flash, fp.X - 22); Canvas.SetTop(flash, fp.Y - 22); canvas.Children.Add(flash);
+        }
+
+        var tris = new List<(float depth, Point p0, Point p1, Point p2, Color col)>();
+        Vector3 lightDir = Vector3.Normalize(new Vector3(-0.3f, 0.8f, -0.5f));
+        foreach (var face in mesh.Faces)
+        {
+            if (face.VertexIndexA >= mesh.Vertices.Count || face.VertexIndexB >= mesh.Vertices.Count || face.VertexIndexC >= mesh.Vertices.Count) continue;
+            var va = mesh.Vertices[face.VertexIndexA]; var vb = mesh.Vertices[face.VertexIndexB]; var vc = mesh.Vertices[face.VertexIndexC];
+            Vector3 pA = new(va.PositionX, va.PositionY, va.PositionZ), pB = new(vb.PositionX, vb.PositionY, vb.PositionZ), pC = new(vc.PositionX, vc.PositionY, vc.PositionZ);
+            Vector3 v0 = Vector3.Transform(pA, world), v1 = Vector3.Transform(pB, world), v2 = Vector3.Transform(pC, world);
+            if (!ProjectToScreen(pA, mvp, sw, sh, out Point s0, out float d0) || !ProjectToScreen(pB, mvp, sw, sh, out Point s1, out float d1) || !ProjectToScreen(pC, mvp, sw, sh, out Point s2, out float d2)) continue;
+            Vector3 n = Vector3.Normalize(Vector3.Cross(v1 - v0, v2 - v0));
+            float diff = Math.Clamp(MathF.Abs(Vector3.Dot(n, lightDir)), 0.35f, 1.0f);
+            tris.Add(((d0 + d1 + d2) / 3.0f, s0, s1, s2, Color.FromRgb((byte)(56 * diff), (byte)(72 * diff), (byte)(94 * diff))));
+        }
+        tris.Sort((a, b) => b.depth.CompareTo(a.depth));
+        foreach (var t in tris)
+            canvas.Children.Add(new Polygon { Points = [t.p0, t.p1, t.p2], Fill = new SolidColorBrush(t.col), Stroke = new SolidColorBrush(Color.FromRgb(56, 189, 248)), StrokeThickness = 0.6, IsHitTestVisible = false });
+    }
+
     private static Color ParseColorHex(string hex)
     {
         if (string.IsNullOrEmpty(hex)) return Color.FromRgb(180, 180, 180);

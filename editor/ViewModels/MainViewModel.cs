@@ -42,6 +42,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public float CameraX { get => _cameraX; set { _cameraX = value; OnPropertyChanged(); } }
     public float CameraY { get => _cameraY; set { _cameraY = value; OnPropertyChanged(); } }
     public float CameraZoom { get => _cameraZoom; set { _cameraZoom = Math.Clamp(value, 0.25f, 4.0f); OnPropertyChanged(); } }
+    public float CameraYaw { get; set; }
+    public float CameraPitch { get; set; } = 15.0f;
     public bool IsGameRunning => _engineRunner.IsRunning;
     public bool IsBuilding { get => _isBuilding; set { _isBuilding = value; OnPropertyChanged(); } }
     public string BuildStatus { get => _buildStatus; set { _buildStatus = value; OnPropertyChanged(); } }
@@ -157,7 +159,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddLog($"[CAMERA] Focused on '{SelectedEntity.Name}' ({CameraX}, {CameraY}).");
     }
 
-    public void ResetCamera() { CameraX = 0.0f; CameraY = 0.0f; CameraZoom = 1.0f; AddLog("[CAMERA] Camera reset to home."); }
+    public void ResetCamera() { CameraX = 0.0f; CameraY = 0.0f; CameraZoom = 1.0f; CameraYaw = 0.0f; CameraPitch = 15.0f; AddLog("[CAMERA] Camera reset to home."); }
     public void TogglePlayGame() { IsPlayingInEditor = !IsPlayingInEditor; InEditorPlayChanged?.Invoke(IsPlayingInEditor); AddLog(IsPlayingInEditor ? "[GAME] In-Editor Engine Play started." : "[GAME] In-Editor Engine Play stopped."); }
     public void StepGame() { if (Host != null) { Host.StepPlay(); HostSyncService.PullSceneStateFromHost(Host, ActiveScene); AddLog("[GAME] Engine single step executed."); } }
 

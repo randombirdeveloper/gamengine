@@ -18,6 +18,7 @@ public static class PlatformerVisualRenderer
         var sprite = hero.GetComponent<SpriteRendererComponent>();
         bool isMario = hero.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase)
             || (sprite?.TexturePath?.Contains("mario", StringComparison.OrdinalIgnoreCase) ?? false);
+        var (heroW, heroH) = GameSimulationRunner.GetEntitySize(hero);
         if (!isMario)
         {
             Color bodyColor = Color.FromRgb(56, 189, 248);
@@ -27,64 +28,44 @@ public static class PlatformerVisualRenderer
             }
             var body = new Border
             {
-                Width = 28 * Math.Max(0.2, hero.Transform.ScaleX),
-                Height = 32 * Math.Max(0.2, hero.Transform.ScaleY),
-                Background = new SolidColorBrush(bodyColor),
-                BorderBrush = Brushes.White,
-                BorderThickness = new Thickness(2),
-                CornerRadius = new CornerRadius(5)
+                Width = heroW, Height = heroH, Background = new SolidColorBrush(bodyColor),
+                BorderBrush = Brushes.White, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(5),
+                RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform(-hero.Transform.RotationZ)
             };
-            Canvas.SetLeft(body, hx - body.Width / 2.0);
-            Canvas.SetTop(body, hy - body.Height / 2.0);
-            canvas.Children.Add(body);
-            return;
+            Canvas.SetLeft(body, hx - body.Width / 2.0); Canvas.SetTop(body, hy - body.Height / 2.0);
+            canvas.Children.Add(body); return;
         }
 
-        var marioRoot = new Canvas { Width = 28, Height = 36 };
-
+        var marioRoot = new Canvas
+        {
+            Width = 28, Height = 36, RenderTransformOrigin = new Point(0.5, 0.5),
+            RenderTransform = new TransformGroup { Children = { new ScaleTransform(Math.Max(0.25, heroW / 28.0), Math.Max(0.25, heroH / 38.0)), new RotateTransform(-hero.Transform.RotationZ) } }
+        };
         var cap = new Rectangle { Width = 22, Height = 7, Fill = new SolidColorBrush(Color.FromRgb(239, 68, 68)) };
-        Canvas.SetLeft(cap, 3);
-        Canvas.SetTop(cap, 2);
-        marioRoot.Children.Add(cap);
-
+        Canvas.SetLeft(cap, 3); Canvas.SetTop(cap, 2); marioRoot.Children.Add(cap);
         var face = new Rectangle { Width = 18, Height = 9, Fill = new SolidColorBrush(Color.FromRgb(254, 215, 170)) };
-        Canvas.SetLeft(face, 5);
-        Canvas.SetTop(face, 9);
-        marioRoot.Children.Add(face);
-
+        Canvas.SetLeft(face, 5); Canvas.SetTop(face, 9); marioRoot.Children.Add(face);
         var mustache = new Rectangle { Width = 12, Height = 3, Fill = new SolidColorBrush(Color.FromRgb(69, 26, 3)) };
-        Canvas.SetLeft(mustache, 8);
-        Canvas.SetTop(mustache, 15);
-        marioRoot.Children.Add(mustache);
-
+        Canvas.SetLeft(mustache, 8); Canvas.SetTop(mustache, 15); marioRoot.Children.Add(mustache);
         var shirt = new Rectangle { Width = 20, Height = 8, Fill = new SolidColorBrush(Color.FromRgb(239, 68, 68)) };
-        Canvas.SetLeft(shirt, 4);
-        Canvas.SetTop(shirt, 18);
-        marioRoot.Children.Add(shirt);
-
+        Canvas.SetLeft(shirt, 4); Canvas.SetTop(shirt, 18); marioRoot.Children.Add(shirt);
         var overalls = new Rectangle { Width = 18, Height = 10, Fill = new SolidColorBrush(Color.FromRgb(37, 99, 235)) };
-        Canvas.SetLeft(overalls, 5);
-        Canvas.SetTop(overalls, 23);
-        marioRoot.Children.Add(overalls);
-
+        Canvas.SetLeft(overalls, 5); Canvas.SetTop(overalls, 23); marioRoot.Children.Add(overalls);
         var buttonL = new Rectangle { Width = 2, Height = 2, Fill = Brushes.Yellow };
-        Canvas.SetLeft(buttonL, 7);
-        Canvas.SetTop(buttonL, 24);
-        marioRoot.Children.Add(buttonL);
-
+        Canvas.SetLeft(buttonL, 7); Canvas.SetTop(buttonL, 24); marioRoot.Children.Add(buttonL);
         var buttonR = new Rectangle { Width = 2, Height = 2, Fill = Brushes.Yellow };
-        Canvas.SetLeft(buttonR, 19);
-        Canvas.SetTop(buttonR, 24);
-        marioRoot.Children.Add(buttonR);
-
+        Canvas.SetLeft(buttonR, 19); Canvas.SetTop(buttonR, 24); marioRoot.Children.Add(buttonR);
         var shoes = new Rectangle { Width = 22, Height = 4, Fill = new SolidColorBrush(Color.FromRgb(120, 53, 15)) };
-        Canvas.SetLeft(shoes, 3);
-        Canvas.SetTop(shoes, 32);
-        marioRoot.Children.Add(shoes);
+        Canvas.SetLeft(shoes, 3); Canvas.SetTop(shoes, 32); marioRoot.Children.Add(shoes);
+        Canvas.SetLeft(marioRoot, hx - 14); Canvas.SetTop(marioRoot, hy - 18); canvas.Children.Add(marioRoot);
+    }
 
-        Canvas.SetLeft(marioRoot, hx - 14);
-        Canvas.SetTop(marioRoot, hy - 18);
-        canvas.Children.Add(marioRoot);
+    public static void RenderScenery(Canvas canvas, Entity entity, double sx, double sy, float w, float h)
+    {
+        bool isHill = entity.Name.Contains("Hill", StringComparison.OrdinalIgnoreCase), isBush = entity.Name.Contains("Bush", StringComparison.OrdinalIgnoreCase);
+        Color fill = isHill ? Color.FromArgb(190, 22, 163, 74) : (isBush ? Color.FromArgb(210, 34, 197, 94) : Color.FromArgb(220, 240, 249, 255));
+        var shape = new Border { Width = w, Height = h, Background = new SolidColorBrush(fill), CornerRadius = isHill ? new CornerRadius(w * 0.5, w * 0.5, 4, 4) : new CornerRadius(h * 0.5) };
+        Canvas.SetLeft(shape, sx - w * 0.5); Canvas.SetTop(shape, sy - h * 0.5); canvas.Children.Add(shape);
     }
 
     public static void RenderPipe(Canvas canvas, double sx, double sy, float w, float h)

@@ -224,7 +224,7 @@ public partial class AnimatorGraphView : UserControl
 
     private void OnEntityTransformChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (_boundEntity == null || (DataContext as ViewModels.MainViewModel)?.IsPlayingInEditor != true) return;
+        if (!IsVisible || _boundEntity == null || (DataContext as ViewModels.MainViewModel)?.IsPlayingInEditor != true) return;
         float dx = MathF.Abs(_boundEntity.Transform.PositionX - _lastPosX), dy = MathF.Abs(_boundEntity.Transform.PositionY - _lastPosY);
         _lastPosX = _boundEntity.Transform.PositionX; _lastPosY = _boundEntity.Transform.PositionY;
         _simSpeed = Math.Clamp(dx * 15.0f, 0.0f, 5.0f); _simGrounded = dy < 0.25f;

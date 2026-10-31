@@ -8,6 +8,8 @@ editor/obj/
 compile_commands.json
 *.exe
 *.obj
+!data/assets/models/*.obj
+!**/assets/models/*.obj
 *.o
 *.a
 *.lib

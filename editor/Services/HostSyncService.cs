@@ -65,11 +65,11 @@ public static class HostSyncService
         if (entity.GetComponent<SpriteRendererComponent>() is SpriteRendererComponent sp)
         {
             NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "Sprite2DComponent");
-            var col = entity.GetComponent<ColliderComponent>();
-            float sx = Math.Max(0.01f, entity.Transform.ScaleX);
-            float sy = Math.Max(0.01f, entity.Transform.ScaleY);
-            float w = col != null && col.SizeX > 1.0f ? (col.SizeX / sx) : 32.0f;
-            float h = col != null && col.SizeY > 1.0f ? (col.SizeY / sy) : 32.0f;
+            var (pw, ph) = GameSimulationRunner.GetEntitySize(entity);
+            float sx = Math.Max(0.01f, MathF.Abs(entity.Transform.ScaleX));
+            float sy = Math.Max(0.01f, MathF.Abs(entity.Transform.ScaleY));
+            float w = pw / sx;
+            float h = ph / sy;
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Sprite2DComponent", "size", new[] { w, h }, 2);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Sprite2DComponent", "color_tint", ParseColorRgba(sp.ColorHex), 4);
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "Sprite2DComponent", "visible", entity.IsActive ? 1 : 0);
@@ -102,8 +102,9 @@ public static class HostSyncService
         if (entity.GetComponent<ColliderComponent>() is ColliderComponent colComp)
         {
             NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "Collider2DComponent");
-            float hx = colComp.SizeX > 1.0f ? (colComp.SizeX * 0.5f) : (16.0f * Math.Max(0.1f, entity.Transform.ScaleX));
-            float hy = colComp.SizeY > 1.0f ? (colComp.SizeY * 0.5f) : (16.0f * Math.Max(0.1f, entity.Transform.ScaleY));
+            var (pw, ph) = GameSimulationRunner.GetEntitySize(entity);
+            float hx = pw * 0.5f;
+            float hy = ph * 0.5f;
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider2DComponent", "half_extents", new[] { hx, hy }, 2);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider2DComponent", "radius", new[] { hx }, 1);
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "Collider2DComponent", "is_trigger", colComp.IsTrigger ? 1 : 0);

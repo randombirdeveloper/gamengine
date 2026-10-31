@@ -21,6 +21,13 @@
     <SolidColorBrush x:Key="AxisRed" Color="#EF4444"/>
     <SolidColorBrush x:Key="AxisGreen" Color="#10B981"/>
     <SolidColorBrush x:Key="AxisBlue" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#252526"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2C5D88"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2D3748"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#EDEDED"/>
 
     <Style TargetType="{x:Type Separator}">
         <Setter Property="Background" Value="#383838"/>
@@ -55,15 +62,16 @@
         <Setter Property="BorderBrush" Value="#3F3F46"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Foreground" Value="#EDEDED"/>
-        <Setter Property="MinWidth" Value="210"/>
-        <Setter Property="Padding" Value="4"/>
+        <Setter Property="MinWidth" Value="215"/>
+        <Setter Property="Padding" Value="3"/>
+        <Setter Property="HasDropShadow" Value="False"/>
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContextMenu}">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True"/>
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True" Background="#1E1E1E"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -76,10 +84,11 @@
     </Style>
 
     <Style TargetType="{x:Type MenuItem}">
-        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Background" Value="#1E1E1E"/>
         <Setter Property="Foreground" Value="#EDEDED"/>
         <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type MenuItem}">
@@ -98,8 +107,8 @@
                             <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False"
                                    IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                    Placement="Bottom" PopupAnimation="Fade">
-                                <Border Background="#222222" BorderBrush="#141414" BorderThickness="1" CornerRadius="2" Padding="2" Margin="0,2,0,0" MinWidth="180">
-                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                <Border Background="#1E1E1E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="0" Padding="3" Margin="0,1,0,0" MinWidth="190">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" Background="#1E1E1E"/>
                                 </Border>
                             </Popup>
                         </Grid>

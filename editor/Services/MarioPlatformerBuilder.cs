@@ -97,9 +97,9 @@ public static class MarioPlatformerBuilder
         var ground = scene.CreateEntity(name);
         ground.Transform.PositionX = positionX;
         ground.Transform.PositionY = positionY;
-        ground.Transform.ScaleX = scaleX;
+        ground.Transform.ScaleX = 1.0f;
         ground.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/tiles_ground.png", ColorHex = "#92400E" });
-        ground.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = sizeX, SizeY = 32.0f });
+        ground.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = sizeX > 0 ? sizeX : scaleX * 32.0f, SizeY = 32.0f });
     }
 
     private static void CreateWarpPipe(Scene scene, string name, float positionX, float positionY, float width, float height)
@@ -187,7 +187,11 @@ public static class MarioPlatformerBuilder
         var scenery = scene.CreateEntity(name);
         scenery.Transform.PositionX = positionX;
         scenery.Transform.PositionY = positionY;
-        scenery.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/scenery.png", ColorHex = "#93C5FD", SortingOrder = -1 });
+        scenery.Transform.ScaleX = width / 32.0f;
+        scenery.Transform.ScaleY = height / 32.0f;
+        string color = name.Contains("Hill", StringComparison.OrdinalIgnoreCase) ? "#16A34A"
+            : (name.Contains("Bush", StringComparison.OrdinalIgnoreCase) ? "#22C55E" : "#E0F2FE");
+        scenery.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/scenery.png", ColorHex = color, SortingOrder = -1 });
     }
 
     private static void CreateSpringPad(Scene scene, string name, float positionX, float positionY)

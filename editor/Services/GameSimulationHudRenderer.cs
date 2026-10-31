@@ -106,7 +106,7 @@ public static class GameSimulationHudRenderer
         }
         else
         {
-            RenderPlatformerHud(canvas, hero);
+            RenderPlatformerHud(canvas, hero, level, heroHp, heroMaxHp, gold, ammo, potions);
         }
     }
 
@@ -261,20 +261,24 @@ public static class GameSimulationHudRenderer
         canvas.Children.Add(card);
     }
 
-    private static void RenderPlatformerHud(Canvas canvas, Entity hero)
+    private static void RenderPlatformerHud(Canvas canvas, Entity hero, int level, int heroHp, int heroMaxHp, int gold, int ammo, int potions)
     {
         var hudBorder = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(210, 15, 23, 42)),
+            Background = new SolidColorBrush(Color.FromArgb(220, 15, 23, 42)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(56, 189, 248)),
+            BorderThickness = new Thickness(1.5),
             CornerRadius = new CornerRadius(6),
-            Padding = new Thickness(12, 6, 12, 6),
-            Margin = new Thickness(10)
+            Padding = new Thickness(12, 6, 12, 6)
         };
-        var stackPanel = new StackPanel { Orientation = Orientation.Horizontal };
-        stackPanel.Children.Add(new TextBlock { Text = "CANLI PLATFORMER: ", Foreground = Brushes.Silver, FontSize = 11, FontWeight = FontWeights.Bold });
-        stackPanel.Children.Add(new TextBlock { Text = $"({hero.Transform.PositionX:F0}, {hero.Transform.PositionY:F0}) | A/D: Hareket | Boşluk: Zıpla", Foreground = Brushes.Gold, FontSize = 11 });
-        hudBorder.Child = stackPanel;
-        Canvas.SetLeft(hudBorder, 10);
+        var stack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        double hpRatio = Math.Clamp((double)heroHp / Math.Max(1, heroMaxHp), 0.0, 1.0);
+        var hpBg = new Border { Width = 110, Height = 14, Background = new SolidColorBrush(Color.FromRgb(30, 41, 59)), BorderBrush = Brushes.White, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 8, 0) };
+        hpBg.Child = new Rectangle { Width = Math.Max(0, 106 * hpRatio), Height = 10, Fill = new SolidColorBrush(Color.FromRgb(34, 197, 94)), HorizontalAlignment = HorizontalAlignment.Left };
+        stack.Children.Add(hpBg);
+        stack.Children.Add(new TextBlock { Text = $"CAN: {heroHp}/{heroMaxHp}  |  ALTIN: {gold}  |  MERMİ: {ammo}  |  İKSİR [1]: {potions}  |  SEVİYE: {level}  |  A/D: Hareket  Space: Zıpla  Sol Tık/F: Ateş  F11: Tam Ekran", Foreground = Brushes.Gold, FontSize = 11, FontWeight = FontWeights.SemiBold });
+        hudBorder.Child = stack;
+        Canvas.SetLeft(hudBorder, 12);
         Canvas.SetTop(hudBorder, 10);
         canvas.Children.Add(hudBorder);
     }

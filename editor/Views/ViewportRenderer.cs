@@ -214,8 +214,7 @@ public static class ViewportRenderer
         bool isPlatform = ent.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase)
             || ent.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Wall", StringComparison.OrdinalIgnoreCase)
             || (sprite?.TexturePath?.Contains("tiles", StringComparison.OrdinalIgnoreCase) ?? false) || (sprite?.TexturePath?.Contains("wall", StringComparison.OrdinalIgnoreCase) ?? false);
-        double baseW = (col != null && col.SizeX > 32.0f) ? col.SizeX : (col?.SizeX ?? 32.0f) * Math.Max(0.2, ent.Transform.ScaleX);
-        double baseH = (col != null && col.SizeY > 32.0f) ? col.SizeY : (col?.SizeY ?? 32.0f) * Math.Max(0.2, ent.Transform.ScaleY);
+        var (baseW, baseH) = Services.GameSimulationRunner.GetEntitySize(ent);
         double ew = Math.Clamp(baseW * zoom, 20.0, 800.0), eh = Math.Clamp(baseH * zoom, 16.0, 400.0);
         var container = new Border { Width = ew, Height = eh, CornerRadius = new CornerRadius(3), Tag = ent };
         byte alpha = (byte)(isWireframe ? 35 : 225);

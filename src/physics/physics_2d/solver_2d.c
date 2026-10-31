@@ -28,8 +28,6 @@ ENGINE_NODISCARD EngineResult solver_2d_solve_velocities(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
-    float inv_dt = PHYSICS_2D_FLOAT_ONE / dt;
-
     for (uint32_t it = PHYSICS_2D_U32_ZERO; it < iterations; ++it) {
         for (uint32_t c = PHYSICS_2D_U32_ZERO; c < contact_count; ++c) {
             ContactManifold2D *m = &contacts[c];
@@ -60,18 +58,10 @@ ENGINE_NODISCARD EngineResult solver_2d_solve_velocities(
                 Vec2 rv = solver_relative_vel(b_a, b_b, r_a, r_b);
                 float vn = vec2_dot(rv, n);
 
-                float bias = PHYSICS_2D_FLOAT_ZERO;
-                if (it == PHYSICS_2D_U32_ZERO) {
-                    float pen = m->penetrations[p] - PHYSICS_2D_PENETRATION_SLOP;
-                    if (pen > PHYSICS_2D_FLOAT_ZERO) {
-                        bias = (PHYSICS_2D_BAUMGARTE * inv_dt) * pen;
-                    }
-                    if (vn < -PHYSICS_2D_VELOCITY_SLOP) {
-                        bias += -m->restitution * vn;
-                    }
-                }
-
-                float d_imp_n = -(vn - bias) / k_normal;
+                float e = (it == PHYSICS_2D_U32_ZERO && vn < -PHYSICS_2D_VELOCITY_SLOP)
+                    ? m->restitution
+                    : PHYSICS_2D_FLOAT_ZERO;
+                float d_imp_n = -((PHYSICS_2D_FLOAT_ONE + e) * vn) / k_normal;
                 float old_imp_n = m->normal_impulses[p];
                 float new_imp_n = fmaxf(old_imp_n + d_imp_n, PHYSICS_2D_FLOAT_ZERO);
                 d_imp_n = new_imp_n - old_imp_n;
@@ -137,7 +127,8 @@ ENGINE_NODISCARD EngineResult solver_2d_solve_positions(
                 float pen = m->penetrations[p] - PHYSICS_2D_PENETRATION_SLOP;
                 if (pen <= PHYSICS_2D_FLOAT_ZERO) continue;
 
-                float corr = fminf(pen, PHYSICS_2D_MAX_PENETRATION_CORRECTION) / total_mass;
+                float clamped_pen = fminf(pen * PHYSICS_2D_BAUMGARTE, PHYSICS_2D_MAX_PENETRATION_CORRECTION);
+                float corr = clamped_pen / total_mass;
                 Vec2 move_a = vec2_scale(n, -corr * b_a->inv_mass);
                 Vec2 move_b = vec2_scale(n, corr * b_b->inv_mass);
 

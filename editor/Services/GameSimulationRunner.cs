@@ -178,24 +178,27 @@ public sealed class GameSimulationRunner
                entity.Name.Contains("Block", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Stair", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static (float halfW, float halfH) GetEntityHalfExtents(Entity entity)
+    public static (float width, float height) GetEntitySize(Entity entity)
     {
-        var col = entity.GetComponent<ColliderComponent>(); float rawW = col?.SizeX ?? 32.0f, rawH = col?.SizeY ?? 32.0f;
-        float pw = (rawW > 32.0f && entity.Transform.ScaleX > 1.0f) ? rawW : rawW * MathF.Max(0.1f, entity.Transform.ScaleX);
-        float ph = (rawH > 32.0f && entity.Transform.ScaleY > 1.0f) ? rawH : rawH * MathF.Max(0.1f, entity.Transform.ScaleY);
-        return (pw * 0.5f, ph * 0.5f);
+        var col = entity.GetComponent<ColliderComponent>();
+        float rawW = (col != null && col.SizeX > 0.0f) ? col.SizeX : 32.0f, rawH = (col != null && col.SizeY > 0.0f) ? col.SizeY : 32.0f;
+        float sx = MathF.Max(0.1f, MathF.Abs(entity.Transform.ScaleX)), sy = MathF.Max(0.1f, MathF.Abs(entity.Transform.ScaleY));
+        float pw = (col != null && sx > 1.01f && MathF.Abs(rawW - sx * 32.0f) < 0.05f) ? rawW : rawW * sx;
+        float ph = (col != null && sy > 1.01f && MathF.Abs(rawH - sy * 32.0f) < 0.05f) ? rawH : rawH * sy;
+        return (MathF.Max(4.0f, pw), MathF.Max(4.0f, ph));
     }
+
+    public static (float halfW, float halfH) GetEntityHalfExtents(Entity entity) { var (pw, ph) = GetEntitySize(entity); return (pw * 0.5f, ph * 0.5f); }
 
     private void UpdatePlatformerMovement(float deltaTime)
     {
-        const float heroHalfW = 12.0f, heroHalfH = 16.0f;
+        var (rawHeroHalfW, rawHeroHalfH) = GetEntityHalfExtents(_hero!);
+        float heroHalfW = Math.Clamp(rawHeroHalfW * 0.85f, 6.0f, 96.0f), heroHalfH = Math.Clamp(rawHeroHalfH * 0.85f, 8.0f, 96.0f);
         float moveX = ((_keys.Contains(Key.D) || _keys.Contains(Key.Right)) ? 1.0f : 0.0f) - ((_keys.Contains(Key.A) || _keys.Contains(Key.Left)) ? 1.0f : 0.0f);
         float moveSpeed = (_keys.Contains(Key.LeftShift) || _keys.Contains(Key.RightShift)) ? 275.0f : 205.0f;
-
         if (moveX != 0.0f)
         {
-            _heroFacingX = moveX;
-            float nextX = _hero!.Transform.PositionX + moveX * moveSpeed * deltaTime, curY = _hero.Transform.PositionY;
+            _heroFacingX = moveX; float nextX = _hero!.Transform.PositionX + moveX * moveSpeed * deltaTime, curY = _hero.Transform.PositionY;
             foreach (var entity in _scene!.RootEntities)
             {
                 if (!IsSolidPlatformerBlock(entity, _hero)) continue;
@@ -247,9 +250,7 @@ public sealed class GameSimulationRunner
 
             float top = entity.Transform.PositionY + hh, bottom = entity.Transform.PositionY - hh;
             if (_velocityY <= 0.0f && (previousY - heroHalfH) >= top - 14.0f && (newY - heroHalfH) <= top + 2.0f)
-            {
-                newY = top + heroHalfH; _velocityY = 0.0f; _isGrounded = true; _jumpsLeft = 2;
-            }
+            { newY = top + heroHalfH; _velocityY = 0.0f; _isGrounded = true; _jumpsLeft = 2; }
             else if (_velocityY > 0.0f && (previousY + heroHalfH) <= bottom + 10.0f && (newY + heroHalfH) >= bottom)
             {
                 newY = bottom - heroHalfH; _velocityY = -30.0f;
@@ -260,18 +261,14 @@ public sealed class GameSimulationRunner
                     _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 24, Text = "+50 ALTIN & +1 İKSİR!", Color = Brushes.Gold });
                 }
                 else if (entity.Name.Contains("BrickBlock", StringComparison.OrdinalIgnoreCase))
-                {
-                    _gold += 10; _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 22, Text = "+10 TUĞLA!", Color = Brushes.SandyBrown });
-                }
+                { _gold += 10; _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 22, Text = "+10 TUĞLA!", Color = Brushes.SandyBrown }); }
             }
         }
-
         if (newY <= -340.0f)
         {
             _hero.Transform.PositionX = _checkpointX; newY = _checkpointY; _velocityY = 0.0f; _jumpsLeft = 2; _heroHp = Math.Max(20, _heroHp - 20);
             _texts.Add(new SimFloatText { X = _checkpointX, Y = _checkpointY + 25, Text = "CHECKPOINT'TE YENİDEN DOĞULDU!", Color = Brushes.Cyan });
         }
-
         bool jumpDown = _keys.Contains(Key.Space) || _keys.Contains(Key.W) || _keys.Contains(Key.Up);
         if (jumpDown && !_jumpKeyHeld && (_isGrounded || _jumpsLeft > 0)) { _velocityY = _isGrounded ? 410.0f : 355.0f; _isGrounded = false; _jumpsLeft = Math.Max(0, _jumpsLeft - 1); }
         _jumpKeyHeld = jumpDown; _hero.Transform.PositionY = newY;

@@ -26,24 +26,25 @@ public static class ViewportPicker
             currentObject = VisualTreeHelper.GetParent(currentObject);
         }
 
+        if (viewModel.Is3DMode)
+        {
+            double w = entitiesCanvas.ActualWidth > 0 ? entitiesCanvas.ActualWidth : 800.0;
+            double h = entitiesCanvas.ActualHeight > 0 ? entitiesCanvas.ActualHeight : 600.0;
+            Entity? best3D = null; double bestDist = 36.0;
+            foreach (var entity in viewModel.ActiveScene.RootEntities)
+            {
+                if (!GizmoRenderer.GetEntityScreenCenter(viewModel, entity, w, h, out double sx, out double sy)) continue;
+                double d = Math.Sqrt(Math.Pow(mousePosition.X - sx, 2) + Math.Pow(mousePosition.Y - sy, 2));
+                if (d < bestDist) { bestDist = d; best3D = entity; }
+            }
+            return best3D;
+        }
+
         foreach (var entity in viewModel.ActiveScene.RootEntities)
         {
-            float halfWidth = 24.0f;
-            float halfHeight = 20.0f;
-
-            if (entity.GetComponent<ColliderComponent>() is ColliderComponent collider && collider.SizeX > 0 && collider.SizeY > 0)
-            {
-                halfWidth = Math.Max(halfWidth, collider.SizeX * 0.5f * Math.Abs(entity.Transform.ScaleX));
-                halfHeight = Math.Max(halfHeight, collider.SizeY * 0.5f * Math.Abs(entity.Transform.ScaleY));
-            }
-            else
-            {
-                bool isPlatform = entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) ||
-                                  entity.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) ||
-                                  entity.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase);
-                halfWidth = Math.Max(halfWidth, (isPlatform ? 160.0f : 32.0f) * 0.5f * Math.Abs(entity.Transform.ScaleX));
-                halfHeight = Math.Max(halfHeight, 32.0f * 0.5f * Math.Abs(entity.Transform.ScaleY));
-            }
+            var (halfWidth, halfHeight) = Services.GameSimulationRunner.GetEntityHalfExtents(entity);
+            halfWidth = Math.Max(20.0f, halfWidth);
+            halfHeight = Math.Max(16.0f, halfHeight);
 
             if (worldX >= entity.Transform.PositionX - halfWidth &&
                 worldX <= entity.Transform.PositionX + halfWidth &&

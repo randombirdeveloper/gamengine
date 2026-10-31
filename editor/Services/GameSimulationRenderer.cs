@@ -58,7 +58,7 @@ public static class GameSimulationRenderer
         Mesh3DRenderer.Render3DScene(canvas, scene, camPos, 0.0f, 15.0f, 60.0f, sw, sh, null);
     }
 
-    private static void Render2DMode(Canvas canvas, Scene scene, Entity hero, List<SimArrow> arrows, List<SimFloatText> texts, float pulse, int lvl, int hp, int maxHp, int gold, int ammo, int potions, int tier, bool isDungeon, double sw, double sh)
+    public static void Render2DMode(Canvas canvas, Scene scene, Entity hero, List<SimArrow> arrows, List<SimFloatText> texts, float pulse, int lvl, int hp, int maxHp, int gold, int ammo, int potions, int tier, bool isDungeon, double sw, double sh)
     {
         Color bg = isDungeon ? Color.FromRgb(7, 5, 9) : (scene.GameModule == "platformer" ? Color.FromRgb(92, 148, 252) : Color.FromRgb(26, 26, 26));
         canvas.Children.Add(new Rectangle { Width = sw, Height = sh, Fill = new SolidColorBrush(bg) });
@@ -72,7 +72,7 @@ public static class GameSimulationRenderer
 
         if (isDungeon) DungeonBlockRenderer.RenderFloorCheckerboard(canvas, cx, cy, sw, sh, lvl);
 
-        foreach (var entity in scene.RootEntities)
+        foreach (var entity in scene.RootEntities.OrderBy(e => e.GetComponent<SpriteRendererComponent>()?.SortingOrder ?? 0))
         {
             if (!entity.IsActive || !entity.IsVisible || entity == hero) continue;
             double sx = cx + entity.Transform.PositionX;
@@ -134,9 +134,10 @@ public static class GameSimulationRenderer
         var wallComp = entity.GetComponent<DestructibleWallComponent>();
         if (wallComp != null && wallComp.Health > 0)
         {
+            var (ww, wh) = GameSimulationRunner.GetEntitySize(entity);
             byte gv = (byte)(160 + MathF.Sin(pulse) * 80);
-            var wb = new Border { Width = 32, Height = 32, Background = new SolidColorBrush(Color.FromArgb(gv, 217, 119, 6)), BorderBrush = Brushes.Gold, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(2) };
-            Canvas.SetLeft(wb, sx - 16); Canvas.SetTop(wb, sy - 16); canvas.Children.Add(wb); return;
+            var wb = new Border { Width = ww, Height = wh, Background = new SolidColorBrush(Color.FromArgb(gv, 217, 119, 6)), BorderBrush = Brushes.Gold, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(2) };
+            Canvas.SetLeft(wb, sx - ww * 0.5); Canvas.SetTop(wb, sy - wh * 0.5); canvas.Children.Add(wb); return;
         }
         var chestComp = entity.GetComponent<ChestComponent>();
         if (chestComp != null)
@@ -170,16 +171,14 @@ public static class GameSimulationRenderer
         }
         if (entity.Name.Contains("Lava", StringComparison.OrdinalIgnoreCase))
         {
-            var lCol = entity.GetComponent<ColliderComponent>();
-            float lw = lCol?.SizeX ?? 48.0f, lh = lCol?.SizeY ?? 32.0f;
+            var (lw, lh) = GameSimulationRunner.GetEntitySize(entity);
             var lava = new Border { Width = lw, Height = lh, Background = new SolidColorBrush(Color.FromArgb(210, 234, 88, 12)), BorderBrush = Brushes.Yellow, BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(4) };
             Canvas.SetLeft(lava, sx - lw / 2.0); Canvas.SetTop(lava, sy - lh / 2.0); canvas.Children.Add(lava); return;
         }
         var col = entity.GetComponent<ColliderComponent>();
         if (col != null || entity.Name.Contains("Wall", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase))
         {
-            float pw = (col != null && col.SizeX > 32.0f) ? col.SizeX : (col?.SizeX ?? 120.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);
-            float ph = (col != null && col.SizeY > 32.0f) ? col.SizeY : (col?.SizeY ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleY);
+            var (pw, ph) = GameSimulationRunner.GetEntitySize(entity);
             DungeonBlockRenderer.RenderBrickWallBlock(canvas, sx, sy, pw, ph);
         }
     }
@@ -188,10 +187,26 @@ public static class GameSimulationRenderer
     {
         var col = entity.GetComponent<ColliderComponent>();
         var sprite = entity.GetComponent<SpriteRendererComponent>();
-        float pw = (col != null && col.SizeX > 32.0f) ? col.SizeX : (col?.SizeX ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);
-        float ph = (col != null && col.SizeY > 32.0f) ? col.SizeY : (col?.SizeY ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleY);
+        if (sprite == null && col == null &&
+            (entity.GetComponent<CameraComponent>() != null || entity.GetComponent<LightComponent>() != null ||
+             entity.GetComponent<AudioSourceComponent>() != null || entity.GetComponent<TilemapComponent>() != null ||
+             entity.Name.Contains("Camera", StringComparison.OrdinalIgnoreCase) ||
+             entity.Name.Contains("Light", StringComparison.OrdinalIgnoreCase) ||
+             entity.Name.Contains("Music", StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        var (pw, ph) = GameSimulationRunner.GetEntitySize(entity);
         string tex = sprite?.TexturePath ?? string.Empty;
 
+        if ((entity.Name.Contains("Cloud", StringComparison.OrdinalIgnoreCase) && !entity.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase)) ||
+            entity.Name.Contains("Hill", StringComparison.OrdinalIgnoreCase) ||
+            entity.Name.Contains("Bush", StringComparison.OrdinalIgnoreCase) ||
+            tex.Contains("scenery", StringComparison.OrdinalIgnoreCase))
+        {
+            PlatformerVisualRenderer.RenderScenery(canvas, entity, sx, sy, pw, ph); return;
+        }
         if (entity.Name.Contains("WarpPipe", StringComparison.OrdinalIgnoreCase) || tex.Contains("pipe", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderPipe(canvas, sx, sy, pw, ph); return; }
         if (entity.Name.Contains("QuestionBlock", StringComparison.OrdinalIgnoreCase) || tex.Contains("block_question", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderQuestionBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
         if (entity.Name.Contains("BrickBlock", StringComparison.OrdinalIgnoreCase) || tex.Contains("block_brick", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderBrickBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
@@ -201,7 +216,7 @@ public static class GameSimulationRenderer
         if (entity.Name.Contains("Flagpole", StringComparison.OrdinalIgnoreCase) || tex.Contains("flagpole", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderFlagpole(canvas, sx, sy, ph); return; }
         if (entity.Name.Contains("Castle", StringComparison.OrdinalIgnoreCase) || tex.Contains("castle", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderCastle(canvas, sx, sy, pw, ph); return; }
         if (entity.HasComponent<GoldPickupComponent>() || entity.Name.Contains("Coin", StringComparison.OrdinalIgnoreCase) || tex.Contains("coin", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderCoin(canvas, sx, sy); return; }
-        if (entity.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || tex.Contains("tiles_ground", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderGround(canvas, sx, sy, pw, ph); return; }
+        if (entity.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase) || tex.Contains("tiles_ground", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderGround(canvas, sx, sy, pw, ph); return; }
         if (entity.HasComponent<EnemyComponent>() || entity.Name.Contains("Goomba", StringComparison.OrdinalIgnoreCase) || tex.Contains("goomba", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderGoomba(canvas, sx, sy); return; }
 
         Color rectColor = Color.FromRgb(100, 116, 139);

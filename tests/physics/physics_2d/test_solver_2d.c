@@ -54,6 +54,13 @@ static void test_solver_position_penetration(TestCaseContext *ctx)
     m.points[PHYSICS_2D_IDX_ZERO] = vec2_zero();
     m.penetrations[PHYSICS_2D_IDX_ZERO] = TEST_SOLVER_PENETRATION;
 
+    TEST_CHECK_OK(ctx, solver_2d_solve_velocities(
+        bodies, TEST_SOLVER_BODY_COUNT,
+        &m, TEST_SOLVER_CONTACT_COUNT,
+        TEST_SOLVER_DT, TEST_SOLVER_ITERS));
+    TEST_CHECK_FLOAT_NEAR(ctx, bodies[PHYSICS_2D_IDX_ZERO].linear_velocity.x, PHYSICS_2D_FLOAT_ZERO, PHYSICS_2D_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, bodies[PHYSICS_2D_IDX_ONE].linear_velocity.x, PHYSICS_2D_FLOAT_ZERO, PHYSICS_2D_EPSILON);
+
     TEST_CHECK_OK(ctx, solver_2d_solve_positions(
         bodies, TEST_SOLVER_BODY_COUNT,
         &m, TEST_SOLVER_CONTACT_COUNT,
