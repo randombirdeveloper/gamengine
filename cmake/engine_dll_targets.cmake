@@ -35,13 +35,14 @@ target_include_directories(engine
 
 target_link_libraries(engine
     PUBLIC
-        engine_host
         engine_editor
         engine_game
         engine_orchestration
         engine_passes_2d
         engine_passes_3d
         engine_renderer_core
+        engine_backend_sdl_gpu
+        engine_debug
         engine_physics_3d
         engine_physics_2d
         engine_physics_common

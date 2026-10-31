@@ -36,7 +36,10 @@ public partial class BuildSettingsDialog : Window
         BuildLogList.Items.Clear();
 
         string title = TxtGameTitle.Text.Trim();
-        if (string.IsNullOrEmpty(title)) title = "MyAwesomeGame";
+        if (string.IsNullOrEmpty(title)) title = "AetherGame";
+        int fps = (ComboFps?.SelectedIndex == 1) ? 120 : ((ComboFps?.SelectedIndex == 2) ? 30 : 60);
+        var (resW, resH) = (ComboRes?.SelectedIndex) switch { 1 => (1920, 1080), 2 => (2560, 1440), _ => (1280, 720) };
+        OnLogReceived($"[CONFIG] Target: {title} | {resW}x{resH} @ {fps} FPS");
 
         string outDir = Path.Combine(_workspaceRoot, TxtOutputPath.Text.Trim());
         bool success = await _builder.BuildGameExecutableAsync(_workspaceRoot, outDir, title);

@@ -68,7 +68,7 @@ public static class PathfindingService
                 int nx = current.X + d[0];
                 int ny = current.Y + d[1];
 
-                if (nx < 0 || ny < 0 || nx >= grid.Width || ny >= grid.Height) continue;
+                if (nx < -grid.Width || ny < -grid.Height || nx >= grid.Width || ny >= grid.Height) continue;
                 if (grid.IsBlocked(nx, ny)) continue;
 
                 long nKey = ((long)nx << 32) | (uint)ny;

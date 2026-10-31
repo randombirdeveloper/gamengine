@@ -44,16 +44,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public McpServerService McpServer { get; }
     public Plugins.PluginManager Plugins { get; }
 
-    public Entity? SelectedEntity
-    {
-        get => Selection.PrimarySelected;
-        set
-        {
-            Selection.SelectSingle(value);
-            OnPropertyChanged();
-        }
-    }
-
+    public Entity? SelectedEntity { get => Selection.PrimarySelected; set { Selection.SelectSingle(value); OnPropertyChanged(); } }
     public string ActiveTool { get => _activeTool; set { _activeTool = value; OnPropertyChanged(); } }
     public bool Is3DMode { get => _is3DMode; set { _is3DMode = value; OnPropertyChanged(); } }
     public float CameraX { get => _cameraX; set { _cameraX = value; OnPropertyChanged(); } }
@@ -66,6 +57,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public int WarningCount { get => _warningCount; private set { _warningCount = value; OnPropertyChanged(); } }
     public int ErrorCount { get => _errorCount; private set { _errorCount = value; OnPropertyChanged(); } }
     public float GridSnap { get; set; }
+    public bool IsPlayingInEditor { get => _isPlayingInEditor; set { if (_isPlayingInEditor != value) { _isPlayingInEditor = value; OnPropertyChanged(); } } }
 
     public ObservableCollection<string> ConsoleLogs { get; } = new();
     public ObservableCollection<ConsoleLogItem> LogEntries { get; } = new();
@@ -175,6 +167,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (SelectedEntity == null) return;
         var clone = SceneOperationService.DuplicateEntity(ActiveScene, SelectedEntity);
         SelectedEntity = clone;
+        HostSyncService.SyncEntityCreated(Host, clone);
         LiveSync.SendEntityCreated(clone);
         AddLog($"[SCENE] Duplicated entity into '{clone.Name}'.");
     }
@@ -187,17 +180,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddLog($"[CAMERA] Focused on '{SelectedEntity.Name}' ({CameraX}, {CameraY}).");
     }
 
-    public void ResetCamera()
-    {
-        CameraX = 0.0f; CameraY = 0.0f; CameraZoom = 1.0f;
-        AddLog("[CAMERA] Camera reset to home.");
-    }
-
-    public bool IsPlayingInEditor
-    {
-        get => _isPlayingInEditor;
-        set { if (_isPlayingInEditor != value) { _isPlayingInEditor = value; OnPropertyChanged(); } }
-    }
+    public void ResetCamera() { CameraX = 0.0f; CameraY = 0.0f; CameraZoom = 1.0f; AddLog("[CAMERA] Camera reset to home."); }
 
     public void TogglePlayGame()
     {
@@ -211,10 +194,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddLog(IsPlayingInEditor ? "[GAME] In-Editor Engine Play started." : "[GAME] In-Editor Engine Play stopped.");
     }
 
-    public void StepGame()
-    {
-        if (Host != null) { Host.StepPlay(); AddLog("[GAME] Engine single step."); }
-    }
+    public void StepGame() { if (Host != null) { Host.StepPlay(); AddLog("[GAME] Engine single step."); } }
 
     public void LaunchStandaloneGame()
     {
@@ -234,11 +214,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Directory.CreateDirectory(sDir);
         SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "main.scene"));
         SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "editor_autosave.scene"));
+        var manifest = ProjectService.LoadProject(Path.Combine(_workspaceRoot, "project.manifest"));
+        string gameTitle = !string.IsNullOrWhiteSpace(manifest?.ProjectName) ? manifest.ProjectName : (!string.IsNullOrWhiteSpace(ActiveScene.Name) ? ActiveScene.Name : "AetherGame");
         string distDir = Path.Combine(_workspaceRoot, "dist", "GameBuild");
-        bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, "MyAwesomeGame");
+        bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, gameTitle);
         IsBuilding = false;
         BuildStatus = success ? "Derleme Başarıyla Tamamlandı!" : "Derleme Başarısız Oldu!";
-        new BuildResultDialog(success, "MyAwesomeGame", Path.Combine(distDir, "MyAwesomeGame.exe")).ShowDialog();
+        new BuildResultDialog(success, gameTitle, Path.Combine(distDir, $"{gameTitle}.exe")).ShowDialog();
     }
 
     public void OpenProject(string projectPath)
@@ -246,7 +228,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var manifest = ProjectService.LoadProject(Path.Combine(projectPath, "project.manifest"));
         if (manifest == null) return;
         _workspaceRoot = projectPath;
+        Is3DMode = manifest.Is3DMode;
         LoadSceneFromDisk(Path.Combine(projectPath, "data", "scenes", "main.scene"));
+        HostSyncService.SyncFullScene(Host, ActiveScene);
         RefreshAssets();
         AddLog($"[PROJECT] Opened project '{manifest.ProjectName}' at {projectPath}.");
     }
@@ -266,7 +250,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void SpawnFromDrop(string itemType, float worldX, float worldY)
     {
         SelectedEntity = SceneOperationService.SpawnFromDrop(ActiveScene, itemType, worldX, worldY, History);
-        if (SelectedEntity != null) LiveSync.SendEntityCreated(SelectedEntity);
+        if (SelectedEntity != null)
+        {
+            HostSyncService.SyncEntityCreated(Host, SelectedEntity);
+            LiveSync.SendEntityCreated(SelectedEntity);
+        }
         AddLog($"[SCENE] Dropped and spawned '{itemType}' at ({worldX:F1}, {worldY:F1}).");
     }
 

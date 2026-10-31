@@ -127,16 +127,20 @@ public partial class AudioMixerView : UserControl
 
     private void OnVuTick(object? sender, EventArgs e)
     {
+        bool anySolo = _channels.Any(c => c.IsSolo);
+        bool masterMuted = _channels.Count > 0 && (_channels[0].IsMuted || _channels[0].VolumeDb <= -59.5);
+        bool isPlayingAudio = Services.AudioPlayerService.Instance.IsPlaying || (DataContext is ViewModels.MainViewModel vm && vm.IsPlayingInEditor);
         for (int i = 0; i < _vuBars.Count && i < _channels.Count; i++)
         {
             var ch = _channels[i];
-            if (ch.IsMuted)
+            if (masterMuted || ch.IsMuted || ch.VolumeDb <= -59.5 || (anySolo && !ch.IsSolo && i > 0))
             {
                 _vuBars[i].Value = 0;
             }
             else
             {
-                double target = Math.Clamp(50 + ch.VolumeDb * 1.5 + _rand.Next(-10, 15), 0, 100);
+                double baseLevel = isPlayingAudio ? 62.0 : 12.0;
+                double target = Math.Clamp(baseLevel + ch.VolumeDb * 1.4 + (isPlayingAudio ? _rand.Next(-8, 12) : _rand.Next(-2, 3)), 0, 100);
                 _vuBars[i].Value = target;
             }
         }

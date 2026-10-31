@@ -26,12 +26,17 @@ public partial class ViewportView : UserControl
     public ViewportView()
     {
         InitializeComponent();
-        Loaded += (_, _) => { ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, !_isGameTab); if (ViewModel?.Host != null) NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene); Redraw(); };
+        Loaded += (_, _) => { ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, !_isGameTab); NativeViewport.Visibility = Visibility.Collapsed; Redraw(); };
         SizeChanged += (_, _) => Redraw();
         MouseDown += OnViewportMouseDown; MouseMove += OnViewportMouseMove; MouseUp += OnViewportMouseUp;
         MouseWheel += OnViewportMouseWheel; KeyDown += OnViewportKeyDown; KeyUp += OnViewportKeyUp;
         Drop += OnViewportDrop; DragOver += OnViewportDragOver;
     }
+
+    private bool IsNativeDungeonActive => _isGameTab && ViewModel?.Host != null && string.Equals(ViewModel.ActiveScene.GameModule, "dungeon", StringComparison.OrdinalIgnoreCase);
+
+    public void TogglePauseSimulation() { if (!_isGameTab) return; if (IsNativeDungeonActive) ViewModel?.Host?.PausePlay(); else _gameRunner.TogglePause(); }
+    public void StepSimulationFrame() { if (!_isGameTab) SetTab(false); if (IsNativeDungeonActive) { ViewModel?.Host?.StepPlay(); NativeViewport.RenderFrame(); } else _gameRunner.StepOneFrame(); }
 
     public void Redraw()
     {
@@ -39,8 +44,7 @@ public partial class ViewportView : UserControl
         if (ViewModel.Is3DMode)
         {
             GridCanvas.Children.Clear();
-            var camPos = new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -10.0f);
-            Mesh3DRenderer.Render3DScene(EntitiesCanvas, ViewModel.ActiveScene, camPos, 0.0f, 15.0f, 60.0f, ActualWidth, ActualHeight, ViewModel.SelectedEntity);
+            Mesh3DRenderer.Render3DScene(EntitiesCanvas, ViewModel.ActiveScene, new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -10.0f), 0.0f, 15.0f, 60.0f, ActualWidth, ActualHeight, ViewModel.SelectedEntity);
             GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
         }
         else
@@ -62,19 +66,12 @@ public partial class ViewportView : UserControl
         _lastMousePos = _mouseDownPos = e.GetPosition(this);
         if (_isGameTab)
         {
-            if (ViewModel?.Host != null)
-            {
-                if (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right)
-                    ViewModel.Host.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, true);
-                return;
-            }
-            _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos);
+            if (IsNativeDungeonActive && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right))
+                ViewModel!.Host!.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, true);
+            else if (!IsNativeDungeonActive) _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos);
             return;
         }
-        if (e.ChangedButton == MouseButton.Middle || (e.ChangedButton == MouseButton.Right && Keyboard.IsKeyDown(Key.LeftAlt)))
-        {
-            _dragMode = DragMode.Pan; CaptureMouse(); return;
-        }
+        if (e.ChangedButton == MouseButton.Middle || (e.ChangedButton == MouseButton.Right && Keyboard.IsKeyDown(Key.LeftAlt))) { _dragMode = DragMode.Pan; CaptureMouse(); return; }
         if (e.ChangedButton == MouseButton.Left) HandleLeftMouseDown(_lastMousePos);
     }
 
@@ -83,19 +80,12 @@ public partial class ViewportView : UserControl
         if (ViewModel == null) return;
         double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
         float wx = (float)((mousePos.X - cx) / ViewModel.CameraZoom), wy = (float)((cy - mousePos.Y) / ViewModel.CameraZoom);
+        if (TryPaintTileAt(wx, wy)) return;
         if (ViewModel.SelectedEntity != null && CheckGizmoHit(mousePos, cx, cy)) return;
 
         Entity? hit = ViewportPicker.FindEntityAt(EntitiesCanvas, ViewModel, mousePos, wx, wy);
-        if (hit != null)
-        {
-            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.ToggleSelect(hit); else ViewModel.SelectedEntity = hit;
-            StartEntityDrag(DragMode.MoveFree);
-        }
-        else
-        {
-            if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.Clear();
-            _dragMode = DragMode.LassoBox; CaptureMouse();
-        }
+        if (hit != null) { if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.ToggleSelect(hit); else ViewModel.SelectedEntity = hit; StartEntityDrag(DragMode.MoveFree); }
+        else { if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.Clear(); _dragMode = DragMode.LassoBox; CaptureMouse(); }
         Redraw();
     }
 
@@ -127,10 +117,21 @@ public partial class ViewportView : UserControl
     {
         if (ViewModel?.SelectedEntity == null) return;
         _dragMode = mode;
-        _dragStartX = ViewModel.SelectedEntity.Transform.PositionX;
-        _dragStartY = ViewModel.SelectedEntity.Transform.PositionY;
-        _dragStartRot = ViewModel.SelectedEntity.Transform.RotationZ;
+        _dragStartX = ViewModel.SelectedEntity.Transform.PositionX; _dragStartY = ViewModel.SelectedEntity.Transform.PositionY; _dragStartRot = ViewModel.SelectedEntity.Transform.RotationZ;
         CaptureMouse();
+    }
+
+    private bool TryPaintTileAt(float wx, float wy)
+    {
+        if (ViewModel == null || Application.Current?.MainWindow is not MainWindow mw || mw.TilePalettePanel.Visibility != Visibility.Visible) return false;
+        var tmEnt = ViewModel.SelectedEntity?.HasComponent<TilemapComponent>() == true ? ViewModel.SelectedEntity : ViewModel.ActiveScene.RootEntities.FirstOrDefault(e => e.HasComponent<TilemapComponent>());
+        if (tmEnt == null) { tmEnt = ViewModel.ActiveScene.CreateEntity("TilemapGrid"); tmEnt.Components.Add(new TilemapComponent()); }
+        var tm = tmEnt.GetComponent<TilemapComponent>()!;
+        int tx = (int)Math.Floor((wx - tmEnt.Transform.PositionX) / 32.0), ty = (int)Math.Floor((wy - tmEnt.Transform.PositionY) / 32.0);
+        int tileId = mw.TilePalettePanel.IsEraseMode ? 0 : mw.TilePalettePanel.ActiveTileId;
+        tm.SetTile(tx, ty, tileId);
+        _ = AutoTilingService.GetTileVariantName(AutoTilingService.CalculateBitmask(tm, tx, ty, tileId));
+        ViewModel.ActiveScene.IsDirty = true; Redraw(); return true;
     }
 
     private void OnViewportMouseMove(object sender, MouseEventArgs e)
@@ -139,6 +140,11 @@ public partial class ViewportView : UserControl
         Point delta = new(cur.X - _lastMousePos.X, cur.Y - _lastMousePos.Y);
         _lastMousePos = cur;
         if (_isGameTab) return;
+        if (e.LeftButton == MouseButtonState.Pressed && _dragMode == DragMode.None && ViewModel != null)
+        {
+            double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
+            if (TryPaintTileAt((float)((cur.X - cx) / ViewModel.CameraZoom), (float)((cy - cur.Y) / ViewModel.CameraZoom))) return;
+        }
         if (_dragMode == DragMode.Pan && ViewModel != null) { ViewModel.CameraX -= (float)(delta.X / ViewModel.CameraZoom); ViewModel.CameraY += (float)(delta.Y / ViewModel.CameraZoom); Redraw(); }
         else if (_dragMode == DragMode.LassoBox) { GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel!, ActualWidth, ActualHeight); GizmoRenderer.DrawLasso(GizmoCanvas, _mouseDownPos, cur); }
         else if (ViewModel?.SelectedEntity != null && _dragMode != DragMode.None) ApplyTransformDrag(cur, delta);
@@ -174,8 +180,8 @@ public partial class ViewportView : UserControl
     {
         if (_isGameTab)
         {
-            if (ViewModel?.Host != null && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right))
-                ViewModel.Host.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, false);
+            if (IsNativeDungeonActive && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right))
+                ViewModel!.Host!.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, false);
             return;
         }
         if (e.ChangedButton == MouseButton.Right && Math.Abs(e.GetPosition(this).X - _mouseDownPos.X) < 4) OpenContextMenu(e.GetPosition(this));
@@ -204,10 +210,10 @@ public partial class ViewportView : UserControl
     {
         if (_isGameTab)
         {
-            if (ViewModel?.Host != null)
+            if (IsNativeDungeonActive)
             {
                 uint code = KeyToScancode(e.Key);
-                if (code > 0) ViewModel.Host.SendScancode(code, true);
+                if (code > 0) ViewModel!.Host!.SendScancode(code, true);
                 e.Handled = true; return;
             }
             _gameRunner.HandleKeyDown(e.Key);
@@ -228,7 +234,7 @@ public partial class ViewportView : UserControl
     private void OnViewportKeyUp(object sender, KeyEventArgs e)
     {
         if (!_isGameTab) return;
-        if (ViewModel?.Host != null) { uint c = KeyToScancode(e.Key); if (c > 0) ViewModel.Host.SendScancode(c, false); e.Handled = true; return; }
+        if (IsNativeDungeonActive) { uint c = KeyToScancode(e.Key); if (c > 0) ViewModel!.Host!.SendScancode(c, false); e.Handled = true; return; }
         _gameRunner.HandleKeyUp(e.Key);
     }
 
@@ -253,25 +259,33 @@ public partial class ViewportView : UserControl
 
     public void SetTab(bool isScene)
     {
+        if (_isGameTab == !isScene && (isScene || _gameRunner.IsRunning || IsNativeDungeonActive)) return;
         _isGameTab = !isScene;
         ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, isScene);
         bool hasHost = ViewModel?.Host != null;
+        bool useNativeDungeon = !isScene && hasHost && string.Equals(ViewModel!.ActiveScene.GameModule, "dungeon", StringComparison.OrdinalIgnoreCase);
         SimBanner.Visibility = Visibility.Collapsed;
-        GameCanvas.Visibility = (!isScene && !hasHost) ? Visibility.Visible : Visibility.Collapsed;
+        NativeViewport.Visibility = useNativeDungeon ? Visibility.Visible : Visibility.Collapsed;
+        GameCanvas.Visibility = (!isScene && !useNativeDungeon) ? Visibility.Visible : Visibility.Collapsed;
         GridCanvas.Visibility = EntitiesCanvas.Visibility = GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
-        if (hasHost) NativeViewport.AttachHost(ViewModel!.Host!, isScene ? HostViewKind.Scene : HostViewKind.Game);
+        if (useNativeDungeon) NativeViewport.AttachHost(ViewModel!.Host!, HostViewKind.Game);
         if (isScene)
         {
             if (hasHost) ViewModel!.Host!.StopPlay();
             _gameRunner.Stop();
             if (_playModeSnapshot != null && ViewModel != null) { ViewModel.ActiveScene = _playModeSnapshot; _playModeSnapshot = null; }
+            if (ViewModel != null) ViewModel.IsPlayingInEditor = false;
             Redraw();
         }
         else if (ViewModel != null)
         {
             _playModeSnapshot = ViewModel.ActiveScene.Clone();
-            if (hasHost) { ViewModel.Host!.IsDungeonMode = (ViewModel.ActiveScene.GameModule == "dungeon"); HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); ViewModel.Host!.StartPlay(); }
-            else { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
+            string autoPath = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes", "editor_autosave.scene");
+            Directory.CreateDirectory(Path.GetDirectoryName(autoPath)!);
+            SceneSerializer.SaveScene(ViewModel.ActiveScene, autoPath);
+            if (useNativeDungeon) { ViewModel.Host!.IsDungeonMode = true; HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); ViewModel.Host!.StartPlay(); }
+            else { if (hasHost) { ViewModel.Host!.IsDungeonMode = false; HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); } _gameRunner.Start(GameCanvas, ViewModel.ActiveScene); }
+            ViewModel.IsPlayingInEditor = true;
             Focus();
         }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View (Snapshot saved).");
@@ -279,10 +293,5 @@ public partial class ViewportView : UserControl
 
     private void OnSceneTabClick(object sender, RoutedEventArgs e) => SetTab(true);
     private void OnGameTabClick(object sender, RoutedEventArgs e) => SetTab(false);
-    private void OnShadedClick(object sender, RoutedEventArgs e)
-    {
-        bool isWire = TxtShadedMode.Text == "Wireframe";
-        TxtShadedMode.Text = isWire ? "Shaded" : "Wireframe";
-        ViewModel?.AddLog($"[VIEWPORT] Render mode set to {TxtShadedMode.Text}."); Redraw();
-    }
+    private void OnShadedClick(object sender, RoutedEventArgs e) { TxtShadedMode.Text = TxtShadedMode.Text == "Wireframe" ? "Shaded" : "Wireframe"; ViewModel?.AddLog($"[VIEWPORT] Render mode set to {TxtShadedMode.Text}."); Redraw(); }
 }

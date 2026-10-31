@@ -10,12 +10,17 @@ public partial class AiStateMachineView : UserControl
 {
     private readonly AiStateMachine _stateMachine = AiStateMachine.CreateDungeonDefault();
     private string _currentActive = "Idle";
+    private AiStateNode? _draggingNode;
+    private Point _dragStartMouse;
+    private Point _dragStartNodePos;
 
     public AiStateMachineView()
     {
         InitializeComponent();
         Loaded += (_, _) => RedrawGraph();
         SizeChanged += (_, _) => RedrawGraph();
+        MouseMove += OnCanvasMouseMove;
+        MouseLeftButtonUp += (_, _) => _draggingNode = null;
     }
 
     public void SetActiveState(string stateName)
@@ -23,7 +28,27 @@ public partial class AiStateMachineView : UserControl
         _currentActive = stateName;
         TxtActiveState.Text = $"Active State: {_currentActive}";
         foreach (var s in _stateMachine.States) s.IsActive = (s.Name == _currentActive);
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            var enemy = vm.SelectedEntity?.GetComponent<EnemyComponent>() ?? vm.ActiveScene.RootEntities.FirstOrDefault(e => e.HasComponent<EnemyComponent>())?.GetComponent<EnemyComponent>();
+            if (enemy != null)
+            {
+                enemy.MoveSpeed = _currentActive switch { "Chase" => 120.0f, "Alert" => 60.0f, "Attack" => 40.0f, _ => 0.0f };
+            }
+            vm.AddLog($"[AI FSM] State transitioned to '{_currentActive}'.");
+        }
         RedrawGraph();
+    }
+
+    private void OnCanvasMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (_draggingNode != null && e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            Point cur = e.GetPosition(GraphCanvas);
+            _draggingNode.X = Math.Max(0, _dragStartNodePos.X + (cur.X - _dragStartMouse.X));
+            _draggingNode.Y = Math.Max(0, _dragStartNodePos.Y + (cur.Y - _dragStartMouse.Y));
+            RedrawGraph();
+        }
     }
 
     public void RedrawGraph()
@@ -83,6 +108,15 @@ public partial class AiStateMachineView : UserControl
             sp.Children.Add(header);
             sp.Children.Add(desc);
             border.Child = sp;
+            border.Cursor = System.Windows.Input.Cursors.Hand;
+            border.MouseLeftButtonDown += (_, ev) =>
+            {
+                _draggingNode = node;
+                _dragStartMouse = ev.GetPosition(GraphCanvas);
+                _dragStartNodePos = new Point(node.X, node.Y);
+                SetActiveState(node.Name);
+                ev.Handled = true;
+            };
 
             Canvas.SetLeft(border, node.X);
             Canvas.SetTop(border, node.Y);

@@ -15,6 +15,29 @@ public static class PlatformerVisualRenderer
         Canvas.SetTop(shadow, hy + 16);
         canvas.Children.Add(shadow);
 
+        if (!hero.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase))
+        {
+            var sprite = hero.GetComponent<SpriteRendererComponent>();
+            Color bodyColor = Color.FromRgb(56, 189, 248);
+            if (sprite != null && !string.IsNullOrEmpty(sprite.ColorHex) && !string.Equals(sprite.ColorHex, "#FFFFFF", StringComparison.OrdinalIgnoreCase))
+            {
+                try { bodyColor = (Color)ColorConverter.ConvertFromString(sprite.ColorHex); } catch { }
+            }
+            var body = new Border
+            {
+                Width = 28 * Math.Max(0.2, hero.Transform.ScaleX),
+                Height = 32 * Math.Max(0.2, hero.Transform.ScaleY),
+                Background = new SolidColorBrush(bodyColor),
+                BorderBrush = Brushes.White,
+                BorderThickness = new Thickness(2),
+                CornerRadius = new CornerRadius(5)
+            };
+            Canvas.SetLeft(body, hx - body.Width / 2.0);
+            Canvas.SetTop(body, hy - body.Height / 2.0);
+            canvas.Children.Add(body);
+            return;
+        }
+
         var marioRoot = new Canvas { Width = 28, Height = 36 };
 
         var cap = new Rectangle { Width = 22, Height = 7, Fill = new SolidColorBrush(Color.FromRgb(239, 68, 68)) };

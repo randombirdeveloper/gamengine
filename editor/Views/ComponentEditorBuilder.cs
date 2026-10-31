@@ -89,6 +89,15 @@ public static class ComponentEditorBuilder
             panel.Children.Add(CreateTextRow("Clip", audio.ClipPath, v => { audio.ClipPath = v; onModified?.Invoke(); }, "🎵"));
             panel.Children.Add(CreateFloatRow("Volume", audio.Volume, v => { audio.Volume = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateBoolRow("Loop", audio.Loop, v => { audio.Loop = v; onModified?.Invoke(); }));
+            var playBtn = new Button { Content = "▶ Preview / Stop Audio", Background = new SolidColorBrush(Color.FromRgb(30, 50, 40)), Foreground = new SolidColorBrush(Color.FromRgb(52, 211, 153)), BorderBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129)), Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 4, 0, 2), FontSize = 10 };
+            playBtn.Click += (_, _) =>
+            {
+                if (Services.AudioPlayerService.Instance.IsPlaying) { Services.AudioPlayerService.Instance.Stop(); return; }
+                string root = (Application.Current?.MainWindow as MainWindow)?.ViewModel.WorkspaceRoot ?? "";
+                string rel = audio.ClipPath.Replace("@assets://", "data/assets/").Replace('/', System.IO.Path.DirectorySeparatorChar);
+                Services.AudioPlayerService.Instance.Play(System.IO.Path.Combine(root, rel));
+            };
+            panel.Children.Add(playBtn);
         }
         else if (comp is ScriptComponent script)
         {

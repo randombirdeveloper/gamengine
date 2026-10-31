@@ -117,7 +117,10 @@ ENGINE_NODISCARD EngineResult shadow_depth_pass_execute(
     }
 
     if (engine_result_is_ok(rhi_cmd_bind_pipeline(ctx->cmd_list, pass->pipeline))) {
-        pass->draw_call_count += PASSES_3D_U32_ONE;
+        res = rhi_cmd_draw(ctx->cmd_list, SKYBOX_CUBE_VERTICES, PASSES_3D_U32_ONE, PASSES_3D_U32_ZERO, PASSES_3D_U32_ZERO);
+        if (engine_result_is_ok(res)) {
+            pass->draw_call_count += PASSES_3D_U32_ONE;
+        }
     }
 
     EngineResult end_res = rhi_cmd_end_render_pass(ctx->cmd_list);

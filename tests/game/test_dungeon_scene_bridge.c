@@ -31,6 +31,7 @@ static void test_bridge_apply_scene_json(TestCaseContext *ctx)
 
     TEST_CHECK_FLOAT_NEAR(ctx, game->player.position.x, DUNGEON_SCENE_CENTER_X + 10.0f, TEST_BRIDGE_EPSILON);
     TEST_CHECK_FLOAT_NEAR(ctx, game->player.position.y, DUNGEON_SCENE_CENTER_Y - (-20.0f), TEST_BRIDGE_EPSILON);
+    TEST_CHECK_FALSE(ctx, dungeon_matrix_is_solid_at_world(&game->matrix, game->player.position.x, game->player.position.y));
     TEST_CHECK_U32_EQ(ctx, game->state, DUNGEON_STATE_PLAYING);
     TEST_CHECK_TRUE(ctx, game->enemies.enemy_count >= 3U);
 

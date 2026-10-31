@@ -107,8 +107,40 @@ public sealed class SceneOperationService
             Mesh3DComponent m => new Mesh3DComponent { MeshPath = m.MeshPath, PrimitiveType = m.PrimitiveType, IsWireframe = m.IsWireframe, CastShadows = m.CastShadows, ReceiveShadows = m.ReceiveShadows, TintColorHex = m.TintColorHex },
             Material3DComponent mat => new Material3DComponent { AlbedoColorHex = mat.AlbedoColorHex, Roughness = mat.Roughness, Metallic = mat.Metallic, NormalMapPath = mat.NormalMapPath, EmissiveColorHex = mat.EmissiveColorHex, EmissiveIntensity = mat.EmissiveIntensity },
             InverseKinematicsComponent ik => new InverseKinematicsComponent { SolverType = ik.SolverType, TargetEntityName = ik.TargetEntityName, TargetPositionX = ik.TargetPositionX, TargetPositionY = ik.TargetPositionY, TargetPositionZ = ik.TargetPositionZ, PoleVectorEntityName = ik.PoleVectorEntityName, PoleVectorX = ik.PoleVectorX, PoleVectorY = ik.PoleVectorY, PoleVectorZ = ik.PoleVectorZ, Weight = ik.Weight, ChainLength = ik.ChainLength, MaxIterations = ik.MaxIterations, Tolerance = ik.Tolerance, EnableGroundAlignment = ik.EnableGroundAlignment, GroundOffset = ik.GroundOffset },
+            AnimationComponent an => CloneAnimation(an),
+            ParticleComponent pt => new ParticleComponent { EmissionRate = pt.EmissionRate, Lifetime = pt.Lifetime, InitialSpeed = pt.InitialSpeed, GravityModifier = pt.GravityModifier, StartSize = pt.StartSize, EndSize = pt.EndSize, StartColorHex = pt.StartColorHex, EndColorHex = pt.EndColorHex, IsEmitting = pt.IsEmitting, MaxParticles = pt.MaxParticles },
+            MaterialComponent m2 => new MaterialComponent { AlbedoColorHex = m2.AlbedoColorHex, AlbedoTexturePath = m2.AlbedoTexturePath, NormalMapPath = m2.NormalMapPath, AoMapPath = m2.AoMapPath, Metallic = m2.Metallic, Roughness = m2.Roughness, EmissiveColorHex = m2.EmissiveColorHex, EmissiveIntensity = m2.EmissiveIntensity, EnableAlphaBlend = m2.EnableAlphaBlend },
+            TilemapComponent tm => CloneTilemap(tm),
+            NavGridComponent nv => CloneNavGrid(nv),
+            CameraFollowComponent cf => new CameraFollowComponent { TargetEntityName = cf.TargetEntityName, SmoothSpeed = cf.SmoothSpeed, OffsetX = cf.OffsetX, OffsetY = cf.OffsetY },
             _ => null
         };
+    }
+
+    private static AnimationComponent CloneAnimation(AnimationComponent src)
+    {
+        var copy = new AnimationComponent { ClipName = src.ClipName, Duration = src.Duration, CurrentTime = src.CurrentTime, PlaybackSpeed = src.PlaybackSpeed, IsPlaying = src.IsPlaying, Loop = src.Loop };
+        foreach (var tr in src.Tracks)
+        {
+            var trCopy = new AnimationTrack { PropertyName = tr.PropertyName };
+            foreach (var kf in tr.Keyframes) trCopy.Keyframes.Add(new AnimationKeyframe(kf.Time, kf.Value));
+            copy.Tracks.Add(trCopy);
+        }
+        return copy;
+    }
+
+    private static TilemapComponent CloneTilemap(TilemapComponent src)
+    {
+        var copy = new TilemapComponent { TileAtlasPath = src.TileAtlasPath, GridWidth = src.GridWidth, GridHeight = src.GridHeight, TileSize = src.TileSize };
+        foreach (var kv in src.Tiles) copy.Tiles[kv.Key] = kv.Value;
+        return copy;
+    }
+
+    private static NavGridComponent CloneNavGrid(NavGridComponent src)
+    {
+        var copy = new NavGridComponent { Width = src.Width, Height = src.Height, CellSize = src.CellSize, TargetX = src.TargetX, TargetY = src.TargetY };
+        foreach (var cell in src.BlockedCells) copy.BlockedCells.Add(cell);
+        return copy;
     }
 
     public static Entity CloneEntity(Scene scene, Entity source)
@@ -138,6 +170,7 @@ public sealed class SceneOperationService
         foreach (var child in source.Children)
         {
             var childClone = CloneEntity(scene, child);
+            scene.RootEntities.Remove(childClone);
             clone.AddChild(childClone);
         }
         return clone;
@@ -145,7 +178,9 @@ public sealed class SceneOperationService
 
     public static Entity DuplicateEntity(Scene scene, Entity source)
     {
+        uint nextId = (uint)(scene.RootEntities.Count > 0 ? scene.RootEntities.Max(e => e.Id) + 1 : 1);
         var clone = CloneEntity(scene, source);
+        clone.Id = nextId;
         clone.Name = $"{source.Name}_Copy";
         clone.Transform.PositionX += 20.0f;
         clone.Transform.PositionY += 20.0f;

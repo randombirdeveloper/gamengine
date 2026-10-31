@@ -51,6 +51,8 @@ public partial class AnimationTimelineView : UserControl
             else if (track.PropertyName == "PositionY") ViewModel.SelectedEntity.Transform.PositionY = val;
             else if (track.PropertyName == "RotationZ") ViewModel.SelectedEntity.Transform.RotationZ = val;
         }
+        Services.HostSyncService.SyncTransform(ViewModel.Host, ViewModel.SelectedEntity);
+        if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw();
     }
 
     private void UpdatePlayhead()
@@ -103,9 +105,20 @@ public partial class AnimationTimelineView : UserControl
                 StrokeThickness = 1
             });
 
-            AddKeyMarker((0.2f / Duration) * w, rowY);
-            AddKeyMarker((1.0f / Duration) * w, rowY);
-            AddKeyMarker((1.8f / Duration) * w, rowY);
+            var animComp = ViewModel?.SelectedEntity?.GetComponent<AnimationComponent>();
+            var matchingTrack = animComp?.Tracks.FirstOrDefault(t => t.PropertyName == tracks[i]);
+            if (matchingTrack != null && matchingTrack.Keyframes.Count > 0)
+            {
+                foreach (var kf in matchingTrack.Keyframes)
+                {
+                    AddKeyMarker(Math.Clamp(kf.Time / Duration, 0.0f, 1.0f) * w, rowY);
+                }
+            }
+            else
+            {
+                AddKeyMarker(0.0, rowY);
+                AddKeyMarker(w, rowY);
+            }
         }
 
         UpdatePlayhead();
@@ -169,6 +182,8 @@ public partial class AnimationTimelineView : UserControl
             ViewModel.SelectedEntity.Components.Add(anim);
         }
         anim.AddKeyframe("PositionX", _time, ViewModel.SelectedEntity.Transform.PositionX);
+        anim.AddKeyframe("PositionY", _time, ViewModel.SelectedEntity.Transform.PositionY);
+        anim.AddKeyframe("RotationZ", _time, ViewModel.SelectedEntity.Transform.RotationZ);
         RedrawTimeline();
     }
 }

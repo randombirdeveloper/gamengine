@@ -105,9 +105,9 @@ public partial class MainWindow : Window
 
     private void OnPlayClick(object sender, RoutedEventArgs e) => ViewModel.TogglePlayGame();
     private void OnRunStandaloneClick(object sender, RoutedEventArgs e) => ViewModel.LaunchStandaloneGame();
-    private void OnPauseClick(object sender, RoutedEventArgs e) => ViewModel.AddLog("[SIMULATION] Simulation paused.");
+    private void OnPauseClick(object sender, RoutedEventArgs e) { ViewportPanel.TogglePauseSimulation(); ViewModel.AddLog("[SIMULATION] Simulation paused/resumed."); }
     private void OnStopClick(object sender, RoutedEventArgs e) { if (ViewModel.IsPlayingInEditor || ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); }
-    private void OnStepFrameClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene.IsDirty = true; ViewportPanel.Redraw(); ViewModel.AddLog("[SIMULATION] Stepped 1 frame."); }
+    private void OnStepFrameClick(object sender, RoutedEventArgs e) { ViewportPanel.StepSimulationFrame(); ViewModel.StepGame(); ViewModel.AddLog("[SIMULATION] Stepped 1 frame."); }
     private void OnToggleCoordSpaceClick(object sender, RoutedEventArgs e)
     {
         bool isGlobal = TxtCoordSpace.Text.Contains("Pivot");

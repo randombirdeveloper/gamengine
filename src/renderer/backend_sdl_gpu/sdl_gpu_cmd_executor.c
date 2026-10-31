@@ -62,6 +62,28 @@ static void dispatch_draw_cmd(
     if (pass == NULL) {
         return;
     }
+    if (cmd->type == RHI_CMD_SET_VIEWPORT) {
+        SDL_GPUViewport vp = {
+            .x = cmd->as.viewport.x,
+            .y = cmd->as.viewport.y,
+            .w = cmd->as.viewport.width,
+            .h = cmd->as.viewport.height,
+            .min_depth = cmd->as.viewport.min_depth,
+            .max_depth = cmd->as.viewport.max_depth
+        };
+        SDL_SetGPUViewport(pass, &vp);
+        return;
+    }
+    if (cmd->type == RHI_CMD_SET_SCISSOR) {
+        SDL_Rect rect = {
+            .x = cmd->as.scissor.x,
+            .y = cmd->as.scissor.y,
+            .w = (int)cmd->as.scissor.width,
+            .h = (int)cmd->as.scissor.height
+        };
+        SDL_SetGPUScissor(pass, &rect);
+        return;
+    }
     if (cmd->type == RHI_CMD_BIND_PIPELINE) {
         uint32_t slot = cmd->as.pipeline.slot_index;
         if (pc != NULL && slot < SDL_GPU_BACKEND_MAX_PIPELINES && pc->pipelines[slot].is_active) {

@@ -1,6 +1,7 @@
 #include "game/dungeon_game.h"
 #include <math.h>
 #include <string.h>
+#include "game/dungeon_combat.h"
 #include "game/dungeon_tile.h"
 #include "platform/platform_defs.h"
 
@@ -74,36 +75,13 @@ EngineResult dungeon_game_restart(DungeonGame *game, uint64_t new_seed)
     engine_result_ignore(dungeon_enemy_populate_from_gen(&game->enemies, &game->gen_result));
     engine_result_ignore(dungeon_minimap_init(&game->minimap, DUNGEON_MINIMAP_OFFSET_X, DUNGEON_MINIMAP_OFFSET_Y, DUNGEON_MINIMAP_PIXEL_SIZE));
     engine_result_ignore(dungeon_minimap_reveal_around(&game->minimap, game->gen_result.spawn_tile_x, game->gen_result.spawn_tile_y, DUNGEON_REVEAL_RADIUS));
+    engine_result_ignore(dungeon_shake_init(&game->shake));
+    engine_result_ignore(dungeon_particles_init(&game->particles));
+    engine_result_ignore(dungeon_text_init(&game->texts));
+    engine_result_ignore(dungeon_projectile_init(&game->projectiles));
+    engine_result_ignore(dungeon_trap_pool_init(&game->traps));
+    engine_result_ignore(dungeon_floor_init(&game->floor));
     return ENGINE_RESULT_OK;
-}
-
-static void apply_player_combat(DungeonGame *game)
-{
-    Vec3 hitbox_center;
-    float hitbox_radius = DUNGEON_F32_ZERO;
-    engine_result_ignore(dungeon_player_get_attack_hitbox(&game->player, game->inventory.weapon.reach, &hitbox_center, &hitbox_radius));
-    float total_damage = dungeon_weapon_get_total_damage(&game->inventory.weapon);
-
-    for (uint32_t enemy_idx = DUNGEON_U32_ZERO; enemy_idx < game->enemies.enemy_count; enemy_idx += DUNGEON_U32_ONE) {
-        DungeonEnemy *enemy = &game->enemies.enemies[enemy_idx];
-        if (!enemy->is_alive) {
-            continue;
-        }
-        float diff_x = enemy->position.x - hitbox_center.x;
-        float diff_y = enemy->position.y - hitbox_center.y;
-        float distance = sqrtf((diff_x * diff_x) + (diff_y * diff_y));
-        if (distance <= hitbox_radius + DUNGEON_ENEMY_ATTACK_RADIUS) {
-            uint32_t gold_drop = DUNGEON_U32_ZERO;
-            uint32_t rune_drop = DUNGEON_ITEM_TYPE_NONE;
-            engine_result_ignore(dungeon_enemy_take_damage(&game->enemies, enemy_idx, total_damage, &gold_drop, &rune_drop));
-            if (gold_drop > DUNGEON_U32_ZERO) {
-                engine_result_ignore(dungeon_inventory_add_gold(&game->inventory, gold_drop));
-            }
-            if (rune_drop != DUNGEON_ITEM_TYPE_NONE) {
-                engine_result_ignore(dungeon_inventory_add_item(&game->inventory, rune_drop));
-            }
-        }
-    }
 }
 
 EngineResult dungeon_game_update(DungeonGame *game, float delta_seconds)
@@ -124,8 +102,9 @@ EngineResult dungeon_game_update(DungeonGame *game, float delta_seconds)
     bool was_attacking = game->player.is_attacking;
     engine_result_ignore(dungeon_player_update(&game->player, delta_seconds));
     if (game->player.is_attacking && !was_attacking) {
-        apply_player_combat(game);
+        engine_result_ignore(dungeon_combat_apply_player_attack(game));
     }
+    engine_result_ignore(dungeon_combat_update(game, delta_seconds));
     float enemy_damage = DUNGEON_F32_ZERO;
     engine_result_ignore(dungeon_enemy_update_ai(&game->enemies, &game->matrix, game->player.position, delta_seconds, &enemy_damage));
     if (enemy_damage > DUNGEON_F32_ZERO) {
@@ -166,6 +145,10 @@ EngineResult dungeon_game_interact(DungeonGame *game)
                         engine_result_ignore(dungeon_inventory_add_item(&game->inventory, DUNGEON_ITEM_TYPE_POTION_HEALTH));
                         return ENGINE_RESULT_OK;
                     }
+                    if (tile_type == DUNGEON_TILE_EXIT) {
+                        engine_result_ignore(dungeon_floor_advance(&game->floor));
+                        return ENGINE_RESULT_OK;
+                    }
                 }
             }
         }
@@ -178,57 +161,7 @@ EngineResult dungeon_game_interact(DungeonGame *game)
 
 EngineResult dungeon_game_handle_input(DungeonGame *game, const InputDeviceState *input_state)
 {
-    if (game == NULL || input_state == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    if (game->menu != NULL && dungeon_menu_is_open(game->menu)) {
-        return ENGINE_RESULT_OK;
-    }
-    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_R)) {
-        return dungeon_game_restart(game, game->playthrough_seed + DUNGEON_SIZE_ONE);
-    }
-    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_I) || input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_TAB)) {
-        game->state = (game->state == DUNGEON_STATE_PLAYING) ? DUNGEON_STATE_INVENTORY : DUNGEON_STATE_PLAYING;
-    }
-    if (game->state != DUNGEON_STATE_PLAYING) {
-        return ENGINE_RESULT_OK;
-    }
-    float axis_x = DUNGEON_F32_ZERO;
-    float axis_y = DUNGEON_F32_ZERO;
-    if (input_device_is_key_down(input_state, PLATFORM_SCANCODE_D) || input_device_is_key_down(input_state, PLATFORM_SCANCODE_RIGHT)) {
-        axis_x += DUNGEON_F32_ONE;
-    }
-    if (input_device_is_key_down(input_state, PLATFORM_SCANCODE_A) || input_device_is_key_down(input_state, PLATFORM_SCANCODE_LEFT)) {
-        axis_x -= DUNGEON_F32_ONE;
-    }
-    if (input_device_is_key_down(input_state, PLATFORM_SCANCODE_S) || input_device_is_key_down(input_state, PLATFORM_SCANCODE_DOWN)) {
-        axis_y += DUNGEON_F32_ONE;
-    }
-    if (input_device_is_key_down(input_state, PLATFORM_SCANCODE_W) || input_device_is_key_down(input_state, PLATFORM_SCANCODE_UP)) {
-        axis_y -= DUNGEON_F32_ONE;
-    }
-    engine_result_ignore(dungeon_player_move(&game->player, &game->matrix, axis_x, axis_y, DUNGEON_FIXED_DT_F32));
-
-    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_SPACE) || input_device_is_mouse_pressed(input_state, PLATFORM_MOUSE_BUTTON_LEFT)) {
-        engine_result_ignore(dungeon_player_start_attack(&game->player));
-        apply_player_combat(game);
-    }
-    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_E) || input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_U)) {
-        engine_result_ignore(dungeon_game_interact(game));
-    }
-    for (uint32_t slot_idx = DUNGEON_U32_ZERO; slot_idx < DUNGEON_U32_FIVE; slot_idx += DUNGEON_U32_ONE) {
-        PlatformScancode scancode = (PlatformScancode)((uint32_t)PLATFORM_SCANCODE_1 + slot_idx);
-        if (input_device_is_key_pressed(input_state, scancode)) {
-            float heal = DUNGEON_F32_ZERO;
-            uint32_t enchant = DUNGEON_ENCHANT_NONE;
-            if (dungeon_inventory_use_item(&game->inventory, slot_idx, &heal, &enchant) == ENGINE_RESULT_OK) {
-                if (heal > DUNGEON_F32_ZERO) {
-                    engine_result_ignore(dungeon_player_heal(&game->player, heal));
-                }
-            }
-        }
-    }
-    return ENGINE_RESULT_OK;
+    return dungeon_combat_handle_input(game, input_state);
 }
 
 uint32_t dungeon_game_get_state(const DungeonGame *game)
@@ -274,4 +207,34 @@ const DungeonMenu *dungeon_game_get_menu_const(const DungeonGame *game)
 bool dungeon_game_is_paused(const DungeonGame *game)
 {
     return (game != NULL) && (game->menu != NULL) && dungeon_menu_is_open(game->menu);
+}
+
+const DungeonFloor *dungeon_game_get_floor(const DungeonGame *game)
+{
+    return (game != NULL) ? &game->floor : NULL;
+}
+
+const DungeonShake *dungeon_game_get_shake(const DungeonGame *game)
+{
+    return (game != NULL) ? &game->shake : NULL;
+}
+
+const DungeonParticlePool *dungeon_game_get_particles(const DungeonGame *game)
+{
+    return (game != NULL) ? &game->particles : NULL;
+}
+
+const DungeonFloatingTextPool *dungeon_game_get_texts(const DungeonGame *game)
+{
+    return (game != NULL) ? &game->texts : NULL;
+}
+
+const DungeonProjectilePool *dungeon_game_get_projectiles(const DungeonGame *game)
+{
+    return (game != NULL) ? &game->projectiles : NULL;
+}
+
+const DungeonTrapPool *dungeon_game_get_traps(const DungeonGame *game)
+{
+    return (game != NULL) ? &game->traps : NULL;
 }

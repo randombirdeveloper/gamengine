@@ -28,6 +28,17 @@ typedef enum HostPlayState {
 #define HOST_DEFAULT_FIXED_DT_SEC 0.016666667f
 #define HOST_DEFAULT_SCENE_NAME "UntitledScene"
 #define HOST_SCENE_VFS_URI_PREFIX "@scenes://"
+#define HOST_URI_AUTOSAVE_SCENE "@scenes://editor_autosave.scene"
+#define HOST_URI_MAIN_SCENE "@scenes://main.scene"
+#define HOST_REFL_SCHEMA_VER 1u
+#define HOST_REFL_NAME_TRANSFORM "Transform3D"
+#define HOST_REFL_NAME_SPRITE "Sprite2DComponent"
+#define HOST_REFL_FIELD_POSITION "position"
+#define HOST_REFL_FIELD_ROTATION "rotation"
+#define HOST_REFL_FIELD_SCALE "scale"
+#define HOST_REFL_FIELD_SIZE "size"
+#define HOST_REFL_FIELD_COLOR_TINT "color_tint"
+#define HOST_REFL_FIELD_VISIBLE "visible"
 #define HOST_ENTITIES_MAX_CAPACITY 4096u
 #define HOST_ENTITY_SHIFT_GEN 32U
 #define HOST_ENTITY_MASK_U32 0xFFFFFFFFULL
@@ -64,7 +75,12 @@ typedef enum HostPlayState {
 #define HOST_F32_ONE 1.0f
 #define HOST_MEMSET_ZERO 0
 #define HOST_CHAR_NULL '\0'
+#define HOST_CHAR_COLON ':'
+#define HOST_CHAR_SPACE ' '
 #define HOST_STR_EMPTY ""
+#define HOST_COLOR_BYTE_MAX 255.0f
+#define HOST_SHIFT_RED 16U
+#define HOST_SHIFT_GREEN 8U
 
 #define HOST_ERR_MSG_NONE "No error"
 #define HOST_ERR_MSG_INVALID_ARG "Invalid argument"

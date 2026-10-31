@@ -31,13 +31,27 @@ public sealed class GameSimulationRunner
     private bool _isDungeonScene = false;
 
     public bool IsRunning { get; private set; }
+    public bool IsPaused { get; private set; }
     public int CurrentLevel => _level;
     public int PlayerGold => _gold;
 
     public GameSimulationRunner()
     {
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16.6) };
-        _timer.Tick += (_, _) => Tick();
+        _timer.Tick += (_, _) => { if (!IsPaused) Tick(); };
+    }
+
+    public void TogglePause()
+    {
+        if (!IsRunning) return;
+        IsPaused = !IsPaused;
+    }
+
+    public void StepOneFrame()
+    {
+        if (!IsRunning) return;
+        IsPaused = true;
+        Tick();
     }
 
     public void Start(Canvas canvas, Scene scene)
@@ -95,12 +109,14 @@ public sealed class GameSimulationRunner
         _texts.Clear();
         _keys.Clear();
         IsRunning = true;
+        IsPaused = false;
         _timer.Start();
     }
 
     public void Stop()
     {
         IsRunning = false;
+        IsPaused = false;
         _timer.Stop();
         _canvas?.Children.Clear();
     }
@@ -137,6 +153,24 @@ public sealed class GameSimulationRunner
         if (!IsRunning || _hero == null || _scene == null || _canvas == null) return;
         float deltaTime = 0.0166f;
         _pulseTime += deltaTime * 3.5f;
+
+        foreach (var ent in _scene.RootEntities)
+        {
+            if (!ent.IsActive) continue;
+            if (ent.GetComponent<ParticleComponent>() is ParticleComponent pc) pc.StepSimulation(deltaTime);
+            if (ent.GetComponent<AnimationComponent>() is AnimationComponent anim && anim.Tracks.Count > 0)
+            {
+                anim.CurrentTime += deltaTime * anim.PlaybackSpeed;
+                if (anim.CurrentTime > anim.Duration) anim.CurrentTime = anim.Loop ? 0.0f : anim.Duration;
+                foreach (var tr in anim.Tracks)
+                {
+                    float val = tr.Evaluate(anim.CurrentTime);
+                    if (tr.PropertyName == "PositionX") ent.Transform.PositionX = val;
+                    else if (tr.PropertyName == "PositionY") ent.Transform.PositionY = val;
+                    else if (tr.PropertyName == "RotationZ") ent.Transform.RotationZ = val;
+                }
+            }
+        }
 
         if (_is3DScene)
         {
@@ -208,7 +242,9 @@ public sealed class GameSimulationRunner
         {
             if (!entity.IsActive || entity == _hero) continue;
             var collider = entity.GetComponent<ColliderComponent>();
-            bool isPlatform = collider != null || entity.Name.Contains("Floor") || entity.Name.Contains("Ground") || entity.Name.Contains("Platform");
+            var rb = entity.GetComponent<RigidbodyComponent>();
+            bool isSolidCollider = collider != null && !collider.IsTrigger && rb?.BodyType != "Dynamic" && !entity.HasComponent<EnemyComponent>() && !entity.Name.Contains("Coin", StringComparison.OrdinalIgnoreCase);
+            bool isPlatform = isSolidCollider || entity.Name.Contains("Floor") || entity.Name.Contains("Ground") || entity.Name.Contains("Platform");
             if (isPlatform)
             {
                 float platformWidth = (collider?.SizeX ?? 320.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);

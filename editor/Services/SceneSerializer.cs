@@ -109,6 +109,33 @@ public sealed class EntityDto
     public float? MaterialMetallic { get; set; }
     public string? IkType { get; set; }
     public string? IkTarget { get; set; }
+    public string? AnimClip { get; set; }
+    public float? AnimDuration { get; set; }
+    public float? AnimSpeed { get; set; }
+    public bool? AnimLoop { get; set; }
+    public float? ParticleRate { get; set; }
+    public float? ParticleLifetime { get; set; }
+    public float? ParticleSpeed { get; set; }
+    public string? ParticleStartColor { get; set; }
+    public string? ParticleEndColor { get; set; }
+    public string? Mat2DAlbedo { get; set; }
+    public string? Mat2DTexture { get; set; }
+    public float? Mat2DRoughness { get; set; }
+    public float? Mat2DMetallic { get; set; }
+    public string? TileAtlas { get; set; }
+    public int? TileGridW { get; set; }
+    public int? TileGridH { get; set; }
+    public int? TileSize { get; set; }
+    public Dictionary<long, int>? TileCells { get; set; }
+    public int? NavWidth { get; set; }
+    public int? NavHeight { get; set; }
+    public float? NavCellSize { get; set; }
+    public float? NavTargetX { get; set; }
+    public float? NavTargetY { get; set; }
+    public List<long>? NavBlocked { get; set; }
+    public string? CamFollowTarget { get; set; }
+    public float? CamFollowSpeed { get; set; }
+    public List<EntityDto>? Children { get; set; }
 
     public static EntityDto FromEntity(Entity ent)
     {
@@ -136,6 +163,13 @@ public sealed class EntityDto
         if (ent.GetComponent<Mesh3DComponent>() is Mesh3DComponent m) { dto.MeshPath = m.MeshPath; dto.MeshPrimitive = m.PrimitiveType; }
         if (ent.GetComponent<Material3DComponent>() is Material3DComponent mat) { dto.MaterialColor = mat.AlbedoColorHex; dto.MaterialRoughness = mat.Roughness; dto.MaterialMetallic = mat.Metallic; }
         if (ent.GetComponent<InverseKinematicsComponent>() is InverseKinematicsComponent ik) { dto.IkType = ik.SolverType; dto.IkTarget = ik.TargetEntityName; }
+        if (ent.GetComponent<AnimationComponent>() is AnimationComponent an) { dto.AnimClip = an.ClipName; dto.AnimDuration = an.Duration; dto.AnimSpeed = an.PlaybackSpeed; dto.AnimLoop = an.Loop; }
+        if (ent.GetComponent<ParticleComponent>() is ParticleComponent pt) { dto.ParticleRate = pt.EmissionRate; dto.ParticleLifetime = pt.Lifetime; dto.ParticleSpeed = pt.InitialSpeed; dto.ParticleStartColor = pt.StartColorHex; dto.ParticleEndColor = pt.EndColorHex; }
+        if (ent.GetComponent<MaterialComponent>() is MaterialComponent m2) { dto.Mat2DAlbedo = m2.AlbedoColorHex; dto.Mat2DTexture = m2.AlbedoTexturePath; dto.Mat2DRoughness = m2.Roughness; dto.Mat2DMetallic = m2.Metallic; }
+        if (ent.GetComponent<TilemapComponent>() is TilemapComponent tm) { dto.TileAtlas = tm.TileAtlasPath; dto.TileGridW = tm.GridWidth; dto.TileGridH = tm.GridHeight; dto.TileSize = tm.TileSize; dto.TileCells = new Dictionary<long, int>(tm.Tiles); }
+        if (ent.GetComponent<NavGridComponent>() is NavGridComponent nv) { dto.NavWidth = nv.Width; dto.NavHeight = nv.Height; dto.NavCellSize = nv.CellSize; dto.NavTargetX = nv.TargetX; dto.NavTargetY = nv.TargetY; dto.NavBlocked = nv.BlockedCells.ToList(); }
+        if (ent.GetComponent<CameraFollowComponent>() is CameraFollowComponent cf) { dto.CamFollowTarget = cf.TargetEntityName; dto.CamFollowSpeed = cf.SmoothSpeed; }
+        if (ent.Children.Count > 0) { dto.Children = ent.Children.Select(FromEntity).ToList(); }
         return dto;
     }
 
@@ -162,6 +196,23 @@ public sealed class EntityDto
         if (!string.IsNullOrEmpty(MeshPath)) ent.Components.Add(new Mesh3DComponent { MeshPath = MeshPath, PrimitiveType = MeshPrimitive ?? "Custom" });
         if (!string.IsNullOrEmpty(MaterialColor)) ent.Components.Add(new Material3DComponent { AlbedoColorHex = MaterialColor, Roughness = MaterialRoughness ?? 0.5f, Metallic = MaterialMetallic ?? 0.0f });
         if (!string.IsNullOrEmpty(IkType)) ent.Components.Add(new InverseKinematicsComponent { SolverType = IkType, TargetEntityName = IkTarget ?? "IK_Target" });
+        if (!string.IsNullOrEmpty(AnimClip)) ent.Components.Add(new AnimationComponent { ClipName = AnimClip, Duration = AnimDuration ?? 1.0f, PlaybackSpeed = AnimSpeed ?? 1.0f, Loop = AnimLoop ?? true });
+        if (ParticleRate.HasValue) ent.Components.Add(new ParticleComponent { EmissionRate = ParticleRate.Value, Lifetime = ParticleLifetime ?? 1.5f, InitialSpeed = ParticleSpeed ?? 60.0f, StartColorHex = ParticleStartColor ?? "#FF8C00", EndColorHex = ParticleEndColor ?? "#DC2626" });
+        if (!string.IsNullOrEmpty(Mat2DAlbedo)) ent.Components.Add(new MaterialComponent { AlbedoColorHex = Mat2DAlbedo, AlbedoTexturePath = Mat2DTexture ?? "", Roughness = Mat2DRoughness ?? 0.5f, Metallic = Mat2DMetallic ?? 0.0f });
+        if (!string.IsNullOrEmpty(TileAtlas))
+        {
+            var tm = new TilemapComponent { TileAtlasPath = TileAtlas, GridWidth = TileGridW ?? 32, GridHeight = TileGridH ?? 32, TileSize = TileSize ?? 16 };
+            if (TileCells != null) { foreach (var kv in TileCells) tm.Tiles[kv.Key] = kv.Value; }
+            ent.Components.Add(tm);
+        }
+        if (NavWidth.HasValue)
+        {
+            var nv = new NavGridComponent { Width = NavWidth.Value, Height = NavHeight ?? 32, CellSize = NavCellSize ?? 32.0f, TargetX = NavTargetX ?? 200.0f, TargetY = NavTargetY ?? 100.0f };
+            if (NavBlocked != null) { foreach (var b in NavBlocked) nv.BlockedCells.Add(b); }
+            ent.Components.Add(nv);
+        }
+        if (!string.IsNullOrEmpty(CamFollowTarget)) ent.Components.Add(new CameraFollowComponent { TargetEntityName = CamFollowTarget, SmoothSpeed = CamFollowSpeed ?? 5.0f });
+        if (Children != null) { foreach (var childDto in Children) ent.AddChild(childDto.ToEntity()); }
         return ent;
     }
 }

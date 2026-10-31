@@ -93,6 +93,7 @@ public partial class TilePaletteView : UserControl
         if (tilemap != null)
         {
             tilemap.ClearAllTiles();
+            if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw();
             ViewModel?.AddLog("[TILEMAP] Cleared all tiles in active tilemap.");
         }
     }

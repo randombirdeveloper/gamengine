@@ -12,6 +12,7 @@ typedef struct CameraController2D CameraController2D;
 typedef struct DungeonGame DungeonGame;
 typedef struct DungeonView DungeonView;
 typedef struct EditorOverlay EditorOverlay;
+typedef struct GameModuleRegistry GameModuleRegistry;
 
 ENGINE_API ENGINE_NODISCARD EngineResult engine_app_create(
     Allocator *allocator,
@@ -38,6 +39,9 @@ ENGINE_API ENGINE_NODISCARD DungeonView *engine_app_get_dungeon_view(
     EngineApp *app);
 
 ENGINE_API ENGINE_NODISCARD EditorOverlay *engine_app_get_editor_overlay(
+    EngineApp *app);
+
+ENGINE_API ENGINE_NODISCARD GameModuleRegistry *engine_app_get_game_modules(
     EngineApp *app);
 
 ENGINE_API ENGINE_NODISCARD int engine_app_main(

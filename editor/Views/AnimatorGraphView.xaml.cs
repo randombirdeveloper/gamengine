@@ -216,13 +216,30 @@ public partial class AnimatorGraphView : UserControl
     private void SetActiveState(string name)
     {
         foreach (var s in _machine.States) s.IsActive = (s.Name == name);
+        var active = _machine.States.FirstOrDefault(s => s.IsActive);
+        if (active != null && DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
+        {
+            anim.ClipName = active.ClipName;
+            anim.PlaybackSpeed = active.Speed;
+            anim.Loop = active.IsLooping;
+        }
         RedrawGraph();
     }
 
+    private void SyncSelectedStateToEntity()
+    {
+        if (_selectedState != null && DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
+        {
+            anim.ClipName = _selectedState.ClipName;
+            anim.PlaybackSpeed = _selectedState.Speed;
+            anim.Loop = _selectedState.IsLooping;
+        }
+    }
+
     private void OnStateNameChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null) _selectedState.Name = TxtStateName.Text; RedrawGraph(); }
-    private void OnStateClipChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null) _selectedState.ClipName = TxtStateClip.Text; RedrawGraph(); }
-    private void OnStateSpeedChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null && float.TryParse(TxtStateSpeed.Text, out float sp)) _selectedState.Speed = sp; }
-    private void OnStateLoopChanged(object sender, RoutedEventArgs e) { if (_selectedState != null) _selectedState.IsLooping = (ChkStateLoop.IsChecked == true); }
+    private void OnStateClipChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null) { _selectedState.ClipName = TxtStateClip.Text; SyncSelectedStateToEntity(); } RedrawGraph(); }
+    private void OnStateSpeedChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null && float.TryParse(TxtStateSpeed.Text, out float sp)) { _selectedState.Speed = sp; SyncSelectedStateToEntity(); } }
+    private void OnStateLoopChanged(object sender, RoutedEventArgs e) { if (_selectedState != null) { _selectedState.IsLooping = (ChkStateLoop.IsChecked == true); SyncSelectedStateToEntity(); } }
     private void OnStateDefaultChanged(object sender, RoutedEventArgs e)
     {
         if (_selectedState != null)

@@ -26,6 +26,7 @@ public partial class InspectorView : UserControl
             ViewModel.ActiveScene.IsDirty = true;
             if (ViewModel.SelectedEntity != null)
             {
+                Services.HostSyncService.SyncTransform(ViewModel.Host, ViewModel.SelectedEntity);
                 ViewModel.LiveSync.SendTransform(ViewModel.SelectedEntity);
             }
             if (Application.Current?.MainWindow is MainWindow mw)

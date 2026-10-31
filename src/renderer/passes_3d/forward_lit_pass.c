@@ -141,10 +141,12 @@ ENGINE_NODISCARD EngineResult forward_lit_pass_execute(
     }
     if (engine_result_is_ok(rhi_cmd_bind_pipeline(ctx->cmd_list, pass->pipeline))) {
         size_t cmd_count = render_queue_count_filtered(ctx->queue, (uint8_t)FORWARD_LIT_LAYER, (uint8_t)FORWARD_LIT_LAYER);
-        if (cmd_count > PASSES_3D_U32_ZERO) {
-            pass->draw_call_count += (uint32_t)cmd_count;
-        } else {
-            pass->draw_call_count += PASSES_3D_U32_ONE;
+        uint32_t draw_total = cmd_count > PASSES_3D_U32_ZERO ? (uint32_t)cmd_count : PASSES_3D_U32_ONE;
+        for (uint32_t d = PASSES_3D_U32_ZERO; d < draw_total; d += PASSES_3D_U32_ONE) {
+            res = rhi_cmd_draw(ctx->cmd_list, SKYBOX_CUBE_VERTICES, PASSES_3D_U32_ONE, PASSES_3D_U32_ZERO, d);
+            if (engine_result_is_ok(res)) {
+                pass->draw_call_count += PASSES_3D_U32_ONE;
+            }
         }
     }
     EngineResult end_res = rhi_cmd_end_render_pass(ctx->cmd_list);

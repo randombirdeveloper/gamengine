@@ -13,6 +13,7 @@
 #define ENGINE_BOOTSTRAP_SCHEME_LOCALES "locales"
 #define ENGINE_BOOTSTRAP_SCHEME_ASSETS "assets"
 #define ENGINE_BOOTSTRAP_SCHEME_SCENES "scenes"
+#define ENGINE_BOOTSTRAP_SCHEME_SHADERS "shaders"
 #define ENGINE_BOOTSTRAP_SCHEME_USER "user"
 
 #define ENGINE_BOOTSTRAP_MOUNT_PRIORITY (0U)
@@ -20,6 +21,7 @@
 #define ENGINE_BOOTSTRAP_PATH_LOCALES "data/locales"
 #define ENGINE_BOOTSTRAP_PATH_ASSETS "data/assets"
 #define ENGINE_BOOTSTRAP_PATH_SCENES "data/scenes"
+#define ENGINE_BOOTSTRAP_PATH_SHADERS "data/shaders"
 #define ENGINE_BOOTSTRAP_PATH_USER "data/user"
 #define ENGINE_BOOTSTRAP_FILE_ENGINE_CFG "@config://engine.cfg"
 #define ENGINE_BOOTSTRAP_FILE_LOCALE_MANIFEST "@locales://locale_manifest.cfg"

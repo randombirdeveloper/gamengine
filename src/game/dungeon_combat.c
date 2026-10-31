@@ -156,7 +156,8 @@ EngineResult dungeon_combat_handle_input(DungeonGame *game, const InputDeviceSta
     }
     engine_result_ignore(dungeon_player_move(&game->player, &game->matrix, axis_x, axis_y, DUNGEON_FIXED_DT_F32));
 
-    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_SPACE)) {
+    if (input_device_is_key_pressed(input_state, PLATFORM_SCANCODE_SPACE) ||
+        input_device_is_mouse_pressed(input_state, PLATFORM_MOUSE_BUTTON_LEFT)) {
         engine_result_ignore(dungeon_player_start_attack(&game->player));
         if (game->inventory.weapon.tier == DUNGEON_WEAPON_TIER_DAGGER) {
             game->player.attack_cooldown = DUNGEON_PLAYER_COOLDOWN_DAGGER;

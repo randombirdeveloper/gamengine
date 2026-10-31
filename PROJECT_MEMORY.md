@@ -108,7 +108,8 @@
     - Decoupled Game Simulation & Dynamic Game Module Selection (`GameSimulationRenderer`, `PlatformerVisualRenderer`, `DungeonBlockRenderer`, `SceneSerializer`, `EngineHost`): Decoupled game viewport and simulation from hardcoded DungeonGame. Introduced explicit `GameModule` scene metadata (`platformer`, `dungeon`, `generic`, `3d`). Added retro platformer simulation and rendering for Mario World 1-1 levels and 2D platformer templates with sky background, Mario hero avatar, green pipes, question blocks, brick blocks, coins, goombas, and platformer HUD.
     - Prominent Viewport Scene/Game Tab Header & Dynamic Active Indicator (`ViewportTabController`, `ViewportView`): 28px header with crisp high-contrast tabs, dedicated active blue indicator (`#2196F3`, 2px), bold white active typography, and clean inactive state ensuring Scene and Game tabs are always prominent and clearly visible in both Scene edit and Game play modes.
     - Native Host Dynamic Game Mode (`host_is_dungeon_mode`, `host_set_dungeon_mode`): C17 host viewport respects active game mode, rendering the live ECS scene when playing non-dungeon games and preserving dungeon mode when playing dungeon crawlers.
-- **Test Metrics**: 255 suites, 649 cases, 589,698 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
+    - 6-Phase Architectural Unification & Subsystem Wiring: Fixed `DungeonSceneBridge` out-of-bounds center offset (`512.0f` clamp), wired `DungeonCombat` (traps, projectiles, particles, floating text, screen shake, floor transitions) and `GameModuleRegistry` into `DungeonGame` and `EngineApp`, repaired `EngineHost` `OsMemoryBackend` state pointer and partial-init rollback, registered `Transform3D`/`Sprite2DComponent`/`StaticMesh3DComponent` reflection, stepped 2D/3D physics in `host_tick` and `host_play_step`, emitted 3D draw commands in `ForwardLitPass`/`ShadowDepthPass`, dispatched `RHI_CMD_SET_VIEWPORT`/`SCISSOR` in `SDL_GPU`, resolved connected registers in `BlueprintCompiler`, mounted `@shaders`, expanded `SceneSerializer`/`SceneOperationService` to all 22 C# components with child hierarchies, unified Scene/Game Viewport & Play/Pause/Step pipelines, and connected live Animation Timeline, Animator, Visual Script, Audio Mixer, AI State Machine, Tile Painter, IK Solver, Profiler, and MCP tools.
+- **Test Metrics**: 255 suites, 649 cases, 589,700 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings).
 
 ---
 
@@ -247,7 +248,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 255 suites, 649 cases, 589,683 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 255 suites, 649 cases, 589,700 assertions with zero leaks across all nominal and failure paths.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

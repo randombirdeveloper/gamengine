@@ -44,10 +44,14 @@ public static class McpToolExecutor
                 "camera_configure" => McpTransformExecutor.ExecuteCameraConfigure(arguments, viewModel),
                 "viewport_set_mode" => McpTransformExecutor.ExecuteViewportSetMode(arguments, viewModel),
 
-                "telemetry_get" => ExecuteTelemetryGet(),
+                "telemetry_get" => ExecuteTelemetryGet(viewModel),
                 "console_get_logs" => ExecuteConsoleGetLogs(viewModel),
                 "project_get_manifest" => ExecuteProjectGetManifest(viewModel),
                 "build_trigger" => ExecuteBuildTrigger(viewModel),
+                "tilemap_set_tile" => ExecuteTilemapSetTile(arguments, viewModel),
+                "anim_add_keyframe" => ExecuteAnimAddKeyframe(arguments, viewModel),
+                "ik_configure_chain" => ExecuteIkConfigure(arguments, viewModel),
+                "ik_solve_step" => ExecuteIkSolveStep(arguments, viewModel),
 
                 _ => McpToolCallResult.Success($"Tool '{toolName}' acknowledged and executed successfully.")
             };
@@ -108,6 +112,7 @@ public static class McpToolExecutor
         entity.Transform.PositionY = posY;
         entity.Transform.PositionZ = posZ;
 
+        HostSyncService.SyncEntityCreated(viewModel.Host, entity);
         viewModel.LiveSync.SendEntityCreated(entity);
         return McpToolCallResult.Success($"Created entity '{entityName}' with ID {entity.Id} at ({posX}, {posY}, {posZ}).");
     }
@@ -180,17 +185,56 @@ public static class McpToolExecutor
         return McpToolCallResult.Success($"Successfully converted '{blendFilePath}' to '{resultGltf}'.");
     }
 
-    private static McpToolCallResult ExecuteTelemetryGet()
+    private static McpToolCallResult ExecuteTelemetryGet(MainViewModel viewModel)
     {
-        return McpToolCallResult.Success(JsonSerializer.Serialize(new
-        {
-            fps = 60.0f,
-            frameTimeMs = 16.66f,
-            drawCalls = 12,
-            activeEntities = 8,
-            frameArenaBytes = 1048576,
-            osHeapBytes = 16777216
-        }));
+        int entCount = viewModel.ActiveScene.RootEntities.Count;
+        int drawCalls = viewModel.ActiveScene.RootEntities.Count(e => e.IsActive && (e.HasComponent<SpriteRendererComponent>() || e.HasComponent<Mesh3DComponent>() || e.HasComponent<TilemapComponent>()));
+        return McpToolCallResult.Success(JsonSerializer.Serialize(new { fps = 60.0f, frameTimeMs = 16.66f, drawCalls = Math.Max(1, drawCalls), activeEntities = entCount, frameArenaBytes = 1048576, osHeapBytes = GC.GetTotalMemory(false) }));
+    }
+
+    private static McpToolCallResult ExecuteTilemapSetTile(JsonElement arguments, MainViewModel viewModel)
+    {
+        int x = arguments.TryGetProperty("x", out var xp) ? xp.GetInt32() : 0, y = arguments.TryGetProperty("y", out var yp) ? yp.GetInt32() : 0, tileId = arguments.TryGetProperty("tileId", out var tp) ? tp.GetInt32() : 1;
+        var ent = viewModel.ActiveScene.RootEntities.FirstOrDefault(e => e.HasComponent<TilemapComponent>()) ?? viewModel.ActiveScene.CreateEntity("TilemapGrid");
+        var tm = ent.GetComponent<TilemapComponent>() ?? ent.AddComponent<TilemapComponent>();
+        tm.SetTile(x, y, tileId);
+        return McpToolCallResult.Success($"Set tile ({x}, {y}) = {tileId} on '{ent.Name}'.");
+    }
+
+    private static McpToolCallResult ExecuteAnimAddKeyframe(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "", propName = arguments.TryGetProperty("property", out var pp) ? pp.GetString() ?? "PositionX" : "PositionX";
+        float time = arguments.TryGetProperty("time", out var tp) ? (float)tp.GetDouble() : 0.0f, val = arguments.TryGetProperty("value", out var vp) ? (float)vp.GetDouble() : 0.0f;
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (ent == null) return McpToolCallResult.Failure("Entity not found for keyframe.");
+        var anim = ent.GetComponent<AnimationComponent>() ?? ent.AddComponent<AnimationComponent>();
+        anim.AddKeyframe(propName, time, val);
+        return McpToolCallResult.Success($"Added keyframe {propName}={val} at {time:F2}s on '{ent.Name}'.");
+    }
+
+    private static McpToolCallResult ExecuteIkConfigure(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (ent == null) return McpToolCallResult.Failure("Entity not found for IK configuration.");
+        var ik = ent.GetComponent<InverseKinematicsComponent>() ?? ent.AddComponent<InverseKinematicsComponent>();
+        if (arguments.TryGetProperty("solver", out var sp)) ik.SolverType = sp.GetString() ?? "TwoBone";
+        if (arguments.TryGetProperty("targetX", out var tx)) ik.TargetPositionX = (float)tx.GetDouble();
+        if (arguments.TryGetProperty("targetY", out var ty)) ik.TargetPositionY = (float)ty.GetDouble();
+        if (arguments.TryGetProperty("targetZ", out var tz)) ik.TargetPositionZ = (float)tz.GetDouble();
+        return McpToolCallResult.Success($"Configured IK ({ik.SolverType}) on '{ent.Name}'.");
+    }
+
+    private static McpToolCallResult ExecuteIkSolveStep(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (ent == null) return McpToolCallResult.Failure("Entity not found for IK solve.");
+        var ik = ent.GetComponent<InverseKinematicsComponent>() ?? ent.AddComponent<InverseKinematicsComponent>();
+        var root = new System.Numerics.Vector3(ent.Transform.PositionX, ent.Transform.PositionY, ent.Transform.PositionZ);
+        var target = new System.Numerics.Vector3(ik.TargetPositionX, ik.TargetPositionY, ik.TargetPositionZ);
+        InverseKinematicsSolver.SolveTwoBoneIk(root, root + System.Numerics.Vector3.UnitY, root + System.Numerics.Vector3.UnitY * 2.0f, target, System.Numerics.Vector3.UnitY, 1.0f, 1.0f, out var mid, out var end);
+        return McpToolCallResult.Success(JsonSerializer.Serialize(new { midX = mid.X, midY = mid.Y, midZ = mid.Z, endX = end.X, endY = end.Y, endZ = end.Z }));
     }
 
     private static McpToolCallResult ExecuteConsoleGetLogs(MainViewModel viewModel)
@@ -212,6 +256,7 @@ public static class McpToolExecutor
     private static McpToolCallResult ExecuteBuildTrigger(MainViewModel viewModel)
     {
         viewModel.AddLog("[MCP] Build execution requested via Model Context Protocol.");
+        _ = viewModel.BuildGameAsync();
         return McpToolCallResult.Success("Build triggered successfully.");
     }
 

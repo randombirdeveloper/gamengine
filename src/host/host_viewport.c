@@ -5,6 +5,7 @@
 #include "game/dungeon_view.h"
 #include "math/transform3d.h"
 #include "memory/memory_defs.h"
+#include "renderer/passes_2d/sprite_component.h"
 
 struct HostViewport {
     EngineHost *host;
@@ -29,6 +30,10 @@ static void draw_rect_fast(
     int32_t y1,
     uint32_t color)
 {
+    if (x1 < (int32_t)HOST_U32_ZERO || y1 < (int32_t)HOST_U32_ZERO ||
+        x0 >= (int32_t)width || y0 >= (int32_t)height) {
+        return;
+    }
     if (x0 < (int32_t)HOST_U32_ZERO) { x0 = (int32_t)HOST_U32_ZERO; }
     if (y0 < (int32_t)HOST_U32_ZERO) { y0 = (int32_t)HOST_U32_ZERO; }
     if (x1 >= (int32_t)width) { x1 = (int32_t)width - (int32_t)HOST_U32_ONE; }
@@ -66,21 +71,13 @@ EngineResult host_viewport_create(
     Allocator *allocator = boot->allocator;
 
     HostViewport *vp = NULL;
-    EngineResult res = allocator_alloc_zeroed(
-        allocator,
-        sizeof(HostViewport),
-        MEMORY_PTR_ALIGNMENT_BYTES,
-        (void **)&vp);
+    EngineResult res = allocator_alloc_zeroed(allocator, sizeof(HostViewport), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&vp);
     if (engine_result_is_error(res)) {
         return res;
     }
 
     size_t buf_sz = (size_t)width * (size_t)height * sizeof(uint32_t);
-    res = allocator_alloc_zeroed(
-        allocator,
-        buf_sz,
-        MEMORY_DEFAULT_ALIGNMENT_BYTES,
-        (void **)&vp->pixels);
+    res = allocator_alloc_zeroed(allocator, buf_sz, MEMORY_DEFAULT_ALIGNMENT_BYTES, (void **)&vp->pixels);
     if (engine_result_is_error(res)) {
         engine_result_ignore(allocator_free(allocator, vp, sizeof(HostViewport)));
         return res;
@@ -123,31 +120,22 @@ EngineResult host_viewport_resize(
         new_width > HOST_MAX_VIEWPORT_DIM || new_height > HOST_MAX_VIEWPORT_DIM) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-
     if (viewport->width == new_width && viewport->height == new_height) {
         return ENGINE_RESULT_OK;
     }
-
     size_t new_sz = (size_t)new_width * (size_t)new_height * sizeof(uint32_t);
     uint32_t *new_pixels = NULL;
-    EngineResult res = allocator_alloc_zeroed(
-        viewport->allocator,
-        new_sz,
-        MEMORY_DEFAULT_ALIGNMENT_BYTES,
-        (void **)&new_pixels);
+    EngineResult res = allocator_alloc_zeroed(viewport->allocator, new_sz, MEMORY_DEFAULT_ALIGNMENT_BYTES, (void **)&new_pixels);
     if (engine_result_is_error(res)) {
         return res;
     }
-
     if (viewport->pixels != NULL) {
         engine_result_ignore(allocator_free(viewport->allocator, viewport->pixels, viewport->pixel_buffer_size));
     }
-
     viewport->pixels = new_pixels;
     viewport->pixel_buffer_size = new_sz;
     viewport->width = new_width;
     viewport->height = new_height;
-
     return ENGINE_RESULT_OK;
 }
 
@@ -194,12 +182,14 @@ EngineResult host_viewport_render(
 
     int32_t cx = (int32_t)((float)viewport->width * HOST_HALF_FACTOR);
     int32_t cy = (int32_t)((float)viewport->height * HOST_HALF_FACTOR);
+    int32_t ox = cx - (int32_t)(viewport->camera_x * viewport->camera_zoom);
+    int32_t oy = cy + (int32_t)(viewport->camera_y * viewport->camera_zoom);
 
     if (viewport->kind == HOST_VIEW_SCENE) {
         draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
-            (int32_t)HOST_U32_ZERO, cy, (int32_t)viewport->width - (int32_t)HOST_U32_ONE, cy, HOST_COLOR_AXIS_X);
+            (int32_t)HOST_U32_ZERO, oy, (int32_t)viewport->width - (int32_t)HOST_U32_ONE, oy, HOST_COLOR_AXIS_X);
         draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
-            cx, (int32_t)HOST_U32_ZERO, cx, (int32_t)viewport->height - (int32_t)HOST_U32_ONE, HOST_COLOR_AXIS_Y);
+            ox, (int32_t)HOST_U32_ZERO, ox, (int32_t)viewport->height - (int32_t)HOST_U32_ONE, HOST_COLOR_AXIS_Y);
     }
 
     EcsWorld *world = host_get_ecs_world(viewport->host);
@@ -213,9 +203,22 @@ EngineResult host_viewport_render(
                 if (tf != NULL) {
                     int32_t ex = (int32_t)((float)cx + (tf->position.x - viewport->camera_x) * viewport->camera_zoom);
                     int32_t ey = (int32_t)((float)cy - (tf->position.y - viewport->camera_y) * viewport->camera_zoom);
-                    int32_t box_half = HOST_ENTITY_BOX_HALF;
+                    float sx = (tf->scale.x > HOST_F32_ZERO) ? tf->scale.x : HOST_F32_ONE;
+                    float sy = (tf->scale.y > HOST_F32_ZERO) ? tf->scale.y : HOST_F32_ONE;
+                    int32_t hw = (int32_t)((float)HOST_ENTITY_BOX_HALF * sx * viewport->camera_zoom);
+                    int32_t hh = (int32_t)((float)HOST_ENTITY_BOX_HALF * sy * viewport->camera_zoom);
+                    if (hw < (int32_t)HOST_U32_ONE) { hw = (int32_t)HOST_U32_ONE; }
+                    if (hh < (int32_t)HOST_U32_ONE) { hh = (int32_t)HOST_U32_ONE; }
+                    uint32_t col = HOST_COLOR_ENTITY_DEFAULT;
+                    const Sprite2DComponent *sp = (const Sprite2DComponent *)ecs_world_get(world, id, sub->sprite_type);
+                    if (sp != NULL && sp->visible) {
+                        uint32_t r = (uint32_t)(sp->color_tint.x * HOST_COLOR_BYTE_MAX);
+                        uint32_t g = (uint32_t)(sp->color_tint.y * HOST_COLOR_BYTE_MAX);
+                        uint32_t b = (uint32_t)(sp->color_tint.z * HOST_COLOR_BYTE_MAX);
+                        col = HOST_COLOR_ALPHA_MASK | (r << HOST_SHIFT_RED) | (g << HOST_SHIFT_GREEN) | b;
+                    }
                     draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
-                        ex - box_half, ey - box_half, ex + box_half, ey + box_half, HOST_COLOR_ENTITY_DEFAULT);
+                        ex - hw, ey - hh, ex + hw, ey + hh, col);
                 }
             }
         }
@@ -225,7 +228,6 @@ EngineResult host_viewport_render(
     out_frame->width = viewport->width;
     out_frame->height = viewport->height;
     out_frame->stride_bytes = viewport->width * (uint32_t)sizeof(uint32_t);
-
     return ENGINE_RESULT_OK;
 }
 

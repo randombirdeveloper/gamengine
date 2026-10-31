@@ -35,6 +35,14 @@ public static class HostSyncService
             ScaleZ = entity.Transform.ScaleZ
         };
         host.SetTransform(handle, tf);
+        if (entity.HasComponent<SpriteRendererComponent>())
+        {
+            NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "Sprite2DComponent");
+        }
+        if (entity.HasComponent<Mesh3DComponent>())
+        {
+            NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "StaticMesh3DComponent");
+        }
 
         foreach (var child in entity.Children)
         {

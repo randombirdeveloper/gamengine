@@ -80,6 +80,13 @@ static void fill_arena_floor(DungeonMatrix *matrix)
     }
 }
 
+static float clamp_world_coord(float coord)
+{
+    if (coord < DUNGEON_SCENE_MIN_WORLD_COORD) { return DUNGEON_SCENE_MIN_WORLD_COORD; }
+    if (coord > DUNGEON_SCENE_MAX_WORLD_COORD) { return DUNGEON_SCENE_MAX_WORLD_COORD; }
+    return coord;
+}
+
 static void rasterize_wall_box(DungeonMatrix *matrix, float cx, float cy, float w, float h)
 {
     float hw = w * DUNGEON_SCENE_HALF_FACTOR;
@@ -88,8 +95,8 @@ static void rasterize_wall_box(DungeonMatrix *matrix, float cx, float cy, float 
     uint32_t y0 = DUNGEON_SCENE_U32_ZERO;
     uint32_t x1 = DUNGEON_SCENE_U32_ZERO;
     uint32_t y1 = DUNGEON_SCENE_U32_ZERO;
-    if (dungeon_matrix_world_to_tile(cx - hw, cy - hh, &x0, &y0) != ENGINE_RESULT_OK ||
-        dungeon_matrix_world_to_tile(cx + hw, cy + hh, &x1, &y1) != ENGINE_RESULT_OK) {
+    if (dungeon_matrix_world_to_tile(clamp_world_coord(cx - hw), clamp_world_coord(cy - hh), &x0, &y0) != ENGINE_RESULT_OK ||
+        dungeon_matrix_world_to_tile(clamp_world_coord(cx + hw), clamp_world_coord(cy + hh), &x1, &y1) != ENGINE_RESULT_OK) {
         return;
     }
     for (uint32_t ty = y0; ty <= y1 && ty < matrix->height; ty += DUNGEON_SCENE_STEP_SZ) {
@@ -136,8 +143,8 @@ static void apply_entity_block(DungeonGame *game, const char *block, size_t bloc
     float py = parse_float_val(block + y_s, y_l);
     float cw = parse_float_val(block + w_s, w_l);
     float ch = parse_float_val(block + h_s, h_l);
-    float wx = DUNGEON_SCENE_CENTER_X + px;
-    float wy = DUNGEON_SCENE_CENTER_Y - py;
+    float wx = clamp_world_coord(DUNGEON_SCENE_CENTER_X + px);
+    float wy = clamp_world_coord(DUNGEON_SCENE_CENTER_Y - py);
 
     if ((has_name && strncmp(block + name_s, DUNGEON_SCENE_KEY_HERO, (size_t)DUNGEON_SCENE_U32_FOUR) == (int)DUNGEON_SCENE_U32_ZERO) ||
         (has_tag && strncmp(block + tag_s, DUNGEON_SCENE_KEY_PLAYER, (size_t)DUNGEON_SCENE_U32_SIX) == (int)DUNGEON_SCENE_U32_ZERO)) {
@@ -146,7 +153,10 @@ static void apply_entity_block(DungeonGame *game, const char *block, size_t bloc
         game->player.max_health = DUNGEON_SCENE_DEFAULT_HP;
         return;
     }
-    if (has_etype || (has_name && strncmp(block + name_s, DUNGEON_SCENE_STR_ENEMY_PREFIX, (size_t)DUNGEON_SCENE_U32_SIX) == (int)DUNGEON_SCENE_U32_ZERO) || (has_name && strncmp(block + name_s, DUNGEON_SCENE_STR_BOSS_PREFIX, (size_t)DUNGEON_SCENE_U32_FIVE) == (int)DUNGEON_SCENE_U32_ZERO)) {
+    if (has_etype ||
+        (has_name && strncmp(block + name_s, DUNGEON_SCENE_STR_ENEMY_PREFIX, (size_t)DUNGEON_SCENE_U32_SIX) == (int)DUNGEON_SCENE_U32_ZERO) ||
+        (has_name && strncmp(block + name_s, DUNGEON_SCENE_STR_BOSS_PREFIX, (size_t)DUNGEON_SCENE_U32_FIVE) == (int)DUNGEON_SCENE_U32_ZERO) ||
+        (has_name && strncmp(block + name_s, DUNGEON_SCENE_KEY_GOOMBA, (size_t)DUNGEON_SCENE_U32_SIX) == (int)DUNGEON_SCENE_U32_ZERO)) {
         const char *tptr = has_etype ? (block + etype_s) : (block + name_s);
         size_t tlen = has_etype ? etype_l : name_l;
         uint32_t etype = identify_enemy_type(tptr, tlen);
@@ -159,15 +169,20 @@ static void apply_entity_block(DungeonGame *game, const char *block, size_t bloc
     uint32_t tx = DUNGEON_SCENE_U32_ZERO;
     uint32_t ty = DUNGEON_SCENE_U32_ZERO;
     if (dungeon_matrix_world_to_tile(wx, wy, &tx, &ty) != ENGINE_RESULT_OK) { return; }
-    if (has_name && strstr(block + name_s, DUNGEON_SCENE_KEY_CHEST) != NULL) {
+    if (has_name && (strstr(block + name_s, DUNGEON_SCENE_KEY_CHEST) != NULL ||
+        strstr(block + name_s, DUNGEON_SCENE_KEY_COIN) != NULL ||
+        strstr(block + name_s, DUNGEON_SCENE_KEY_QBLOCK) != NULL)) {
         engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_CHEST));
         return;
     }
-    if (has_name && (strstr(block + name_s, DUNGEON_SCENE_KEY_PORTAL) != NULL || strstr(block + name_s, DUNGEON_SCENE_KEY_EXIT) != NULL)) {
+    if (has_name && (strstr(block + name_s, DUNGEON_SCENE_KEY_PORTAL) != NULL ||
+        strstr(block + name_s, DUNGEON_SCENE_KEY_EXIT) != NULL ||
+        strstr(block + name_s, DUNGEON_SCENE_KEY_PIPE) != NULL)) {
         engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_EXIT));
         return;
     }
-    if (has_name && strstr(block + name_s, DUNGEON_SCENE_KEY_WALL) != NULL) {
+    if (has_name && (strstr(block + name_s, DUNGEON_SCENE_KEY_WALL) != NULL ||
+        strstr(block + name_s, DUNGEON_SCENE_KEY_BRICK) != NULL)) {
         if (cw > DUNGEON_SCENE_ZERO_F32 && ch > DUNGEON_SCENE_ZERO_F32) {
             rasterize_wall_box(&game->matrix, wx, wy, cw, ch);
         } else {

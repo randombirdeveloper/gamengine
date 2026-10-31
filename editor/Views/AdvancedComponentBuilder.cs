@@ -68,6 +68,71 @@ public static class AdvancedComponentBuilder
             return true;
         }
 
+        if (comp is TilemapComponent tm)
+        {
+            panel.Children.Add(CreateRow("Atlas", tm.TileAtlasPath, v => tm.TileAtlasPath = v));
+            panel.Children.Add(CreateFloatRow("Grid W", tm.GridWidth, v => tm.GridWidth = (int)v));
+            panel.Children.Add(CreateFloatRow("Grid H", tm.GridHeight, v => tm.GridHeight = (int)v));
+            panel.Children.Add(CreateFloatRow("Tile Size", tm.TileSize, v => tm.TileSize = Math.Max(4, (int)v)));
+            return true;
+        }
+
+        if (comp is Mesh3DComponent mesh3d)
+        {
+            panel.Children.Add(CreateRow("Mesh Path", mesh3d.MeshPath, v => mesh3d.MeshPath = v));
+            panel.Children.Add(CreateRow("Primitive", mesh3d.PrimitiveType, v => mesh3d.PrimitiveType = v));
+            panel.Children.Add(CreateRow("Tint Hex", mesh3d.TintColorHex, v => mesh3d.TintColorHex = v));
+            panel.Children.Add(CreateBoolRow("Wireframe", mesh3d.IsWireframe, v => mesh3d.IsWireframe = v));
+            panel.Children.Add(CreateBoolRow("Cast Shadow", mesh3d.CastShadows, v => mesh3d.CastShadows = v));
+            return true;
+        }
+
+        if (comp is Material3DComponent mat3d)
+        {
+            panel.Children.Add(CreateRow("Albedo", mat3d.AlbedoColorHex, v => mat3d.AlbedoColorHex = v));
+            panel.Children.Add(CreateFloatRow("Roughness", mat3d.Roughness, v => mat3d.Roughness = v));
+            panel.Children.Add(CreateFloatRow("Metallic", mat3d.Metallic, v => mat3d.Metallic = v));
+            return true;
+        }
+
+        if (comp is InverseKinematicsComponent ik)
+        {
+            panel.Children.Add(CreateRow("Solver", ik.SolverType, v => ik.SolverType = v));
+            panel.Children.Add(CreateRow("Target", ik.TargetEntityName, v => ik.TargetEntityName = v));
+            panel.Children.Add(CreateFloatRow("Target X", ik.TargetPositionX, v => ik.TargetPositionX = v));
+            panel.Children.Add(CreateFloatRow("Target Y", ik.TargetPositionY, v => ik.TargetPositionY = v));
+            panel.Children.Add(CreateFloatRow("Target Z", ik.TargetPositionZ, v => ik.TargetPositionZ = v));
+            panel.Children.Add(CreateFloatRow("Weight", ik.Weight, v => ik.Weight = Math.Clamp(v, 0.0f, 1.0f)));
+            var btnSolve = new Button
+            {
+                Content = "▶ Solve Two-Bone IK",
+                Background = new SolidColorBrush(Color.FromRgb(30, 50, 40)),
+                Foreground = new SolidColorBrush(Color.FromRgb(52, 211, 153)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129)),
+                Padding = new Thickness(6, 2, 6, 2),
+                Margin = new Thickness(0, 4, 0, 4),
+                FontSize = 10
+            };
+            btnSolve.Click += (_, _) =>
+            {
+                var root = new System.Numerics.Vector3(parent.Transform.PositionX, parent.Transform.PositionY, parent.Transform.PositionZ);
+                var mid = root + new System.Numerics.Vector3(0.0f, 1.0f, 0.0f);
+                var end = root + new System.Numerics.Vector3(0.0f, 2.0f, 0.0f);
+                var target = new System.Numerics.Vector3(ik.TargetPositionX, ik.TargetPositionY, ik.TargetPositionZ);
+                var pole = new System.Numerics.Vector3(ik.PoleVectorX, ik.PoleVectorY, ik.PoleVectorZ);
+                if (Services.InverseKinematicsSolver.SolveTwoBoneIk(root, mid, end, target, pole, 1.0f, 1.0f, out var solvedMid, out var solvedEnd))
+                {
+                    parent.Transform.PositionX = solvedEnd.X;
+                    parent.Transform.PositionY = solvedEnd.Y;
+                    parent.Transform.PositionZ = solvedEnd.Z;
+                    if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw();
+                    StudioDialog.ShowInfo(null, "IK Solver", $"Solved Two-Bone IK -> Mid: ({solvedMid.X:F2}, {solvedMid.Y:F2}, {solvedMid.Z:F2}), End: ({solvedEnd.X:F2}, {solvedEnd.Y:F2}, {solvedEnd.Z:F2})");
+                }
+            };
+            panel.Children.Add(btnSolve);
+            return true;
+        }
+
         return false;
     }
 

@@ -35,6 +35,21 @@ static EngineResult host_log_sink_write_record(
     if (copy_len > HOST_SZ_ZERO && record->diagnostic_code_view.bytes != NULL) {
         memcpy(buffer, record->diagnostic_code_view.bytes, copy_len);
     }
+    if (record->field_count > HOST_SZ_ZERO && record->fields != NULL &&
+        record->fields[HOST_SZ_ZERO].type == LOG_FIELD_TYPE_STRING &&
+        record->fields[HOST_SZ_ZERO].string_value.bytes != NULL &&
+        copy_len + (size_t)HOST_U32_ONE + (size_t)HOST_U32_ONE < max_copy) {
+        buffer[copy_len] = HOST_CHAR_COLON;
+        copy_len += HOST_SZ_ONE;
+        buffer[copy_len] = HOST_CHAR_SPACE;
+        copy_len += HOST_SZ_ONE;
+        size_t flen = record->fields[HOST_SZ_ZERO].string_value.length_bytes;
+        if (copy_len + flen > max_copy) {
+            flen = max_copy - copy_len;
+        }
+        memcpy(buffer + copy_len, record->fields[HOST_SZ_ZERO].string_value.bytes, flen);
+        copy_len += flen;
+    }
     buffer[copy_len] = HOST_CHAR_NULL;
 
     state->callback(level, buffer, state->user_data);

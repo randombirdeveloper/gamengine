@@ -20,7 +20,10 @@ public partial class NodeGraphView : UserControl
     }
 
     private readonly List<NodeModel> _nodes = [];
+    private readonly List<(NodeModel From, int OutPin, NodeModel To, int InPin)> _wires = [];
     private NodeModel? _draggedNode;
+    private NodeModel? _pendingWireSource;
+    private int _pendingWirePin;
     private Point _dragOffset;
 
     public NodeGraphView()
@@ -37,6 +40,8 @@ public partial class NodeGraphView : UserControl
         AddNode("MoveEntity", Color.FromRgb(99, 102, 241), 220, 50, ["ExecIn", "Speed"], ["ExecOut"]);
         AddNode("PlayAudio", Color.FromRgb(245, 158, 11), 420, 80, ["ExecIn", "Clip"], ["Done"]);
         AddNode("OnUpdate", Color.FromRgb(59, 130, 246), 40, 180, [], ["ExecOut", "DeltaTime"]);
+        _wires.Add((_nodes[0], 0, _nodes[1], 0));
+        _wires.Add((_nodes[1], 0, _nodes[2], 0));
 
         RenderAll();
     }
@@ -106,6 +111,14 @@ public partial class NodeGraphView : UserControl
             header.ReleaseMouseCapture();
         };
 
+        header.MouseRightButtonUp += (s, e) =>
+        {
+            _wires.RemoveAll(w => w.From == node || w.To == node);
+            _nodes.Remove(node);
+            RenderAll();
+            e.Handled = true;
+        };
+
         header.Child = new TextBlock
         {
             Text = node.Title,
@@ -120,17 +133,37 @@ public partial class NodeGraphView : UserControl
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var inStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left };
-        foreach (var pin in node.Inputs)
+        for (int i = 0; i < node.Inputs.Count; i++)
         {
-            inStack.Children.Add(new TextBlock { Text = $"▷ {pin}", FontSize = 9, Foreground = new SolidColorBrush(Color.FromRgb(200, 200, 200)), Margin = new Thickness(0, 2, 0, 2) });
+            int pinIdx = i;
+            var tb = new TextBlock { Text = $"▷ {node.Inputs[i]}", FontSize = 9, Foreground = new SolidColorBrush(Color.FromRgb(200, 200, 200)), Margin = new Thickness(0, 2, 0, 2), Cursor = Cursors.Hand };
+            tb.MouseLeftButtonDown += (_, ev) =>
+            {
+                if (_pendingWireSource != null && _pendingWireSource != node)
+                {
+                    _wires.Add((_pendingWireSource, _pendingWirePin, node, pinIdx));
+                    _pendingWireSource = null;
+                    RedrawWires();
+                }
+                ev.Handled = true;
+            };
+            inStack.Children.Add(tb);
         }
         Grid.SetColumn(inStack, 0);
         body.Children.Add(inStack);
 
         var outStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right };
-        foreach (var pin in node.Outputs)
+        for (int i = 0; i < node.Outputs.Count; i++)
         {
-            outStack.Children.Add(new TextBlock { Text = $"{pin} ▷", FontSize = 9, Foreground = new SolidColorBrush(Color.FromRgb(56, 189, 248)), Margin = new Thickness(0, 2, 0, 2) });
+            int pinIdx = i;
+            var tb = new TextBlock { Text = $"{node.Outputs[i]} ▷", FontSize = 9, Foreground = new SolidColorBrush(Color.FromRgb(56, 189, 248)), Margin = new Thickness(0, 2, 0, 2), Cursor = Cursors.Hand };
+            tb.MouseLeftButtonDown += (_, ev) =>
+            {
+                _pendingWireSource = node;
+                _pendingWirePin = pinIdx;
+                ev.Handled = true;
+            };
+            outStack.Children.Add(tb);
         }
         Grid.SetColumn(outStack, 1);
         body.Children.Add(outStack);
@@ -161,13 +194,12 @@ public partial class NodeGraphView : UserControl
     private void RedrawWires()
     {
         var geom = new PathGeometry();
-        if (_nodes.Count >= 2)
+        foreach (var w in _wires)
         {
-            DrawBezier(geom, new Point(_nodes[0].X + 150, _nodes[0].Y + 16), new Point(_nodes[1].X, _nodes[1].Y + 16));
-        }
-        if (_nodes.Count >= 3)
-        {
-            DrawBezier(geom, new Point(_nodes[1].X + 150, _nodes[1].Y + 16), new Point(_nodes[2].X, _nodes[2].Y + 16));
+            if (_nodes.Contains(w.From) && _nodes.Contains(w.To))
+            {
+                DrawBezier(geom, new Point(w.From.X + 150, w.From.Y + 26 + w.OutPin * 14), new Point(w.To.X, w.To.Y + 26 + w.InPin * 14));
+            }
         }
         WireLayer.Data = geom;
     }
@@ -182,7 +214,8 @@ public partial class NodeGraphView : UserControl
 
     private void OnAddNodeClick(object sender, RoutedEventArgs e)
     {
-        AddNode("CustomAction", Color.FromRgb(168, 85, 247), 180, 160, ["In"], ["Out"]);
+        AddNode($"Action_{_nodes.Count + 1}", Color.FromRgb(168, 85, 247), 180 + (_nodes.Count * 20) % 200, 140, ["ExecIn", "Value"], ["ExecOut"]);
+        if (_nodes.Count >= 2) _wires.Add((_nodes[^2], 0, _nodes[^1], 0));
         RenderAll();
     }
 
@@ -205,6 +238,7 @@ public partial class NodeGraphView : UserControl
 
     private void OnClearGraphClick(object sender, RoutedEventArgs e)
     {
+        _wires.Clear();
         _nodes.Clear();
         RenderAll();
     }

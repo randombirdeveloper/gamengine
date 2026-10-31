@@ -54,6 +54,7 @@ ENGINE_NODISCARD EngineResult engine_bootstrap_init(
     engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_LOCALES, ENGINE_BOOTSTRAP_PATH_LOCALES));
     engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_ASSETS, ENGINE_BOOTSTRAP_PATH_ASSETS));
     engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_SCENES, ENGINE_BOOTSTRAP_PATH_SCENES));
+    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_SHADERS, ENGINE_BOOTSTRAP_PATH_SHADERS));
     engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_USER, ENGINE_BOOTSTRAP_PATH_USER));
 
     res = config_store_create(allocator, &boot->config_store);

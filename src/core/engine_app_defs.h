@@ -21,6 +21,9 @@
 #define ENGINE_APP_URI_AUTOSAVE_SCENE "@scenes://editor_autosave.scene"
 #define ENGINE_APP_URI_MAIN_SCENE "@scenes://main.scene"
 #define ENGINE_APP_URI_DUNGEON_SCENE "@scenes://dungeon_crawl.scene"
+#define ENGINE_APP_MODULE_NAME_DUNGEON "dungeon"
+#define ENGINE_APP_MODULE_VER_MAJOR ((uint32_t)1U)
+#define ENGINE_APP_MODULE_VER_MINOR ((uint32_t)0U)
 
 #define ENGINE_APP_HEADLESS_MAX_FRAMES ((size_t)60U)
 #define ENGINE_APP_EVENT_QUEUE_CAPACITY ((size_t)64U)

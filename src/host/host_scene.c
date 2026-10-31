@@ -1,6 +1,9 @@
 #include "host/host_scene.h"
 #include <string.h>
 #include "core/core_defs.h"
+#include "core/string_view.h"
+#include "game/dungeon_game.h"
+#include "game/dungeon_scene_bridge.h"
 
 EngineResult host_scene_new(
     EngineHost *host,
@@ -43,7 +46,27 @@ EngineResult host_scene_load(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
-    return scene_manager_load_scene(mgr, world, scene_vfs_path);
+    EngineResult res = scene_manager_load_scene(mgr, world, scene_vfs_path);
+    if (res == ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_OK;
+    }
+
+    DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(host);
+    EngineBootstrap *boot = host_get_bootstrap(host);
+    if (dg != NULL && boot != NULL && mgr->allocator != NULL) {
+        EngineResult json_res = dungeon_scene_bridge_load_vfs(
+            dg,
+            &boot->vfs,
+            string_view_from_cstr(scene_vfs_path),
+            mgr->allocator);
+        if (json_res == ENGINE_RESULT_OK) {
+            mgr->is_scene_loaded = true;
+            scene_string_copy(mgr->active_scene_name, SCENE_MAX_NAME_LENGTH, scene_vfs_path);
+            return ENGINE_RESULT_OK;
+        }
+    }
+
+    return res;
 }
 
 EngineResult host_scene_save(
