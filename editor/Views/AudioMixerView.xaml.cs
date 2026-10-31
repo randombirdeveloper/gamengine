@@ -197,6 +197,7 @@ public partial class AudioMixerView : UserControl
 
     private void OnVuTick(object? sender, EventArgs e)
     {
+        if (!IsVisible) return;
         bool anySolo = _channels.Any(c => c.IsSolo);
         bool masterMuted = _channels.Count > 0 && (_channels[0].IsMuted || _channels[0].VolumeDb <= -59.5);
         var vm = ViewModel;

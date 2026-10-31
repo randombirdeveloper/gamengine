@@ -48,6 +48,7 @@ public partial class InspectorView : UserControl
 
     private void OnSelectedEntityPropChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (ViewModel?.IsPlayingInEditor == true) return;
         NotifyTransformChanged();
     }
 
