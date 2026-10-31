@@ -1,0 +1,7 @@
+[app.window]
+title = "MyAwesomeGame"
+
+[ui.menu]
+start_game = "Oyunu Başlat"
+settings = "Ayarlar"
+quit = "Çıkış"

@@ -1,11 +1,19 @@
 {
   "ProjectName": "MyAwesomeGame",
-  "Author": "Developer",
+  "Author": "Syrox Studio",
   "EngineVersion": "2.0.0",
+  "TemplateType": "3D Sandbox",
+  "GameModule": "3d",
+  "DefaultLocale": "tr-TR",
   "TargetFps": 60,
   "WindowWidth": 1280,
   "WindowHeight": 720,
   "StartScene": "@scenes://main.scene",
-  "Is3DMode": false,
-  "VfsRoot": "data"
+  "Is3DMode": true,
+  "AutoSaveEnabled": true,
+  "VfsRoot": "data",
+  "LastSavedTimestamp": "2026-11-01 00:05:37",
+  "Scenes": [
+    "@scenes://main.scene"
+  ]
 }

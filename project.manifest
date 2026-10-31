@@ -2,10 +2,18 @@
   "ProjectName": "MyAwesomeGame",
   "Author": "Developer",
   "EngineVersion": "2.0.0",
+  "TemplateType": "2D Platformer",
+  "GameModule": "platformer",
+  "DefaultLocale": "tr-TR",
   "TargetFps": 60,
   "WindowWidth": 1280,
   "WindowHeight": 720,
   "StartScene": "@scenes://main.scene",
   "Is3DMode": false,
-  "VfsRoot": "data"
+  "AutoSaveEnabled": true,
+  "VfsRoot": "data",
+  "LastSavedTimestamp": "2026-10-31 23:58:17",
+  "Scenes": [
+    "@scenes://main.scene"
+  ]
 }
