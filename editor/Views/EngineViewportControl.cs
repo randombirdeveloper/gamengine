@@ -144,7 +144,7 @@ public sealed class EngineViewportControl : Image, IDisposable
 
     private void OnRendering(object? sender, EventArgs e)
     {
-        if (!IsVisible || Visibility != Visibility.Visible || _viewportHandle == IntPtr.Zero)
+        if (!IsVisible || Visibility != Visibility.Visible || _viewportHandle == IntPtr.Zero || (_kind == HostViewKind.Scene && (_host == null || !_host.IsPlaying)))
         {
             _lastTimeSec = _frameTimer.Elapsed.TotalSeconds;
             return;
