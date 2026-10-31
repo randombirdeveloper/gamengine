@@ -38,7 +38,7 @@ public static class Mesh3DRenderer
 
             if (entity.GetComponent<Mesh3DComponent>() is Mesh3DComponent meshComponent)
             {
-                var meshData = ModelLoaderService.GetOrLoadMesh(meshComponent.MeshPath);
+                var meshData = ModelLoaderService.GetOrLoadMesh(meshComponent.MeshPath, meshComponent.PrimitiveType);
                 var material = entity.GetComponent<Material3DComponent>();
                 Color baseColor = ParseColorHex(material?.AlbedoColorHex ?? meshComponent.TintColorHex);
 

@@ -4,25 +4,33 @@
 #include "config/config_store.h"
 #include "core/hash_fnv1a.h"
 
+typedef struct AssetTypeMapEntry {
+    const char *name;
+    AssetTypeId type_id;
+} AssetTypeMapEntry;
+
+static const AssetTypeMapEntry s_type_map[] = {
+    { ASSET_TYPE_NAME_RAW, ASSET_TYPE_RAW_BINARY },
+    { ASSET_TYPE_NAME_AUDIO_WAV, ASSET_TYPE_AUDIO_WAV },
+    { ASSET_TYPE_NAME_AUDIO_CLIP, ASSET_TYPE_AUDIO_WAV },
+    { ASSET_TYPE_NAME_TEXTURE, ASSET_TYPE_TEXTURE },
+    { ASSET_TYPE_NAME_SHADER, ASSET_TYPE_SHADER },
+    { ASSET_TYPE_NAME_FONT_ATLAS, ASSET_TYPE_FONT_ATLAS },
+    { ASSET_TYPE_NAME_SPRITE_ATLAS, ASSET_TYPE_SPRITE_ATLAS },
+    { ASSET_TYPE_NAME_TILEMAP, ASSET_TYPE_TILEMAP },
+    { ASSET_TYPE_NAME_ANIMATION_CLIP, ASSET_TYPE_ANIMATION_CLIP },
+    { ASSET_TYPE_NAME_MESH_3D, ASSET_TYPE_MESH_3D },
+    { ASSET_TYPE_NAME_MATERIAL_3D, ASSET_TYPE_MATERIAL_3D },
+    { ASSET_TYPE_NAME_CUBEMAP, ASSET_TYPE_CUBEMAP }
+};
+
 AssetTypeId asset_manifest_resolve_type(StringView type_name)
 {
-    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_RAW))) {
-        return ASSET_TYPE_RAW_BINARY;
-    }
-    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_AUDIO_WAV))) {
-        return ASSET_TYPE_AUDIO_WAV;
-    }
-    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_AUDIO_CLIP))) {
-        return ASSET_TYPE_AUDIO_WAV;
-    }
-    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_MESH_3D))) {
-        return ASSET_TYPE_MESH_3D;
-    }
-    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_MATERIAL_3D))) {
-        return ASSET_TYPE_MATERIAL_3D;
-    }
-    if (string_view_equals(type_name, string_view_from_cstr(ASSET_TYPE_NAME_CUBEMAP))) {
-        return ASSET_TYPE_CUBEMAP;
+    size_t map_count = sizeof(s_type_map) / sizeof(s_type_map[ASSET_INDEX_FIRST]);
+    for (size_t i = ASSET_INDEX_FIRST; i < map_count; i += ASSET_INDEX_STEP) {
+        if (string_view_equals(type_name, string_view_from_cstr(s_type_map[i].name))) {
+            return s_type_map[i].type_id;
+        }
     }
     return hash_fnv1a32_string_view(type_name);
 }

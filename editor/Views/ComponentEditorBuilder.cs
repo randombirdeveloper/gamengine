@@ -12,7 +12,7 @@ public static class ComponentEditorBuilder
     {
         var panel = new StackPanel { Margin = new Thickness(6) };
 
-        if (AdvancedComponentBuilder.TryBuildAdvanced(panel, comp, parent)) { }
+        if (AdvancedComponentBuilder.TryBuildAdvanced(panel, comp, parent, onModified)) { }
         else if (comp is SpriteRendererComponent sprite)
         {
             panel.Children.Add(CreateTextRow("Texture", sprite.TexturePath, v => { sprite.TexturePath = v; onModified?.Invoke(); }, "📁"));

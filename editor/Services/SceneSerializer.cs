@@ -180,7 +180,7 @@ public sealed class EntityDto
         ent.Transform.RotationX = RotX; ent.Transform.RotationY = RotY; ent.Transform.RotationZ = RotZ;
         ent.Transform.ScaleX = ScaleX; ent.Transform.ScaleY = ScaleY; ent.Transform.ScaleZ = ScaleZ;
 
-        if (!string.IsNullOrEmpty(TexturePath)) ent.Components.Add(new SpriteRendererComponent { TexturePath = TexturePath, ColorHex = SpriteColor ?? "#FFFFFF", SortingOrder = SortingOrder });
+        if (!string.IsNullOrEmpty(TexturePath) || !string.IsNullOrEmpty(SpriteColor)) ent.Components.Add(new SpriteRendererComponent { TexturePath = TexturePath ?? "@assets://sprites/white.png", ColorHex = SpriteColor ?? "#FFFFFF", SortingOrder = SortingOrder });
         if (!string.IsNullOrEmpty(ColliderShape)) ent.Components.Add(new ColliderComponent { ShapeType = ColliderShape, SizeX = ColliderW, SizeY = ColliderH, IsTrigger = IsTrigger });
         if (!string.IsNullOrEmpty(RigidbodyType)) ent.Components.Add(new RigidbodyComponent { BodyType = RigidbodyType, Mass = Mass, GravityScale = GravityScale });
         if (!string.IsNullOrEmpty(LightType)) ent.Components.Add(new LightComponent { LightType = LightType, ColorHex = LightColor ?? "#FFDD88", Intensity = LightIntensity, Range = LightRange });
@@ -193,15 +193,15 @@ public sealed class EntityDto
         if (GoldVal.HasValue) ent.Components.Add(new GoldPickupComponent { Amount = GoldVal.Value });
         if (BowAmmo.HasValue) ent.Components.Add(new BowComponent { Ammo = BowAmmo.Value });
         if (!string.IsNullOrEmpty(ArmorType)) ent.Components.Add(new ArmorComponent { ArmorType = ArmorType });
-        if (!string.IsNullOrEmpty(MeshPath)) ent.Components.Add(new Mesh3DComponent { MeshPath = MeshPath, PrimitiveType = MeshPrimitive ?? "Custom" });
+        if (!string.IsNullOrEmpty(MeshPath) || !string.IsNullOrEmpty(MeshPrimitive)) ent.Components.Add(new Mesh3DComponent { MeshPath = MeshPath ?? "", PrimitiveType = MeshPrimitive ?? "Cube" });
         if (!string.IsNullOrEmpty(MaterialColor)) ent.Components.Add(new Material3DComponent { AlbedoColorHex = MaterialColor, Roughness = MaterialRoughness ?? 0.5f, Metallic = MaterialMetallic ?? 0.0f });
         if (!string.IsNullOrEmpty(IkType)) ent.Components.Add(new InverseKinematicsComponent { SolverType = IkType, TargetEntityName = IkTarget ?? "IK_Target" });
         if (!string.IsNullOrEmpty(AnimClip)) ent.Components.Add(new AnimationComponent { ClipName = AnimClip, Duration = AnimDuration ?? 1.0f, PlaybackSpeed = AnimSpeed ?? 1.0f, Loop = AnimLoop ?? true });
         if (ParticleRate.HasValue) ent.Components.Add(new ParticleComponent { EmissionRate = ParticleRate.Value, Lifetime = ParticleLifetime ?? 1.5f, InitialSpeed = ParticleSpeed ?? 60.0f, StartColorHex = ParticleStartColor ?? "#FF8C00", EndColorHex = ParticleEndColor ?? "#DC2626" });
         if (!string.IsNullOrEmpty(Mat2DAlbedo)) ent.Components.Add(new MaterialComponent { AlbedoColorHex = Mat2DAlbedo, AlbedoTexturePath = Mat2DTexture ?? "", Roughness = Mat2DRoughness ?? 0.5f, Metallic = Mat2DMetallic ?? 0.0f });
-        if (!string.IsNullOrEmpty(TileAtlas))
+        if (!string.IsNullOrEmpty(TileAtlas) || TileGridW.HasValue || (TileCells != null && TileCells.Count > 0))
         {
-            var tm = new TilemapComponent { TileAtlasPath = TileAtlas, GridWidth = TileGridW ?? 32, GridHeight = TileGridH ?? 32, TileSize = TileSize ?? 16 };
+            var tm = new TilemapComponent { TileAtlasPath = TileAtlas ?? "@assets://textures/tileset_dungeon.png", GridWidth = TileGridW ?? 32, GridHeight = TileGridH ?? 32, TileSize = TileSize ?? 16 };
             if (TileCells != null) { foreach (var kv in TileCells) tm.Tiles[kv.Key] = kv.Value; }
             ent.Components.Add(tm);
         }

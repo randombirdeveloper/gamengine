@@ -1,8 +1,17 @@
 #include "core/engine_subsystems.h"
 #include <string.h>
 #include "math/transform3d.h"
+#include "physics/physics_2d/collider_2d_component.h"
+#include "physics/physics_3d/collider_3d_component.h"
+#include "renderer/core/camera_defs.h"
 #include "renderer/passes_2d/sprite_component.h"
 #include "renderer/passes_3d/mesh_3d_component.h"
+
+static EngineResult reg_comp(EcsWorld *ecs, const char *name, size_t sz, size_t align, ComponentTypeId *out_id)
+{
+    ComponentDescriptor desc = { .name = name, .size = sz, .alignment = align };
+    return ecs_world_register_component(ecs, &desc, out_id);
+}
 
 ENGINE_NODISCARD EngineResult engine_subsystems_init(
     EngineSubsystems *sub,
@@ -33,34 +42,14 @@ ENGINE_NODISCARD EngineResult engine_subsystems_init(
     }
     sub->has_ecs = true;
 
-    ComponentDescriptor tf_desc = {
-        .name = ENGINE_SUBSYSTEMS_NAME_TRANSFORM,
-        .size = sizeof(Transform3D),
-        .alignment = _Alignof(Transform3D)
-    };
-    res = ecs_world_register_component(&sub->ecs, &tf_desc, &sub->transform_type);
-    if (engine_result_is_error(res)) {
-        engine_subsystems_cleanup(sub);
-        return res;
-    }
-
-    ComponentDescriptor sp_desc = {
-        .name = ENGINE_SUBSYSTEMS_NAME_SPRITE,
-        .size = sizeof(Sprite2DComponent),
-        .alignment = _Alignof(Sprite2DComponent)
-    };
-    res = ecs_world_register_component(&sub->ecs, &sp_desc, &sub->sprite_type);
-    if (engine_result_is_error(res)) {
-        engine_subsystems_cleanup(sub);
-        return res;
-    }
-
-    ComponentDescriptor mesh_desc = {
-        .name = ENGINE_SUBSYSTEMS_NAME_MESH,
-        .size = sizeof(StaticMesh3DComponent),
-        .alignment = _Alignof(StaticMesh3DComponent)
-    };
-    res = ecs_world_register_component(&sub->ecs, &mesh_desc, &sub->mesh_type);
+    res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_TRANSFORM, sizeof(Transform3D), _Alignof(Transform3D), &sub->transform_type);
+    if (engine_result_is_ok(res)) { res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_SPRITE, sizeof(Sprite2DComponent), _Alignof(Sprite2DComponent), &sub->sprite_type); }
+    if (engine_result_is_ok(res)) { res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_MESH, sizeof(StaticMesh3DComponent), _Alignof(StaticMesh3DComponent), &sub->mesh_type); }
+    if (engine_result_is_ok(res)) { res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_CAMERA, sizeof(CameraComponent), _Alignof(CameraComponent), &sub->camera_type); }
+    if (engine_result_is_ok(res)) { res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_RB2D, sizeof(RigidBody2DComponent), _Alignof(RigidBody2DComponent), &sub->rb2d_type); }
+    if (engine_result_is_ok(res)) { res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_COL2D, sizeof(Collider2DComponent), _Alignof(Collider2DComponent), &sub->col2d_type); }
+    if (engine_result_is_ok(res)) { res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_RB3D, sizeof(RigidBody3DComponent), _Alignof(RigidBody3DComponent), &sub->rb3d_type); }
+    if (engine_result_is_ok(res)) { res = reg_comp(&sub->ecs, ENGINE_SUBSYSTEMS_NAME_COL3D, sizeof(Collider3DComponent), _Alignof(Collider3DComponent), &sub->col3d_type); }
     if (engine_result_is_error(res)) {
         engine_subsystems_cleanup(sub);
         return res;

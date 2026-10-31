@@ -23,6 +23,7 @@ public static class TilemapColliderService
             for (int x = -10; x <= 10; x += 5)
             {
                 var block = scene.CreateEntity($"AutoCollider_Floor_{x}");
+                scene.RootEntities.Remove(block);
                 block.Transform.PositionX = x * 32.0f;
                 block.Transform.PositionY = -160.0f;
                 block.Components.Add(new ColliderComponent { SizeX = 160.0f, SizeY = 32.0f, ShapeType = "Box2D" });
@@ -38,47 +39,39 @@ public static class TilemapColliderService
             var tm = ent.GetComponent<TilemapComponent>();
             if (tm == null) continue;
             float ts = tm.TileSize > 0 ? tm.TileSize : 32.0f;
-
-            for (int r = 0; r < tm.GridHeight; r++)
+            int minCol = 0, maxCol = tm.GridWidth - 1, minRow = 0, maxRow = tm.GridHeight - 1;
+            if (tm.Tiles.Count > 0)
             {
-                int startCol = -1;
-                for (int c = 0; c < tm.GridWidth; c++)
+                minCol = int.MaxValue; maxCol = int.MinValue; minRow = int.MaxValue; maxRow = int.MinValue;
+                foreach (long key in tm.Tiles.Keys)
                 {
-                    int tileId = tm.GetTile(c, r);
-                    bool isSolid = (tileId > 0);
+                    var (gx, gy) = TilemapComponent.UnpackCoord(key);
+                    if (gx < minCol) minCol = gx; if (gx > maxCol) maxCol = gx;
+                    if (gy < minRow) minRow = gy; if (gy > maxRow) maxRow = gy;
+                }
+            }
 
-                    if (isSolid && startCol == -1) startCol = c;
-                    else if (!isSolid && startCol != -1)
+            for (int r = minRow; r <= maxRow; r++)
+            {
+                int? startCol = null;
+                for (int c = minCol; c <= maxCol + 1; c++)
+                {
+                    bool isSolid = c <= maxCol && tm.GetTile(c, r) > 0;
+                    if (isSolid && !startCol.HasValue) startCol = c;
+                    else if (!isSolid && startCol.HasValue)
                     {
-                        int span = c - startCol;
-                        float w = span * ts;
-                        float h = ts;
-                        float cx = ent.Transform.PositionX + (startCol * ts) + (w * 0.5f);
-                        float cy = ent.Transform.PositionY - (r * ts) - (h * 0.5f);
-
-                        var box = scene.CreateEntity($"Col_R{r}_C{startCol}_{span}");
-                        box.Transform.PositionX = cx;
-                        box.Transform.PositionY = cy;
+                        int sc = startCol.Value, span = c - sc;
+                        float w = span * ts, h = ts;
+                        var box = scene.CreateEntity($"Col_R{r}_C{sc}_{span}");
+                        scene.RootEntities.Remove(box);
+                        box.Transform.PositionX = ent.Transform.PositionX + (sc * ts) + (w * 0.5f);
+                        box.Transform.PositionY = ent.Transform.PositionY + (r * ts) + (h * 0.5f);
                         box.Components.Add(new ColliderComponent { SizeX = w, SizeY = h, ShapeType = "Box2D" });
                         box.Components.Add(new RigidbodyComponent { BodyType = "Static" });
                         container.AddChild(box);
                         collidersCreated++;
-                        startCol = -1;
+                        startCol = null;
                     }
-                }
-                if (startCol != -1)
-                {
-                    int span = tm.GridWidth - startCol;
-                    float w = span * ts, h = ts;
-                    float cx = ent.Transform.PositionX + (startCol * ts) + (w * 0.5f);
-                    float cy = ent.Transform.PositionY - (r * ts) - (h * 0.5f);
-
-                    var box = scene.CreateEntity($"Col_R{r}_C{startCol}_{span}");
-                    box.Transform.PositionX = cx; box.Transform.PositionY = cy;
-                    box.Components.Add(new ColliderComponent { SizeX = w, SizeY = h, ShapeType = "Box2D" });
-                    box.Components.Add(new RigidbodyComponent { BodyType = "Static" });
-                    container.AddChild(box);
-                    collidersCreated++;
                 }
             }
         }

@@ -63,6 +63,24 @@ public sealed class SceneOperationService
             ent.Components.Add(new SpriteRendererComponent());
             ent.Components.Add(new ColliderComponent());
         }
+        else if (itemType.Equals("Cube", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.Equals("Sphere", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.Equals("Plane", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.Equals("Cylinder", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = itemType;
+            ent.Components.Add(new Mesh3DComponent { PrimitiveType = itemType, MeshPath = itemType });
+            ent.Components.Add(new Material3DComponent());
+            ent.Components.Add(new ColliderComponent { ShapeType = "Box3D", SizeX = 1.0f, SizeY = 1.0f });
+        }
+        else if (itemType.Equals("Player", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = "Player";
+            ent.Tag = "Player";
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/hero.png", ColorHex = "#3B82F6" });
+            ent.Components.Add(new RigidbodyComponent { BodyType = "Dynamic", Mass = 1.0f });
+            ent.Components.Add(new ColliderComponent { SizeX = 28.0f, SizeY = 32.0f, ShapeType = "Box2D" });
+        }
         else if (itemType.EndsWith(".obj", StringComparison.OrdinalIgnoreCase) ||
                  itemType.EndsWith(".gltf", StringComparison.OrdinalIgnoreCase) ||
                  itemType.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ||

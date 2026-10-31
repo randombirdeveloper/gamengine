@@ -87,7 +87,7 @@ static uint32_t resolve_input_reg(
     for (uint32_t i = BLUEPRINT_U32_ZERO; i < graph->connection_count; ++i) {
         if (graph->connections[i].to_node_id == node_id &&
             graph->connections[i].to_pin_idx == pin_idx) {
-            return graph->connections[i].from_pin_idx % BLUEPRINT_MAX_REGISTERS;
+            return graph->connections[i].from_node_id % BLUEPRINT_MAX_REGISTERS;
         }
     }
     return fallback_reg;
@@ -100,9 +100,10 @@ static EngineResult compile_node(
 {
     BlueprintValue imm_zero;
     memset(&imm_zero, (int)BLUEPRINT_U32_ZERO, sizeof(BlueprintValue));
+    uint32_t dst_reg = node->id % BLUEPRINT_MAX_REGISTERS;
 
     if (node->kind == BLUEPRINT_NODE_KIND_EVENT) {
-        return blueprint_program_emit(program, BLUEPRINT_OP_NOP, BLUEPRINT_U32_ZERO, BLUEPRINT_U32_ZERO, BLUEPRINT_U32_ZERO, imm_zero);
+        return blueprint_program_emit(program, BLUEPRINT_OP_NOP, dst_reg, BLUEPRINT_U32_ZERO, BLUEPRINT_U32_ZERO, imm_zero);
     }
     if (node->kind == BLUEPRINT_NODE_KIND_ACTION) {
         BlueprintValue imm_action;
@@ -110,7 +111,7 @@ static EngineResult compile_node(
         imm_action.type = BLUEPRINT_PIN_TYPE_INT;
         imm_action.as.val_i32 = (int32_t)node->sub_type;
         uint32_t src_a = resolve_input_reg(graph, node->id, BLUEPRINT_U32_ONE, BLUEPRINT_U32_ZERO);
-        return blueprint_program_emit(program, BLUEPRINT_OP_CALL_ACTION, BLUEPRINT_U32_ZERO, src_a, BLUEPRINT_U32_ZERO, imm_action);
+        return blueprint_program_emit(program, BLUEPRINT_OP_CALL_ACTION, dst_reg, src_a, BLUEPRINT_U32_ZERO, imm_action);
     }
     if (node->kind == BLUEPRINT_NODE_KIND_MATH) {
         BlueprintOpcode math_op = BLUEPRINT_OP_ADD_F32;
@@ -121,12 +122,12 @@ static EngineResult compile_node(
         }
         uint32_t src_a = resolve_input_reg(graph, node->id, BLUEPRINT_U32_ZERO, BLUEPRINT_U32_ZERO);
         uint32_t src_b = resolve_input_reg(graph, node->id, BLUEPRINT_U32_ONE, BLUEPRINT_U32_ONE);
-        return blueprint_program_emit(program, math_op, BLUEPRINT_U32_ZERO, src_a, src_b, imm_zero);
+        return blueprint_program_emit(program, math_op, dst_reg, src_a, src_b, imm_zero);
     }
     if (node->kind == BLUEPRINT_NODE_KIND_LOGIC) {
         uint32_t src_a = resolve_input_reg(graph, node->id, BLUEPRINT_U32_ZERO, BLUEPRINT_U32_ZERO);
         uint32_t src_b = resolve_input_reg(graph, node->id, BLUEPRINT_U32_ONE, BLUEPRINT_U32_ONE);
-        return blueprint_program_emit(program, BLUEPRINT_OP_CMP_EQ, BLUEPRINT_U32_ZERO, src_a, src_b, imm_zero);
+        return blueprint_program_emit(program, BLUEPRINT_OP_CMP_EQ, dst_reg, src_a, src_b, imm_zero);
     }
     if (node->kind == BLUEPRINT_NODE_KIND_VARIABLE) {
         BlueprintValue imm_var;
@@ -134,7 +135,7 @@ static EngineResult compile_node(
         imm_var.type = BLUEPRINT_PIN_TYPE_INT;
         imm_var.as.val_i32 = (int32_t)node->sub_type;
         uint32_t src_a = resolve_input_reg(graph, node->id, BLUEPRINT_U32_ZERO, BLUEPRINT_U32_ZERO);
-        return blueprint_program_emit(program, BLUEPRINT_OP_SET_VAR, BLUEPRINT_U32_ZERO, src_a, BLUEPRINT_U32_ZERO, imm_var);
+        return blueprint_program_emit(program, BLUEPRINT_OP_SET_VAR, dst_reg, src_a, BLUEPRINT_U32_ZERO, imm_var);
     }
     return ENGINE_RESULT_OK;
 }

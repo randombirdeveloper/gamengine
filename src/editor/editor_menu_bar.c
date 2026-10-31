@@ -73,7 +73,11 @@ EngineResult editor_menu_bar_init(EditorMenuBar *menu_bar)
     };
 
     for (size_t i = EDITOR_MENU_ZERO_SZ; i < EDITOR_MENU_MAX_MENUS; ++i) {
-        memcpy(menu_bar->menus[i].title, TITLES[i], strlen(TITLES[i]));
+        size_t tlen = strlen(TITLES[i]);
+        if (tlen >= EDITOR_MENU_ITEM_NAME_MAX_LEN) {
+            tlen = EDITOR_MENU_ITEM_NAME_MAX_LEN - EDITOR_MENU_ONE_SZ;
+        }
+        memcpy(menu_bar->menus[i].title, TITLES[i], tlen);
     }
 
     for (size_t i = EDITOR_MENU_ZERO_SZ; i < MENU_DESCS_TOTAL_COUNT; ++i) {
@@ -83,8 +87,16 @@ EngineResult editor_menu_bar_init(EditorMenuBar *menu_bar)
             EditorMenuItem *it = &d->items[d->item_count];
             it->action_id = desc->action_id;
             it->is_enabled = true;
-            memcpy(it->label, desc->label, strlen(desc->label));
-            memcpy(it->shortcut, desc->shortcut, strlen(desc->shortcut));
+            size_t llen = strlen(desc->label);
+            if (llen >= EDITOR_MENU_ITEM_NAME_MAX_LEN) {
+                llen = EDITOR_MENU_ITEM_NAME_MAX_LEN - EDITOR_MENU_ONE_SZ;
+            }
+            size_t slen = strlen(desc->shortcut);
+            if (slen >= EDITOR_MENU_SHORTCUT_MAX_LEN) {
+                slen = EDITOR_MENU_SHORTCUT_MAX_LEN - EDITOR_MENU_ONE_SZ;
+            }
+            memcpy(it->label, desc->label, llen);
+            memcpy(it->shortcut, desc->shortcut, slen);
             d->item_count += EDITOR_MENU_ONE_SZ;
         }
     }

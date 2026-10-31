@@ -4,6 +4,21 @@
 #include "game/dungeon_player.h"
 #include "game/dungeon_scene_bridge_defs.h"
 #include "game/dungeon_tile.h"
+#include "math/transform3d.h"
+#include "renderer/passes_2d/sprite_component.h"
+
+static bool slice_contains(const char *slice, size_t slice_len, const char *needle)
+{
+    if (slice == NULL || needle == NULL) { return false; }
+    size_t nlen = strlen(needle);
+    if (nlen == DUNGEON_SCENE_ZERO_SZ || slice_len < nlen) { return false; }
+    for (size_t i = DUNGEON_SCENE_ZERO_SZ; i + nlen <= slice_len; i += DUNGEON_SCENE_STEP_SZ) {
+        if (strncmp(slice + i, needle, nlen) == (int)DUNGEON_SCENE_U32_ZERO) {
+            return true;
+        }
+    }
+    return false;
+}
 
 static float parse_float_val(const char *str, size_t len)
 {
@@ -63,21 +78,19 @@ static bool find_key(const char *block, size_t block_len, const char *key, size_
     return false;
 }
 
-static void fill_arena_floor(DungeonMatrix *matrix)
+static float find_float_or(const char *block, size_t block_len, const char *key, float fallback)
 {
-    uint32_t x0 = DUNGEON_SCENE_U32_ZERO;
-    uint32_t y0 = DUNGEON_SCENE_U32_ZERO;
-    uint32_t x1 = DUNGEON_SCENE_U32_ZERO;
-    uint32_t y1 = DUNGEON_SCENE_U32_ZERO;
-    if (dungeon_matrix_world_to_tile(DUNGEON_SCENE_CENTER_X - DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y - DUNGEON_SCENE_ROOM_HALF_H, &x0, &y0) != ENGINE_RESULT_OK ||
-        dungeon_matrix_world_to_tile(DUNGEON_SCENE_CENTER_X + DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y + DUNGEON_SCENE_ROOM_HALF_H, &x1, &y1) != ENGINE_RESULT_OK) {
-        return;
-    }
-    for (uint32_t ty = y0; ty <= y1 && ty < matrix->height; ty += DUNGEON_SCENE_STEP_SZ) {
-        for (uint32_t tx = x0; tx <= x1 && tx < matrix->width; tx += DUNGEON_SCENE_STEP_SZ) {
-            engine_result_ignore(dungeon_matrix_set(matrix, tx, ty, DUNGEON_TILE_FLOOR));
-        }
-    }
+    size_t s = DUNGEON_SCENE_ZERO_SZ;
+    size_t l = DUNGEON_SCENE_ZERO_SZ;
+    if (!find_key(block, block_len, key, &s, &l)) { return fallback; }
+    return parse_float_val(block + s, l);
+}
+
+static bool key_has_substr(const char *block, size_t block_len, const char *key, const char *needle)
+{
+    size_t s = DUNGEON_SCENE_ZERO_SZ;
+    size_t l = DUNGEON_SCENE_ZERO_SZ;
+    return find_key(block, block_len, key, &s, &l) && slice_contains(block + s, l, needle);
 }
 
 static float clamp_world_coord(float coord)
@@ -87,81 +100,58 @@ static float clamp_world_coord(float coord)
     return coord;
 }
 
-static void rasterize_wall_box(DungeonMatrix *matrix, float cx, float cy, float w, float h)
+static void fill_world_rect(DungeonMatrix *matrix, float min_x, float min_y, float max_x, float max_y, uint8_t tile)
 {
-    float hw = w * DUNGEON_SCENE_HALF_FACTOR;
-    float hh = h * DUNGEON_SCENE_HALF_FACTOR;
     uint32_t x0 = DUNGEON_SCENE_U32_ZERO;
     uint32_t y0 = DUNGEON_SCENE_U32_ZERO;
     uint32_t x1 = DUNGEON_SCENE_U32_ZERO;
     uint32_t y1 = DUNGEON_SCENE_U32_ZERO;
-    if (dungeon_matrix_world_to_tile(clamp_world_coord(cx - hw), clamp_world_coord(cy - hh), &x0, &y0) != ENGINE_RESULT_OK ||
-        dungeon_matrix_world_to_tile(clamp_world_coord(cx + hw), clamp_world_coord(cy + hh), &x1, &y1) != ENGINE_RESULT_OK) {
+    if (dungeon_matrix_world_to_tile(clamp_world_coord(min_x), clamp_world_coord(min_y), &x0, &y0) != ENGINE_RESULT_OK ||
+        dungeon_matrix_world_to_tile(clamp_world_coord(max_x), clamp_world_coord(max_y), &x1, &y1) != ENGINE_RESULT_OK) {
         return;
     }
     for (uint32_t ty = y0; ty <= y1 && ty < matrix->height; ty += DUNGEON_SCENE_STEP_SZ) {
         for (uint32_t tx = x0; tx <= x1 && tx < matrix->width; tx += DUNGEON_SCENE_STEP_SZ) {
-            engine_result_ignore(dungeon_matrix_set(matrix, tx, ty, DUNGEON_TILE_WALL));
+            engine_result_ignore(dungeon_matrix_set(matrix, tx, ty, tile));
         }
     }
 }
 
-static uint32_t identify_enemy_type(const char *name_or_type, size_t len)
+static uint32_t identify_enemy_type(const char *block, size_t block_len)
 {
-    if (len >= (size_t)DUNGEON_SCENE_U32_FOUR && strstr(name_or_type, DUNGEON_SCENE_KEY_BOSS) != NULL) { return DUNGEON_ENEMY_TYPE_BOSS; }
-    if (len >= (size_t)DUNGEON_SCENE_U32_THREE && strstr(name_or_type, DUNGEON_SCENE_KEY_ORC) != NULL) { return DUNGEON_ENEMY_TYPE_ORC; }
-    if (len >= (size_t)DUNGEON_SCENE_U32_EIGHT && strstr(name_or_type, DUNGEON_SCENE_KEY_SKELETON) != NULL) { return DUNGEON_ENEMY_TYPE_SKELETON; }
+    if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, DUNGEON_SCENE_KEY_BOSS) ||
+        key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_BOSS)) { return DUNGEON_ENEMY_TYPE_BOSS; }
+    if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, DUNGEON_SCENE_KEY_ORC) ||
+        key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_ORC)) { return DUNGEON_ENEMY_TYPE_ORC; }
+    if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, DUNGEON_SCENE_KEY_SKELETON) ||
+        key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_SKELETON)) { return DUNGEON_ENEMY_TYPE_SKELETON; }
     return DUNGEON_ENEMY_TYPE_GOBLIN;
 }
 
 static void apply_entity_block(DungeonGame *game, const char *block, size_t block_len)
 {
-    size_t name_s = DUNGEON_SCENE_ZERO_SZ;
-    size_t name_l = DUNGEON_SCENE_ZERO_SZ;
-    size_t tag_s = DUNGEON_SCENE_ZERO_SZ;
-    size_t tag_l = DUNGEON_SCENE_ZERO_SZ;
-    size_t x_s = DUNGEON_SCENE_ZERO_SZ;
-    size_t x_l = DUNGEON_SCENE_ZERO_SZ;
-    size_t y_s = DUNGEON_SCENE_ZERO_SZ;
-    size_t y_l = DUNGEON_SCENE_ZERO_SZ;
-    size_t w_s = DUNGEON_SCENE_ZERO_SZ;
-    size_t w_l = DUNGEON_SCENE_ZERO_SZ;
-    size_t h_s = DUNGEON_SCENE_ZERO_SZ;
-    size_t h_l = DUNGEON_SCENE_ZERO_SZ;
-    size_t etype_s = DUNGEON_SCENE_ZERO_SZ;
-    size_t etype_l = DUNGEON_SCENE_ZERO_SZ;
-
-    bool has_name = find_key(block, block_len, DUNGEON_SCENE_KEY_NAME, &name_s, &name_l);
-    bool has_tag = find_key(block, block_len, DUNGEON_SCENE_KEY_TAG, &tag_s, &tag_l);
-    find_key(block, block_len, DUNGEON_SCENE_KEY_POS_X, &x_s, &x_l);
-    find_key(block, block_len, DUNGEON_SCENE_KEY_POS_Y, &y_s, &y_l);
-    find_key(block, block_len, DUNGEON_SCENE_KEY_COL_W, &w_s, &w_l);
-    find_key(block, block_len, DUNGEON_SCENE_KEY_COL_H, &h_s, &h_l);
-    bool has_etype = find_key(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, &etype_s, &etype_l);
-
-    float px = parse_float_val(block + x_s, x_l);
-    float py = parse_float_val(block + y_s, y_l);
-    float cw = parse_float_val(block + w_s, w_l);
-    float ch = parse_float_val(block + h_s, h_l);
+    size_t et_s = DUNGEON_SCENE_ZERO_SZ;
+    size_t et_l = DUNGEON_SCENE_ZERO_SZ;
+    bool has_etype = find_key(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, &et_s, &et_l);
+    float px = find_float_or(block, block_len, DUNGEON_SCENE_KEY_POS_X, DUNGEON_SCENE_ZERO_F32);
+    float py = find_float_or(block, block_len, DUNGEON_SCENE_KEY_POS_Y, DUNGEON_SCENE_ZERO_F32);
+    float cw = find_float_or(block, block_len, DUNGEON_SCENE_KEY_COL_W, DUNGEON_SCENE_ZERO_F32);
+    float ch = find_float_or(block, block_len, DUNGEON_SCENE_KEY_COL_H, DUNGEON_SCENE_ZERO_F32);
     float wx = clamp_world_coord(DUNGEON_SCENE_CENTER_X + px);
     float wy = clamp_world_coord(DUNGEON_SCENE_CENTER_Y - py);
 
-    if ((has_name && strncmp(block + name_s, DUNGEON_SCENE_KEY_HERO, (size_t)DUNGEON_SCENE_U32_FOUR) == (int)DUNGEON_SCENE_U32_ZERO) ||
-        (has_tag && strncmp(block + tag_s, DUNGEON_SCENE_KEY_PLAYER, (size_t)DUNGEON_SCENE_U32_SIX) == (int)DUNGEON_SCENE_U32_ZERO)) {
+    if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_HERO) ||
+        key_has_substr(block, block_len, DUNGEON_SCENE_KEY_TAG, DUNGEON_SCENE_KEY_PLAYER)) {
         engine_result_ignore(dungeon_player_init(&game->player, vec3_create(wx, wy, DUNGEON_SCENE_ZERO_F32)));
         game->player.health = DUNGEON_SCENE_DEFAULT_HP;
         game->player.max_health = DUNGEON_SCENE_DEFAULT_HP;
         return;
     }
     if (has_etype ||
-        (has_name && strncmp(block + name_s, DUNGEON_SCENE_STR_ENEMY_PREFIX, (size_t)DUNGEON_SCENE_U32_SIX) == (int)DUNGEON_SCENE_U32_ZERO) ||
-        (has_name && strncmp(block + name_s, DUNGEON_SCENE_STR_BOSS_PREFIX, (size_t)DUNGEON_SCENE_U32_FIVE) == (int)DUNGEON_SCENE_U32_ZERO) ||
-        (has_name && strncmp(block + name_s, DUNGEON_SCENE_KEY_GOOMBA, (size_t)DUNGEON_SCENE_U32_SIX) == (int)DUNGEON_SCENE_U32_ZERO)) {
-        const char *tptr = has_etype ? (block + etype_s) : (block + name_s);
-        size_t tlen = has_etype ? etype_l : name_l;
-        uint32_t etype = identify_enemy_type(tptr, tlen);
+        key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_STR_ENEMY_PREFIX) ||
+        key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_STR_BOSS_PREFIX)) {
         uint32_t spawn_idx = DUNGEON_SCENE_U32_ZERO;
-        if (dungeon_enemy_spawn(&game->enemies, vec3_create(wx, wy, DUNGEON_SCENE_ZERO_F32), etype, &spawn_idx) == ENGINE_RESULT_OK) {
+        if (dungeon_enemy_spawn(&game->enemies, vec3_create(wx, wy, DUNGEON_SCENE_ZERO_F32), identify_enemy_type(block, block_len), &spawn_idx) == ENGINE_RESULT_OK) {
             game->enemies.enemies[spawn_idx].is_alive = true;
         }
         return;
@@ -169,58 +159,85 @@ static void apply_entity_block(DungeonGame *game, const char *block, size_t bloc
     uint32_t tx = DUNGEON_SCENE_U32_ZERO;
     uint32_t ty = DUNGEON_SCENE_U32_ZERO;
     if (dungeon_matrix_world_to_tile(wx, wy, &tx, &ty) != ENGINE_RESULT_OK) { return; }
-    if (has_name && (strstr(block + name_s, DUNGEON_SCENE_KEY_CHEST) != NULL ||
-        strstr(block + name_s, DUNGEON_SCENE_KEY_COIN) != NULL ||
-        strstr(block + name_s, DUNGEON_SCENE_KEY_QBLOCK) != NULL)) {
+    if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_CHEST)) {
         engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_CHEST));
-        return;
-    }
-    if (has_name && (strstr(block + name_s, DUNGEON_SCENE_KEY_PORTAL) != NULL ||
-        strstr(block + name_s, DUNGEON_SCENE_KEY_EXIT) != NULL ||
-        strstr(block + name_s, DUNGEON_SCENE_KEY_PIPE) != NULL)) {
+    } else if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_PORTAL) ||
+               key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_EXIT)) {
         engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_EXIT));
-        return;
-    }
-    if (has_name && (strstr(block + name_s, DUNGEON_SCENE_KEY_WALL) != NULL ||
-        strstr(block + name_s, DUNGEON_SCENE_KEY_BRICK) != NULL)) {
+    } else if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_WALL)) {
         if (cw > DUNGEON_SCENE_ZERO_F32 && ch > DUNGEON_SCENE_ZERO_F32) {
-            rasterize_wall_box(&game->matrix, wx, wy, cw, ch);
+            float hw = cw * DUNGEON_SCENE_HALF_FACTOR;
+            float hh = ch * DUNGEON_SCENE_HALF_FACTOR;
+            fill_world_rect(&game->matrix, wx - hw, wy - hh, wx + hw, wy + hh, DUNGEON_TILE_WALL);
         } else {
             engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_WALL));
         }
     }
 }
 
-EngineResult dungeon_scene_bridge_apply_text(DungeonGame *game, const char *json_text, size_t text_length)
+static void spawn_ecs_entity_block(EcsWorld *ecs, ComponentTypeId tf_t, ComponentTypeId sp_t, const char *b, size_t blen)
 {
-    if (game == NULL || json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    EntityId id = {0};
+    if (ecs_world_spawn(ecs, &id) != ENGINE_RESULT_OK) { return; }
+    Transform3D tf = transform3d_identity();
+    tf.position = vec3_create(find_float_or(b, blen, DUNGEON_SCENE_KEY_POS_X, DUNGEON_SCENE_ZERO_F32),
+        find_float_or(b, blen, DUNGEON_SCENE_KEY_POS_Y, DUNGEON_SCENE_ZERO_F32), find_float_or(b, blen, DUNGEON_SCENE_KEY_POS_Z, DUNGEON_SCENE_ZERO_F32));
+    tf.scale = vec3_create(find_float_or(b, blen, DUNGEON_SCENE_KEY_SCALE_X, DUNGEON_SCENE_ONE_F32),
+        find_float_or(b, blen, DUNGEON_SCENE_KEY_SCALE_Y, DUNGEON_SCENE_ONE_F32), find_float_or(b, blen, DUNGEON_SCENE_KEY_SCALE_Z, DUNGEON_SCENE_ONE_F32));
+    engine_result_ignore(ecs_world_attach(ecs, id, tf_t, &tf));
+    if (sp_t != ECS_INVALID_COMPONENT_TYPE_ID) {
+        float cw = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_W, DUNGEON_SCENE_DEFAULT_SPRITE_DIM);
+        float ch = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_H, DUNGEON_SCENE_DEFAULT_SPRITE_DIM);
+        Sprite2DComponent sp = {0};
+        engine_result_ignore(sprite_component_init(&sp));
+        sp.size = vec2_create(
+            cw > DUNGEON_SCENE_ZERO_F32 ? cw : DUNGEON_SCENE_DEFAULT_SPRITE_DIM,
+            ch > DUNGEON_SCENE_ZERO_F32 ? ch : DUNGEON_SCENE_DEFAULT_SPRITE_DIM);
+        engine_result_ignore(ecs_world_attach(ecs, id, sp_t, &sp));
     }
-    engine_result_ignore(dungeon_matrix_clear(&game->matrix, DUNGEON_TILE_WALL));
-    fill_arena_floor(&game->matrix);
-    engine_result_ignore(dungeon_enemy_pool_init(&game->enemies));
+}
 
+static void iterate_entity_blocks(const char *json_text, size_t text_length, DungeonGame *game, EcsWorld *ecs, ComponentTypeId tf_t, ComponentTypeId sp_t)
+{
     size_t scan_idx = DUNGEON_SCENE_ZERO_SZ;
-    while (scan_idx < text_length && json_text[scan_idx] != DUNGEON_SCENE_CHAR_BRACKET_OPEN) {
-        scan_idx += DUNGEON_SCENE_STEP_SZ;
-    }
-    while (scan_idx < text_length && json_text[scan_idx] != DUNGEON_SCENE_CHAR_BRACKET_CLOSE) {
-        if (json_text[scan_idx] == DUNGEON_SCENE_CHAR_BRACE_OPEN) {
+    while (scan_idx < text_length && json_text[scan_idx] != DUNGEON_SCENE_CHAR_BRACKET_OPEN) { scan_idx += DUNGEON_SCENE_STEP_SZ; }
+    if (scan_idx >= text_length) { return; }
+    size_t bracket_depth = (size_t)DUNGEON_SCENE_U32_ONE;
+    scan_idx += DUNGEON_SCENE_STEP_SZ;
+    while (scan_idx < text_length && bracket_depth > DUNGEON_SCENE_ZERO_SZ) {
+        if (json_text[scan_idx] == DUNGEON_SCENE_CHAR_BRACKET_OPEN) {
+            bracket_depth += DUNGEON_SCENE_STEP_SZ;
+            scan_idx += DUNGEON_SCENE_STEP_SZ;
+        } else if (json_text[scan_idx] == DUNGEON_SCENE_CHAR_BRACKET_CLOSE) {
+            bracket_depth -= DUNGEON_SCENE_STEP_SZ;
+            scan_idx += DUNGEON_SCENE_STEP_SZ;
+        } else if (json_text[scan_idx] == DUNGEON_SCENE_CHAR_BRACE_OPEN) {
             size_t block_start = scan_idx;
             size_t depth = (size_t)DUNGEON_SCENE_U32_ONE;
             scan_idx += DUNGEON_SCENE_STEP_SZ;
-            while (scan_idx < text_length && depth > (size_t)DUNGEON_SCENE_U32_ZERO) {
+            while (scan_idx < text_length && depth > DUNGEON_SCENE_ZERO_SZ) {
                 if (json_text[scan_idx] == DUNGEON_SCENE_CHAR_BRACE_OPEN) { depth += DUNGEON_SCENE_STEP_SZ; }
                 else if (json_text[scan_idx] == DUNGEON_SCENE_CHAR_BRACE_CLOSE) { depth -= DUNGEON_SCENE_STEP_SZ; }
                 scan_idx += DUNGEON_SCENE_STEP_SZ;
             }
-            if (depth == (size_t)DUNGEON_SCENE_U32_ZERO) {
-                apply_entity_block(game, json_text + block_start, scan_idx - block_start);
+            if (depth == DUNGEON_SCENE_ZERO_SZ) {
+                if (game != NULL) { apply_entity_block(game, json_text + block_start, scan_idx - block_start); }
+                if (ecs != NULL) { spawn_ecs_entity_block(ecs, tf_t, sp_t, json_text + block_start, scan_idx - block_start); }
             }
         } else {
             scan_idx += DUNGEON_SCENE_STEP_SZ;
         }
     }
+}
+
+EngineResult dungeon_scene_bridge_apply_text(DungeonGame *game, const char *json_text, size_t text_length)
+{
+    if (game == NULL || json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    engine_result_ignore(dungeon_matrix_clear(&game->matrix, DUNGEON_TILE_WALL));
+    fill_world_rect(&game->matrix, DUNGEON_SCENE_CENTER_X - DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y - DUNGEON_SCENE_ROOM_HALF_H,
+        DUNGEON_SCENE_CENTER_X + DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y + DUNGEON_SCENE_ROOM_HALF_H, DUNGEON_TILE_FLOOR);
+    engine_result_ignore(dungeon_enemy_pool_init(&game->enemies));
+    iterate_entity_blocks(json_text, text_length, game, NULL, ECS_INVALID_COMPONENT_TYPE_ID, ECS_INVALID_COMPONENT_TYPE_ID);
     uint32_t ptx = DUNGEON_SCENE_U32_ZERO;
     uint32_t pty = DUNGEON_SCENE_U32_ZERO;
     if (dungeon_matrix_world_to_tile(game->player.position.x, game->player.position.y, &ptx, &pty) == ENGINE_RESULT_OK) {
@@ -229,6 +246,35 @@ EngineResult dungeon_scene_bridge_apply_text(DungeonGame *game, const char *json
     }
     game->state = DUNGEON_STATE_PLAYING;
     return ENGINE_RESULT_OK;
+}
+
+EngineResult dungeon_scene_bridge_populate_ecs(EcsWorld *ecs, ComponentTypeId transform_type, ComponentTypeId sprite_type, const char *json_text, size_t text_length, bool *out_is_dungeon_scene)
+{
+    if (ecs == NULL || json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (out_is_dungeon_scene != NULL) {
+        *out_is_dungeon_scene = slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_LOWER) ||
+                                slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_UPPER) ||
+                                slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_PORTAL);
+    }
+    iterate_entity_blocks(json_text, text_length, NULL, ecs, transform_type, sprite_type);
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult dungeon_scene_bridge_load_ecs_vfs(EcsWorld *ecs, ComponentTypeId transform_type, ComponentTypeId sprite_type, DungeonGame *optional_dungeon, const VfsContext *vfs, StringView uri, Allocator *scratch_allocator, bool *out_is_dungeon_scene)
+{
+    if (ecs == NULL || vfs == NULL || scratch_allocator == NULL || uri.length_bytes == DUNGEON_SCENE_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    uint8_t *buffer = NULL;
+    size_t size = DUNGEON_SCENE_ZERO_SZ;
+    EngineResult res = vfs_context_read_entire_file(vfs, uri, scratch_allocator, &buffer, &size);
+    if (res != ENGINE_RESULT_OK || buffer == NULL || size == DUNGEON_SCENE_ZERO_SZ) { return res; }
+    bool is_dungeon = false;
+    res = dungeon_scene_bridge_populate_ecs(ecs, transform_type, sprite_type, (const char *)buffer, size, &is_dungeon);
+    if (res == ENGINE_RESULT_OK && optional_dungeon != NULL && is_dungeon) {
+        engine_result_ignore(dungeon_scene_bridge_apply_text(optional_dungeon, (const char *)buffer, size));
+    }
+    if (out_is_dungeon_scene != NULL) { *out_is_dungeon_scene = is_dungeon; }
+    engine_result_ignore(allocator_free(scratch_allocator, buffer, size));
+    return res;
 }
 
 EngineResult dungeon_scene_bridge_load_vfs(DungeonGame *game, const VfsContext *vfs, StringView uri, Allocator *scratch_allocator)

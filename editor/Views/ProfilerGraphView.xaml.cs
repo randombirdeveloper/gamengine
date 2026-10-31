@@ -15,24 +15,39 @@ public partial class ProfilerGraphView : UserControl
     private const int MaxSamples = 80;
     private long _lastElapsedTicks;
 
+    private int _renderedFramesSinceLastTick;
+
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
     public ProfilerGraphView()
     {
         InitializeComponent();
-        _timer.Interval = TimeSpan.FromMilliseconds(100);
+        _timer.Interval = TimeSpan.FromMilliseconds(200);
         _timer.Tick += OnTick;
-        Loaded += (_, _) => { _lastElapsedTicks = _stopwatch.ElapsedTicks; _timer.Start(); };
-        Unloaded += (_, _) => _timer.Stop();
+        Loaded += (_, _) =>
+        {
+            _lastElapsedTicks = _stopwatch.ElapsedTicks;
+            _renderedFramesSinceLastTick = 0;
+            CompositionTarget.Rendering += OnCompositionRendering;
+            _timer.Start();
+        };
+        Unloaded += (_, _) =>
+        {
+            CompositionTarget.Rendering -= OnCompositionRendering;
+            _timer.Stop();
+        };
     }
+
+    private void OnCompositionRendering(object? sender, EventArgs e) => _renderedFramesSinceLastTick++;
 
     private void OnTick(object? sender, EventArgs e)
     {
         long nowTicks = _stopwatch.ElapsedTicks;
         double elapsedSec = Math.Max(0.001, (double)(nowTicks - _lastElapsedTicks) / System.Diagnostics.Stopwatch.Frequency);
         _lastElapsedTicks = nowTicks;
-        double rawMs = Math.Clamp(elapsedSec * 166.6, 8.0, 33.3);
-        double fps = Math.Clamp(1000.0 / rawMs, 30.0, 120.0);
+        int frames = Math.Max(1, _renderedFramesSinceLastTick);
+        _renderedFramesSinceLastTick = 0;
+        double fps = Math.Clamp(frames / elapsedSec, 15.0, 120.0);
         double ms = 1000.0 / fps;
 
         _fpsHistory.Add(fps);

@@ -211,6 +211,23 @@ internal static class NativeMethods
         [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_reflect_set_field_floats(
+        IntPtr host,
+        ulong entityHandle,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
+        [In] float[] values,
+        uint floatCount);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_reflect_set_field_int(
+        IntPtr host,
+        ulong entityHandle,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
+        int value);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void host_input_key(
         IntPtr host,
         uint scancode,

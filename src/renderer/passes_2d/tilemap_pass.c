@@ -177,6 +177,7 @@ static uint32_t tilemap_emit_chunk_quads(
     uint32_t quad_offset)
 {
     uint32_t emitted = SPRITE_U32_ZERO;
+    uint32_t max_quads = pass->max_chunks * TILEMAP_DEFAULT_CHUNK_SIZE * TILEMAP_DEFAULT_CHUNK_SIZE;
     Vec4 tint = vec4_create(SPRITE_FLOAT_ONE, SPRITE_FLOAT_ONE, SPRITE_FLOAT_ONE, SPRITE_FLOAT_ONE);
 
     for (uint32_t ly = SPRITE_U32_ZERO; ly < comp->layer_count; ++ly) {
@@ -186,6 +187,7 @@ static uint32_t tilemap_emit_chunk_quads(
             for (uint32_t tx = SPRITE_U32_ZERO; tx < comp->chunk_size; ++tx) {
                 uint32_t gx = cx * comp->chunk_size + tx;
                 if (gx >= comp->map_width) break;
+                if (quad_offset + emitted >= max_quads) return emitted;
                 uint32_t tile_id = SPRITE_U32_ZERO;
                 engine_result_ignore(tilemap_component_get_tile(comp, ly, gx, gy, &tile_id));
                 if (tile_id == TILEMAP_EMPTY_TILE) continue;

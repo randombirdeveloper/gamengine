@@ -62,6 +62,9 @@ EngineResult sdl_gpu_resources_create_buffer(SdlGpuResources *res, const RhiBuff
                 if (desc->usage_flags & RHI_BUFFER_USAGE_INDEX) {
                     ci.usage |= SDL_GPU_BUFFERUSAGE_INDEX;
                 }
+                if (desc->usage_flags & RHI_BUFFER_USAGE_UNIFORM) {
+                    ci.usage |= SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ;
+                }
                 buf = SDL_CreateGPUBuffer(res->device, &ci);
                 if (buf == NULL) {
                     return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;

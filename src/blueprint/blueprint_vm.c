@@ -134,13 +134,19 @@ EngineResult blueprint_vm_step(
         exec_arithmetic(vm, ins);
         return ENGINE_RESULT_OK;
     }
-    if (ins->opcode == BLUEPRINT_OP_CMP_EQ && ins->reg_dst < BLUEPRINT_MAX_REGISTERS) {
+    if (ins->opcode == BLUEPRINT_OP_CMP_EQ &&
+        ins->reg_dst < BLUEPRINT_MAX_REGISTERS &&
+        ins->reg_src_a < BLUEPRINT_MAX_REGISTERS &&
+        ins->reg_src_b < BLUEPRINT_MAX_REGISTERS) {
         bool eq = (vm->registers[ins->reg_src_a].as.val_i32 == vm->registers[ins->reg_src_b].as.val_i32);
         vm->registers[ins->reg_dst].type = BLUEPRINT_PIN_TYPE_BOOL;
         vm->registers[ins->reg_dst].as.val_bool = eq;
         return ENGINE_RESULT_OK;
     }
-    if (ins->opcode == BLUEPRINT_OP_CMP_GT && ins->reg_dst < BLUEPRINT_MAX_REGISTERS) {
+    if (ins->opcode == BLUEPRINT_OP_CMP_GT &&
+        ins->reg_dst < BLUEPRINT_MAX_REGISTERS &&
+        ins->reg_src_a < BLUEPRINT_MAX_REGISTERS &&
+        ins->reg_src_b < BLUEPRINT_MAX_REGISTERS) {
         bool gt = (vm->registers[ins->reg_src_a].as.val_f32 > vm->registers[ins->reg_src_b].as.val_f32);
         vm->registers[ins->reg_dst].type = BLUEPRINT_PIN_TYPE_BOOL;
         vm->registers[ins->reg_dst].as.val_bool = gt;
@@ -151,7 +157,7 @@ EngineResult blueprint_vm_step(
         return ENGINE_RESULT_OK;
     }
     if (ins->opcode == BLUEPRINT_OP_JUMP_IF_FALSE) {
-        if (!vm->registers[ins->reg_src_a].as.val_bool) {
+        if (ins->reg_src_a < BLUEPRINT_MAX_REGISTERS && !vm->registers[ins->reg_src_a].as.val_bool) {
             vm->pc = (uint32_t)ins->immediate.as.val_i32;
         }
         return ENGINE_RESULT_OK;
@@ -161,6 +167,9 @@ EngineResult blueprint_vm_step(
             BlueprintValue res_val;
             memset(&res_val, (int)BLUEPRINT_U32_ZERO, sizeof(BlueprintValue));
             vm->action_handler(vm->action_user_data, (uint32_t)ins->immediate.as.val_i32, vm->registers, BLUEPRINT_MAX_REGISTERS, &res_val);
+            if (ins->reg_dst < BLUEPRINT_MAX_REGISTERS) {
+                vm->registers[ins->reg_dst] = res_val;
+            }
         }
         return ENGINE_RESULT_OK;
     }

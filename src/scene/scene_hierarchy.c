@@ -3,6 +3,29 @@
 #include "math/mat4.h"
 #include "math/transform3d.h"
 
+static void update_subtree_depths(
+    EcsWorld *world,
+    ComponentTypeId hierarchy_type_id,
+    EntityId node,
+    uint32_t depth)
+{
+    if (depth >= SCENE_MAX_HIERARCHY_DEPTH || !entity_id_is_valid(node)) {
+        return;
+    }
+    HierarchyComponent *hier = (HierarchyComponent *)ecs_world_get_mut(world, node, hierarchy_type_id);
+    if (hier == NULL) {
+        return;
+    }
+    hier->depth_level = depth;
+    EntityId child = hier->first_child;
+    while (entity_id_is_valid(child)) {
+        const HierarchyComponent *ch = (const HierarchyComponent *)ecs_world_get(world, child, hierarchy_type_id);
+        EntityId next = (ch != NULL) ? ch->next_sibling : ENTITY_ID_INVALID;
+        update_subtree_depths(world, hierarchy_type_id, child, depth + SCENE_STEP_ONE);
+        child = next;
+    }
+}
+
 EngineResult scene_hierarchy_attach_child(
     EcsWorld *world,
     ComponentTypeId hierarchy_type_id,
@@ -60,7 +83,7 @@ EngineResult scene_hierarchy_attach_child(
     child_hier->parent = parent;
     child_hier->next_sibling = parent_hier->first_child;
     parent_hier->first_child = child;
-    child_hier->depth_level = parent_hier->depth_level + SCENE_STEP_ONE;
+    update_subtree_depths(world, hierarchy_type_id, child, parent_hier->depth_level + SCENE_STEP_ONE);
 
     return ENGINE_RESULT_OK;
 }
@@ -110,7 +133,7 @@ EngineResult scene_hierarchy_detach_child(
 
     child_hier->parent = ENTITY_ID_INVALID;
     child_hier->next_sibling = ENTITY_ID_INVALID;
-    child_hier->depth_level = SCENE_DEPTH_ROOT;
+    update_subtree_depths(world, hierarchy_type_id, child, SCENE_DEPTH_ROOT);
 
     return ENGINE_RESULT_OK;
 }

@@ -145,6 +145,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var ent = ActiveScene.CreateEntity(name);
         ent.Transform.PositionX = x; ent.Transform.PositionY = y;
+        History.Execute(new CreateEntityCommand(ActiveScene, ent));
         SelectedEntity = ent;
         HostSyncService.SyncEntityCreated(Host, ent);
         LiveSync.SendEntityCreated(ent);
@@ -157,7 +158,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         string name = SelectedEntity.Name;
         HostSyncService.SyncEntityDeleted(Host, SelectedEntity);
         LiveSync.SendEntityDeleted(name);
-        ActiveScene.RemoveEntity(SelectedEntity);
+        History.Execute(new DeleteEntityCommand(ActiveScene, SelectedEntity));
         SelectedEntity = null;
         AddLog($"[SCENE] Removed entity '{name}'.");
     }
@@ -258,8 +259,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddLog($"[SCENE] Dropped and spawned '{itemType}' at ({worldX:F1}, {worldY:F1}).");
     }
 
-    public void Undo() { if (History.CanUndo) { History.Undo(); AddLog("[HISTORY] Undo performed."); } }
-    public void Redo() { if (History.CanRedo) { History.Redo(); AddLog("[HISTORY] Redo performed."); } }
+    public void Undo() { if (History.CanUndo) { History.Undo(); HostSyncService.SyncFullScene(Host, ActiveScene); if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw(); AddLog("[HISTORY] Undo performed."); } }
+    public void Redo() { if (History.CanRedo) { History.Redo(); HostSyncService.SyncFullScene(Host, ActiveScene); if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw(); AddLog("[HISTORY] Redo performed."); } }
     public void LoadTemplatePlatformer() { ActiveScene = SceneTemplateService.Create2DPlatformerScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded 2D Platformer template."); }
     public void LoadTemplateMarioPlatformer() { ActiveScene = MarioPlatformerBuilder.BuildMarioLevel(); SelectedEntity = ActiveScene.FindEntity("Mario"); History.Clear(); AddLog("[SCENE] Loaded Super Mario World 1-1 template."); }
     public void LoadTemplateDungeon() { ActiveScene = SceneTemplateService.CreateDungeonScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded Dungeon template."); }

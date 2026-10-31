@@ -225,8 +225,12 @@ ENGINE_NODISCARD EngineResult narrowphase_3d_collide(
             out_manifold->normal = vec3_sub(vec3_zero(), out_manifold->normal);
         }
     } else {
-        Vec3 ext_a = col_a->shape == COLLIDER_SHAPE_3D_BOX ? col_a->half_extents : vec3_create(col_a->radius, col_a->radius, col_a->radius);
-        Vec3 ext_b = col_b->shape == COLLIDER_SHAPE_3D_BOX ? col_b->half_extents : vec3_create(col_b->radius, col_b->radius, col_b->radius);
+        Vec3 ext_a = col_a->shape == COLLIDER_SHAPE_3D_BOX
+            ? col_a->half_extents
+            : vec3_create(col_a->radius, col_a->height * PHYSICS_3D_FLOAT_HALF + col_a->radius, col_a->radius);
+        Vec3 ext_b = col_b->shape == COLLIDER_SHAPE_3D_BOX
+            ? col_b->half_extents
+            : vec3_create(col_b->radius, col_b->height * PHYSICS_3D_FLOAT_HALF + col_b->radius, col_b->radius);
         res = narrowphase_3d_box_vs_box(center_a, ext_a, center_b, ext_b, out_manifold);
     }
 

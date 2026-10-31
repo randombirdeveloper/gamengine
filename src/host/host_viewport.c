@@ -205,18 +205,22 @@ EngineResult host_viewport_render(
                     int32_t ey = (int32_t)((float)cy - (tf->position.y - viewport->camera_y) * viewport->camera_zoom);
                     float sx = (tf->scale.x > HOST_F32_ZERO) ? tf->scale.x : HOST_F32_ONE;
                     float sy = (tf->scale.y > HOST_F32_ZERO) ? tf->scale.y : HOST_F32_ONE;
-                    int32_t hw = (int32_t)((float)HOST_ENTITY_BOX_HALF * sx * viewport->camera_zoom);
-                    int32_t hh = (int32_t)((float)HOST_ENTITY_BOX_HALF * sy * viewport->camera_zoom);
-                    if (hw < (int32_t)HOST_U32_ONE) { hw = (int32_t)HOST_U32_ONE; }
-                    if (hh < (int32_t)HOST_U32_ONE) { hh = (int32_t)HOST_U32_ONE; }
+                    float base_hw = (float)HOST_ENTITY_BOX_HALF;
+                    float base_hh = (float)HOST_ENTITY_BOX_HALF;
                     uint32_t col = HOST_COLOR_ENTITY_DEFAULT;
                     const Sprite2DComponent *sp = (const Sprite2DComponent *)ecs_world_get(world, id, sub->sprite_type);
                     if (sp != NULL && sp->visible) {
+                        if (sp->size.x > HOST_F32_ZERO) { base_hw = sp->size.x * HOST_HALF_FACTOR; }
+                        if (sp->size.y > HOST_F32_ZERO) { base_hh = sp->size.y * HOST_HALF_FACTOR; }
                         uint32_t r = (uint32_t)(sp->color_tint.x * HOST_COLOR_BYTE_MAX);
                         uint32_t g = (uint32_t)(sp->color_tint.y * HOST_COLOR_BYTE_MAX);
                         uint32_t b = (uint32_t)(sp->color_tint.z * HOST_COLOR_BYTE_MAX);
                         col = HOST_COLOR_ALPHA_MASK | (r << HOST_SHIFT_RED) | (g << HOST_SHIFT_GREEN) | b;
                     }
+                    int32_t hw = (int32_t)(base_hw * sx * viewport->camera_zoom);
+                    int32_t hh = (int32_t)(base_hh * sy * viewport->camera_zoom);
+                    if (hw < (int32_t)HOST_U32_ONE) { hw = (int32_t)HOST_U32_ONE; }
+                    if (hh < (int32_t)HOST_U32_ONE) { hh = (int32_t)HOST_U32_ONE; }
                     draw_rect_fast(viewport->pixels, viewport->width, viewport->height,
                         ex - hw, ey - hh, ex + hw, ey + hh, col);
                 }

@@ -64,6 +64,12 @@ static void test_host_reflect_catalog(TestCaseContext *ctx)
     res = host_reflect_add_component(host, handle, TEST_COMP_NAME_SAMPLE);
     TEST_CHECK_OK(ctx, res);
     TEST_CHECK_TRUE(ctx, host_reflect_has_component(host, handle, TEST_COMP_NAME_SAMPLE));
+    TEST_CHECK_OK(ctx, host_reflect_set_field_int(host, handle, TEST_COMP_NAME_SAMPLE, TEST_COMP_FIELD_VALUE, TEST_SAMPLE_FIELD_INT_VAL));
+
+    res = host_reflect_add_component(host, handle, HOST_REFL_NAME_CAMERA);
+    TEST_CHECK_OK(ctx, res);
+    float fov_val = TEST_CAMERA_FOV_VAL;
+    TEST_CHECK_OK(ctx, host_reflect_set_field_floats(host, handle, HOST_REFL_NAME_CAMERA, HOST_REFL_FIELD_FOV, &fov_val, HOST_U32_ONE));
 
     res = host_reflect_remove_component(host, handle, TEST_COMP_NAME_SAMPLE);
     TEST_CHECK_OK(ctx, res);

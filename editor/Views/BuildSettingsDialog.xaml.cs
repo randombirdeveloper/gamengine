@@ -37,8 +37,8 @@ public partial class BuildSettingsDialog : Window
 
         string title = TxtGameTitle.Text.Trim();
         if (string.IsNullOrEmpty(title)) title = "AetherGame";
-        int fps = (ComboFps?.SelectedIndex == 1) ? 120 : ((ComboFps?.SelectedIndex == 2) ? 30 : 60);
-        var (resW, resH) = (ComboRes?.SelectedIndex) switch { 1 => (1920, 1080), 2 => (2560, 1440), _ => (1280, 720) };
+        int fps = (ComboFps?.SelectedIndex) switch { 0 => 30, 1 => 60, 2 => 120, 3 => 240, _ => 60 };
+        var (resW, resH) = (ComboRes?.SelectedIndex) switch { 1 => (1920, 1080), 2 => (800, 600), _ => (1280, 720) };
         OnLogReceived($"[CONFIG] Target: {title} | {resW}x{resH} @ {fps} FPS");
 
         string outDir = Path.Combine(_workspaceRoot, TxtOutputPath.Text.Trim());

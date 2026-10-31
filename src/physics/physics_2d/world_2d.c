@@ -57,6 +57,10 @@ ENGINE_NODISCARD EngineResult world_2d_remove_body(World2D *world, uint32_t body
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     world->body_active[body_idx] = false;
+    world->bodies[body_idx].type = BODY_TYPE_2D_STATIC;
+    world->bodies[body_idx].inv_mass = PHYSICS_2D_FLOAT_ZERO;
+    world->bodies[body_idx].inv_inertia = PHYSICS_2D_FLOAT_ZERO;
+    world->bodies[body_idx].entity = ENTITY_ID_INVALID;
     return ENGINE_RESULT_OK;
 }
 
@@ -219,8 +223,11 @@ ENGINE_NODISCARD EngineResult world_2d_sync_to_ecs(
         if (!entity_id_is_valid(b->entity) || !ecs_world_is_alive(ecs, b->entity)) continue;
         Transform3D *tf = (Transform3D *)ecs_world_get_mut(ecs, b->entity, transform_type);
         if (tf != NULL) {
-            Pose2D pose = pose2d_create(b->position, b->rotation, vec2_one(), tf->position.z);
+            Vec2 scale_xy = vec2_create(tf->scale.x, tf->scale.y);
+            float scale_z = tf->scale.z;
+            Pose2D pose = pose2d_create(b->position, b->rotation, scale_xy, tf->position.z);
             *tf = pose2d_to_transform3d(&pose);
+            tf->scale.z = scale_z;
         }
     }
     return ENGINE_RESULT_OK;

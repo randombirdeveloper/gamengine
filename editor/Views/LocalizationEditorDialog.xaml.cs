@@ -38,8 +38,9 @@ public partial class LocalizationEditorDialog : Window
 
         foreach (var fullKey in allKeys)
         {
-            string section = fullKey.Contains('.') ? fullKey[..fullKey.LastIndexOf('.')] : "general";
-            string key = fullKey.Contains('.') ? fullKey[(fullKey.LastIndexOf('.') + 1)..] : fullKey;
+            int sep = fullKey.IndexOf('|');
+            string section = sep >= 0 ? fullKey[..sep] : "general";
+            string key = sep >= 0 ? fullKey[(sep + 1)..] : fullKey;
 
             enDict.TryGetValue(fullKey, out string? enVal);
             trDict.TryGetValue(fullKey, out string? trVal);
@@ -76,7 +77,7 @@ public partial class LocalizationEditorDialog : Window
                 int eq = line.IndexOf('=');
                 string key = line[..eq].Trim();
                 string val = line[(eq + 1)..].Trim().Trim('"');
-                dict[$"{currentSection}.{key}"] = val;
+                dict[$"{currentSection}|{key}"] = val;
             }
         }
         return dict;

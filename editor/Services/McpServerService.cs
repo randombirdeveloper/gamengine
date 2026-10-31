@@ -123,8 +123,16 @@ public sealed class McpServerService : IDisposable
                         callParams.TryGetProperty("name", out var toolNameProp))
                     {
                         string toolName = toolNameProp.GetString() ?? "";
-                        var argumentsElement = callParams.TryGetProperty("arguments", out var argProp) ? argProp : default;
-                        resultData = McpToolExecutor.ExecuteTool(toolName, argumentsElement, _viewModel);
+                        var argumentsElement = callParams.TryGetProperty("arguments", out var argProp) ? argProp.Clone() : default;
+                        if (System.Windows.Application.Current != null)
+                        {
+                            resultData = System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                                McpToolExecutor.ExecuteTool(toolName, argumentsElement, _viewModel));
+                        }
+                        else
+                        {
+                            resultData = McpToolExecutor.ExecuteTool(toolName, argumentsElement, _viewModel);
+                        }
                     }
                     else
                     {
@@ -137,7 +145,15 @@ public sealed class McpServerService : IDisposable
                     break;
 
                 case "resources/read":
-                    resultData = ProcessResourceRead(rootElement);
+                    if (System.Windows.Application.Current != null)
+                    {
+                        var rootClone = rootElement.Clone();
+                        resultData = System.Windows.Application.Current.Dispatcher.Invoke(() => ProcessResourceRead(rootClone));
+                    }
+                    else
+                    {
+                        resultData = ProcessResourceRead(rootElement);
+                    }
                     break;
 
                 case "prompts/list":
@@ -179,7 +195,7 @@ public sealed class McpServerService : IDisposable
 
         string resourceText = requestedUri switch
         {
-            "engine://scene/active" => JsonSerializer.Serialize(_viewModel.ActiveScene),
+            "engine://scene/active" => JsonSerializer.Serialize(SceneDto.FromScene(_viewModel.ActiveScene)),
             "engine://telemetry/stats" => JsonSerializer.Serialize(new { fps = 60.0f, entities = _viewModel.ActiveScene.RootEntities.Count }),
             "engine://console/logs" => string.Join("\n", _viewModel.ConsoleLogs),
             _ => "{}"

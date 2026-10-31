@@ -23,11 +23,26 @@ static void build_fill_rect(
     }
 }
 
+static void copy_clamped(char *dst, size_t cap, const char *src)
+{
+    if (dst == NULL || cap == BUILD_ZERO_SZ) {
+        return;
+    }
+    memset(dst, (int)BUILD_ZERO_SZ, cap);
+    if (src == NULL) {
+        return;
+    }
+    size_t len = strlen(src);
+    if (len >= cap) {
+        len = cap - BUILD_ONE_SZ;
+    }
+    memcpy(dst, src, len);
+}
+
 static void add_log(EditorBuild *b, const char *msg)
 {
     if (b->log_count < BUILD_MAX_LOGS) {
-        memset(b->logs[b->log_count], (int)BUILD_INT_ZERO, BUILD_MSG_MAX_LEN);
-        memcpy(b->logs[b->log_count], msg, strlen(msg));
+        copy_clamped(b->logs[b->log_count], BUILD_MSG_MAX_LEN, msg);
         b->log_count += BUILD_ONE_SZ;
     }
 }
@@ -41,10 +56,10 @@ EngineResult editor_build_init(EditorBuild *build)
     build->state = BUILD_STATE_IDLE;
     build->is_dialog_open = false;
     build->progress_percent = BUILD_INT_ZERO;
-    memcpy(build->project_name, BUILD_DEFAULT_NAME, strlen(BUILD_DEFAULT_NAME));
-    memcpy(build->output_exe_path, BUILD_DEFAULT_EXE_PATH, strlen(BUILD_DEFAULT_EXE_PATH));
-    memcpy(build->main_scene, BUILD_DEFAULT_SCENE, strlen(BUILD_DEFAULT_SCENE));
-    memcpy(build->status_message, BUILD_LABEL_READY, strlen(BUILD_LABEL_READY));
+    copy_clamped(build->project_name, BUILD_NAME_MAX_LEN, BUILD_DEFAULT_NAME);
+    copy_clamped(build->output_exe_path, BUILD_PATH_MAX_LEN, BUILD_DEFAULT_EXE_PATH);
+    copy_clamped(build->main_scene, BUILD_NAME_MAX_LEN, BUILD_DEFAULT_SCENE);
+    copy_clamped(build->status_message, BUILD_MSG_MAX_LEN, BUILD_LABEL_READY);
     return ENGINE_RESULT_OK;
 }
 
@@ -81,16 +96,13 @@ EngineResult editor_build_set_config(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (project_name != NULL) {
-        memset(build->project_name, (int)BUILD_ZERO_SZ, BUILD_NAME_MAX_LEN);
-        memcpy(build->project_name, project_name, strlen(project_name));
+        copy_clamped(build->project_name, BUILD_NAME_MAX_LEN, project_name);
     }
     if (output_exe_path != NULL) {
-        memset(build->output_exe_path, (int)BUILD_ZERO_SZ, BUILD_PATH_MAX_LEN);
-        memcpy(build->output_exe_path, output_exe_path, strlen(output_exe_path));
+        copy_clamped(build->output_exe_path, BUILD_PATH_MAX_LEN, output_exe_path);
     }
     if (main_scene != NULL) {
-        memset(build->main_scene, (int)BUILD_ZERO_SZ, BUILD_NAME_MAX_LEN);
-        memcpy(build->main_scene, main_scene, strlen(main_scene));
+        copy_clamped(build->main_scene, BUILD_NAME_MAX_LEN, main_scene);
     }
     return ENGINE_RESULT_OK;
 }

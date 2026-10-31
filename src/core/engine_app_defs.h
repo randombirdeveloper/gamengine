@@ -35,5 +35,14 @@
 #define ENGINE_APP_NSEC_PER_SEC ((uint64_t)1000000000ULL)
 #define ENGINE_APP_MS_PER_SECOND (1000.0)
 #define ENGINE_APP_MIN_DELAY_MS ((uint32_t)1U)
+#define ENGINE_APP_ECS_BG_COLOR ((uint32_t)0xFF141822U)
+#define ENGINE_APP_ECS_SPRITE_DEFAULT_PX ((float)32.0f)
+#define ENGINE_APP_ECS_HALF_SCALE ((float)0.5f)
+#define ENGINE_APP_F32_ZERO ((float)0.0f)
+#define ENGINE_APP_F32_ONE ((float)1.0f)
+#define ENGINE_APP_COLOR_BYTE_MAX ((float)255.0f)
+#define ENGINE_APP_ALPHA_SHIFT ((uint32_t)24U)
+#define ENGINE_APP_RED_SHIFT ((uint32_t)16U)
+#define ENGINE_APP_GREEN_SHIFT ((uint32_t)8U)
 
 #endif

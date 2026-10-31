@@ -133,14 +133,13 @@ public partial class AudioMixerView : UserControl
         for (int i = 0; i < _vuBars.Count && i < _channels.Count; i++)
         {
             var ch = _channels[i];
-            if (masterMuted || ch.IsMuted || ch.VolumeDb <= -59.5 || (anySolo && !ch.IsSolo && i > 0))
+            if (!isPlayingAudio || masterMuted || ch.IsMuted || ch.VolumeDb <= -59.5 || (anySolo && !ch.IsSolo && i > 0))
             {
                 _vuBars[i].Value = 0;
             }
             else
             {
-                double baseLevel = isPlayingAudio ? 62.0 : 12.0;
-                double target = Math.Clamp(baseLevel + ch.VolumeDb * 1.4 + (isPlayingAudio ? _rand.Next(-8, 12) : _rand.Next(-2, 3)), 0, 100);
+                double target = Math.Clamp(62.0 + ch.VolumeDb * 1.4 + _rand.Next(-8, 12), 0, 100);
                 _vuBars[i].Value = target;
             }
         }

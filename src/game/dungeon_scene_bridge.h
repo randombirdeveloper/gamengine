@@ -6,6 +6,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "core/string_view.h"
+#include "ecs/ecs_world.h"
 #include "game/dungeon_game.h"
 #include "memory/allocator.h"
 #include "vfs/vfs_context.h"
@@ -20,5 +21,23 @@ ENGINE_NODISCARD EngineResult dungeon_scene_bridge_load_vfs(
     const VfsContext *vfs,
     StringView uri,
     Allocator *scratch_allocator);
+
+ENGINE_NODISCARD EngineResult dungeon_scene_bridge_populate_ecs(
+    EcsWorld *ecs,
+    ComponentTypeId transform_type,
+    ComponentTypeId sprite_type,
+    const char *json_text,
+    size_t text_length,
+    bool *out_is_dungeon_scene);
+
+ENGINE_NODISCARD EngineResult dungeon_scene_bridge_load_ecs_vfs(
+    EcsWorld *ecs,
+    ComponentTypeId transform_type,
+    ComponentTypeId sprite_type,
+    DungeonGame *optional_dungeon,
+    const VfsContext *vfs,
+    StringView uri,
+    Allocator *scratch_allocator,
+    bool *out_is_dungeon_scene);
 
 #endif

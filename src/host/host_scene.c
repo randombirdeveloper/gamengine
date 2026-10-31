@@ -53,13 +53,21 @@ EngineResult host_scene_load(
 
     DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(host);
     EngineBootstrap *boot = host_get_bootstrap(host);
-    if (dg != NULL && boot != NULL && mgr->allocator != NULL) {
-        EngineResult json_res = dungeon_scene_bridge_load_vfs(
+    EngineSubsystems *sub = host_get_subsystems(host);
+    if (boot != NULL && sub != NULL && mgr->allocator != NULL) {
+        engine_result_ignore(scene_manager_unload_scene(mgr, world));
+        bool is_dungeon = false;
+        EngineResult json_res = dungeon_scene_bridge_load_ecs_vfs(
+            world,
+            sub->transform_type,
+            sub->sprite_type,
             dg,
             &boot->vfs,
             string_view_from_cstr(scene_vfs_path),
-            mgr->allocator);
+            mgr->allocator,
+            &is_dungeon);
         if (json_res == ENGINE_RESULT_OK) {
+            host_set_dungeon_mode(host, is_dungeon);
             mgr->is_scene_loaded = true;
             scene_string_copy(mgr->active_scene_name, SCENE_MAX_NAME_LENGTH, scene_vfs_path);
             return ENGINE_RESULT_OK;

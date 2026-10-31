@@ -183,7 +183,8 @@ ENGINE_NODISCARD EngineResult world_3d_raycast(
         if (col->shape == COLLIDER_SHAPE_3D_SPHERE) {
             res = narrowphase_3d_raycast_sphere(ray, center, col->radius, out_hit->distance, &hit);
         } else {
-            res = narrowphase_3d_raycast_box(ray, center, col->half_extents, out_hit->distance, &hit);
+            Vec3 ext = col->shape == COLLIDER_SHAPE_3D_BOX ? col->half_extents : vec3_create(col->radius, col->height * PHYSICS_3D_FLOAT_HALF + col->radius, col->radius);
+            res = narrowphase_3d_raycast_box(ray, center, ext, out_hit->distance, &hit);
         }
 
         if (engine_result_is_ok(res) && hit.has_hit && hit.distance < out_hit->distance) {

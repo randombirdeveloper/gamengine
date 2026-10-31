@@ -8,34 +8,53 @@ public static class ModelLoaderService
 {
     private static readonly Dictionary<string, MeshData> MeshCache = new(StringComparer.OrdinalIgnoreCase);
 
-    public static MeshData GetOrLoadMesh(string pathOrPrimitive)
+    public static MeshData GetOrLoadMesh(string pathOrPrimitive, string? primitiveFallback = null)
     {
-        if (string.IsNullOrWhiteSpace(pathOrPrimitive))
-        {
-            return CreatePrimitiveCube(1.0f);
-        }
-
-        if (MeshCache.TryGetValue(pathOrPrimitive, out var cachedMesh))
+        string cacheKey = $"{pathOrPrimitive}|{primitiveFallback}";
+        if (MeshCache.TryGetValue(cacheKey, out var cachedMesh))
         {
             return cachedMesh;
         }
 
+        string resolvedPath = ResolveAssetPath(pathOrPrimitive);
+        string prim = !string.IsNullOrWhiteSpace(primitiveFallback) && !primitiveFallback.Equals("Custom", StringComparison.OrdinalIgnoreCase)
+            ? primitiveFallback
+            : pathOrPrimitive;
+
         MeshData generatedMesh;
-        if (pathOrPrimitive.Equals("Cube", StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrWhiteSpace(resolvedPath) && File.Exists(resolvedPath))
+            generatedMesh = LoadObjFromFile(resolvedPath);
+        else if (prim.Equals("Cube", StringComparison.OrdinalIgnoreCase))
             generatedMesh = CreatePrimitiveCube(1.0f);
-        else if (pathOrPrimitive.Equals("Sphere", StringComparison.OrdinalIgnoreCase))
+        else if (prim.Equals("Sphere", StringComparison.OrdinalIgnoreCase))
             generatedMesh = CreatePrimitiveSphere(0.5f, 10, 16);
-        else if (pathOrPrimitive.Equals("Plane", StringComparison.OrdinalIgnoreCase))
+        else if (prim.Equals("Plane", StringComparison.OrdinalIgnoreCase))
             generatedMesh = CreatePrimitivePlane(10.0f, 10.0f);
-        else if (pathOrPrimitive.Equals("Cylinder", StringComparison.OrdinalIgnoreCase))
+        else if (prim.Equals("Cylinder", StringComparison.OrdinalIgnoreCase))
             generatedMesh = CreatePrimitiveCylinder(0.5f, 1.5f, 12);
-        else if (File.Exists(pathOrPrimitive))
-            generatedMesh = LoadObjFromFile(pathOrPrimitive);
         else
             generatedMesh = CreatePrimitiveCube(1.0f);
 
-        MeshCache[pathOrPrimitive] = generatedMesh;
+        MeshCache[cacheKey] = generatedMesh;
         return generatedMesh;
+    }
+
+    private static string ResolveAssetPath(string rawPath)
+    {
+        if (string.IsNullOrWhiteSpace(rawPath)) return "";
+        if (File.Exists(rawPath)) return rawPath;
+        if (rawPath.StartsWith("@assets://", StringComparison.OrdinalIgnoreCase))
+        {
+            string rel = rawPath.Substring("@assets://".Length).Replace('/', Path.DirectorySeparatorChar);
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            while (!string.IsNullOrEmpty(dir))
+            {
+                string candidate = Path.Combine(dir, "data", "assets", rel);
+                if (File.Exists(candidate)) return candidate;
+                dir = Path.GetDirectoryName(dir) ?? "";
+            }
+        }
+        return rawPath;
     }
 
     public static MeshData LoadObjFromFile(string filePath)

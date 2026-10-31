@@ -14,8 +14,16 @@ static void init_entry(
     entry->preset_type = type;
     memset(entry->name, (int)ITEM_PALETTE_ZERO_U32, ITEM_PALETTE_NAME_MAX_LEN);
     memset(entry->description, (int)ITEM_PALETTE_ZERO_U32, ITEM_PALETTE_DESC_MAX_LEN);
-    memcpy(entry->name, name, strlen(name));
-    memcpy(entry->description, desc, strlen(desc));
+    size_t nlen = strlen(name);
+    if (nlen >= ITEM_PALETTE_NAME_MAX_LEN) {
+        nlen = ITEM_PALETTE_NAME_MAX_LEN - (size_t)ITEM_PALETTE_ONE_U32;
+    }
+    size_t dlen = strlen(desc);
+    if (dlen >= ITEM_PALETTE_DESC_MAX_LEN) {
+        dlen = ITEM_PALETTE_DESC_MAX_LEN - (size_t)ITEM_PALETTE_ONE_U32;
+    }
+    memcpy(entry->name, name, nlen);
+    memcpy(entry->description, desc, dlen);
 }
 
 EngineResult editor_item_palette_init(

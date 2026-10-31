@@ -44,7 +44,8 @@ public partial class ViewportView : UserControl
         if (ViewModel.Is3DMode)
         {
             GridCanvas.Children.Clear();
-            Mesh3DRenderer.Render3DScene(EntitiesCanvas, ViewModel.ActiveScene, new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -10.0f), 0.0f, 15.0f, 60.0f, ActualWidth, ActualHeight, ViewModel.SelectedEntity);
+            float camDist = 10.0f / Math.Clamp(ViewModel.CameraZoom, 0.25f, 4.0f);
+            Mesh3DRenderer.Render3DScene(EntitiesCanvas, ViewModel.ActiveScene, new System.Numerics.Vector3(ViewModel.CameraX, ViewModel.CameraY + 2.0f, -camDist), 0.0f, 15.0f, 60.0f, ActualWidth, ActualHeight, ViewModel.SelectedEntity);
             GizmoRenderer.RenderGizmo(GizmoCanvas, ViewModel, ActualWidth, ActualHeight);
         }
         else
@@ -62,27 +63,22 @@ public partial class ViewportView : UserControl
 
     private void OnViewportMouseDown(object sender, MouseButtonEventArgs e)
     {
-        Focus();
-        _lastMousePos = _mouseDownPos = e.GetPosition(this);
+        Focus(); _lastMousePos = _mouseDownPos = e.GetPosition(this);
         if (_isGameTab)
         {
-            if (IsNativeDungeonActive && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right))
-                ViewModel!.Host!.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, true);
+            if (IsNativeDungeonActive && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right)) ViewModel!.Host!.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, true);
             else if (!IsNativeDungeonActive) _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos);
             return;
         }
         if (e.ChangedButton == MouseButton.Middle || (e.ChangedButton == MouseButton.Right && Keyboard.IsKeyDown(Key.LeftAlt))) { _dragMode = DragMode.Pan; CaptureMouse(); return; }
         if (e.ChangedButton == MouseButton.Left) HandleLeftMouseDown(_lastMousePos);
     }
-
     private void HandleLeftMouseDown(Point mousePos)
     {
         if (ViewModel == null) return;
         double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
         float wx = (float)((mousePos.X - cx) / ViewModel.CameraZoom), wy = (float)((cy - mousePos.Y) / ViewModel.CameraZoom);
-        if (TryPaintTileAt(wx, wy)) return;
-        if (ViewModel.SelectedEntity != null && CheckGizmoHit(mousePos, cx, cy)) return;
-
+        if (TryPaintTileAt(wx, wy) || (ViewModel.SelectedEntity != null && CheckGizmoHit(mousePos, cx, cy))) return;
         Entity? hit = ViewportPicker.FindEntityAt(EntitiesCanvas, ViewModel, mousePos, wx, wy);
         if (hit != null) { if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.ToggleSelect(hit); else ViewModel.SelectedEntity = hit; StartEntityDrag(DragMode.MoveFree); }
         else { if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ViewModel.Selection.Clear(); _dragMode = DragMode.LassoBox; CaptureMouse(); }
@@ -185,7 +181,10 @@ public partial class ViewportView : UserControl
             return;
         }
         if (e.ChangedButton == MouseButton.Right && Math.Abs(e.GetPosition(this).X - _mouseDownPos.X) < 4) OpenContextMenu(e.GetPosition(this));
-        if (_dragMode == DragMode.LassoBox && ViewModel != null)
+        if (_dragMode is DragMode.MoveFree or DragMode.MoveX or DragMode.MoveY && ViewModel?.SelectedEntity is { } ent &&
+            (Math.Abs(ent.Transform.PositionX - _dragStartX) > 0.01f || Math.Abs(ent.Transform.PositionY - _dragStartY) > 0.01f))
+            ViewModel.History.Execute(new MoveEntityCommand(ent, _dragStartX, _dragStartY, ent.Transform.PositionX, ent.Transform.PositionY));
+        else if (_dragMode == DragMode.LassoBox && ViewModel != null)
         {
             double cx = ActualWidth / 2.0 - ViewModel.CameraX * ViewModel.CameraZoom, cy = ActualHeight / 2.0 + ViewModel.CameraY * ViewModel.CameraZoom;
             Point p1 = _mouseDownPos, p2 = e.GetPosition(this);

@@ -50,45 +50,64 @@ static void flood_fill(
     if (target_tile == replacement_tile) {
         return;
     }
-    size_t stack_x[TILE_GRID_MAX_CELLS];
-    size_t stack_y[TILE_GRID_MAX_CELLS];
+    size_t start_idx = (size_t)gy * (size_t)painter->width + (size_t)gx;
+    if (painter->cells[start_idx] != target_tile) {
+        return;
+    }
+    uint8_t stack_x[TILE_GRID_MAX_CELLS];
+    uint8_t stack_y[TILE_GRID_MAX_CELLS];
     size_t top = TILE_ZERO_SZ;
 
-    stack_x[top] = (size_t)gx;
-    stack_y[top] = (size_t)gy;
+    painter->cells[start_idx] = replacement_tile;
+    painter->painted_count += TILE_ONE_U32;
+    stack_x[top] = (uint8_t)gx;
+    stack_y[top] = (uint8_t)gy;
     top += TILE_ONE_SZ;
 
     while (top > TILE_ZERO_SZ) {
         top -= TILE_ONE_SZ;
-        size_t cx = stack_x[top];
-        size_t cy = stack_y[top];
-        size_t idx = cy * (size_t)painter->width + cx;
-
-        if (painter->cells[idx] != target_tile) {
-            continue;
-        }
-        painter->cells[idx] = replacement_tile;
-        painter->painted_count += TILE_ONE_U32;
+        size_t cx = (size_t)stack_x[top];
+        size_t cy = (size_t)stack_y[top];
 
         if (cx > TILE_ZERO_SZ && top < TILE_GRID_MAX_CELLS) {
-            stack_x[top] = cx - TILE_ONE_SZ;
-            stack_y[top] = cy;
-            top += TILE_ONE_SZ;
+            size_t nidx = cy * (size_t)painter->width + (cx - TILE_ONE_SZ);
+            if (painter->cells[nidx] == target_tile) {
+                painter->cells[nidx] = replacement_tile;
+                painter->painted_count += TILE_ONE_U32;
+                stack_x[top] = (uint8_t)(cx - TILE_ONE_SZ);
+                stack_y[top] = (uint8_t)cy;
+                top += TILE_ONE_SZ;
+            }
         }
         if (cx + TILE_ONE_SZ < (size_t)painter->width && top < TILE_GRID_MAX_CELLS) {
-            stack_x[top] = cx + TILE_ONE_SZ;
-            stack_y[top] = cy;
-            top += TILE_ONE_SZ;
+            size_t nidx = cy * (size_t)painter->width + (cx + TILE_ONE_SZ);
+            if (painter->cells[nidx] == target_tile) {
+                painter->cells[nidx] = replacement_tile;
+                painter->painted_count += TILE_ONE_U32;
+                stack_x[top] = (uint8_t)(cx + TILE_ONE_SZ);
+                stack_y[top] = (uint8_t)cy;
+                top += TILE_ONE_SZ;
+            }
         }
         if (cy > TILE_ZERO_SZ && top < TILE_GRID_MAX_CELLS) {
-            stack_x[top] = cx;
-            stack_y[top] = cy - TILE_ONE_SZ;
-            top += TILE_ONE_SZ;
+            size_t nidx = (cy - TILE_ONE_SZ) * (size_t)painter->width + cx;
+            if (painter->cells[nidx] == target_tile) {
+                painter->cells[nidx] = replacement_tile;
+                painter->painted_count += TILE_ONE_U32;
+                stack_x[top] = (uint8_t)cx;
+                stack_y[top] = (uint8_t)(cy - TILE_ONE_SZ);
+                top += TILE_ONE_SZ;
+            }
         }
         if (cy + TILE_ONE_SZ < (size_t)painter->height && top < TILE_GRID_MAX_CELLS) {
-            stack_x[top] = cx;
-            stack_y[top] = cy + TILE_ONE_SZ;
-            top += TILE_ONE_SZ;
+            size_t nidx = (cy + TILE_ONE_SZ) * (size_t)painter->width + cx;
+            if (painter->cells[nidx] == target_tile) {
+                painter->cells[nidx] = replacement_tile;
+                painter->painted_count += TILE_ONE_U32;
+                stack_x[top] = (uint8_t)cx;
+                stack_y[top] = (uint8_t)(cy + TILE_ONE_SZ);
+                top += TILE_ONE_SZ;
+            }
         }
     }
 }

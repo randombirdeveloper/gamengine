@@ -22,6 +22,11 @@ typedef struct EngineSubsystems {
     ComponentTypeId transform_type;
     ComponentTypeId sprite_type;
     ComponentTypeId mesh_type;
+    ComponentTypeId camera_type;
+    ComponentTypeId rb2d_type;
+    ComponentTypeId col2d_type;
+    ComponentTypeId rb3d_type;
+    ComponentTypeId col3d_type;
     bool has_frame_arena;
     bool has_ecs;
     bool has_world2d;

@@ -13,7 +13,13 @@ static void add_menu_item(
     item->action_id = action_id;
     item->is_enabled = true;
     memset(item->label, (int)CONTEXT_MENU_ZERO_SZ, CONTEXT_MENU_NAME_MAX_LEN);
-    memcpy(item->label, label, strlen(label));
+    size_t len = (label != NULL) ? strlen(label) : CONTEXT_MENU_ZERO_SZ;
+    if (len >= CONTEXT_MENU_NAME_MAX_LEN) {
+        len = CONTEXT_MENU_NAME_MAX_LEN - CONTEXT_MENU_ONE_SZ;
+    }
+    if (label != NULL) {
+        memcpy(item->label, label, len);
+    }
     menu->item_count += CONTEXT_MENU_ONE_SZ;
 }
 

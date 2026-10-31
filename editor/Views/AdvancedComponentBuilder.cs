@@ -7,8 +7,11 @@ namespace GameEngine.Editor.Views;
 
 public static class AdvancedComponentBuilder
 {
-    public static bool TryBuildAdvanced(StackPanel panel, Component comp, Entity parent)
+    private static Action? s_onModified;
+
+    public static bool TryBuildAdvanced(StackPanel panel, Component comp, Entity parent, Action? onModified = null)
     {
+        s_onModified = onModified;
         if (comp is AnimationComponent anim)
         {
             panel.Children.Add(CreateRow("Clip", anim.ClipName, v => anim.ClipName = v));
@@ -138,13 +141,14 @@ public static class AdvancedComponentBuilder
 
     private static Grid CreateRow(string label, string initial, Action<string> setter)
     {
+        Action? cb = s_onModified;
         var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         grid.Children.Add(new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(212, 212, 216)), VerticalAlignment = VerticalAlignment.Center, FontSize = 10 });
         var tb = new TextBox { Text = initial, Background = new SolidColorBrush(Color.FromRgb(22, 22, 22)), Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(56, 56, 56)), FontSize = 10 };
-        tb.LostFocus += (_, _) => setter(tb.Text);
+        tb.LostFocus += (_, _) => { setter(tb.Text); cb?.Invoke(); };
         Grid.SetColumn(tb, 1);
         grid.Children.Add(tb);
         return grid;
@@ -155,14 +159,15 @@ public static class AdvancedComponentBuilder
 
     private static Grid CreateBoolRow(string label, bool initial, Action<bool> setter)
     {
+        Action? cbMod = s_onModified;
         var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         grid.Children.Add(new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(212, 212, 216)), VerticalAlignment = VerticalAlignment.Center, FontSize = 10 });
         var cb = new CheckBox { IsChecked = initial, VerticalAlignment = VerticalAlignment.Center };
-        cb.Checked += (_, _) => setter(true);
-        cb.Unchecked += (_, _) => setter(false);
+        cb.Checked += (_, _) => { setter(true); cbMod?.Invoke(); };
+        cb.Unchecked += (_, _) => { setter(false); cbMod?.Invoke(); };
         Grid.SetColumn(cb, 1);
         grid.Children.Add(cb);
         return grid;

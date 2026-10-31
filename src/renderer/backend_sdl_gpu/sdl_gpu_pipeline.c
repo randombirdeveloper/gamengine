@@ -67,7 +67,7 @@ EngineResult sdl_gpu_pipeline_create(
     SDL_GPUColorTargetDescription color_descs[RHI_MAX_COLOR_ATTACHMENTS];
     memset(color_descs, SDL_GPU_BYTE_ZERO, sizeof(color_descs));
     uint32_t color_count = desc->attachment_count;
-    if (color_count == SDL_GPU_COUNT_ZERO) {
+    if (color_count == SDL_GPU_COUNT_ZERO && !desc->depth_stencil.depth_test_enable) {
         color_descs[SDL_GPU_INDEX_ZERO].format = default_color_format;
         color_count = SDL_GPU_COUNT_ONE;
     }
@@ -86,6 +86,10 @@ EngineResult sdl_gpu_pipeline_create(
     }
     ci.target_info.color_target_descriptions = color_descs;
     ci.target_info.num_color_targets = color_count;
+    ci.target_info.has_depth_stencil_target = desc->depth_stencil.depth_test_enable;
+    if (desc->depth_stencil.depth_test_enable) {
+        ci.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
+    }
     if (device == NULL) {
         *out_pipeline = (SDL_GPUGraphicsPipeline *)vertex_shader;
         return ENGINE_RESULT_OK;

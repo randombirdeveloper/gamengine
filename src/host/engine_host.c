@@ -14,7 +14,9 @@
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
 #include "physics/common/physics_ecs_bridge.h"
+#include "physics/physics_2d/collider_2d_component.h"
 #include "platform/platform_defs.h"
+#include "renderer/core/camera_defs.h"
 #include "renderer/passes_2d/sprite_component.h"
 #include "renderer/passes_3d/mesh_3d_component.h"
 
@@ -79,8 +81,36 @@ static void register_builtin_reflection(EngineHost *host)
         HOST_REFL_NAME_SPRITE, HOST_REFL_SCHEMA_VER, sizeof(Sprite2DComponent), _Alignof(Sprite2DComponent),
         sp_fields, sizeof(sp_fields) / sizeof(sp_fields[HOST_SZ_ZERO])
     };
+    static const PropertyFieldDesc cam_fields[] = {
+        { HOST_REFL_FIELD_FOV, PROPERTY_FIELD_FLOAT32, offsetof(CameraComponent, fov_y_degrees), sizeof(float) },
+        { HOST_REFL_FIELD_ORTHO, PROPERTY_FIELD_FLOAT32, offsetof(CameraComponent, ortho_size), sizeof(float) }
+    };
+    const ComponentReflectionDesc cam_desc = {
+        HOST_REFL_NAME_CAMERA, HOST_REFL_SCHEMA_VER, sizeof(CameraComponent), _Alignof(CameraComponent),
+        cam_fields, sizeof(cam_fields) / sizeof(cam_fields[HOST_SZ_ZERO])
+    };
+    static const PropertyFieldDesc rb2d_fields[] = {
+        { HOST_REFL_FIELD_MASS, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, mass), sizeof(float) },
+        { HOST_REFL_FIELD_GRAVITY_SCALE, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, gravity_scale), sizeof(float) }
+    };
+    const ComponentReflectionDesc rb2d_desc = {
+        HOST_REFL_NAME_RB2D, HOST_REFL_SCHEMA_VER, sizeof(RigidBody2DComponent), _Alignof(RigidBody2DComponent),
+        rb2d_fields, sizeof(rb2d_fields) / sizeof(rb2d_fields[HOST_SZ_ZERO])
+    };
+    static const PropertyFieldDesc col2d_fields[] = {
+        { HOST_REFL_FIELD_HALF_EXTENTS, PROPERTY_FIELD_VEC2, offsetof(Collider2DComponent, half_extents), sizeof(Vec2) },
+        { HOST_REFL_FIELD_RADIUS, PROPERTY_FIELD_FLOAT32, offsetof(Collider2DComponent, radius), sizeof(float) },
+        { HOST_REFL_FIELD_IS_TRIGGER, PROPERTY_FIELD_BOOL, offsetof(Collider2DComponent, is_trigger), sizeof(bool) }
+    };
+    const ComponentReflectionDesc col2d_desc = {
+        HOST_REFL_NAME_COL2D, HOST_REFL_SCHEMA_VER, sizeof(Collider2DComponent), _Alignof(Collider2DComponent),
+        col2d_fields, sizeof(col2d_fields) / sizeof(col2d_fields[HOST_SZ_ZERO])
+    };
     engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.transform_type, &tf_desc));
     engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.sprite_type, &sp_desc));
+    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.camera_type, &cam_desc));
+    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.rb2d_type, &rb2d_desc));
+    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.col2d_type, &col2d_desc));
     const ComponentReflectionDesc *mesh_desc = mesh_3d_component_get_reflection_desc();
     if (mesh_desc != NULL) {
         engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.mesh_type, mesh_desc));
@@ -155,34 +185,35 @@ EngineResult host_create(const HostConfig *config, Allocator *optional_allocator
         if (res == ENGINE_RESULT_OK) {
             engine_result_ignore(input_device_state_init(&host->input_state, HOST_F32_ZERO, HOST_F32_ZERO));
             host->has_dungeon = true;
+            host->is_dungeon_mode = true;
             if (!is_headless) {
-                engine_result_ignore(dungeon_scene_bridge_load_vfs(host->dungeon_game, &host->bootstrap.vfs, string_view_from_cstr(HOST_URI_MAIN_SCENE), allocator));
+                engine_result_ignore(dungeon_scene_bridge_load_ecs_vfs(
+                    &host->subsystems.ecs,
+                    host->subsystems.transform_type,
+                    host->subsystems.sprite_type,
+                    host->dungeon_game,
+                    &host->bootstrap.vfs,
+                    string_view_from_cstr(HOST_URI_MAIN_SCENE),
+                    allocator,
+                    &host->is_dungeon_mode));
             }
         }
     }
 
     host->is_initialized = true;
-    host->is_dungeon_mode = true;
     *out_host = host;
     return ENGINE_RESULT_OK;
 }
 
 EngineResult host_destroy(EngineHost *host)
 {
-    if (host == NULL) {
-        return ENGINE_RESULT_OK;
-    }
-
+    if (host == NULL) { return ENGINE_RESULT_OK; }
     game_module_shutdown_active(&host->game_modules);
     if (host->has_dungeon) {
-        if (host->dungeon_view != NULL) {
-            engine_result_ignore(dungeon_view_destroy(host->dungeon_view));
-            host->dungeon_view = NULL;
-        }
-        if (host->dungeon_game != NULL) {
-            engine_result_ignore(dungeon_game_destroy(host->dungeon_game));
-            host->dungeon_game = NULL;
-        }
+        if (host->dungeon_view != NULL) { engine_result_ignore(dungeon_view_destroy(host->dungeon_view)); }
+        if (host->dungeon_game != NULL) { engine_result_ignore(dungeon_game_destroy(host->dungeon_game)); }
+        host->dungeon_view = NULL;
+        host->dungeon_game = NULL;
         host->has_dungeon = false;
     }
     if (host->has_log_sink && host->log_sink_state != NULL) {
@@ -190,27 +221,14 @@ EngineResult host_destroy(EngineHost *host)
         host->log_sink_state = NULL;
         host->has_log_sink = false;
     }
-    if (host->has_history) {
-        engine_result_ignore(editor_history_cleanup(&host->history));
-        host->has_history = false;
-    }
-    if (host->has_scene_mgr) {
-        engine_result_ignore(scene_manager_shutdown(&host->scene_mgr));
-        host->has_scene_mgr = false;
-    }
-    if (host->has_subsystems) {
-        engine_result_ignore(engine_subsystems_cleanup(&host->subsystems));
-        host->has_subsystems = false;
-    }
-    if (host->has_bootstrap) {
-        engine_result_ignore(engine_bootstrap_cleanup(&host->bootstrap));
-        host->has_bootstrap = false;
-    }
+    if (host->has_history) { engine_result_ignore(editor_history_cleanup(&host->history)); host->has_history = false; }
+    if (host->has_scene_mgr) { engine_result_ignore(scene_manager_shutdown(&host->scene_mgr)); host->has_scene_mgr = false; }
+    if (host->has_subsystems) { engine_result_ignore(engine_subsystems_cleanup(&host->subsystems)); host->has_subsystems = false; }
+    if (host->has_bootstrap) { engine_result_ignore(engine_bootstrap_cleanup(&host->bootstrap)); host->has_bootstrap = false; }
 
     Allocator *allocator = host->allocator;
     bool owns_os = host->owns_os_backend;
     OsMemoryBackend root_os = host->root_os_backend;
-
     if (owns_os) {
         root_os.allocator_interface.allocator_state = &root_os;
         return allocator_free(&root_os.allocator_interface, host, sizeof(EngineHost));
@@ -220,16 +238,9 @@ EngineResult host_destroy(EngineHost *host)
 
 EngineResult host_tick(EngineHost *host, float delta_time_seconds)
 {
-    if (host == NULL || delta_time_seconds < HOST_F32_ZERO) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-
+    if (host == NULL || delta_time_seconds < HOST_F32_ZERO) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     host->tick_count += HOST_U64_ONE;
-
-    if (host->subsystems.has_frame_arena) {
-        engine_result_ignore(frame_arena_begin_frame(&host->subsystems.frame_arena));
-    }
-
+    if (host->subsystems.has_frame_arena) { engine_result_ignore(frame_arena_begin_frame(&host->subsystems.frame_arena)); }
     if (host->play_state == HOST_PLAY_PLAYING && host->subsystems.has_ecs) {
         if (host->subsystems.has_world2d) {
             engine_result_ignore(physics_ecs_bridge_step_2d(&host->subsystems.world2d, &host->subsystems.ecs, host->subsystems.transform_type, delta_time_seconds));
@@ -238,17 +249,17 @@ EngineResult host_tick(EngineHost *host, float delta_time_seconds)
             engine_result_ignore(physics_ecs_bridge_step_3d(&host->subsystems.world3d, &host->subsystems.ecs, host->subsystems.transform_type, delta_time_seconds));
         }
     }
-
     if (host->subsystems.has_ecs) {
         engine_result_ignore(ecs_transform_system_update(&host->subsystems.ecs, host->subsystems.transform_type));
     }
-
-    if (host->has_dungeon && host->play_state == HOST_PLAY_PLAYING && host->is_dungeon_mode) {
-        engine_result_ignore(dungeon_game_handle_input(host->dungeon_game, &host->input_state));
-        engine_result_ignore(dungeon_game_update(host->dungeon_game, delta_time_seconds));
+    if (host->play_state == HOST_PLAY_PLAYING) {
+        engine_result_ignore(game_module_update_active(&host->game_modules, delta_time_seconds));
+        if (host->has_dungeon && host->is_dungeon_mode) {
+            engine_result_ignore(dungeon_game_handle_input(host->dungeon_game, &host->input_state));
+            engine_result_ignore(dungeon_game_update(host->dungeon_game, delta_time_seconds));
+        }
         input_device_state_new_frame(&host->input_state);
     }
-
     return ENGINE_RESULT_OK;
 }
 

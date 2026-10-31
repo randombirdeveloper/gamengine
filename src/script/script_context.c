@@ -194,10 +194,10 @@ EngineResult script_context_execute_chunk(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     ctx->state = SCRIPT_STATE_RUNNING;
-    uint32_t dummy_out = SCRIPT_U32_ZERO;
+    uint8_t scratch_out[SCRIPT_NAME_MAX_BYTES] = {0};
     for (uint32_t i = SCRIPT_U32_ZERO; i < ctx->binding_count; ++i) {
         if (ctx->bindings[i].fn != NULL && strstr(source, ctx->bindings[i].name) != NULL) {
-            (void)ctx->bindings[i].fn(ctx->bindings[i].user_data, source, source_len, &dummy_out, sizeof(dummy_out));
+            (void)ctx->bindings[i].fn(ctx->bindings[i].user_data, source, source_len, scratch_out, sizeof(scratch_out));
         }
     }
     ctx->state = SCRIPT_STATE_READY;

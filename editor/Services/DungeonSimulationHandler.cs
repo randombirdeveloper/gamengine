@@ -177,39 +177,35 @@ public static class DungeonSimulationHandler
         }
     }
 
+    private static float s_damageCooldown;
+
     public static void UpdateEnemies(Scene scene, Entity hero, List<SimFloatText> texts, ref int heroHp, ref int gold, ref int level, float deltaTime)
     {
-        float heroX = hero.Transform.PositionX;
-        float heroY = hero.Transform.PositionY;
-        int activeEnemies = 0;
+        if (s_damageCooldown > 0.0f) s_damageCooldown = MathF.Max(0.0f, s_damageCooldown - deltaTime);
+        float heroX = hero.Transform.PositionX, heroY = hero.Transform.PositionY;
         foreach (var entity in scene.RootEntities)
         {
             if (!entity.IsActive) continue;
             var enemy = entity.GetComponent<EnemyComponent>();
             if (enemy == null || enemy.Health <= 0) continue;
-            activeEnemies++;
-            float entityX = entity.Transform.PositionX;
-            float entityY = entity.Transform.PositionY;
-            float deltaX = heroX - entityX;
-            float deltaY = heroY - entityY;
+            float entityX = entity.Transform.PositionX, entityY = entity.Transform.PositionY;
+            float deltaX = heroX - entityX, deltaY = heroY - entityY;
             float distance = MathF.Sqrt(deltaX * deltaX + deltaY * deltaY);
             if (distance < enemy.AggroRadius && distance > 22.0f)
             {
                 entity.Transform.PositionX += (deltaX / distance) * enemy.MoveSpeed * deltaTime;
                 entity.Transform.PositionY += (deltaY / distance) * enemy.MoveSpeed * deltaTime;
             }
-            else if (distance <= 24.0f)
+            else if (distance <= 24.0f && s_damageCooldown <= 0.0f)
             {
-                var armor = hero.GetComponent<ArmorComponent>();
-                int defense = armor?.Defense ?? 0;
+                s_damageCooldown = 0.8f;
+                int defense = hero.GetComponent<ArmorComponent>()?.Defense ?? 0;
                 int damage = Math.Max(1, enemy.AttackDamage - defense);
                 heroHp -= damage;
                 texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"-{damage} HP", Color = Brushes.Crimson });
                 if (heroHp <= 0)
                 {
-                    heroHp = 100;
-                    hero.Transform.PositionX = 0;
-                    hero.Transform.PositionY = 0;
+                    heroHp = 100; hero.Transform.PositionX = 0; hero.Transform.PositionY = 0;
                     texts.Add(new SimFloatText { X = 0, Y = 0, Text = "KAHRAMAN DÜŞTÜ... YENİDEN DOĞDU!", Color = Brushes.Red });
                 }
             }

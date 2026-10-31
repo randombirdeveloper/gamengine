@@ -46,4 +46,19 @@ ENGINE_API ENGINE_NODISCARD EngineResult host_reflect_remove_component(
     uint64_t entity_handle,
     const char *component_name);
 
+ENGINE_API ENGINE_NODISCARD EngineResult host_reflect_set_field_floats(
+    EngineHost *host,
+    uint64_t entity_handle,
+    const char *component_name,
+    const char *field_name,
+    const float *values,
+    uint32_t float_count);
+
+ENGINE_API ENGINE_NODISCARD EngineResult host_reflect_set_field_int(
+    EngineHost *host,
+    uint64_t entity_handle,
+    const char *component_name,
+    const char *field_name,
+    int32_t value);
+
 #endif

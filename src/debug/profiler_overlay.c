@@ -135,26 +135,26 @@ ENGINE_NODISCARD EngineResult profiler_overlay_update(
     }
     if (!overlay->visible) return ENGINE_RESULT_OK;
 
-    FrameTelemetrySample sample;
+    char buf_frame[I18N_FMT_INT64_BUF_BYTES] = {0};
+    char buf_dc[I18N_FMT_INT64_BUF_BYTES] = {0};
+    char buf_used[I18N_FMT_INT64_BUF_BYTES] = {0};
+    char buf_cap[I18N_FMT_INT64_BUF_BYTES] = {0};
+    FrameTelemetrySample sample = {0};
     EngineResult res = telemetry_tracker_get_latest(overlay->tracker, &sample);
     if (res == ENGINE_RESULT_OK) {
-        char buf_frame[I18N_FMT_INT64_BUF_BYTES];
         size_t len_frame = (size_t)TELEMETRY_U32_ZERO;
         engine_result_ignore(config_format_int64((int64_t)sample.total_frame_ms, buf_frame, sizeof(buf_frame), &len_frame));
         I18nFormatParam p_frame = { string_view_from_cstr(DEBUG_PARAM_FRAME_MS), string_view_from_parts(buf_frame, len_frame) };
         engine_result_ignore(ui_widget_tree_set_text_params(&overlay->widget_tree, overlay->frame_time_widget_idx, &p_frame, UI_U32_ONE));
 
-        char buf_dc[I18N_FMT_INT64_BUF_BYTES];
         size_t len_dc = (size_t)TELEMETRY_U32_ZERO;
         engine_result_ignore(config_format_int64((int64_t)sample.draw_calls, buf_dc, sizeof(buf_dc), &len_dc));
         I18nFormatParam p_dc = { string_view_from_cstr(DEBUG_PARAM_DRAW_CALLS), string_view_from_parts(buf_dc, len_dc) };
         engine_result_ignore(ui_widget_tree_set_text_params(&overlay->widget_tree, overlay->draw_calls_widget_idx, &p_dc, UI_U32_ONE));
 
-        char buf_used[I18N_FMT_INT64_BUF_BYTES];
         size_t len_used = (size_t)TELEMETRY_U32_ZERO;
         engine_result_ignore(config_format_int64((int64_t)(sample.frame_arena_bytes / PROFILER_OVERLAY_BYTES_PER_KB), buf_used, sizeof(buf_used), &len_used));
 
-        char buf_cap[I18N_FMT_INT64_BUF_BYTES];
         size_t len_cap = (size_t)TELEMETRY_U32_ZERO;
         engine_result_ignore(config_format_int64((int64_t)(overlay->tracker->budget.max_arena_bytes / PROFILER_OVERLAY_BYTES_PER_KB), buf_cap, sizeof(buf_cap), &len_cap));
 

@@ -16,5 +16,10 @@
 #define ENGINE_SUBSYSTEMS_NAME_TRANSFORM "Transform3D"
 #define ENGINE_SUBSYSTEMS_NAME_SPRITE "Sprite2DComponent"
 #define ENGINE_SUBSYSTEMS_NAME_MESH "StaticMesh3DComponent"
+#define ENGINE_SUBSYSTEMS_NAME_CAMERA "CameraComponent"
+#define ENGINE_SUBSYSTEMS_NAME_RB2D "RigidBody2DComponent"
+#define ENGINE_SUBSYSTEMS_NAME_COL2D "Collider2DComponent"
+#define ENGINE_SUBSYSTEMS_NAME_RB3D "RigidBody3DComponent"
+#define ENGINE_SUBSYSTEMS_NAME_COL3D "Collider3DComponent"
 
 #endif

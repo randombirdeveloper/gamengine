@@ -95,6 +95,11 @@ EngineResult character_controller_update(
         } else {
             state->current_speed = GAMEPLAY_F32_ZERO;
         }
+        Vec3 horiz_vel = vec3_create(state->velocity.x, GAMEPLAY_F32_ZERO, state->velocity.z);
+        float horiz_len_sq = vec3_dot(horiz_vel, horiz_vel);
+        if (horiz_len_sq > GAMEPLAY_F32_EPSILON) {
+            norm_dir = vec3_normalize(horiz_vel);
+        }
     }
 
     state->velocity.x = norm_dir.x * state->current_speed;

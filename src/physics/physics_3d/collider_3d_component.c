@@ -114,7 +114,7 @@ ENGINE_NODISCARD EngineResult collider_3d_update_bounds(
         col->cached_world_bounds = aabb3_create(vec3_sub(center, r), vec3_add(center, r));
     } else if (col->shape == COLLIDER_SHAPE_3D_BOX) {
         Mat4 mat = transform3d_to_mat4(transform);
-        AABB3 local_box = aabb3_create(vec3_sub(vec3_zero(), col->half_extents), col->half_extents);
+        AABB3 local_box = aabb3_create(vec3_sub(col->center_offset, col->half_extents), vec3_add(col->center_offset, col->half_extents));
         col->cached_world_bounds = aabb3_transform(local_box, mat);
     } else {
         float half_h = col->height * PHYSICS_3D_FLOAT_HALF + col->radius;

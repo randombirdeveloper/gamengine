@@ -147,17 +147,16 @@ ENGINE_NODISCARD EngineResult sprite_animator_step(
         }
     }
 
+    const AnimationFrame *f = &clip->frames[target_frame];
     if (target_frame != animator->current_frame) {
-        const AnimationFrame *f = &clip->frames[target_frame];
         sprite_animator_push_event(animator, f, target_frame);
         animator->current_frame = target_frame;
-
-        if (atlas != NULL && inout_sprite != NULL) {
-            uint32_t reg_idx = f->atlas_region_index;
-            if (reg_idx < atlas->region_count) {
-                const SpriteAtlasRegion *r = &atlas->regions[reg_idx];
-                engine_result_ignore(sprite_component_set_region(inout_sprite, r->u_min, r->v_min, r->u_max, r->v_max));
-            }
+    }
+    if (atlas != NULL && inout_sprite != NULL) {
+        uint32_t reg_idx = f->atlas_region_index;
+        if (reg_idx < atlas->region_count) {
+            const SpriteAtlasRegion *r = &atlas->regions[reg_idx];
+            engine_result_ignore(sprite_component_set_region(inout_sprite, r->u_min, r->v_min, r->u_max, r->v_max));
         }
     }
     return ENGINE_RESULT_OK;
