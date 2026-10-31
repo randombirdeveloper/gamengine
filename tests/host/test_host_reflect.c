@@ -65,11 +65,17 @@ static void test_host_reflect_catalog(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, res);
     TEST_CHECK_TRUE(ctx, host_reflect_has_component(host, handle, TEST_COMP_NAME_SAMPLE));
     TEST_CHECK_OK(ctx, host_reflect_set_field_int(host, handle, TEST_COMP_NAME_SAMPLE, TEST_COMP_FIELD_VALUE, TEST_SAMPLE_FIELD_INT_VAL));
+    int32_t read_int = (int32_t)HOST_U32_ZERO;
+    TEST_CHECK_OK(ctx, host_reflect_get_field_int(host, handle, TEST_COMP_NAME_SAMPLE, TEST_COMP_FIELD_VALUE, &read_int));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)read_int, (uint32_t)TEST_SAMPLE_FIELD_INT_VAL);
 
     res = host_reflect_add_component(host, handle, HOST_REFL_NAME_CAMERA);
     TEST_CHECK_OK(ctx, res);
     float fov_val = TEST_CAMERA_FOV_VAL;
     TEST_CHECK_OK(ctx, host_reflect_set_field_floats(host, handle, HOST_REFL_NAME_CAMERA, HOST_REFL_FIELD_FOV, &fov_val, HOST_U32_ONE));
+    float read_fov = HOST_F32_ZERO;
+    TEST_CHECK_OK(ctx, host_reflect_get_field_floats(host, handle, HOST_REFL_NAME_CAMERA, HOST_REFL_FIELD_FOV, &read_fov, HOST_U32_ONE));
+    TEST_CHECK_FLOAT_NEAR(ctx, read_fov, TEST_CAMERA_FOV_VAL, HOST_ZOOM_MIN);
 
     res = host_reflect_remove_component(host, handle, TEST_COMP_NAME_SAMPLE);
     TEST_CHECK_OK(ctx, res);

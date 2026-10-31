@@ -27,6 +27,9 @@ static void test_host_viewport_lifecycle_and_render(TestCaseContext *ctx)
     res = host_viewport_zoom(vp, TEST_VIEWPORT_ZOOM);
     TEST_CHECK_OK(ctx, res);
 
+    res = host_viewport_set_camera(vp, TEST_VIEWPORT_PAN_X, TEST_VIEWPORT_PAN_Y, TEST_VIEWPORT_ZOOM);
+    TEST_CHECK_OK(ctx, res);
+
     HostFrame frame = {0};
     res = host_viewport_render(vp, &frame);
     TEST_CHECK_OK(ctx, res);

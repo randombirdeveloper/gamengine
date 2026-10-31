@@ -14,7 +14,6 @@ public partial class ProfilerGraphView : UserControl
     private readonly List<double> _msHistory = [];
     private const int MaxSamples = 80;
     private long _lastElapsedTicks;
-
     private int _renderedFramesSinceLastTick;
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
@@ -59,10 +58,27 @@ public partial class ProfilerGraphView : UserControl
         TxtFps.Text = $"{fps:F1} FPS";
         TxtFrameTime.Text = $"{ms:F1} ms";
 
-        int entCount = ViewModel?.ActiveScene.RootEntities.Count ?? 0;
+        var host = ViewModel?.Host;
+        uint ecsEntCount = host != null ? host.EntityCount : (uint)(ViewModel?.ActiveScene.RootEntities.Count ?? 0);
         int drawCalls = ViewModel?.ActiveScene.RootEntities.Count(ent => ent.IsActive && (ent.HasComponent<Models.SpriteRendererComponent>() || ent.HasComponent<Models.Mesh3DComponent>() || ent.HasComponent<Models.TilemapComponent>())) ?? 0;
-        TxtEntities.Text = $"Entities: {entCount}";
+        TxtEntities.Text = $"ECS Entities: {ecsEntCount}";
         TxtDrawCalls.Text = $"Draw Calls: {Math.Max(1, drawCalls)}";
+
+        if (host != null)
+        {
+            double usedKb = host.FrameArenaUsed / 1024.0;
+            double capKb = Math.Max(1.0, host.FrameArenaCapacity / 1024.0);
+            TxtFrameArena.Text = $"Frame Arena: {usedKb:F1} KB / {capKb:F0} KB";
+            BarFrameArena.Value = Math.Clamp((usedKb / capKb) * 100.0, 2.0, 100.0);
+
+            uint bodies = host.PhysicsBodyCount;
+            TxtPhysicsBodies.Text = $"World2D Bodies: {bodies} / 256";
+            BarPhysicsBodies.Value = bodies;
+
+            ulong ticks = host.TickCount;
+            TxtHostTicks.Text = $"C17 Host Ticks: {ticks}";
+            BarHostTicks.Value = (ticks % 100);
+        }
 
         RedrawLines();
     }

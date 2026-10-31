@@ -4,6 +4,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using GameEngine.Editor.Models;
+using GameEngine.Editor.ViewModels;
 
 namespace GameEngine.Editor.Views;
 
@@ -28,7 +30,8 @@ public partial class AudioMixerView : UserControl
 
     private readonly List<ProgressBar> _vuBars = new();
     private readonly DispatcherTimer _timer = new();
-    private readonly Random _rand = new();
+
+    private MainViewModel? ViewModel => DataContext as MainViewModel;
 
     public AudioMixerView()
     {
@@ -91,7 +94,7 @@ public partial class AudioMixerView : UserControl
                 Orientation = Orientation.Vertical,
                 Minimum = 0,
                 Maximum = 100,
-                Value = 40,
+                Value = 0,
                 Foreground = new SolidColorBrush(Color.FromRgb(52, 211, 153)),
                 Background = new SolidColorBrush(Color.FromRgb(20, 20, 20)),
                 Width = 10
@@ -129,7 +132,22 @@ public partial class AudioMixerView : UserControl
     {
         bool anySolo = _channels.Any(c => c.IsSolo);
         bool masterMuted = _channels.Count > 0 && (_channels[0].IsMuted || _channels[0].VolumeDb <= -59.5);
-        bool isPlayingAudio = Services.AudioPlayerService.Instance.IsPlaying || (DataContext is ViewModels.MainViewModel vm && vm.IsPlayingInEditor);
+        var vm = ViewModel;
+        bool isPlayingAudio = Services.AudioPlayerService.Instance.IsPlaying || (vm != null && vm.IsPlayingInEditor);
+        int activeAudioEntities = vm?.ActiveScene.RootEntities.Count(ent => ent.IsActive && ent.HasComponent<AudioSourceComponent>()) ?? 0;
+        double avgSourceGain = 0.0;
+        if (vm != null && activeAudioEntities > 0)
+        {
+            avgSourceGain = vm.ActiveScene.RootEntities
+                .Where(ent => ent.IsActive && ent.HasComponent<AudioSourceComponent>())
+                .Select(ent => ent.GetComponent<AudioSourceComponent>()!.Volume)
+                .DefaultIfEmpty(0.0f)
+                .Average();
+        }
+
+        ulong tick = vm?.Host?.TickCount ?? 0;
+        double phase = Math.Sin(tick * 0.15) * 4.0;
+
         for (int i = 0; i < _vuBars.Count && i < _channels.Count; i++)
         {
             var ch = _channels[i];
@@ -139,8 +157,8 @@ public partial class AudioMixerView : UserControl
             }
             else
             {
-                double target = Math.Clamp(62.0 + ch.VolumeDb * 1.4 + _rand.Next(-8, 12), 0, 100);
-                _vuBars[i].Value = target;
+                double baseLevel = (activeAudioEntities > 0 ? (avgSourceGain * 70.0) : 50.0) + (ch.VolumeDb * 1.4) + phase;
+                _vuBars[i].Value = Math.Clamp(baseLevel, 0, 100);
             }
         }
     }

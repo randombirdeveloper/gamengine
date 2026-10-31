@@ -18,6 +18,8 @@ public sealed class EngineViewportControl : Image, IDisposable
     private bool _isDisposed;
     private DateTime _lastTickTime = DateTime.UtcNow;
 
+    public event Action<float>? FrameTicked;
+
     public EngineViewportControl()
     {
         Stretch = Stretch.Fill;
@@ -32,11 +34,18 @@ public sealed class EngineViewportControl : Image, IDisposable
 
     public void AttachHost(EngineHost host, HostViewKind kind = HostViewKind.Scene)
     {
-        if (_host == host && _kind == kind) return;
+        if (_host == host && _kind == kind && _viewportHandle != IntPtr.Zero) return;
         DetachHost();
         _host = host;
         _kind = kind;
         CreateNativeViewport();
+    }
+
+    public void SetCamera(float camX, float camY, float zoom)
+    {
+        if (_viewportHandle == IntPtr.Zero) return;
+        NativeMethods.host_viewport_set_camera(_viewportHandle, camX, camY, zoom);
+        RenderFrame();
     }
 
     public void DetachHost()
@@ -136,7 +145,12 @@ public sealed class EngineViewportControl : Image, IDisposable
 
         if (_host != null && !_isDisposed)
         {
-            try { _host.Tick(dt); } catch { }
+            try
+            {
+                _host.Tick(dt);
+                FrameTicked?.Invoke(dt);
+            }
+            catch { }
         }
 
         RenderFrame();

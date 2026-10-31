@@ -1,8 +1,10 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using GameEngine.Editor.Services;
 
 namespace GameEngine.Editor.Views;
 
@@ -207,13 +209,15 @@ public partial class NodeGraphView : UserControl
 
     private void SyncToSelectedScript()
     {
-        if (DataContext is ViewModels.MainViewModel { SelectedEntity: { } entity })
+        if (DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity is { } entity)
         {
             var script = entity.GetComponent<Models.ScriptComponent>();
+            string bpName = $"blueprint_{_nodes.Count}n_{_wires.Count}w.bp";
             if (script != null)
             {
-                script.ScriptFile = $"@scripts://blueprint_{_nodes.Count}n_{_wires.Count}w.bp";
+                script.ScriptFile = $"@scripts://{bpName}";
             }
+            HostSyncService.SyncTransform(vm.Host, entity);
         }
     }
 

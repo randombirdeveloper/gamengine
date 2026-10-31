@@ -52,6 +52,15 @@ ENGINE_API bool host_is_initialized(
 ENGINE_API uint64_t host_get_tick_count(
     const EngineHost *host);
 
+ENGINE_API uint64_t host_get_frame_arena_used(
+    const EngineHost *host);
+
+ENGINE_API uint64_t host_get_frame_arena_capacity(
+    const EngineHost *host);
+
+ENGINE_API uint32_t host_get_physics_body_count(
+    const EngineHost *host);
+
 ENGINE_API EcsWorld *host_get_ecs_world(
     EngineHost *host);
 
@@ -91,5 +100,9 @@ ENGINE_API void host_input_key(
     EngineHost *host,
     uint32_t scancode,
     bool is_down);
+
+ENGINE_API bool host_is_key_down(
+    const EngineHost *host,
+    uint32_t scancode);
 
 #endif

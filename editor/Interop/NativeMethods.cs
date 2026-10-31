@@ -38,6 +38,15 @@ internal static class NativeMethods
     public static extern ulong host_get_tick_count(IntPtr host);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern ulong host_get_frame_arena_used(IntPtr host);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern ulong host_get_frame_arena_capacity(IntPtr host);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern uint host_get_physics_body_count(IntPtr host);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr host_get_ecs_world(IntPtr host);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -154,6 +163,13 @@ internal static class NativeMethods
         float zoomFactor);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_viewport_set_camera(
+        IntPtr viewport,
+        float camX,
+        float camY,
+        float zoom);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern uint host_viewport_get_width(IntPtr viewport);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -228,10 +244,33 @@ internal static class NativeMethods
         int value);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_reflect_get_field_floats(
+        IntPtr host,
+        ulong entityHandle,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
+        [Out] float[] outValues,
+        uint floatCount);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_reflect_get_field_int(
+        IntPtr host,
+        ulong entityHandle,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
+        out int outValue);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void host_input_key(
         IntPtr host,
         uint scancode,
         [MarshalAs(UnmanagedType.I1)] bool isDown);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    public static extern bool host_is_key_down(
+        IntPtr host,
+        uint scancode);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]

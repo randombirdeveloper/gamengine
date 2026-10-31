@@ -84,7 +84,7 @@
 #define EDITOR_VIEW_CHAR_HALF_W (8)
 #define EDITOR_VIEW_CHAR_H (24)
 #define EDITOR_VIEW_CHAR_W (16)
-#define EDITOR_VIEW_CHAR_TEXT_OFF_X (54)
+#define EDITOR_VIEW_CHAR_TEXT_OFF_X (36)
 #define EDITOR_VIEW_CHAR_TEXT_OFF_Y (14)
 #define EDITOR_VIEW_LIGHT_X (40)
 #define EDITOR_VIEW_LIGHT_Y (60)
@@ -103,18 +103,18 @@
 #define EDITOR_VIEW_NAME_ASSETS "Assets"
 #define EDITOR_VIEW_NAME_CONSOLE "Console"
 
-#define EDITOR_STR_MENU_BAR "Unity   File  Edit  Assets  GameObject  Component  Window  Help"
-#define EDITOR_STR_SUBTITLE "SAMPLE SCENE.unity - SAMPLE PROJECT - PC, Mac & Linux"
-#define EDITOR_STR_TOOLS "[Hand] [Move] [Rotate] [Scale] [Rect]   [Center] [Global]"
+#define EDITOR_STR_MENU_BAR "AetherEngine   File  Edit  VFS  Entity  Component  Window  Help"
+#define EDITOR_STR_SUBTITLE "@scenes://main.scene - C17 SDL3 Engine - Ninja Build"
+#define EDITOR_STR_TOOLS "[Select] [Move] [Rotate] [Scale]   [Pivot: Center] [Space: World]"
 #define EDITOR_STR_PLAY "[ > ]"
 #define EDITOR_STR_PAUSE "[ || ]"
 #define EDITOR_STR_STEP "[ >| ]"
-#define EDITOR_STR_RIGHT_BAR "[Layers v]  [Layout: 2 by 3 v]  [Account]"
-#define EDITOR_STR_SCENE_TABS "# Scene    Game"
-#define EDITOR_STR_SCENE_SUBBAR "Shaded v   2D   [Sun]   [Audio]   Gizmos v    Q - All"
-#define EDITOR_STR_PERSP "< Persp"
-#define EDITOR_STR_PLAYER "CharacterScientist"
-#define EDITOR_STR_LIGHT "Directional Light"
+#define EDITOR_STR_RIGHT_BAR "[ECS Layers]  [Dockspace: 2x3]  [ABI v10000]"
+#define EDITOR_STR_SCENE_TABS "# Scene    Game (Live ECS)"
+#define EDITOR_STR_SCENE_SUBBAR "Shaded   2D/3D   [Lighting]   [Audio]   Gizmos"
+#define EDITOR_STR_PERSP "< Ortho/Persp"
+#define EDITOR_STR_PLAYER "Hero_Knight"
+#define EDITOR_STR_LIGHT "Torch_Light"
 
 #define EDITOR_CHAR_X ((char)'x')
 #define EDITOR_CHAR_Y ((char)'y')

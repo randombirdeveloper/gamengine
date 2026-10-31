@@ -33,7 +33,12 @@ static void test_host_lifecycle_and_tick(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, host_is_dungeon_mode(host));
 
     host_input_key(host, TEST_HOST_U32_ONE, true);
+    TEST_CHECK_TRUE(ctx, host_is_key_down(host, TEST_HOST_U32_ONE));
     host_input_key(host, TEST_HOST_U32_ONE, false);
+    TEST_CHECK_FALSE(ctx, host_is_key_down(host, TEST_HOST_U32_ONE));
+    TEST_CHECK_TRUE(ctx, host_get_frame_arena_capacity(host) > HOST_U64_ZERO);
+    TEST_CHECK_U64_EQ(ctx, host_get_frame_arena_used(host), HOST_U64_ZERO);
+    TEST_CHECK_U32_EQ(ctx, host_get_physics_body_count(host), HOST_U32_ZERO);
 
     res = host_tick(host, TEST_HOST_TICK_DELTA);
     TEST_CHECK_OK(ctx, res);

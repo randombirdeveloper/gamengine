@@ -14,11 +14,15 @@ EngineResult host_scene_new(
     }
     SceneManager *mgr = host_get_scene_manager(host);
     EcsWorld *world = host_get_ecs_world(host);
+    EngineSubsystems *sub = host_get_subsystems(host);
     if (mgr == NULL || world == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
     engine_result_ignore(scene_manager_unload_scene(mgr, world));
+    if (sub != NULL && sub->has_world2d) {
+        engine_result_ignore(world_2d_cleanup(&sub->world2d));
+    }
 
     const char *name = (scene_name != NULL) ? scene_name : HOST_DEFAULT_SCENE_NAME;
     size_t len = strlen(name);
@@ -56,6 +60,9 @@ EngineResult host_scene_load(
     EngineSubsystems *sub = host_get_subsystems(host);
     if (boot != NULL && sub != NULL && mgr->allocator != NULL) {
         engine_result_ignore(scene_manager_unload_scene(mgr, world));
+        if (sub->has_world2d) {
+            engine_result_ignore(world_2d_cleanup(&sub->world2d));
+        }
         bool is_dungeon = false;
         EngineResult json_res = dungeon_scene_bridge_load_ecs_vfs(
             world,

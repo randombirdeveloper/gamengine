@@ -8,12 +8,12 @@
 #include "game/dungeon_scene_bridge.h"
 #include "game/dungeon_view.h"
 #include "game/dungeon_view_defs.h"
+#include "host/host_play.h"
 #include "input/input_device_state.h"
 #include "math/transform3d.h"
 #include "memory/frame_arena.h"
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
-#include "physics/common/physics_ecs_bridge.h"
 #include "physics/physics_2d/collider_2d_component.h"
 #include "platform/platform_defs.h"
 #include "renderer/core/camera_defs.h"
@@ -53,9 +53,7 @@ static void set_last_error(EngineHost *host, const char *err_msg)
     if (host != NULL && err_msg != NULL) {
         size_t len = strlen(err_msg);
         size_t max_len = HOST_MAX_ERROR_LEN - HOST_SZ_ONE;
-        if (len > max_len) {
-            len = max_len;
-        }
+        if (len > max_len) { len = max_len; }
         memcpy(host->last_error, err_msg, len);
         host->last_error[len] = HOST_CHAR_NULL;
     }
@@ -90,8 +88,10 @@ static void register_builtin_reflection(EngineHost *host)
         cam_fields, sizeof(cam_fields) / sizeof(cam_fields[HOST_SZ_ZERO])
     };
     static const PropertyFieldDesc rb2d_fields[] = {
+        { HOST_REFL_FIELD_BODY_TYPE, PROPERTY_FIELD_INT32, offsetof(RigidBody2DComponent, type), sizeof(int32_t) },
         { HOST_REFL_FIELD_MASS, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, mass), sizeof(float) },
-        { HOST_REFL_FIELD_GRAVITY_SCALE, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, gravity_scale), sizeof(float) }
+        { HOST_REFL_FIELD_GRAVITY_SCALE, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, gravity_scale), sizeof(float) },
+        { HOST_REFL_FIELD_LINEAR_VEL, PROPERTY_FIELD_VEC2, offsetof(RigidBody2DComponent, linear_velocity), sizeof(Vec2) }
     };
     const ComponentReflectionDesc rb2d_desc = {
         HOST_REFL_NAME_RB2D, HOST_REFL_SCHEMA_VER, sizeof(RigidBody2DComponent), _Alignof(RigidBody2DComponent),
@@ -188,14 +188,9 @@ EngineResult host_create(const HostConfig *config, Allocator *optional_allocator
             host->is_dungeon_mode = true;
             if (!is_headless) {
                 engine_result_ignore(dungeon_scene_bridge_load_ecs_vfs(
-                    &host->subsystems.ecs,
-                    host->subsystems.transform_type,
-                    host->subsystems.sprite_type,
-                    host->dungeon_game,
-                    &host->bootstrap.vfs,
-                    string_view_from_cstr(HOST_URI_MAIN_SCENE),
-                    allocator,
-                    &host->is_dungeon_mode));
+                    &host->subsystems.ecs, host->subsystems.transform_type, host->subsystems.sprite_type,
+                    host->dungeon_game, &host->bootstrap.vfs, string_view_from_cstr(HOST_URI_MAIN_SCENE),
+                    allocator, &host->is_dungeon_mode));
             }
         }
     }
@@ -241,24 +236,17 @@ EngineResult host_tick(EngineHost *host, float delta_time_seconds)
     if (host == NULL || delta_time_seconds < HOST_F32_ZERO) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     host->tick_count += HOST_U64_ONE;
     if (host->subsystems.has_frame_arena) { engine_result_ignore(frame_arena_begin_frame(&host->subsystems.frame_arena)); }
-    if (host->play_state == HOST_PLAY_PLAYING && host->subsystems.has_ecs) {
-        if (host->subsystems.has_world2d) {
-            engine_result_ignore(physics_ecs_bridge_step_2d(&host->subsystems.world2d, &host->subsystems.ecs, host->subsystems.transform_type, delta_time_seconds));
-        }
-        if (host->subsystems.has_world3d) {
-            engine_result_ignore(physics_ecs_bridge_step_3d(&host->subsystems.world3d, &host->subsystems.ecs, host->subsystems.transform_type, delta_time_seconds));
-        }
-    }
-    if (host->subsystems.has_ecs) {
-        engine_result_ignore(ecs_transform_system_update(&host->subsystems.ecs, host->subsystems.transform_type));
-    }
     if (host->play_state == HOST_PLAY_PLAYING) {
         engine_result_ignore(game_module_update_active(&host->game_modules, delta_time_seconds));
         if (host->has_dungeon && host->is_dungeon_mode) {
             engine_result_ignore(dungeon_game_handle_input(host->dungeon_game, &host->input_state));
             engine_result_ignore(dungeon_game_update(host->dungeon_game, delta_time_seconds));
         }
+        host_play_tick_simulation(host, delta_time_seconds);
         input_device_state_new_frame(&host->input_state);
+    }
+    if (host->subsystems.has_ecs) {
+        engine_result_ignore(ecs_transform_system_update(&host->subsystems.ecs, host->subsystems.transform_type));
     }
     return ENGINE_RESULT_OK;
 }
@@ -271,6 +259,9 @@ void host_set_log_callback(EngineHost *host, HostLogCallback callback, void *use
 const char *host_last_error(const EngineHost *host) { return (host != NULL) ? host->last_error : HOST_ERR_MSG_INVALID_ARG; }
 bool host_is_initialized(const EngineHost *host) { return (host != NULL) && host->is_initialized; }
 uint64_t host_get_tick_count(const EngineHost *host) { return (host != NULL) ? host->tick_count : HOST_U64_ZERO; }
+uint64_t host_get_frame_arena_used(const EngineHost *host) { return (host != NULL && host->subsystems.has_frame_arena) ? (uint64_t)frame_arena_used_bytes(&host->subsystems.frame_arena) : HOST_U64_ZERO; }
+uint64_t host_get_frame_arena_capacity(const EngineHost *host) { return (host != NULL && host->subsystems.has_frame_arena) ? (uint64_t)host->subsystems.frame_arena.arena.capacity_bytes : HOST_U64_ZERO; }
+uint32_t host_get_physics_body_count(const EngineHost *host) { return (host != NULL && host->subsystems.has_world2d) ? host->subsystems.world2d.body_count : HOST_U32_ZERO; }
 EcsWorld *host_get_ecs_world(EngineHost *host) { return (host != NULL && host->subsystems.has_ecs) ? &host->subsystems.ecs : NULL; }
 SceneManager *host_get_scene_manager(EngineHost *host) { return (host != NULL && host->has_scene_mgr) ? &host->scene_mgr : NULL; }
 EditorHistory *host_get_history(EngineHost *host) { return (host != NULL && host->has_history) ? &host->history : NULL; }
@@ -288,4 +279,10 @@ void host_input_key(EngineHost *host, uint32_t scancode, bool is_down)
     if (host != NULL && scancode < PLATFORM_SCANCODE_COUNT) {
         host->input_state.current_keys[scancode] = is_down ? (uint8_t)HOST_KEY_DOWN : (uint8_t)HOST_KEY_UP;
     }
+}
+
+bool host_is_key_down(const EngineHost *host, uint32_t scancode)
+{
+    return (host != NULL && scancode < PLATFORM_SCANCODE_COUNT) &&
+           (host->input_state.current_keys[scancode] != (uint8_t)HOST_KEY_UP);
 }

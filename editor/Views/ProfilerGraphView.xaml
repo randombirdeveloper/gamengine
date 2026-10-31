@@ -16,9 +16,9 @@
                     <TextBlock Text="ENGINE PROFILER &amp; TELEMETRY" FontSize="9" FontWeight="Bold" Foreground="#8C8C8C" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <TextBlock x:Name="TxtFps" Text="60.0 FPS" Foreground="#34D399" FontWeight="Bold" FontSize="11" Margin="0,0,12,0"/>
                     <TextBlock x:Name="TxtFrameTime" Text="16.6 ms" Foreground="#38BDF8" FontSize="10" Margin="0,0,12,0"/>
-                    <TextBlock x:Name="TxtDrawCalls" Text="Draw Calls: 42" Foreground="#FBBF24" FontSize="10"/>
+                    <TextBlock x:Name="TxtDrawCalls" Text="Draw Calls: 0" Foreground="#FBBF24" FontSize="10"/>
                 </StackPanel>
-                <TextBlock x:Name="TxtEntities" Text="Entities: 128" Foreground="#A78BFA" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TxtEntities" Text="ECS Entities: 0" Foreground="#A78BFA" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
 
@@ -35,18 +35,18 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Margin="4,0">
-                <TextBlock Text="Frame Arena: 1.2 MB / 8.0 MB" FontSize="9" Foreground="#8C8C8C"/>
-                <ProgressBar Value="15" Height="6" Background="#222222" Foreground="#10B981" BorderThickness="0" Margin="0,2,0,0"/>
+                <TextBlock x:Name="TxtFrameArena" Text="Frame Arena: 0 KB / 1024 KB" FontSize="9" Foreground="#8C8C8C"/>
+                <ProgressBar x:Name="BarFrameArena" Value="0" Maximum="100" Height="6" Background="#222222" Foreground="#10B981" BorderThickness="0" Margin="0,2,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Margin="4,0">
-                <TextBlock Text="OS Heap Peak: 4.8 MB" FontSize="9" Foreground="#8C8C8C"/>
-                <ProgressBar Value="28" Height="6" Background="#222222" Foreground="#3B82F6" BorderThickness="0" Margin="0,2,0,0"/>
+                <TextBlock x:Name="TxtPhysicsBodies" Text="World2D Bodies: 0 / 256" FontSize="9" Foreground="#8C8C8C"/>
+                <ProgressBar x:Name="BarPhysicsBodies" Value="0" Maximum="256" Height="6" Background="#222222" Foreground="#3B82F6" BorderThickness="0" Margin="0,2,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Column="2" Margin="4,0">
-                <TextBlock Text="GPU VRAM: 18.4 MB" FontSize="9" Foreground="#8C8C8C"/>
-                <ProgressBar Value="35" Height="6" Background="#222222" Foreground="#8B5CF6" BorderThickness="0" Margin="0,2,0,0"/>
+                <TextBlock x:Name="TxtHostTicks" Text="Engine Ticks: 0" FontSize="9" Foreground="#8C8C8C"/>
+                <ProgressBar x:Name="BarHostTicks" Value="0" Maximum="100" Height="6" Background="#222222" Foreground="#8B5CF6" BorderThickness="0" Margin="0,2,0,0"/>
             </StackPanel>
         </Grid>
     </Grid>

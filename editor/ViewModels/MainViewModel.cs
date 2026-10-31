@@ -67,6 +67,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public MainViewModel()
     {
         _workspaceRoot = DetermineWorkspaceRoot();
+        try { if (Directory.Exists(_workspaceRoot)) Directory.SetCurrentDirectory(_workspaceRoot); } catch { }
         string searchDir = Path.Combine(_workspaceRoot, "build", "ninja-debug");
         EngineHost.ConfigureDllResolver(searchDir);
         try
@@ -92,7 +93,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Plugins.RegisterPlugin(new Plugins.GamePreviewPlugin());
         McpServer = new McpServerService(this);
         McpServer.StartNamedPipeServer();
-        AddLog("[ENGINE] Studio Editor initialized with Plugin Architecture.");
+        AddLog("[ENGINE] Studio Editor initialized with C17 EngineHost & Plugin Architecture.");
         AddLog("[MCP] Model Context Protocol server running on \\\\.\\pipe\\AetherGameEngineMcp");
     }
 
@@ -186,16 +187,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void TogglePlayGame()
     {
         IsPlayingInEditor = !IsPlayingInEditor;
-        if (Host != null)
-        {
-            if (IsPlayingInEditor) { Host.IsDungeonMode = (ActiveScene.GameModule == "dungeon"); HostSyncService.SyncFullScene(Host, ActiveScene); Host.StartPlay(); }
-            else Host.StopPlay();
-        }
         InEditorPlayChanged?.Invoke(IsPlayingInEditor);
         AddLog(IsPlayingInEditor ? "[GAME] In-Editor Engine Play started." : "[GAME] In-Editor Engine Play stopped.");
     }
 
-    public void StepGame() { if (Host != null) { Host.StepPlay(); AddLog("[GAME] Engine single step."); } }
+    public void StepGame()
+    {
+        if (Host != null)
+        {
+            Host.StepPlay();
+            HostSyncService.PullSceneStateFromHost(Host, ActiveScene);
+            AddLog("[GAME] Engine single step executed.");
+        }
+    }
 
     public void LaunchStandaloneGame()
     {
@@ -239,6 +243,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void SaveCurrentScene()
     {
         string path = SceneOperationService.SaveScene(ActiveScene, _workspaceRoot);
+        HostSyncService.SyncFullScene(Host, ActiveScene);
         AddLog($"[SCENE] Scene saved to {path}.");
     }
 
@@ -259,8 +264,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddLog($"[SCENE] Dropped and spawned '{itemType}' at ({worldX:F1}, {worldY:F1}).");
     }
 
-    public void Undo() { if (History.CanUndo) { History.Undo(); HostSyncService.SyncFullScene(Host, ActiveScene); if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw(); AddLog("[HISTORY] Undo performed."); } }
-    public void Redo() { if (History.CanRedo) { History.Redo(); HostSyncService.SyncFullScene(Host, ActiveScene); if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw(); AddLog("[HISTORY] Redo performed."); } }
+    public void Undo() { if (History.CanUndo) { History.Undo(); if (Host?.CanUndo == true) Host.Undo(); HostSyncService.SyncFullScene(Host, ActiveScene); if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw(); AddLog("[HISTORY] Undo performed."); } }
+    public void Redo() { if (History.CanRedo) { History.Redo(); if (Host?.CanRedo == true) Host.Redo(); HostSyncService.SyncFullScene(Host, ActiveScene); if (Application.Current?.MainWindow is MainWindow mw) mw.ViewportPanel.Redraw(); AddLog("[HISTORY] Redo performed."); } }
     public void LoadTemplatePlatformer() { ActiveScene = SceneTemplateService.Create2DPlatformerScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded 2D Platformer template."); }
     public void LoadTemplateMarioPlatformer() { ActiveScene = MarioPlatformerBuilder.BuildMarioLevel(); SelectedEntity = ActiveScene.FindEntity("Mario"); History.Clear(); AddLog("[SCENE] Loaded Super Mario World 1-1 template."); }
     public void LoadTemplateDungeon() { ActiveScene = SceneTemplateService.CreateDungeonScene(); SelectedEntity = null; History.Clear(); AddLog("[SCENE] Loaded Dungeon template."); }

@@ -41,6 +41,7 @@ public static class ViewportRenderer
         canvas.Children.Clear();
         double cx = width / 2.0 - vm.CameraX * vm.CameraZoom;
         double cy = height / 2.0 + vm.CameraY * vm.CameraZoom;
+        bool hasHost = vm.Host != null;
 
         foreach (var ent in vm.ActiveScene.RootEntities)
         {
@@ -67,7 +68,7 @@ public static class ViewportRenderer
             else if (ent.HasComponent<ChestComponent>()) DrawChestEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
             else if (ent.HasComponent<EnemyComponent>()) DrawEnemyEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
             else if (ent.HasComponent<GoldPickupComponent>()) DrawGoldEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
-            else DrawSpriteOrPlatformEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected);
+            else DrawSpriteOrPlatformEntity(canvas, ent, ex, ey, vm.CameraZoom, isSelected, hasHost);
         }
 
         ViewportPostProcess.RenderVignette(canvas, width, height);
@@ -95,7 +96,7 @@ public static class ViewportRenderer
         var b = new Border
         {
             Width = sz, Height = sz, CornerRadius = new CornerRadius(3),
-            Background = new SolidColorBrush(Color.FromRgb(58, 48, 40)),
+            Background = new SolidColorBrush(Color.FromArgb(110, 58, 48, 40)),
             BorderBrush = isSelected ? SelectionCyan : WallPulsingBrush,
             BorderThickness = new Thickness(2), Tag = ent,
             Child = new TextBlock { Text = "WALL", FontSize = 8, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(250, 204, 21)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
@@ -113,7 +114,7 @@ public static class ViewportRenderer
         var b = new Border
         {
             Width = sz, Height = sz * 0.8, CornerRadius = new CornerRadius(3),
-            Background = new SolidColorBrush(Color.FromArgb(160, c.R, c.G, c.B)),
+            Background = new SolidColorBrush(Color.FromArgb(140, c.R, c.G, c.B)),
             BorderBrush = isSelected ? SelectionCyan : new SolidColorBrush(c),
             BorderThickness = new Thickness(1.5), Tag = ent,
             Child = new TextBlock { Text = comp?.RequiresKey == true ? "CHEST*" : "CHEST", FontSize = 7, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
@@ -131,7 +132,7 @@ public static class ViewportRenderer
         var b = new Border
         {
             Width = sz, Height = sz, CornerRadius = new CornerRadius(sz / 2.0),
-            Background = new SolidColorBrush(Color.FromArgb(180, c.R, c.G, c.B)),
+            Background = new SolidColorBrush(Color.FromArgb(140, c.R, c.G, c.B)),
             BorderBrush = isSelected ? SelectionCyan : new SolidColorBrush(c),
             BorderThickness = new Thickness(comp?.EnemyType == "Boss" ? 2.5 : 1.5), Tag = ent,
             Child = new TextBlock { Text = comp?.EnemyType?.Substring(0, Math.Min(3, comp.EnemyType.Length)).ToUpperInvariant() ?? "MOB", FontSize = 7, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
@@ -151,7 +152,7 @@ public static class ViewportRenderer
         var b = new Border
         {
             Width = sz, Height = sz, CornerRadius = new CornerRadius(sz / 2.0),
-            Background = new SolidColorBrush(Color.FromRgb(234, 179, 8)),
+            Background = new SolidColorBrush(Color.FromArgb(180, 234, 179, 8)),
             BorderBrush = isSelected ? SelectionCyan : new SolidColorBrush(Color.FromRgb(254, 240, 138)),
             BorderThickness = new Thickness(1), Tag = ent,
             Child = new TextBlock { Text = "$", FontSize = 8, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(40, 40, 0)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
@@ -207,7 +208,7 @@ public static class ViewportRenderer
         if (isSelected) DrawLabel(canvas, ent.Name, ex, ey + 18);
     }
 
-    private static void DrawSpriteOrPlatformEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
+    private static void DrawSpriteOrPlatformEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected, bool hasHost)
     {
         var col = ent.GetComponent<ColliderComponent>();
         var sprite = ent.GetComponent<SpriteRendererComponent>();
@@ -222,10 +223,11 @@ public static class ViewportRenderer
         double ew = Math.Clamp(baseW * zoom, 20.0, 800.0);
         double eh = Math.Clamp(baseH * zoom, 16.0, 400.0);
         var container = new Border { Width = ew, Height = eh, CornerRadius = new CornerRadius(3), Tag = ent };
+        byte alpha = (byte)(hasHost ? 56 : 190);
 
         if (isPlatform)
         {
-            container.Background = new SolidColorBrush(Color.FromRgb(24, 32, 44));
+            container.Background = new SolidColorBrush(Color.FromArgb(alpha, 24, 32, 44));
             container.BorderBrush = isSelected ? SelectionCyan : new SolidColorBrush(Color.FromRgb(45, 58, 76));
             container.BorderThickness = new Thickness(isSelected ? 2 : 1);
             container.Child = new Border { Height = 3, Background = new SolidColorBrush(Color.FromRgb(34, 197, 94)), VerticalAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(2, 2, 0, 0) };
@@ -233,10 +235,10 @@ public static class ViewportRenderer
         else
         {
             bool isPlayer = ent.Tag == "Player" || ent.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase);
-            Color bg = isPlayer ? Color.FromRgb(37, 99, 235) : Color.FromRgb(30, 41, 59);
+            Color bg = isPlayer ? Color.FromArgb(alpha, 37, 99, 235) : Color.FromArgb(alpha, 30, 41, 59);
             if (sprite != null && !string.IsNullOrEmpty(sprite.ColorHex) && !string.Equals(sprite.ColorHex, "#FFFFFF", StringComparison.OrdinalIgnoreCase))
             {
-                try { var c = (Color)ColorConverter.ConvertFromString(sprite.ColorHex); bg = Color.FromArgb(190, c.R, c.G, c.B); } catch { }
+                try { var c = (Color)ColorConverter.ConvertFromString(sprite.ColorHex); bg = Color.FromArgb(alpha, c.R, c.G, c.B); } catch { }
             }
             container.Background = new SolidColorBrush(bg);
             container.BorderBrush = isSelected ? SelectionCyan : (isPlayer ? new SolidColorBrush(Color.FromRgb(96, 165, 250)) : new SolidColorBrush(Color.FromRgb(71, 85, 105)));

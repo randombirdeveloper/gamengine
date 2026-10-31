@@ -66,8 +66,10 @@ public static class HostSyncService
         {
             NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "Sprite2DComponent");
             var col = entity.GetComponent<ColliderComponent>();
-            float w = col != null && col.SizeX > 0 ? col.SizeX : 32.0f;
-            float h = col != null && col.SizeY > 0 ? col.SizeY : 32.0f;
+            float sx = Math.Max(0.01f, entity.Transform.ScaleX);
+            float sy = Math.Max(0.01f, entity.Transform.ScaleY);
+            float w = col != null && col.SizeX > 1.0f ? (col.SizeX / sx) : 32.0f;
+            float h = col != null && col.SizeY > 1.0f ? (col.SizeY / sy) : 32.0f;
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Sprite2DComponent", "size", new[] { w, h }, 2);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Sprite2DComponent", "color_tint", ParseColorRgba(sp.ColorHex), 4);
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "Sprite2DComponent", "visible", entity.IsActive ? 1 : 0);
@@ -81,14 +83,19 @@ public static class HostSyncService
         if (entity.GetComponent<RigidbodyComponent>() is RigidbodyComponent rb)
         {
             NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "RigidBody2DComponent");
+            int btype = string.Equals(rb.BodyType, "Dynamic", StringComparison.OrdinalIgnoreCase) ? 2 :
+                        (string.Equals(rb.BodyType, "Kinematic", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
+            NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody2DComponent", "type", btype);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody2DComponent", "mass", new[] { rb.Mass }, 1);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody2DComponent", "gravity_scale", new[] { rb.GravityScale }, 1);
         }
         if (entity.GetComponent<ColliderComponent>() is ColliderComponent colComp)
         {
             NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "Collider2DComponent");
-            NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider2DComponent", "half_extents", new[] { colComp.SizeX * 0.5f, colComp.SizeY * 0.5f }, 2);
-            NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider2DComponent", "radius", new[] { colComp.SizeX * 0.5f }, 1);
+            float hx = colComp.SizeX > 1.0f ? (colComp.SizeX * 0.5f) : (16.0f * Math.Max(0.1f, entity.Transform.ScaleX));
+            float hy = colComp.SizeY > 1.0f ? (colComp.SizeY * 0.5f) : (16.0f * Math.Max(0.1f, entity.Transform.ScaleY));
+            NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider2DComponent", "half_extents", new[] { hx, hy }, 2);
+            NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider2DComponent", "radius", new[] { hx }, 1);
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "Collider2DComponent", "is_trigger", colComp.IsTrigger ? 1 : 0);
         }
         if (entity.HasComponent<Mesh3DComponent>())
@@ -108,6 +115,34 @@ public static class HostSyncService
         foreach (var child in entity.Children)
         {
             SyncEntityRecursive(host, child);
+        }
+    }
+
+    public static void PullSceneStateFromHost(EngineHost? host, Scene? scene)
+    {
+        if (host == null || scene == null) return;
+        foreach (var entity in scene.RootEntities)
+        {
+            PullEntityRecursive(host, entity);
+        }
+    }
+
+    private static void PullEntityRecursive(EngineHost host, Entity entity)
+    {
+        if (entity.NativeHandle != 0 && host.IsEntityAlive(entity.NativeHandle))
+        {
+            try
+            {
+                HostTransformData tf = host.GetTransform(entity.NativeHandle);
+                entity.Transform.PositionX = tf.PosX;
+                entity.Transform.PositionY = tf.PosY;
+                entity.Transform.PositionZ = tf.PosZ;
+            }
+            catch { }
+        }
+        foreach (var child in entity.Children)
+        {
+            PullEntityRecursive(host, child);
         }
     }
 

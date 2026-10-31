@@ -17,6 +17,9 @@ public sealed class EngineHost : IDisposable
 
     public bool IsInitialized => _handle != IntPtr.Zero && NativeMethods.host_is_initialized(_handle);
     public ulong TickCount => _handle != IntPtr.Zero ? NativeMethods.host_get_tick_count(_handle) : 0;
+    public ulong FrameArenaUsed => _handle != IntPtr.Zero ? NativeMethods.host_get_frame_arena_used(_handle) : 0;
+    public ulong FrameArenaCapacity => _handle != IntPtr.Zero ? NativeMethods.host_get_frame_arena_capacity(_handle) : 0;
+    public uint PhysicsBodyCount => _handle != IntPtr.Zero ? NativeMethods.host_get_physics_body_count(_handle) : 0;
     public IntPtr NativeHandle => _handle;
 
     public static void ConfigureDllResolver(string searchDirectory)
@@ -28,10 +31,16 @@ public sealed class EngineHost : IDisposable
         {
             if (libraryName == "engine.dll" || libraryName == "engine")
             {
-                string candidate = Path.Combine(searchDirectory, "engine.dll");
-                if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out IntPtr loaded))
+                string[] dirs = { searchDirectory, AppDomain.CurrentDomain.BaseDirectory };
+                foreach (string d in dirs)
                 {
-                    return loaded;
+                    string sdlPath = Path.Combine(d, "SDL3.dll");
+                    if (File.Exists(sdlPath)) NativeLibrary.TryLoad(sdlPath, out _);
+                    string candidate = Path.Combine(d, "engine.dll");
+                    if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out IntPtr loaded))
+                    {
+                        return loaded;
+                    }
                 }
             }
             return IntPtr.Zero;

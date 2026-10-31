@@ -27,4 +27,8 @@ ENGINE_API HostPlayState host_play_get_state(
 ENGINE_API bool host_play_is_playing(
     const EngineHost *host);
 
+void host_play_tick_simulation(
+    EngineHost *host,
+    float delta_time_seconds);
+
 #endif

@@ -53,6 +53,12 @@ ENGINE_API ENGINE_NODISCARD EngineResult host_viewport_zoom(
     HostViewport *viewport,
     float zoom_factor);
 
+ENGINE_API ENGINE_NODISCARD EngineResult host_viewport_set_camera(
+    HostViewport *viewport,
+    float cam_x,
+    float cam_y,
+    float zoom);
+
 ENGINE_API uint32_t host_viewport_get_width(
     const HostViewport *viewport);
 
