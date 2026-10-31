@@ -9,19 +9,18 @@ namespace GameEngine.Editor.Views;
 
 public static class GizmoRenderer
 {
-    private static readonly Brush RedBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68));
-    private static readonly Brush GreenBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129));
-    private static readonly Brush BlueBrush = new SolidColorBrush(Color.FromRgb(59, 130, 246));
-    private static readonly Brush YellowBrush = new SolidColorBrush(Color.FromRgb(245, 158, 11));
-    private static readonly Brush CyanBrush = new SolidColorBrush(Color.FromRgb(56, 189, 248));
+    private static readonly Brush RedBrush = Mesh3DRenderer.GetBrush(239, 68, 68);
+    private static readonly Brush GreenBrush = Mesh3DRenderer.GetBrush(16, 185, 129);
+    private static readonly Brush BlueBrush = Mesh3DRenderer.GetBrush(59, 130, 246);
+    private static readonly Brush YellowBrush = Mesh3DRenderer.GetBrush(245, 158, 11);
+    private static readonly Brush CyanBrush = Mesh3DRenderer.GetBrush(56, 189, 248);
     private static readonly Brush WhiteBrush = Brushes.White;
 
     public static bool GetEntityScreenCenter(MainViewModel vm, Entity ent, double width, double height, out double ex, out double ey)
     {
         if (vm.Is3DMode)
         {
-            float camDist = 10.0f / Math.Clamp(vm.CameraZoom, 0.25f, 4.0f);
-            var camPos = new System.Numerics.Vector3(vm.CameraX, vm.CameraY + 2.0f, -camDist);
+            var camPos = Mesh3DRenderer.GetSceneCamera3DPosition(vm.CameraX, vm.CameraY, vm.CameraZoom, vm.CameraYaw, vm.CameraPitch);
             var vp = Mesh3DRenderer.ComputeViewMatrix(camPos, vm.CameraYaw, vm.CameraPitch)
                 * Mesh3DRenderer.ComputeProjectionMatrix(60.0f, (float)(width / Math.Max(1.0, height)), 0.1f, 1000.0f);
             var worldPos = new System.Numerics.Vector3(ent.Transform.PositionX, ent.Transform.PositionY, ent.Transform.PositionZ);
@@ -100,7 +99,7 @@ public static class GizmoRenderer
         var quad = new Rectangle
         {
             Width = 14, Height = 14,
-            Fill = new SolidColorBrush(Color.FromArgb(80, 56, 189, 248)),
+            Fill = Mesh3DRenderer.GetBrush(80, 56, 189, 248),
             Stroke = CyanBrush, StrokeThickness = 1, IsHitTestVisible = false
         };
         Canvas.SetLeft(quad, ex + 6);
@@ -121,14 +120,14 @@ public static class GizmoRenderer
         {
             Width = radius * 2.0, Height = radius * 2.0,
             Stroke = CyanBrush, StrokeThickness = 2.2,
-            Fill = new SolidColorBrush(Color.FromArgb(24, 56, 189, 248)),
+            Fill = Mesh3DRenderer.GetBrush(24, 56, 189, 248),
             IsHitTestVisible = false
         };
         Canvas.SetLeft(outerRing, ex - radius);
         Canvas.SetTop(outerRing, ey - radius);
         canvas.Children.Add(outerRing);
 
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + radius, Y2 = ey, Stroke = new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), StrokeThickness = 1.2, StrokeDashArray = new DoubleCollection { 2, 2 }, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + radius, Y2 = ey, Stroke = Mesh3DRenderer.GetBrush(90, 255, 255, 255), StrokeThickness = 1.2, StrokeDashArray = new DoubleCollection { 2, 2 }, IsHitTestVisible = false });
 
         double rad = -angleDeg * (Math.PI / 180.0);
         double hx = ex + Math.Cos(rad) * radius;
@@ -143,7 +142,7 @@ public static class GizmoRenderer
 
         var badge = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(225, 20, 20, 24)),
+            Background = Mesh3DRenderer.GetBrush(225, 20, 20, 24),
             BorderBrush = YellowBrush, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 2, 6, 2),
             Child = new TextBlock { Text = $"⟳ {angleDeg:F1}°", Foreground = YellowBrush, FontSize = 10, FontWeight = FontWeights.Bold },
@@ -193,8 +192,8 @@ public static class GizmoRenderer
         {
             Width = w,
             Height = h,
-            Fill = new SolidColorBrush(Color.FromArgb(40, 33, 150, 243)),
-            Stroke = new SolidColorBrush(Color.FromRgb(33, 150, 243)),
+            Fill = Mesh3DRenderer.GetBrush(40, 33, 150, 243),
+            Stroke = Mesh3DRenderer.GetBrush(33, 150, 243),
             StrokeThickness = 1.0,
             StrokeDashArray = new DoubleCollection { 3, 2 },
             IsHitTestVisible = false

@@ -61,7 +61,7 @@
             <Canvas x:Name="GizmoCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False" />
             <Canvas x:Name="GameCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Visibility="Collapsed" Background="Transparent" />
 
-            <Border x:Name="SimBanner" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" Background="#1D4ED8" CornerRadius="4" Padding="14,4" Visibility="Collapsed">
+            <Border x:Name="SimBanner" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" Background="#1D4ED8" CornerRadius="4" Padding="14,4" Visibility="Collapsed" IsHitTestVisible="False">
                 <StackPanel Orientation="Horizontal">
                     <Ellipse Width="6" Height="6" Fill="#93C5FD" Margin="0,0,6,0" VerticalAlignment="Center"/>
                     <TextBlock Text="C17 ENGINE SIMULATION ACTIVE" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="10"/>

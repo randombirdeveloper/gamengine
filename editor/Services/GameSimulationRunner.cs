@@ -89,12 +89,12 @@ public sealed class GameSimulationRunner
     }
 
     public void HandleKeyUp(Key inputKey) => _keys.Remove(inputKey);
-    public void HandleMouseMove(Point cur, Point delta, double sw, double sh, bool rightButtonDown) { if (IsRunning && _is3DScene) FpsSimulationHandler.HandleMouseMove(_fpsState, delta, rightButtonDown); }
+    public void HandleMouseMove(Point cur, Point delta, double sw, double sh, bool rightButtonDown) { if (IsRunning && _is3DScene) FpsSimulationHandler.HandleMouseMove(_fpsState, delta, rightButtonDown, cur, sw, sh); }
 
     public void HandleAttack(bool isRanged, Point mouseWorld)
     {
         if (!IsRunning || _hero == null || _scene == null) return;
-        if (_is3DScene) { if (isRanged) _fpsState.IsAds = !_fpsState.IsAds; else FpsSimulationHandler.FireWeapon(_fpsState, _scene, _hero, _texts, ref _gold); return; }
+        if (_is3DScene) { if (isRanged) { _fpsState.IsAdsKeyToggled = !_fpsState.IsAds; _fpsState.IsAds = _fpsState.IsAdsKeyToggled; } else FpsSimulationHandler.FireWeapon(_fpsState, _scene, _hero, _texts, ref _gold); return; }
         DungeonSimulationHandler.HandleAttack(_scene, _hero, _arrows, _texts, ref _ammo, ref _gold, ref _potions, _weaponTier, isRanged, mouseWorld);
     }
 

@@ -171,12 +171,8 @@ public static class Mesh3DRenderer
             for (int t = 0; t < clipCount - 2; t++)
             {
                 Vector3 p0 = clipped[0], p1 = clipped[t + 1], p2 = clipped[t + 2];
-                if (!ProjectToScreen(p0, viewProjectionMatrix, screenWidth, screenHeight, out Point sA, out _) ||
-                    !ProjectToScreen(p1, viewProjectionMatrix, screenWidth, screenHeight, out Point sB, out _) ||
-                    !ProjectToScreen(p2, viewProjectionMatrix, screenWidth, screenHeight, out Point sC, out _)) continue;
-                if (Math.Max(sA.X, Math.Max(sB.X, sC.X)) < 0 || Math.Min(sA.X, Math.Min(sB.X, sC.X)) > screenWidth ||
-                    Math.Max(sA.Y, Math.Max(sB.Y, sC.Y)) < 0 || Math.Min(sA.Y, Math.Min(sB.Y, sC.Y)) > screenHeight) continue;
-
+                if (!ProjectToScreen(p0, viewProjectionMatrix, screenWidth, screenHeight, out Point sA, out _) || !ProjectToScreen(p1, viewProjectionMatrix, screenWidth, screenHeight, out Point sB, out _) || !ProjectToScreen(p2, viewProjectionMatrix, screenWidth, screenHeight, out Point sC, out _)) continue;
+                if (Math.Max(sA.X, Math.Max(sB.X, sC.X)) < 0 || Math.Min(sA.X, Math.Min(sB.X, sC.X)) > screenWidth || Math.Max(sA.Y, Math.Max(sB.Y, sC.Y)) < 0 || Math.Min(sA.Y, Math.Min(sB.Y, sC.Y)) > screenHeight) continue;
                 triangleList.Add(new ProjectedTriangle { ScreenPointA = sA, ScreenPointB = sB, ScreenPointC = sC, DepthZ = Vector3.DistanceSquared(cameraPosition, (p0 + p1 + p2) * (1.0f / 3.0f)), ShadedColor = shadedColor, IsWireframe = isWireframe, SourceEntity = entity });
             }
         }
@@ -223,18 +219,16 @@ public static class Mesh3DRenderer
         return Matrix4x4.CreateScale(transform.ScaleX, transform.ScaleY, transform.ScaleZ) * Matrix4x4.CreateFromQuaternion(q) * Matrix4x4.CreateTranslation(transform.PositionX, transform.PositionY, transform.PositionZ);
     }
 
-    public static Matrix4x4 ComputeViewMatrix(Vector3 cameraPosition, float yawDegrees, float pitchDegrees) =>
-        Matrix4x4.CreateLookAt(cameraPosition, cameraPosition + GetCameraForward(yawDegrees, pitchDegrees), Vector3.UnitY);
-
-    public static Matrix4x4 ComputeProjectionMatrix(float fieldOfViewDegrees, float aspectRatio, float nearPlane, float farPlane) =>
-        Matrix4x4.CreatePerspectiveFieldOfView(fieldOfViewDegrees * (MathF.PI / 180.0f), MathF.Max(0.1f, aspectRatio), nearPlane, farPlane);
+    public static Matrix4x4 ComputeViewMatrix(Vector3 cameraPosition, float yawDegrees, float pitchDegrees) => Matrix4x4.CreateLookAt(cameraPosition, cameraPosition + GetCameraForward(yawDegrees, pitchDegrees), Vector3.UnitY);
+    public static Matrix4x4 ComputeProjectionMatrix(float fieldOfViewDegrees, float aspectRatio, float nearPlane, float farPlane) => Matrix4x4.CreatePerspectiveFieldOfView(fieldOfViewDegrees * (MathF.PI / 180.0f), MathF.Max(0.1f, aspectRatio), nearPlane, farPlane);
 
     private static void DrawPerspectiveGrid(Canvas canvas, Vector3 camPos, Vector3 camFwd, Matrix4x4 vp, double sw, double sh)
     {
-        for (int i = -10; i <= 10; i++)
+        const int gridExtent = 10; const float gridSpacing = 2.0f;
+        for (int i = -gridExtent; i <= gridExtent; i++)
         {
-            AddClippedGridLine(canvas, new(-20.0f, 0.0f, i * 2.0f), new(20.0f, 0.0f, i * 2.0f), camPos, camFwd, vp, sw, sh, i == 0 ? 1.5 : 0.8);
-            AddClippedGridLine(canvas, new(i * 2.0f, 0.0f, -20.0f), new(i * 2.0f, 0.0f, 20.0f), camPos, camFwd, vp, sw, sh, i == 0 ? 1.5 : 0.8);
+            AddClippedGridLine(canvas, new(-gridExtent * gridSpacing, 0.0f, i * gridSpacing), new(gridExtent * gridSpacing, 0.0f, i * gridSpacing), camPos, camFwd, vp, sw, sh, i == 0 ? 1.5 : 0.8);
+            AddClippedGridLine(canvas, new(i * gridSpacing, 0.0f, -gridExtent * gridSpacing), new(i * gridSpacing, 0.0f, gridExtent * gridSpacing), camPos, camFwd, vp, sw, sh, i == 0 ? 1.5 : 0.8);
         }
     }
 
@@ -242,8 +236,7 @@ public static class Mesh3DRenderer
     {
         float da = Vector3.Dot(a - camPos, camFwd) - 0.15f, db = Vector3.Dot(b - camPos, camFwd) - 0.15f;
         if (da < 0.0f && db < 0.0f) return;
-        if (da < 0.0f) a = Vector3.Lerp(a, b, da / (da - db));
-        else if (db < 0.0f) b = Vector3.Lerp(a, b, da / (da - db));
+        if (da < 0.0f) a = Vector3.Lerp(a, b, da / (da - db)); else if (db < 0.0f) b = Vector3.Lerp(a, b, da / (da - db));
         if (ProjectToScreen(a, vp, sw, sh, out Point pa, out _) && ProjectToScreen(b, vp, sw, sh, out Point pb, out _)) RentLine(canvas, pa.X, pa.Y, pb.X, pb.Y, GridBrush, thickness);
     }
 
@@ -280,7 +273,8 @@ public static class Mesh3DRenderer
             if (face.VertexIndexA >= mesh.Vertices.Count || face.VertexIndexB >= mesh.Vertices.Count || face.VertexIndexC >= mesh.Vertices.Count) continue;
             var va = mesh.Vertices[face.VertexIndexA]; var vb = mesh.Vertices[face.VertexIndexB]; var vc = mesh.Vertices[face.VertexIndexC];
             Vector3 pA = new(va.PositionX, va.PositionY, va.PositionZ), pB = new(vb.PositionX, vb.PositionY, vb.PositionZ), pC = new(vc.PositionX, vc.PositionY, vc.PositionZ);
-            Vector3 v0 = Vector3.Transform(pA, world), v1 = Vector3.Transform(pB, world), v2 = Vector3.Transform(pC, world), n = Vector3.TransformNormal(new Vector3(face.NormalX, face.NormalY, face.NormalZ), world);
+            Vector3 v0 = Vector3.Transform(pA, world), v1 = Vector3.Transform(pB, world), v2 = Vector3.Transform(pC, world);
+            Vector3 n = Vector3.TransformNormal(new Vector3(face.NormalX, face.NormalY, face.NormalZ), world);
             if (Vector3.Dot(n, -(v0 + v1 + v2) * (1.0f / 3.0f)) <= 0.0f) continue;
             if (!ProjectToScreen(pA, mvp, sw, sh, out Point s0, out float d0) || !ProjectToScreen(pB, mvp, sw, sh, out Point s1, out float d1) || !ProjectToScreen(pC, mvp, sw, sh, out Point s2, out float d2)) continue;
             float diff = Math.Clamp(0.35f + (0.65f * MathF.Max(0.0f, Vector3.Dot(Vector3.Normalize(n), lightDir))), 0.35f, 1.0f);
@@ -294,7 +288,8 @@ public static class Mesh3DRenderer
     {
         if (string.IsNullOrEmpty(hex)) return Color.FromRgb(180, 180, 180);
         string c = hex.Trim().TrimStart('#');
-        if (c.Length == 6 && byte.TryParse(c[..2], System.Globalization.NumberStyles.HexNumber, null, out byte r) && byte.TryParse(c.Substring(2, 2), System.Globalization.NumberStyles.HexNumber, null, out byte g) && byte.TryParse(c.Substring(4, 2), System.Globalization.NumberStyles.HexNumber, null, out byte b)) return Color.FromRgb(r, g, b);
+        if (c.Length == 6 && byte.TryParse(c[..2], System.Globalization.NumberStyles.HexNumber, null, out byte r) && byte.TryParse(c.Substring(2, 2), System.Globalization.NumberStyles.HexNumber, null, out byte g) && byte.TryParse(c.Substring(4, 2), System.Globalization.NumberStyles.HexNumber, null, out byte b))
+            return Color.FromRgb(r, g, b);
         return Color.FromRgb(180, 180, 180);
     }
 }
