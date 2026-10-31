@@ -183,7 +183,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         string gameTitle = !string.IsNullOrWhiteSpace(CurrentManifest?.ProjectName) ? CurrentManifest.ProjectName : (!string.IsNullOrWhiteSpace(ActiveScene.Name) ? ActiveScene.Name : "AetherGame");
         string distDir = Path.Combine(_workspaceRoot, "dist", "GameBuild");
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, gameTitle);
-        ExportPresetService.GenerateWebAssemblyBundle(_workspaceRoot, Path.Combine(_workspaceRoot, "dist", "WebGL"), "MyAwesomeGame");
+        string webOutDir = Path.Combine(_workspaceRoot, "dist", "WebGL");
+        ExportPresetService.GenerateWebAssemblyBundle(_workspaceRoot, webOutDir, gameTitle);
+        if (!string.Equals(gameTitle, "MyAwesomeGame", StringComparison.OrdinalIgnoreCase)) ExportPresetService.GenerateWebAssemblyBundle(_workspaceRoot, webOutDir, "MyAwesomeGame");
         IsBuilding = false; BuildStatus = success ? "Derleme Başarıyla Tamamlandı!" : "Derleme Başarısız Oldu!";
         new BuildResultDialog(success, gameTitle, Path.Combine(distDir, $"{gameTitle}.exe")).ShowDialog();
     }

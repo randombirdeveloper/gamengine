@@ -257,43 +257,43 @@ public static class DungeonSimulationHandler
     {
         var rng = Random.Shared;
         bool isDungeon = !string.Equals(scene.GameModule, "platformer", StringComparison.OrdinalIgnoreCase);
-        float scaleMultiplier = 1.0f + 0.15f * (level - 1);
+        float mult = 1.0f + 0.15f * Math.Max(0, level - 1);
         foreach (var entity in scene.RootEntities)
         {
+            bool isSecret = entity.Name.Contains("Secret", StringComparison.OrdinalIgnoreCase);
             if (entity.GetComponent<EnemyComponent>() is { } enemy)
             {
-                entity.IsActive = true; enemy.Health = (int)(enemy.MaxHealth * scaleMultiplier);
-                enemy.AttackDamage = (int)(enemy.AttackDamage * scaleMultiplier); enemy.GoldDrop = (int)(enemy.GoldDrop * scaleMultiplier);
+                entity.IsActive = true;
+                int baseDmg = enemy.EnemyType == "Boss" ? 36 : (enemy.EnemyType == "Orc" ? 22 : (enemy.EnemyType == "Archer" ? 16 : (enemy.EnemyType == "Skeleton" ? 15 : 11)));
+                int baseGold = enemy.EnemyType == "Boss" ? 300 : (enemy.EnemyType == "Orc" ? 70 : (enemy.EnemyType == "Archer" ? 45 : (enemy.EnemyType == "Skeleton" ? 38 : 28)));
+                enemy.Health = (int)(enemy.MaxHealth * mult);
+                enemy.AttackDamage = (int)(baseDmg * mult);
+                enemy.GoldDrop = (int)(baseGold * mult);
                 if (isDungeon)
                 {
-                    entity.Transform.PositionX = enemy.EnemyType == "Boss" ? rng.Next(135, 220) : (rng.Next(0, 2) == 0 ? rng.Next(-210, -75) : rng.Next(85, 215));
-                    entity.Transform.PositionY = enemy.EnemyType == "Boss" ? rng.Next(-200, -135) : rng.Next(-190, 140);
+                    entity.Transform.PositionX = enemy.EnemyType == "Boss" ? rng.Next(150, 235) : (rng.Next(0, 2) == 0 ? rng.Next(-250, -135) : rng.Next(135, 250));
+                    entity.Transform.PositionY = enemy.EnemyType == "Boss" ? rng.Next(-195, -135) : rng.Next(-160, 145);
                 }
             }
             if (entity.GetComponent<ChestComponent>() is { } chest)
             {
                 entity.IsActive = true; chest.IsOpened = false;
-                if (isDungeon && !entity.Name.Contains("Boss", StringComparison.OrdinalIgnoreCase))
+                if (isDungeon && !isSecret && !entity.Name.Contains("Boss", StringComparison.OrdinalIgnoreCase))
                 {
-                    entity.Transform.PositionX = rng.Next(0, 2) == 0 ? rng.Next(-205, -90) : rng.Next(95, 210);
-                    entity.Transform.PositionY = rng.Next(-180, 135);
+                    entity.Transform.PositionX = rng.Next(0, 2) == 0 ? rng.Next(-250, -135) : rng.Next(135, 250);
+                    entity.Transform.PositionY = rng.Next(-155, 145);
                 }
             }
             if (entity.GetComponent<GoldPickupComponent>() is { } goldPickup)
             {
                 entity.IsActive = true; goldPickup.IsCollected = false;
-                if (isDungeon)
+                if (isDungeon && !isSecret)
                 {
-                    entity.Transform.PositionX = rng.Next(0, 2) == 0 ? rng.Next(-195, -55) : rng.Next(55, 200);
-                    entity.Transform.PositionY = rng.Next(-180, 135);
+                    entity.Transform.PositionX = rng.Next(0, 2) == 0 ? rng.Next(-245, -135) : rng.Next(135, 245);
+                    entity.Transform.PositionY = rng.Next(-160, 145);
                 }
             }
             if (entity.GetComponent<DestructibleWallComponent>() is { } wall) { entity.IsActive = true; wall.Health = wall.MaxHealth; }
-            if (isDungeon && entity.Name.Contains("Wall_Divider", StringComparison.OrdinalIgnoreCase))
-            {
-                entity.Transform.PositionX = entity.Name.EndsWith("1", StringComparison.Ordinal) ? rng.Next(-100, -50) : rng.Next(55, 110);
-                entity.Transform.PositionY = rng.Next(-65, 45);
-            }
         }
     }
 }

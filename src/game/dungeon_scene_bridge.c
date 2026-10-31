@@ -245,7 +245,7 @@ static void iterate_entity_blocks(const char *json_text, size_t text_length, Dun
 EngineResult dungeon_scene_bridge_apply_text(DungeonGame *game, const char *json_text, size_t text_length)
 {
     if (game == NULL || json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    if (slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_LOWER)) { return dungeon_game_restart(game, game->playthrough_seed); }
+    if (slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_LOWER) || slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_TILEMAP)) { return dungeon_game_restart(game, game->playthrough_seed); }
     engine_result_ignore(dungeon_matrix_clear(&game->matrix, DUNGEON_TILE_WALL));
     fill_world_rect(&game->matrix, DUNGEON_SCENE_CENTER_X - DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y - DUNGEON_SCENE_ROOM_HALF_H, DUNGEON_SCENE_CENTER_X + DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y + DUNGEON_SCENE_ROOM_HALF_H, DUNGEON_TILE_FLOOR);
     engine_result_ignore(dungeon_enemy_pool_init(&game->enemies));

@@ -175,10 +175,11 @@ public partial class App : Application
 
             string webHtml = ExportPresetService.GenerateWebAssemblyBundle(rootDir, Path.Combine(rootDir, "dist", "WebGL"), "MyAwesomeGame");
             string webJs = File.ReadAllText(Path.Combine(rootDir, "dist", "WebGL", "MyAwesomeGame.js"));
-            if (!File.Exists(webHtml) || !webJs.Contains("applySeedLayout") || !webJs.Contains("doMeleeAttack") || !webJs.Contains("doInteract"))
-                throw new InvalidOperationException("WebAssembly bundle did not include full game runtime and dynamic seed generator.");
+            if (!File.Exists(webHtml) || !webJs.Contains("dungeonGrid") || !webJs.Contains("carveCorridor") || !webJs.Contains("drawKnight") || !webJs.Contains("drawDungeonEnemy") || !webJs.Contains("revealMinimap"))
+                throw new InvalidOperationException("WebAssembly bundle did not include 32x32 procedural dungeon matrix, pixel-art sprites, and Fog-of-War minimap.");
             var dScene = DungeonLevelBuilder.BuildDungeonLevel();
             var gob = dScene.FindEntity("Enemy_Goblin_Scout") ?? throw new InvalidOperationException("Enemy_Goblin_Scout missing");
+            var secChest = dScene.FindEntity("Chest_Mystic_SecretVault") ?? throw new InvalidOperationException("Chest_Mystic_SecretVault missing");
             float gx0 = gob.Transform.PositionX, gy0 = gob.Transform.PositionY;
             bool seedChanged = false;
             for (int attempt = 0; attempt < 5; attempt++)
@@ -186,8 +187,13 @@ public partial class App : Application
                 DungeonSimulationHandler.RespawnLevel(dScene, 1);
                 if (Math.Abs(gob.Transform.PositionX - gx0) > 0.1f || Math.Abs(gob.Transform.PositionY - gy0) > 0.1f) { seedChanged = true; break; }
             }
-            if (!seedChanged) throw new InvalidOperationException("Dungeon RespawnLevel failed to randomize coordinates across seeds.");
-            Console.WriteLine("[PASS] 11. WebAssembly full runtime bundle (dist/WebGL) & procedural dungeon seed randomization verified.");
+            DungeonSimulationHandler.RespawnLevel(dScene, 3);
+            int dmgFirst = gob.GetComponent<EnemyComponent>()!.AttackDamage;
+            DungeonSimulationHandler.RespawnLevel(dScene, 3);
+            int dmgSecond = gob.GetComponent<EnemyComponent>()!.AttackDamage;
+            if (!seedChanged || dmgFirst != dmgSecond || secChest.Transform.PositionY < 200.0f)
+                throw new InvalidOperationException("Dungeon RespawnLevel failed seed randomization, stat stability, or secret vault preservation.");
+            Console.WriteLine("[PASS] 11. WebAssembly 32x32 procedural runtime bundle (dist/WebGL), pixel-art sprites & seed randomization verified.");
 
             var b1 = Mesh3DRenderer.GetBrush(255, 56, 189, 248);
             var b2 = Mesh3DRenderer.GetBrush(255, 56, 189, 248);

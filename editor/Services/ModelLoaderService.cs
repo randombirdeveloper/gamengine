@@ -127,15 +127,23 @@ public static class ModelLoaderService
 
     private static void ComputeFaceNormals(MeshData mesh)
     {
+        float cx = (mesh.MinX + mesh.MaxX) * 0.5f, cy = (mesh.MinY + mesh.MaxY) * 0.5f, cz = (mesh.MinZ + mesh.MaxZ) * 0.5f;
+        bool isRadialClosed = mesh.Name is "Cube" or "Sphere" or "Cylinder";
         foreach (var face in mesh.Faces)
         {
             if (face.VertexIndexA >= mesh.Vertices.Count || face.VertexIndexB >= mesh.Vertices.Count || face.VertexIndexC >= mesh.Vertices.Count) continue;
             var a = mesh.Vertices[face.VertexIndexA]; var b = mesh.Vertices[face.VertexIndexB]; var c = mesh.Vertices[face.VertexIndexC];
             float e1x = b.PositionX - a.PositionX, e1y = b.PositionY - a.PositionY, e1z = b.PositionZ - a.PositionZ;
             float e2x = c.PositionX - a.PositionX, e2y = c.PositionY - a.PositionY, e2z = c.PositionZ - a.PositionZ;
-            float nx = (e1y * e2z) - (e1z * e2y), ny = (e1z * e2x) - (e1x * e2z), nz = (e1x * e2y) - (e1y * e2x);
+            float nx = (e2y * e1z) - (e2z * e1y), ny = (e2z * e1x) - (e2x * e1z), nz = (e2x * e1y) - (e2y * e1x);
             float len = MathF.Sqrt((nx * nx) + (ny * ny) + (nz * nz));
-            if (len > 0.0001f) { face.NormalX = nx / len; face.NormalY = ny / len; face.NormalZ = nz / len; }
+            if (len > 0.0001f)
+            {
+                nx /= len; ny /= len; nz /= len;
+                if (isRadialClosed && (nx * (((a.PositionX + b.PositionX + c.PositionX) / 3.0f) - cx) + ny * (((a.PositionY + b.PositionY + c.PositionY) / 3.0f) - cy) + nz * (((a.PositionZ + b.PositionZ + c.PositionZ) / 3.0f) - cz)) < 0.0f)
+                { nx = -nx; ny = -ny; nz = -nz; }
+                face.NormalX = nx; face.NormalY = ny; face.NormalZ = nz;
+            }
         }
     }
 

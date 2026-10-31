@@ -33,5 +33,6 @@
 
 #define TEST_BRIDGE_SEED_ALT ((uint64_t)9999ULL)
 #define TEST_BRIDGE_JSON_PROC_DUNGEON "{\"Name\":\"DungeonCrawl_Level1\",\"GameModule\":\"dungeon\",\"Entities\":[]}"
+#define TEST_BRIDGE_JSON_TILEMAP_DUNGEON "{\"Name\":\"DungeonCrawl_Level1\",\"Entities\":[{\"Name\":\"Dungeon_Tilemap\"}]}"
 
 #endif
