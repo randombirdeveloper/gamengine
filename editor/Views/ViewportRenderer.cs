@@ -209,22 +209,36 @@ public static class ViewportRenderer
 
     private static void DrawSpriteOrPlatformEntity(Canvas canvas, Entity ent, double ex, double ey, double zoom, bool isSelected)
     {
-        bool isPlatform = ent.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase);
-        double ew = Math.Clamp(32.0 * ent.Transform.ScaleX * zoom, 28.0, 500.0);
-        double eh = Math.Clamp(32.0 * ent.Transform.ScaleY * zoom, 16.0, 200.0);
+        var col = ent.GetComponent<ColliderComponent>();
+        var sprite = ent.GetComponent<SpriteRendererComponent>();
+        bool isPlatform = ent.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase)
+            || ent.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase)
+            || ent.Name.Contains("Platform", StringComparison.OrdinalIgnoreCase)
+            || ent.Name.Contains("Wall", StringComparison.OrdinalIgnoreCase)
+            || (sprite?.TexturePath?.Contains("tiles", StringComparison.OrdinalIgnoreCase) ?? false)
+            || (sprite?.TexturePath?.Contains("wall", StringComparison.OrdinalIgnoreCase) ?? false);
+        double baseW = (col != null && col.SizeX > 32.0f) ? col.SizeX : (col?.SizeX ?? 32.0f) * Math.Max(0.2, ent.Transform.ScaleX);
+        double baseH = (col != null && col.SizeY > 32.0f) ? col.SizeY : (col?.SizeY ?? 32.0f) * Math.Max(0.2, ent.Transform.ScaleY);
+        double ew = Math.Clamp(baseW * zoom, 20.0, 800.0);
+        double eh = Math.Clamp(baseH * zoom, 16.0, 400.0);
         var container = new Border { Width = ew, Height = eh, CornerRadius = new CornerRadius(3), Tag = ent };
 
         if (isPlatform)
         {
             container.Background = new SolidColorBrush(Color.FromRgb(24, 32, 44));
-            container.BorderBrush = new SolidColorBrush(Color.FromRgb(45, 58, 76));
-            container.BorderThickness = new Thickness(1);
+            container.BorderBrush = isSelected ? SelectionCyan : new SolidColorBrush(Color.FromRgb(45, 58, 76));
+            container.BorderThickness = new Thickness(isSelected ? 2 : 1);
             container.Child = new Border { Height = 3, Background = new SolidColorBrush(Color.FromRgb(34, 197, 94)), VerticalAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(2, 2, 0, 0) };
         }
         else
         {
-            bool isPlayer = ent.Tag == "Player" || ent.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase);
-            container.Background = isPlayer ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : new SolidColorBrush(Color.FromRgb(30, 41, 59));
+            bool isPlayer = ent.Tag == "Player" || ent.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase);
+            Color bg = isPlayer ? Color.FromRgb(37, 99, 235) : Color.FromRgb(30, 41, 59);
+            if (sprite != null && !string.IsNullOrEmpty(sprite.ColorHex) && !string.Equals(sprite.ColorHex, "#FFFFFF", StringComparison.OrdinalIgnoreCase))
+            {
+                try { var c = (Color)ColorConverter.ConvertFromString(sprite.ColorHex); bg = Color.FromArgb(190, c.R, c.G, c.B); } catch { }
+            }
+            container.Background = new SolidColorBrush(bg);
             container.BorderBrush = isSelected ? SelectionCyan : (isPlayer ? new SolidColorBrush(Color.FromRgb(96, 165, 250)) : new SolidColorBrush(Color.FromRgb(71, 85, 105)));
             container.BorderThickness = new Thickness(isSelected ? 2 : 1);
             container.Child = new TextBlock { Text = isPlayer ? "HERO" : ent.IconBadge, FontSize = 9, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };

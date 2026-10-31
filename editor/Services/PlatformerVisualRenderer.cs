@@ -15,9 +15,11 @@ public static class PlatformerVisualRenderer
         Canvas.SetTop(shadow, hy + 16);
         canvas.Children.Add(shadow);
 
-        if (!hero.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase))
+        var sprite = hero.GetComponent<SpriteRendererComponent>();
+        bool isMario = hero.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase)
+            || (sprite?.TexturePath?.Contains("mario", StringComparison.OrdinalIgnoreCase) ?? false);
+        if (!isMario)
         {
-            var sprite = hero.GetComponent<SpriteRendererComponent>();
             Color bodyColor = Color.FromRgb(56, 189, 248);
             if (sprite != null && !string.IsNullOrEmpty(sprite.ColorHex) && !string.Equals(sprite.ColorHex, "#FFFFFF", StringComparison.OrdinalIgnoreCase))
             {

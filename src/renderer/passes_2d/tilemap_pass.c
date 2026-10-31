@@ -233,6 +233,9 @@ ENGINE_NODISCARD EngineResult tilemap_pass_execute(
         res = render_queue_get(ctx->queue, i, &cmd);
         if (engine_result_is_error(res)) return res;
         uint32_t chunk_idx = (uint32_t)(uintptr_t)cmd.user_data;
+        if (chunk_idx >= comp->chunks_x * comp->chunks_y) {
+            continue;
+        }
         bool dirty = false;
         engine_result_ignore(tilemap_component_is_chunk_dirty(comp, chunk_idx, &dirty));
         if (dirty) {

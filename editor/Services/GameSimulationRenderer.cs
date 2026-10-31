@@ -101,7 +101,8 @@ public static class GameSimulationRenderer
 
     private static void RenderDungeonEntity(Canvas canvas, Entity entity, double sx, double sy, float pulse)
     {
-        if (entity.Name.Contains("Portal"))
+        var sprite = entity.GetComponent<SpriteRendererComponent>();
+        if (entity.Name.Contains("Portal", StringComparison.OrdinalIgnoreCase) || entity.Tag == "Portal" || (sprite?.TexturePath?.Contains("portal", StringComparison.OrdinalIgnoreCase) ?? false))
         {
             byte glow = (byte)(180 + MathF.Sin(pulse) * 60);
             var portal = new Ellipse { Width = 44, Height = 44, Fill = new SolidColorBrush(Color.FromArgb(glow, 56, 189, 248)), Stroke = new SolidColorBrush(Color.FromRgb(245, 158, 11)), StrokeThickness = 3 };
@@ -125,11 +126,15 @@ public static class GameSimulationRenderer
         {
             DungeonBlockRenderer.RenderDungeonEnemySprite(canvas, enemyComp, sx, sy); return;
         }
-        var col = entity.GetComponent<ColliderComponent>();
-        if (col != null || entity.Name.Contains("Wall") || entity.Name.Contains("Floor"))
+        if (entity.HasComponent<GoldPickupComponent>())
         {
-            float pw = (col?.SizeX ?? 120.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);
-            float ph = (col?.SizeY ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleY);
+            PlatformerVisualRenderer.RenderCoin(canvas, sx, sy); return;
+        }
+        var col = entity.GetComponent<ColliderComponent>();
+        if (col != null || entity.Name.Contains("Wall", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase))
+        {
+            float pw = (col != null && col.SizeX > 32.0f) ? col.SizeX : (col?.SizeX ?? 120.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);
+            float ph = (col != null && col.SizeY > 32.0f) ? col.SizeY : (col?.SizeY ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleY);
             DungeonBlockRenderer.RenderBrickWallBlock(canvas, sx, sy, pw, ph);
         }
     }
@@ -137,17 +142,18 @@ public static class GameSimulationRenderer
     private static void RenderPlatformerOrGenericEntity(Canvas canvas, Entity entity, double sx, double sy)
     {
         var col = entity.GetComponent<ColliderComponent>();
-        float pw = (col?.SizeX ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);
-        float ph = (col?.SizeY ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleY);
-
-        if (entity.Name.Contains("WarpPipe")) { PlatformerVisualRenderer.RenderPipe(canvas, sx, sy, pw, ph); return; }
-        if (entity.Name.Contains("QuestionBlock")) { PlatformerVisualRenderer.RenderQuestionBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
-        if (entity.Name.Contains("BrickBlock")) { PlatformerVisualRenderer.RenderBrickBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
-        if (entity.Name.Contains("Coin")) { PlatformerVisualRenderer.RenderCoin(canvas, sx, sy); return; }
-        if (entity.Name.Contains("Ground") || entity.Name.Contains("Floor")) { PlatformerVisualRenderer.RenderGround(canvas, sx, sy, pw, ph); return; }
-        if (entity.Name.Contains("Goomba")) { PlatformerVisualRenderer.RenderGoomba(canvas, sx, sy); return; }
-
         var sprite = entity.GetComponent<SpriteRendererComponent>();
+        float pw = (col != null && col.SizeX > 32.0f) ? col.SizeX : (col?.SizeX ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleX);
+        float ph = (col != null && col.SizeY > 32.0f) ? col.SizeY : (col?.SizeY ?? 32.0f) * MathF.Max(0.1f, entity.Transform.ScaleY);
+        string tex = sprite?.TexturePath ?? string.Empty;
+
+        if (entity.Name.Contains("WarpPipe", StringComparison.OrdinalIgnoreCase) || tex.Contains("pipe", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderPipe(canvas, sx, sy, pw, ph); return; }
+        if (entity.Name.Contains("QuestionBlock", StringComparison.OrdinalIgnoreCase) || tex.Contains("block_question", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderQuestionBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
+        if (entity.Name.Contains("BrickBlock", StringComparison.OrdinalIgnoreCase) || tex.Contains("block_brick", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderBrickBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
+        if (entity.HasComponent<GoldPickupComponent>() || entity.Name.Contains("Coin", StringComparison.OrdinalIgnoreCase) || tex.Contains("coin", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderCoin(canvas, sx, sy); return; }
+        if (entity.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || tex.Contains("tiles_ground", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderGround(canvas, sx, sy, pw, ph); return; }
+        if (entity.HasComponent<EnemyComponent>() || entity.Name.Contains("Goomba", StringComparison.OrdinalIgnoreCase) || tex.Contains("goomba", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderGoomba(canvas, sx, sy); return; }
+
         Color rectColor = Color.FromRgb(100, 116, 139);
         if (sprite != null && !string.IsNullOrEmpty(sprite.ColorHex))
         {

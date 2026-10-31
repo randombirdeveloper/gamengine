@@ -59,6 +59,9 @@ void ecs_command_buffer_clear(EcsCommandBuffer *cmd)
 
 static EngineResult ensure_capacity(EcsCommandBuffer *cmd, size_t needed)
 {
+    if (needed > (SIZE_MAX - cmd->size)) {
+        return ENGINE_RESULT_ERR_OUT_OF_MEMORY;
+    }
     if (cmd->size + needed <= cmd->capacity) {
         return ENGINE_RESULT_OK;
     }
@@ -87,6 +90,8 @@ EngineResult ecs_command_buffer_spawn(
     if (cmd == NULL || out_entity == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    out_entity->index = ECS_INVALID_INDEX;
+    out_entity->generation = ECS_INITIAL_GENERATION;
     EngineResult res = ensure_capacity(cmd, sizeof(EcsCommandHeader));
     if (res != ENGINE_RESULT_OK) {
         return res;
@@ -208,18 +213,21 @@ EngineResult ecs_command_buffer_flush(
     }
 
     size_t offset = ECS_COUNT_ZERO;
-    while (offset < cmd->size) {
+    while (offset + sizeof(EcsCommandHeader) <= cmd->size) {
         EcsCommandHeader hdr;
         memcpy(&hdr, cmd->buffer + offset, sizeof(EcsCommandHeader));
         offset += sizeof(EcsCommandHeader);
 
         void *data = NULL;
         if (hdr.data_size > ECS_COUNT_ZERO) {
+            if (offset + hdr.data_size > cmd->size) {
+                break;
+            }
             data = cmd->buffer + offset;
             offset += hdr.data_size;
         }
 
-        if (hdr.kind == (uint8_t)ECS_CMD_SPAWN) {
+        if (hdr.kind == (uint8_t)ECS_CMD_SPAWN && hdr.target_out != NULL) {
             engine_result_ignore(ecs_world_spawn(world, hdr.target_out));
         } else if (hdr.kind == (uint8_t)ECS_CMD_DESPAWN) {
             engine_result_ignore(ecs_world_despawn(world, hdr.entity));
