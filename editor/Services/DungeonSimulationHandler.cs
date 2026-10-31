@@ -87,11 +87,18 @@ public static class DungeonSimulationHandler
         ref int gold,
         ref int weaponTier,
         ref int level,
-        ref int potions)
+        ref int potions,
+        ref int heroHp,
+        int heroMaxHp)
     {
-        float heroX = hero.Transform.PositionX;
-        float heroY = hero.Transform.PositionY;
-
+        float heroX = hero.Transform.PositionX, heroY = hero.Transform.PositionY;
+        var shrine = scene.RootEntities.FirstOrDefault(e => e.IsActive && e.Name.Contains("Shrine", StringComparison.OrdinalIgnoreCase));
+        if (shrine != null && MathF.Sqrt(MathF.Pow(shrine.Transform.PositionX - heroX, 2) + MathF.Pow(shrine.Transform.PositionY - heroY, 2)) < 55.0f)
+        {
+            heroHp = heroMaxHp; potions++;
+            texts.Add(new SimFloatText { X = heroX, Y = heroY + 30, Text = "ŞİFA TAPINAĞI: TAM CAN & +1 İKSİR!", Color = Brushes.Cyan });
+            return;
+        }
         var portal = scene.RootEntities.FirstOrDefault(e => e.Name.Contains("Portal") || e.Name.Contains("Exit"));
         if (portal != null)
         {

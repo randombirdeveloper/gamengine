@@ -1,7 +1,9 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using GameEngine.Editor.ViewModels;
 using GameEngine.Editor.Views;
 using Microsoft.Win32;
@@ -11,11 +13,17 @@ namespace GameEngine.Editor;
 public partial class MainWindow : Window
 {
     public MainViewModel ViewModel { get; } = new();
+    private readonly DispatcherTimer _statusTimer;
 
     public MainWindow()
     {
         InitializeComponent();
         DataContext = ViewModel;
+        BindPluginMenuItems();
+
+        _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+        _statusTimer.Tick += (_, _) => UpdateTitleAndSaveBadge();
+        _statusTimer.Start();
 
         ViewModel.PropertyChanged += (_, e) =>
         {
@@ -29,12 +37,12 @@ public partial class MainWindow : Window
             {
                 StatusCameraText.Text = $"Cam: ({ViewModel.CameraX:F1}, {ViewModel.CameraY:F1}) | {ViewModel.CameraZoom:F1}x";
             }
-            else if (e.PropertyName == nameof(ViewModel.ActiveScene))
+            else if (e.PropertyName is nameof(ViewModel.ActiveScene) or nameof(ViewModel.LastSavedTimeText))
             {
                 HierarchyPanel.RefreshTree();
                 InspectorPanel.OnEntityChanged();
                 ViewportPanel.Redraw();
-                StatusSceneText.Text = $"Active Scene: {ViewModel.ActiveScene.Name}";
+                UpdateTitleAndSaveBadge();
             }
             else if (e.PropertyName == nameof(ViewModel.ActiveTool))
             {
@@ -52,7 +60,6 @@ public partial class MainWindow : Window
             else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
             {
                 BtnPlay.Background = ViewModel.IsGameRunning ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
-                BtnPlay.ToolTip = ViewModel.IsGameRunning ? "Running (Click to Stop)" : "Play (Ctrl+P)";
             }
             else if (e.PropertyName == nameof(ViewModel.IsBuilding))
             {
@@ -66,11 +73,40 @@ public partial class MainWindow : Window
         };
 
         var hotReload = new Services.ScriptHotReloadService();
-        hotReload.Start(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "scripts"));
-        hotReload.ScriptModified += p => Dispatcher.Invoke(() => ViewModel.AddLog($"[HOT-RELOAD] Script modified: {System.IO.Path.GetFileName(p)}."));
+        hotReload.Start(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "scripts"));
+        hotReload.ScriptModified += p => Dispatcher.Invoke(() => ViewModel.AddLog($"[HOT-RELOAD] Script modified: {Path.GetFileName(p)}."));
 
         PreviewKeyDown += OnWindowPreviewKeyDown;
         PreviewKeyUp += OnWindowPreviewKeyUp;
+        UpdateTitleAndSaveBadge();
+    }
+
+    private void BindPluginMenuItems()
+    {
+        MenuPlugins.Items.Clear();
+        foreach (var item in ViewModel.Plugins.CustomMenuItems)
+        {
+            var mi = new MenuItem { Header = item.MenuPath };
+            mi.Click += (_, _) => { item.Action(); ViewportPanel.Redraw(); HierarchyPanel.RefreshTree(); UpdateTitleAndSaveBadge(); };
+            MenuPlugins.Items.Add(mi);
+        }
+        var toggleSim = new MenuItem { Header = "Toggle Native C17 / Canvas Simulation" };
+        toggleSim.Click += (_, _) => ViewportPanel.ToggleCanvasSimMode();
+        MenuPlugins.Items.Add(toggleSim);
+    }
+
+    private void UpdateTitleAndSaveBadge()
+    {
+        bool dirty = ViewModel.ActiveScene.IsDirty;
+        string projName = ViewModel.CurrentManifest?.ProjectName ?? Path.GetFileName(ViewModel.WorkspaceRoot);
+        string star = dirty ? " *" : "";
+        Title = $"Aether Engine Studio — {projName} [{ViewModel.ActiveScene.Name}{star}]";
+        StatusSceneText.Text = $"Scene: {ViewModel.ActiveScene.Name}{star} ({ViewModel.ActiveScene.GameModule})";
+        StatusSaveText.Text = dirty ? "● Unsaved Changes (Ctrl+S)" : $"✔ {ViewModel.LastSavedTimeText}";
+        StatusSaveText.Foreground = dirty ? new SolidColorBrush(Color.FromRgb(251, 191, 36)) : new SolidColorBrush(Color.FromRgb(52, 211, 153));
+        TxtBtnSaveScene.Text = dirty ? "💾 Save Scene *" : "💾 Save Scene";
+        BtnSaveScene.Background = dirty ? new SolidColorBrush(Color.FromRgb(180, 83, 9)) : new SolidColorBrush(Color.FromRgb(6, 95, 70));
+        BtnSaveScene.BorderBrush = dirty ? new SolidColorBrush(Color.FromRgb(245, 158, 11)) : new SolidColorBrush(Color.FromRgb(16, 185, 129));
     }
 
     private void UpdateToolButtons(string tool)
@@ -110,11 +146,13 @@ public partial class MainWindow : Window
 
         if (mods == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.N) { OnNewProjectClick(this, new RoutedEventArgs()); e.Handled = true; }
         else if (mods == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.O) { OnOpenProjectClick(this, new RoutedEventArgs()); e.Handled = true; }
+        else if (mods == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.S) { OnSaveSceneAsClick(this, new RoutedEventArgs()); e.Handled = true; }
+        else if (mods == (ModifierKeys.Control | ModifierKeys.Alt) && key == Key.S) { OnSaveProjectClick(this, new RoutedEventArgs()); e.Handled = true; }
         else if (mods == ModifierKeys.Control && key == Key.N) { OnNewSceneClick(this, new RoutedEventArgs()); e.Handled = true; }
         else if (mods == ModifierKeys.Control && key == Key.O) { OnOpenSceneClick(this, new RoutedEventArgs()); e.Handled = true; }
         else if (mods == ModifierKeys.Control && key == Key.Z) { ViewModel.Undo(); ViewportPanel.Redraw(); e.Handled = true; }
         else if (mods == ModifierKeys.Control && key == Key.Y) { ViewModel.Redo(); ViewportPanel.Redraw(); e.Handled = true; }
-        else if (mods == ModifierKeys.Control && key == Key.S) { ViewModel.SaveCurrentScene(); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.S) { OnSaveSceneClick(this, new RoutedEventArgs()); e.Handled = true; }
         else if (mods == ModifierKeys.Control && key == Key.B) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
         else if (mods == ModifierKeys.Control && key == Key.D) { ViewModel.DuplicateSelectedEntity(); ViewportPanel.Redraw(); e.Handled = true; }
         else ViewportPanel.HandleSceneShortcut(e);
@@ -134,14 +172,9 @@ public partial class MainWindow : Window
     {
         bool isGlobal = TxtCoordSpace.Text.Contains("Pivot");
         TxtCoordSpace.Text = isGlobal ? "Center (Global)" : "Pivot (Local)";
-        ViewModel.AddLog($"[TRANSFORM] Switched to {(isGlobal ? "Global" : "Local")} coordinate space.");
         ViewportPanel.Redraw();
     }
-    private void OnLayerChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (ViewportPanel == null || ViewModel == null) return;
-        if (ComboLayers?.SelectedItem is ComboBoxItem item) { ViewModel.AddLog($"[LAYERS] Switched view filter to: {item.Content}"); ViewportPanel.Redraw(); }
-    }
+    private void OnLayerChanged(object sender, SelectionChangedEventArgs e) { if (ViewportPanel != null) ViewportPanel.Redraw(); }
     private void OnAssetZoomChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => AssetsPanel?.SetCardZoom(e.NewValue);
 
     public void OnBuildClick(object sender, RoutedEventArgs e) => _ = ViewModel.BuildGameAsync();
@@ -154,30 +187,39 @@ public partial class MainWindow : Window
     private void OnNewProjectClick(object sender, RoutedEventArgs e)
     {
         var dlg = new NewProjectDialog(ViewModel.WorkspaceRoot) { Owner = this };
-        if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath)) { ViewModel.OpenProject(dlg.CreatedProjectPath); ViewportPanel.Redraw(); }
+        if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath)) { ViewModel.OpenProject(dlg.CreatedProjectPath); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
     }
 
     private void OnOpenProjectClick(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog { Title = "Proje Manifestini Seçin", Filter = "Project Manifest (*.manifest)|*.manifest", InitialDirectory = ViewModel.WorkspaceRoot };
-        if (dlg.ShowDialog() == true && System.IO.Path.GetDirectoryName(dlg.FileName) is { } dir) { ViewModel.OpenProject(dir); ViewportPanel.Redraw(); }
+        if (dlg.ShowDialog() == true && Path.GetDirectoryName(dlg.FileName) is { } dir) { ViewModel.OpenProject(dir); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
     }
 
-    public void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.Redraw(); }
-    private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplatePlatformer(); ViewportPanel.Redraw(); }
-    private void OnNewMarioPlatformerClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateMarioPlatformer(); ViewportPanel.Redraw(); }
-    private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateDungeon(); ViewportPanel.Redraw(); }
+    public void OnNewSceneClick(object sender, RoutedEventArgs e) { ViewModel.ActiveScene = Models.Scene.CreateDefault2D(); ViewModel.SelectedEntity = null; ViewModel.History.Clear(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
+    private void OnNewPlatformerTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplatePlatformer(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
+    private void OnNewMarioPlatformerClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateMarioPlatformer(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
+    private void OnNewDungeonTemplateClick(object sender, RoutedEventArgs e) { ViewModel.LoadTemplateDungeon(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
     private void OnOpenSceneClick(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Filter = "Scene Files (*.scene)|*.scene", InitialDirectory = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes") };
-        if (dlg.ShowDialog() == true) { ViewModel.LoadSceneFromDisk(dlg.FileName); ViewportPanel.Redraw(); }
+        var dlg = new OpenFileDialog { Filter = "Scene Files (*.scene)|*.scene", InitialDirectory = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes") };
+        if (dlg.ShowDialog() == true) { ViewModel.LoadSceneFromDisk(dlg.FileName); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
     }
 
-    public void OnSaveSceneClick(object sender, RoutedEventArgs e) => ViewModel.SaveCurrentScene();
-    private void OnUndoClick(object sender, RoutedEventArgs e) { ViewModel.Undo(); ViewportPanel.Redraw(); }
-    private void OnRedoClick(object sender, RoutedEventArgs e) { ViewModel.Redo(); ViewportPanel.Redraw(); }
-    private void OnDuplicateClick(object sender, RoutedEventArgs e) { ViewModel.DuplicateSelectedEntity(); ViewportPanel.Redraw(); }
-    private void OnDeleteClick(object sender, RoutedEventArgs e) { ViewModel.DeleteSelectedEntity(); ViewportPanel.Redraw(); }
+    public void OnSaveSceneClick(object sender, RoutedEventArgs e) { ViewModel.SaveCurrentScene(); UpdateTitleAndSaveBadge(); }
+    public void OnSaveSceneAsClick(object sender, RoutedEventArgs e)
+    {
+        string initDir = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes");
+        Directory.CreateDirectory(initDir);
+        var dlg = new SaveFileDialog { Title = "Sahneyi Farklı Kaydet", Filter = "Scene Files (*.scene)|*.scene", InitialDirectory = initDir, FileName = $"{ViewModel.ActiveScene.Name}.scene" };
+        if (dlg.ShowDialog() == true) { ViewModel.SaveSceneAs(dlg.FileName); UpdateTitleAndSaveBadge(); }
+    }
+    public void OnSaveProjectClick(object sender, RoutedEventArgs e) { ViewModel.SaveProjectAndAll(); UpdateTitleAndSaveBadge(); }
+
+    private void OnUndoClick(object sender, RoutedEventArgs e) { ViewModel.Undo(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
+    private void OnRedoClick(object sender, RoutedEventArgs e) { ViewModel.Redo(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
+    private void OnDuplicateClick(object sender, RoutedEventArgs e) { ViewModel.DuplicateSelectedEntity(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
+    private void OnDeleteClick(object sender, RoutedEventArgs e) { ViewModel.DeleteSelectedEntity(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge(); }
     private void OnFocusClick(object sender, RoutedEventArgs e) { ViewModel.FocusCameraOnSelected(); ViewportPanel.Redraw(); }
     private void OnResetCamClick(object sender, RoutedEventArgs e) { ViewModel.ResetCamera(); ViewportPanel.Redraw(); }
 
@@ -189,16 +231,12 @@ public partial class MainWindow : Window
 
     private void AddComponentToSelected<T>(Func<T> factory) where T : Models.Component
     {
-        if (ViewModel.SelectedEntity == null)
-        {
-            Views.StudioDialog.ShowInfo(this, "Bileşen Ekleme", "Lütfen önce Hiyerarşiden veya Sahneden bir nesne seçin.");
-            return;
-        }
+        if (ViewModel.SelectedEntity == null) { StudioDialog.ShowInfo(this, "Bileşen Ekleme", "Lütfen önce Hiyerarşiden veya Sahneden bir nesne seçin."); return; }
         if (!ViewModel.SelectedEntity.HasComponent<T>())
         {
             ViewModel.SelectedEntity.Components.Add(factory());
-            InspectorPanel.OnEntityChanged();
-            ViewportPanel.Redraw();
+            ViewModel.ActiveScene.IsDirty = true;
+            InspectorPanel.OnEntityChanged(); ViewportPanel.Redraw(); UpdateTitleAndSaveBadge();
             ViewModel.AddLog($"[COMPONENT] Added {typeof(T).Name} to '{ViewModel.SelectedEntity.Name}'.");
         }
     }
@@ -223,19 +261,19 @@ public partial class MainWindow : Window
         else if (ComboLayout.SelectedIndex == 1) OnLayoutWideClick(sender, e);
         else if (ComboLayout.SelectedIndex == 2) OnLayoutTallClick(sender, e);
     }
-    private void OnAboutClick(object sender, RoutedEventArgs e) => Views.StudioDialog.ShowInfo(this, "Hakkında", "Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nSyrox Engine Team");
+    private void OnAboutClick(object sender, RoutedEventArgs e) => StudioDialog.ShowInfo(this, "Hakkında", "Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nSyrox Engine Team");
 
     private void SelectBottomTab(int tabIndex)
     {
         Button[] tabs = [BtnTabProject, BtnTabConsole, BtnTabTilemap, BtnTabGraph, BtnTabAnimator, BtnTabMixer, BtnTabTimeline, BtnTabProfiler, BtnTabHistory, BtnTabAiState];
         UIElement[] panels = [AssetsPanel, ConsolePanel, TilePalettePanel, NodeGraphPanel, AnimatorPanel, AudioMixerPanel, TimelinePanel, ProfilerPanel, UndoHistoryPanel, AiStatePanel];
-        for (int tabIndexCursor = 0; tabIndexCursor < tabs.Length; tabIndexCursor++)
+        for (int i = 0; i < tabs.Length; i++)
         {
-            bool active = (tabIndexCursor == tabIndex);
-            tabs[tabIndexCursor].Background = active ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
-            tabs[tabIndexCursor].BorderThickness = active ? new Thickness(0, 2, 0, 0) : new Thickness(0);
-            tabs[tabIndexCursor].Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(160, 160, 160));
-            panels[tabIndexCursor].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            bool active = (i == tabIndex);
+            tabs[i].Background = active ? new SolidColorBrush(Color.FromRgb(40, 40, 40)) : Brushes.Transparent;
+            tabs[i].BorderThickness = active ? new Thickness(0, 2, 0, 0) : new Thickness(0);
+            tabs[i].Foreground = active ? Brushes.White : new SolidColorBrush(Color.FromRgb(160, 160, 160));
+            panels[i].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 
@@ -251,7 +289,7 @@ public partial class MainWindow : Window
     private void OnTabAiStateClick(object sender, RoutedEventArgs e) => SelectBottomTab(9);
 
     public void OnCommandPaletteClick(object sender, RoutedEventArgs e) => OpenCommandPalette();
-    public void OpenCommandPalette() => new Views.CommandPaletteDialog(ViewModel) { Owner = this }.ShowDialog();
+    public void OpenCommandPalette() => new CommandPaletteDialog(ViewModel) { Owner = this }.ShowDialog();
 
     private void OnImportAssetClick(object sender, RoutedEventArgs e) => AssetsPanel.ImportAssetWithDialog();
     private void OnRefreshAssetsClick(object sender, RoutedEventArgs e) => ViewModel.RefreshAssets();
@@ -261,9 +299,9 @@ public partial class MainWindow : Window
     {
         if (ViewModel.ActiveScene.IsDirty)
         {
-            var res = Views.StudioDialog.ShowSavePrompt(this, ViewModel.ActiveScene.Name);
-            if (res == Views.StudioDialogResult.Ok) ViewModel.SaveCurrentScene();
-            else if (res == Views.StudioDialogResult.Cancel) { e.Cancel = true; return; }
+            var res = StudioDialog.ShowSavePrompt(this, ViewModel.ActiveScene.Name);
+            if (res == StudioDialogResult.Ok) ViewModel.SaveCurrentScene();
+            else if (res == StudioDialogResult.Cancel) { e.Cancel = true; return; }
         }
         base.OnClosing(e);
     }

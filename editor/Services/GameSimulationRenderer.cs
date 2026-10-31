@@ -130,6 +130,28 @@ public static class GameSimulationRenderer
         {
             PlatformerVisualRenderer.RenderCoin(canvas, sx, sy); return;
         }
+        if (entity.Name.Contains("Shrine", StringComparison.OrdinalIgnoreCase))
+        {
+            byte glow = (byte)(150 + MathF.Sin(pulse * 1.4f) * 70);
+            var shrine = new Ellipse { Width = 32, Height = 32, Fill = new SolidColorBrush(Color.FromArgb(glow, 14, 165, 233)), Stroke = Brushes.Cyan, StrokeThickness = 2.5 };
+            Canvas.SetLeft(shrine, sx - 16); Canvas.SetTop(shrine, sy - 16); canvas.Children.Add(shrine); return;
+        }
+        if (entity.Name.Contains("Anvil", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Blacksmith", StringComparison.OrdinalIgnoreCase))
+        {
+            var anvil = new Border { Width = 30, Height = 22, Background = new SolidColorBrush(Color.FromRgb(71, 85, 105)), BorderBrush = new SolidColorBrush(Color.FromRgb(249, 115, 22)), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(3) };
+            Canvas.SetLeft(anvil, sx - 15); Canvas.SetTop(anvil, sy - 11); canvas.Children.Add(anvil); return;
+        }
+        if (entity.Name.Contains("Spike", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Trap", StringComparison.OrdinalIgnoreCase))
+        {
+            PlatformerVisualRenderer.RenderSpikeHazard(canvas, sx, sy, 28.0f); return;
+        }
+        if (entity.Name.Contains("Lava", StringComparison.OrdinalIgnoreCase))
+        {
+            var lCol = entity.GetComponent<ColliderComponent>();
+            float lw = lCol?.SizeX ?? 48.0f, lh = lCol?.SizeY ?? 32.0f;
+            var lava = new Border { Width = lw, Height = lh, Background = new SolidColorBrush(Color.FromArgb(210, 234, 88, 12)), BorderBrush = Brushes.Yellow, BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(4) };
+            Canvas.SetLeft(lava, sx - lw / 2.0); Canvas.SetTop(lava, sy - lh / 2.0); canvas.Children.Add(lava); return;
+        }
         var col = entity.GetComponent<ColliderComponent>();
         if (col != null || entity.Name.Contains("Wall", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase))
         {
@@ -150,6 +172,11 @@ public static class GameSimulationRenderer
         if (entity.Name.Contains("WarpPipe", StringComparison.OrdinalIgnoreCase) || tex.Contains("pipe", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderPipe(canvas, sx, sy, pw, ph); return; }
         if (entity.Name.Contains("QuestionBlock", StringComparison.OrdinalIgnoreCase) || tex.Contains("block_question", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderQuestionBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
         if (entity.Name.Contains("BrickBlock", StringComparison.OrdinalIgnoreCase) || tex.Contains("block_brick", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderBrickBlock(canvas, sx, sy, MathF.Min(pw, ph)); return; }
+        if (entity.Name.Contains("Spring", StringComparison.OrdinalIgnoreCase) || tex.Contains("spring", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderSpringPad(canvas, sx, sy); return; }
+        if (entity.Name.Contains("Spike", StringComparison.OrdinalIgnoreCase) || tex.Contains("spike", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderSpikeHazard(canvas, sx, sy, pw); return; }
+        if (entity.Name.Contains("Checkpoint", StringComparison.OrdinalIgnoreCase) || tex.Contains("checkpoint", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderCheckpoint(canvas, sx, sy, entity.Tag == "CheckpointActive"); return; }
+        if (entity.Name.Contains("Flagpole", StringComparison.OrdinalIgnoreCase) || tex.Contains("flagpole", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderFlagpole(canvas, sx, sy, ph); return; }
+        if (entity.Name.Contains("Castle", StringComparison.OrdinalIgnoreCase) || tex.Contains("castle", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderCastle(canvas, sx, sy, pw, ph); return; }
         if (entity.HasComponent<GoldPickupComponent>() || entity.Name.Contains("Coin", StringComparison.OrdinalIgnoreCase) || tex.Contains("coin", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderCoin(canvas, sx, sy); return; }
         if (entity.Name.Contains("Ground", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Floor", StringComparison.OrdinalIgnoreCase) || tex.Contains("tiles_ground", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderGround(canvas, sx, sy, pw, ph); return; }
         if (entity.HasComponent<EnemyComponent>() || entity.Name.Contains("Goomba", StringComparison.OrdinalIgnoreCase) || tex.Contains("goomba", StringComparison.OrdinalIgnoreCase)) { PlatformerVisualRenderer.RenderGoomba(canvas, sx, sy); return; }

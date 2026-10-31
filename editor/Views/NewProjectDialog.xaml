@@ -1,33 +1,58 @@
 <Window x:Class="GameEngine.Editor.Views.NewProjectDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Yeni Proje Oluştur - Aether Engine Studio"
-        Width="640" SizeToContent="Height"
+        Title="Proje Merkezi ve Yeni Proje Sihirbazı - Aether Engine Studio"
+        Width="760" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Background="#1A1A1C" Foreground="#E0E0E0"
         FontFamily="Segoe UI, -apple-system, sans-serif" FontSize="11">
 
     <Border Background="#1E1E20" BorderBrush="#333336" BorderThickness="1" CornerRadius="8" Margin="12" Padding="18">
         <StackPanel>
-            <Grid Margin="0,0,0,16">
+            <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="38" Height="38" CornerRadius="8" Background="#1E3A8A" BorderBrush="#3B82F6" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                <Border Width="40" Height="40" CornerRadius="8" Background="#1E3A8A" BorderBrush="#3B82F6" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
                     <TextBlock Text="✦" Foreground="#93C5FD" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Yeni Oyun Projesi Başlat" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,2"/>
-                    <TextBlock Text="Şablon seçin, proje adını ve dizinini belirleyin." Foreground="#9CA3AF"/>
+                    <TextBlock Text="Yeni Oyun Projesi Başlat veya Son Projeyi Aç" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,2"/>
+                    <TextBlock Text="Tam kapsamlı VFS yapılandırması (@config, @locales, @scripts, @prefabs, @scenes) ile projenizi oluşturun." Foreground="#9CA3AF"/>
                 </StackPanel>
             </Grid>
 
-            <TextBlock Text="Proje Adı:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
-            <TextBox x:Name="TxtProjectName" Text="MyAwesomeGame" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5" Margin="0,0,0,12" TextChanged="OnInputsChanged"/>
+            <Border Background="#151821" BorderBrush="#263147" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Son Projeler:" Foreground="#93C5FD" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox x:Name="ComboRecentProjects" Grid.Column="1" Background="#141416" Foreground="#222222" Padding="6,4" VerticalContentAlignment="Center"/>
+                    <Button x:Name="BtnOpenRecent" Grid.Column="2" Content="Seçili Projeyi Aç" Background="#1E3A8A" Foreground="#93C5FD" BorderBrush="#3B82F6" Padding="12,5" Margin="8,0,0,0" Click="OnOpenRecentClick"/>
+                </Grid>
+            </Border>
 
-            <TextBlock Text="Proje Konumu (Dizin):" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
-            <Grid Margin="0,0,0,14">
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                    <TextBlock Text="Proje Adı:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtProjectName" Text="MyAwesomeGame" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5" TextChanged="OnInputsChanged"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Geliştirici / Stüdyo:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtAuthor" Text="Syrox Studio" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Proje Konumu (Ana Dizin):" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -36,54 +61,96 @@
                 <Button Grid.Column="1" Content="Klasör Seç..." Background="#2A2A30" Foreground="#E0E0E0" BorderBrush="#3F3F48" Padding="12,5" Margin="6,0,0,0" Click="OnBrowseLocationClick"/>
             </Grid>
 
-            <TextBlock Text="Başlangıç Şablonu:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                    <TextBlock Text="Pencere Çözünürlüğü:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="ComboResolution" SelectedIndex="0" Padding="6,4">
+                        <ComboBoxItem Content="1280 x 720 (HD)"/>
+                        <ComboBoxItem Content="1600 x 900 (HD+)"/>
+                        <ComboBoxItem Content="1920 x 1080 (Full HD)"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                    <TextBlock Text="Hedef Kare Hızı (FPS):" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="ComboFps" SelectedIndex="0" Padding="6,4">
+                        <ComboBoxItem Content="60 FPS"/>
+                        <ComboBoxItem Content="120 FPS"/>
+                        <ComboBoxItem Content="144 FPS"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Varsayılan Dil (i18n):" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="ComboLocale" SelectedIndex="0" Padding="6,4">
+                        <ComboBoxItem Content="tr-TR"/>
+                        <ComboBoxItem Content="en-US"/>
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Oyun Şablonu Seçin:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <RadioButton x:Name="Rb3DSandbox" Grid.Column="0" IsChecked="True" GroupName="Templates" Margin="0,0,6,0">
-                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
-                        <StackPanel>
-                            <TextBlock Text="🎲 3D Sandbox" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
-                            <TextBlock Text="3D Perspektif kamera, güneş ışığı ve zemin referans ızgarası." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
-                        </StackPanel>
-                    </Border>
-                </RadioButton>
 
-                <RadioButton x:Name="RbPlatformer" Grid.Column="1" GroupName="Templates" Margin="0,0,6,0">
-                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
+                <RadioButton x:Name="RbPlatformer" Grid.Column="0" IsChecked="True" GroupName="Templates" Margin="0,0,5,0">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="8" MinHeight="88">
                         <StackPanel>
                             <TextBlock Text="🏃 2D Platformer" FontWeight="Bold" Foreground="#34D399" Margin="0,0,0,3"/>
-                            <TextBlock Text="Fizik motoru, platform zeminler, zıplama ve karakter kontrolü." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
+                            <TextBlock Text="Hareketli platformlar, trambolin, diken tuzakları, checkpoint, soru blokları ve düşmanlar." Foreground="#9CA3AF" TextWrapping="Wrap" FontSize="9.5"/>
                         </StackPanel>
                     </Border>
                 </RadioButton>
 
-                <RadioButton x:Name="RbDungeon" Grid.Column="2" GroupName="Templates" Margin="0,0,6,0">
-                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
+                <RadioButton x:Name="RbMario" Grid.Column="1" GroupName="Templates" Margin="0,0,5,0">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="8" MinHeight="88">
                         <StackPanel>
-                            <TextBlock Text="⚔ Top-Down Dungeon" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,3"/>
-                            <TextBlock Text="Zindan haritası, oda üretimi, kılıç kombosu ve düşman spawner." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
+                            <TextBlock Text="🍄 Mario World 1-1" FontWeight="Bold" Foreground="#F87171" Margin="0,0,0,3"/>
+                            <TextBlock Text="Soru blokları (?), yeşil borular, Goomba devriyeleri, trambolin, merdiven piramidi ve bayrak." Foreground="#9CA3AF" TextWrapping="Wrap" FontSize="9.5"/>
                         </StackPanel>
                     </Border>
                 </RadioButton>
 
-                <RadioButton x:Name="RbEmpty" Grid.Column="3" GroupName="Templates">
-                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="75">
+                <RadioButton x:Name="RbDungeon" Grid.Column="2" GroupName="Templates" Margin="0,0,5,0">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="8" MinHeight="88">
                         <StackPanel>
-                            <TextBlock Text="◻ Boş Sahne (Empty)" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,3"/>
-                            <TextBlock Text="Temiz ve minimum bileşenli başlangıç sahnesi." Foreground="#888888" TextWrapping="Wrap" FontSize="10"/>
+                            <TextBlock Text="⚔ RPG Dungeon" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,3"/>
+                            <TextBlock Text="6 odalı zindan, diken/lav tuzakları, şifa tapınağı, demirci örsü, gizli duvarlar ve Boss." Foreground="#9CA3AF" TextWrapping="Wrap" FontSize="9.5"/>
+                        </StackPanel>
+                    </Border>
+                </RadioButton>
+
+                <RadioButton x:Name="Rb3DSandbox" Grid.Column="3" GroupName="Templates" Margin="0,0,5,0">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="8" MinHeight="88">
+                        <StackPanel>
+                            <TextBlock Text="🎲 3D Sandbox" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,3"/>
+                            <TextBlock Text="3B Perspektif kamera, PBR materyaller, güneş ışığı ve 3B geometrik nesneler." Foreground="#9CA3AF" TextWrapping="Wrap" FontSize="9.5"/>
+                        </StackPanel>
+                    </Border>
+                </RadioButton>
+
+                <RadioButton x:Name="RbEmpty" Grid.Column="4" GroupName="Templates">
+                    <Border Background="#16161A" BorderBrush="#2D2D35" BorderThickness="1" CornerRadius="5" Padding="8" MinHeight="88">
+                        <StackPanel>
+                            <TextBlock Text="◻ Boş Sahne" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,3"/>
+                            <TextBlock Text="Sıfırdan kendi mimarinizi kurmak için temiz başlangıç sahnesi." Foreground="#9CA3AF" TextWrapping="Wrap" FontSize="9.5"/>
                         </StackPanel>
                     </Border>
                 </RadioButton>
             </Grid>
 
-            <Border Background="#141416" BorderBrush="#2A2A2E" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,16">
+            <Border Background="#141416" BorderBrush="#2A2A2E" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="Oluşturulacak Proje Yolu:" Foreground="#888888" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                    <TextBlock Text="Oluşturulacak Tam Proje Dizini:" Foreground="#888888" FontWeight="SemiBold" Margin="0,0,0,2"/>
                     <TextBlock x:Name="TxtTargetPath" Text="C:\..." Foreground="#A7F3D0" FontFamily="Consolas" FontSize="10" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
@@ -94,7 +161,7 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Button Grid.Column="1" Content="✨ Projeyi Oluştur ve Aç" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="16,8" Margin="0,0,8,0" Click="OnCreateProjectClick"/>
+                <Button Grid.Column="1" Content="✨ Projeyi Oluştur ve Başlat" Background="#2563EB" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Padding="16,8" Margin="0,0,8,0" Click="OnCreateProjectClick"/>
                 <Button Grid.Column="2" Content="İptal" Background="#2A2A30" Foreground="#CCCCCC" BorderBrush="#3E3E48" Padding="14,8" Click="OnCancelClick"/>
             </Grid>
         </StackPanel>

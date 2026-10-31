@@ -214,4 +214,69 @@ public static class PlatformerVisualRenderer
         Canvas.SetTop(goomba, sy - 13);
         canvas.Children.Add(goomba);
     }
+
+    public static void RenderSpringPad(Canvas canvas, double sx, double sy)
+    {
+        var spring = new Border { Width = 28, Height = 14, Background = new SolidColorBrush(Color.FromRgb(236, 72, 153)), BorderBrush = new SolidColorBrush(Color.FromRgb(244, 114, 182)), BorderThickness = new Thickness(2, 4, 2, 1), CornerRadius = new CornerRadius(3) };
+        Canvas.SetLeft(spring, sx - 14); Canvas.SetTop(spring, sy - 7); canvas.Children.Add(spring);
+    }
+
+    public static void RenderSpikeHazard(Canvas canvas, double sx, double sy, float w)
+    {
+        var bar = new Border { Width = Math.Max(16, w), Height = 14, Background = new SolidColorBrush(Color.FromRgb(220, 38, 38)), BorderBrush = new SolidColorBrush(Color.FromRgb(252, 165, 165)), BorderThickness = new Thickness(1, 3, 1, 1), CornerRadius = new CornerRadius(2) };
+        Canvas.SetLeft(bar, sx - bar.Width / 2.0); Canvas.SetTop(bar, sy - 7); canvas.Children.Add(bar);
+    }
+
+    public static void RenderCheckpoint(Canvas canvas, double sx, double sy, bool active)
+    {
+        var pole = new Rectangle { Width = 4, Height = 42, Fill = new SolidColorBrush(Color.FromRgb(226, 232, 240)) };
+        Canvas.SetLeft(pole, sx - 2);
+        Canvas.SetTop(pole, sy - 21);
+        canvas.Children.Add(pole);
+
+        var flag = new Polygon
+        {
+            Points = [new(sx + 2, sy - 20), new(sx + 22, sy - 13), new(sx + 2, sy - 6)],
+            Fill = new SolidColorBrush(active ? Color.FromRgb(34, 197, 94) : Color.FromRgb(234, 179, 8))
+        };
+        canvas.Children.Add(flag);
+    }
+
+    public static void RenderFlagpole(Canvas canvas, double sx, double sy, float h)
+    {
+        var pole = new Rectangle { Width = 6, Height = h, Fill = new SolidColorBrush(Color.FromRgb(253, 224, 71)) };
+        Canvas.SetLeft(pole, sx - 3);
+        Canvas.SetTop(pole, sy - h / 2.0);
+        canvas.Children.Add(pole);
+
+        var orb = new Ellipse { Width = 14, Height = 14, Fill = new SolidColorBrush(Color.FromRgb(250, 204, 21)) };
+        Canvas.SetLeft(orb, sx - 7);
+        Canvas.SetTop(orb, sy - h / 2.0 - 7);
+        canvas.Children.Add(orb);
+    }
+
+    public static void RenderCastle(Canvas canvas, double sx, double sy, float w, float h)
+    {
+        var keep = new Border
+        {
+            Width = w,
+            Height = h,
+            Background = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105)),
+            BorderThickness = new Thickness(3),
+            CornerRadius = new CornerRadius(4, 4, 0, 0)
+        };
+        keep.Child = new Border
+        {
+            Width = w * 0.34,
+            Height = h * 0.42,
+            Background = new SolidColorBrush(Color.FromRgb(30, 41, 59)),
+            CornerRadius = new CornerRadius(12, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Bottom
+        };
+        Canvas.SetLeft(keep, sx - w / 2.0);
+        Canvas.SetTop(keep, sy - h / 2.0);
+        canvas.Children.Add(keep);
+    }
 }

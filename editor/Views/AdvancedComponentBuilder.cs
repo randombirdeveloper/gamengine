@@ -77,6 +77,33 @@ public static class AdvancedComponentBuilder
             panel.Children.Add(CreateFloatRow("Grid W", tm.GridWidth, v => tm.GridWidth = (int)v));
             panel.Children.Add(CreateFloatRow("Grid H", tm.GridHeight, v => tm.GridHeight = (int)v));
             panel.Children.Add(CreateFloatRow("Tile Size", tm.TileSize, v => tm.TileSize = Math.Max(4, (int)v)));
+            var btnCol = new Button
+            {
+                Content = "▶ Generate Merged Colliders",
+                Background = new SolidColorBrush(Color.FromRgb(30, 50, 40)),
+                Foreground = new SolidColorBrush(Color.FromRgb(52, 211, 153)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129)),
+                Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 4, 0, 4), FontSize = 10
+            };
+            btnCol.Click += (_, _) =>
+            {
+                if (Application.Current?.MainWindow is MainWindow mw)
+                {
+                    int n = Services.TilemapColliderService.GenerateColliders(mw.ViewModel.ActiveScene);
+                    mw.HierarchyPanel.RefreshTree(); mw.ViewportPanel.Redraw();
+                    StudioDialog.ShowInfo(mw, "Tilemap Collider", $"Generated {n} merged Box2D collider(s) from Tilemap cells.");
+                }
+            };
+            panel.Children.Add(btnCol);
+            return true;
+        }
+
+        if (comp is CameraFollowComponent cf)
+        {
+            panel.Children.Add(CreateRow("Target Entity", cf.TargetEntityName, v => cf.TargetEntityName = v));
+            panel.Children.Add(CreateFloatRow("Smooth Speed", cf.SmoothSpeed, v => cf.SmoothSpeed = v));
+            panel.Children.Add(CreateFloatRow("Offset X", cf.OffsetX, v => cf.OffsetX = v));
+            panel.Children.Add(CreateFloatRow("Offset Y", cf.OffsetY, v => cf.OffsetY = v));
             return true;
         }
 

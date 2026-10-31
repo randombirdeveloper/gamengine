@@ -4,7 +4,7 @@ namespace GameEngine.Editor.Services;
 
 public static class DungeonLevelBuilder
 {
-    public static Scene BuildDungeonLevel(string sceneName = "DungeonCrawl_Level1")
+    public static Scene BuildDungeonLevel(string sceneName = "DungeonCrawl_Citadel_L1")
     {
         var scene = new Scene { Name = sceneName, GameModule = "dungeon" };
 
@@ -16,67 +16,125 @@ public static class DungeonLevelBuilder
         var ambientLight = scene.CreateEntity("Ambient Light");
         ambientLight.Components.Add(new LightComponent { LightType = "Directional", Intensity = 0.35f, ColorHex = "#2A3644" });
 
-        CreateTorch(scene, "Torch_Entrance", -160.0f, 140.0f);
-        CreateTorch(scene, "Torch_Corridor", 0.0f, 60.0f);
-        CreateTorch(scene, "Torch_Armory", -150.0f, -80.0f);
-        CreateTorch(scene, "Torch_BossChamber", 220.0f, -160.0f);
+        CreateTorch(scene, "Torch_Entrance", -40.0f, 30.0f, "#FFAA33");
+        CreateTorch(scene, "Torch_WestArmory", -220.0f, 90.0f, "#F97316");
+        CreateTorch(scene, "Torch_NorthTraps", 0.0f, 170.0f, "#EF4444");
+        CreateTorch(scene, "Torch_EastShrine", 210.0f, 90.0f, "#38BDF8");
+        CreateTorch(scene, "Torch_SecretVault", 0.0f, 250.0f, "#FACC15");
+        CreateTorch(scene, "Torch_BossSanctum", 220.0f, -170.0f, "#DC2626");
 
         var hero = scene.CreateEntity("Hero");
         hero.Tag = "Player";
         hero.Transform.PositionX = 0.0f;
         hero.Transform.PositionY = 0.0f;
-        hero.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/hero.png" });
+        hero.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/hero.png", ColorHex = "#38BDF8" });
         hero.Components.Add(new RigidbodyComponent { BodyType = "Dynamic", Mass = 1.0f, GravityScale = 0.0f });
-        hero.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 32.0f, SizeY = 32.0f });
+        hero.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 28.0f, SizeY = 28.0f });
         hero.Components.Add(new ScriptComponent { ScriptFile = "@scripts://player_movement.c" });
-        hero.Components.Add(new ArmorComponent { ArmorType = "Demir Zırh", Defense = 22, Durability = 100 });
-        hero.Components.Add(new BowComponent { Ammo = 30, MaxAmmo = 99, Damage = 18, ArrowSpeed = 420.0f });
+        hero.Components.Add(new ArmorComponent { ArmorType = "Şövalye Zırhı", Defense = 25, Durability = 100 });
+        hero.Components.Add(new BowComponent { Ammo = 35, MaxAmmo = 99, Damage = 20, ArrowSpeed = 440.0f });
 
-        CreateDestructibleWall(scene, "SecretWall_North", 0.0f, 140.0f, "Hazine Odasi");
-        CreateDestructibleWall(scene, "SecretWall_East", 160.0f, 30.0f, "Simyaci Odasi");
+        CreateShrine(scene, "Healing_Shrine_East", 210.0f, 110.0f);
+        CreateBlacksmithAnvil(scene, "Blacksmith_Anvil_West", -220.0f, -120.0f);
 
-        CreateChest(scene, "Chest_Wooden", -140.0f, 90.0f, "Tahta Sandik", 25, "Saglik Iksiri", false);
-        CreateChest(scene, "Chest_Iron", 180.0f, 100.0f, "Demir Sandik", 60, "Celik Zirh", false);
-        CreateChest(scene, "Chest_Golden_Boss", 240.0f, -190.0f, "Altin Sandik", 150, "Efsanevi Kilic", true);
+        CreateSpikeTrap(scene, "SpikeTrap_Corridor_1", -35.0f, 115.0f);
+        CreateSpikeTrap(scene, "SpikeTrap_Corridor_2", 35.0f, 115.0f);
+        CreateSpikeTrap(scene, "SpikeTrap_BossEntry", 120.0f, -110.0f);
+        CreateLavaHazard(scene, "LavaHazard_Pit_1", -190.0f, -20.0f, 48.0f, 32.0f);
+        CreateLavaHazard(scene, "LavaHazard_Boss", 165.0f, -195.0f, 52.0f, 32.0f);
 
-        CreateEnemy(scene, "Enemy_Goblin_A", 140.0f, 80.0f, "Goblin", 35, 10, 20, 95.0f);
-        CreateEnemy(scene, "Enemy_Goblin_B", -140.0f, 120.0f, "Goblin", 35, 10, 20, 95.0f);
-        CreateEnemy(scene, "Enemy_Skeleton_A", -130.0f, 80.0f, "Skeleton", 45, 14, 25, 75.0f);
-        CreateEnemy(scene, "Enemy_Skeleton_B", 140.0f, -90.0f, "Skeleton", 45, 14, 25, 75.0f);
-        CreateEnemy(scene, "Enemy_Orc_A", -150.0f, -100.0f, "Orc", 80, 22, 50, 60.0f);
-        CreateEnemy(scene, "Enemy_Archer_A", 170.0f, -70.0f, "Archer", 40, 15, 30, 85.0f);
-        CreateEnemy(scene, "Boss_Overlord", 220.0f, -180.0f, "Boss", 260, 35, 250, 50.0f);
+        CreateDestructibleWall(scene, "SecretWall_NorthVault", 0.0f, 190.0f, "Gizli Hazine Odasi");
+        CreateDestructibleWall(scene, "SecretWall_EastAlcove", 140.0f, 35.0f, "Simya Tapinagi");
+        CreateDestructibleWall(scene, "SecretWall_WestShortcut", -130.0f, -65.0f, "Demirci Gecidi");
 
-        CreateGoldDrop(scene, "Gold_Pickup_A", -50.0f, 30.0f, 25);
-        CreateGoldDrop(scene, "Gold_Pickup_B", 120.0f, -30.0f, 40);
-        CreateGoldDrop(scene, "Gold_Pickup_C", 190.0f, 120.0f, 60);
+        CreateChest(scene, "Chest_Wooden_Start", -90.0f, 55.0f, "Wooden", 35, "Saglik Iksiri", false);
+        CreateChest(scene, "Chest_Iron_Armory", -235.0f, 135.0f, "Iron", 75, "Celik Yay", false);
+        CreateChest(scene, "Chest_Mystic_Shrine", 245.0f, 140.0f, "Mystic", 110, "Buyulu Oklar", false);
+        CreateChest(scene, "Chest_Mystic_SecretVault", 0.0f, 255.0f, "Mystic", 200, "Kraliyet Zirhi", false);
+        CreateChest(scene, "Chest_Golden_Boss", 255.0f, -210.0f, "Golden", 300, "Ejderha Kilici", true);
+
+        CreateEnemy(scene, "Enemy_Goblin_Scout", -155.0f, 75.0f, "Goblin", 35, 10, 25, 95.0f);
+        CreateEnemy(scene, "Enemy_Goblin_Raider", 145.0f, 85.0f, "Goblin", 40, 12, 30, 95.0f);
+        CreateEnemy(scene, "Enemy_Skeleton_Guard", -175.0f, 130.0f, "Skeleton", 50, 15, 35, 78.0f);
+        CreateEnemy(scene, "Enemy_Skeleton_Crypt", 35.0f, 155.0f, "Skeleton", 55, 16, 40, 78.0f);
+        CreateEnemy(scene, "Enemy_Archer_Watch", 185.0f, -45.0f, "Archer", 45, 16, 45, 85.0f);
+        CreateEnemy(scene, "Enemy_Orc_Brute", -180.0f, -145.0f, "Orc", 90, 22, 65, 62.0f);
+        CreateEnemy(scene, "Enemy_Orc_Champion", 140.0f, -165.0f, "Orc", 105, 24, 80, 64.0f);
+        CreateEnemy(scene, "Boss_Overlord", 225.0f, -175.0f, "Boss", 280, 36, 300, 52.0f);
+
+        CreateGoldDrop(scene, "Gold_Hall", -55.0f, -35.0f, 30);
+        CreateGoldDrop(scene, "Gold_Armory", -205.0f, 45.0f, 45);
+        CreateGoldDrop(scene, "Gold_Shrine", 175.0f, 125.0f, 50);
+        CreateGoldDrop(scene, "Gold_Secret_1", -35.0f, 245.0f, 85);
+        CreateGoldDrop(scene, "Gold_Secret_2", 35.0f, 245.0f, 85);
 
         var portal = scene.CreateEntity("Dungeon_Portal");
-        portal.Transform.PositionX = 250.0f;
-        portal.Transform.PositionY = -210.0f;
-        portal.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/portal.png" });
+        portal.Transform.PositionX = 265.0f;
+        portal.Transform.PositionY = -225.0f;
+        portal.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/portal.png", ColorHex = "#A855F7" });
         portal.Components.Add(new ColliderComponent { ShapeType = "Circle2D", SizeX = 40.0f, SizeY = 40.0f, IsTrigger = true });
 
-        CreateWall(scene, "Wall_North", 0.0f, 180.0f, 500.0f, 32.0f);
-        CreateWall(scene, "Wall_South", 0.0f, -240.0f, 500.0f, 32.0f);
-        CreateWall(scene, "Wall_West", -250.0f, -30.0f, 32.0f, 420.0f);
-        CreateWall(scene, "Wall_East", 250.0f, -30.0f, 32.0f, 420.0f);
-        CreateWall(scene, "Wall_Divider_1", -60.0f, -50.0f, 32.0f, 220.0f);
-        CreateWall(scene, "Wall_Divider_2", 80.0f, 40.0f, 32.0f, 180.0f);
+        CreateWall(scene, "Wall_Outer_North", 0.0f, 285.0f, 640.0f, 28.0f);
+        CreateWall(scene, "Wall_Outer_South", 0.0f, -265.0f, 640.0f, 28.0f);
+        CreateWall(scene, "Wall_Outer_West", -306.0f, 10.0f, 28.0f, 578.0f);
+        CreateWall(scene, "Wall_Outer_East", 306.0f, 10.0f, 28.0f, 578.0f);
+
+        CreateWall(scene, "Wall_Vault_Left", -110.0f, 190.0f, 160.0f, 24.0f);
+        CreateWall(scene, "Wall_Vault_Right", 110.0f, 190.0f, 160.0f, 24.0f);
+        CreateWall(scene, "Wall_WestRoom_Top", -100.0f, 85.0f, 24.0f, 150.0f);
+        CreateWall(scene, "Wall_WestRoom_Bottom", -100.0f, -155.0f, 24.0f, 170.0f);
+        CreateWall(scene, "Wall_EastRoom_Top", 100.0f, 115.0f, 24.0f, 110.0f);
+        CreateWall(scene, "Wall_BossRoom_Split", 100.0f, -175.0f, 24.0f, 150.0f);
 
         var dungeonMap = scene.CreateEntity("Dungeon_Tilemap");
-        dungeonMap.Components.Add(new TilemapComponent { TileAtlasPath = "@assets://textures/dungeon.png", GridWidth = 40, GridHeight = 30 });
+        dungeonMap.Components.Add(new TilemapComponent { TileAtlasPath = "@assets://textures/dungeon.png", GridWidth = 48, GridHeight = 36 });
 
         scene.IsDirty = false;
         return scene;
     }
 
-    private static void CreateTorch(Scene scene, string name, float x, float y)
+    private static void CreateTorch(Scene scene, string name, float x, float y, string colorHex)
     {
         var torch = scene.CreateEntity(name);
         torch.Transform.PositionX = x;
         torch.Transform.PositionY = y;
-        torch.Components.Add(new LightComponent { LightType = "Point", Intensity = 1.8f, Range = 180.0f, ColorHex = "#FFAA33" });
+        torch.Components.Add(new LightComponent { LightType = "Point", Intensity = 1.85f, Range = 190.0f, ColorHex = colorHex });
+    }
+
+    private static void CreateShrine(Scene scene, string name, float x, float y)
+    {
+        var shrine = scene.CreateEntity(name);
+        shrine.Transform.PositionX = x;
+        shrine.Transform.PositionY = y;
+        shrine.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/shrine.png", ColorHex = "#38BDF8" });
+        shrine.Components.Add(new ColliderComponent { ShapeType = "Circle2D", SizeX = 32.0f, SizeY = 32.0f, IsTrigger = true });
+    }
+
+    private static void CreateBlacksmithAnvil(Scene scene, string name, float x, float y)
+    {
+        var anvil = scene.CreateEntity(name);
+        anvil.Transform.PositionX = x;
+        anvil.Transform.PositionY = y;
+        anvil.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/anvil.png", ColorHex = "#F97316" });
+        anvil.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 32.0f, SizeY = 28.0f, IsTrigger = true });
+    }
+
+    private static void CreateSpikeTrap(Scene scene, string name, float x, float y)
+    {
+        var trap = scene.CreateEntity(name);
+        trap.Transform.PositionX = x;
+        trap.Transform.PositionY = y;
+        trap.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/spikes.png", ColorHex = "#94A3B8" });
+        trap.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 28.0f, SizeY = 28.0f, IsTrigger = true });
+    }
+
+    private static void CreateLavaHazard(Scene scene, string name, float x, float y, float w, float h)
+    {
+        var lava = scene.CreateEntity(name);
+        lava.Transform.PositionX = x;
+        lava.Transform.PositionY = y;
+        lava.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/lava.png", ColorHex = "#EA580C" });
+        lava.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = w, SizeY = h, IsTrigger = true });
     }
 
     private static void CreateDestructibleWall(Scene scene, string name, float x, float y, string room)
@@ -84,7 +142,7 @@ public static class DungeonLevelBuilder
         var wall = scene.CreateEntity(name);
         wall.Transform.PositionX = x;
         wall.Transform.PositionY = y;
-        wall.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/cracked_wall.png" });
+        wall.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/cracked_wall.png", ColorHex = "#CA8A04" });
         wall.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 32.0f, SizeY = 32.0f });
         wall.Components.Add(new DestructibleWallComponent { Health = 3, MaxHealth = 3, RevealRoomName = room, PulseSpeed = 3.5f });
     }
@@ -94,7 +152,7 @@ public static class DungeonLevelBuilder
         var chest = scene.CreateEntity(name);
         chest.Transform.PositionX = x;
         chest.Transform.PositionY = y;
-        chest.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/chest.png" });
+        chest.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/chest.png", ColorHex = "#F59E0B" });
         chest.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 24.0f, SizeY = 24.0f, IsTrigger = true });
         chest.Components.Add(new ChestComponent { ChestType = type, GoldReward = gold, ItemReward = item, RequiresKey = key });
     }
@@ -115,7 +173,7 @@ public static class DungeonLevelBuilder
         var gold = scene.CreateEntity(name);
         gold.Transform.PositionX = x;
         gold.Transform.PositionY = y;
-        gold.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/gold.png" });
+        gold.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/gold.png", ColorHex = "#FBBF24" });
         gold.Components.Add(new ColliderComponent { ShapeType = "Circle2D", SizeX = 16.0f, SizeY = 16.0f, IsTrigger = true });
         gold.Components.Add(new GoldPickupComponent { Amount = amount });
     }
@@ -125,7 +183,7 @@ public static class DungeonLevelBuilder
         var wall = scene.CreateEntity(name);
         wall.Transform.PositionX = x;
         wall.Transform.PositionY = y;
-        wall.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/wall.png" });
+        wall.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/wall.png", ColorHex = "#334155" });
         wall.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = width, SizeY = height });
     }
 }

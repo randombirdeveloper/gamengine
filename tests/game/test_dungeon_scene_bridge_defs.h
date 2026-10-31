@@ -19,7 +19,9 @@
     "{\"Id\":19,\"Name\":\"Boss_Overlord\",\"PosX\":100.0,\"PosY\":-100.0,\"EnemyType\":\"Boss\",\"EnemyHp\":260}," \
     "{\"Id\":10,\"Name\":\"Chest_Wooden\",\"PosX\":-60.0,\"PosY\":30.0,\"ChestType\":\"Tahta Sandik\",\"EnemyType\":null}," \
     "{\"Id\":23,\"Name\":\"Dungeon_Portal\",\"PosX\":120.0,\"PosY\":-120.0,\"EnemyType\":null}," \
-    "{\"Id\":24,\"Name\":\"Wall_North\",\"PosX\":0,\"PosY\":150.0,\"ColliderW\":400.0,\"ColliderH\":32.0,\"EnemyType\":null}" \
+    "{\"Id\":24,\"Name\":\"Wall_North\",\"PosX\":0,\"PosY\":150.0,\"ColliderW\":400.0,\"ColliderH\":32.0,\"EnemyType\":null}," \
+    "{\"Id\":25,\"Name\":\"SpikeTrap_1\",\"PosX\":30.0,\"PosY\":30.0,\"EnemyType\":null}," \
+    "{\"Id\":26,\"Name\":\"SecretWall_North\",\"PosX\":0.0,\"PosY\":90.0,\"WallHp\":3,\"EnemyType\":null}" \
     "]}"
 
 #endif

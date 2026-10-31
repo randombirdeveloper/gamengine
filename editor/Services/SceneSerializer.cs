@@ -113,6 +113,7 @@ public sealed class EntityDto
     public float? AnimDuration { get; set; }
     public float? AnimSpeed { get; set; }
     public bool? AnimLoop { get; set; }
+    public List<AnimationTrack>? AnimTracks { get; set; }
     public float? ParticleRate { get; set; }
     public float? ParticleLifetime { get; set; }
     public float? ParticleSpeed { get; set; }
@@ -163,7 +164,7 @@ public sealed class EntityDto
         if (ent.GetComponent<Mesh3DComponent>() is Mesh3DComponent m) { dto.MeshPath = m.MeshPath; dto.MeshPrimitive = m.PrimitiveType; }
         if (ent.GetComponent<Material3DComponent>() is Material3DComponent mat) { dto.MaterialColor = mat.AlbedoColorHex; dto.MaterialRoughness = mat.Roughness; dto.MaterialMetallic = mat.Metallic; }
         if (ent.GetComponent<InverseKinematicsComponent>() is InverseKinematicsComponent ik) { dto.IkType = ik.SolverType; dto.IkTarget = ik.TargetEntityName; }
-        if (ent.GetComponent<AnimationComponent>() is AnimationComponent an) { dto.AnimClip = an.ClipName; dto.AnimDuration = an.Duration; dto.AnimSpeed = an.PlaybackSpeed; dto.AnimLoop = an.Loop; }
+        if (ent.GetComponent<AnimationComponent>() is AnimationComponent an) { dto.AnimClip = an.ClipName; dto.AnimDuration = an.Duration; dto.AnimSpeed = an.PlaybackSpeed; dto.AnimLoop = an.Loop; dto.AnimTracks = an.Tracks.ToList(); }
         if (ent.GetComponent<ParticleComponent>() is ParticleComponent pt) { dto.ParticleRate = pt.EmissionRate; dto.ParticleLifetime = pt.Lifetime; dto.ParticleSpeed = pt.InitialSpeed; dto.ParticleStartColor = pt.StartColorHex; dto.ParticleEndColor = pt.EndColorHex; }
         if (ent.GetComponent<MaterialComponent>() is MaterialComponent m2) { dto.Mat2DAlbedo = m2.AlbedoColorHex; dto.Mat2DTexture = m2.AlbedoTexturePath; dto.Mat2DRoughness = m2.Roughness; dto.Mat2DMetallic = m2.Metallic; }
         if (ent.GetComponent<TilemapComponent>() is TilemapComponent tm) { dto.TileAtlas = tm.TileAtlasPath; dto.TileGridW = tm.GridWidth; dto.TileGridH = tm.GridHeight; dto.TileSize = tm.TileSize; dto.TileCells = new Dictionary<long, int>(tm.Tiles); }
@@ -196,7 +197,12 @@ public sealed class EntityDto
         if (!string.IsNullOrEmpty(MeshPath) || !string.IsNullOrEmpty(MeshPrimitive)) ent.Components.Add(new Mesh3DComponent { MeshPath = MeshPath ?? "", PrimitiveType = MeshPrimitive ?? "Cube" });
         if (!string.IsNullOrEmpty(MaterialColor)) ent.Components.Add(new Material3DComponent { AlbedoColorHex = MaterialColor, Roughness = MaterialRoughness ?? 0.5f, Metallic = MaterialMetallic ?? 0.0f });
         if (!string.IsNullOrEmpty(IkType)) ent.Components.Add(new InverseKinematicsComponent { SolverType = IkType, TargetEntityName = IkTarget ?? "IK_Target" });
-        if (!string.IsNullOrEmpty(AnimClip)) ent.Components.Add(new AnimationComponent { ClipName = AnimClip, Duration = AnimDuration ?? 1.0f, PlaybackSpeed = AnimSpeed ?? 1.0f, Loop = AnimLoop ?? true });
+        if (!string.IsNullOrEmpty(AnimClip))
+        {
+            var anim = new AnimationComponent { ClipName = AnimClip, Duration = AnimDuration ?? 1.0f, PlaybackSpeed = AnimSpeed ?? 1.0f, Loop = AnimLoop ?? true };
+            if (AnimTracks != null) { anim.Tracks.Clear(); foreach (var tr in AnimTracks) anim.Tracks.Add(tr); }
+            ent.Components.Add(anim);
+        }
         if (ParticleRate.HasValue) ent.Components.Add(new ParticleComponent { EmissionRate = ParticleRate.Value, Lifetime = ParticleLifetime ?? 1.5f, InitialSpeed = ParticleSpeed ?? 60.0f, StartColorHex = ParticleStartColor ?? "#FF8C00", EndColorHex = ParticleEndColor ?? "#DC2626" });
         if (!string.IsNullOrEmpty(Mat2DAlbedo)) ent.Components.Add(new MaterialComponent { AlbedoColorHex = Mat2DAlbedo, AlbedoTexturePath = Mat2DTexture ?? "", Roughness = Mat2DRoughness ?? 0.5f, Metallic = Mat2DMetallic ?? 0.0f });
         if (!string.IsNullOrEmpty(TileAtlas) || TileGridW.HasValue || (TileCells != null && TileCells.Count > 0))

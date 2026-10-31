@@ -235,20 +235,39 @@ public static class ViewportRenderer
         else
         {
             bool isPlayer = ent.Tag == "Player" || ent.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase);
-            Color bg = isPlayer ? Color.FromArgb(alpha, 37, 99, 235) : Color.FromArgb(alpha, 30, 41, 59);
+            (string badgeText, Color defaultBg) = ResolveSpecialBadgeAndColor(ent.Name, isPlayer, ent.IconBadge);
+            Color bg = Color.FromArgb(alpha, defaultBg.R, defaultBg.G, defaultBg.B);
             if (sprite != null && !string.IsNullOrEmpty(sprite.ColorHex) && !string.Equals(sprite.ColorHex, "#FFFFFF", StringComparison.OrdinalIgnoreCase))
             {
                 try { var c = (Color)ColorConverter.ConvertFromString(sprite.ColorHex); bg = Color.FromArgb(alpha, c.R, c.G, c.B); } catch { }
             }
             container.Background = new SolidColorBrush(bg);
-            container.BorderBrush = isSelected ? SelectionCyan : (isPlayer ? new SolidColorBrush(Color.FromRgb(96, 165, 250)) : new SolidColorBrush(Color.FromRgb(71, 85, 105)));
+            container.BorderBrush = isSelected ? SelectionCyan : (isPlayer ? new SolidColorBrush(Color.FromRgb(96, 165, 250)) : new SolidColorBrush(Color.FromRgb(100, 116, 139)));
             container.BorderThickness = new Thickness(isSelected ? 2 : 1);
-            container.Child = new TextBlock { Text = isPlayer ? "HERO" : ent.IconBadge, FontSize = 9, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            container.Child = new TextBlock { Text = badgeText, FontSize = 8.5, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         }
 
         Canvas.SetLeft(container, ex - ew / 2.0); Canvas.SetTop(container, ey - eh / 2.0);
         canvas.Children.Add(container);
         if (isSelected) { DrawSelectionBox(canvas, ex, ey, ew, eh); DrawLabel(canvas, ent.Name, ex, ey + eh / 2.0 + 6); }
+    }
+
+    private static (string, Color) ResolveSpecialBadgeAndColor(string name, bool isPlayer, string fallbackBadge)
+    {
+        if (isPlayer) return ("HERO", Color.FromRgb(37, 99, 235));
+        if (name.Contains("QuestionBlock", StringComparison.OrdinalIgnoreCase)) return ("?", Color.FromRgb(245, 158, 11));
+        if (name.Contains("BrickBlock", StringComparison.OrdinalIgnoreCase)) return ("BRK", Color.FromRgb(180, 83, 9));
+        if (name.Contains("Pipe", StringComparison.OrdinalIgnoreCase)) return ("PIPE", Color.FromRgb(22, 163, 74));
+        if (name.Contains("Spring", StringComparison.OrdinalIgnoreCase)) return ("SPR", Color.FromRgb(236, 72, 153));
+        if (name.Contains("Spike", StringComparison.OrdinalIgnoreCase) || name.Contains("Trap", StringComparison.OrdinalIgnoreCase)) return ("TRAP", Color.FromRgb(220, 38, 38));
+        if (name.Contains("Lava", StringComparison.OrdinalIgnoreCase)) return ("LAVA", Color.FromRgb(234, 88, 12));
+        if (name.Contains("Checkpoint", StringComparison.OrdinalIgnoreCase)) return ("CHK", Color.FromRgb(34, 197, 94));
+        if (name.Contains("Flagpole", StringComparison.OrdinalIgnoreCase)) return ("GOAL", Color.FromRgb(234, 179, 8));
+        if (name.Contains("Castle", StringComparison.OrdinalIgnoreCase)) return ("CSTL", Color.FromRgb(100, 116, 139));
+        if (name.Contains("Shrine", StringComparison.OrdinalIgnoreCase)) return ("SHRN", Color.FromRgb(14, 165, 233));
+        if (name.Contains("Anvil", StringComparison.OrdinalIgnoreCase)) return ("ANVL", Color.FromRgb(249, 115, 22));
+        if (name.Contains("Portal", StringComparison.OrdinalIgnoreCase)) return ("EXIT", Color.FromRgb(168, 85, 247));
+        return (fallbackBadge, Color.FromRgb(30, 41, 59));
     }
 
     private static void DrawSelectionBox(Canvas canvas, double ex, double ey, double ew, double eh)

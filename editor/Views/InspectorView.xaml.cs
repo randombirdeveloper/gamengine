@@ -240,4 +240,15 @@ public partial class InspectorView : UserControl
     private void OnAddParticleClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new ParticleComponent());
     private void OnAddMaterialClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new MaterialComponent());
     private void OnAddNavGridClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new NavGridComponent());
+    private void OnAddTilemapClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new TilemapComponent());
+    private void OnAddCameraFollowClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new CameraFollowComponent());
+    private void OnAddEnemyClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new EnemyComponent());
+    private void OnAddChestClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new ChestComponent());
+    private void OnAddDestructibleWallClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new DestructibleWallComponent());
+    private void OnAddGoldPickupClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new GoldPickupComponent());
+    private void OnAddBowClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new BowComponent());
+    private void OnAddArmorClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new ArmorComponent());
+    private void OnAddMesh3DClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new Mesh3DComponent());
+    private void OnAddMaterial3DClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new Material3DComponent());
+    private void OnAddIkClick(object sender, RoutedEventArgs e) => AddComponentIfMissing(() => new InverseKinematicsComponent());
 }

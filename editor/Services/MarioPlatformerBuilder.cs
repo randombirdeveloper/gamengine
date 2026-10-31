@@ -62,6 +62,11 @@ public static class MarioPlatformerBuilder
         CreateEnemyGoomba(scene, "Enemy_Goomba_1", -90.0f, -142.0f, 20, 40.0f);
         CreateEnemyGoomba(scene, "Enemy_Goomba_2", 250.0f, -142.0f, 20, 45.0f);
         CreateEnemyGoomba(scene, "Enemy_Koopa_1", 400.0f, -140.0f, 35, 55.0f);
+        CreateEnemyGoomba(scene, "Enemy_Goomba_Guard", 560.0f, -142.0f, 25, 50.0f);
+
+        CreateSpringPad(scene, "SpringPad_Secret", 130.0f, -136.0f);
+        CreateCheckpoint(scene, "Checkpoint_World1", 235.0f, -124.0f);
+        CreateMovingCloudPlatform(scene, "MovingPlatform_Cloud", 95.0f, -110.0f, 65.0f, 125.0f);
 
         CreatePyramidStep(scene, "Stair_Step_1", 600.0f, -144.0f, 32.0f, 32.0f);
         CreatePyramidStep(scene, "Stair_Step_2", 632.0f, -128.0f, 32.0f, 64.0f);
@@ -183,5 +188,39 @@ public static class MarioPlatformerBuilder
         scenery.Transform.PositionX = positionX;
         scenery.Transform.PositionY = positionY;
         scenery.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/scenery.png", ColorHex = "#93C5FD", SortingOrder = -1 });
+    }
+
+    private static void CreateSpringPad(Scene scene, string name, float positionX, float positionY)
+    {
+        var spring = scene.CreateEntity(name);
+        spring.Transform.PositionX = positionX;
+        spring.Transform.PositionY = positionY;
+        spring.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/spring.png", ColorHex = "#EC4899" });
+        spring.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 28.0f, SizeY = 16.0f, IsTrigger = true });
+    }
+
+    private static void CreateCheckpoint(Scene scene, string name, float positionX, float positionY)
+    {
+        var cp = scene.CreateEntity(name);
+        cp.Transform.PositionX = positionX;
+        cp.Transform.PositionY = positionY;
+        cp.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/checkpoint.png", ColorHex = "#22C55E" });
+        cp.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 20.0f, SizeY = 44.0f, IsTrigger = true });
+    }
+
+    private static void CreateMovingCloudPlatform(Scene scene, string name, float positionX, float positionY, float minX, float maxX)
+    {
+        var mp = scene.CreateEntity(name);
+        mp.Transform.PositionX = positionX;
+        mp.Transform.PositionY = positionY;
+        mp.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/tiles.png", ColorHex = "#38BDF8" });
+        mp.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 80.0f, SizeY = 16.0f });
+        var anim = new AnimationComponent { ClipName = $"{name}_Anim", Duration = 3.0f, Loop = true, IsPlaying = true };
+        var track = new AnimationTrack { PropertyName = "PositionX" };
+        track.Keyframes.Add(new AnimationKeyframe(0.0f, minX));
+        track.Keyframes.Add(new AnimationKeyframe(1.5f, maxX));
+        track.Keyframes.Add(new AnimationKeyframe(3.0f, minX));
+        anim.Tracks.Add(track);
+        mp.Components.Add(anim);
     }
 }

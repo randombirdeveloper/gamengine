@@ -34,6 +34,7 @@ static void test_bridge_apply_scene_json(TestCaseContext *ctx)
     TEST_CHECK_FALSE(ctx, dungeon_matrix_is_solid_at_world(&game->matrix, game->player.position.x, game->player.position.y));
     TEST_CHECK_U32_EQ(ctx, game->state, DUNGEON_STATE_PLAYING);
     TEST_CHECK_U32_EQ(ctx, game->enemies.enemy_count, DUNGEON_SCENE_U32_THREE);
+    TEST_CHECK_U32_EQ(ctx, game->traps.trap_count, DUNGEON_SCENE_U32_ONE);
 
     TEST_CHECK_OK(ctx, dungeon_game_destroy(game));
 }

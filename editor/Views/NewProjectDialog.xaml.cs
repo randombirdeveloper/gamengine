@@ -16,13 +16,40 @@ public partial class NewProjectDialog : Window
     {
         InitializeComponent();
         TxtLocation.Text = Directory.Exists(defaultLocation) ? defaultLocation : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        LoadRecentProjectsList();
         UpdateTargetPath();
     }
 
-    private void OnInputsChanged(object sender, TextChangedEventArgs e)
+    private void LoadRecentProjectsList()
     {
-        UpdateTargetPath();
+        var recents = ProjectService.GetRecentProjects();
+        ComboRecentProjects.Items.Clear();
+        foreach (string path in recents) ComboRecentProjects.Items.Add(path);
+        if (ComboRecentProjects.Items.Count > 0)
+        {
+            ComboRecentProjects.SelectedIndex = 0;
+            BtnOpenRecent.IsEnabled = true;
+        }
+        else
+        {
+            ComboRecentProjects.Items.Add("(Henüz kayıtlı son proje yok)");
+            ComboRecentProjects.SelectedIndex = 0;
+            BtnOpenRecent.IsEnabled = false;
+        }
     }
+
+    private void OnOpenRecentClick(object sender, RoutedEventArgs e)
+    {
+        if (ComboRecentProjects.SelectedItem is string path && Directory.Exists(path))
+        {
+            CreatedProjectPath = path;
+            CreatedManifest = ProjectService.LoadProject(Path.Combine(path, "project.manifest"));
+            DialogResult = true;
+            Close();
+        }
+    }
+
+    private void OnInputsChanged(object sender, TextChangedEventArgs e) => UpdateTargetPath();
 
     private void UpdateTargetPath()
     {
@@ -38,7 +65,6 @@ public partial class NewProjectDialog : Window
             Title = "Proje Ana Dizinini Seçin",
             InitialDirectory = TxtLocation.Text
         };
-
         if (dlg.ShowDialog() == true)
         {
             TxtLocation.Text = dlg.FolderName;
@@ -50,6 +76,7 @@ public partial class NewProjectDialog : Window
     {
         string name = TxtProjectName.Text.Trim();
         string loc = TxtLocation.Text.Trim();
+        string author = TxtAuthor.Text.Trim();
 
         if (string.IsNullOrEmpty(name))
         {
@@ -59,10 +86,7 @@ public partial class NewProjectDialog : Window
 
         if (!Directory.Exists(loc))
         {
-            try
-            {
-                Directory.CreateDirectory(loc);
-            }
+            try { Directory.CreateDirectory(loc); }
             catch (Exception ex)
             {
                 StudioDialog.ShowError(this, "Hata", $"Dizin oluşturulamadı: {ex.Message}");
@@ -70,14 +94,24 @@ public partial class NewProjectDialog : Window
             }
         }
 
-        string template = "3D Sandbox";
-        if (RbPlatformer.IsChecked == true) template = "2D Platformer";
+        string template = "2D Platformer";
+        if (RbMario.IsChecked == true) template = "Super Mario World 1-1";
         else if (RbDungeon.IsChecked == true) template = "Top-Down Dungeon";
+        else if (Rb3DSandbox.IsChecked == true) template = "3D Sandbox";
         else if (RbEmpty.IsChecked == true) template = "Empty Scene";
+
+        (uint resW, uint resH) = ComboResolution.SelectedIndex switch
+        {
+            1 => (1600u, 900u),
+            2 => (1920u, 1080u),
+            _ => (1280u, 720u)
+        };
+        uint fps = ComboFps.SelectedIndex switch { 1 => 120u, 2 => 144u, _ => 60u };
+        string locale = ComboLocale.SelectedIndex == 1 ? "en-US" : "tr-TR";
 
         try
         {
-            CreatedManifest = ProjectService.CreateProject(loc, name, template, out string projectPath);
+            CreatedManifest = ProjectService.CreateProject(loc, name, template, out string projectPath, author, resW, resH, fps, locale);
             CreatedProjectPath = projectPath;
             DialogResult = true;
             Close();
