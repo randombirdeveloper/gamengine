@@ -70,6 +70,7 @@ static bool find_key(const char *block, size_t block_len, const char *key, size_
             while (p < block_len && block[p] != DUNGEON_SCENE_CHAR_COMMA && block[p] != DUNGEON_SCENE_CHAR_BRACE_CLOSE && block[p] != DUNGEON_SCENE_CHAR_SPACE) {
                 p += DUNGEON_SCENE_STEP_SZ;
             }
+            if ((p - start) == DUNGEON_SCENE_NULL_LEN && strncmp(block + start, DUNGEON_SCENE_STR_NULL, DUNGEON_SCENE_NULL_LEN) == (int)DUNGEON_SCENE_U32_ZERO) { return false; }
             *out_start = start;
             *out_len = p - start;
             return true;
@@ -132,7 +133,7 @@ static void apply_entity_block(DungeonGame *game, const char *block, size_t bloc
 {
     size_t et_s = DUNGEON_SCENE_ZERO_SZ;
     size_t et_l = DUNGEON_SCENE_ZERO_SZ;
-    bool has_etype = find_key(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, &et_s, &et_l);
+    bool has_etype = find_key(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, &et_s, &et_l) && (et_l > DUNGEON_SCENE_ZERO_SZ);
     float px = find_float_or(block, block_len, DUNGEON_SCENE_KEY_POS_X, DUNGEON_SCENE_ZERO_F32);
     float py = find_float_or(block, block_len, DUNGEON_SCENE_KEY_POS_Y, DUNGEON_SCENE_ZERO_F32);
     float cw = find_float_or(block, block_len, DUNGEON_SCENE_KEY_COL_W, DUNGEON_SCENE_ZERO_F32);

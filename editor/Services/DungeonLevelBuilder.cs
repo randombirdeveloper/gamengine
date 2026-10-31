@@ -39,12 +39,12 @@ public static class DungeonLevelBuilder
         CreateChest(scene, "Chest_Iron", 180.0f, 100.0f, "Demir Sandik", 60, "Celik Zirh", false);
         CreateChest(scene, "Chest_Golden_Boss", 240.0f, -190.0f, "Altin Sandik", 150, "Efsanevi Kilic", true);
 
-        CreateEnemy(scene, "Enemy_Goblin_A", 90.0f, 60.0f, "Goblin", 35, 10, 20, 95.0f);
-        CreateEnemy(scene, "Enemy_Goblin_B", -90.0f, 110.0f, "Goblin", 35, 10, 20, 95.0f);
-        CreateEnemy(scene, "Enemy_Skeleton_A", -80.0f, 60.0f, "Skeleton", 45, 14, 25, 75.0f);
-        CreateEnemy(scene, "Enemy_Skeleton_B", 100.0f, -70.0f, "Skeleton", 45, 14, 25, 75.0f);
-        CreateEnemy(scene, "Enemy_Orc_A", -130.0f, -90.0f, "Orc", 80, 22, 50, 60.0f);
-        CreateEnemy(scene, "Enemy_Archer_A", 150.0f, -60.0f, "Archer", 40, 15, 30, 85.0f);
+        CreateEnemy(scene, "Enemy_Goblin_A", 140.0f, 80.0f, "Goblin", 35, 10, 20, 95.0f);
+        CreateEnemy(scene, "Enemy_Goblin_B", -140.0f, 120.0f, "Goblin", 35, 10, 20, 95.0f);
+        CreateEnemy(scene, "Enemy_Skeleton_A", -130.0f, 80.0f, "Skeleton", 45, 14, 25, 75.0f);
+        CreateEnemy(scene, "Enemy_Skeleton_B", 140.0f, -90.0f, "Skeleton", 45, 14, 25, 75.0f);
+        CreateEnemy(scene, "Enemy_Orc_A", -150.0f, -100.0f, "Orc", 80, 22, 50, 60.0f);
+        CreateEnemy(scene, "Enemy_Archer_A", 170.0f, -70.0f, "Archer", 40, 15, 30, 85.0f);
         CreateEnemy(scene, "Boss_Overlord", 220.0f, -180.0f, "Boss", 260, 35, 250, 50.0f);
 
         CreateGoldDrop(scene, "Gold_Pickup_A", -50.0f, 30.0f, 25);

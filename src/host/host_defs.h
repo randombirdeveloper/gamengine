@@ -26,6 +26,7 @@ typedef enum HostPlayState {
 #define HOST_DEFAULT_WIDTH 1280u
 #define HOST_DEFAULT_HEIGHT 720u
 #define HOST_DEFAULT_FIXED_DT_SEC 0.016666667f
+#define HOST_MAX_DT_SEC 0.05f
 #define HOST_DEFAULT_SCENE_NAME "UntitledScene"
 #define HOST_SCENE_VFS_URI_PREFIX "@scenes://"
 #define HOST_URI_AUTOSAVE_SCENE "@scenes://editor_autosave.scene"

@@ -78,6 +78,7 @@ static void sync_dungeon_hero_to_ecs(EngineHost *host)
         return;
     }
     size_t cap = world->entity_pool.capacity;
+    Transform3D *fallback_tf = NULL;
     for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
         if (world->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
             continue;
@@ -87,11 +88,20 @@ static void sync_dungeon_hero_to_ecs(EngineHost *host)
             continue;
         }
         Transform3D *tf = (Transform3D *)ecs_world_get_mut(world, id, sub->transform_type);
-        if (tf != NULL) {
-            tf->position.x = dg->player.position.x - DUNGEON_SCENE_CENTER_X;
-            tf->position.y = DUNGEON_SCENE_CENTER_Y - dg->player.position.y;
+        if (tf == NULL) {
+            continue;
+        }
+        if (fallback_tf == NULL) {
+            fallback_tf = tf;
+        }
+        if (ecs_world_has(world, id, sub->rb2d_type)) {
+            fallback_tf = tf;
             break;
         }
+    }
+    if (fallback_tf != NULL) {
+        fallback_tf->position.x = dg->player.position.x - DUNGEON_SCENE_CENTER_X;
+        fallback_tf->position.y = DUNGEON_SCENE_CENTER_Y - dg->player.position.y;
     }
 }
 
@@ -106,9 +116,9 @@ void host_play_tick_simulation(EngineHost *host, float delta_time_seconds)
         if (!host_is_dungeon_mode(host)) {
             sub->world2d.gravity.y = HOST_PIXEL_GRAVITY_Y;
             apply_ecs_player_input(host, world, sub, delta_time_seconds);
-        }
-        if (sub->has_world2d) {
-            engine_result_ignore(physics_ecs_bridge_step_2d(&sub->world2d, world, sub->transform_type, delta_time_seconds));
+            if (sub->has_world2d) {
+                engine_result_ignore(physics_ecs_bridge_step_2d(&sub->world2d, world, sub->transform_type, delta_time_seconds));
+            }
         }
         if (sub->has_world3d) {
             engine_result_ignore(physics_ecs_bridge_step_3d(&sub->world3d, world, sub->transform_type, delta_time_seconds));

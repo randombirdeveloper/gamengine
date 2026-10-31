@@ -134,9 +134,9 @@ public static class HostSyncService
             try
             {
                 HostTransformData tf = host.GetTransform(entity.NativeHandle);
-                entity.Transform.PositionX = tf.PosX;
-                entity.Transform.PositionY = tf.PosY;
-                entity.Transform.PositionZ = tf.PosZ;
+                if (MathF.Abs(entity.Transform.PositionX - tf.PosX) > 0.01f) entity.Transform.PositionX = tf.PosX;
+                if (MathF.Abs(entity.Transform.PositionY - tf.PosY) > 0.01f) entity.Transform.PositionY = tf.PosY;
+                if (MathF.Abs(entity.Transform.PositionZ - tf.PosZ) > 0.01f) entity.Transform.PositionZ = tf.PosZ;
             }
             catch { }
         }

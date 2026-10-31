@@ -16,7 +16,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = ViewModel;
-        KeyDown += (_, e) => { if ((e.Key is Key.P or Key.K) && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) { OpenCommandPalette(); e.Handled = true; } };
 
         ViewModel.PropertyChanged += (_, e) =>
         {
@@ -70,7 +69,8 @@ public partial class MainWindow : Window
         hotReload.Start(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "scripts"));
         hotReload.ScriptModified += p => Dispatcher.Invoke(() => ViewModel.AddLog($"[HOT-RELOAD] Script modified: {System.IO.Path.GetFileName(p)}."));
 
-        KeyDown += OnWindowKeyDown;
+        PreviewKeyDown += OnWindowPreviewKeyDown;
+        PreviewKeyUp += OnWindowPreviewKeyUp;
     }
 
     private void UpdateToolButtons(string tool)
@@ -89,18 +89,40 @@ public partial class MainWindow : Window
     private void OnSpriteSlicerClick(object sender, RoutedEventArgs e) => new SpriteSlicerDialog(ViewModel.WorkspaceRoot) { Owner = this }.ShowDialog();
     private void OnLocalizationClick(object sender, RoutedEventArgs e) => new LocalizationEditorDialog(ViewModel.WorkspaceRoot) { Owner = this }.ShowDialog();
 
-    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None) { ViewModel.TogglePlayGame(); e.Handled = true; }
-        else if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Shift) { if (ViewModel.IsPlayingInEditor || ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); e.Handled = true; }
-        else if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Control) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z) { ViewModel.Undo(); ViewportPanel.Redraw(); e.Handled = true; }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Y) { ViewModel.Redo(); ViewportPanel.Redraw(); e.Handled = true; }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { ViewModel.SaveCurrentScene(); e.Handled = true; }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D) { ViewModel.DuplicateSelectedEntity(); ViewportPanel.Redraw(); e.Handled = true; }
-        else if (e.Key == Key.F6) { ViewModel.LaunchStandaloneGame(); e.Handled = true; }
-        else if (e.Key == Key.Delete) { ViewModel.DeleteSelectedEntity(); ViewportPanel.Redraw(); e.Handled = true; }
+        Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+        ModifierKeys mods = Keyboard.Modifiers;
+
+        if (key == Key.F5 && mods == ModifierKeys.None) { ViewModel.TogglePlayGame(); e.Handled = true; return; }
+        if (key == Key.F5 && mods == ModifierKeys.Shift) { if (ViewModel.IsPlayingInEditor || ViewModel.IsGameRunning) ViewModel.TogglePlayGame(); e.Handled = true; return; }
+        if (key == Key.F5 && mods == ModifierKeys.Control) { _ = ViewModel.BuildGameAsync(); e.Handled = true; return; }
+        if (key == Key.F6) { ViewModel.LaunchStandaloneGame(); e.Handled = true; return; }
+        if (mods == ModifierKeys.Control && key == Key.P) { ViewModel.TogglePlayGame(); e.Handled = true; return; }
+        if (mods == ModifierKeys.Control && key == Key.K) { OpenCommandPalette(); e.Handled = true; return; }
+
+        if (ViewModel.IsPlayingInEditor && mods is ModifierKeys.None or ModifierKeys.Shift)
+        {
+            if (ViewportPanel.HandleGameKeyDown(e)) return;
+        }
+
+        if (Keyboard.FocusedElement is TextBox) return;
+
+        if (mods == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.N) { OnNewProjectClick(this, new RoutedEventArgs()); e.Handled = true; }
+        else if (mods == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.O) { OnOpenProjectClick(this, new RoutedEventArgs()); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.N) { OnNewSceneClick(this, new RoutedEventArgs()); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.O) { OnOpenSceneClick(this, new RoutedEventArgs()); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.Z) { ViewModel.Undo(); ViewportPanel.Redraw(); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.Y) { ViewModel.Redo(); ViewportPanel.Redraw(); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.S) { ViewModel.SaveCurrentScene(); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.B) { _ = ViewModel.BuildGameAsync(); e.Handled = true; }
+        else if (mods == ModifierKeys.Control && key == Key.D) { ViewModel.DuplicateSelectedEntity(); ViewportPanel.Redraw(); e.Handled = true; }
+        else ViewportPanel.HandleSceneShortcut(e);
+    }
+
+    private void OnWindowPreviewKeyUp(object sender, KeyEventArgs e)
+    {
+        if (ViewModel.IsPlayingInEditor) ViewportPanel.HandleGameKeyUp(e);
     }
 
     private void OnPlayClick(object sender, RoutedEventArgs e) => ViewModel.TogglePlayGame();

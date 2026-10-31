@@ -234,15 +234,18 @@ EngineResult host_destroy(EngineHost *host)
 EngineResult host_tick(EngineHost *host, float delta_time_seconds)
 {
     if (host == NULL || delta_time_seconds < HOST_F32_ZERO) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    float dt = (delta_time_seconds > HOST_MAX_DT_SEC) ? HOST_MAX_DT_SEC : delta_time_seconds;
     host->tick_count += HOST_U64_ONE;
     if (host->subsystems.has_frame_arena) { engine_result_ignore(frame_arena_begin_frame(&host->subsystems.frame_arena)); }
     if (host->play_state == HOST_PLAY_PLAYING) {
-        engine_result_ignore(game_module_update_active(&host->game_modules, delta_time_seconds));
+        engine_result_ignore(game_module_update_active(&host->game_modules, dt));
         if (host->has_dungeon && host->is_dungeon_mode) {
+            bool restart_req = input_device_is_key_pressed(&host->input_state, PLATFORM_SCANCODE_R);
             engine_result_ignore(dungeon_game_handle_input(host->dungeon_game, &host->input_state));
-            engine_result_ignore(dungeon_game_update(host->dungeon_game, delta_time_seconds));
+            engine_result_ignore(dungeon_game_update(host->dungeon_game, dt));
+            if (restart_req) { engine_result_ignore(host_play_start(host)); }
         }
-        host_play_tick_simulation(host, delta_time_seconds);
+        host_play_tick_simulation(host, dt);
         input_device_state_new_frame(&host->input_state);
     }
     if (host->subsystems.has_ecs) {
@@ -277,6 +280,10 @@ void host_set_dungeon_mode(EngineHost *host, bool is_dungeon) { if (host != NULL
 void host_input_key(EngineHost *host, uint32_t scancode, bool is_down)
 {
     if (host != NULL && scancode < PLATFORM_SCANCODE_COUNT) {
+        if (is_down && host->input_state.current_keys[scancode] == (uint8_t)HOST_KEY_UP &&
+            host->has_dungeon && host->is_dungeon_mode && host->dungeon_game != NULL) {
+            dungeon_menu_handle_key_down(dungeon_game_get_menu(host->dungeon_game), scancode);
+        }
         host->input_state.current_keys[scancode] = is_down ? (uint8_t)HOST_KEY_DOWN : (uint8_t)HOST_KEY_UP;
     }
 }

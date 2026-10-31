@@ -16,7 +16,10 @@ public sealed class EngineViewportControl : Image, IDisposable
     private Point _lastMousePos;
     private bool _isPanning;
     private bool _isDisposed;
-    private DateTime _lastTickTime = DateTime.UtcNow;
+    private readonly System.Diagnostics.Stopwatch _frameTimer = System.Diagnostics.Stopwatch.StartNew();
+    private double _lastTimeSec;
+    private double _accumSec;
+    private const double FixedStepSec = 1.0 / 60.0;
 
     public event Action<float>? FrameTicked;
 
@@ -128,7 +131,10 @@ public sealed class EngineViewportControl : Image, IDisposable
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        CompositionTarget.Rendering -= OnRendering;
         CompositionTarget.Rendering += OnRendering;
+        _lastTimeSec = _frameTimer.Elapsed.TotalSeconds;
+        _accumSec = 0.0;
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -138,20 +144,31 @@ public sealed class EngineViewportControl : Image, IDisposable
 
     private void OnRendering(object? sender, EventArgs e)
     {
-        DateTime now = DateTime.UtcNow;
-        float dt = (float)(now - _lastTickTime).TotalSeconds;
-        _lastTickTime = now;
-        if (dt <= 0.0f || dt > 0.1f) dt = 0.01666667f;
+        double nowSec = _frameTimer.Elapsed.TotalSeconds;
+        double elapsed = nowSec - _lastTimeSec;
+        _lastTimeSec = nowSec;
+        if (elapsed <= 0.0) return;
+        if (elapsed > 0.05) elapsed = 0.05;
 
-        if (_host != null && !_isDisposed)
+        _accumSec += elapsed;
+        if (_accumSec < FixedStepSec) return;
+
+        int steps = 0;
+        while (_accumSec >= FixedStepSec && steps < 2)
         {
-            try
+            _accumSec -= FixedStepSec;
+            steps++;
+            if (_host != null && !_isDisposed)
             {
-                _host.Tick(dt);
-                FrameTicked?.Invoke(dt);
+                try
+                {
+                    _host.Tick((float)FixedStepSec);
+                    FrameTicked?.Invoke((float)FixedStepSec);
+                }
+                catch { }
             }
-            catch { }
         }
+        if (_accumSec >= FixedStepSec) _accumSec = 0.0;
 
         RenderFrame();
     }
