@@ -30,9 +30,7 @@ public sealed class FpsSimulationState
     public float MuzzleFlashTimer { get; set; }
     public float HitMarkerTimer { get; set; }
     public List<FpsBullet> Bullets { get; } = [];
-    public Dictionary<Entity, float> RespawnTimers { get; } = [];
-    public Dictionary<Entity, float> InitialX { get; } = [];
-    public Dictionary<Entity, float> EnemyFireCooldowns { get; } = [];
+    public Dictionary<Entity, float> RespawnTimers { get; } = []; public Dictionary<Entity, float> InitialX { get; } = []; public Dictionary<Entity, float> EnemyFireCooldowns { get; } = [];
 }
 
 public static class FpsSimulationHandler
@@ -156,8 +154,8 @@ public static class FpsSimulationHandler
 
     public static void Update(FpsSimulationState state, Scene scene, Entity hero, HashSet<Key> keys, List<SimFloatText> texts, ref int hp, int maxHp, ref int gold, float dt, ref float hazardCooldown)
     {
-        if (keys.Contains(Key.Left)) state.Yaw -= 115.0f * dt;
-        if (keys.Contains(Key.Right)) state.Yaw += 115.0f * dt;
+        if (keys.Contains(Key.Left) || keys.Contains(Key.Q)) state.Yaw = (state.Yaw - 115.0f * dt) % 360.0f;
+        if (keys.Contains(Key.Right) || keys.Contains(Key.E)) state.Yaw = (state.Yaw + 115.0f * dt) % 360.0f;
         if (keys.Contains(Key.Up)) state.Pitch = Math.Clamp(state.Pitch - 75.0f * dt, -55.0f, 55.0f);
         if (keys.Contains(Key.Down)) state.Pitch = Math.Clamp(state.Pitch + 75.0f * dt, -55.0f, 55.0f);
 
@@ -179,20 +177,23 @@ public static class FpsSimulationHandler
             if (MathF.Abs(nx - cover.Transform.PositionX) < hx && MathF.Abs(hero.Transform.PositionZ - cover.Transform.PositionZ) < hz) nx = hero.Transform.PositionX;
             if (MathF.Abs(nx - cover.Transform.PositionX) < hx && MathF.Abs(nz - cover.Transform.PositionZ) < hz) nz = hero.Transform.PositionZ;
         }
-        hero.Transform.PositionX = nx; hero.Transform.PositionZ = nz;
+        if (MathF.Abs(nx - hero.Transform.PositionX) > 0.0001f) hero.Transform.PositionX = nx;
+        if (MathF.Abs(nz - hero.Transform.PositionZ) > 0.0001f) hero.Transform.PositionZ = nz;
 
         if (keys.Contains(Key.Space) && state.IsGrounded) { state.VelocityY = 6.5f; state.IsGrounded = false; }
-        state.VelocityY -= 16.5f * dt; hero.Transform.PositionY += state.VelocityY * dt;
-        if (hero.Transform.PositionY <= 0.0f) { hero.Transform.PositionY = 0.0f; state.VelocityY = 0.0f; state.IsGrounded = true; }
+        if (!state.IsGrounded || state.VelocityY > 0.0f || hero.Transform.PositionY > 0.0f)
+        {
+            state.VelocityY -= 16.5f * dt;
+            float nextY = hero.Transform.PositionY + state.VelocityY * dt;
+            if (nextY <= 0.0f) { hero.Transform.PositionY = 0.0f; state.VelocityY = 0.0f; state.IsGrounded = true; }
+            else hero.Transform.PositionY = nextY;
+        }
 
         for (int i = state.Bullets.Count - 1; i >= 0; i--)
             if (AdvanceBulletAndCheckHit(state, scene, hero, state.Bullets[i], dt, texts, ref hp, ref gold)) state.Bullets.RemoveAt(i);
-
         foreach (var kv in state.RespawnTimers.ToList())
-        {
             if ((state.RespawnTimers[kv.Key] = kv.Value - dt) <= 0.0f)
             { state.RespawnTimers.Remove(kv.Key); kv.Key.IsActive = true; if (kv.Key.GetComponent<EnemyComponent>() is { } ec) ec.Health = ec.MaxHealth; }
-        }
 
         foreach (var ent in scene.RootEntities)
         {
@@ -271,19 +272,19 @@ public static class FpsSimulationHandler
         Mesh3DRenderer.RenderFirstPersonWeapon3D(canvas, state.IsAds, state.RecoilKick, state.ReloadTimer, state.MuzzleFlashTimer, sw, sh);
         double cx = sw / 2.0, cy = sh / 2.0, gap = state.IsAds ? 4.0 : 10.0 + state.RecoilKick * 12.0;
         Brush chBrush = state.HitMarkerTimer > 0 ? Brushes.Red : Brushes.LimeGreen;
-        canvas.Children.Add(new Line { X1 = cx - gap - 8, Y1 = cy, X2 = cx - gap, Y2 = cy, Stroke = chBrush, StrokeThickness = 2 });
-        canvas.Children.Add(new Line { X1 = cx + gap, Y1 = cy, X2 = cx + gap + 8, Y2 = cy, Stroke = chBrush, StrokeThickness = 2 });
-        canvas.Children.Add(new Line { X1 = cx, Y1 = cy - gap - 8, X2 = cx, Y2 = cy - gap, Stroke = chBrush, StrokeThickness = 2 });
-        canvas.Children.Add(new Line { X1 = cx, Y1 = cy + gap, X2 = cx, Y2 = cy + gap + 8, Stroke = chBrush, StrokeThickness = 2 });
+        canvas.Children.Add(new Line { X1 = cx - gap - 8, Y1 = cy, X2 = cx - gap, Y2 = cy, Stroke = chBrush, StrokeThickness = 2, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = cx + gap, Y1 = cy, X2 = cx + gap + 8, Y2 = cy, Stroke = chBrush, StrokeThickness = 2, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = cx, Y1 = cy - gap - 8, X2 = cx, Y2 = cy - gap, Stroke = chBrush, StrokeThickness = 2, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = cx, Y1 = cy + gap, X2 = cx, Y2 = cy + gap + 8, Stroke = chBrush, StrokeThickness = 2, IsHitTestVisible = false });
         string stance = state.ReloadTimer > 0 ? "ŞARJÖR DEĞİŞTİRİLİYOR..." : (state.IsCrouching ? "EĞİLDİ (CROUCH)" : (state.IsAds ? "NİŞAN (ADS)" : "AYAKTA"));
         var hudStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         AddHudBar(hudStack, $"CAN {hp}/{maxHp}", (double)hp / Math.Max(1, maxHp), Color.FromRgb(34, 197, 94));
         AddHudBar(hudStack, $"ZIRH {state.Armor}", state.Armor / 100.0, Color.FromRgb(59, 130, 246));
         AddHudBar(hudStack, $"KASK {state.Helmet}", state.Helmet / 100.0, Color.FromRgb(16, 185, 129));
         hudStack.Children.Add(new TextBlock { Text = $"MERMİ: {state.MagAmmo}/{state.ReserveAmmo}  |  SKOR: {state.Score}  |  [{stance}]", Foreground = Brushes.White, FontSize = 11.5, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
-        var hud = new Border { Background = new SolidColorBrush(Color.FromArgb(225, 15, 23, 42)), BorderBrush = new SolidColorBrush(Color.FromRgb(56, 189, 248)), BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 7, 12, 7), Child = hudStack };
+        var hud = new Border { Background = Mesh3DRenderer.GetBrush(225, 15, 23, 42), BorderBrush = Mesh3DRenderer.GetBrush(56, 189, 248), BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 7, 12, 7), Child = hudStack, IsHitTestVisible = false };
         Canvas.SetLeft(hud, 14); Canvas.SetTop(hud, 12); canvas.Children.Add(hud);
-        var help = new Border { Background = new SolidColorBrush(Color.FromArgb(195, 15, 23, 42)), CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 4, 10, 4), Child = new TextBlock { Text = "WASD: Hareket | Fare/Yön: Nişan | Sol Tık/Space: Ateş | Sağ Tık/F: Dürbün (ADS) | R: Şarjör | C/Ctrl: Çömelme | F11: Tam Ekran", Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)), FontSize = 10 } };
+        var help = new Border { Background = Mesh3DRenderer.GetBrush(195, 15, 23, 42), CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 4, 10, 4), IsHitTestVisible = false, Child = new TextBlock { Text = "WASD: Hareket | Fare/Q-E/Yön: Nişan | Sol Tık: Ateş | Sağ Tık/F: Dürbün (ADS) | Space: Zıpla | R: Şarjör | C/Ctrl: Çömelme", Foreground = Mesh3DRenderer.GetBrush(148, 163, 184), FontSize = 10 } };
         Canvas.SetLeft(help, 14); Canvas.SetTop(help, sh - 34); canvas.Children.Add(help);
     }
 
@@ -291,8 +292,8 @@ public static class FpsSimulationHandler
     {
         var wrap = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
         wrap.Children.Add(new TextBlock { Text = label + " ", Foreground = Brushes.White, FontSize = 11, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
-        var bg = new Border { Width = 68, Height = 12, Background = new SolidColorBrush(Color.FromRgb(30, 41, 59)), BorderBrush = new SolidColorBrush(Color.FromRgb(100, 116, 139)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2) };
-        bg.Child = new Rectangle { Width = Math.Max(0, 64 * Math.Clamp(ratio, 0.0, 1.0)), Height = 8, Fill = new SolidColorBrush(fill), HorizontalAlignment = HorizontalAlignment.Left };
+        var bg = new Border { Width = 68, Height = 12, Background = Mesh3DRenderer.GetBrush(30, 41, 59), BorderBrush = Mesh3DRenderer.GetBrush(100, 116, 139), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2) };
+        bg.Child = new Rectangle { Width = Math.Max(0, 64 * Math.Clamp(ratio, 0.0, 1.0)), Height = 8, Fill = Mesh3DRenderer.GetBrush(fill), HorizontalAlignment = HorizontalAlignment.Left };
         wrap.Children.Add(bg); parent.Children.Add(wrap);
     }
 }

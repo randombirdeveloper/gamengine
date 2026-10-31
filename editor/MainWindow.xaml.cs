@@ -184,7 +184,7 @@ public partial class MainWindow : Window
         if (key == Key.F6) { ViewModel.LaunchStandaloneGame(); e.Handled = true; return; }
         if (mods == ModifierKeys.Control && key == Key.P) { ViewModel.TogglePlayGame(); e.Handled = true; return; }
         if (mods == ModifierKeys.Control && key == Key.K) { OpenCommandPalette(); e.Handled = true; return; }
-        if (ViewModel.IsPlayingInEditor && mods is ModifierKeys.None or ModifierKeys.Shift && ViewportPanel.HandleGameKeyDown(e)) return;
+        if (ViewModel.IsPlayingInEditor && (mods is ModifierKeys.None or ModifierKeys.Shift || key is Key.LeftCtrl or Key.RightCtrl) && ViewportPanel.HandleGameKeyDown(e)) return;
         if (Keyboard.FocusedElement is TextBox) return;
 
         if (mods == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.N) { OnNewProjectClick(this, new RoutedEventArgs()); e.Handled = true; }
@@ -211,7 +211,7 @@ public partial class MainWindow : Window
     private void OnLayerChanged(object sender, SelectionChangedEventArgs e) { if (ComboLayers?.SelectedItem is ComboBoxItem item && ViewModel != null) { ViewModel.ActiveLayerFilter = item.Content?.ToString() ?? "Layers: All"; ViewportPanel?.Redraw(); } }
     private void OnAssetZoomChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => AssetsPanel?.SetCardZoom(e.NewValue);
     public void OnBuildClick(object sender, RoutedEventArgs e) => _ = ViewModel.BuildGameAsync();
-    private void OnBuildSettingsClick(object sender, RoutedEventArgs e) { var dlg = new BuildSettingsDialog(ViewModel.WorkspaceRoot) { Owner = this }; if (dlg.ShowDialog() == true) _ = ViewModel.BuildGameAsync(); }
+    private void OnBuildSettingsClick(object sender, RoutedEventArgs e) { ViewModel.SaveCurrentScene(); Services.SceneSerializer.SaveScene(ViewModel.ActiveScene, Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes", "main.scene")); var dlg = new BuildSettingsDialog(ViewModel.WorkspaceRoot) { Owner = this }; dlg.ShowDialog(); }
     private void OnNewProjectClick(object sender, RoutedEventArgs e) { var dlg = new NewProjectDialog(ViewModel.WorkspaceRoot) { Owner = this }; if (dlg.ShowDialog() == true && !string.IsNullOrEmpty(dlg.CreatedProjectPath)) { ViewModel.OpenProject(dlg.CreatedProjectPath); RefreshSceneSwitcher(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); } }
     private void OnOpenProjectClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Title = "Proje Manifestini Seçin", Filter = "Project Manifest (*.manifest)|*.manifest", InitialDirectory = ViewModel.WorkspaceRoot }; if (dlg.ShowDialog() == true && Path.GetDirectoryName(dlg.FileName) is { } dir) { ViewModel.OpenProject(dir); RefreshSceneSwitcher(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); } }
     private void OnCloseProjectClick(object sender, RoutedEventArgs e) { ViewModel.CloseProject(); RefreshSceneSwitcher(); ViewportPanel.RefreshActiveTabOnSceneChange(); UpdateTitleAndSaveBadge(); }

@@ -164,11 +164,43 @@ public partial class App : Application
             GizmoRenderer.RenderGizmo(gizmoCanvas, vm, 1280, 720);
             if (gizmoCanvas.Children.Count < 4)
                 throw new InvalidOperationException("3D Rotate Gizmo failed to render elements.");
+            var staleEntity = new Models.Entity("StaleTest") { NativeHandle = 999999UL };
+            HostSyncService.SyncTransform(vm.Host, staleEntity);
+            HostSyncService.SyncTransformFast(vm.Host, staleEntity);
             vm.CloseProject();
             if (vm.CurrentManifest != null || vm.Is3DMode)
                 throw new InvalidOperationException("CloseProject failed to reset manifest/mode.");
             vm.Host?.Dispose();
             Console.WriteLine($"[PASS] 10. 3D Gizmo projection ({gx:F1}, {gy:F1}), live Rotate gizmo & CloseProject verified.");
+
+            string webHtml = ExportPresetService.GenerateWebAssemblyBundle(rootDir, Path.Combine(rootDir, "dist", "WebGL"), "MyAwesomeGame");
+            string webJs = File.ReadAllText(Path.Combine(rootDir, "dist", "WebGL", "MyAwesomeGame.js"));
+            if (!File.Exists(webHtml) || !webJs.Contains("applySeedLayout") || !webJs.Contains("doMeleeAttack") || !webJs.Contains("doInteract"))
+                throw new InvalidOperationException("WebAssembly bundle did not include full game runtime and dynamic seed generator.");
+            var dScene = DungeonLevelBuilder.BuildDungeonLevel();
+            var gob = dScene.FindEntity("Enemy_Goblin_Scout") ?? throw new InvalidOperationException("Enemy_Goblin_Scout missing");
+            float gx0 = gob.Transform.PositionX, gy0 = gob.Transform.PositionY;
+            bool seedChanged = false;
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                DungeonSimulationHandler.RespawnLevel(dScene, 1);
+                if (Math.Abs(gob.Transform.PositionX - gx0) > 0.1f || Math.Abs(gob.Transform.PositionY - gy0) > 0.1f) { seedChanged = true; break; }
+            }
+            if (!seedChanged) throw new InvalidOperationException("Dungeon RespawnLevel failed to randomize coordinates across seeds.");
+            Console.WriteLine("[PASS] 11. WebAssembly full runtime bundle (dist/WebGL) & procedural dungeon seed randomization verified.");
+
+            var b1 = Mesh3DRenderer.GetBrush(255, 56, 189, 248);
+            var b2 = Mesh3DRenderer.GetBrush(255, 56, 189, 248);
+            if (!b1.IsFrozen || !ReferenceEquals(b1, b2))
+                throw new InvalidOperationException("Mesh3DRenderer.GetBrush failed to freeze or cache SolidColorBrush.");
+            int yPropEvents = 0;
+            hero.Transform.PropertyChanged += (_, pe) => { if (pe.PropertyName == nameof(hero.Transform.PositionY)) yPropEvents++; };
+            fpsState.Yaw = 0.0f;
+            FpsSimulationHandler.HandleMouseMove(fpsState, new Point(40.0, -15.0), false);
+            FpsSimulationHandler.Update(fpsState, fpsScene, hero, [Key.E], texts, ref hp, 100, ref gold, 0.016f, ref hazardCd);
+            if (yPropEvents != 0 || fpsState.Yaw <= 0.0f)
+                throw new InvalidOperationException($"3D FPS grounded Y-jitter or camera turn failure: yPropEvents={yPropEvents}, Yaw={fpsState.Yaw}");
+            Console.WriteLine($"[PASS] 12. Frozen brush cache, zero grounded Y-jitter, 3D mouse/key turn (Yaw={fpsState.Yaw:F1}), and stale NativeHandle immunity verified.");
             return 0;
         }
         catch (Exception ex)

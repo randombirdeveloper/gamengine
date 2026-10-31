@@ -45,6 +45,9 @@ static void carve_horizontal_corridor(DungeonMatrix *matrix, uint32_t start_col,
     uint32_t right_col = (start_col < end_col) ? end_col : start_col;
     for (uint32_t col = left_col; col <= right_col; col += DUNGEON_CORRIDOR_STEP) {
         engine_result_ignore(dungeon_matrix_set(matrix, col, row, DUNGEON_TILE_FLOOR));
+        if (row + DUNGEON_U32_ONE < DUNGEON_GRID_HEIGHT - DUNGEON_GEN_PADDING) {
+            engine_result_ignore(dungeon_matrix_set(matrix, col, row + DUNGEON_U32_ONE, DUNGEON_TILE_FLOOR));
+        }
     }
 }
 
@@ -54,6 +57,9 @@ static void carve_vertical_corridor(DungeonMatrix *matrix, uint32_t col, uint32_
     uint32_t bottom_row = (start_row < end_row) ? end_row : start_row;
     for (uint32_t row = top_row; row <= bottom_row; row += DUNGEON_CORRIDOR_STEP) {
         engine_result_ignore(dungeon_matrix_set(matrix, col, row, DUNGEON_TILE_FLOOR));
+        if (col + DUNGEON_U32_ONE < DUNGEON_GRID_WIDTH - DUNGEON_GEN_PADDING) {
+            engine_result_ignore(dungeon_matrix_set(matrix, col + DUNGEON_U32_ONE, row, DUNGEON_TILE_FLOOR));
+        }
     }
 }
 
@@ -77,6 +83,8 @@ static void place_room_features(DungeonMatrix *matrix, DungeonGenResult *out_res
     out_result->boss_tile_x = boss_room->center_x;
     out_result->boss_tile_y = boss_room->center_y;
     engine_result_ignore(dungeon_matrix_set(matrix, boss_room->center_x, boss_room->center_y, DUNGEON_TILE_BOSS_ROOM));
+    uint32_t exit_col = (boss_room->center_x + DUNGEON_U32_ONE < boss_room->x + boss_room->width) ? (boss_room->center_x + DUNGEON_U32_ONE) : boss_room->x;
+    engine_result_ignore(dungeon_matrix_set(matrix, exit_col, boss_room->center_y, DUNGEON_TILE_EXIT));
 
     out_result->chest_count = DUNGEON_U32_ZERO;
     for (uint32_t room_idx = DUNGEON_U32_ONE; room_idx < last_room_idx; room_idx += DUNGEON_U32_ONE) {

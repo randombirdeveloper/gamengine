@@ -22,6 +22,9 @@ public sealed class GameSimulationRunner
     private int _gold, _heroHp = 100, _heroMaxHp = 100, _ammo = 30, _potions = 2, _weaponTier, _level = 1, _jumpsLeft = 2;
     private bool _isGrounded, _is3DScene, _isDungeonScene, _jumpKeyHeld;
 
+    private readonly System.Diagnostics.Stopwatch _clock = new();
+    private bool _isTicking;
+
     public bool IsRunning { get; private set; }
     public bool IsPaused { get; private set; }
     public int CurrentLevel => _level;
@@ -29,12 +32,12 @@ public sealed class GameSimulationRunner
 
     public GameSimulationRunner()
     {
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16.6) };
-        _timer.Tick += (_, _) => { if (!IsPaused) Tick(); };
+        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(15.0) };
+        _timer.Tick += (_, _) => { if (!IsPaused && !_isTicking) Tick(); };
     }
 
-    public void TogglePause() { if (IsRunning) IsPaused = !IsPaused; }
-    public void StepOneFrame() { if (IsRunning) { IsPaused = true; Tick(); } }
+    public void TogglePause() { if (IsRunning) { IsPaused = !IsPaused; _clock.Restart(); } }
+    public void StepOneFrame() { if (IsRunning) { IsPaused = true; _clock.Reset(); Tick(); } }
 
     public void Start(Canvas canvas, Scene scene, Interop.EngineHost? host = null)
     {
@@ -59,22 +62,30 @@ public sealed class GameSimulationRunner
         _velocityY = 0.0f; _isGrounded = false; _jumpsLeft = 2; _hazardCooldown = 0.0f;
         _arrows.Clear(); _texts.Clear(); _keys.Clear();
         FpsSimulationHandler.Reset(_fpsState, scene);
+        if (_isDungeonScene) DungeonSimulationHandler.RespawnLevel(scene, _level);
         foreach (var ent in _scene.RootEntities)
         {
             if (ent.IsActive) BlueprintScriptRunner.ExecuteEvent("OnStart", _scene, ent, 0.0166f, "", _texts, ref _heroHp, _heroMaxHp, ref _gold);
         }
         _host?.StartPlay();
         IsRunning = true; IsPaused = false;
+        _clock.Restart();
         _timer.Start();
     }
 
-    public void Stop() { _host?.StopPlay(); IsRunning = false; IsPaused = false; _timer.Stop(); _canvas?.Children.Clear(); }
+    public void Stop() { _host?.StopPlay(); IsRunning = false; IsPaused = false; _clock.Stop(); _timer.Stop(); _canvas?.Children.Clear(); }
 
     public void HandleKeyDown(Key inputKey)
     {
         _keys.Add(inputKey);
         if (_is3DScene && _hero != null) FpsSimulationHandler.HandleKeyDown(_fpsState, inputKey, _texts, _hero);
         if (inputKey is Key.D1 or Key.NumPad1) HandleDrinkPotion(); else if (inputKey == Key.E) HandleInteract();
+        else if (inputKey == Key.R && _isDungeonScene && _scene != null && _hero != null)
+        {
+            DungeonSimulationHandler.RespawnLevel(_scene, _level);
+            _hero.Transform.PositionX = 0f; _hero.Transform.PositionY = 0f;
+            _texts.Add(new SimFloatText { X = 0f, Y = 28f, Text = $"YENİ SEED UYGULANDI! (KAT {_level})", Color = Brushes.Cyan });
+        }
     }
 
     public void HandleKeyUp(Key inputKey) => _keys.Remove(inputKey);
@@ -92,59 +103,64 @@ public sealed class GameSimulationRunner
 
     private void Tick()
     {
-        if (!IsRunning || _hero == null || _scene == null || _canvas == null) return;
-        float deltaTime = 0.0166f; _pulseTime += deltaTime * 3.5f;
-        if (_hazardCooldown > 0.0f) _hazardCooldown = MathF.Max(0.0f, _hazardCooldown - deltaTime);
-
-        foreach (var ent in _scene.RootEntities)
+        if (!IsRunning || _hero == null || _scene == null || _canvas == null || _isTicking) return;
+        _isTicking = true;
+        try
         {
-            if (!ent.IsActive) continue;
-            BlueprintScriptRunner.ExecuteEvent("OnUpdate", _scene, ent, deltaTime, "", _texts, ref _heroHp, _heroMaxHp, ref _gold);
-            if (ent.GetComponent<ParticleComponent>() is ParticleComponent pc) pc.StepSimulation(deltaTime);
-            if (ent.GetComponent<AnimationComponent>() is AnimationComponent anim && anim.Tracks.Count > 0)
+            float elapsed = (float)_clock.Elapsed.TotalSeconds; _clock.Restart();
+            float deltaTime = elapsed > 0.001f ? Math.Clamp(elapsed, 0.004f, 0.04f) : 0.0166f;
+            _pulseTime += deltaTime * 3.5f;
+            if (_hazardCooldown > 0.0f) _hazardCooldown = MathF.Max(0.0f, _hazardCooldown - deltaTime);
+
+            foreach (var ent in _scene.RootEntities)
             {
-                anim.CurrentTime += deltaTime * anim.PlaybackSpeed;
-                if (anim.CurrentTime > anim.Duration) anim.CurrentTime = anim.Loop ? 0.0f : anim.Duration;
-                foreach (var tr in anim.Tracks)
+                if (!ent.IsActive) continue;
+                BlueprintScriptRunner.ExecuteEvent("OnUpdate", _scene, ent, deltaTime, "", _texts, ref _heroHp, _heroMaxHp, ref _gold);
+                if (ent.GetComponent<ParticleComponent>() is ParticleComponent pc) pc.StepSimulation(deltaTime);
+                if (ent.GetComponent<AnimationComponent>() is AnimationComponent anim && anim.Tracks.Count > 0)
                 {
-                    float val = tr.Evaluate(anim.CurrentTime);
-                    if (tr.PropertyName == "PositionX") ent.Transform.PositionX = val;
-                    else if (tr.PropertyName == "PositionY") ent.Transform.PositionY = val;
-                    else if (tr.PropertyName == "RotationZ") ent.Transform.RotationZ = val;
+                    anim.CurrentTime += deltaTime * anim.PlaybackSpeed;
+                    if (anim.CurrentTime > anim.Duration) anim.CurrentTime = anim.Loop ? 0.0f : anim.Duration;
+                    foreach (var tr in anim.Tracks)
+                    {
+                        float val = tr.Evaluate(anim.CurrentTime);
+                        if (tr.PropertyName == "PositionX") ent.Transform.PositionX = val;
+                        else if (tr.PropertyName == "PositionY") ent.Transform.PositionY = val;
+                        else if (tr.PropertyName == "RotationZ") ent.Transform.RotationZ = val;
+                    }
                 }
             }
-        }
 
-        if (_is3DScene) FpsSimulationHandler.Update(_fpsState, _scene, _hero, _keys, _texts, ref _heroHp, _heroMaxHp, ref _gold, deltaTime, ref _hazardCooldown);
-        else if (_isDungeonScene)
-        {
-            UpdateDungeonMovement(deltaTime);
-            DungeonSimulationHandler.UpdateEnemies(_scene, _hero, _texts, ref _heroHp, ref _gold, ref _level, deltaTime);
-            DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime, _hero);
-            DungeonSimulationHandler.UpdatePickups(_scene, _hero, _texts, ref _gold);
-            UpdateHazards();
-        }
-        else
-        {
-            UpdatePlatformerMovement(deltaTime);
-            FpsSimulationHandler.UpdatePlatformerEnemies(_scene, _hero, _texts, _fpsState.InitialX, ref _heroHp, ref _gold, ref _velocityY, ref _jumpsLeft, ref _hazardCooldown, _checkpointX, _checkpointY, deltaTime);
-            DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime, _hero);
-            DungeonSimulationHandler.UpdatePickups(_scene, _hero, _texts, ref _gold);
-        }
-
-        foreach (var ent in _scene.RootEntities)
-        {
-            if (ent.IsActive && ent.GetComponent<CameraFollowComponent>() is CameraFollowComponent cf && (_scene.FindEntity(cf.TargetEntityName) ?? _hero) is { } target && ent != target)
+            if (_is3DScene) FpsSimulationHandler.Update(_fpsState, _scene, _hero, _keys, _texts, ref _heroHp, _heroMaxHp, ref _gold, deltaTime, ref _hazardCooldown);
+            else if (_isDungeonScene)
             {
-                float t = Math.Clamp(cf.SmoothSpeed * deltaTime, 0.15f, 1.0f);
-                ent.Transform.PositionX += ((target.Transform.PositionX + cf.OffsetX) - ent.Transform.PositionX) * t;
-                ent.Transform.PositionY += ((target.Transform.PositionY + cf.OffsetY) - ent.Transform.PositionY) * t;
+                UpdateDungeonMovement(deltaTime);
+                DungeonSimulationHandler.UpdateEnemies(_scene, _hero, _texts, ref _heroHp, ref _gold, ref _level, deltaTime);
+                DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime, _hero);
+                DungeonSimulationHandler.UpdatePickups(_scene, _hero, _texts, ref _gold);
+                UpdateHazards();
             }
-        }
+            else
+            {
+                UpdatePlatformerMovement(deltaTime);
+                FpsSimulationHandler.UpdatePlatformerEnemies(_scene, _hero, _texts, _fpsState.InitialX, ref _heroHp, ref _gold, ref _velocityY, ref _jumpsLeft, ref _hazardCooldown, _checkpointX, _checkpointY, deltaTime);
+                DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime, _hero);
+                DungeonSimulationHandler.UpdatePickups(_scene, _hero, _texts, ref _gold);
+            }
 
-        if (_host != null) { HostSyncService.SyncTransform(_host, _hero); _host.Tick(deltaTime); }
-        UpdateTexts(deltaTime);
-        GameSimulationRenderer.Render(_canvas, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene, _fpsState);
+            foreach (var ent in _scene.RootEntities)
+                if (ent.IsActive && ent.GetComponent<CameraFollowComponent>() is CameraFollowComponent cf && (_scene.FindEntity(cf.TargetEntityName) ?? _hero) is { } target && ent != target)
+                {
+                    float t = Math.Clamp(cf.SmoothSpeed * deltaTime, 0.15f, 1.0f);
+                    ent.Transform.PositionX += ((target.Transform.PositionX + cf.OffsetX) - ent.Transform.PositionX) * t;
+                    ent.Transform.PositionY += ((target.Transform.PositionY + cf.OffsetY) - ent.Transform.PositionY) * t;
+                }
+
+            if (_host != null) { HostSyncService.SyncTransformFast(_host, _hero); try { _host.Tick(deltaTime); } catch { } }
+            UpdateTexts(deltaTime);
+            GameSimulationRenderer.Render(_canvas, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene, _fpsState);
+        }
+        finally { _isTicking = false; }
     }
 
     private void UpdateDungeonMovement(float deltaTime)
@@ -221,28 +237,13 @@ public sealed class GameSimulationRunner
             float dx = MathF.Abs(_hero.Transform.PositionX - entity.Transform.PositionX), dy = MathF.Abs(newY - entity.Transform.PositionY);
 
             if (entity.Name.Contains("Checkpoint", StringComparison.OrdinalIgnoreCase) && dx < 26.0f && dy < 36.0f && entity.Tag != "CheckpointActive")
-            {
-                entity.Tag = "CheckpointActive"; _checkpointX = entity.Transform.PositionX; _checkpointY = entity.Transform.PositionY + 12.0f;
-                _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 28, Text = "CHECKPOINT KAYDEDİLDİ!", Color = Brushes.LimeGreen });
-            }
+            { entity.Tag = "CheckpointActive"; _checkpointX = entity.Transform.PositionX; _checkpointY = entity.Transform.PositionY + 12.0f; _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 28, Text = "CHECKPOINT KAYDEDİLDİ!", Color = Brushes.LimeGreen }); }
             else if (entity.Name.Contains("Spring", StringComparison.OrdinalIgnoreCase) && dx < 24.0f && dy < 22.0f && _velocityY <= 0.0f)
-            {
-                _velocityY = 560.0f; _jumpsLeft = 2;
-                _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 24, Text = "TRAMBOLİN ZIPLAMASI!", Color = Brushes.HotPink });
-            }
+            { _velocityY = 560.0f; _jumpsLeft = 2; _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 24, Text = "TRAMBOLİN ZIPLAMASI!", Color = Brushes.HotPink }); }
             else if ((entity.Name.Contains("Spike", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Lava", StringComparison.OrdinalIgnoreCase)) && dx < 26.0f && dy < 22.0f && _hazardCooldown <= 0.0f)
-            {
-                int dmg = Math.Max(5, 20 - (_hero.GetComponent<ArmorComponent>()?.DamageReduction ?? 0));
-                _hazardCooldown = 0.85f; _heroHp = Math.Max(10, _heroHp - dmg); _velocityY = 260.0f;
-                _texts.Add(new SimFloatText { X = _hero.Transform.PositionX, Y = newY + 24, Text = $"-{dmg} HP TUZAK!", Color = Brushes.OrangeRed });
-            }
+            { int dmg = Math.Max(5, 20 - (_hero.GetComponent<ArmorComponent>()?.DamageReduction ?? 0)); _hazardCooldown = 0.85f; _heroHp = Math.Max(10, _heroHp - dmg); _velocityY = 260.0f; _texts.Add(new SimFloatText { X = _hero.Transform.PositionX, Y = newY + 24, Text = $"-{dmg} HP TUZAK!", Color = Brushes.OrangeRed }); }
             else if (entity.Name.Contains("Flagpole", StringComparison.OrdinalIgnoreCase) && dx < 24.0f && dy < 120.0f)
-            {
-                _gold += 500; _level++;
-                _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 60, Text = $"BÖLÜM GEÇİLDİ! +500 ALTIN (SEVİYE {_level})", Color = Brushes.Gold });
-                DungeonSimulationHandler.RespawnLevel(_scene, _level);
-                _hero.Transform.PositionX = -520.0f; newY = -90.0f; _velocityY = 0.0f; break;
-            }
+            { _gold += 500; _level++; _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 60, Text = $"BÖLÜM GEÇİLDİ! +500 ALTIN (SEVİYE {_level})", Color = Brushes.Gold }); DungeonSimulationHandler.RespawnLevel(_scene, _level); _hero.Transform.PositionX = -520.0f; newY = -90.0f; _velocityY = 0.0f; break; }
 
             if (!IsSolidPlatformerBlock(entity, _hero)) continue;
             var (hw, hh) = GetEntityHalfExtents(entity);
@@ -278,7 +279,6 @@ public sealed class GameSimulationRunner
     {
         if (_hazardCooldown > 0.0f || _hero == null || _scene == null) return;
         foreach (var ent in _scene.RootEntities)
-        {
             if (ent.IsActive && (ent.Name.Contains("SpikeTrap", StringComparison.OrdinalIgnoreCase) || ent.Name.Contains("Lava", StringComparison.OrdinalIgnoreCase)) &&
                 MathF.Abs(_hero.Transform.PositionX - ent.Transform.PositionX) < 24.0f && MathF.Abs(_hero.Transform.PositionY - ent.Transform.PositionY) < 24.0f)
             {
@@ -286,7 +286,6 @@ public sealed class GameSimulationRunner
                 _hazardCooldown = 0.9f; _heroHp = Math.Max(10, _heroHp - dmg);
                 _texts.Add(new SimFloatText { X = _hero.Transform.PositionX, Y = _hero.Transform.PositionY + 20, Text = $"-{dmg} HP TUZAK!", Color = Brushes.OrangeRed }); break;
             }
-        }
     }
 
     private void UpdateTexts(float deltaTime)

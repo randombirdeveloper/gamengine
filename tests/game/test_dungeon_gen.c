@@ -22,6 +22,11 @@ static void test_dungeon_gen_nominal(TestCaseContext *ctx)
     uint32_t boss_tile = DUNGEON_TILE_EMPTY;
     TEST_CHECK_OK(ctx, dungeon_matrix_get(&matrix, res.boss_tile_x, res.boss_tile_y, &boss_tile));
     TEST_CHECK_U32_EQ(ctx, boss_tile, DUNGEON_TILE_BOSS_ROOM);
+    const DungeonRoom *boss_room = &res.rooms[res.room_count - DUNGEON_U32_ONE];
+    uint32_t exit_col = (boss_room->center_x + DUNGEON_U32_ONE < boss_room->x + boss_room->width) ? (boss_room->center_x + DUNGEON_U32_ONE) : boss_room->x;
+    uint32_t exit_tile = DUNGEON_TILE_EMPTY;
+    TEST_CHECK_OK(ctx, dungeon_matrix_get(&matrix, exit_col, boss_room->center_y, &exit_tile));
+    TEST_CHECK_U32_EQ(ctx, exit_tile, DUNGEON_TILE_EXIT);
 
     TEST_CHECK_TRUE(ctx, res.spawn_tile_x != res.boss_tile_x || res.spawn_tile_y != res.boss_tile_y);
 }

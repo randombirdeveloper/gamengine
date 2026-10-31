@@ -87,31 +87,7 @@ public static class ExportPresetService
         string escapedScene = sceneContent.Replace("\\", "\\\\").Replace("`", "\\`").Replace("$", "\\$");
 
         string jsPath = Path.Combine(outputDir, $"{gameName}.js");
-        File.WriteAllText(jsPath,
-            "window.AetherWasmRuntime = {\n" +
-            $"  gameTitle: \"{gameName}\",\n" +
-            $"  sceneRaw: `{escapedScene}`,\n" +
-            "  boot: async function(canvas) {\n" +
-            "    const ctx = canvas.getContext('2d');\n" +
-            "    let px = 0, py = 80, vx = 0, vy = 0, keys = {};\n" +
-            "    window.addEventListener('keydown', e => keys[e.code] = true);\n" +
-            "    window.addEventListener('keyup', e => keys[e.code] = false);\n" +
-            "    function frame() {\n" +
-            "      vx = (keys['KeyD'] || keys['ArrowRight'] ? 4 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 4 : 0);\n" +
-            "      if ((keys['Space'] || keys['KeyW'] || keys['ArrowUp']) && py <= 0.1) vy = 10;\n" +
-            "      vy -= 0.45; px += vx; py = Math.max(0, py + vy);\n" +
-            "      ctx.fillStyle = '#0F172A'; ctx.fillRect(0, 0, canvas.width, canvas.height);\n" +
-            "      ctx.fillStyle = '#1E293B'; ctx.fillRect(0, canvas.height - 90, canvas.width, 90);\n" +
-            "      ctx.fillStyle = '#38BDF8'; ctx.fillRect(canvas.width/2 + px - 20, canvas.height - 130 - py, 40, 40);\n" +
-            "      ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 16px Segoe UI, sans-serif';\n" +
-            "      ctx.fillText('Aether Engine WebAssembly / HTML5 Runtime — ' + window.AetherWasmRuntime.gameTitle, 24, 36);\n" +
-            "      ctx.fillStyle = '#94A3B8'; ctx.font = '13px Consolas, monospace';\n" +
-            "      ctx.fillText('WASD / Arrow Keys + Space to Test Interactive WebGL2/Canvas Player | Pos: (' + px.toFixed(0) + ', ' + py.toFixed(0) + ')', 24, 60);\n" +
-            "      requestAnimationFrame(frame);\n" +
-            "    }\n" +
-            "    requestAnimationFrame(frame);\n" +
-            "  }\n" +
-            "};\n");
+        File.WriteAllText(jsPath, WebRuntimeGenerator.BuildRuntimeJs(gameName, escapedScene));
 
         string htmlPath = Path.Combine(outputDir, $"{gameName}.html");
         File.WriteAllText(htmlPath,

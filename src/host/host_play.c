@@ -102,6 +102,7 @@ EngineResult host_play_start(EngineHost *host)
         DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(host);
         EngineBootstrap *boot = host_get_bootstrap(host);
         if (dg != NULL && boot != NULL && boot->allocator != NULL) {
+            dg->playthrough_seed += HOST_U64_ONE;
             EngineResult s = dungeon_scene_bridge_load_vfs(dg, &boot->vfs, string_view_from_cstr(HOST_URI_AUTOSAVE_SCENE), boot->allocator);
             if (s != ENGINE_RESULT_OK) {
                 engine_result_ignore(dungeon_scene_bridge_load_vfs(dg, &boot->vfs, string_view_from_cstr(HOST_URI_MAIN_SCENE), boot->allocator));

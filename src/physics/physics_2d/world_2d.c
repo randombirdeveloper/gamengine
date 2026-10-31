@@ -23,6 +23,7 @@ ENGINE_NODISCARD EngineResult world_2d_init(
 ENGINE_NODISCARD EngineResult world_2d_cleanup(World2D *world)
 {
     if (world == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    memset(world->body_active, (int)PHYSICS_2D_U32_ZERO, sizeof(world->body_active));
     world->body_count = PHYSICS_2D_U32_ZERO;
     world->contact_count = PHYSICS_2D_U32_ZERO;
     world->trigger_count = PHYSICS_2D_U32_ZERO;

@@ -23,7 +23,9 @@ EngineResult world_3d_cleanup(
     if (world == NULL || world->allocator == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(world, (int)PHYSICS_3D_U32_ZERO, sizeof(World3D));
+    world->body_count = PHYSICS_3D_U32_ZERO;
+    world->contact_count = PHYSICS_3D_U32_ZERO;
+    engine_result_ignore(broadphase_bvh_3d_clear(&world->bvh));
     return ENGINE_RESULT_OK;
 }
 

@@ -51,6 +51,9 @@ static void test_world_3d_lifecycle_and_gravity_step(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, world_3d_get_contact_count(&world) > 0U);
 
     TEST_CHECK_OK(ctx, world_3d_cleanup(&world));
+    TEST_CHECK_OK(ctx, world_3d_add_body(&world, sphere_entity, &sphere_body, &sphere_col, &sphere_trans, &sphere_idx));
+    TEST_CHECK_OK(ctx, world_3d_step(&world, TEST_WORLD_DELTA_T));
+    TEST_CHECK_OK(ctx, world_3d_cleanup(&world));
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 

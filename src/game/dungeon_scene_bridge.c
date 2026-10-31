@@ -106,6 +106,9 @@ static void fill_world_rect(DungeonMatrix *matrix, float min_x, float min_y, flo
         dungeon_matrix_world_to_tile(clamp_world_coord(max_x), clamp_world_coord(max_y), &x1, &y1) != ENGINE_RESULT_OK) { return; }
     for (uint32_t ty = y0; ty <= y1 && ty < matrix->height; ty += DUNGEON_SCENE_STEP_SZ) {
         for (uint32_t tx = x0; tx <= x1 && tx < matrix->width; tx += DUNGEON_SCENE_STEP_SZ) {
+            uint32_t prev = DUNGEON_TILE_EMPTY;
+            if (tile == DUNGEON_TILE_WALL && dungeon_matrix_get(matrix, tx, ty, &prev) == ENGINE_RESULT_OK &&
+                (prev == DUNGEON_TILE_EXIT || prev == DUNGEON_TILE_CHEST || prev == DUNGEON_TILE_DOOR)) { continue; }
             engine_result_ignore(dungeon_matrix_set(matrix, tx, ty, tile));
         }
     }
@@ -183,7 +186,9 @@ static void spawn_ecs_entity_block(EcsWorld *ecs, ComponentTypeId tf_t, Componen
     engine_result_ignore(ecs_world_attach(ecs, id, tf_t, &tf));
     float cw = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_W, DUNGEON_SCENE_ZERO_F32), ch = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_H, DUNGEON_SCENE_ZERO_F32);
     size_t cs = DUNGEON_SCENE_ZERO_SZ, cl = DUNGEON_SCENE_ZERO_SZ;
-    bool has_color = find_key(b, blen, DUNGEON_SCENE_KEY_SPRITE_COLOR, &cs, &cl);
+    bool has_color = find_key(b, blen, DUNGEON_SCENE_KEY_SPRITE_COLOR, &cs, &cl) ||
+                     find_key(b, blen, DUNGEON_SCENE_KEY_ALBEDO_HEX, &cs, &cl) ||
+                     find_key(b, blen, DUNGEON_SCENE_KEY_MESH_TINT_HEX, &cs, &cl);
     if (sp_t != ECS_INVALID_COMPONENT_TYPE_ID) {
         Sprite2DComponent sp = {0};
         engine_result_ignore(sprite_component_init(&sp));
@@ -240,6 +245,7 @@ static void iterate_entity_blocks(const char *json_text, size_t text_length, Dun
 EngineResult dungeon_scene_bridge_apply_text(DungeonGame *game, const char *json_text, size_t text_length)
 {
     if (game == NULL || json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_LOWER)) { return dungeon_game_restart(game, game->playthrough_seed); }
     engine_result_ignore(dungeon_matrix_clear(&game->matrix, DUNGEON_TILE_WALL));
     fill_world_rect(&game->matrix, DUNGEON_SCENE_CENTER_X - DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y - DUNGEON_SCENE_ROOM_HALF_H, DUNGEON_SCENE_CENTER_X + DUNGEON_SCENE_ROOM_HALF_W, DUNGEON_SCENE_CENTER_Y + DUNGEON_SCENE_ROOM_HALF_H, DUNGEON_TILE_FLOOR);
     engine_result_ignore(dungeon_enemy_pool_init(&game->enemies));

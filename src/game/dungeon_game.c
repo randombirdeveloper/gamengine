@@ -146,7 +146,14 @@ EngineResult dungeon_game_interact(DungeonGame *game)
                         return ENGINE_RESULT_OK;
                     }
                     if (tile_type == DUNGEON_TILE_EXIT) {
-                        engine_result_ignore(dungeon_floor_advance(&game->floor));
+                        DungeonFloor saved_floor = game->floor;
+                        DungeonInventory saved_inv = game->inventory;
+                        float saved_hp = game->player.health;
+                        engine_result_ignore(dungeon_floor_advance(&saved_floor));
+                        engine_result_ignore(dungeon_game_restart(game, game->playthrough_seed + DUNGEON_SIZE_ONE));
+                        game->floor = saved_floor;
+                        game->inventory = saved_inv;
+                        game->player.health = saved_hp;
                         return ENGINE_RESULT_OK;
                     }
                 }

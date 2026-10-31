@@ -37,6 +37,11 @@ static void test_world_lifecycle_and_gravity_step(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, world_2d_remove_body(&world, body_idx));
     TEST_CHECK_RESULT(ctx, world_2d_get_body(&world, body_idx, &retrieved), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
+    TEST_CHECK_OK(ctx, world_2d_add_body(&world, &body, &collider, &body_idx));
+    TEST_CHECK_U32_EQ(ctx, body_idx, PHYSICS_2D_U32_ZERO);
+    TEST_CHECK_OK(ctx, world_2d_cleanup(&world));
+    TEST_CHECK_OK(ctx, world_2d_add_body(&world, &body, &collider, &body_idx));
+    TEST_CHECK_U32_EQ(ctx, body_idx, PHYSICS_2D_U32_ZERO);
     TEST_CHECK_OK(ctx, world_2d_cleanup(&world));
 }
 

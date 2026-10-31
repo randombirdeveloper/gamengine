@@ -41,6 +41,14 @@ static void test_bridge_apply_scene_json(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, game->enemies.enemy_count, DUNGEON_SCENE_U32_THREE);
     TEST_CHECK_U32_EQ(ctx, game->traps.trap_count, DUNGEON_SCENE_U32_ONE);
 
+    DungeonGame *game_b = NULL;
+    TEST_CHECK_OK(ctx, dungeon_game_create(ctx->allocator, TEST_BRIDGE_SEED_ALT, &game_b));
+    TEST_CHECK_OK(ctx, dungeon_scene_bridge_apply_text(game, TEST_BRIDGE_JSON_PROC_DUNGEON, strlen(TEST_BRIDGE_JSON_PROC_DUNGEON)));
+    TEST_CHECK_OK(ctx, dungeon_scene_bridge_apply_text(game_b, TEST_BRIDGE_JSON_PROC_DUNGEON, strlen(TEST_BRIDGE_JSON_PROC_DUNGEON)));
+    TEST_CHECK_TRUE(ctx, game->gen_result.room_count >= DUNGEON_ROOM_MIN_COUNT);
+    TEST_CHECK_TRUE(ctx, game->gen_result.spawn_tile_x != game_b->gen_result.spawn_tile_x || game->gen_result.spawn_tile_y != game_b->gen_result.spawn_tile_y);
+
+    TEST_CHECK_OK(ctx, dungeon_game_destroy(game_b));
     TEST_CHECK_OK(ctx, dungeon_game_destroy(game));
 }
 

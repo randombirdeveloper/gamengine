@@ -168,7 +168,7 @@ EngineResult host_create(const HostConfig *config, Allocator *optional_allocator
     }
 
     struct timespec ts = {0};
-    uint64_t seed = (!is_headless && timespec_get(&ts, TIME_UTC) != HOST_TIME_FAILURE && ts.tv_nsec > HOST_TIME_FAILURE) ? (uint64_t)ts.tv_nsec : DUNGEON_GEN_DEFAULT_SEED;
+    uint64_t seed = (!is_headless && timespec_get(&ts, TIME_UTC) != HOST_TIME_FAILURE) ? (((uint64_t)ts.tv_sec * HOST_NSEC_PER_SEC) ^ (uint64_t)ts.tv_nsec) : DUNGEON_GEN_DEFAULT_SEED;
     res = dungeon_game_create(allocator, seed, &host->dungeon_game);
     if (res == ENGINE_RESULT_OK) {
         res = dungeon_view_create(allocator, DUNGEON_VIEW_WIDTH, DUNGEON_VIEW_HEIGHT, &host->dungeon_view);
@@ -230,10 +230,8 @@ EngineResult host_tick(EngineHost *host, float delta_time_seconds)
     if (host->play_state == HOST_PLAY_PLAYING) {
         engine_result_ignore(game_module_update_active(&host->game_modules, dt));
         if (host->has_dungeon && host->is_dungeon_mode) {
-            bool restart_req = input_device_is_key_pressed(&host->input_state, PLATFORM_SCANCODE_R);
             engine_result_ignore(dungeon_game_handle_input(host->dungeon_game, &host->input_state));
             engine_result_ignore(dungeon_game_update(host->dungeon_game, dt));
-            if (restart_req) { engine_result_ignore(host_play_start(host)); }
         }
         host_play_tick_simulation(host, dt);
         input_device_state_new_frame(&host->input_state);

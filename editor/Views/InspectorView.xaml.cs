@@ -189,11 +189,11 @@ public partial class InspectorView : UserControl
         bool suppress = false;
         PropertyChangedEventHandler syncHandler = (_, pe) =>
         {
-            if (pe.PropertyName == propName && !tb.IsKeyboardFocused)
+            if (pe.PropertyName == propName && !tb.IsKeyboardFocused && ViewModel?.IsPlayingInEditor != true)
             {
-                suppress = true;
-                tb.Text = getter().ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-                suppress = false;
+                float raw = getter();
+                string txt = (MathF.Abs(raw) < 0.0005f ? 0f : raw).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                if (tb.Text != txt) { suppress = true; tb.Text = txt; suppress = false; }
             }
         };
         source.PropertyChanged += syncHandler;

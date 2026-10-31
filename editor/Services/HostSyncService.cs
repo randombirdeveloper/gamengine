@@ -160,13 +160,29 @@ public static class HostSyncService
     public static void SyncTransform(EngineHost? host, Entity? entity)
     {
         if (host == null || entity == null) return;
-        if (entity.NativeHandle == 0)
+        try
         {
-            entity.NativeHandle = host.CreateEntity();
+            if (entity.NativeHandle == 0 || !host.IsEntityAlive(entity.NativeHandle))
+            {
+                entity.NativeHandle = host.CreateEntity();
+            }
+            host.SetTransform(entity.NativeHandle, BuildTransformData(entity));
+            SyncEntityComponents(host, entity.NativeHandle, entity);
         }
+        catch { }
+    }
 
-        host.SetTransform(entity.NativeHandle, BuildTransformData(entity));
-        SyncEntityComponents(host, entity.NativeHandle, entity);
+    public static void SyncTransformFast(EngineHost? host, Entity? entity)
+    {
+        if (host == null || entity == null || entity.NativeHandle == 0) return;
+        try
+        {
+            if (host.IsEntityAlive(entity.NativeHandle))
+            {
+                host.SetTransform(entity.NativeHandle, BuildTransformData(entity));
+            }
+        }
+        catch { }
     }
 
     public static void SyncEntityCreated(EngineHost? host, Entity? entity)

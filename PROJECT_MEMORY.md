@@ -254,7 +254,8 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 255 suites, 651 cases, 589,882 assertions with zero leaks across all nominal and failure paths.
+- **Test Architecture**: 255 suites, 651 cases, 589,898 assertions with zero leaks across all nominal and failure paths, plus 12 headless C# Editor self-test suites (`GameEngine.Editor.exe --self-test`).
+- **3D Engine & Editor Optimization**: Frozen `SolidColorBrush` cache (`Mesh3DRenderer.GetBrush`), outward-normal backface culling, Sutherland-Hodgman near-plane triangle and grid clipping (`stackalloc Vector3[4]`), 2D screen-bounds frustum culling, `DispatcherPriority.Background` game loop with `Stopwatch` delta timing, zero grounded `PositionY` property-change churn, proportional 3D pan/orbit & mouse-capture look, stale `NativeHandle` crash immunity (`HostSyncService`), and C17 `world_2d_cleanup` / `world_3d_cleanup` active-slot and configuration preservation.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

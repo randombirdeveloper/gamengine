@@ -31,4 +31,7 @@
     "{\"Id\":26,\"Name\":\"SecretWall_North\",\"PosX\":0.0,\"PosY\":90.0,\"WallHp\":3,\"EnemyType\":null}" \
     "]}"
 
+#define TEST_BRIDGE_SEED_ALT ((uint64_t)9999ULL)
+#define TEST_BRIDGE_JSON_PROC_DUNGEON "{\"Name\":\"DungeonCrawl_Level1\",\"GameModule\":\"dungeon\",\"Entities\":[]}"
+
 #endif

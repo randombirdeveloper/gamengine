@@ -89,6 +89,7 @@ public static class DungeonLevelBuilder
         var dungeonMap = scene.CreateEntity("Dungeon_Tilemap");
         dungeonMap.Components.Add(new TilemapComponent { TileAtlasPath = "@assets://textures/dungeon.png", GridWidth = 48, GridHeight = 36 });
 
+        DungeonSimulationHandler.RespawnLevel(scene, 1);
         scene.IsDirty = false;
         return scene;
     }
