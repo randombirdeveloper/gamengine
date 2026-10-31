@@ -53,10 +53,16 @@ static void translate_depth_target(
     }
 }
 
+typedef struct SdlGpuPassBindings {
+    SDL_GPUTexture *textures[SDL_GPU_MAX_COLOR_TARGETS];
+    SDL_GPUSampler *samplers[SDL_GPU_MAX_COLOR_TARGETS];
+} SdlGpuPassBindings;
+
 static void dispatch_draw_cmd(
     SDL_GPURenderPass *pass,
     SdlGpuResources *res,
     SdlGpuPipelineCache *pc,
+    SdlGpuPassBindings *bindings,
     const RhiCommand *cmd)
 {
     if (pass == NULL) {
@@ -109,6 +115,31 @@ static void dispatch_draw_cmd(
                 SDL_GPU_INDEXELEMENTSIZE_16BIT : SDL_GPU_INDEXELEMENTSIZE_32BIT;
             SDL_BindGPUIndexBuffer(pass, &binding, el_size);
         }
+    } else if (cmd->type == RHI_CMD_BIND_UNIFORM_BUFFER) {
+        uint32_t slot = cmd->as.bind_uniform.buffer.slot_index;
+        if (res != NULL && slot < SDL_GPU_BACKEND_MAX_BUFFERS && res->buffers[slot].is_active && res->buffers[slot].buffer != NULL) {
+            SDL_BindGPUVertexStorageBuffers(pass, cmd->as.bind_uniform.slot, &res->buffers[slot].buffer, SDL_GPU_CMD_COUNT_ONE);
+        }
+    } else if (cmd->type == RHI_CMD_BIND_TEXTURE) {
+        uint32_t slot = cmd->as.bind_texture.slot;
+        uint32_t tex_idx = cmd->as.bind_texture.texture.slot_index;
+        if (bindings != NULL && res != NULL && slot < SDL_GPU_MAX_COLOR_TARGETS && tex_idx < SDL_GPU_BACKEND_MAX_TEXTURES && res->textures[tex_idx].is_active) {
+            bindings->textures[slot] = res->textures[tex_idx].texture;
+            if (bindings->textures[slot] != NULL && bindings->samplers[slot] != NULL) {
+                SDL_GPUTextureSamplerBinding ts = { bindings->textures[slot], bindings->samplers[slot] };
+                SDL_BindGPUFragmentSamplers(pass, slot, &ts, SDL_GPU_CMD_COUNT_ONE);
+            }
+        }
+    } else if (cmd->type == RHI_CMD_BIND_SAMPLER) {
+        uint32_t slot = cmd->as.bind_sampler.slot;
+        uint32_t smp_idx = cmd->as.bind_sampler.sampler.slot_index;
+        if (bindings != NULL && res != NULL && slot < SDL_GPU_MAX_COLOR_TARGETS && smp_idx < SDL_GPU_BACKEND_MAX_SAMPLERS && res->samplers[smp_idx].is_active) {
+            bindings->samplers[slot] = res->samplers[smp_idx].sampler;
+            if (bindings->textures[slot] != NULL && bindings->samplers[slot] != NULL) {
+                SDL_GPUTextureSamplerBinding ts = { bindings->textures[slot], bindings->samplers[slot] };
+                SDL_BindGPUFragmentSamplers(pass, slot, &ts, SDL_GPU_CMD_COUNT_ONE);
+            }
+        }
     } else if (cmd->type == RHI_CMD_DRAW) {
         SDL_DrawGPUPrimitives(pass, cmd->as.draw.vertex_count, cmd->as.draw.instance_count, cmd->as.draw.first_vertex, cmd->as.draw.first_instance);
     } else if (cmd->type == RHI_CMD_DRAW_INDEXED) {
@@ -133,10 +164,16 @@ ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_execute(
     if (cb == NULL) {
         return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
     }
+    if (swapchain != NULL && swapchain->is_claimed && swapchain->swapchain_texture == NULL) {
+        engine_result_ignore(sdl_gpu_swapchain_acquire_texture(
+            swapchain, cb, &swapchain->swapchain_texture, &swapchain->width, &swapchain->height));
+    }
     SDL_GPURenderPass *current_pass = NULL;
+    SdlGpuPassBindings bindings = {0};
     for (uint32_t i = SDL_GPU_CMD_INDEX_ZERO; i < cmd_list->command_count; i += SDL_GPU_CMD_INDEX_STEP) {
         const RhiCommand *cmd = &cmd_list->commands[i];
         if (cmd->type == RHI_CMD_BEGIN_RENDER_PASS) {
+            memset(&bindings, SDL_GPU_CMD_INDEX_ZERO, sizeof(bindings));
             SDL_GPUColorTargetInfo targets[SDL_GPU_MAX_COLOR_TARGETS];
             uint32_t target_count = SDL_GPU_CMD_COUNT_ZERO;
             translate_color_targets(&cmd->as.begin_pass, resources, swapchain, targets, &target_count);
@@ -150,7 +187,7 @@ ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_execute(
                 current_pass = NULL;
             }
         } else if (current_pass != NULL) {
-            dispatch_draw_cmd(current_pass, resources, pipeline_cache, cmd);
+            dispatch_draw_cmd(current_pass, resources, pipeline_cache, &bindings, cmd);
         }
     }
     if (current_pass != NULL) {
@@ -158,6 +195,9 @@ ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_execute(
     }
     if (!SDL_SubmitGPUCommandBuffer(cb)) {
         return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
+    }
+    if (swapchain != NULL) {
+        swapchain->swapchain_texture = NULL;
     }
     return ENGINE_RESULT_OK;
 }

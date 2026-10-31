@@ -25,6 +25,11 @@
 #define PROFILER_STR_MEM "Memory:     2480 KB active"
 #define PROFILER_STR_PHYSICS "Physics:    1.2 ms tick"
 
+#define PROFILER_FMT_FPS "FPS:        %.1f (%.1f ms)"
+#define PROFILER_FMT_DRAWCALLS "Draw Calls: %u"
+#define PROFILER_FMT_MEM "Memory:     %u KB active"
+#define PROFILER_BUF_SIZE ((size_t)48U)
+
 #define PROFILER_DEF_FPS 60.0f
 #define PROFILER_DEF_FRAME_TIME_MS 16.6f
 #define PROFILER_MS_PER_SEC 1000.0f

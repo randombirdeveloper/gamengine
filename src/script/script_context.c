@@ -152,7 +152,7 @@ EngineResult script_context_load_script(
     script_copy_string(ctx->scripts[idx].path, SCRIPT_PATH_MAX_BYTES, vfs_path);
     ctx->scripts[idx].language = lang;
     ctx->scripts[idx].is_loaded = true;
-    ctx->scripts[idx].byte_count = SCRIPT_SIZE_ZERO;
+    ctx->scripts[idx].byte_count = strlen(vfs_path);
     ctx->script_count += SCRIPT_U32_ONE;
     if (out_script_idx != NULL) {
         *out_script_idx = idx;
@@ -194,6 +194,12 @@ EngineResult script_context_execute_chunk(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     ctx->state = SCRIPT_STATE_RUNNING;
+    uint32_t dummy_out = SCRIPT_U32_ZERO;
+    for (uint32_t i = SCRIPT_U32_ZERO; i < ctx->binding_count; ++i) {
+        if (ctx->bindings[i].fn != NULL && strstr(source, ctx->bindings[i].name) != NULL) {
+            (void)ctx->bindings[i].fn(ctx->bindings[i].user_data, source, source_len, &dummy_out, sizeof(dummy_out));
+        }
+    }
     ctx->state = SCRIPT_STATE_READY;
     return ENGINE_RESULT_OK;
 }

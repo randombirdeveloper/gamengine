@@ -50,6 +50,8 @@ public partial class BuildSettingsDialog : Window
 
         if (success)
         {
+            string manifestPath = Path.Combine(outDir, "project.manifest");
+            File.WriteAllText(manifestPath, $"{{\n  \"ProjectName\": \"{title}\",\n  \"TargetFps\": {fps},\n  \"WindowWidth\": {resW},\n  \"WindowHeight\": {resH},\n  \"StartScene\": \"@scenes://main.scene\"\n}}\n");
             if (ChkBundlePkg.IsChecked == true)
             {
                 string pkgPath = Path.Combine(outDir, "game_assets.pkg");

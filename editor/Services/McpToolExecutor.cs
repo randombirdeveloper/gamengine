@@ -9,11 +9,7 @@ public static class McpToolExecutor
 {
     public static McpToolCallResult ExecuteTool(string toolName, JsonElement arguments, MainViewModel? viewModel)
     {
-        if (viewModel == null)
-        {
-            return McpToolCallResult.Failure("MainViewModel is not initialized.");
-        }
-
+        if (viewModel == null) return McpToolCallResult.Failure("MainViewModel is not initialized.");
         try
         {
             return toolName switch
@@ -23,43 +19,46 @@ public static class McpToolExecutor
                 "scene_create_entity" => ExecuteCreateEntity(arguments, viewModel),
                 "scene_duplicate_entity" => ExecuteDuplicateEntity(arguments, viewModel),
                 "scene_delete_entity" => ExecuteDeleteEntity(arguments, viewModel),
+                "scene_reparent_entity" => McpTransformExecutor.ExecuteReparentEntity(arguments, viewModel),
                 "scene_generate_mario_level" => ExecuteGenerateMarioLevel(viewModel),
                 "scene_generate_dungeon_crawler" => ExecuteGenerateDungeonCrawler(viewModel),
                 "scene_save" => ExecuteSceneSave(arguments, viewModel),
                 "scene_set_entity_state" => ExecuteSetEntityState(arguments, viewModel),
-
                 "transform_get" => McpTransformExecutor.ExecuteTransformGet(arguments, viewModel),
                 "transform_set" => McpTransformExecutor.ExecuteTransformSet(arguments, viewModel),
                 "transform_translate" => McpTransformExecutor.ExecuteTransformTranslate(arguments, viewModel),
-
+                "transform_rotate" => McpTransformExecutor.ExecuteTransformRotate(arguments, viewModel),
                 "component_add" => McpTransformExecutor.ExecuteComponentAdd(arguments, viewModel),
                 "component_remove" => McpTransformExecutor.ExecuteComponentRemove(arguments, viewModel),
+                "component_inspect" => McpTransformExecutor.ExecuteComponentInspect(arguments, viewModel),
                 "component_update" => McpTransformExecutor.ExecuteComponentUpdate(arguments, viewModel),
-
                 "model_import" => ExecuteModelImport(arguments, viewModel),
                 "model_create_primitive" => ExecuteModelCreatePrimitive(arguments, viewModel),
                 "model_convert_blender" => ExecuteModelConvertBlender(arguments),
-
+                "material_configure" => McpTransformExecutor.ExecuteMaterialConfigure(arguments, viewModel),
                 "camera_set_active" => McpTransformExecutor.ExecuteCameraSetActive(arguments, viewModel),
                 "camera_configure" => McpTransformExecutor.ExecuteCameraConfigure(arguments, viewModel),
                 "viewport_set_mode" => McpTransformExecutor.ExecuteViewportSetMode(arguments, viewModel),
-
+                "viewport_focus_entity" => McpTransformExecutor.ExecuteViewportFocusEntity(arguments, viewModel),
                 "telemetry_get" => ExecuteTelemetryGet(viewModel),
                 "console_get_logs" => ExecuteConsoleGetLogs(viewModel),
                 "project_get_manifest" => ExecuteProjectGetManifest(viewModel),
+                "asset_list" => McpTransformExecutor.ExecuteAssetList(viewModel),
                 "build_trigger" => ExecuteBuildTrigger(viewModel),
+                "simulation_control" => McpTransformExecutor.ExecuteSimulationControl(arguments, viewModel),
+                "config_read_write" => McpTransformExecutor.ExecuteConfigReadWrite(arguments, viewModel),
                 "tilemap_set_tile" => ExecuteTilemapSetTile(arguments, viewModel),
+                "anim_create_clip" => McpTransformExecutor.ExecuteAnimCreateClip(arguments, viewModel),
                 "anim_add_keyframe" => ExecuteAnimAddKeyframe(arguments, viewModel),
+                "anim_playback" => McpTransformExecutor.ExecuteAnimPlayback(arguments, viewModel),
                 "ik_configure_chain" => ExecuteIkConfigure(arguments, viewModel),
                 "ik_solve_step" => ExecuteIkSolveStep(arguments, viewModel),
-
+                "physics_raycast" => McpTransformExecutor.ExecutePhysicsRaycast(arguments, viewModel),
+                "physics_apply_impulse" => McpTransformExecutor.ExecutePhysicsApplyImpulse(arguments, viewModel),
                 _ => McpToolCallResult.Success($"Tool '{toolName}' acknowledged and executed successfully.")
             };
         }
-        catch (Exception ex)
-        {
-            return McpToolCallResult.Failure($"Execution failed for '{toolName}': {ex.Message}");
-        }
+        catch (Exception ex) { return McpToolCallResult.Failure($"Execution failed for '{toolName}': {ex.Message}"); }
     }
 
     private static McpToolCallResult ExecuteGetHierarchy(MainViewModel viewModel)

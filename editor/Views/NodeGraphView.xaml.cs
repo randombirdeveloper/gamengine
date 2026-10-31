@@ -202,6 +202,20 @@ public partial class NodeGraphView : UserControl
             }
         }
         WireLayer.Data = geom;
+        SyncToSelectedScript();
+    }
+
+    private void SyncToSelectedScript()
+    {
+        if (DataContext is ViewModels.MainViewModel { SelectedEntity: { } entity })
+        {
+            var script = entity.GetComponent<Models.ScriptComponent>();
+            if (script != null)
+            {
+                script.CustomProperties["blueprint_nodes"] = string.Join(";", _nodes.Select(n => $"{n.Title}@{(int)n.X},{(int)n.Y}"));
+                script.CustomProperties["blueprint_wires"] = string.Join(";", _wires.Select(w => $"{_nodes.IndexOf(w.From)}:{w.OutPin}->{_nodes.IndexOf(w.To)}:{w.InPin}"));
+            }
+        }
     }
 
     private static void DrawBezier(PathGeometry geom, Point start, Point end)

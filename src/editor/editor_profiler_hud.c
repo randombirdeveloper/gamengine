@@ -1,4 +1,5 @@
 #include "editor/editor_profiler_hud.h"
+#include <stdio.h>
 #include <string.h>
 #include "editor/editor_font.h"
 
@@ -86,13 +87,20 @@ EngineResult editor_profiler_hud_render(
     int32_t tx = bx + (int32_t)PROFILER_PAD_X;
     int32_t ty = by + (int32_t)PROFILER_PAD_Y;
 
+    char fps_buf[PROFILER_BUF_SIZE] = {0};
+    char dc_buf[PROFILER_BUF_SIZE] = {0};
+    char mem_buf[PROFILER_BUF_SIZE] = {0};
+    (void)snprintf(fps_buf, sizeof(fps_buf), PROFILER_FMT_FPS, (double)hud->current_fps, (double)hud->frame_time_ms);
+    (void)snprintf(dc_buf, sizeof(dc_buf), PROFILER_FMT_DRAWCALLS, hud->draw_calls);
+    (void)snprintf(mem_buf, sizeof(mem_buf), PROFILER_FMT_MEM, (uint32_t)hud->active_memory_kb);
+
     editor_font_draw_string(pixels, fb_w, fb_h, PROFILER_STR_TITLE, tx, ty, PROFILER_COLOR_TEXT_ACCENT, PROFILER_ONE_I32);
     ty += (int32_t)PROFILER_ROW_HEIGHT + (int32_t)PROFILER_PAD_Y;
-    editor_font_draw_string(pixels, fb_w, fb_h, PROFILER_STR_FPS, tx, ty, PROFILER_COLOR_TEXT_GOOD, PROFILER_ONE_I32);
+    editor_font_draw_string(pixels, fb_w, fb_h, fps_buf, tx, ty, PROFILER_COLOR_TEXT_GOOD, PROFILER_ONE_I32);
     ty += (int32_t)PROFILER_ROW_HEIGHT;
-    editor_font_draw_string(pixels, fb_w, fb_h, PROFILER_STR_DRAWCALLS, tx, ty, PROFILER_COLOR_TEXT_PRIMARY, PROFILER_ONE_I32);
+    editor_font_draw_string(pixels, fb_w, fb_h, dc_buf, tx, ty, PROFILER_COLOR_TEXT_PRIMARY, PROFILER_ONE_I32);
     ty += (int32_t)PROFILER_ROW_HEIGHT;
-    editor_font_draw_string(pixels, fb_w, fb_h, PROFILER_STR_MEM, tx, ty, PROFILER_COLOR_TEXT_PRIMARY, PROFILER_ONE_I32);
+    editor_font_draw_string(pixels, fb_w, fb_h, mem_buf, tx, ty, PROFILER_COLOR_TEXT_PRIMARY, PROFILER_ONE_I32);
     ty += (int32_t)PROFILER_ROW_HEIGHT;
     editor_font_draw_string(pixels, fb_w, fb_h, PROFILER_STR_PHYSICS, tx, ty, PROFILER_COLOR_TEXT_PRIMARY, PROFILER_ONE_I32);
 

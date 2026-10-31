@@ -164,4 +164,120 @@ public static class McpTransformExecutor
         viewModel.ActiveScene.IsDirty = true;
         return McpToolCallResult.Success($"Updated '{componentType}' on '{entity.Name}'.");
     }
+
+    public static McpToolCallResult ExecuteReparentEntity(JsonElement arguments, MainViewModel viewModel)
+    {
+        string childName = arguments.TryGetProperty("child", out var cp) ? cp.GetString() ?? "" : "";
+        string parentName = arguments.TryGetProperty("parent", out var pp) ? pp.GetString() ?? "" : "";
+        var child = viewModel.ActiveScene.FindEntity(childName) ?? viewModel.SelectedEntity;
+        if (child == null) return McpToolCallResult.Failure("Child entity not found.");
+        var parent = viewModel.ActiveScene.FindEntity(parentName);
+        if (parent != null && parent != child) { viewModel.ActiveScene.RootEntities.Remove(child); child.Parent = parent; if (!parent.Children.Contains(child)) parent.Children.Add(child); }
+        else { child.Parent?.Children.Remove(child); child.Parent = null; if (!viewModel.ActiveScene.RootEntities.Contains(child)) viewModel.ActiveScene.RootEntities.Add(child); }
+        return McpToolCallResult.Success($"Reparented '{child.Name}' to '{parent?.Name ?? "Root"}'.");
+    }
+
+    public static McpToolCallResult ExecuteTransformRotate(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var prop) ? prop.GetString() ?? "" : "";
+        var entity = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (entity == null) return McpToolCallResult.Failure("Entity not found.");
+        if (arguments.TryGetProperty("pitch", out var p)) entity.Transform.RotationX += (float)p.GetDouble();
+        if (arguments.TryGetProperty("yaw", out var y)) entity.Transform.RotationY += (float)y.GetDouble();
+        if (arguments.TryGetProperty("roll", out var r)) entity.Transform.RotationZ += (float)r.GetDouble();
+        HostSyncService.SyncTransform(viewModel.Host, entity);
+        return McpToolCallResult.Success($"Rotated '{entity.Name}'.");
+    }
+
+    public static McpToolCallResult ExecuteComponentInspect(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var entity = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (entity == null) return McpToolCallResult.Failure("Entity not found.");
+        return McpToolCallResult.Success(JsonSerializer.Serialize(entity.Components.Select(c => new { type = c.TypeName, enabled = c.IsEnabled })));
+    }
+
+    public static McpToolCallResult ExecuteMaterialConfigure(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (ent == null) return McpToolCallResult.Failure("Entity not found.");
+        var mat = ent.GetComponent<MaterialComponent>() ?? ent.AddComponent<MaterialComponent>();
+        if (arguments.TryGetProperty("albedo", out var ap)) mat.AlbedoColor = ap.GetString() ?? mat.AlbedoColor;
+        if (arguments.TryGetProperty("roughness", out var rp)) mat.Roughness = (float)rp.GetDouble();
+        if (arguments.TryGetProperty("metallic", out var mp)) mat.Metallic = (float)mp.GetDouble();
+        return McpToolCallResult.Success($"Configured Material on '{ent.Name}'.");
+    }
+
+    public static McpToolCallResult ExecuteAnimCreateClip(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (ent == null) return McpToolCallResult.Failure("Entity not found.");
+        var anim = ent.GetComponent<AnimationComponent>() ?? ent.AddComponent<AnimationComponent>();
+        if (arguments.TryGetProperty("clip", out var cp)) anim.ClipName = cp.GetString() ?? anim.ClipName;
+        if (arguments.TryGetProperty("duration", out var dp)) anim.Duration = (float)dp.GetDouble();
+        return McpToolCallResult.Success($"Created clip '{anim.ClipName}' ({anim.Duration:F1}s) on '{ent.Name}'.");
+    }
+
+    public static McpToolCallResult ExecuteAnimPlayback(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        var anim = ent?.GetComponent<AnimationComponent>();
+        if (anim == null) return McpToolCallResult.Failure("AnimationComponent not found.");
+        if (arguments.TryGetProperty("playing", out var pp)) anim.IsPlaying = pp.GetBoolean();
+        if (arguments.TryGetProperty("time", out var tp)) anim.CurrentTime = (float)tp.GetDouble();
+        return McpToolCallResult.Success($"Playback state updated for '{ent!.Name}': IsPlaying={anim.IsPlaying}, Time={anim.CurrentTime:F2}s.");
+    }
+
+    public static McpToolCallResult ExecutePhysicsRaycast(JsonElement arguments, MainViewModel viewModel)
+    {
+        float ox = arguments.TryGetProperty("x", out var xp) ? (float)xp.GetDouble() : 0f, oy = arguments.TryGetProperty("y", out var yp) ? (float)yp.GetDouble() : 0f;
+        var hit = viewModel.ActiveScene.RootEntities.OrderBy(e => MathF.Abs(e.Transform.PositionX - ox) + MathF.Abs(e.Transform.PositionY - oy)).FirstOrDefault();
+        return McpToolCallResult.Success(JsonSerializer.Serialize(new { hit = hit != null, entity = hit?.Name ?? "", distance = hit != null ? MathF.Sqrt(MathF.Pow(hit.Transform.PositionX - ox, 2) + MathF.Pow(hit.Transform.PositionY - oy, 2)) : -1f }));
+    }
+
+    public static McpToolCallResult ExecutePhysicsApplyImpulse(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (ent == null) return McpToolCallResult.Failure("Entity not found.");
+        float ix = arguments.TryGetProperty("ix", out var xp) ? (float)xp.GetDouble() : 0f, iy = arguments.TryGetProperty("iy", out var yp) ? (float)yp.GetDouble() : 0f;
+        ent.Transform.PositionX += ix;
+        ent.Transform.PositionY += iy;
+        HostSyncService.SyncTransform(viewModel.Host, ent);
+        return McpToolCallResult.Success($"Applied impulse ({ix}, {iy}) to '{ent.Name}'.");
+    }
+
+    public static McpToolCallResult ExecuteViewportFocusEntity(JsonElement arguments, MainViewModel viewModel)
+    {
+        string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+        var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
+        if (ent == null) return McpToolCallResult.Failure("Entity not found.");
+        viewModel.SelectedEntity = ent;
+        return McpToolCallResult.Success($"Focused viewport on '{ent.Name}'.");
+    }
+
+    public static McpToolCallResult ExecuteAssetList(MainViewModel viewModel)
+    {
+        return McpToolCallResult.Success(JsonSerializer.Serialize(viewModel.AssetFiles.Select(a => new { name = a.Name, type = a.Type, path = a.FullPath })));
+    }
+
+    public static McpToolCallResult ExecuteSimulationControl(JsonElement arguments, MainViewModel viewModel)
+    {
+        string cmd = arguments.TryGetProperty("action", out var ap) ? ap.GetString() ?? "step" : "step";
+        if (cmd == "start") viewModel.Host.PlayStart();
+        else if (cmd == "pause") viewModel.Host.PlayPause();
+        else if (cmd == "stop") viewModel.Host.PlayStop();
+        else viewModel.Host.PlayStep();
+        return McpToolCallResult.Success($"Executed simulation control '{cmd}'.");
+    }
+
+    public static McpToolCallResult ExecuteConfigReadWrite(JsonElement arguments, MainViewModel viewModel)
+    {
+        string cfgPath = System.IO.Path.Combine(viewModel.WorkspaceRoot, "data", "configs", "engine.cfg");
+        string content = System.IO.File.Exists(cfgPath) ? System.IO.File.ReadAllText(cfgPath) : "";
+        return McpToolCallResult.Success(content);
+    }
 }

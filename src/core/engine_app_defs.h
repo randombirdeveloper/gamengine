@@ -15,6 +15,7 @@
 
 #define ENGINE_APP_TITLE_DEFAULT "Game Engine Runtime (C17 / SDL3)"
 #define ENGINE_APP_CONFIG_URI_INPUT "@config://input_bindings.cfg"
+#define ENGINE_APP_CFG_KEY_CLAMP "engine.loop.max_frame_delta_clamp_seconds"
 #define ENGINE_APP_FLAG_HEADLESS "--headless"
 #define ENGINE_APP_FLAG_EDITOR "--editor"
 #define ENGINE_APP_FLAG_SCENE "--scene"
