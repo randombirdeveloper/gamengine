@@ -41,11 +41,14 @@
                             <TextBlock Text="Focus (F)" Foreground="#EDEDED" FontSize="10" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="BtnResetCam" Background="#252525" BorderBrush="#353535" Padding="6,1" Click="OnResetCamClick">
+                    <Button x:Name="BtnResetCam" Background="#252525" BorderBrush="#353535" Padding="6,1" Margin="0,0,4,0" Click="OnResetCamClick">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource GeoReset}" Stroke="#60A5FA" StrokeThickness="1.2" Width="9" Height="9" Margin="0,0,4,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Reset (H)" Foreground="#EDEDED" FontSize="10" VerticalAlignment="Center"/>
                         </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnFullscreen" Background="#1E3A8A" BorderBrush="#3B82F6" Padding="7,1" Click="OnFullscreenClick" ToolTip="Toggle Fullscreen Game/Scene View (F11)">
+                        <TextBlock x:Name="TxtFullscreenBtn" Text="⛶ Fullscreen (F11)" Foreground="#FFFFFF" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </Button>
                 </StackPanel>
             </Grid>

@@ -166,12 +166,12 @@ public static class SceneTemplateService
 
     public static Scene CreateDungeonScene() => DungeonLevelBuilder.BuildDungeonLevel();
 
+    public static Scene CreateFpsShooterScene() => FpsShooterBuilder.BuildFpsScene();
+
     private static void AddPlatform(Scene scene, string name, float x, float y, float scaleX, float w, float h, string hex)
     {
         var p = scene.CreateEntity(name);
-        p.Transform.PositionX = x;
-        p.Transform.PositionY = y;
-        p.Transform.ScaleX = scaleX;
+        p.Transform.PositionX = x; p.Transform.PositionY = y; p.Transform.ScaleX = scaleX;
         p.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/tiles.png", ColorHex = hex });
         p.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = w, SizeY = h });
     }
@@ -179,8 +179,7 @@ public static class SceneTemplateService
     private static void AddMovingPlatform(Scene scene, string name, float x, float y, float w, float h, string prop, float minV, float maxV, float dur)
     {
         var mp = scene.CreateEntity(name);
-        mp.Transform.PositionX = x;
-        mp.Transform.PositionY = y;
+        mp.Transform.PositionX = x; mp.Transform.PositionY = y;
         mp.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/tiles.png", ColorHex = "#0284C7" });
         mp.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = w, SizeY = h });
         var anim = new AnimationComponent { ClipName = $"{name}_Move", Duration = dur, Loop = true, IsPlaying = true };
@@ -195,8 +194,7 @@ public static class SceneTemplateService
     private static void AddSpringPad(Scene scene, string name, float x, float y)
     {
         var sp = scene.CreateEntity(name);
-        sp.Transform.PositionX = x;
-        sp.Transform.PositionY = y;
+        sp.Transform.PositionX = x; sp.Transform.PositionY = y;
         sp.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/spring.png", ColorHex = "#EC4899" });
         sp.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 28.0f, SizeY = 16.0f, IsTrigger = true });
     }
@@ -204,8 +202,7 @@ public static class SceneTemplateService
     private static void AddSpikeHazard(Scene scene, string name, float x, float y, float width)
     {
         var sk = scene.CreateEntity(name);
-        sk.Transform.PositionX = x;
-        sk.Transform.PositionY = y;
+        sk.Transform.PositionX = x; sk.Transform.PositionY = y;
         sk.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/spikes.png", ColorHex = "#DC2626" });
         sk.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = width, SizeY = 16.0f, IsTrigger = true });
     }
@@ -213,8 +210,7 @@ public static class SceneTemplateService
     private static void AddQuestionBlock(Scene scene, string name, float x, float y)
     {
         var qb = scene.CreateEntity(name);
-        qb.Transform.PositionX = x;
-        qb.Transform.PositionY = y;
+        qb.Transform.PositionX = x; qb.Transform.PositionY = y;
         qb.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/block_question.png", ColorHex = "#F59E0B" });
         qb.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 32.0f, SizeY = 32.0f });
     }
@@ -222,8 +218,7 @@ public static class SceneTemplateService
     private static void AddCheckpoint(Scene scene, string name, float x, float y)
     {
         var cp = scene.CreateEntity(name);
-        cp.Transform.PositionX = x;
-        cp.Transform.PositionY = y;
+        cp.Transform.PositionX = x; cp.Transform.PositionY = y;
         cp.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/checkpoint.png", ColorHex = "#22C55E" });
         cp.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 20.0f, SizeY = 44.0f, IsTrigger = true });
     }
@@ -231,8 +226,7 @@ public static class SceneTemplateService
     private static void AddCoin(Scene scene, string name, float x, float y, int amount)
     {
         var coin = scene.CreateEntity(name);
-        coin.Transform.PositionX = x;
-        coin.Transform.PositionY = y;
+        coin.Transform.PositionX = x; coin.Transform.PositionY = y;
         coin.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/coin.png", ColorHex = "#FBBF24" });
         coin.Components.Add(new ColliderComponent { ShapeType = "Circle2D", SizeX = 18.0f, SizeY = 18.0f, IsTrigger = true });
         coin.Components.Add(new GoldPickupComponent { Amount = amount });
@@ -241,11 +235,10 @@ public static class SceneTemplateService
     private static void AddEnemy(Scene scene, string name, float x, float y, string type, int hp, int dmg, int gold, float speed)
     {
         var en = scene.CreateEntity(name);
-        en.Transform.PositionX = x;
-        en.Transform.PositionY = y;
+        en.Transform.PositionX = x; en.Transform.PositionY = y;
         en.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/goomba.png", ColorHex = "#EF4444" });
         en.Components.Add(new RigidbodyComponent { BodyType = "Dynamic", Mass = 1.0f });
         en.Components.Add(new ColliderComponent { ShapeType = "Box2D", SizeX = 26.0f, SizeY = 26.0f });
-        en.Components.Add(new EnemyComponent { EnemyType = type, Health = hp, MaxHealth = hp, AttackDamage = dmg, GoldDrop = gold, MoveSpeed = speed });
+        en.Components.Add(new EnemyComponent { EnemyType = type, Health = hp, MaxHealth = hp, AttackDamage = dmg, GoldDrop = gold, MoveSpeed = speed, PatrolRange = 64.0f });
     }
 }

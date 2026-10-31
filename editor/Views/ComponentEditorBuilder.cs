@@ -137,6 +137,7 @@ public static class ComponentEditorBuilder
         DockPanel.SetDock(pfx, Dock.Left);
         dp.Children.Add(pfx);
         var tb = new TextBox { Text = initial, Background = Brushes.Transparent, Foreground = new SolidColorBrush(Color.FromRgb(240, 240, 240)), BorderThickness = new Thickness(0), Padding = new Thickness(0), FontSize = 10 };
+        tb.TextChanged += (_, _) => setter(tb.Text);
         tb.LostFocus += (_, _) => setter(tb.Text);
         tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { setter(tb.Text); Keyboard.ClearFocus(); } };
         dp.Children.Add(tb);
@@ -147,7 +148,7 @@ public static class ComponentEditorBuilder
     }
 
     private static Grid CreateFloatRow(string label, float initial, Action<float> setter) =>
-        CreateTextRow(label, initial.ToString("F2"), s => { if (float.TryParse(s, out float v)) setter(v); }, "#");
+        CreateTextRow(label, initial.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), s => { if (InspectorView.TryParseFloatInvariant(s, out float v)) setter(v); }, "#");
 
     private static Grid CreateIntRow(string label, int initial, Action<int> setter) =>
         CreateTextRow(label, initial.ToString(), s => { if (int.TryParse(s, out int v)) setter(v); }, "#");

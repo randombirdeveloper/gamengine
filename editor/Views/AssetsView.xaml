@@ -91,6 +91,7 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      ScrollViewer.VerticalScrollBarVisibility="Auto"
                      PreviewMouseLeftButtonDown="OnAssetMouseDown"
+                     PreviewMouseMove="OnAssetMouseMove"
                      MouseDoubleClick="OnAssetDoubleClicked">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>

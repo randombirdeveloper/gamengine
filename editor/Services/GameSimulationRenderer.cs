@@ -24,7 +24,8 @@ public static class GameSimulationRenderer
         int potions,
         int weaponTier,
         bool is3DScene,
-        bool isDungeonScene)
+        bool isDungeonScene,
+        FpsSimulationState? fpsState = null)
     {
         canvas.Children.Clear();
         double sw = canvas.ActualWidth;
@@ -33,22 +34,28 @@ public static class GameSimulationRenderer
 
         if (is3DScene)
         {
-            Render3DMode(canvas, scene, hero, sw, sh);
+            Render3DMode(canvas, scene, hero, texts, heroHp, heroMaxHp, gold, fpsState, sw, sh);
             return;
         }
 
         Render2DMode(canvas, scene, hero, arrows, texts, pulseTime, level, heroHp, heroMaxHp, gold, ammo, potions, weaponTier, isDungeonScene, sw, sh);
     }
 
-    private static void Render3DMode(Canvas canvas, Scene scene, Entity hero, double sw, double sh)
+    private static void Render3DMode(Canvas canvas, Scene scene, Entity hero, List<SimFloatText> texts, int hp, int maxHp, int gold, FpsSimulationState? fpsState, double sw, double sh)
     {
+        if (fpsState != null)
+        {
+            FpsSimulationHandler.RenderFpsHudAndWeapon(canvas, scene, hero, fpsState, hp, maxHp, gold, sw, sh);
+            foreach (var t in texts)
+            {
+                var tb = new TextBlock { Text = t.Text, Foreground = t.Color, FontWeight = FontWeights.Bold, FontSize = 13 };
+                Canvas.SetLeft(tb, sw / 2.0 - 45); Canvas.SetTop(tb, sh / 2.0 - 50 - (1.2 - t.Life) * 35);
+                canvas.Children.Add(tb);
+            }
+            return;
+        }
         var camPos = new System.Numerics.Vector3(hero.Transform.PositionX, hero.Transform.PositionY + 3.0f, hero.Transform.PositionZ - 8.0f);
         Mesh3DRenderer.Render3DScene(canvas, scene, camPos, 0.0f, 15.0f, 60.0f, sw, sh, null);
-        var hud = new Border { Background = new SolidColorBrush(Color.FromArgb(210, 15, 23, 42)), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(10) };
-        hud.Child = new TextBlock { Text = $"[3D LIVE GAMEPLAY] 60 FPS | Cam: ({hero.Transform.PositionX:F1}, {hero.Transform.PositionY:F1}, {hero.Transform.PositionZ:F1})", Foreground = Brushes.LightSkyBlue, FontSize = 11, FontWeight = FontWeights.Bold };
-        Canvas.SetLeft(hud, 10);
-        Canvas.SetTop(hud, 10);
-        canvas.Children.Add(hud);
     }
 
     private static void Render2DMode(Canvas canvas, Scene scene, Entity hero, List<SimArrow> arrows, List<SimFloatText> texts, float pulse, int lvl, int hp, int maxHp, int gold, int ammo, int potions, int tier, bool isDungeon, double sw, double sh)
@@ -67,10 +74,22 @@ public static class GameSimulationRenderer
 
         foreach (var entity in scene.RootEntities)
         {
-            if (!entity.IsActive || entity == hero) continue;
+            if (!entity.IsActive || !entity.IsVisible || entity == hero) continue;
             double sx = cx + entity.Transform.PositionX;
             double sy = cy - entity.Transform.PositionY;
+            int beforeCount = canvas.Children.Count;
             RenderEntity(canvas, entity, sx, sy, pulse, isDungeon);
+            if (Math.Abs(entity.Transform.RotationZ) > 0.05f && canvas.Children.Count > beforeCount)
+            {
+                for (int i = beforeCount; i < canvas.Children.Count; i++)
+                {
+                    if (canvas.Children[i] is FrameworkElement fe)
+                    {
+                        fe.RenderTransformOrigin = new Point(0.5, 0.5);
+                        fe.RenderTransform = new RotateTransform(-entity.Transform.RotationZ);
+                    }
+                }
+            }
         }
 
         if (isDungeon) GameSimulationHudRenderer.RenderHeroAvatar(canvas, hero, cx, cy);

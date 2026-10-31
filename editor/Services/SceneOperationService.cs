@@ -75,6 +75,59 @@ public sealed class SceneOperationService
             ent.Components.Add(new SpriteRendererComponent());
             ent.Components.Add(new ColliderComponent());
         }
+        else if (itemType.Equals("BrickBlock", StringComparison.OrdinalIgnoreCase) || itemType.Equals("QuestionBlock", StringComparison.OrdinalIgnoreCase))
+        {
+            bool isQ = itemType.StartsWith("Q", StringComparison.OrdinalIgnoreCase);
+            ent.Name = isQ ? "QuestionBlock" : "BrickBlock";
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = isQ ? "@assets://textures/block_question.png" : "@assets://textures/block_brick.png", ColorHex = isQ ? "#F59E0B" : "#B45309" });
+            ent.Components.Add(new ColliderComponent { SizeX = 32.0f, SizeY = 32.0f, ShapeType = "Box2D" });
+        }
+        else if (itemType.Equals("WarpPipe", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = "WarpPipe";
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/pipe.png", ColorHex = "#16A34A" });
+            ent.Components.Add(new ColliderComponent { SizeX = 48.0f, SizeY = 64.0f, ShapeType = "Box2D" });
+        }
+        else if (itemType.Equals("Goomba", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = "Enemy_Goomba";
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/goomba.png", ColorHex = "#EF4444" });
+            ent.Components.Add(new ColliderComponent { SizeX = 26.0f, SizeY = 26.0f, ShapeType = "Box2D" });
+            ent.Components.Add(new EnemyComponent { EnemyType = "Goomba", Health = 25, MaxHealth = 25, Damage = 15, MoveSpeed = 48.0f, PatrolRange = 64.0f, GoldDrop = 40 });
+        }
+        else if (itemType.Equals("Coin", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = "Coin";
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/coin.png", ColorHex = "#FBBF24" });
+            ent.Components.Add(new ColliderComponent { SizeX = 18.0f, SizeY = 18.0f, ShapeType = "Circle2D", IsTrigger = true });
+            ent.Components.Add(new GoldPickupComponent { Amount = 25 });
+        }
+        else if (itemType.Equals("Checkpoint", StringComparison.OrdinalIgnoreCase))
+        {
+            ent.Name = "Checkpoint";
+            ent.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/checkpoint.png", ColorHex = "#22C55E" });
+            ent.Components.Add(new ColliderComponent { SizeX = 20.0f, SizeY = 44.0f, ShapeType = "Box2D", IsTrigger = true });
+        }
+        else if (itemType.Equals("PolygonTarget", StringComparison.OrdinalIgnoreCase) || itemType.Equals("FpsEnemyBot", StringComparison.OrdinalIgnoreCase))
+        {
+            bool isBot = itemType.Contains("Bot", StringComparison.OrdinalIgnoreCase);
+            ent.Name = isBot ? "TacticalBot" : "PolygonTarget";
+            ent.Tag = isBot ? "EnemyBot" : "PolygonTarget";
+            ent.Transform.PositionY = 0.0f; ent.Transform.PositionZ = worldY * 0.1f; ent.Transform.PositionX = worldX * 0.1f;
+            ent.Components.Add(new Mesh3DComponent { PrimitiveType = "Custom", MeshPath = isBot ? "@assets://models/enemy_bot.obj" : "@assets://models/polygon_target.obj", TintColorHex = isBot ? "#EF4444" : "#F59E0B" });
+            ent.Components.Add(new Material3DComponent { AlbedoColorHex = isBot ? "#EF4444" : "#F59E0B" });
+            ent.Components.Add(new EnemyComponent { EnemyType = ent.Name, Health = isBot ? 100 : 60, MaxHealth = isBot ? 100 : 60, Damage = isBot ? 12 : 0, MoveSpeed = 3.0f, PatrolRange = 4.5f, GoldDrop = 25 });
+        }
+        else if (itemType is "TacticalHelmet" or "KevlarArmor" or "AmmoCrate")
+        {
+            ent.Name = itemType;
+            ent.Tag = itemType == "TacticalHelmet" ? "PickupHelmet" : (itemType == "KevlarArmor" ? "PickupArmor" : "PickupAmmo");
+            string model = itemType == "TacticalHelmet" ? "tactical_helmet.obj" : (itemType == "KevlarArmor" ? "kevlar_armor.obj" : "ammo_crate.obj");
+            string color = itemType == "TacticalHelmet" ? "#10B981" : (itemType == "KevlarArmor" ? "#3B82F6" : "#EAB308");
+            ent.Transform.PositionY = 0.35f; ent.Transform.PositionZ = worldY * 0.1f; ent.Transform.PositionX = worldX * 0.1f;
+            ent.Components.Add(new Mesh3DComponent { PrimitiveType = "Custom", MeshPath = $"@assets://models/{model}", TintColorHex = color });
+            ent.Components.Add(new Material3DComponent { AlbedoColorHex = color });
+        }
         else if (itemType.Equals("Cube", StringComparison.OrdinalIgnoreCase) ||
                  itemType.Equals("Sphere", StringComparison.OrdinalIgnoreCase) ||
                  itemType.Equals("Plane", StringComparison.OrdinalIgnoreCase) ||
@@ -87,8 +140,7 @@ public sealed class SceneOperationService
         }
         else if (itemType.Equals("Player", StringComparison.OrdinalIgnoreCase))
         {
-            ent.Name = "Player";
-            ent.Tag = "Player";
+            ent.Name = "Player"; ent.Tag = "Player";
             ent.Components.Add(new SpriteRendererComponent { TexturePath = "@assets://textures/hero.png", ColorHex = "#3B82F6" });
             ent.Components.Add(new RigidbodyComponent { BodyType = "Dynamic", Mass = 1.0f });
             ent.Components.Add(new ColliderComponent { SizeX = 28.0f, SizeY = 32.0f, ShapeType = "Box2D" });

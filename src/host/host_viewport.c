@@ -199,7 +199,7 @@ EngineResult host_viewport_render(HostViewport *viewport, HostFrame *out_frame)
     int32_t oy = cy + (int32_t)(viewport->camera_y * viewport->camera_zoom);
     if (viewport->kind == HOST_VIEW_SCENE) { draw_scene_grid(viewport, ox, oy); }
 
-    if (world != NULL && sub != NULL) {
+    if (viewport->kind == HOST_VIEW_GAME && world != NULL && sub != NULL) {
         size_t cap = world->entity_pool.capacity;
         for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
             if (world->entity_pool.alive_flags[i] == ECS_FLAG_ALIVE) {

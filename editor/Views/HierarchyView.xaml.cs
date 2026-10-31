@@ -32,6 +32,16 @@ public partial class HierarchyView : UserControl
         }
     }
 
+    private void OnVisibilityOrLockChanged(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel != null) ViewModel.ActiveScene.IsDirty = true;
+        if (Application.Current?.MainWindow is MainWindow mw)
+        {
+            mw.ViewportPanel.Redraw();
+            mw.InspectorPanel.OnEntityChanged();
+        }
+    }
+
     private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
         string query = SearchBox.Text.Trim().ToLowerInvariant();

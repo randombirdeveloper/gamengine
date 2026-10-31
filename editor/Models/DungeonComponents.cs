@@ -175,6 +175,12 @@ public sealed class EnemyComponent : Component
         get => _aiState;
         set { if (_aiState != value) { _aiState = value; OnPropertyChanged(); } }
     }
+
+    public int Damage { get => _attackDamage; set => AttackDamage = value; }
+    public float PatrolRange { get; set; } = 6.0f;
+    public float DetectionRadius { get => _aggroRadius; set => AggroRadius = value; }
+    public float AttackRange { get; set; } = 15.0f;
+    public int XpReward { get => _goldDrop; set => GoldDrop = value; }
 }
 
 public sealed class GoldPickupComponent : Component

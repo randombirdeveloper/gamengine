@@ -12,11 +12,21 @@ namespace GameEngine.Editor.Views;
 public partial class InspectorView : UserControl
 {
     private MainViewModel? ViewModel => DataContext as MainViewModel;
+    private Entity? _subscribedEntity;
 
     public InspectorView()
     {
         InitializeComponent();
         DataContextChanged += (_, _) => OnEntityChanged();
+    }
+
+    public static bool TryParseFloatInvariant(string? text, out float value)
+    {
+        value = 0f;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        string normalized = text.Trim().Replace(',', '.');
+        if (normalized is "-" or "." or "-.") return false;
+        return float.TryParse(normalized, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out value);
     }
 
     private void NotifyTransformChanged()
@@ -36,8 +46,18 @@ public partial class InspectorView : UserControl
         }
     }
 
+    private void OnSelectedEntityPropChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        NotifyTransformChanged();
+    }
+
     public void OnEntityChanged()
     {
+        if (_subscribedEntity != null)
+        {
+            _subscribedEntity.PropertyChanged -= OnSelectedEntityPropChanged;
+            _subscribedEntity = null;
+        }
         TransformPanel.Children.Clear();
         DynamicComponentsPanel.Children.Clear();
         if (ViewModel?.SelectedEntity == null)
@@ -46,6 +66,9 @@ public partial class InspectorView : UserControl
             ContentScrollViewer.Visibility = Visibility.Collapsed;
             return;
         }
+
+        _subscribedEntity = ViewModel.SelectedEntity;
+        _subscribedEntity.PropertyChanged += OnSelectedEntityPropChanged;
 
         EmptyInspectorBorder.Visibility = Visibility.Collapsed;
         ContentScrollViewer.Visibility = Visibility.Visible;
@@ -155,7 +178,7 @@ public partial class InspectorView : UserControl
 
         var tb = new TextBox
         {
-            Text = getter().ToString("F2"),
+            Text = getter().ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
             Background = Brushes.Transparent,
             Foreground = Brushes.White,
             BorderThickness = new Thickness(0),
@@ -163,11 +186,14 @@ public partial class InspectorView : UserControl
             Padding = new Thickness(2, 1, 3, 1),
             FontSize = 10
         };
+        bool suppress = false;
         PropertyChangedEventHandler syncHandler = (_, pe) =>
         {
-            if (pe.PropertyName == propName && !tb.IsFocused)
+            if (pe.PropertyName == propName && !tb.IsKeyboardFocused)
             {
-                tb.Text = getter().ToString("F2");
+                suppress = true;
+                tb.Text = getter().ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                suppress = false;
             }
         };
         source.PropertyChanged += syncHandler;
@@ -175,13 +201,21 @@ public partial class InspectorView : UserControl
 
         Action apply = () =>
         {
-            if (float.TryParse(tb.Text, out float val))
+            if (suppress) return;
+            if (TryParseFloatInvariant(tb.Text, out float val))
             {
                 setter(val);
                 NotifyTransformChanged();
             }
         };
-        tb.LostFocus += (_, _) => apply();
+        tb.TextChanged += (_, _) => apply();
+        tb.LostFocus += (_, _) =>
+        {
+            apply();
+            suppress = true;
+            tb.Text = getter().ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            suppress = false;
+        };
         tb.KeyDown += (_, ke) =>
         {
             if (ke.Key == Key.Enter)

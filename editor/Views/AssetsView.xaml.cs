@@ -56,8 +56,18 @@ public partial class AssetsView : UserControl
 
     private void OnSearchTextChanged(object sender, TextChangedEventArgs e) => FilterItems();
 
+    private Point _dragStartPoint;
+
     private void OnAssetMouseDown(object sender, MouseButtonEventArgs e)
     {
+        _dragStartPoint = e.GetPosition(this);
+    }
+
+    private void OnAssetMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed) return;
+        Point cur = e.GetPosition(this);
+        if (Math.Abs(cur.X - _dragStartPoint.X) < 6 && Math.Abs(cur.Y - _dragStartPoint.Y) < 6) return;
         if (e.OriginalSource is FrameworkElement fe && fe.DataContext is AssetItem item && !item.IsDirectory)
         {
             DragDrop.DoDragDrop(fe, item.RelativePath, DragDropEffects.Copy);

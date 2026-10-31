@@ -129,33 +129,13 @@ public static class ModelLoaderService
     {
         foreach (var face in mesh.Faces)
         {
-            if (face.VertexIndexA >= mesh.Vertices.Count ||
-                face.VertexIndexB >= mesh.Vertices.Count ||
-                face.VertexIndexC >= mesh.Vertices.Count) continue;
-
-            var vertA = mesh.Vertices[face.VertexIndexA];
-            var vertB = mesh.Vertices[face.VertexIndexB];
-            var vertC = mesh.Vertices[face.VertexIndexC];
-
-            float edge1X = vertB.PositionX - vertA.PositionX;
-            float edge1Y = vertB.PositionY - vertA.PositionY;
-            float edge1Z = vertB.PositionZ - vertA.PositionZ;
-
-            float edge2X = vertC.PositionX - vertA.PositionX;
-            float edge2Y = vertC.PositionY - vertA.PositionY;
-            float edge2Z = vertC.PositionZ - vertA.PositionZ;
-
-            float normalX = (edge1Y * edge2Z) - (edge1Z * edge2Y);
-            float normalY = (edge1Z * edge2X) - (edge1X * edge2Z);
-            float normalZ = (edge1X * edge2Y) - (edge1Y * edge2X);
-
-            float length = MathF.Sqrt((normalX * normalX) + (normalY * normalY) + (normalZ * normalZ));
-            if (length > 0.0001f)
-            {
-                face.NormalX = normalX / length;
-                face.NormalY = normalY / length;
-                face.NormalZ = normalZ / length;
-            }
+            if (face.VertexIndexA >= mesh.Vertices.Count || face.VertexIndexB >= mesh.Vertices.Count || face.VertexIndexC >= mesh.Vertices.Count) continue;
+            var a = mesh.Vertices[face.VertexIndexA]; var b = mesh.Vertices[face.VertexIndexB]; var c = mesh.Vertices[face.VertexIndexC];
+            float e1x = b.PositionX - a.PositionX, e1y = b.PositionY - a.PositionY, e1z = b.PositionZ - a.PositionZ;
+            float e2x = c.PositionX - a.PositionX, e2y = c.PositionY - a.PositionY, e2z = c.PositionZ - a.PositionZ;
+            float nx = (e1y * e2z) - (e1z * e2y), ny = (e1z * e2x) - (e1x * e2z), nz = (e1x * e2y) - (e1y * e2x);
+            float len = MathF.Sqrt((nx * nx) + (ny * ny) + (nz * nz));
+            if (len > 0.0001f) { face.NormalX = nx / len; face.NormalY = ny / len; face.NormalZ = nz / len; }
         }
     }
 
@@ -194,17 +174,26 @@ public static class ModelLoaderService
     public static MeshData CreatePrimitivePlane(float width, float depth)
     {
         var plane = new MeshData { Name = "Plane" };
-        float halfWidth = width * 0.5f;
-        float halfDepth = depth * 0.5f;
-
-        plane.Vertices.Add(new MeshVertex(-halfWidth, 0.0f, -halfDepth));
-        plane.Vertices.Add(new MeshVertex(halfWidth, 0.0f, -halfDepth));
-        plane.Vertices.Add(new MeshVertex(halfWidth, 0.0f, halfDepth));
-        plane.Vertices.Add(new MeshVertex(-halfWidth, 0.0f, halfDepth));
-
-        plane.Faces.Add(new MeshFace(0, 1, 2));
-        plane.Faces.Add(new MeshFace(0, 2, 3));
-
+        int divs = 8;
+        float halfW = width * 0.5f, halfD = depth * 0.5f;
+        for (int z = 0; z <= divs; z++)
+        {
+            float pz = -halfD + (depth * z / divs);
+            for (int x = 0; x <= divs; x++)
+            {
+                float px = -halfW + (width * x / divs);
+                plane.Vertices.Add(new MeshVertex(px, 0.0f, pz));
+            }
+        }
+        for (int z = 0; z < divs; z++)
+        {
+            for (int x = 0; x < divs; x++)
+            {
+                int i0 = z * (divs + 1) + x, i1 = i0 + 1, i2 = i0 + (divs + 1), i3 = i2 + 1;
+                plane.Faces.Add(new MeshFace(i0, i2, i1));
+                plane.Faces.Add(new MeshFace(i1, i2, i3));
+            }
+        }
         plane.RecalculateBounds();
         ComputeFaceNormals(plane);
         return plane;

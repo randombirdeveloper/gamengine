@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using GameEngine.Editor.Models;
 using GameEngine.Editor.Services;
 
@@ -9,8 +10,9 @@ namespace GameEngine.Editor.Views;
 public partial class BuildSettingsDialog : Window
 {
     private readonly BuildService _builder = new();
-    private string _builtExePath = "";
+    private string _builtArtifactPath = "";
     private readonly string _workspaceRoot;
+    private readonly List<ExportPreset> _presets = ExportPresetService.GetAvailablePresets();
 
     public BuildSettingsDialog(string workspaceRoot)
     {
@@ -31,6 +33,22 @@ public partial class BuildSettingsDialog : Window
         }
     }
 
+    private void OnPlatformSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TxtOutputPath == null || TxtPlatformHint == null || ComboPlatform == null) return;
+        int idx = Math.Clamp(ComboPlatform.SelectedIndex, 0, _presets.Count - 1);
+        var preset = _presets[idx];
+        TxtOutputPath.Text = preset.DefaultSubfolder;
+        TxtPlatformHint.Text = preset.TargetPlatform switch
+        {
+            "wasm-web" => "Generates playable HTML5 + WebGL2 Canvas + WebAssembly (.html, .wasm, .js) bundle for browsers.",
+            "android-apk" => "Packages ARM64 Android APK archive (.apk) with SDLActivity manifest, assets.pkg, and ADB installer script.",
+            "linux-x64" => "Packages POSIX x64 ELF binary (.elf) with launch.sh shell script and VFS data directory.",
+            "macos-universal" => "Packages macOS Universal .app bundle (Contents/MacOS + Info.plist + VFS assets).",
+            _ => "Builds native C17 Windows x64 standalone executable (.exe) with SDL3.dll and VFS data bundle."
+        };
+    }
+
     private void OnLogReceived(string log)
     {
         Dispatcher.Invoke(() =>
@@ -45,14 +63,16 @@ public partial class BuildSettingsDialog : Window
         BtnBuild.IsEnabled = false;
         BuildProgress.Visibility = Visibility.Visible;
         BuildProgress.IsIndeterminate = true;
-        StatusLabel.Text = "Status: Compiling C17 engine with Ninja...";
+        int idx = Math.Clamp(ComboPlatform?.SelectedIndex ?? 0, 0, _presets.Count - 1);
+        var preset = _presets[idx];
+        StatusLabel.Text = $"Status: Building & packaging for {preset.Name}...";
         BuildLogList.Items.Clear();
 
         string title = TxtGameTitle.Text.Trim();
         if (string.IsNullOrEmpty(title)) title = "AetherGame";
         int fps = (ComboFps?.SelectedIndex) switch { 0 => 30, 1 => 60, 2 => 120, 3 => 240, _ => 60 };
         var (resW, resH) = (ComboRes?.SelectedIndex) switch { 1 => (1920, 1080), 2 => (800, 600), _ => (1280, 720) };
-        OnLogReceived($"[CONFIG] Target: {title} | {resW}x{resH} @ {fps} FPS");
+        OnLogReceived($"[CONFIG] Target: {title} | Platform: {preset.TargetPlatform} | {resW}x{resH} @ {fps} FPS");
 
         if (Owner is MainWindow mw && mw.ViewModel?.ActiveScene != null)
         {
@@ -71,7 +91,7 @@ public partial class BuildSettingsDialog : Window
         ApplyBuildConfigsToWorkspace(title, fps, resW, resH);
 
         string outDir = Path.Combine(_workspaceRoot, TxtOutputPath.Text.Trim());
-        bool success = await _builder.BuildGameExecutableAsync(_workspaceRoot, outDir, title);
+        bool success = await _builder.BuildGameExecutableAsync(_workspaceRoot, outDir, title, preset.TargetPlatform);
 
         BuildProgress.IsIndeterminate = false;
         BuildProgress.Visibility = Visibility.Collapsed;
@@ -86,16 +106,16 @@ public partial class BuildSettingsDialog : Window
                 int count = ExportPresetService.PackageAssetBundle(_workspaceRoot, pkgPath);
                 OnLogReceived($"[PACKAGE] Bundled {count} asset(s) into '{Path.GetFileName(pkgPath)}'.");
             }
-            _builtExePath = Path.Combine(outDir, $"{title}.exe");
-            StatusLabel.Text = $"Status: Build Succeeded! Ready at {_builtExePath}";
+            _builtArtifactPath = Path.Combine(outDir, $"{title}{preset.BinaryExtension}");
+            StatusLabel.Text = $"Status: Build Succeeded! Output: {_builtArtifactPath}";
             BtnRunGame.Visibility = Visibility.Visible;
-            var resultDlg = new BuildResultDialog(true, title, _builtExePath) { Owner = this };
+            var resultDlg = new BuildResultDialog(true, $"{title} ({preset.TargetPlatform})", _builtArtifactPath) { Owner = this };
             resultDlg.ShowDialog();
         }
         else
         {
             StatusLabel.Text = "Status: Build Failed! Check compilation log above.";
-            var resultDlg = new BuildResultDialog(false, title, "", "Ninja derleme işlemi sırasında hata oluştu.") { Owner = this };
+            var resultDlg = new BuildResultDialog(false, title, "", "Ninja derleme veya paketleme işlemi sırasında hata oluştu.") { Owner = this };
             resultDlg.ShowDialog();
         }
     }
@@ -139,12 +159,18 @@ public partial class BuildSettingsDialog : Window
 
     private void OnRunGameClick(object sender, RoutedEventArgs e)
     {
-        if (File.Exists(_builtExePath))
+        if (string.IsNullOrEmpty(_builtArtifactPath)) return;
+        if (_builtArtifactPath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(_builtArtifactPath))
         {
-            Process.Start(new ProcessStartInfo(_builtExePath)
-            {
-                WorkingDirectory = Path.GetDirectoryName(_builtExePath)!
-            });
+            Process.Start(new ProcessStartInfo(_builtArtifactPath) { WorkingDirectory = Path.GetDirectoryName(_builtArtifactPath)! });
+        }
+        else if (_builtArtifactPath.EndsWith(".html", StringComparison.OrdinalIgnoreCase) && File.Exists(_builtArtifactPath))
+        {
+            Process.Start(new ProcessStartInfo(_builtArtifactPath) { UseShellExecute = true });
+        }
+        else if (File.Exists(_builtArtifactPath) || Directory.Exists(_builtArtifactPath))
+        {
+            Process.Start("explorer.exe", $"/select,\"{_builtArtifactPath}\"");
         }
     }
 }

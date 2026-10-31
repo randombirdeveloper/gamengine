@@ -28,39 +28,52 @@ public static class GizmoRenderer
         double ey = cy - ent.Transform.PositionY * vm.CameraZoom;
 
         string tool = vm.ActiveTool;
+        float angle = vm.IsLocalCoordSpace ? ent.Transform.RotationZ : 0.0f;
         if (tool == "Rotate")
         {
             DrawRotateGizmo(canvas, ex, ey, ent.Transform.RotationZ);
         }
         else if (tool == "Scale")
         {
-            DrawScaleGizmo(canvas, ex, ey);
+            DrawScaleGizmo(canvas, ex, ey, ent.Transform.RotationZ);
         }
         else
         {
-            DrawMoveGizmo(canvas, ex, ey);
+            DrawMoveGizmo(canvas, ex, ey, angle);
         }
     }
 
-    private static void DrawMoveGizmo(Canvas canvas, double ex, double ey)
+    private static void DrawMoveGizmo(Canvas canvas, double ex, double ey, float angleDeg)
     {
         double len = 48.0;
+        double rx = -angleDeg * (Math.PI / 180.0);
+        double ry = (-angleDeg - 90.0) * (Math.PI / 180.0);
+        double xEnd = ex + Math.Cos(rx) * len, yEndX = ey + Math.Sin(rx) * len;
+        double xEndY = ex + Math.Cos(ry) * len, yEnd = ey + Math.Sin(ry) * len;
 
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + len, Y2 = ey, Stroke = RedBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = xEnd, Y2 = yEndX, Stroke = RedBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
         var arrowX = new Polygon
         {
-            Points = new PointCollection { new(ex + len, ey - 5), new(ex + len + 10, ey), new(ex + len, ey + 5) },
-            Fill = RedBrush,
-            IsHitTestVisible = false
+            Points = new PointCollection
+            {
+                new(xEnd - Math.Sin(rx) * 5, yEndX + Math.Cos(rx) * 5),
+                new(xEnd + Math.Cos(rx) * 10, yEndX + Math.Sin(rx) * 10),
+                new(xEnd + Math.Sin(rx) * 5, yEndX - Math.Cos(rx) * 5)
+            },
+            Fill = RedBrush, IsHitTestVisible = false
         };
         canvas.Children.Add(arrowX);
 
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex, Y2 = ey - len, Stroke = GreenBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = xEndY, Y2 = yEnd, Stroke = GreenBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
         var arrowY = new Polygon
         {
-            Points = new PointCollection { new(ex - 5, ey - len), new(ex, ey - len - 10), new(ex + 5, ey - len) },
-            Fill = GreenBrush,
-            IsHitTestVisible = false
+            Points = new PointCollection
+            {
+                new(xEndY - Math.Sin(ry) * 5, yEnd + Math.Cos(ry) * 5),
+                new(xEndY + Math.Cos(ry) * 10, yEnd + Math.Sin(ry) * 10),
+                new(xEndY + Math.Sin(ry) * 5, yEnd - Math.Cos(ry) * 5)
+            },
+            Fill = GreenBrush, IsHitTestVisible = false
         };
         canvas.Children.Add(arrowY);
 
@@ -68,9 +81,7 @@ public static class GizmoRenderer
         {
             Width = 14, Height = 14,
             Fill = new SolidColorBrush(Color.FromArgb(80, 56, 189, 248)),
-            Stroke = CyanBrush,
-            StrokeThickness = 1,
-            IsHitTestVisible = false
+            Stroke = CyanBrush, StrokeThickness = 1, IsHitTestVisible = false
         };
         Canvas.SetLeft(quad, ex + 6);
         Canvas.SetTop(quad, ey - 20);
@@ -89,53 +100,58 @@ public static class GizmoRenderer
         var outerRing = new Ellipse
         {
             Width = radius * 2.0, Height = radius * 2.0,
-            Stroke = CyanBrush,
-            StrokeThickness = 2.0,
-            Fill = new SolidColorBrush(Color.FromArgb(20, 56, 189, 248)),
+            Stroke = CyanBrush, StrokeThickness = 2.2,
+            Fill = new SolidColorBrush(Color.FromArgb(24, 56, 189, 248)),
             IsHitTestVisible = false
         };
         Canvas.SetLeft(outerRing, ex - radius);
         Canvas.SetTop(outerRing, ey - radius);
         canvas.Children.Add(outerRing);
 
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + radius, Y2 = ey, Stroke = new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), StrokeThickness = 1.2, StrokeDashArray = new DoubleCollection { 2, 2 }, IsHitTestVisible = false });
+
         double rad = -angleDeg * (Math.PI / 180.0);
         double hx = ex + Math.Cos(rad) * radius;
         double hy = ey + Math.Sin(rad) * radius;
 
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = hx, Y2 = hy, Stroke = YellowBrush, StrokeThickness = 1.5, StrokeDashArray = new DoubleCollection { 2, 2 }, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = hx, Y2 = hy, Stroke = YellowBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
 
-        var handle = new Ellipse { Width = 10, Height = 10, Fill = YellowBrush, Stroke = WhiteBrush, StrokeThickness = 1.5, IsHitTestVisible = false };
-        Canvas.SetLeft(handle, hx - 5);
-        Canvas.SetTop(handle, hy - 5);
+        var handle = new Ellipse { Width = 12, Height = 12, Fill = YellowBrush, Stroke = WhiteBrush, StrokeThickness = 1.5, IsHitTestVisible = false };
+        Canvas.SetLeft(handle, hx - 6);
+        Canvas.SetTop(handle, hy - 6);
         canvas.Children.Add(handle);
 
         var badge = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(200, 20, 20, 20)),
-            CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(4, 1, 4, 1),
-            Child = new TextBlock { Text = $"{angleDeg:F1}°", Foreground = YellowBrush, FontSize = 10, FontWeight = FontWeights.Bold },
+            Background = new SolidColorBrush(Color.FromArgb(225, 20, 20, 24)),
+            BorderBrush = YellowBrush, BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 2, 6, 2),
+            Child = new TextBlock { Text = $"⟳ {angleDeg:F1}°", Foreground = YellowBrush, FontSize = 10, FontWeight = FontWeights.Bold },
             IsHitTestVisible = false
         };
-        Canvas.SetLeft(badge, ex + radius + 4);
+        Canvas.SetLeft(badge, ex + radius + 6);
         Canvas.SetTop(badge, ey - 10);
         canvas.Children.Add(badge);
     }
 
-    private static void DrawScaleGizmo(Canvas canvas, double ex, double ey)
+    private static void DrawScaleGizmo(Canvas canvas, double ex, double ey, float angleDeg)
     {
         double len = 48.0;
+        double rx = -angleDeg * (Math.PI / 180.0);
+        double ry = (-angleDeg - 90.0) * (Math.PI / 180.0);
+        double xEnd = ex + Math.Cos(rx) * len, yEndX = ey + Math.Sin(rx) * len;
+        double xEndY = ex + Math.Cos(ry) * len, yEnd = ey + Math.Sin(ry) * len;
 
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex + len, Y2 = ey, Stroke = RedBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = xEnd, Y2 = yEndX, Stroke = RedBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
         var boxX = new Rectangle { Width = 9, Height = 9, Fill = RedBrush, Stroke = WhiteBrush, StrokeThickness = 1, IsHitTestVisible = false };
-        Canvas.SetLeft(boxX, ex + len - 4.5);
-        Canvas.SetTop(boxX, ey - 4.5);
+        Canvas.SetLeft(boxX, xEnd - 4.5);
+        Canvas.SetTop(boxX, yEndX - 4.5);
         canvas.Children.Add(boxX);
 
-        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = ex, Y2 = ey - len, Stroke = GreenBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
+        canvas.Children.Add(new Line { X1 = ex, Y1 = ey, X2 = xEndY, Y2 = yEnd, Stroke = GreenBrush, StrokeThickness = 2.5, IsHitTestVisible = false });
         var boxY = new Rectangle { Width = 9, Height = 9, Fill = GreenBrush, Stroke = WhiteBrush, StrokeThickness = 1, IsHitTestVisible = false };
-        Canvas.SetLeft(boxY, ex - 4.5);
-        Canvas.SetTop(boxY, ey - len - 4.5);
+        Canvas.SetLeft(boxY, xEndY - 4.5);
+        Canvas.SetTop(boxY, yEnd - 4.5);
         canvas.Children.Add(boxY);
 
         var centerBox = new Rectangle { Width = 10, Height = 10, Fill = YellowBrush, Stroke = WhiteBrush, StrokeThickness = 1.5, IsHitTestVisible = false };

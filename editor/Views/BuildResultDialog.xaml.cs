@@ -89,17 +89,24 @@ public partial class BuildResultDialog : Window
     {
         try
         {
-            if (File.Exists(_exePath))
+            if (_exePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(_exePath))
             {
-                Process.Start(new ProcessStartInfo(_exePath)
-                {
-                    WorkingDirectory = Path.GetDirectoryName(_exePath)!
-                });
+                Process.Start(new ProcessStartInfo(_exePath) { WorkingDirectory = Path.GetDirectoryName(_exePath)! });
+                Close();
+            }
+            else if (_exePath.EndsWith(".html", StringComparison.OrdinalIgnoreCase) && File.Exists(_exePath))
+            {
+                Process.Start(new ProcessStartInfo(_exePath) { UseShellExecute = true });
+                Close();
+            }
+            else if (File.Exists(_exePath) || Directory.Exists(_exePath))
+            {
+                Process.Start("explorer.exe", $"/select,\"{_exePath}\"");
                 Close();
             }
             else
             {
-                StudioDialog.ShowWarning(this, "Hata", "Yürütülebilir oyun dosyası bulunamadı!");
+                StudioDialog.ShowWarning(this, "Hata", "Hedef oyun paketi bulunamadı!");
             }
         }
         catch (Exception ex)

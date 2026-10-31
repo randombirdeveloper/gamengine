@@ -3,9 +3,9 @@
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" SnapsToDevicePixels="True" FontFamily="Segoe UI, -apple-system, sans-serif" FontSize="11">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="26"/><RowDefinition Height="40"/><RowDefinition Height="*"/><RowDefinition Height="22"/>
+            <RowDefinition Height="26" x:Name="RowTopMenu"/><RowDefinition Height="40" x:Name="RowTopToolbar"/><RowDefinition Height="*"/><RowDefinition Height="22" x:Name="RowStatusBar"/>
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="#1F1F1F" BorderBrush="#141414" BorderThickness="0,0,0,1" Padding="4,0">
+        <Border Grid.Row="0" x:Name="TopMenuBorder" Background="#1F1F1F" BorderBrush="#141414" BorderThickness="0,0,0,1" Padding="4,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
@@ -16,11 +16,13 @@
                         <MenuItem Header="File" Padding="6,2">
                             <MenuItem Header="New / Open Project Hub..." InputGestureText="Ctrl+Shift+N" Click="OnNewProjectClick"/>
                             <MenuItem Header="Open Project Manifest..." InputGestureText="Ctrl+Shift+O" Click="OnOpenProjectClick"/>
+                            <MenuItem Header="Close Current Project" Click="OnCloseProjectClick"/>
                             <Separator/>
                             <MenuItem Header="New Empty Scene" InputGestureText="Ctrl+N" Click="OnNewSceneClick"/>
                             <MenuItem Header="New 2D Platformer (Deluxe)" Click="OnNewPlatformerTemplateClick"/>
                             <MenuItem Header="New Super Mario World 1-1" Click="OnNewMarioPlatformerClick"/>
                             <MenuItem Header="New Multi-Room RPG Dungeon" Click="OnNewDungeonTemplateClick"/>
+                            <MenuItem Header="New 3D FPS Shooter &amp; Polygon Simulator" Click="OnNewFpsShooterTemplateClick"/>
                             <Separator/>
                             <MenuItem Header="Open Scene..." InputGestureText="Ctrl+O" Click="OnOpenSceneClick"/>
                             <MenuItem Header="Save Scene" InputGestureText="Ctrl+S" Click="OnSaveSceneClick"/>
@@ -28,7 +30,7 @@
                             <MenuItem Header="Save Project &amp; All" InputGestureText="Ctrl+Alt+S" Click="OnSaveProjectClick"/>
                             <Separator/>
                             <MenuItem Header="Build Executable..." InputGestureText="Ctrl+B" Click="OnBuildClick"/>
-                            <MenuItem Header="Build Settings..." Click="OnBuildSettingsClick"/>
+                            <MenuItem Header="Multi-Platform Build Settings..." Click="OnBuildSettingsClick"/>
                             <Separator/>
                             <MenuItem Header="Exit" Click="OnExitClick"/>
                         </MenuItem>
@@ -66,11 +68,13 @@
                         </MenuItem>
                         <MenuItem x:Name="MenuPlugins" Header="Plugins" Padding="6,2"/>
                         <MenuItem Header="Debug" Padding="6,2">
-                            <MenuItem Header="Run Game" InputGestureText="F5" Click="OnPlayClick"/>
-                            <MenuItem Header="Stop Game" InputGestureText="Shift+F5" Click="OnStopClick"/><Separator/>
+                            <MenuItem Header="Run Game in Viewport" InputGestureText="F5" Click="OnPlayClick"/>
+                            <MenuItem Header="Stop Game" InputGestureText="Shift+F5" Click="OnStopClick"/>
+                            <MenuItem Header="Toggle Fullscreen Game / Viewport" InputGestureText="F11" Click="OnFullscreenViewportClick"/><Separator/>
                             <MenuItem Header="Build and Run" InputGestureText="Ctrl+F5" Click="OnBuildClick"/>
                         </MenuItem>
                         <MenuItem Header="Window" Padding="6,2">
+                            <MenuItem Header="Toggle Fullscreen Viewport" InputGestureText="F11" Click="OnFullscreenViewportClick"/><Separator/>
                             <MenuItem Header="i18n Localization Editor..." Click="OnLocalizationClick"/>
                             <MenuItem Header="Sprite Sheet Slicer..." Click="OnSpriteSlicerClick"/><Separator/>
                             <MenuItem Header="Default 2x3 Layout" Click="OnLayoutDefaultClick"/>
@@ -89,7 +93,7 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <Border Grid.Row="1" Background="#282828" BorderBrush="#181818" BorderThickness="0,0,0,1" Padding="8,4">
+        <Border Grid.Row="1" x:Name="TopToolbarBorder" Background="#282828" BorderBrush="#181818" BorderThickness="0,0,0,1" Padding="8,4">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
@@ -97,7 +101,8 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="#1C1C1E" BorderBrush="#333336" BorderThickness="1" CornerRadius="5" Padding="3,2" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="BtnNewProject" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" Padding="8,3" Margin="1,0" ToolTip="New / Recent Project Hub (Ctrl+Shift+N)" Click="OnNewProjectClick"><TextBlock Text="✦ Project" Foreground="#93C5FD" FontWeight="SemiBold"/></Button>
+                            <Button x:Name="BtnNewProject" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" Padding="8,3" Margin="1,0" ToolTip="New / Installed / Recent Project Hub (Ctrl+Shift+N)" Click="OnNewProjectClick"><TextBlock Text="✦ Project" Foreground="#93C5FD" FontWeight="SemiBold"/></Button>
+                            <ComboBox x:Name="ComboSceneSwitcher" Width="170" FontSize="10" Padding="6,2" Margin="3,0,2,0" SelectionChanged="OnSceneSwitcherChanged" ToolTip="Quick Scene &amp; Template Switcher"/>
                             <Button x:Name="BtnSaveScene" Background="#065F46" BorderBrush="#10B981" BorderThickness="1" Padding="9,3" Margin="2,0,1,0" ToolTip="Save Current Scene (Ctrl+S)" Click="OnSaveSceneClick"><TextBlock x:Name="TxtBtnSaveScene" Text="💾 Save Scene" Foreground="#ECFDF5" FontWeight="Bold"/></Button>
                             <Button x:Name="BtnSaveSceneAs" Background="#1F2937" BorderBrush="#374151" BorderThickness="1" Padding="7,3" Margin="1,0" ToolTip="Save Scene As... (Ctrl+Shift+S)" Click="OnSaveSceneAsClick"><TextBlock Text="Save As..." Foreground="#D1D5DB"/></Button>
                             <Button x:Name="BtnSaveProject" Background="#1E3A8A" BorderBrush="#3B82F6" BorderThickness="1" Padding="9,3" Margin="1,0" ToolTip="Save Project Manifest, Configs &amp; Scene (Ctrl+Alt+S)" Click="OnSaveProjectClick"><TextBlock Text="📦 Save All" Foreground="#DBEAFE" FontWeight="SemiBold"/></Button>
@@ -111,7 +116,7 @@
                             <Button x:Name="BtnToolScale" Width="30" Height="26" Background="Transparent" BorderThickness="0" Padding="0" Margin="1,0" ToolTip="Scale Tool (R)" Click="OnToolScaleClick"><Path Data="{StaticResource GeoScale}" Stroke="#CCCCCC" StrokeThickness="1.2" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
                         </StackPanel>
                     </Border>
-                    <Button x:Name="BtnCoordSpace" Background="#202020" BorderBrush="#333333" BorderThickness="1" Padding="8,2" Click="OnToggleCoordSpaceClick">
+                    <Button x:Name="BtnCoordSpace" Background="#202020" BorderBrush="#333333" BorderThickness="1" Padding="8,2" Click="OnToggleCoordSpaceClick" ToolTip="Toggle Local vs Global Gizmo Orientation">
                         <TextBlock x:Name="TxtCoordSpace" Text="Pivot (Local)" Foreground="#E0E0E0" VerticalAlignment="Center"/>
                     </Button>
                 </StackPanel>
@@ -132,8 +137,8 @@
                     <Button x:Name="BtnRunStandalone" Background="#1E3A5F" BorderBrush="#2563EB" Padding="10,4" Margin="0,0,6,0" ToolTip="Run Standalone C17 / SDL3 Game (F6)" Click="OnRunStandaloneClick">
                         <StackPanel Orientation="Horizontal"><Path Data="{StaticResource GeoPlay}" Fill="#60A5FA" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="Run Standalone (C17)" Foreground="#E0E0E0" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
                     </Button>
-                    <Button Background="#2E2E32" BorderBrush="#3A3A3A" Padding="12,4" Margin="0,0,6,0" Click="OnBuildClick">
-                        <StackPanel Orientation="Horizontal"><Path Data="{StaticResource GeoBuild}" Stroke="#34D399" StrokeThickness="1.2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="Build Game" Foreground="#E0E0E0" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
+                    <Button Background="#2E2E32" BorderBrush="#3A3A3A" Padding="12,4" Margin="0,0,6,0" Click="OnBuildSettingsClick" ToolTip="Multi-Platform Build &amp; Export Settings">
+                        <StackPanel Orientation="Horizontal"><Path Data="{StaticResource GeoBuild}" Stroke="#34D399" StrokeThickness="1.2" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="Build / Export" Foreground="#E0E0E0" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
                     </Button>
                 </StackPanel>
             </Grid>
@@ -142,28 +147,28 @@
         <Grid Grid.Row="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="3*" x:Name="RowMain"/>
-                <RowDefinition Height="4"/>
+                <RowDefinition Height="4" x:Name="RowSplitBottom"/>
                 <RowDefinition Height="1.5*" x:Name="RowBottom"/>
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="280" MinWidth="200" x:Name="ColHierarchy"/>
-                    <ColumnDefinition Width="4"/>
+                    <ColumnDefinition Width="4" x:Name="ColSplitLeft"/>
                     <ColumnDefinition Width="4*" MinWidth="300" x:Name="ColViewport"/>
-                    <ColumnDefinition Width="4"/>
+                    <ColumnDefinition Width="4" x:Name="ColSplitRight"/>
                     <ColumnDefinition Width="320" MinWidth="240" x:Name="ColInspector"/>
                 </Grid.ColumnDefinitions>
                 <views:HierarchyView Grid.Column="0" x:Name="HierarchyPanel"/>
-                <GridSplitter Grid.Column="1" Width="4" Background="#181818" HorizontalAlignment="Center"/>
+                <GridSplitter Grid.Column="1" x:Name="SplitLeft" Width="4" Background="#181818" HorizontalAlignment="Center"/>
                 <views:ViewportView Grid.Column="2" x:Name="ViewportPanel"/>
-                <GridSplitter Grid.Column="3" Width="4" Background="#181818" HorizontalAlignment="Center"/>
+                <GridSplitter Grid.Column="3" x:Name="SplitRight" Width="4" Background="#181818" HorizontalAlignment="Center"/>
                 <views:InspectorView Grid.Column="4" x:Name="InspectorPanel"/>
             </Grid>
 
-            <GridSplitter Grid.Row="1" Height="4" Background="#181818" HorizontalAlignment="Stretch"/>
+            <GridSplitter Grid.Row="1" x:Name="SplitBottom" Height="4" Background="#181818" HorizontalAlignment="Stretch"/>
 
-            <Border Grid.Row="2" Background="#282828" BorderBrush="#181818" BorderThickness="0,1,0,0">
+            <Border Grid.Row="2" x:Name="BottomPanelBorder" Background="#282828" BorderBrush="#181818" BorderThickness="0,1,0,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="24"/>
@@ -207,7 +212,7 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="3" Background="#18181B" BorderBrush="#141416" BorderThickness="0,1,0,0" Padding="10,0">
+        <Border Grid.Row="3" x:Name="StatusBarBorder" Background="#18181B" BorderBrush="#141416" BorderThickness="0,1,0,0" Padding="10,0">
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="● " Foreground="#34D399" FontSize="9" VerticalAlignment="Center"/>

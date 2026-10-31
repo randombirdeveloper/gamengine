@@ -50,19 +50,21 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,4,0">
                                 <TextBlock Text="Tag" Foreground="#B8B8B8" FontSize="10" Margin="0,0,0,2"/>
-                                <ComboBox Text="{Binding SelectedEntity.Tag, Mode=TwoWay}" IsEditable="True">
+                                <ComboBox Text="{Binding SelectedEntity.Tag, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEditable="True">
                                     <ComboBoxItem Content="Untagged"/>
                                     <ComboBoxItem Content="MainCamera"/>
                                     <ComboBoxItem Content="Player"/>
                                     <ComboBoxItem Content="Enemy"/>
+                                    <ComboBoxItem Content="Ground"/>
+                                    <ComboBoxItem Content="Pickup"/>
                                 </ComboBox>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="4,0,0,0">
                                 <TextBlock Text="Layer" Foreground="#B8B8B8" FontSize="10" Margin="0,0,0,2"/>
-                                <ComboBox Text="{Binding SelectedEntity.Layer, Mode=TwoWay}" IsEditable="True">
+                                <ComboBox Text="{Binding SelectedEntity.Layer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEditable="True">
                                     <ComboBoxItem Content="Default"/>
-                                    <ComboBoxItem Content="TransparentFX"/>
-                                    <ComboBoxItem Content="Water"/>
+                                    <ComboBoxItem Content="Foreground"/>
+                                    <ComboBoxItem Content="Collision"/>
                                     <ComboBoxItem Content="UI"/>
                                 </ComboBox>
                             </StackPanel>

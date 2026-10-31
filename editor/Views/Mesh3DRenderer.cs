@@ -22,7 +22,8 @@ public static class Mesh3DRenderer
         float fieldOfViewDegrees,
         double screenWidth,
         double screenHeight,
-        Entity? selectedEntity)
+        Entity? selectedEntity,
+        bool forceWireframe = false)
     {
         canvas.Children.Clear();
         if (screenWidth <= 0 || screenHeight <= 0) return;
@@ -30,7 +31,9 @@ public static class Mesh3DRenderer
         DrawPerspectiveGrid(canvas, cameraPosition, cameraYawDegrees, cameraPitchDegrees, fieldOfViewDegrees, screenWidth, screenHeight);
 
         var projectedTriangles = new List<ProjectedTriangle>();
-        Vector3 sunDirection = Vector3.Normalize(new Vector3(0.5f, 1.0f, -0.6f));
+        Vector3 sunDirection = Vector3.Normalize(new Vector3(0.45f, 1.0f, -0.55f));
+        var viewProjection = ComputeViewMatrix(cameraPosition, cameraYawDegrees, cameraPitchDegrees)
+            * ComputeProjectionMatrix(fieldOfViewDegrees, (float)(screenWidth / screenHeight), 0.1f, 1000.0f);
 
         foreach (var entity in scene.RootEntities)
         {
@@ -43,9 +46,9 @@ public static class Mesh3DRenderer
                 Color baseColor = ParseColorHex(material?.AlbedoColorHex ?? meshComponent.TintColorHex);
 
                 CollectMeshTriangles(
-                    projectedTriangles, entity, meshData, baseColor, meshComponent.IsWireframe,
-                    cameraPosition, cameraYawDegrees, cameraPitchDegrees, fieldOfViewDegrees,
-                    screenWidth, screenHeight, sunDirection);
+                    projectedTriangles, entity, meshData, baseColor,
+                    meshComponent.IsWireframe || forceWireframe,
+                    cameraPosition, viewProjection, screenWidth, screenHeight, sunDirection);
             }
             else if (entity.GetComponent<CameraComponent>() is CameraComponent)
             {
@@ -57,15 +60,61 @@ public static class Mesh3DRenderer
 
         foreach (var triangle in projectedTriangles)
         {
+            bool isSel = triangle.SourceEntity == selectedEntity;
             var polygon = new Polygon
             {
                 Points = [triangle.ScreenPointA, triangle.ScreenPointB, triangle.ScreenPointC],
                 Fill = triangle.IsWireframe ? Brushes.Transparent : new SolidColorBrush(triangle.ShadedColor),
-                Stroke = triangle.IsWireframe ? new SolidColorBrush(triangle.ShadedColor) : new SolidColorBrush(Color.FromArgb(30, 0, 0, 0)),
-                StrokeThickness = triangle.IsWireframe ? 1.0 : 0.5,
+                Stroke = triangle.IsWireframe
+                    ? new SolidColorBrush(triangle.ShadedColor)
+                    : (isSel ? new SolidColorBrush(Color.FromArgb(150, 56, 189, 248)) : new SolidColorBrush(Color.FromArgb(35, 15, 23, 42))),
+                StrokeThickness = triangle.IsWireframe ? 1.1 : (isSel ? 1.0 : 0.5),
                 Tag = triangle.SourceEntity
             };
             canvas.Children.Add(polygon);
+        }
+
+        foreach (var entity in scene.RootEntities)
+        {
+            if (!entity.IsActive || !entity.IsVisible) continue;
+            DrawEntity3DOverlay(canvas, entity, viewProjection, screenWidth, screenHeight, entity == selectedEntity);
+        }
+    }
+
+    private static void DrawEntity3DOverlay(Canvas canvas, Entity entity, Matrix4x4 vp, double sw, double sh, bool isSelected)
+    {
+        Vector3 pos = new(entity.Transform.PositionX, entity.Transform.PositionY, entity.Transform.PositionZ);
+        if (entity.GetComponent<EnemyComponent>() is { Health: > 0 } enemy &&
+            ProjectToScreen(pos + new Vector3(0, Math.Max(1.2f, entity.Transform.ScaleY * 1.1f), 0), vp, sw, sh, out Point hpPt, out _))
+        {
+            double w = 46.0, ratio = Math.Clamp((double)enemy.Health / Math.Max(1, enemy.MaxHealth), 0.0, 1.0);
+            var bar = new Border
+            {
+                Width = w, Height = 6, Background = new SolidColorBrush(Color.FromArgb(200, 15, 23, 42)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2),
+                Child = new Border { Width = Math.Max(0, (w - 2) * ratio), HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush(ratio > 0.4 ? Color.FromRgb(239, 68, 68) : Color.FromRgb(245, 158, 11)) },
+                IsHitTestVisible = false
+            };
+            Canvas.SetLeft(bar, hpPt.X - w / 2.0); Canvas.SetTop(bar, hpPt.Y - 10);
+            canvas.Children.Add(bar);
+        }
+
+        if (isSelected && ProjectToScreen(pos, vp, sw, sh, out Point centerPt, out _))
+        {
+            var worldMat = ComputeWorldMatrix(entity.Transform);
+            Vector3 fwdTip = Vector3.TransformNormal(new Vector3(0, 0, 1.4f), worldMat) + pos;
+            if (ProjectToScreen(fwdTip, vp, sw, sh, out Point fwdPt, out _))
+            {
+                canvas.Children.Add(new Line { X1 = centerPt.X, Y1 = centerPt.Y, X2 = fwdPt.X, Y2 = fwdPt.Y, Stroke = new SolidColorBrush(Color.FromRgb(250, 204, 21)), StrokeThickness = 2.5, IsHitTestVisible = false });
+            }
+            var lbl = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(220, 15, 23, 42)), BorderBrush = new SolidColorBrush(Color.FromRgb(56, 189, 248)),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 2, 6, 2), IsHitTestVisible = false,
+                Child = new TextBlock { Text = $"{entity.Name} (Y:{entity.Transform.RotationY:0.#}° Z:{entity.Transform.RotationZ:0.#}°)", Foreground = Brushes.White, FontSize = 10, FontWeight = FontWeights.SemiBold }
+            };
+            Canvas.SetLeft(lbl, centerPt.X - 45); Canvas.SetTop(lbl, centerPt.Y + 14);
+            canvas.Children.Add(lbl);
         }
     }
 
@@ -76,16 +125,12 @@ public static class Mesh3DRenderer
         Color baseColor,
         bool isWireframe,
         Vector3 cameraPosition,
-        float cameraYawDegrees,
-        float cameraPitchDegrees,
-        float fieldOfViewDegrees,
+        Matrix4x4 viewProjectionMatrix,
         double screenWidth,
         double screenHeight,
         Vector3 sunDirection)
     {
         var worldMatrix = ComputeWorldMatrix(entity.Transform);
-        var viewMatrix = ComputeViewMatrix(cameraPosition, cameraYawDegrees, cameraPitchDegrees);
-        var viewProjectionMatrix = viewMatrix * ComputeProjectionMatrix(fieldOfViewDegrees, (float)(screenWidth / screenHeight), 0.1f, 1000.0f);
 
         foreach (var face in mesh.Faces)
         {
@@ -101,27 +146,29 @@ public static class Mesh3DRenderer
             Vector3 worldPosB = Vector3.Transform(new Vector3(localVertB.PositionX, localVertB.PositionY, localVertB.PositionZ), worldMatrix);
             Vector3 worldPosC = Vector3.Transform(new Vector3(localVertC.PositionX, localVertC.PositionY, localVertC.PositionZ), worldMatrix);
 
-            Vector3 faceNormal = Vector3.Normalize(Vector3.Cross(worldPosB - worldPosA, worldPosC - worldPosA));
-            Vector3 viewVector = Vector3.Normalize(cameraPosition - worldPosA);
-
-            if (Vector3.Dot(faceNormal, viewVector) <= 0.0f && !isWireframe) continue;
+            Vector3 cross = Vector3.Cross(worldPosB - worldPosA, worldPosC - worldPosA);
+            if (cross.LengthSquared() < 0.000001f) continue;
+            Vector3 faceNormal = Vector3.Normalize(cross);
+            Vector3 viewVector = Vector3.Normalize(cameraPosition - ((worldPosA + worldPosB + worldPosC) / 3.0f));
+            if (Vector3.Dot(faceNormal, viewVector) < 0.0f) faceNormal = -faceNormal;
 
             if (!ProjectToScreen(worldPosA, viewProjectionMatrix, screenWidth, screenHeight, out Point screenPosA, out float depthA)) continue;
             if (!ProjectToScreen(worldPosB, viewProjectionMatrix, screenWidth, screenHeight, out Point screenPosB, out float depthB)) continue;
             if (!ProjectToScreen(worldPosC, viewProjectionMatrix, screenWidth, screenHeight, out Point screenPosC, out float depthC)) continue;
 
-            float lightIntensity = Math.Clamp(0.25f + (0.75f * MathF.Max(0.0f, Vector3.Dot(faceNormal, sunDirection))), 0.1f, 1.0f);
+            float lightIntensity = Math.Clamp(0.32f + (0.68f * MathF.Max(0.0f, Vector3.Dot(faceNormal, sunDirection))), 0.18f, 1.0f);
             Color shadedColor = Color.FromRgb(
                 (byte)Math.Clamp((int)(baseColor.R * lightIntensity), 0, 255),
                 (byte)Math.Clamp((int)(baseColor.G * lightIntensity), 0, 255),
                 (byte)Math.Clamp((int)(baseColor.B * lightIntensity), 0, 255));
 
+            float camDistSq = Vector3.DistanceSquared(cameraPosition, (worldPosA + worldPosB + worldPosC) / 3.0f);
             triangleList.Add(new ProjectedTriangle
             {
                 ScreenPointA = screenPosA,
                 ScreenPointB = screenPosB,
                 ScreenPointC = screenPosC,
-                DepthZ = (depthA + depthB + depthC) / 3.0f,
+                DepthZ = camDistSq,
                 ShadedColor = shadedColor,
                 IsWireframe = isWireframe,
                 SourceEntity = entity
@@ -129,164 +176,79 @@ public static class Mesh3DRenderer
         }
     }
 
-    public static bool ProjectToScreen(
-        Vector3 worldPoint,
-        Matrix4x4 viewProjectionMatrix,
-        double screenWidth,
-        double screenHeight,
-        out Point screenPoint,
-        out float clipDepth)
+    public static bool ProjectToScreen(Vector3 worldPoint, Matrix4x4 viewProjectionMatrix, double screenWidth, double screenHeight, out Point screenPoint, out float clipDepth)
     {
-        screenPoint = new Point(0, 0);
-        clipDepth = 0.0f;
-
+        screenPoint = new Point(0, 0); clipDepth = 0.0f;
         Vector4 clip = Vector4.Transform(new Vector4(worldPoint, 1.0f), viewProjectionMatrix);
-        if (clip.W <= 0.001f) return false;
-
-        float normalizedX = clip.X / clip.W;
-        float normalizedY = clip.Y / clip.W;
+        if (clip.W <= 0.05f) return false;
+        float normalizedX = -clip.X / clip.W, normalizedY = clip.Y / clip.W;
         clipDepth = clip.Z / clip.W;
-
-        if (clipDepth < 0.0f || clipDepth > 1.0f) return false;
-
-        double screenX = ((normalizedX + 1.0) * 0.5) * screenWidth;
-        double screenY = ((1.0 - normalizedY) * 0.5) * screenHeight;
-        screenPoint = new Point(screenX, screenY);
+        if (clipDepth < -0.1f || clipDepth > 1.0f) return false;
+        screenPoint = new Point(((normalizedX + 1.0) * 0.5) * screenWidth, ((1.0 - normalizedY) * 0.5) * screenHeight);
         return true;
     }
 
     public static Matrix4x4 ComputeWorldMatrix(TransformComponent transform)
     {
-        float toRadians = MathF.PI / 180.0f;
-        var rotationQuaternion = Quaternion.CreateFromYawPitchRoll(
-            transform.RotationY * toRadians,
-            transform.RotationX * toRadians,
-            transform.RotationZ * toRadians);
-
-        return Matrix4x4.CreateScale(transform.ScaleX, transform.ScaleY, transform.ScaleZ)
-            * Matrix4x4.CreateFromQuaternion(rotationQuaternion)
-            * Matrix4x4.CreateTranslation(transform.PositionX, transform.PositionY, transform.PositionZ);
+        float rad = MathF.PI / 180.0f;
+        var q = Quaternion.CreateFromYawPitchRoll(transform.RotationY * rad, transform.RotationX * rad, transform.RotationZ * rad);
+        return Matrix4x4.CreateScale(transform.ScaleX, transform.ScaleY, transform.ScaleZ) * Matrix4x4.CreateFromQuaternion(q) * Matrix4x4.CreateTranslation(transform.PositionX, transform.PositionY, transform.PositionZ);
     }
 
     public static Matrix4x4 ComputeViewMatrix(Vector3 cameraPosition, float yawDegrees, float pitchDegrees)
     {
-        float toRadians = MathF.PI / 180.0f;
-        float pitchRadians = pitchDegrees * toRadians;
-        float yawRadians = yawDegrees * toRadians;
-
-        Vector3 forward = new(
-            MathF.Sin(yawRadians) * MathF.Cos(pitchRadians),
-            -MathF.Sin(pitchRadians),
-            MathF.Cos(yawRadians) * MathF.Cos(pitchRadians));
-
-        forward = Vector3.Normalize(forward);
+        float rad = MathF.PI / 180.0f, p = pitchDegrees * rad, y = yawDegrees * rad;
+        Vector3 forward = Vector3.Normalize(new Vector3(MathF.Sin(y) * MathF.Cos(p), -MathF.Sin(p), MathF.Cos(y) * MathF.Cos(p)));
         return Matrix4x4.CreateLookAt(cameraPosition, cameraPosition + forward, Vector3.UnitY);
     }
 
-    public static Matrix4x4 ComputeProjectionMatrix(float fieldOfViewDegrees, float aspectRatio, float nearPlane, float farPlane)
+    public static Matrix4x4 ComputeProjectionMatrix(float fieldOfViewDegrees, float aspectRatio, float nearPlane, float farPlane) =>
+        Matrix4x4.CreatePerspectiveFieldOfView(fieldOfViewDegrees * (MathF.PI / 180.0f), MathF.Max(0.1f, aspectRatio), nearPlane, farPlane);
+
+    private static void DrawPerspectiveGrid(Canvas canvas, Vector3 cameraPosition, float cameraYawDegrees, float cameraPitchDegrees, float fieldOfViewDegrees, double screenWidth, double screenHeight)
     {
-        float fieldOfViewRadians = fieldOfViewDegrees * (MathF.PI / 180.0f);
-        return Matrix4x4.CreatePerspectiveFieldOfView(fieldOfViewRadians, MathF.Max(0.1f, aspectRatio), nearPlane, farPlane);
-    }
-
-    private static void DrawPerspectiveGrid(
-        Canvas canvas,
-        Vector3 cameraPosition,
-        float cameraYawDegrees,
-        float cameraPitchDegrees,
-        float fieldOfViewDegrees,
-        double screenWidth,
-        double screenHeight)
-    {
-        var viewMatrix = ComputeViewMatrix(cameraPosition, cameraYawDegrees, cameraPitchDegrees);
-        var viewProjectionMatrix = viewMatrix * ComputeProjectionMatrix(fieldOfViewDegrees, (float)(screenWidth / screenHeight), 0.1f, 1000.0f);
-
-        int gridExtent = 10;
-        float gridSpacing = 2.0f;
-
-        for (int lineIndex = -gridExtent; lineIndex <= gridExtent; lineIndex++)
+        var vp = ComputeViewMatrix(cameraPosition, cameraYawDegrees, cameraPitchDegrees) * ComputeProjectionMatrix(fieldOfViewDegrees, (float)(screenWidth / screenHeight), 0.1f, 1000.0f);
+        int gridExtent = 10; float gridSpacing = 2.0f;
+        for (int i = -gridExtent; i <= gridExtent; i++)
         {
-            Vector3 startX = new(-gridExtent * gridSpacing, 0.0f, lineIndex * gridSpacing);
-            Vector3 endX = new(gridExtent * gridSpacing, 0.0f, lineIndex * gridSpacing);
-
-            if (ProjectToScreen(startX, viewProjectionMatrix, screenWidth, screenHeight, out Point screenStartX, out _) &&
-                ProjectToScreen(endX, viewProjectionMatrix, screenWidth, screenHeight, out Point screenEndX, out _))
-            {
-                canvas.Children.Add(new Line { X1 = screenStartX.X, Y1 = screenStartX.Y, X2 = screenEndX.X, Y2 = screenEndX.Y, Stroke = GridBrush, StrokeThickness = lineIndex == 0 ? 1.5 : 0.8 });
-            }
-
-            Vector3 startZ = new(lineIndex * gridSpacing, 0.0f, -gridExtent * gridSpacing);
-            Vector3 endZ = new(lineIndex * gridSpacing, 0.0f, gridExtent * gridSpacing);
-
-            if (ProjectToScreen(startZ, viewProjectionMatrix, screenWidth, screenHeight, out Point screenStartZ, out _) &&
-                ProjectToScreen(endZ, viewProjectionMatrix, screenWidth, screenHeight, out Point screenEndZ, out _))
-            {
-                canvas.Children.Add(new Line { X1 = screenStartZ.X, Y1 = screenStartZ.Y, X2 = screenEndZ.X, Y2 = screenEndZ.Y, Stroke = GridBrush, StrokeThickness = lineIndex == 0 ? 1.5 : 0.8 });
-            }
+            Vector3 sx = new(-gridExtent * gridSpacing, 0.0f, i * gridSpacing), ex = new(gridExtent * gridSpacing, 0.0f, i * gridSpacing);
+            if (ProjectToScreen(sx, vp, screenWidth, screenHeight, out Point psx, out _) && ProjectToScreen(ex, vp, screenWidth, screenHeight, out Point pex, out _))
+                canvas.Children.Add(new Line { X1 = psx.X, Y1 = psx.Y, X2 = pex.X, Y2 = pex.Y, Stroke = GridBrush, StrokeThickness = i == 0 ? 1.5 : 0.8 });
+            Vector3 sz = new(i * gridSpacing, 0.0f, -gridExtent * gridSpacing), ez = new(i * gridSpacing, 0.0f, gridExtent * gridSpacing);
+            if (ProjectToScreen(sz, vp, screenWidth, screenHeight, out Point psz, out _) && ProjectToScreen(ez, vp, screenWidth, screenHeight, out Point pez, out _))
+                canvas.Children.Add(new Line { X1 = psz.X, Y1 = psz.Y, X2 = pez.X, Y2 = pez.Y, Stroke = GridBrush, StrokeThickness = i == 0 ? 1.5 : 0.8 });
         }
     }
 
-    private static void DrawCameraFrustum(
-        Canvas canvas,
-        Entity cameraEntity,
-        Vector3 viewerCameraPosition,
-        float viewerYaw,
-        float viewerPitch,
-        float viewerFov,
-        double screenWidth,
-        double screenHeight,
-        bool isSelected)
+    private static void DrawCameraFrustum(Canvas canvas, Entity cameraEntity, Vector3 viewerCameraPosition, float viewerYaw, float viewerPitch, float viewerFov, double screenWidth, double screenHeight, bool isSelected)
     {
-        var viewMatrix = ComputeViewMatrix(viewerCameraPosition, viewerYaw, viewerPitch);
-        var viewProjectionMatrix = viewMatrix * ComputeProjectionMatrix(viewerFov, (float)(screenWidth / screenHeight), 0.1f, 1000.0f);
-
-        Vector3 cameraWorldPos = new(cameraEntity.Transform.PositionX, cameraEntity.Transform.PositionY, cameraEntity.Transform.PositionZ);
-        if (!ProjectToScreen(cameraWorldPos, viewProjectionMatrix, screenWidth, screenHeight, out Point screenApex, out _)) return;
-
-        float toRadians = MathF.PI / 180.0f;
-        var rotation = Quaternion.CreateFromYawPitchRoll(cameraEntity.Transform.RotationY * toRadians, cameraEntity.Transform.RotationX * toRadians, cameraEntity.Transform.RotationZ * toRadians);
-        Vector3 forward = Vector3.Transform(Vector3.UnitZ, rotation);
-        Vector3 up = Vector3.Transform(Vector3.UnitY, rotation);
-        Vector3 right = Vector3.Normalize(Vector3.Cross(up, forward));
-
-        float frustumDistance = 4.0f;
-        float halfWidth = 2.0f;
-        float halfHeight = 1.2f;
-
-        Vector3 farCenter = cameraWorldPos + (forward * frustumDistance);
-        Vector3[] corners = [
-            farCenter + (up * halfHeight) - (right * halfWidth),
-            farCenter + (up * halfHeight) + (right * halfWidth),
-            farCenter - (up * halfHeight) + (right * halfWidth),
-            farCenter - (up * halfHeight) - (right * halfWidth)
-        ];
-
-        Point[] screenCorners = new Point[4];
-        for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++)
+        var vp = ComputeViewMatrix(viewerCameraPosition, viewerYaw, viewerPitch) * ComputeProjectionMatrix(viewerFov, (float)(screenWidth / screenHeight), 0.1f, 1000.0f);
+        Vector3 camPos = new(cameraEntity.Transform.PositionX, cameraEntity.Transform.PositionY, cameraEntity.Transform.PositionZ);
+        if (!ProjectToScreen(camPos, vp, screenWidth, screenHeight, out Point screenApex, out _)) return;
+        float rad = MathF.PI / 180.0f;
+        var rot = Quaternion.CreateFromYawPitchRoll(cameraEntity.Transform.RotationY * rad, cameraEntity.Transform.RotationX * rad, cameraEntity.Transform.RotationZ * rad);
+        Vector3 fwd = Vector3.Transform(Vector3.UnitZ, rot), up = Vector3.Transform(Vector3.UnitY, rot), right = Vector3.Normalize(Vector3.Cross(up, fwd));
+        Vector3 far = camPos + (fwd * 4.0f);
+        Vector3[] corners = [far + (up * 1.2f) - (right * 2.0f), far + (up * 1.2f) + (right * 2.0f), far - (up * 1.2f) + (right * 2.0f), far - (up * 1.2f) - (right * 2.0f)];
+        Point[] sc = new Point[4];
+        for (int i = 0; i < 4; i++) if (!ProjectToScreen(corners[i], vp, screenWidth, screenHeight, out sc[i], out _)) return;
+        var stroke = isSelected ? new SolidColorBrush(Color.FromRgb(56, 189, 248)) : FrustumBrush;
+        for (int i = 0; i < 4; i++)
         {
-            if (!ProjectToScreen(corners[cornerIndex], viewProjectionMatrix, screenWidth, screenHeight, out screenCorners[cornerIndex], out _)) return;
-        }
-
-        var strokeBrush = isSelected ? new SolidColorBrush(Color.FromRgb(56, 189, 248)) : FrustumBrush;
-        for (int cornerIndex = 0; cornerIndex < 4; cornerIndex++)
-        {
-            int nextCorner = (cornerIndex + 1) % 4;
-            canvas.Children.Add(new Line { X1 = screenApex.X, Y1 = screenApex.Y, X2 = screenCorners[cornerIndex].X, Y2 = screenCorners[cornerIndex].Y, Stroke = strokeBrush, StrokeThickness = 1.0 });
-            canvas.Children.Add(new Line { X1 = screenCorners[cornerIndex].X, Y1 = screenCorners[cornerIndex].Y, X2 = screenCorners[nextCorner].X, Y2 = screenCorners[nextCorner].Y, Stroke = strokeBrush, StrokeThickness = 1.0 });
+            int next = (i + 1) % 4;
+            canvas.Children.Add(new Line { X1 = screenApex.X, Y1 = screenApex.Y, X2 = sc[i].X, Y2 = sc[i].Y, Stroke = stroke, StrokeThickness = 1.0 });
+            canvas.Children.Add(new Line { X1 = sc[i].X, Y1 = sc[i].Y, X2 = sc[next].X, Y2 = sc[next].Y, Stroke = stroke, StrokeThickness = 1.0 });
         }
     }
 
     private static Color ParseColorHex(string hex)
     {
         if (string.IsNullOrEmpty(hex)) return Color.FromRgb(180, 180, 180);
-        string cleaned = hex.Trim().TrimStart('#');
-        if (cleaned.Length == 6 &&
-            byte.TryParse(cleaned[..2], System.Globalization.NumberStyles.HexNumber, null, out byte red) &&
-            byte.TryParse(cleaned.Substring(2, 2), System.Globalization.NumberStyles.HexNumber, null, out byte green) &&
-            byte.TryParse(cleaned.Substring(4, 2), System.Globalization.NumberStyles.HexNumber, null, out byte blue))
-        {
-            return Color.FromRgb(red, green, blue);
-        }
+        string c = hex.Trim().TrimStart('#');
+        if (c.Length == 6 && byte.TryParse(c[..2], System.Globalization.NumberStyles.HexNumber, null, out byte r) &&
+            byte.TryParse(c.Substring(2, 2), System.Globalization.NumberStyles.HexNumber, null, out byte g) &&
+            byte.TryParse(c.Substring(4, 2), System.Globalization.NumberStyles.HexNumber, null, out byte b))
+            return Color.FromRgb(r, g, b);
         return Color.FromRgb(180, 180, 180);
     }
 }

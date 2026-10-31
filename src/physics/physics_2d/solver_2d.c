@@ -147,6 +147,7 @@ ENGINE_NODISCARD EngineResult solver_2d_solve_positions(
                 if (b_b->type == BODY_TYPE_2D_DYNAMIC) {
                     b_b->position = vec2_add(b_b->position, move_b);
                 }
+                m->penetrations[p] -= corr * total_mass;
             }
         }
     }

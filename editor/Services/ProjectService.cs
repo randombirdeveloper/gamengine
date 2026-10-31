@@ -31,6 +31,7 @@ public static class ProjectService
 
         string gameModule = templateType switch
         {
+            "3D FPS Shooter & Polygon" => "fps3d",
             "3D Sandbox" => "3d",
             "Top-Down Dungeon" => "dungeon",
             "2D Platformer" or "Super Mario World 1-1" => "platformer",
@@ -49,7 +50,7 @@ public static class ProjectService
             WindowWidth = windowWidth,
             WindowHeight = windowHeight,
             StartScene = "@scenes://main.scene",
-            Is3DMode = (gameModule == "3d"),
+            Is3DMode = gameModule is "3d" or "fps3d",
             AutoSaveEnabled = true,
             LastSavedTimestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
             Scenes = ["@scenes://main.scene"]
@@ -61,6 +62,7 @@ public static class ProjectService
 
         Scene initialScene = templateType switch
         {
+            "3D FPS Shooter & Polygon" => SceneTemplateService.CreateFpsShooterScene(),
             "3D Sandbox" => SceneTemplateService.Create3DSandboxScene(),
             "2D Platformer" => SceneTemplateService.Create2DPlatformerScene(),
             "Super Mario World 1-1" => SceneTemplateService.CreateMarioPlatformerScene(),
@@ -126,10 +128,7 @@ public static class ProjectService
             if (proj != null && Path.GetDirectoryName(manifestPath) is { } dir) AddRecentProject(dir);
             return proj;
         }
-        catch
-        {
-            return null;
-        }
+        catch { return null; }
     }
 
     public static List<string> GetRecentProjects()
@@ -139,12 +138,37 @@ public static class ProjectService
         try
         {
             var list = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(recentFile)) ?? [];
-            return list.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList();
+            return list.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).Take(12).ToList();
         }
-        catch
+        catch { return []; }
+    }
+
+    public static List<string> DiscoverInstalledProjects(string workspaceRoot)
+    {
+        var results = new List<string>();
+        void TryAddDir(string? d)
         {
-            return [];
+            if (!string.IsNullOrWhiteSpace(d) && Directory.Exists(d) && File.Exists(Path.Combine(d, "project.manifest")) &&
+                !results.Contains(d, StringComparer.OrdinalIgnoreCase))
+                results.Add(d);
         }
+
+        TryAddDir(workspaceRoot);
+        foreach (string r in GetRecentProjects()) TryAddDir(r);
+
+        string?[] searchRoots =
+        [
+            workspaceRoot,
+            Path.GetDirectoryName(workspaceRoot),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AetherProjects")
+        ];
+        foreach (string? root in searchRoots)
+        {
+            if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) continue;
+            TryAddDir(root);
+            try { foreach (string sub in Directory.GetDirectories(root)) TryAddDir(sub); } catch { }
+        }
+        return results;
     }
 
     public static void AddRecentProject(string projectDir)
@@ -155,14 +179,12 @@ public static class ProjectService
             var list = GetRecentProjects();
             list.RemoveAll(p => string.Equals(p, projectDir, StringComparison.OrdinalIgnoreCase));
             list.Insert(0, projectDir);
-            if (list.Count > 10) list.RemoveRange(10, list.Count - 10);
+            if (list.Count > 12) list.RemoveRange(12, list.Count - 12);
             string recentFile = GetRecentProjectsFilePath();
             Directory.CreateDirectory(Path.GetDirectoryName(recentFile)!);
             File.WriteAllText(recentFile, JsonSerializer.Serialize(list, JsonOpts));
         }
-        catch
-        {
-        }
+        catch { }
     }
 
     private static string GetRecentProjectsFilePath()

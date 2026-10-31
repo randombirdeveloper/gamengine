@@ -179,4 +179,6 @@ public sealed class Material3DComponent : Component
         get => _emissiveIntensity;
         set { if (_emissiveIntensity != value) { _emissiveIntensity = value; OnPropertyChanged(); } }
     }
+
+    public string ShaderName { get; set; } = "PBR";
 }

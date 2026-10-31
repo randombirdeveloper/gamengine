@@ -176,6 +176,7 @@ public static class AdvancedComponentBuilder
 
         grid.Children.Add(new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(212, 212, 216)), VerticalAlignment = VerticalAlignment.Center, FontSize = 10 });
         var tb = new TextBox { Text = initial, Background = new SolidColorBrush(Color.FromRgb(22, 22, 22)), Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(56, 56, 56)), FontSize = 10 };
+        tb.TextChanged += (_, _) => { setter(tb.Text); cb?.Invoke(); };
         tb.LostFocus += (_, _) => { setter(tb.Text); cb?.Invoke(); };
         tb.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) { setter(tb.Text); cb?.Invoke(); System.Windows.Input.Keyboard.ClearFocus(); } };
         Grid.SetColumn(tb, 1);
@@ -184,7 +185,7 @@ public static class AdvancedComponentBuilder
     }
 
     private static Grid CreateFloatRow(string label, float initial, Action<float> setter) =>
-        CreateRow(label, initial.ToString("F2"), s => { if (float.TryParse(s, out float v)) setter(v); });
+        CreateRow(label, initial.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), s => { if (InspectorView.TryParseFloatInvariant(s, out float v)) setter(v); });
 
     private static Grid CreateBoolRow(string label, bool initial, Action<bool> setter)
     {
