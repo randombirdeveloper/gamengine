@@ -183,30 +183,34 @@ public static class DungeonSimulationHandler
         float heroX = hero.Transform.PositionX, heroY = hero.Transform.PositionY;
         foreach (var entity in scene.RootEntities)
         {
-            if (!entity.IsActive) continue;
-            var enemy = entity.GetComponent<EnemyComponent>();
-            if (enemy == null || enemy.Health <= 0) continue;
-            float entityX = entity.Transform.PositionX, entityY = entity.Transform.PositionY;
-            float deltaX = heroX - entityX, deltaY = heroY - entityY;
+            if (!entity.IsActive || entity.GetComponent<EnemyComponent>() is not { Health: > 0 } enemy) continue;
+            float deltaX = heroX - entity.Transform.PositionX, deltaY = heroY - entity.Transform.PositionY;
             float distance = MathF.Sqrt(deltaX * deltaX + deltaY * deltaY);
-            if (distance < enemy.AggroRadius && distance > 22.0f)
+            if (enemy.Health <= Math.Max(1, enemy.MaxHealth / 4) && distance < enemy.AggroRadius && distance > 1.0f)
             {
+                enemy.AiState = "Flee";
+                entity.Transform.PositionX -= (deltaX / distance) * enemy.MoveSpeed * deltaTime;
+                entity.Transform.PositionY -= (deltaY / distance) * enemy.MoveSpeed * deltaTime;
+            }
+            else if (distance < enemy.AggroRadius && distance > 22.0f)
+            {
+                enemy.AiState = "Chase";
                 entity.Transform.PositionX += (deltaX / distance) * enemy.MoveSpeed * deltaTime;
                 entity.Transform.PositionY += (deltaY / distance) * enemy.MoveSpeed * deltaTime;
             }
-            else if (distance <= 24.0f && s_damageCooldown <= 0.0f)
+            else if (distance <= 24.0f)
             {
-                s_damageCooldown = 0.8f;
-                int defense = hero.GetComponent<ArmorComponent>()?.DamageReduction ?? 0;
-                int damage = Math.Max(1, enemy.AttackDamage - defense);
-                heroHp -= damage;
-                texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"-{damage} HP", Color = Brushes.Crimson });
-                if (heroHp <= 0)
+                enemy.AiState = "Attack";
+                if (s_damageCooldown <= 0.0f)
                 {
-                    heroHp = 100; hero.Transform.PositionX = 0; hero.Transform.PositionY = 0;
-                    texts.Add(new SimFloatText { X = 0, Y = 0, Text = "KAHRAMAN DÜŞTÜ... YENİDEN DOĞDU!", Color = Brushes.Red });
+                    s_damageCooldown = 0.8f;
+                    int damage = Math.Max(1, enemy.AttackDamage - (hero.GetComponent<ArmorComponent>()?.DamageReduction ?? 0));
+                    heroHp -= damage;
+                    texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"-{damage} HP", Color = Brushes.Crimson });
+                    if (heroHp <= 0) { heroHp = 100; hero.Transform.PositionX = 0; hero.Transform.PositionY = 0; texts.Add(new SimFloatText { X = 0, Y = 0, Text = "KAHRAMAN DÜŞTÜ... YENİDEN DOĞDU!", Color = Brushes.Red }); }
                 }
             }
+            else enemy.AiState = distance < enemy.AggroRadius * 1.4f ? "Alert" : (enemy.AiState == "Patrol" ? "Patrol" : "Idle");
         }
     }
 
@@ -217,32 +221,19 @@ public static class DungeonSimulationHandler
         for (int arrowIndex = arrows.Count - 1; arrowIndex >= 0; arrowIndex--)
         {
             var arrow = arrows[arrowIndex];
-            arrow.X += arrow.Vx * deltaTime;
-            arrow.Y += arrow.Vy * deltaTime;
-            arrow.Life -= deltaTime;
+            arrow.X += arrow.Vx * deltaTime; arrow.Y += arrow.Vy * deltaTime; arrow.Life -= deltaTime;
             if (arrow.Life <= 0) { arrows.RemoveAt(arrowIndex); continue; }
-
             int dmg = arrow.Damage > 0 ? arrow.Damage : fallbackDmg;
             foreach (var entity in scene.RootEntities)
             {
-                if (!entity.IsActive) continue;
-                var enemy = entity.GetComponent<EnemyComponent>();
-                if (enemy != null && enemy.Health > 0)
+                if (!entity.IsActive || entity.GetComponent<EnemyComponent>() is not { Health: > 0 } enemy) continue;
+                if (MathF.Sqrt(MathF.Pow(entity.Transform.PositionX - arrow.X, 2) + MathF.Pow(entity.Transform.PositionY - arrow.Y, 2)) < 22.0f)
                 {
-                    float distance = MathF.Sqrt(MathF.Pow(entity.Transform.PositionX - arrow.X, 2) + MathF.Pow(entity.Transform.PositionY - arrow.Y, 2));
-                    if (distance < 22.0f)
-                    {
-                        enemy.Health -= dmg;
-                        texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 15, Text = $"-{dmg} Ok", Color = Brushes.LightGreen });
-                        if (enemy.Health <= 0)
-                        {
-                            entity.IsActive = false;
-                            gold += enemy.GoldDrop;
-                            texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 25, Text = $"+{enemy.GoldDrop} Altın!", Color = Brushes.Gold });
-                        }
-                        arrows.RemoveAt(arrowIndex);
-                        break;
-                    }
+                    enemy.Health -= dmg;
+                    texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 15, Text = $"-{dmg} Ok", Color = Brushes.LightGreen });
+                    if (enemy.Health <= 0) { entity.IsActive = false; gold += enemy.GoldDrop; texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 25, Text = $"+{enemy.GoldDrop} Altın!", Color = Brushes.Gold }); }
+                    arrows.RemoveAt(arrowIndex);
+                    break;
                 }
             }
         }
@@ -253,18 +244,11 @@ public static class DungeonSimulationHandler
         float heroX = hero.Transform.PositionX, heroY = hero.Transform.PositionY;
         foreach (var entity in scene.RootEntities)
         {
-            if (!entity.IsActive || entity == hero) continue;
-            var goldComponent = entity.GetComponent<GoldPickupComponent>();
-            if (goldComponent != null && !goldComponent.IsCollected)
+            if (!entity.IsActive || entity == hero || entity.GetComponent<GoldPickupComponent>() is not { IsCollected: false } goldComponent) continue;
+            if (MathF.Sqrt(MathF.Pow(entity.Transform.PositionX - heroX, 2) + MathF.Pow(entity.Transform.PositionY - heroY, 2)) < 30.0f)
             {
-                float distance = MathF.Sqrt(MathF.Pow(entity.Transform.PositionX - heroX, 2) + MathF.Pow(entity.Transform.PositionY - heroY, 2));
-                if (distance < 30.0f)
-                {
-                    goldComponent.IsCollected = true;
-                    entity.IsActive = false;
-                    gold += goldComponent.Amount;
-                    texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"+{goldComponent.Amount} ALTIN", Color = Brushes.Gold });
-                }
+                goldComponent.IsCollected = true; entity.IsActive = false; gold += goldComponent.Amount;
+                texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"+{goldComponent.Amount} ALTIN", Color = Brushes.Gold });
             }
         }
     }
@@ -274,18 +258,13 @@ public static class DungeonSimulationHandler
         float scaleMultiplier = 1.0f + 0.15f * (level - 1);
         foreach (var entity in scene.RootEntities)
         {
-            var enemy = entity.GetComponent<EnemyComponent>();
-            if (enemy != null)
+            if (entity.GetComponent<EnemyComponent>() is { } enemy)
             {
-                entity.IsActive = true;
-                enemy.Health = (int)(enemy.MaxHealth * scaleMultiplier);
-                enemy.AttackDamage = (int)(enemy.AttackDamage * scaleMultiplier);
-                enemy.GoldDrop = (int)(enemy.GoldDrop * scaleMultiplier);
+                entity.IsActive = true; enemy.Health = (int)(enemy.MaxHealth * scaleMultiplier);
+                enemy.AttackDamage = (int)(enemy.AttackDamage * scaleMultiplier); enemy.GoldDrop = (int)(enemy.GoldDrop * scaleMultiplier);
             }
-            var chest = entity.GetComponent<ChestComponent>();
-            if (chest != null) { entity.IsActive = true; chest.IsOpened = false; }
-            var wall = entity.GetComponent<DestructibleWallComponent>();
-            if (wall != null) { entity.IsActive = true; wall.Health = wall.MaxHealth; }
+            if (entity.GetComponent<ChestComponent>() is { } chest) { entity.IsActive = true; chest.IsOpened = false; }
+            if (entity.GetComponent<DestructibleWallComponent>() is { } wall) { entity.IsActive = true; wall.Health = wall.MaxHealth; }
         }
     }
 }

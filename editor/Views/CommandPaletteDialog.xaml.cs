@@ -86,7 +86,7 @@ public partial class CommandPaletteDialog : Window
         {
             _vm.LoadSceneFromDisk(asset.FullPath);
         }
-        else if (ext is ".prefab" or ".png" or ".jpg" or ".obj" or ".gltf" or ".glb" or ".c")
+        else if (ext is ".prefab" or ".png" or ".jpg" or ".obj" or ".gltf" or ".glb" or ".c" or ".bp")
         {
             _vm.SpawnFromDrop(asset.FullPath, 0, 0);
         }

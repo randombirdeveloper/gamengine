@@ -64,12 +64,13 @@ public static class PrefabService
 
     public static IReadOnlyList<string> GetAvailablePrefabs(string projectRoot)
     {
-        string prefabsDir = Path.Combine(projectRoot, "data", "assets", "prefabs");
-        if (!Directory.Exists(prefabsDir))
+        var results = new List<string>();
+        foreach (string sub in new[] { Path.Combine("data", "assets", "prefabs"), Path.Combine("data", "prefabs") })
         {
-            return Array.Empty<string>();
+            string dir = Path.Combine(projectRoot, sub);
+            if (Directory.Exists(dir))
+                results.AddRange(Directory.GetFiles(dir, "*.prefab", SearchOption.AllDirectories));
         }
-
-        return Directory.GetFiles(prefabsDir, "*.prefab", SearchOption.AllDirectories);
+        return results;
     }
 }

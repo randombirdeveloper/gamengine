@@ -15,6 +15,7 @@ public static class AdvancedComponentBuilder
         if (comp is AnimationComponent anim)
         {
             panel.Children.Add(CreateRow("Clip", anim.ClipName, v => anim.ClipName = v));
+            panel.Children.Add(CreateFloatRow("Duration", anim.Duration, v => anim.Duration = Math.Max(0.1f, v)));
             panel.Children.Add(CreateFloatRow("Speed", anim.PlaybackSpeed, v => anim.PlaybackSpeed = v));
             panel.Children.Add(CreateBoolRow("Loop", anim.Loop, v => anim.Loop = v));
             return true;
@@ -176,6 +177,7 @@ public static class AdvancedComponentBuilder
         grid.Children.Add(new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(212, 212, 216)), VerticalAlignment = VerticalAlignment.Center, FontSize = 10 });
         var tb = new TextBox { Text = initial, Background = new SolidColorBrush(Color.FromRgb(22, 22, 22)), Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(56, 56, 56)), FontSize = 10 };
         tb.LostFocus += (_, _) => { setter(tb.Text); cb?.Invoke(); };
+        tb.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) { setter(tb.Text); cb?.Invoke(); System.Windows.Input.Keyboard.ClearFocus(); } };
         Grid.SetColumn(tb, 1);
         grid.Children.Add(tb);
         return grid;

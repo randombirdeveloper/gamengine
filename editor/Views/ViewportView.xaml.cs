@@ -43,7 +43,7 @@ public partial class ViewportView : UserControl
     }
 
     public void ToggleCanvasSimMode() { _forceCanvasSim = !_forceCanvasSim; if (_isGameTab) { SetTab(true); SetTab(false); } }
-    private void OnNativeFrameTicked(float dt) { if (_isGameTab && UseNativeGameView && ViewModel?.Host is { IsPlaying: true } h) HostSyncService.PullSceneStateFromHost(h, ViewModel.ActiveScene); }
+    private void OnNativeFrameTicked(float dt) { if (_isGameTab && UseNativeGameView && ViewModel?.Host is { IsPlaying: true } h) { HostSyncService.PullSceneStateFromHost(h, ViewModel.ActiveScene); BlueprintScriptRunner.ExecuteSceneStep("OnUpdate", ViewModel.ActiveScene, dt, ViewModel.WorkspaceRoot, h); } }
 
     public void TogglePauseSimulation()
     {
@@ -55,7 +55,7 @@ public partial class ViewportView : UserControl
     public void StepSimulationFrame()
     {
         if (!_isGameTab) SetTab(false);
-        if (UseNativeGameView) { ViewModel!.Host!.StepPlay(); HostSyncService.PullSceneStateFromHost(ViewModel.Host, ViewModel.ActiveScene); NativeViewport.RenderFrame(); }
+        if (UseNativeGameView) { ViewModel!.Host!.StepPlay(); HostSyncService.PullSceneStateFromHost(ViewModel.Host, ViewModel.ActiveScene); BlueprintScriptRunner.ExecuteSceneStep("OnUpdate", ViewModel.ActiveScene, 0.0166f, ViewModel.WorkspaceRoot, ViewModel.Host); NativeViewport.RenderFrame(); }
         else _gameRunner.StepOneFrame();
     }
 
@@ -286,7 +286,7 @@ public partial class ViewportView : UserControl
             string autoPath = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes", "editor_autosave.scene");
             Directory.CreateDirectory(Path.GetDirectoryName(autoPath)!); SceneSerializer.SaveScene(ViewModel.ActiveScene, autoPath);
             if (ViewModel.Host != null) ViewModel.Host.IsDungeonMode = IsDungeonScene;
-            if (useNativeGame) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); NativeViewport.AttachHost(ViewModel.Host!, HostViewKind.Game); ViewModel.Host!.StartPlay(); }
+            if (useNativeGame) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); BlueprintScriptRunner.ExecuteSceneStep("OnStart", ViewModel.ActiveScene, 0.0166f, ViewModel.WorkspaceRoot, ViewModel.Host); NativeViewport.AttachHost(ViewModel.Host!, HostViewKind.Game); ViewModel.Host!.StartPlay(); }
             else _gameRunner.Start(GameCanvas, ViewModel.ActiveScene, ViewModel.Host);
             ViewModel.IsPlayingInEditor = true; Focus(); Keyboard.Focus(this);
         }

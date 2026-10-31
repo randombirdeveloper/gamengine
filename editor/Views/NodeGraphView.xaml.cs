@@ -170,7 +170,9 @@ public partial class NodeGraphView : UserControl
             return;
         }
         string rel = sc.ScriptFile.Replace("@scripts://", "").Replace("@assets://scripts/", "").TrimStart('/', '\\');
-        string path = Path.Combine(vm.WorkspaceRoot, "data", "scripts", rel);
+        string p1 = Path.Combine(vm.WorkspaceRoot, "data", "scripts", rel);
+        string p2 = Path.Combine(vm.WorkspaceRoot, "data", "assets", "scripts", rel);
+        string path = File.Exists(p1) ? p1 : p2;
         if (!File.Exists(path) || !path.EndsWith(".bp", StringComparison.OrdinalIgnoreCase))
         {
             RenderAll();
@@ -220,7 +222,7 @@ public partial class NodeGraphView : UserControl
         if (DataContext is not ViewModels.MainViewModel vm || vm.SelectedEntity is not { } entity) return;
         if (entity.GetComponent<Models.ScriptComponent>() is not { } script) return;
         bool isAlreadyBp = !string.IsNullOrWhiteSpace(script.ScriptFile) && script.ScriptFile.EndsWith(".bp", StringComparison.OrdinalIgnoreCase);
-        if (!isAlreadyBp && !string.IsNullOrWhiteSpace(script.ScriptFile) && !explicitGraphEdit) return;
+        if (!isAlreadyBp && !string.IsNullOrWhiteSpace(script.ScriptFile) && (!explicitGraphEdit || _nodes.Count == 0)) return;
 
         string safeEntity = string.Concat(entity.Name.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '_'));
         string bpName = isAlreadyBp ? Path.GetFileName(script.ScriptFile.Replace("@scripts://", "").TrimStart('/', '\\')) : $"blueprint_{safeEntity}.bp";

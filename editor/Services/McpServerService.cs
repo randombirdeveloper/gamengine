@@ -196,7 +196,16 @@ public sealed class McpServerService : IDisposable
         string resourceText = requestedUri switch
         {
             "engine://scene/active" => JsonSerializer.Serialize(SceneDto.FromScene(_viewModel.ActiveScene)),
-            "engine://telemetry/stats" => JsonSerializer.Serialize(new { fps = 60.0f, entities = _viewModel.ActiveScene.RootEntities.Count }),
+            "engine://scene/selected" => _viewModel.SelectedEntity != null ? JsonSerializer.Serialize(EntityDto.FromEntity(_viewModel.SelectedEntity)) : "{}",
+            "engine://assets/catalog" => JsonSerializer.Serialize(AssetDatabaseService.FlattenAssets(_viewModel.AssetItems).Select(a => new { a.Name, a.Category, a.RelativePath, a.FullPath })),
+            "engine://telemetry/stats" => JsonSerializer.Serialize(new
+            {
+                fps = _viewModel.MeasuredFps,
+                frameTimeMs = _viewModel.MeasuredFrameTimeMs,
+                entities = _viewModel.ActiveScene.RootEntities.Count,
+                nativeEntities = _viewModel.Host?.EntityCount ?? (uint)_viewModel.ActiveScene.RootEntities.Count,
+                frameArenaBytes = _viewModel.Host?.FrameArenaUsed ?? 0
+            }),
             "engine://console/logs" => string.Join("\n", _viewModel.ConsoleLogs),
             _ => "{}"
         };

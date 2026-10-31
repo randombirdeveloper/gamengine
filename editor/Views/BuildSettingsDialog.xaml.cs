@@ -17,6 +17,18 @@ public partial class BuildSettingsDialog : Window
         InitializeComponent();
         _workspaceRoot = workspaceRoot;
         _builder.LogReceived += OnLogReceived;
+        var manifest = ProjectService.LoadProject(Path.Combine(_workspaceRoot, "project.manifest"));
+        if (manifest != null)
+        {
+            if (!string.IsNullOrWhiteSpace(manifest.ProjectName)) TxtGameTitle.Text = manifest.ProjectName;
+            ComboFps.SelectedIndex = manifest.TargetFps switch { 30 => 0, 120 => 2, >= 200 => 3, _ => 1 };
+            ComboRes.SelectedIndex = (manifest.WindowWidth, manifest.WindowHeight) switch
+            {
+                (1920, 1080) => 1,
+                (800, 600) => 2,
+                _ => 0
+            };
+        }
     }
 
     private void OnLogReceived(string log)
@@ -42,6 +54,20 @@ public partial class BuildSettingsDialog : Window
         var (resW, resH) = (ComboRes?.SelectedIndex) switch { 1 => (1920, 1080), 2 => (800, 600), _ => (1280, 720) };
         OnLogReceived($"[CONFIG] Target: {title} | {resW}x{resH} @ {fps} FPS");
 
+        if (Owner is MainWindow mw && mw.ViewModel?.ActiveScene != null)
+        {
+            string mainScenePath = Path.Combine(_workspaceRoot, "data", "scenes", "main.scene");
+            Directory.CreateDirectory(Path.GetDirectoryName(mainScenePath)!);
+            SceneSerializer.SaveScene(mw.ViewModel.ActiveScene, mainScenePath);
+        }
+
+        var manifest = ProjectService.LoadProject(Path.Combine(_workspaceRoot, "project.manifest")) ?? new ProjectManifest();
+        manifest.ProjectName = title;
+        manifest.TargetFps = (uint)fps;
+        manifest.WindowWidth = (uint)resW;
+        manifest.WindowHeight = (uint)resH;
+        manifest.StartScene = "@scenes://main.scene";
+        ProjectService.SaveProject(_workspaceRoot, manifest);
         ApplyBuildConfigsToWorkspace(title, fps, resW, resH);
 
         string outDir = Path.Combine(_workspaceRoot, TxtOutputPath.Text.Trim());
@@ -53,13 +79,6 @@ public partial class BuildSettingsDialog : Window
 
         if (success)
         {
-            var manifest = ProjectService.LoadProject(Path.Combine(_workspaceRoot, "project.manifest")) ?? new ProjectManifest();
-            manifest.ProjectName = title;
-            manifest.TargetFps = (uint)fps;
-            manifest.WindowWidth = (uint)resW;
-            manifest.WindowHeight = (uint)resH;
-            manifest.StartScene = "@scenes://main.scene";
-            ProjectService.SaveProject(_workspaceRoot, manifest);
             ProjectService.SaveProject(outDir, manifest);
             if (ChkBundlePkg.IsChecked == true)
             {
@@ -87,24 +106,34 @@ public partial class BuildSettingsDialog : Window
         {
             string cfgDir = Path.Combine(_workspaceRoot, "data", "configs");
             Directory.CreateDirectory(cfgDir);
-            UpdateConfigKey(Path.Combine(cfgDir, "engine.cfg"), "target_tick_hz", $"{fps}.0");
-            UpdateConfigKey(Path.Combine(cfgDir, "renderer.cfg"), "width_pixels", resW.ToString());
-            UpdateConfigKey(Path.Combine(cfgDir, "renderer.cfg"), "height_pixels", resH.ToString());
+            UpdateConfigKey(Path.Combine(cfgDir, "engine.cfg"), ["fixed_simulation_hz", "target_tick_hz"], $"{fps}.0");
+            UpdateConfigKey(Path.Combine(cfgDir, "renderer.cfg"), ["initial_width_pixels", "width_pixels"], resW.ToString());
+            UpdateConfigKey(Path.Combine(cfgDir, "renderer.cfg"), ["initial_height_pixels", "height_pixels"], resH.ToString());
+            string locDir = Path.Combine(_workspaceRoot, "data", "locales");
+            UpdateConfigKey(Path.Combine(locDir, "tr-TR.loc"), ["title"], $"\"{title}\"");
+            UpdateConfigKey(Path.Combine(locDir, "en-US.loc"), ["title"], $"\"{title}\"");
         }
         catch { }
     }
 
-    private static void UpdateConfigKey(string cfgPath, string key, string newValue)
+    private static void UpdateConfigKey(string cfgPath, string[] keys, string newValue)
     {
         if (!File.Exists(cfgPath)) return;
-        var lines = File.ReadAllLines(cfgPath);
-        for (int i = 0; i < lines.Length; i++)
+        var lines = File.ReadAllLines(cfgPath).ToList();
+        bool updated = false;
+        for (int i = 0; i < lines.Count; i++)
         {
             string trimmed = lines[i].Trim();
             int eq = trimmed.IndexOf('=');
-            if (eq > 0 && trimmed[..eq].Trim() == key)
-                lines[i] = $"{key} = {newValue}";
+            if (eq <= 0) continue;
+            string currentKey = trimmed[..eq].Trim();
+            if (keys.Contains(currentKey, StringComparer.OrdinalIgnoreCase))
+            {
+                lines[i] = $"{keys[0]} = {newValue}";
+                updated = true;
+            }
         }
+        if (!updated && keys.Length > 0) lines.Add($"{keys[0]} = {newValue}");
         File.WriteAllLines(cfgPath, lines);
     }
 

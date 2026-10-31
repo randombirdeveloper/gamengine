@@ -50,11 +50,17 @@ public partial class App : Application
 
         if (startupArgs.Args.Contains("--mcp"))
         {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
             var viewModel = new MainViewModel();
-            var mcpServer = new McpServerService(viewModel);
+            using var mcpServer = new McpServerService(viewModel);
             await mcpServer.RunStdioServerAsync();
-            Shutdown();
+            viewModel.Host?.Dispose();
+            Shutdown(0);
             return;
         }
+
+        var mainWindow = new MainWindow();
+        MainWindow = mainWindow;
+        mainWindow.Show();
     }
 }

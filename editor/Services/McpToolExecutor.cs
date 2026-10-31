@@ -110,6 +110,7 @@ public static class McpToolExecutor
         entity.Transform.PositionX = posX;
         entity.Transform.PositionY = posY;
         entity.Transform.PositionZ = posZ;
+        viewModel.ActiveScene.IsDirty = true;
 
         HostSyncService.SyncEntityCreated(viewModel.Host, entity);
         viewModel.LiveSync.SendEntityCreated(entity);
@@ -147,7 +148,8 @@ public static class McpToolExecutor
         if (arguments.TryGetProperty("isActive", out var activeProp)) entity.IsActive = activeProp.GetBoolean();
         if (arguments.TryGetProperty("isVisible", out var visibleProp)) entity.IsVisible = visibleProp.GetBoolean();
         if (arguments.TryGetProperty("isLocked", out var lockedProp)) entity.IsLocked = lockedProp.GetBoolean();
-
+        viewModel.ActiveScene.IsDirty = true;
+        HostSyncService.SyncTransform(viewModel.Host, entity);
         return McpToolCallResult.Success($"Updated state for '{entityName}'.");
     }
 
@@ -177,10 +179,7 @@ public static class McpToolExecutor
         string outputDirectory = arguments.TryGetProperty("outputDir", out var outProp) ? outProp.GetString() ?? "" : "";
 
         string? resultGltf = BlenderImportService.ConvertBlendToGltf(blendFilePath, outputDirectory);
-        if (string.IsNullOrEmpty(resultGltf))
-        {
-            return McpToolCallResult.Failure("Blender conversion failed or Blender is not installed.");
-        }
+        if (string.IsNullOrEmpty(resultGltf)) return McpToolCallResult.Failure("Blender conversion failed or Blender is not installed.");
         return McpToolCallResult.Success($"Successfully converted '{blendFilePath}' to '{resultGltf}'.");
     }
 
@@ -205,6 +204,7 @@ public static class McpToolExecutor
         var ent = viewModel.ActiveScene.RootEntities.FirstOrDefault(e => e.HasComponent<TilemapComponent>()) ?? viewModel.ActiveScene.CreateEntity("TilemapGrid");
         var tm = ent.GetComponent<TilemapComponent>() ?? ent.AddComponent<TilemapComponent>();
         tm.SetTile(x, y, tileId);
+        viewModel.ActiveScene.IsDirty = true;
         return McpToolCallResult.Success($"Set tile ({x}, {y}) = {tileId} on '{ent.Name}'.");
     }
 
@@ -216,6 +216,7 @@ public static class McpToolExecutor
         if (ent == null) return McpToolCallResult.Failure("Entity not found for keyframe.");
         var anim = ent.GetComponent<AnimationComponent>() ?? ent.AddComponent<AnimationComponent>();
         anim.AddKeyframe(propName, time, val);
+        viewModel.ActiveScene.IsDirty = true;
         return McpToolCallResult.Success($"Added keyframe {propName}={val} at {time:F2}s on '{ent.Name}'.");
     }
 
@@ -229,6 +230,7 @@ public static class McpToolExecutor
         if (arguments.TryGetProperty("targetX", out var tx)) ik.TargetPositionX = (float)tx.GetDouble();
         if (arguments.TryGetProperty("targetY", out var ty)) ik.TargetPositionY = (float)ty.GetDouble();
         if (arguments.TryGetProperty("targetZ", out var tz)) ik.TargetPositionZ = (float)tz.GetDouble();
+        viewModel.ActiveScene.IsDirty = true;
         return McpToolCallResult.Success($"Configured IK ({ik.SolverType}) on '{ent.Name}'.");
     }
 

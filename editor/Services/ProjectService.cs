@@ -181,7 +181,7 @@ public static class ProjectService
             : $"@scenes://{(manifest.StartScene ?? "main.scene").TrimStart('/', '\\')}";
 
         WriteIfMissing(Path.Combine(cfgDir, "engine.cfg"),
-            $"[engine.loop]\ntarget_tick_hz = {(manifest.TargetFps > 0 ? manifest.TargetFps : 60)}.0\nmax_frame_delta_clamp_seconds = 0.25\nmax_fixed_steps_per_frame = 8\ndefault_time_scale = 1.0\ninitial_scene_uri = \"{startUri}\"\n\n[engine.localization]\nstartup_locale = \"{manifest.DefaultLocale}\"\nfallback_locale = \"en-US\"\nlocale_manifest_uri = \"@locales://locale_manifest.cfg\"\n");
+            $"[engine.loop]\nfixed_simulation_hz = {(manifest.TargetFps > 0 ? manifest.TargetFps : 60)}.0\nmax_frame_delta_clamp_seconds = 0.25\nmax_fixed_steps_per_frame = 8\ndefault_time_scale = 1.0\ninitial_scene_uri = \"{startUri}\"\n\n[engine.localization]\nstartup_locale = \"{manifest.DefaultLocale}\"\nfallback_locale = \"en-US\"\nlocale_manifest_uri = \"@locales://locale_manifest.cfg\"\n");
 
         WriteIfMissing(Path.Combine(cfgDir, "memory.cfg"),
             "[memory.arenas]\nframe_arena_capacity_bytes = 8388608\nsubsystem_pool_capacity_bytes = 33554432\n\n[memory.telemetry]\ntrack_allocations = true\nfail_on_shutdown_leak = true\n");
@@ -190,7 +190,7 @@ public static class ProjectService
         WriteIfMissing(Path.Combine(cfgDir, "audio.cfg"),
             "[audio.device]\nsample_rate_hz = 48000\noutput_channels = 2\nmix_chunk_frames = 1024\nmax_active_voices = 64\n\n[audio.buses]\nmaster_gain = 1.0\nmusic_gain = 0.8\nsfx_gain = 0.9\nvoice_gain = 1.0\nui_gain = 0.85\n\n[audio.spatial_3d]\nmin_attenuation_distance = 1.5\nmax_attenuation_distance = 45.0\nrolloff_factor = 1.0\ndefault_2d_listener_z_offset = 5.0\n");
         WriteIfMissing(Path.Combine(cfgDir, "renderer.cfg"),
-            $"[renderer.window]\nwidth_pixels = {manifest.WindowWidth}\nheight_pixels = {manifest.WindowHeight}\nvsync_enabled = true\nresizable = true\ntitle_locale_key = \"app.window.title\"\n\n[renderer.camera_defaults]\ndefault_projection_mode = \"orthographic\"\northo_vertical_extent = 10.0\n");
+            $"[renderer.window]\ninitial_width_pixels = {manifest.WindowWidth}\ninitial_height_pixels = {manifest.WindowHeight}\nvsync_enabled = true\nresizable = true\ntitle_locale_key = \"app.window.title\"\n\n[renderer.camera_defaults]\ndefault_projection_mode = \"orthographic\"\northo_vertical_extent = 10.0\n");
         WriteIfMissing(Path.Combine(cfgDir, "input_bindings.cfg"),
             "[actions]\nmove_up = \"KEY_W\"\nmove_down = \"KEY_S\"\nmove_left = \"KEY_A\"\nmove_right = \"KEY_D\"\njump = \"KEY_SPACE\"\ninteract = \"KEY_E\"\npause = \"KEY_ESCAPE\"\n");
 
@@ -213,11 +213,18 @@ public static class ProjectService
         WriteIfMissing(Path.Combine(scriptsDir, "platformer_controller.c"),
             "void on_platformer_step(float dt) {\n    float jump_impulse = 420.0f;\n}\n");
 
-        string prefabsDir = Path.Combine(projectRoot, "data", "prefabs");
-        Directory.CreateDirectory(prefabsDir);
-        WriteIfMissing(Path.Combine(prefabsDir, "Hero.prefab"), "{\"Name\":\"Hero\",\"Tag\":\"Player\"}");
-        WriteIfMissing(Path.Combine(prefabsDir, "Coin.prefab"), "{\"Name\":\"Coin\",\"Tag\":\"Pickup\"}");
-        WriteIfMissing(Path.Combine(prefabsDir, "Goomba.prefab"), "{\"Name\":\"Goomba\",\"Tag\":\"Enemy\"}");
+        string heroJson = "{\"Name\":\"Hero\",\"Tag\":\"Player\",\"Width\":36,\"Height\":48,\"SpriteColor\":\"#38BDF8\",\"ColliderShape\":\"Box\",\"ColliderW\":36,\"ColliderH\":48,\"RigidbodyType\":\"Dynamic\",\"Gravity\":1,\"HasPlayer\":true,\"PlayerSpeed\":220,\"JumpForce\":420,\"PlayerHp\":5,\"PlayerMaxHp\":5}";
+        string coinJson = "{\"Name\":\"Coin\",\"Tag\":\"Pickup\",\"Width\":24,\"Height\":24,\"SpriteColor\":\"#FACC15\",\"ColliderShape\":\"Circle\",\"ColliderW\":24,\"ColliderH\":24,\"IsTrigger\":true,\"GoldVal\":10}";
+        string goombaJson = "{\"Name\":\"Goomba\",\"Tag\":\"Enemy\",\"Width\":32,\"Height\":32,\"SpriteColor\":\"#F87171\",\"ColliderShape\":\"Box\",\"ColliderW\":32,\"ColliderH\":32,\"RigidbodyType\":\"Dynamic\",\"Gravity\":1,\"EnemyType\":\"Goomba\",\"EnemyHp\":2,\"EnemyDamage\":1,\"EnemySpeed\":90}";
+
+        foreach (string sub in new[] { Path.Combine("data", "prefabs"), Path.Combine("data", "assets", "prefabs") })
+        {
+            string prefabsDir = Path.Combine(projectRoot, sub);
+            Directory.CreateDirectory(prefabsDir);
+            WriteIfMissing(Path.Combine(prefabsDir, "Hero.prefab"), heroJson);
+            WriteIfMissing(Path.Combine(prefabsDir, "Coin.prefab"), coinJson);
+            WriteIfMissing(Path.Combine(prefabsDir, "Goomba.prefab"), goombaJson);
+        }
     }
 
     private static void WriteIfMissing(string path, string content)

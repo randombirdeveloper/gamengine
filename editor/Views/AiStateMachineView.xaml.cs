@@ -10,6 +10,8 @@ public partial class AiStateMachineView : UserControl
 {
     private readonly AiStateMachine _stateMachine = AiStateMachine.CreateDungeonDefault();
     private string _currentActive = "Idle";
+    private EnemyComponent? _boundEnemy;
+    private string _boundEntityName = "";
     private AiStateNode? _draggingNode;
     private Point _dragStartMouse;
     private Point _dragStartNodePos;
@@ -25,10 +27,16 @@ public partial class AiStateMachineView : UserControl
 
     public void SyncFromEntity(Entity? entity)
     {
-        if (entity?.GetComponent<EnemyComponent>() is EnemyComponent enemy)
+        if (_boundEnemy != null) _boundEnemy.PropertyChanged -= OnBoundEnemyPropertyChanged;
+        _boundEnemy = entity?.GetComponent<EnemyComponent>();
+        _boundEntityName = entity?.Name ?? "";
+        if (_boundEnemy != null)
         {
-            _currentActive = enemy.MoveSpeed >= 100.0f ? "Chase" : (enemy.MoveSpeed >= 50.0f ? "Alert" : (enemy.MoveSpeed > 0.0f ? "Attack" : "Idle"));
-            TxtActiveState.Text = $"Active State: {_currentActive} ({entity.Name})";
+            _boundEnemy.PropertyChanged += OnBoundEnemyPropertyChanged;
+            _currentActive = !string.IsNullOrWhiteSpace(_boundEnemy.AiState)
+                ? _boundEnemy.AiState
+                : (_boundEnemy.MoveSpeed >= 100.0f ? "Chase" : (_boundEnemy.MoveSpeed >= 50.0f ? "Alert" : (_boundEnemy.MoveSpeed > 0.0f ? "Attack" : "Idle")));
+            TxtActiveState.Text = $"Active State: {_currentActive} ({_boundEntityName})";
             foreach (var s in _stateMachine.States) s.IsActive = (s.Name == _currentActive);
             RedrawGraph();
         }
@@ -41,22 +49,38 @@ public partial class AiStateMachineView : UserControl
         }
     }
 
+    private void OnBoundEnemyPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (_boundEnemy == null || e.PropertyName != nameof(EnemyComponent.AiState)) return;
+        Dispatcher.Invoke(() =>
+        {
+            if (_boundEnemy == null || _currentActive == _boundEnemy.AiState) return;
+            _currentActive = _boundEnemy.AiState;
+            TxtActiveState.Text = $"Active State: {_currentActive} ({_boundEntityName})";
+            foreach (var s in _stateMachine.States) s.IsActive = (s.Name == _currentActive);
+            RedrawGraph();
+        });
+    }
+
     public void SetActiveState(string stateName)
     {
         _currentActive = stateName;
-        TxtActiveState.Text = $"Active State: {_currentActive}";
         foreach (var s in _stateMachine.States) s.IsActive = (s.Name == _currentActive);
         if (DataContext is ViewModels.MainViewModel vm)
         {
-            var enemy = vm.SelectedEntity?.GetComponent<EnemyComponent>() ?? vm.ActiveScene.RootEntities.FirstOrDefault(e => e.HasComponent<EnemyComponent>())?.GetComponent<EnemyComponent>();
+            var enemy = _boundEnemy ?? vm.SelectedEntity?.GetComponent<EnemyComponent>() ?? vm.ActiveScene.RootEntities.FirstOrDefault(e => e.HasComponent<EnemyComponent>())?.GetComponent<EnemyComponent>();
             if (enemy != null)
             {
-                enemy.MoveSpeed = _currentActive switch { "Chase" => 120.0f, "Alert" => 60.0f, "Attack" => 40.0f, _ => 0.0f };
+                enemy.AiState = _currentActive;
+                enemy.MoveSpeed = _currentActive switch { "Chase" => 120.0f, "Flee" => 110.0f, "Patrol" => 75.0f, "Alert" => 60.0f, "Attack" => 40.0f, _ => 0.0f };
+                TxtActiveState.Text = $"Active State: {_currentActive} ({(vm.SelectedEntity?.Name ?? _boundEntityName)})";
             }
+            else TxtActiveState.Text = $"Active State: {_currentActive}";
             vm.ActiveScene.IsDirty = true;
             Services.HostSyncService.SyncFullScene(vm.Host, vm.ActiveScene);
             vm.AddLog($"[AI FSM] State transitioned to '{_currentActive}'.");
         }
+        else TxtActiveState.Text = $"Active State: {_currentActive}";
         RedrawGraph();
     }
 

@@ -11,8 +11,7 @@ public static class McpTransformExecutor
     {
         string entityName = arguments.TryGetProperty("name", out var prop) ? prop.GetString() ?? "" : "";
         var entity = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
-        if (entity == null) return McpToolCallResult.Failure("Entity not found.");
-        return McpToolCallResult.Success(JsonSerializer.Serialize(new
+        return entity == null ? McpToolCallResult.Failure("Entity not found.") : McpToolCallResult.Success(JsonSerializer.Serialize(new
         {
             position = new { x = entity.Transform.PositionX, y = entity.Transform.PositionY, z = entity.Transform.PositionZ },
             rotation = new { x = entity.Transform.RotationX, y = entity.Transform.RotationY, z = entity.Transform.RotationZ },
@@ -34,9 +33,7 @@ public static class McpTransformExecutor
         if (arguments.TryGetProperty("scaleX", out var scaleXProp)) entity.Transform.ScaleX = (float)scaleXProp.GetDouble();
         if (arguments.TryGetProperty("scaleY", out var scaleYProp)) entity.Transform.ScaleY = (float)scaleYProp.GetDouble();
         if (arguments.TryGetProperty("scaleZ", out var scaleZProp)) entity.Transform.ScaleZ = (float)scaleZProp.GetDouble();
-        viewModel.ActiveScene.IsDirty = true;
-        HostSyncService.SyncTransform(viewModel.Host, entity);
-        viewModel.LiveSync.SendTransform(entity);
+        viewModel.ActiveScene.IsDirty = true; HostSyncService.SyncTransform(viewModel.Host, entity); viewModel.LiveSync.SendTransform(entity);
         return McpToolCallResult.Success($"Updated transform for '{entity.Name}'.");
     }
 
@@ -45,13 +42,9 @@ public static class McpTransformExecutor
         string entityName = arguments.TryGetProperty("name", out var prop) ? prop.GetString() ?? "" : "";
         var entity = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
         if (entity == null) return McpToolCallResult.Failure("Entity not found.");
-        float deltaX = arguments.TryGetProperty("dx", out var dxProp) ? (float)dxProp.GetDouble() : 0.0f;
-        float deltaY = arguments.TryGetProperty("dy", out var dyProp) ? (float)dyProp.GetDouble() : 0.0f;
-        float deltaZ = arguments.TryGetProperty("dz", out var dzProp) ? (float)dzProp.GetDouble() : 0.0f;
+        float deltaX = arguments.TryGetProperty("dx", out var dxProp) ? (float)dxProp.GetDouble() : 0.0f, deltaY = arguments.TryGetProperty("dy", out var dyProp) ? (float)dyProp.GetDouble() : 0.0f, deltaZ = arguments.TryGetProperty("dz", out var dzProp) ? (float)dzProp.GetDouble() : 0.0f;
         entity.Transform.PositionX += deltaX; entity.Transform.PositionY += deltaY; entity.Transform.PositionZ += deltaZ;
-        viewModel.ActiveScene.IsDirty = true;
-        HostSyncService.SyncTransform(viewModel.Host, entity);
-        viewModel.LiveSync.SendTransform(entity);
+        viewModel.ActiveScene.IsDirty = true; HostSyncService.SyncTransform(viewModel.Host, entity); viewModel.LiveSync.SendTransform(entity);
         return McpToolCallResult.Success($"Translated '{entity.Name}' by ({deltaX}, {deltaY}, {deltaZ}).");
     }
 
@@ -161,7 +154,8 @@ public static class McpTransformExecutor
         foreach (var jsonProp in arguments.EnumerateObject())
         {
             if (jsonProp.Name.Equals("name", StringComparison.OrdinalIgnoreCase) || jsonProp.Name.Equals("type", StringComparison.OrdinalIgnoreCase)) continue;
-            var propInfo = props.FirstOrDefault(p => p.Name.Equals(jsonProp.Name, StringComparison.OrdinalIgnoreCase));
+            string cleanKey = jsonProp.Name.Replace("_", "");
+            var propInfo = props.FirstOrDefault(p => p.Name.Equals(cleanKey, StringComparison.OrdinalIgnoreCase));
             if (propInfo == null) continue;
             try
             {
@@ -204,8 +198,7 @@ public static class McpTransformExecutor
     {
         string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
         var entity = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
-        if (entity == null) return McpToolCallResult.Failure("Entity not found.");
-        return McpToolCallResult.Success(JsonSerializer.Serialize(EntityDto.FromEntity(entity).Components));
+        return entity == null ? McpToolCallResult.Failure("Entity not found.") : McpToolCallResult.Success(JsonSerializer.Serialize(EntityDto.FromEntity(entity).Components));
     }
 
     public static McpToolCallResult ExecuteMaterialConfigure(JsonElement arguments, MainViewModel viewModel)
@@ -256,12 +249,16 @@ public static class McpTransformExecutor
         string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
         var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
         if (ent == null) return McpToolCallResult.Failure("Entity not found.");
-        float ix = arguments.TryGetProperty("ix", out var xp) ? (float)xp.GetDouble() : 0f, iy = arguments.TryGetProperty("iy", out var yp) ? (float)yp.GetDouble() : 0f;
+        float ix = arguments.TryGetProperty("ix", out var xp) ? (float)xp.GetDouble() : (arguments.TryGetProperty("x", out var x2) ? (float)x2.GetDouble() : 0f);
+        float iy = arguments.TryGetProperty("iy", out var yp) ? (float)yp.GetDouble() : (arguments.TryGetProperty("y", out var y2) ? (float)y2.GetDouble() : 0f);
         ent.Transform.PositionX += ix; ent.Transform.PositionY += iy;
         viewModel.ActiveScene.IsDirty = true;
         HostSyncService.SyncTransform(viewModel.Host, ent);
         if (viewModel.Host is { IsInitialized: true } host && ent.NativeHandle != 0)
-            Interop.NativeMethods.host_reflect_set_field_floats(host.NativeHandle, ent.NativeHandle, "RigidBody2DComponent", "velocity", new[] { ix, iy }, 2);
+        {
+            Interop.NativeMethods.host_reflect_add_component(host.NativeHandle, ent.NativeHandle, "RigidBody2DComponent");
+            Interop.NativeMethods.host_reflect_set_field_floats(host.NativeHandle, ent.NativeHandle, "RigidBody2DComponent", "linear_velocity", new[] { ix, iy }, 2);
+        }
         return McpToolCallResult.Success($"Applied impulse ({ix}, {iy}) to '{ent.Name}'.");
     }
 
@@ -274,11 +271,8 @@ public static class McpTransformExecutor
         return McpToolCallResult.Success($"Focused viewport on '{ent.Name}'.");
     }
 
-    public static McpToolCallResult ExecuteAssetList(MainViewModel viewModel)
-    {
-        var allAssets = AssetDatabaseService.FlattenAssets(viewModel.AssetItems);
-        return McpToolCallResult.Success(JsonSerializer.Serialize(allAssets.Select(a => new { name = a.Name, category = a.Category, relativePath = a.RelativePath, path = a.FullPath })));
-    }
+    public static McpToolCallResult ExecuteAssetList(MainViewModel viewModel) =>
+        McpToolCallResult.Success(JsonSerializer.Serialize(AssetDatabaseService.FlattenAssets(viewModel.AssetItems).Select(a => new { name = a.Name, category = a.Category, relativePath = a.RelativePath, path = a.FullPath })));
 
     public static McpToolCallResult ExecuteSimulationControl(JsonElement arguments, MainViewModel viewModel)
     {

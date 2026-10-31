@@ -124,6 +124,7 @@ public sealed class EnemyComponent : Component
     private float _moveSpeed = 80.0f;
     private int _goldDrop = 25;
     private float _aggroRadius = 180.0f;
+    private string _aiState = "Idle";
 
     public override string TypeName => "Enemy";
 
@@ -167,6 +168,12 @@ public sealed class EnemyComponent : Component
     {
         get => _aggroRadius;
         set { if (_aggroRadius != value) { _aggroRadius = value; OnPropertyChanged(); } }
+    }
+
+    public string AiState
+    {
+        get => _aiState;
+        set { if (_aiState != value) { _aiState = value; OnPropertyChanged(); } }
     }
 }
 

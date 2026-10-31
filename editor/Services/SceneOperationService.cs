@@ -63,10 +63,11 @@ public sealed class SceneOperationService
             ent.Name = Path.GetFileNameWithoutExtension(itemType);
             ent.Components.Add(new AudioSourceComponent { ClipPath = itemType, Volume = 1.0f });
         }
-        else if (itemType.EndsWith(".c", StringComparison.OrdinalIgnoreCase))
+        else if (itemType.EndsWith(".c", StringComparison.OrdinalIgnoreCase) ||
+                 itemType.EndsWith(".bp", StringComparison.OrdinalIgnoreCase))
         {
             ent.Name = Path.GetFileNameWithoutExtension(itemType);
-            ent.Components.Add(new ScriptComponent { ScriptFile = itemType });
+            ent.Components.Add(new ScriptComponent { ScriptFile = $"@scripts://{Path.GetFileName(itemType)}" });
         }
         else if (itemType.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
         {
@@ -129,7 +130,7 @@ public sealed class SceneOperationService
             ScriptComponent sc => new ScriptComponent { ScriptFile = sc.ScriptFile },
             DestructibleWallComponent dw => new DestructibleWallComponent { Health = dw.Health, MaxHealth = dw.MaxHealth, IsSecret = dw.IsSecret, PulseSpeed = dw.PulseSpeed, RevealRoomName = dw.RevealRoomName },
             ChestComponent ch => new ChestComponent { ChestType = ch.ChestType, GoldReward = ch.GoldReward, RequiresKey = ch.RequiresKey, ItemReward = ch.ItemReward, IsOpened = ch.IsOpened },
-            EnemyComponent en => new EnemyComponent { EnemyType = en.EnemyType, Health = en.Health, MaxHealth = en.MaxHealth, AttackDamage = en.AttackDamage, MoveSpeed = en.MoveSpeed, GoldDrop = en.GoldDrop, AggroRadius = en.AggroRadius },
+            EnemyComponent en => new EnemyComponent { EnemyType = en.EnemyType, Health = en.Health, MaxHealth = en.MaxHealth, AttackDamage = en.AttackDamage, MoveSpeed = en.MoveSpeed, GoldDrop = en.GoldDrop, AggroRadius = en.AggroRadius, AiState = en.AiState },
             GoldPickupComponent gp => new GoldPickupComponent { Amount = gp.Amount, IsCollected = gp.IsCollected },
             BowComponent bw => new BowComponent { Ammo = bw.Ammo, Damage = bw.Damage, ArrowSpeed = bw.ArrowSpeed, FireRate = bw.FireRate },
             ArmorComponent ar => new ArmorComponent { ArmorType = ar.ArmorType, Defense = ar.Defense, Durability = ar.Durability },

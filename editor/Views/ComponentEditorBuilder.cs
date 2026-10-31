@@ -31,6 +31,7 @@ public static class ComponentEditorBuilder
             panel.Children.Add(CreateComboRow("Body Type", rb.BodyType, ["Dynamic", "Static", "Kinematic"], v => { rb.BodyType = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateFloatRow("Mass", rb.Mass, v => { rb.Mass = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateFloatRow("Gravity Scale", rb.GravityScale, v => { rb.GravityScale = v; onModified?.Invoke(); }));
+            panel.Children.Add(CreateBoolRow("Use Gravity", rb.UseGravity, v => { rb.UseGravity = v; onModified?.Invoke(); }));
         }
         else if (comp is LightComponent light)
         {
@@ -68,6 +69,7 @@ public static class ComponentEditorBuilder
         else if (comp is EnemyComponent enemy)
         {
             panel.Children.Add(CreateComboRow("Enemy Type", enemy.EnemyType, ["Skeleton", "Goblin", "Orc", "Archer", "Necromancer", "Boss"], v => { enemy.EnemyType = v; onModified?.Invoke(); }));
+            panel.Children.Add(CreateComboRow("AI State", enemy.AiState, ["Idle", "Patrol", "Alert", "Chase", "Attack", "Flee"], v => { enemy.AiState = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateIntRow("Health", enemy.Health, v => { enemy.Health = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateIntRow("Damage", enemy.AttackDamage, v => { enemy.AttackDamage = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateIntRow("Gold Drop", enemy.GoldDrop, v => { enemy.GoldDrop = v; onModified?.Invoke(); }));
@@ -78,6 +80,7 @@ public static class ComponentEditorBuilder
             panel.Children.Add(CreateIntRow("Ammo", bow.Ammo, v => { bow.Ammo = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateIntRow("Damage", bow.Damage, v => { bow.Damage = v; onModified?.Invoke(); }));
             panel.Children.Add(CreateFloatRow("Speed", bow.ArrowSpeed, v => { bow.ArrowSpeed = v; onModified?.Invoke(); }));
+            panel.Children.Add(CreateFloatRow("Fire Rate", bow.FireRate, v => { bow.FireRate = v; onModified?.Invoke(); }));
         }
         else if (comp is GoldPickupComponent gold)
         {

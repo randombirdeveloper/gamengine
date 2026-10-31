@@ -10,13 +10,11 @@ namespace GameEngine.Editor.Views;
 public partial class AnimatorGraphView : UserControl
 {
     private readonly AnimatorMachine _machine = AnimatorMachine.CreateDefault();
-    private AnimatorState? _selectedState;
-    private AnimatorState? _draggingState;
-    private Point _dragStartMouse;
-    private Point _dragStartStatePos;
-    private float _simSpeed = 0.0f;
-    private bool _simGrounded = true;
-    private bool _suppressInspectorEvents;
+    private AnimatorState? _selectedState, _draggingState;
+    private Point _dragStartMouse, _dragStartStatePos;
+    private Entity? _boundEntity;
+    private float _simSpeed, _lastPosX, _lastPosY;
+    private bool _simGrounded = true, _suppressInspectorEvents;
 
     public AnimatorGraphView()
     {
@@ -161,91 +159,80 @@ public partial class AnimatorGraphView : UserControl
 
     private void OnTriggerAttackClick(object sender, RoutedEventArgs e)
     {
-        SetActiveState("Attack");
-        TxtParamAttack.Text = "True";
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(800);
-            Dispatcher.Invoke(() =>
-            {
-                TxtParamAttack.Text = "False";
-                SetActiveState(_simSpeed > 0.1f ? "Walk" : "Idle");
-            });
-        });
+        SetActiveState("Attack"); TxtParamAttack.Text = "True";
+        _ = Task.Run(async () => { await Task.Delay(800); Dispatcher.Invoke(() => { TxtParamAttack.Text = "False"; SetActiveState(_simSpeed > 0.1f ? "Walk" : "Idle"); }); });
     }
 
     private void OnToggleWalkClick(object sender, RoutedEventArgs e)
     {
-        _simSpeed = (_simSpeed > 0.1f) ? 0.0f : 1.0f;
-        TxtParamSpeed.Text = _simSpeed.ToString("F2");
+        _simSpeed = (_simSpeed > 0.1f) ? 0.0f : 1.0f; TxtParamSpeed.Text = _simSpeed.ToString("F2");
         if (_simGrounded) SetActiveState(_simSpeed > 0.1f ? "Walk" : "Idle");
     }
 
     private void OnTriggerJumpClick(object sender, RoutedEventArgs e)
     {
-        _simGrounded = false;
-        TxtParamGrounded.Text = "False";
-        SetActiveState("Jump");
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(1000);
-            Dispatcher.Invoke(() =>
-            {
-                _simGrounded = true;
-                TxtParamGrounded.Text = "True";
-                SetActiveState(_simSpeed > 0.1f ? "Walk" : "Idle");
-            });
-        });
+        _simGrounded = false; TxtParamGrounded.Text = "False"; SetActiveState("Jump");
+        _ = Task.Run(async () => { await Task.Delay(1000); Dispatcher.Invoke(() => { _simGrounded = true; TxtParamGrounded.Text = "True"; SetActiveState(_simSpeed > 0.1f ? "Walk" : "Idle"); }); });
     }
 
     private void SetActiveState(string name)
     {
         foreach (var s in _machine.States) s.IsActive = (s.Name == name);
-        var active = _machine.States.FirstOrDefault(s => s.IsActive);
-        if (active != null && DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
+        if (_machine.States.FirstOrDefault(s => s.IsActive) is { } active && DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
         {
-            anim.ClipName = active.ClipName;
-            anim.PlaybackSpeed = active.Speed;
-            anim.Loop = active.IsLooping;
-            vm.ActiveScene.IsDirty = true;
-            Services.HostSyncService.SyncTransform(vm.Host, vm.SelectedEntity);
+            anim.ClipName = active.ClipName; anim.PlaybackSpeed = active.Speed; anim.Loop = active.IsLooping;
+            vm.ActiveScene.IsDirty = true; Services.HostSyncService.SyncTransform(vm.Host, vm.SelectedEntity);
         }
-        PersistMachine();
-        RedrawGraph();
+        PersistMachine(); RedrawGraph();
     }
 
     public void SyncFromEntity(Entity? entity)
     {
-        if (DataContext is ViewModels.MainViewModel vm)
-            _machine.LoadForEntity(vm.WorkspaceRoot, entity?.Name);
+        if (_boundEntity != null) _boundEntity.Transform.PropertyChanged -= OnEntityTransformChanged;
+        _boundEntity = entity;
+        if (_boundEntity != null)
+        {
+            _lastPosX = _boundEntity.Transform.PositionX; _lastPosY = _boundEntity.Transform.PositionY;
+            _boundEntity.Transform.PropertyChanged += OnEntityTransformChanged;
+        }
+        if (DataContext is ViewModels.MainViewModel vm) _machine.LoadForEntity(vm.WorkspaceRoot, entity?.Name);
+
+        float spd = entity?.GetComponent<EnemyComponent>()?.MoveSpeed ?? (entity?.GetComponent<AnimationComponent>()?.PlaybackSpeed ?? 0.0f);
+        _simSpeed = spd > 10.0f ? 1.0f : Math.Clamp(spd, 0.0f, 5.0f);
+        if (TxtParamSpeed != null) TxtParamSpeed.Text = _simSpeed.ToString("F2");
 
         if (entity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
         {
             var matched = _machine.States.FirstOrDefault(s => s.ClipName == anim.ClipName || s.Name.Equals(anim.ClipName, StringComparison.OrdinalIgnoreCase))
-                ?? _machine.States.FirstOrDefault(s => s.IsDefault)
-                ?? _machine.States.FirstOrDefault();
+                ?? _machine.States.FirstOrDefault(s => s.IsDefault) ?? _machine.States.FirstOrDefault();
             if (matched != null)
             {
-                matched.ClipName = anim.ClipName;
-                matched.Speed = anim.PlaybackSpeed;
-                matched.IsLooping = anim.Loop;
+                matched.ClipName = anim.ClipName; matched.Speed = anim.PlaybackSpeed; matched.IsLooping = anim.Loop;
                 foreach (var s in _machine.States) s.IsActive = (s == matched);
-                SelectState(matched);
-                return;
+                SelectState(matched); return;
             }
         }
         else if (entity != null)
         {
-            float spd = entity.GetComponent<EnemyComponent>()?.MoveSpeed ?? 0.0f;
-            _simSpeed = spd > 10.0f ? 1.0f : 0.0f;
-            if (TxtParamSpeed != null) TxtParamSpeed.Text = _simSpeed.ToString("F2");
             string target = _simSpeed > 0.1f ? "Walk" : "Idle";
             foreach (var s in _machine.States) s.IsActive = s.Name.Equals(target, StringComparison.OrdinalIgnoreCase);
-            SelectState(_machine.States.FirstOrDefault(s => s.IsActive) ?? _machine.States.FirstOrDefault());
-            return;
+            SelectState(_machine.States.FirstOrDefault(s => s.IsActive) ?? _machine.States.FirstOrDefault()); return;
         }
         foreach (var s in _machine.States) s.IsActive = s.IsDefault;
         SelectState(_machine.States.FirstOrDefault(s => s.IsDefault));
+    }
+
+    private void OnEntityTransformChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (_boundEntity == null || (DataContext as ViewModels.MainViewModel)?.IsPlayingInEditor != true) return;
+        float dx = MathF.Abs(_boundEntity.Transform.PositionX - _lastPosX), dy = MathF.Abs(_boundEntity.Transform.PositionY - _lastPosY);
+        _lastPosX = _boundEntity.Transform.PositionX; _lastPosY = _boundEntity.Transform.PositionY;
+        _simSpeed = Math.Clamp(dx * 15.0f, 0.0f, 5.0f); _simGrounded = dy < 0.25f;
+        if (TxtParamSpeed != null) TxtParamSpeed.Text = _simSpeed.ToString("F2");
+        if (TxtParamGrounded != null) TxtParamGrounded.Text = _simGrounded ? "True" : "False";
+        string target = !_simGrounded ? "Jump" : (_simSpeed > 0.1f ? "Walk" : "Idle");
+        foreach (var s in _machine.States) s.IsActive = s.Name.Equals(target, StringComparison.OrdinalIgnoreCase);
+        RedrawGraph();
     }
 
     private void SyncSelectedStateToEntity()
@@ -253,35 +240,16 @@ public partial class AnimatorGraphView : UserControl
         if (_suppressInspectorEvents || _selectedState == null) return;
         if (DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
         {
-            anim.ClipName = _selectedState.ClipName;
-            anim.PlaybackSpeed = _selectedState.Speed;
-            anim.Loop = _selectedState.IsLooping;
-            vm.ActiveScene.IsDirty = true;
-            Services.HostSyncService.SyncTransform(vm.Host, vm.SelectedEntity);
+            anim.ClipName = _selectedState.ClipName; anim.PlaybackSpeed = _selectedState.Speed; anim.Loop = _selectedState.IsLooping;
+            vm.ActiveScene.IsDirty = true; Services.HostSyncService.SyncTransform(vm.Host, vm.SelectedEntity);
         }
         PersistMachine();
     }
 
-    private void PersistMachine()
-    {
-        if (DataContext is ViewModels.MainViewModel vm)
-        {
-            _machine.SaveForEntity(vm.WorkspaceRoot, vm.SelectedEntity?.Name);
-            vm.ActiveScene.IsDirty = true;
-        }
-    }
-
+    private void PersistMachine() { if (DataContext is ViewModels.MainViewModel vm) { _machine.SaveForEntity(vm.WorkspaceRoot, vm.SelectedEntity?.Name); vm.ActiveScene.IsDirty = true; } }
     private void OnStateNameChanged(object sender, TextChangedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null) { _selectedState.Name = TxtStateName.Text; PersistMachine(); RedrawGraph(); } }
     private void OnStateClipChanged(object sender, TextChangedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null) { _selectedState.ClipName = TxtStateClip.Text; SyncSelectedStateToEntity(); RedrawGraph(); } }
     private void OnStateSpeedChanged(object sender, TextChangedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null && float.TryParse(TxtStateSpeed.Text, out float sp)) { _selectedState.Speed = sp; SyncSelectedStateToEntity(); } }
     private void OnStateLoopChanged(object sender, RoutedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null) { _selectedState.IsLooping = (ChkStateLoop.IsChecked == true); SyncSelectedStateToEntity(); } }
-    private void OnStateDefaultChanged(object sender, RoutedEventArgs e)
-    {
-        if (!_suppressInspectorEvents && _selectedState != null)
-        {
-            foreach (var s in _machine.States) s.IsDefault = (s == _selectedState && ChkStateDefault.IsChecked == true);
-            PersistMachine();
-            RedrawGraph();
-        }
-    }
+    private void OnStateDefaultChanged(object sender, RoutedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null) { foreach (var s in _machine.States) s.IsDefault = (s == _selectedState && ChkStateDefault.IsChecked == true); PersistMachine(); RedrawGraph(); } }
 }

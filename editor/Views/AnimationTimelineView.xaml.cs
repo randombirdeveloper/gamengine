@@ -78,18 +78,30 @@ public partial class AnimationTimelineView : UserControl
         double h = TimelineCanvas.ActualHeight;
         if (w <= 0 || h <= 0) return;
 
+        float clipDur = ActiveDuration;
         for (int i = 0; i <= 20; i++)
         {
             double gx = (i / 20.0) * w;
             TimelineCanvas.Children.Add(new Line
             {
                 X1 = gx, Y1 = 0, X2 = gx, Y2 = h,
-                Stroke = new SolidColorBrush(Color.FromArgb(20, 255, 255, 255)),
+                Stroke = new SolidColorBrush(Color.FromArgb((byte)(i % 5 == 0 ? 45 : 20), 255, 255, 255)),
                 StrokeThickness = 1
             });
+            if (i % 5 == 0)
+            {
+                var tickLbl = new TextBlock
+                {
+                    Text = $"{(clipDur * (i / 20.0f)):F2}s",
+                    FontSize = 8,
+                    Foreground = new SolidColorBrush(Color.FromRgb(140, 140, 148))
+                };
+                Canvas.SetLeft(tickLbl, Math.Max(2.0, gx - (i == 20 ? 28.0 : 2.0)));
+                Canvas.SetTop(tickLbl, 1.0);
+                TimelineCanvas.Children.Add(tickLbl);
+            }
         }
 
-        float clipDur = ActiveDuration;
         var animComp = ViewModel?.SelectedEntity?.GetComponent<AnimationComponent>();
         string[] tracks = ["PositionX", "PositionY", "RotationZ"];
         for (int i = 0; i < tracks.Length; i++)

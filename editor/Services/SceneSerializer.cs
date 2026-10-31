@@ -100,6 +100,8 @@ public sealed class EntityDto
     public string? EnemyType { get; set; }
     public int? EnemyHp { get; set; }
     public int? EnemyDamage { get; set; }
+    public float? EnemySpeed { get; set; }
+    public string? EnemyAiState { get; set; }
     public int? GoldVal { get; set; }
     public int? BowAmmo { get; set; }
     public int? BowDamage { get; set; }
@@ -167,7 +169,7 @@ public sealed class EntityDto
         if (ent.GetComponent<ScriptComponent>() is ScriptComponent sc) { dto.ScriptPath = sc.ScriptFile; }
         if (ent.GetComponent<DestructibleWallComponent>() is DestructibleWallComponent w) { dto.WallHp = w.Health; dto.WallSecretRoom = w.RevealRoomName; }
         if (ent.GetComponent<ChestComponent>() is ChestComponent ch) { dto.ChestType = ch.ChestType; dto.ChestGold = ch.GoldReward; dto.ChestItem = ch.ItemReward; }
-        if (ent.GetComponent<EnemyComponent>() is EnemyComponent en) { dto.EnemyType = en.EnemyType; dto.EnemyHp = en.Health; dto.EnemyDamage = en.AttackDamage; }
+        if (ent.GetComponent<EnemyComponent>() is EnemyComponent en) { dto.EnemyType = en.EnemyType; dto.EnemyHp = en.Health; dto.EnemyDamage = en.AttackDamage; dto.EnemySpeed = en.MoveSpeed; dto.EnemyAiState = en.AiState; }
         if (ent.GetComponent<GoldPickupComponent>() is GoldPickupComponent gp) { dto.GoldVal = gp.Amount; }
         if (ent.GetComponent<BowComponent>() is BowComponent bw) { dto.BowAmmo = bw.Ammo; dto.BowDamage = bw.Damage; dto.BowSpeed = bw.ArrowSpeed; dto.BowFireRate = bw.FireRate; }
         if (ent.GetComponent<ArmorComponent>() is ArmorComponent ar) { dto.ArmorType = ar.ArmorType; dto.ArmorDefense = ar.Defense; }
@@ -200,7 +202,7 @@ public sealed class EntityDto
         if (!string.IsNullOrEmpty(ScriptPath)) ent.Components.Add(new ScriptComponent { ScriptFile = ScriptPath });
         if (WallHp.HasValue) ent.Components.Add(new DestructibleWallComponent { Health = WallHp.Value, RevealRoomName = WallSecretRoom ?? "Secret Vault" });
         if (!string.IsNullOrEmpty(ChestType)) ent.Components.Add(new ChestComponent { ChestType = ChestType, GoldReward = ChestGold ?? 100, ItemReward = ChestItem ?? "Health Potion" });
-        if (!string.IsNullOrEmpty(EnemyType)) ent.Components.Add(new EnemyComponent { EnemyType = EnemyType, Health = EnemyHp ?? 45, AttackDamage = EnemyDamage ?? 12 });
+        if (!string.IsNullOrEmpty(EnemyType)) ent.Components.Add(new EnemyComponent { EnemyType = EnemyType, Health = EnemyHp ?? 45, MaxHealth = Math.Max(45, EnemyHp ?? 45), AttackDamage = EnemyDamage ?? 12, MoveSpeed = EnemySpeed ?? 80.0f, AiState = EnemyAiState ?? "Idle" });
         if (GoldVal.HasValue) ent.Components.Add(new GoldPickupComponent { Amount = GoldVal.Value });
         if (BowAmmo.HasValue) ent.Components.Add(new BowComponent { Ammo = BowAmmo.Value, Damage = BowDamage ?? 20, ArrowSpeed = BowSpeed ?? 450.0f, FireRate = BowFireRate ?? 0.25f });
         if (!string.IsNullOrEmpty(ArmorType)) ent.Components.Add(new ArmorComponent { ArmorType = ArmorType, Defense = ArmorDefense ?? 22 });

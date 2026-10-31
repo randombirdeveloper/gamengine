@@ -95,7 +95,7 @@ public static class HostSyncService
                             entity.Name.Contains("Goomba", StringComparison.OrdinalIgnoreCase));
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody2DComponent", "type", btype);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody2DComponent", "mass", new[] { rb.Mass }, 1);
-            NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody2DComponent", "gravity_scale", new[] { rb.GravityScale }, 1);
+            NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody2DComponent", "gravity_scale", new[] { rb.UseGravity ? rb.GravityScale : 0.0f }, 1);
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody2DComponent", "is_player", isPlayer ? 1 : 0);
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody2DComponent", "is_enemy", isEnemy ? 1 : 0);
         }
