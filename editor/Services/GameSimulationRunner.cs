@@ -56,11 +56,12 @@ public sealed class GameSimulationRunner
         _heroHp = _heroMaxHp = 100; _gold = 0; _ammo = 30; _potions = 2; _weaponTier = 0; _level = 1;
         _velocityY = 0.0f; _isGrounded = false; _jumpsLeft = 2; _hazardCooldown = 0.0f;
         _arrows.Clear(); _texts.Clear(); _keys.Clear();
+        _host?.StartPlay();
         IsRunning = true; IsPaused = false;
         _timer.Start();
     }
 
-    public void Stop() { IsRunning = false; IsPaused = false; _timer.Stop(); _canvas?.Children.Clear(); }
+    public void Stop() { _host?.StopPlay(); IsRunning = false; IsPaused = false; _timer.Stop(); _canvas?.Children.Clear(); }
     public void HandleKeyDown(Key inputKey) { _keys.Add(inputKey); if (inputKey is Key.D1 or Key.NumPad1) HandleDrinkPotion(); else if (inputKey == Key.E) HandleInteract(); }
     public void HandleKeyUp(Key inputKey) => _keys.Remove(inputKey);
     public void HandleAttack(bool isRanged, Point mouseWorld) { if (IsRunning && _hero != null && _scene != null) DungeonSimulationHandler.HandleAttack(_scene, _hero, _arrows, _texts, ref _ammo, ref _gold, ref _potions, _weaponTier, isRanged, mouseWorld); }

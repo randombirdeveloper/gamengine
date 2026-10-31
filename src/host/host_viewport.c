@@ -66,19 +66,12 @@ static void draw_scene_grid(HostViewport *vp, int32_t ox, int32_t oy)
     draw_rect_fast(vp->pixels, vp->width, vp->height, ox, (int32_t)HOST_U32_ZERO, ox, (int32_t)vp->height - (int32_t)HOST_U32_ONE, HOST_COLOR_AXIS_Y);
 }
 
-static void update_game_camera_follow(HostViewport *vp, EcsWorld *world, EngineSubsystems *sub)
+static void update_game_camera_follow(HostViewport *vp, const EngineSubsystems *sub)
 {
-    if (vp->kind != HOST_VIEW_GAME || world == NULL || sub == NULL) { return; }
-    size_t cap = world->entity_pool.capacity;
-    for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
-        if (world->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) { continue; }
-        EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
-        const RigidBody2DComponent *rb = (const RigidBody2DComponent *)ecs_world_get(world, id, sub->rb2d_type);
-        const Transform3D *tf = (const Transform3D *)ecs_world_get(world, id, sub->transform_type);
-        if (rb != NULL && rb->type == BODY_TYPE_2D_DYNAMIC && tf != NULL) {
-            vp->camera_x += (tf->position.x - vp->camera_x) * HOST_CAM_FOLLOW_LERP;
-            break;
-        }
+    if (vp->kind != HOST_VIEW_GAME || sub == NULL) { return; }
+    float player_x = HOST_F32_ZERO;
+    if (engine_subsystems_find_player_x(sub, &player_x)) {
+        vp->camera_x += (player_x - vp->camera_x) * HOST_CAM_FOLLOW_LERP;
     }
 }
 
@@ -194,7 +187,7 @@ EngineResult host_viewport_render(HostViewport *viewport, HostFrame *out_frame)
 
     EcsWorld *world = host_get_ecs_world(viewport->host);
     EngineSubsystems *sub = host_get_subsystems(viewport->host);
-    update_game_camera_follow(viewport, world, sub);
+    update_game_camera_follow(viewport, sub);
 
     uint32_t bg_color = (viewport->kind == HOST_VIEW_SCENE) ? HOST_COLOR_BG_SCENE : HOST_COLOR_BG_GAME;
     size_t total_px = (size_t)viewport->width * (size_t)viewport->height;

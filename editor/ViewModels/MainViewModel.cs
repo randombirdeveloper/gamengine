@@ -198,6 +198,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         BuildStatus = "C17 Ninja motor derleyicisi başlatılıyor...";
         SaveProjectAndAll();
         string sDir = Path.Combine(_workspaceRoot, "data", "scenes");
+        SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "main.scene"));
         SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "editor_autosave.scene"));
         string gameTitle = !string.IsNullOrWhiteSpace(CurrentManifest?.ProjectName) ? CurrentManifest.ProjectName : (!string.IsNullOrWhiteSpace(ActiveScene.Name) ? ActiveScene.Name : "AetherGame");
         string distDir = Path.Combine(_workspaceRoot, "dist", "GameBuild");

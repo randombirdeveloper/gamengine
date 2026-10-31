@@ -1,6 +1,7 @@
 #include "host/engine_host.h"
 #include <stddef.h>
 #include <string.h>
+#include <time.h>
 #include "core/core_defs.h"
 #include "core/game_module.h"
 #include "ecs/ecs_transform_system.h"
@@ -66,46 +67,33 @@ static void register_builtin_reflection(EngineHost *host)
         { HOST_REFL_FIELD_ROTATION, PROPERTY_FIELD_QUAT, offsetof(Transform3D, rotation), sizeof(Quat) },
         { HOST_REFL_FIELD_SCALE, PROPERTY_FIELD_VEC3, offsetof(Transform3D, scale), sizeof(Vec3) }
     };
-    const ComponentReflectionDesc tf_desc = {
-        HOST_REFL_NAME_TRANSFORM, HOST_REFL_SCHEMA_VER, sizeof(Transform3D), _Alignof(Transform3D),
-        tf_fields, sizeof(tf_fields) / sizeof(tf_fields[HOST_SZ_ZERO])
-    };
+    const ComponentReflectionDesc tf_desc = { HOST_REFL_NAME_TRANSFORM, HOST_REFL_SCHEMA_VER, sizeof(Transform3D), _Alignof(Transform3D), tf_fields, sizeof(tf_fields) / sizeof(tf_fields[HOST_SZ_ZERO]) };
     static const PropertyFieldDesc sp_fields[] = {
         { HOST_REFL_FIELD_SIZE, PROPERTY_FIELD_VEC2, offsetof(Sprite2DComponent, size), sizeof(Vec2) },
         { HOST_REFL_FIELD_COLOR_TINT, PROPERTY_FIELD_VEC4, offsetof(Sprite2DComponent, color_tint), sizeof(Vec4) },
         { HOST_REFL_FIELD_VISIBLE, PROPERTY_FIELD_BOOL, offsetof(Sprite2DComponent, visible), sizeof(bool) }
     };
-    const ComponentReflectionDesc sp_desc = {
-        HOST_REFL_NAME_SPRITE, HOST_REFL_SCHEMA_VER, sizeof(Sprite2DComponent), _Alignof(Sprite2DComponent),
-        sp_fields, sizeof(sp_fields) / sizeof(sp_fields[HOST_SZ_ZERO])
-    };
+    const ComponentReflectionDesc sp_desc = { HOST_REFL_NAME_SPRITE, HOST_REFL_SCHEMA_VER, sizeof(Sprite2DComponent), _Alignof(Sprite2DComponent), sp_fields, sizeof(sp_fields) / sizeof(sp_fields[HOST_SZ_ZERO]) };
     static const PropertyFieldDesc cam_fields[] = {
         { HOST_REFL_FIELD_FOV, PROPERTY_FIELD_FLOAT32, offsetof(CameraComponent, fov_y_degrees), sizeof(float) },
         { HOST_REFL_FIELD_ORTHO, PROPERTY_FIELD_FLOAT32, offsetof(CameraComponent, ortho_size), sizeof(float) }
     };
-    const ComponentReflectionDesc cam_desc = {
-        HOST_REFL_NAME_CAMERA, HOST_REFL_SCHEMA_VER, sizeof(CameraComponent), _Alignof(CameraComponent),
-        cam_fields, sizeof(cam_fields) / sizeof(cam_fields[HOST_SZ_ZERO])
-    };
+    const ComponentReflectionDesc cam_desc = { HOST_REFL_NAME_CAMERA, HOST_REFL_SCHEMA_VER, sizeof(CameraComponent), _Alignof(CameraComponent), cam_fields, sizeof(cam_fields) / sizeof(cam_fields[HOST_SZ_ZERO]) };
     static const PropertyFieldDesc rb2d_fields[] = {
         { HOST_REFL_FIELD_BODY_TYPE, PROPERTY_FIELD_INT32, offsetof(RigidBody2DComponent, type), sizeof(int32_t) },
         { HOST_REFL_FIELD_MASS, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, mass), sizeof(float) },
         { HOST_REFL_FIELD_GRAVITY_SCALE, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, gravity_scale), sizeof(float) },
-        { HOST_REFL_FIELD_LINEAR_VEL, PROPERTY_FIELD_VEC2, offsetof(RigidBody2DComponent, linear_velocity), sizeof(Vec2) }
+        { HOST_REFL_FIELD_LINEAR_VEL, PROPERTY_FIELD_VEC2, offsetof(RigidBody2DComponent, linear_velocity), sizeof(Vec2) },
+        { HOST_REFL_FIELD_IS_PLAYER, PROPERTY_FIELD_BOOL, offsetof(RigidBody2DComponent, is_player), sizeof(bool) },
+        { HOST_REFL_FIELD_IS_ENEMY, PROPERTY_FIELD_BOOL, offsetof(RigidBody2DComponent, is_enemy), sizeof(bool) }
     };
-    const ComponentReflectionDesc rb2d_desc = {
-        HOST_REFL_NAME_RB2D, HOST_REFL_SCHEMA_VER, sizeof(RigidBody2DComponent), _Alignof(RigidBody2DComponent),
-        rb2d_fields, sizeof(rb2d_fields) / sizeof(rb2d_fields[HOST_SZ_ZERO])
-    };
+    const ComponentReflectionDesc rb2d_desc = { HOST_REFL_NAME_RB2D, HOST_REFL_SCHEMA_VER, sizeof(RigidBody2DComponent), _Alignof(RigidBody2DComponent), rb2d_fields, sizeof(rb2d_fields) / sizeof(rb2d_fields[HOST_SZ_ZERO]) };
     static const PropertyFieldDesc col2d_fields[] = {
         { HOST_REFL_FIELD_HALF_EXTENTS, PROPERTY_FIELD_VEC2, offsetof(Collider2DComponent, half_extents), sizeof(Vec2) },
         { HOST_REFL_FIELD_RADIUS, PROPERTY_FIELD_FLOAT32, offsetof(Collider2DComponent, radius), sizeof(float) },
         { HOST_REFL_FIELD_IS_TRIGGER, PROPERTY_FIELD_BOOL, offsetof(Collider2DComponent, is_trigger), sizeof(bool) }
     };
-    const ComponentReflectionDesc col2d_desc = {
-        HOST_REFL_NAME_COL2D, HOST_REFL_SCHEMA_VER, sizeof(Collider2DComponent), _Alignof(Collider2DComponent),
-        col2d_fields, sizeof(col2d_fields) / sizeof(col2d_fields[HOST_SZ_ZERO])
-    };
+    const ComponentReflectionDesc col2d_desc = { HOST_REFL_NAME_COL2D, HOST_REFL_SCHEMA_VER, sizeof(Collider2DComponent), _Alignof(Collider2DComponent), col2d_fields, sizeof(col2d_fields) / sizeof(col2d_fields[HOST_SZ_ZERO]) };
     engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.transform_type, &tf_desc));
     engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.sprite_type, &sp_desc));
     engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.camera_type, &cam_desc));
@@ -179,7 +167,9 @@ EngineResult host_create(const HostConfig *config, Allocator *optional_allocator
         host->has_log_sink = true;
     }
 
-    res = dungeon_game_create(allocator, DUNGEON_GEN_DEFAULT_SEED, &host->dungeon_game);
+    struct timespec ts = {0};
+    uint64_t seed = (!is_headless && timespec_get(&ts, TIME_UTC) != HOST_TIME_FAILURE && ts.tv_nsec > HOST_TIME_FAILURE) ? (uint64_t)ts.tv_nsec : DUNGEON_GEN_DEFAULT_SEED;
+    res = dungeon_game_create(allocator, seed, &host->dungeon_game);
     if (res == ENGINE_RESULT_OK) {
         res = dungeon_view_create(allocator, DUNGEON_VIEW_WIDTH, DUNGEON_VIEW_HEIGHT, &host->dungeon_view);
         if (res == ENGINE_RESULT_OK) {

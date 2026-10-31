@@ -187,10 +187,7 @@ public partial class NodeGraphView : UserControl
         }
     }
 
-    private void OnCanvasMouseUp(object sender, MouseButtonEventArgs e)
-    {
-        _draggedNode = null;
-    }
+    private void OnCanvasMouseUp(object sender, MouseButtonEventArgs e) => _draggedNode = null;
 
     private void RedrawWires()
     {
@@ -198,9 +195,7 @@ public partial class NodeGraphView : UserControl
         foreach (var w in _wires)
         {
             if (_nodes.Contains(w.From) && _nodes.Contains(w.To))
-            {
                 DrawBezier(geom, new Point(w.From.X + 150, w.From.Y + 26 + w.OutPin * 14), new Point(w.To.X, w.To.Y + 26 + w.InPin * 14));
-            }
         }
         WireLayer.Data = geom;
         SyncToSelectedScript();
@@ -208,49 +203,58 @@ public partial class NodeGraphView : UserControl
 
     public void SyncFromEntity(Models.Entity? entity)
     {
-        if (entity?.GetComponent<Models.ScriptComponent>() is { } sc && DataContext is ViewModels.MainViewModel vm && !string.IsNullOrWhiteSpace(sc.ScriptFile))
+        if (entity?.GetComponent<Models.ScriptComponent>() is not { } sc || DataContext is not ViewModels.MainViewModel vm || string.IsNullOrWhiteSpace(sc.ScriptFile)) return;
+        string rel = sc.ScriptFile.Replace("@scripts://", "").Replace("@assets://scripts/", "").TrimStart('/', '\\');
+        string path = System.IO.Path.Combine(vm.WorkspaceRoot, "data", "scripts", rel);
+        if (!System.IO.File.Exists(path) || !path.EndsWith(".bp", StringComparison.OrdinalIgnoreCase)) return;
+        try
         {
-            string rel = sc.ScriptFile.Replace("@scripts://", "").Replace("@assets://scripts/", "").TrimStart('/', '\\');
-            string path = System.IO.Path.Combine(vm.WorkspaceRoot, "data", "scripts", rel);
-            if (System.IO.File.Exists(path) && path.EndsWith(".bp", StringComparison.OrdinalIgnoreCase))
+            using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
+            if (!doc.RootElement.TryGetProperty("nodes", out var nArr) || nArr.ValueKind != System.Text.Json.JsonValueKind.Array) return;
+            _nodes.Clear();
+            _wires.Clear();
+            foreach (var el in nArr.EnumerateArray())
             {
-                try
-                {
-                    using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
-                    if (doc.RootElement.TryGetProperty("nodes", out var nArr) && nArr.ValueKind == System.Text.Json.JsonValueKind.Array)
-                    {
-                        _nodes.Clear(); _wires.Clear();
-                        foreach (var el in nArr.EnumerateArray())
-                            AddNode(el.GetProperty("title").GetString() ?? "Node", Color.FromRgb(59, 130, 246), el.GetProperty("x").GetDouble(), el.GetProperty("y").GetDouble(), ["ExecIn"], ["ExecOut"]);
-                        for (int i = 0; i + 1 < _nodes.Count; i++) _wires.Add((_nodes[i], 0, _nodes[i + 1], 0));
-                        RenderAll();
-                    }
-                }
-                catch { }
+                string title = el.TryGetProperty("title", out var tEl) ? (tEl.GetString() ?? "Node") : "Node";
+                double nx = el.TryGetProperty("x", out var xEl) ? xEl.GetDouble() : 80.0;
+                double ny = el.TryGetProperty("y", out var yEl) ? yEl.GetDouble() : 80.0;
+                AddNode(title, Color.FromRgb(59, 130, 246), nx, ny, ["ExecIn", "Value"], ["ExecOut"]);
             }
+            if (doc.RootElement.TryGetProperty("wires", out var wArr) && wArr.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var w in wArr.EnumerateArray())
+                {
+                    int f = w.TryGetProperty("from", out var fEl) ? fEl.GetInt32() : -1;
+                    int op = w.TryGetProperty("outPin", out var oEl) ? oEl.GetInt32() : 0;
+                    int t = w.TryGetProperty("to", out var tEl2) ? tEl2.GetInt32() : -1;
+                    int ip = w.TryGetProperty("inPin", out var iEl) ? iEl.GetInt32() : 0;
+                    if (f >= 0 && f < _nodes.Count && t >= 0 && t < _nodes.Count) _wires.Add((_nodes[f], op, _nodes[t], ip));
+                }
+            }
+            else for (int i = 0; i + 1 < _nodes.Count; i++) _wires.Add((_nodes[i], 0, _nodes[i + 1], 0));
+            RenderAll();
         }
+        catch { }
     }
 
     private void SyncToSelectedScript()
     {
-        if (DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity is { } entity)
+        if (DataContext is not ViewModels.MainViewModel vm || vm.SelectedEntity is not { } entity) return;
+        if (entity.GetComponent<Models.ScriptComponent>() is { } script)
         {
-            var script = entity.GetComponent<Models.ScriptComponent>();
             string bpName = $"blueprint_{entity.Name.ToLowerInvariant().Replace(' ', '_')}_{_nodes.Count}n_{_wires.Count}w.bp";
-            if (script != null)
+            script.ScriptFile = $"@scripts://{bpName}";
+            try
             {
-                script.ScriptFile = $"@scripts://{bpName}";
-                try
-                {
-                    string dir = System.IO.Path.Combine(vm.WorkspaceRoot, "data", "scripts");
-                    System.IO.Directory.CreateDirectory(dir);
-                    string json = System.Text.Json.JsonSerializer.Serialize(new { entity = entity.Name, nodes = _nodes.Select(n => new { title = n.Title, x = n.X, y = n.Y }), wireCount = _wires.Count });
-                    System.IO.File.WriteAllText(System.IO.Path.Combine(dir, bpName), json);
-                }
-                catch { }
+                string dir = System.IO.Path.Combine(vm.WorkspaceRoot, "data", "scripts");
+                System.IO.Directory.CreateDirectory(dir);
+                var wireList = _wires.Select(w => new { from = _nodes.IndexOf(w.From), outPin = w.OutPin, to = _nodes.IndexOf(w.To), inPin = w.InPin }).Where(w => w.from >= 0 && w.to >= 0).ToList();
+                string json = System.Text.Json.JsonSerializer.Serialize(new { entity = entity.Name, nodes = _nodes.Select(n => new { title = n.Title, x = n.X, y = n.Y }), wires = wireList, wireCount = wireList.Count });
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, bpName), json);
             }
-            HostSyncService.SyncTransform(vm.Host, entity);
+            catch { }
         }
+        HostSyncService.SyncTransform(vm.Host, entity);
     }
 
     private static void DrawBezier(PathGeometry geom, Point start, Point end)
@@ -275,11 +279,7 @@ public partial class NodeGraphView : UserControl
         {
             node.X = x;
             node.Y = 60;
-            if (node.Element != null)
-            {
-                Canvas.SetLeft(node.Element, node.X);
-                Canvas.SetTop(node.Element, node.Y);
-            }
+            if (node.Element != null) { Canvas.SetLeft(node.Element, node.X); Canvas.SetTop(node.Element, node.Y); }
             x += 180;
         }
         RedrawWires();

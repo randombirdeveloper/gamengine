@@ -176,25 +176,32 @@ public static class ProjectService
         string cfgDir = Path.Combine(projectRoot, "data", "configs");
         Directory.CreateDirectory(cfgDir);
 
-        File.WriteAllText(Path.Combine(cfgDir, "engine.cfg"),
-            $"window_title = {manifest.ProjectName}\nwindow_width = {manifest.WindowWidth}\nwindow_height = {manifest.WindowHeight}\ntarget_fps = {manifest.TargetFps}\nfixed_dt_ms = 16\nfullscreen = false\nvsync = true\ndefault_locale = {manifest.DefaultLocale}\ngame_module = {manifest.GameModule}\nstart_scene = {manifest.StartScene}\n");
+        string startUri = (manifest.StartScene ?? "main.scene").StartsWith("@scenes://", StringComparison.OrdinalIgnoreCase)
+            ? manifest.StartScene!
+            : $"@scenes://{(manifest.StartScene ?? "main.scene").TrimStart('/', '\\')}";
+
+        WriteIfMissing(Path.Combine(cfgDir, "engine.cfg"),
+            $"[engine.loop]\ntarget_tick_hz = {(manifest.TargetFps > 0 ? manifest.TargetFps : 60)}.0\nmax_frame_delta_clamp_seconds = 0.25\nmax_fixed_steps_per_frame = 8\ndefault_time_scale = 1.0\ninitial_scene_uri = \"{startUri}\"\n\n[engine.localization]\nstartup_locale = \"{manifest.DefaultLocale}\"\nfallback_locale = \"en-US\"\nlocale_manifest_uri = \"@locales://locale_manifest.cfg\"\n");
 
         WriteIfMissing(Path.Combine(cfgDir, "memory.cfg"),
-            "permanent_arena_bytes = 67108864\nframe_arena_bytes = 16777216\nasset_pool_bytes = 134217728\n");
+            "[memory.arenas]\nframe_arena_capacity_bytes = 8388608\nsubsystem_pool_capacity_bytes = 33554432\n\n[memory.telemetry]\ntrack_allocations = true\nfail_on_shutdown_leak = true\n");
         WriteIfMissing(Path.Combine(cfgDir, "physics.cfg"),
-            "gravity_x = 0.0\ngravity_y = -980.0\ngravity_z = 0.0\nvelocity_iterations = 8\nposition_iterations = 3\n");
+            "[physics.world_2d]\ngravity_x = 0.0\ngravity_y = -9.81\ngravity_z = 0.0\nvelocity_iterations = 8\nposition_iterations = 3\nspatial_hash_cell_size = 2.0\n");
         WriteIfMissing(Path.Combine(cfgDir, "audio.cfg"),
-            "sample_rate = 48000\nchannels = 2\nmaster_volume = 0.85\nmusic_volume = 0.75\nsfx_volume = 0.90\n");
+            "[audio.device]\nsample_rate_hz = 48000\noutput_channels = 2\nmix_chunk_frames = 1024\nmax_active_voices = 64\n\n[audio.buses]\nmaster_gain = 1.0\nmusic_gain = 0.8\nsfx_gain = 0.9\nvoice_gain = 1.0\nui_gain = 0.85\n\n[audio.spatial_3d]\nmin_attenuation_distance = 1.5\nmax_attenuation_distance = 45.0\nrolloff_factor = 1.0\ndefault_2d_listener_z_offset = 5.0\n");
         WriteIfMissing(Path.Combine(cfgDir, "renderer.cfg"),
-            "clear_r = 0.08\nclear_g = 0.09\nclear_b = 0.12\nclear_a = 1.0\nmax_sprites_per_batch = 4096\n");
+            $"[renderer.window]\nwidth_pixels = {manifest.WindowWidth}\nheight_pixels = {manifest.WindowHeight}\nvsync_enabled = true\nresizable = true\ntitle_locale_key = \"app.window.title\"\n\n[renderer.camera_defaults]\ndefault_projection_mode = \"orthographic\"\northo_vertical_extent = 10.0\n");
         WriteIfMissing(Path.Combine(cfgDir, "input_bindings.cfg"),
-            "move_left = A\nmove_right = D\nmove_up = W\nmove_down = S\njump = Space\nattack = MouseLeft\ninteract = E\n");
+            "[actions]\nmove_up = \"KEY_W\"\nmove_down = \"KEY_S\"\nmove_left = \"KEY_A\"\nmove_right = \"KEY_D\"\njump = \"KEY_SPACE\"\ninteract = \"KEY_E\"\npause = \"KEY_ESCAPE\"\n");
 
         string locDir = Path.Combine(projectRoot, "data", "locales");
         Directory.CreateDirectory(locDir);
-        WriteIfMissing(Path.Combine(locDir, "locale_manifest.cfg"), "default_locale = tr-TR\navailable_locales = tr-TR,en-US\n");
-        WriteIfMissing(Path.Combine(locDir, "tr-TR.loc"), $"1 = {manifest.ProjectName}\n2 = Oyna\n3 = Ayarlar\n4 = Cikis\n");
-        WriteIfMissing(Path.Combine(locDir, "en-US.loc"), $"1 = {manifest.ProjectName}\n2 = Play\n3 = Settings\n4 = Exit\n");
+        WriteIfMissing(Path.Combine(locDir, "locale_manifest.cfg"),
+            "[locales.registry]\ndefault_locale = \"tr-TR\"\nfallback_locale = \"en-US\"\nsupported_count = 2\n\n[locales.tr_TR]\ncode = \"tr-TR\"\ndisplay_name = \"Türkçe\"\nplural_rule = \"ONE_OTHER\"\ncatalog_uri = \"@locales://tr-TR.loc\"\n\n[locales.en_US]\ncode = \"en-US\"\ndisplay_name = \"English (US)\"\nplural_rule = \"ONE_OTHER\"\ncatalog_uri = \"@locales://en-US.loc\"\n");
+        WriteIfMissing(Path.Combine(locDir, "tr-TR.loc"),
+            $"[app.window]\ntitle = \"{manifest.ProjectName}\"\n\n[ui.menu]\nstart_game = \"Oyunu Başlat\"\nsettings = \"Ayarlar\"\nquit = \"Çıkış\"\n");
+        WriteIfMissing(Path.Combine(locDir, "en-US.loc"),
+            $"[app.window]\ntitle = \"{manifest.ProjectName}\"\n\n[ui.menu]\nstart_game = \"Start Game\"\nsettings = \"Settings\"\nquit = \"Quit\"\n");
     }
 
     private static void ScaffoldDefaultScriptsAndPrefabs(string projectRoot)

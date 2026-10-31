@@ -76,6 +76,12 @@ static bool find_key(const char *block, size_t block_len, const char *key, size_
     return false;
 }
 
+static bool has_key(const char *block, size_t block_len, const char *key)
+{
+    size_t s = DUNGEON_SCENE_ZERO_SZ, l = DUNGEON_SCENE_ZERO_SZ;
+    return find_key(block, block_len, key, &s, &l) && (l > DUNGEON_SCENE_ZERO_SZ);
+}
+
 static float find_float_or(const char *block, size_t block_len, const char *key, float fallback)
 {
     size_t s = DUNGEON_SCENE_ZERO_SZ, l = DUNGEON_SCENE_ZERO_SZ;
@@ -113,22 +119,33 @@ static uint32_t identify_enemy_type(const char *block, size_t block_len)
     return DUNGEON_ENEMY_TYPE_GOBLIN;
 }
 
+static bool is_player_block(const char *b, size_t blen)
+{
+    return key_has_substr(b, blen, DUNGEON_SCENE_KEY_TAG, DUNGEON_SCENE_KEY_PLAYER) || key_has_substr(b, blen, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_PLAYER) ||
+           key_has_substr(b, blen, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_HERO) || key_has_substr(b, blen, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_MARIO);
+}
+
+static bool is_enemy_block(const char *b, size_t blen)
+{
+    return has_key(b, blen, DUNGEON_SCENE_KEY_ENEMY_TYPE) || key_has_substr(b, blen, DUNGEON_SCENE_KEY_TAG, DUNGEON_SCENE_KEY_ENEMY) ||
+           key_has_substr(b, blen, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_STR_ENEMY_PREFIX) || key_has_substr(b, blen, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_STR_BOSS_PREFIX) ||
+           key_has_substr(b, blen, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_GOOMBA);
+}
+
 static void apply_entity_block(DungeonGame *game, const char *block, size_t block_len)
 {
-    size_t et_s = DUNGEON_SCENE_ZERO_SZ, et_l = DUNGEON_SCENE_ZERO_SZ;
-    bool has_etype = find_key(block, block_len, DUNGEON_SCENE_KEY_ENEMY_TYPE, &et_s, &et_l) && (et_l > DUNGEON_SCENE_ZERO_SZ);
     float px = find_float_or(block, block_len, DUNGEON_SCENE_KEY_POS_X, DUNGEON_SCENE_ZERO_F32);
     float py = find_float_or(block, block_len, DUNGEON_SCENE_KEY_POS_Y, DUNGEON_SCENE_ZERO_F32);
     float cw = find_float_or(block, block_len, DUNGEON_SCENE_KEY_COL_W, DUNGEON_SCENE_ZERO_F32);
     float ch = find_float_or(block, block_len, DUNGEON_SCENE_KEY_COL_H, DUNGEON_SCENE_ZERO_F32);
     float wx = clamp_world_coord(DUNGEON_SCENE_CENTER_X + px), wy = clamp_world_coord(DUNGEON_SCENE_CENTER_Y - py);
-    if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_HERO) || key_has_substr(block, block_len, DUNGEON_SCENE_KEY_TAG, DUNGEON_SCENE_KEY_PLAYER)) {
+    if (is_player_block(block, block_len)) {
         engine_result_ignore(dungeon_player_init(&game->player, vec3_create(wx, wy, DUNGEON_SCENE_ZERO_F32)));
         game->player.health = DUNGEON_SCENE_DEFAULT_HP;
         game->player.max_health = DUNGEON_SCENE_DEFAULT_HP;
         return;
     }
-    if (has_etype || key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_STR_ENEMY_PREFIX) || key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_STR_BOSS_PREFIX)) {
+    if (is_enemy_block(block, block_len)) {
         uint32_t spawn_idx = DUNGEON_SCENE_U32_ZERO;
         if (dungeon_enemy_spawn(&game->enemies, vec3_create(wx, wy, DUNGEON_SCENE_ZERO_F32), identify_enemy_type(block, block_len), &spawn_idx) == ENGINE_RESULT_OK) { game->enemies.enemies[spawn_idx].is_alive = true; }
         return;
@@ -141,7 +158,7 @@ static void apply_entity_block(DungeonGame *game, const char *block, size_t bloc
     if (dungeon_matrix_world_to_tile(wx, wy, &tx, &ty) != ENGINE_RESULT_OK) { return; }
     if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_CHEST)) { engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_CHEST)); }
     else if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_PORTAL) || key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_EXIT)) { engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_EXIT)); }
-    else if (find_key(block, block_len, DUNGEON_SCENE_KEY_WALL_HP, &et_s, &et_l) || key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_SECRET)) { engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_DOOR)); }
+    else if (has_key(block, block_len, DUNGEON_SCENE_KEY_WALL_HP) || key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_SECRET)) { engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_DOOR)); }
     else if (key_has_substr(block, block_len, DUNGEON_SCENE_KEY_NAME, DUNGEON_SCENE_KEY_WALL)) {
         if (cw > DUNGEON_SCENE_ZERO_F32 && ch > DUNGEON_SCENE_ZERO_F32) { fill_world_rect(&game->matrix, wx - (cw * DUNGEON_SCENE_HALF_FACTOR), wy - (ch * DUNGEON_SCENE_HALF_FACTOR), wx + (cw * DUNGEON_SCENE_HALF_FACTOR), wy + (ch * DUNGEON_SCENE_HALF_FACTOR), DUNGEON_TILE_WALL); }
         else { engine_result_ignore(dungeon_matrix_set(&game->matrix, tx, ty, DUNGEON_TILE_WALL)); }
@@ -165,12 +182,12 @@ static void spawn_ecs_entity_block(EcsWorld *ecs, ComponentTypeId tf_t, Componen
     tf.scale = vec3_create(find_float_or(b, blen, DUNGEON_SCENE_KEY_SCALE_X, DUNGEON_SCENE_ONE_F32), find_float_or(b, blen, DUNGEON_SCENE_KEY_SCALE_Y, DUNGEON_SCENE_ONE_F32), find_float_or(b, blen, DUNGEON_SCENE_KEY_SCALE_Z, DUNGEON_SCENE_ONE_F32));
     engine_result_ignore(ecs_world_attach(ecs, id, tf_t, &tf));
     float cw = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_W, DUNGEON_SCENE_ZERO_F32), ch = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_H, DUNGEON_SCENE_ZERO_F32);
-    size_t cs = DUNGEON_SCENE_ZERO_SZ, cl = DUNGEON_SCENE_ZERO_SZ, ts = DUNGEON_SCENE_ZERO_SZ, tl = DUNGEON_SCENE_ZERO_SZ;
-    bool has_color = find_key(b, blen, DUNGEON_SCENE_KEY_SPRITE_COLOR, &cs, &cl), has_tex = find_key(b, blen, DUNGEON_SCENE_KEY_TEX_PATH, &ts, &tl);
+    size_t cs = DUNGEON_SCENE_ZERO_SZ, cl = DUNGEON_SCENE_ZERO_SZ;
+    bool has_color = find_key(b, blen, DUNGEON_SCENE_KEY_SPRITE_COLOR, &cs, &cl);
     if (sp_t != ECS_INVALID_COMPONENT_TYPE_ID) {
         Sprite2DComponent sp = {0};
         engine_result_ignore(sprite_component_init(&sp));
-        sp.visible = (has_color || has_tex || cw > DUNGEON_SCENE_ZERO_F32);
+        sp.visible = (has_color || has_key(b, blen, DUNGEON_SCENE_KEY_TEX_PATH) || cw > DUNGEON_SCENE_ZERO_F32);
         sp.size = vec2_create(cw > DUNGEON_SCENE_ZERO_F32 ? cw : (DUNGEON_SCENE_DEFAULT_SPRITE_DIM * tf.scale.x), ch > DUNGEON_SCENE_ZERO_F32 ? ch : (DUNGEON_SCENE_DEFAULT_SPRITE_DIM * tf.scale.y));
         if (has_color && cl == DUNGEON_SCENE_HEX_COLOR_LEN && b[cs] == DUNGEON_SCENE_CHAR_HASH) {
             uint32_t r = (hex_digit_val(b[cs + DUNGEON_SCENE_U32_ONE]) * DUNGEON_SCENE_HEX_BASE) + hex_digit_val(b[cs + DUNGEON_SCENE_U32_TWO]);
@@ -181,36 +198,22 @@ static void spawn_ecs_entity_block(EcsWorld *ecs, ComponentTypeId tf_t, Componen
         engine_result_ignore(ecs_world_attach(ecs, id, sp_t, &sp));
     }
     ComponentTypeId rb_t = find_comp_id(ecs, DUNGEON_SCENE_COMP_RB2D);
-    if (rb_t != ECS_INVALID_COMPONENT_TYPE_ID && find_key(b, blen, DUNGEON_SCENE_KEY_RB_TYPE, &cs, &cl)) {
-        RigidBody2DComponent rb = {0};
-        rb.type = key_has_substr(b, blen, DUNGEON_SCENE_KEY_RB_TYPE, DUNGEON_SCENE_VAL_DYNAMIC) ? BODY_TYPE_2D_DYNAMIC : (key_has_substr(b, blen, DUNGEON_SCENE_KEY_RB_TYPE, DUNGEON_SCENE_VAL_KINEMATIC) ? BODY_TYPE_2D_KINEMATIC : BODY_TYPE_2D_STATIC);
-        rb.mass = find_float_or(b, blen, DUNGEON_SCENE_KEY_MASS, DUNGEON_SCENE_ONE_F32);
-        rb.inv_mass = (rb.type == BODY_TYPE_2D_DYNAMIC && rb.mass > DUNGEON_SCENE_ZERO_F32) ? (DUNGEON_SCENE_ONE_F32 / rb.mass) : DUNGEON_SCENE_ZERO_F32;
-        rb.gravity_scale = find_float_or(b, blen, DUNGEON_SCENE_KEY_GRAV_SCALE, DUNGEON_SCENE_ONE_F32);
-        rb.fixed_rotation = true;
-        rb.is_awake = true;
-        rb.entity = id;
+    if (rb_t != ECS_INVALID_COMPONENT_TYPE_ID && has_key(b, blen, DUNGEON_SCENE_KEY_RB_TYPE)) {
+        BodyType2D btype = key_has_substr(b, blen, DUNGEON_SCENE_KEY_RB_TYPE, DUNGEON_SCENE_VAL_DYNAMIC) ? BODY_TYPE_2D_DYNAMIC : (key_has_substr(b, blen, DUNGEON_SCENE_KEY_RB_TYPE, DUNGEON_SCENE_VAL_KINEMATIC) ? BODY_TYPE_2D_KINEMATIC : BODY_TYPE_2D_STATIC);
+        float mass = find_float_or(b, blen, DUNGEON_SCENE_KEY_MASS, DUNGEON_SCENE_ONE_F32);
+        bool is_plr = is_player_block(b, blen);
+        RigidBody2DComponent rb = { .type = btype, .mass = mass, .inv_mass = (btype == BODY_TYPE_2D_DYNAMIC && mass > DUNGEON_SCENE_ZERO_F32) ? (DUNGEON_SCENE_ONE_F32 / mass) : DUNGEON_SCENE_ZERO_F32, .gravity_scale = find_float_or(b, blen, DUNGEON_SCENE_KEY_GRAV_SCALE, DUNGEON_SCENE_ONE_F32), .fixed_rotation = true, .is_awake = true, .is_player = is_plr, .is_enemy = !is_plr && is_enemy_block(b, blen), .entity = id };
         engine_result_ignore(ecs_world_attach(ecs, id, rb_t, &rb));
     }
     ComponentTypeId col_t = find_comp_id(ecs, DUNGEON_SCENE_COMP_COL2D);
     if (col_t != ECS_INVALID_COMPONENT_TYPE_ID && cw > DUNGEON_SCENE_ZERO_F32 && ch > DUNGEON_SCENE_ZERO_F32) {
-        Collider2DComponent col = {0};
-        col.is_trigger = key_has_substr(b, blen, DUNGEON_SCENE_KEY_IS_TRIGGER, DUNGEON_SCENE_VAL_TRUE);
-        col.shape_type = key_has_substr(b, blen, DUNGEON_SCENE_KEY_COL_SHAPE, DUNGEON_SCENE_VAL_CIRCLE) ? COLLIDER_SHAPE_2D_CIRCLE : COLLIDER_SHAPE_2D_BOX;
-        col.radius = cw * DUNGEON_SCENE_HALF_FACTOR;
-        col.half_extents = vec2_create(cw * DUNGEON_SCENE_HALF_FACTOR, ch * DUNGEON_SCENE_HALF_FACTOR);
+        Collider2DComponent col = { .shape_type = key_has_substr(b, blen, DUNGEON_SCENE_KEY_COL_SHAPE, DUNGEON_SCENE_VAL_CIRCLE) ? COLLIDER_SHAPE_2D_CIRCLE : COLLIDER_SHAPE_2D_BOX, .is_trigger = key_has_substr(b, blen, DUNGEON_SCENE_KEY_IS_TRIGGER, DUNGEON_SCENE_VAL_TRUE), .radius = cw * DUNGEON_SCENE_HALF_FACTOR, .half_extents = vec2_create(cw * DUNGEON_SCENE_HALF_FACTOR, ch * DUNGEON_SCENE_HALF_FACTOR) };
         engine_result_ignore(ecs_world_attach(ecs, id, col_t, &col));
     }
     ComponentTypeId cam_t = find_comp_id(ecs, DUNGEON_SCENE_COMP_CAMERA);
-    if (cam_t != ECS_INVALID_COMPONENT_TYPE_ID && find_key(b, blen, DUNGEON_SCENE_KEY_CAM_PROJ, &cs, &cl)) {
-        CameraComponent cam = {0};
-        cam.projection_type = key_has_substr(b, blen, DUNGEON_SCENE_KEY_CAM_PROJ, DUNGEON_SCENE_VAL_PERSPECTIVE) ? CAMERA_PROJECTION_PERSPECTIVE : CAMERA_PROJECTION_ORTHOGRAPHIC;
-        cam.fov_y_degrees = find_float_or(b, blen, DUNGEON_SCENE_KEY_CAM_FOV, CAMERA_DEFAULT_FOV_Y_DEGREES);
-        cam.ortho_size = cam.fov_y_degrees;
-        cam.aspect_ratio = CAMERA_DEFAULT_ASPECT_RATIO;
-        cam.near_clip = CAMERA_DEFAULT_NEAR_CLIP;
-        cam.far_clip = CAMERA_DEFAULT_FAR_CLIP;
-        cam.is_active = true;
+    if (cam_t != ECS_INVALID_COMPONENT_TYPE_ID && has_key(b, blen, DUNGEON_SCENE_KEY_CAM_PROJ)) {
+        float fov = find_float_or(b, blen, DUNGEON_SCENE_KEY_CAM_FOV, CAMERA_DEFAULT_FOV_Y_DEGREES);
+        CameraComponent cam = { .projection_type = key_has_substr(b, blen, DUNGEON_SCENE_KEY_CAM_PROJ, DUNGEON_SCENE_VAL_PERSPECTIVE) ? CAMERA_PROJECTION_PERSPECTIVE : CAMERA_PROJECTION_ORTHOGRAPHIC, .fov_y_degrees = fov, .ortho_size = fov, .aspect_ratio = CAMERA_DEFAULT_ASPECT_RATIO, .near_clip = CAMERA_DEFAULT_NEAR_CLIP, .far_clip = CAMERA_DEFAULT_FAR_CLIP, .is_active = true };
         engine_result_ignore(ecs_world_attach(ecs, id, cam_t, &cam));
     }
 }
@@ -219,29 +222,18 @@ static void iterate_entity_blocks(const char *json_text, size_t text_length, Dun
 {
     size_t idx = DUNGEON_SCENE_ZERO_SZ;
     while (idx < text_length && json_text[idx] != DUNGEON_SCENE_CHAR_BRACKET_OPEN) { idx += DUNGEON_SCENE_STEP_SZ; }
-    if (idx >= text_length) { return; }
-    size_t bdepth = (size_t)DUNGEON_SCENE_U32_ONE;
-    idx += DUNGEON_SCENE_STEP_SZ;
-    while (idx < text_length && bdepth > DUNGEON_SCENE_ZERO_SZ) {
-        if (json_text[idx] == DUNGEON_SCENE_CHAR_BRACKET_OPEN) {
-            bdepth += DUNGEON_SCENE_STEP_SZ;
-            idx += DUNGEON_SCENE_STEP_SZ;
-        } else if (json_text[idx] == DUNGEON_SCENE_CHAR_BRACKET_CLOSE) {
-            bdepth -= DUNGEON_SCENE_STEP_SZ;
-            idx += DUNGEON_SCENE_STEP_SZ;
-        } else if (json_text[idx] == DUNGEON_SCENE_CHAR_BRACE_OPEN) {
-            size_t bstart = idx, depth = (size_t)DUNGEON_SCENE_U32_ONE;
-            idx += DUNGEON_SCENE_STEP_SZ;
-            while (idx < text_length && depth > DUNGEON_SCENE_ZERO_SZ) {
-                if (json_text[idx] == DUNGEON_SCENE_CHAR_BRACE_OPEN) { depth += DUNGEON_SCENE_STEP_SZ; }
-                else if (json_text[idx] == DUNGEON_SCENE_CHAR_BRACE_CLOSE) { depth -= DUNGEON_SCENE_STEP_SZ; }
-                idx += DUNGEON_SCENE_STEP_SZ;
-            }
-            if (depth == DUNGEON_SCENE_ZERO_SZ) {
-                if (game != NULL) { apply_entity_block(game, json_text + bstart, idx - bstart); }
-                if (ecs != NULL) { spawn_ecs_entity_block(ecs, tf_t, sp_t, json_text + bstart, idx - bstart); }
-            }
-        } else { idx += DUNGEON_SCENE_STEP_SZ; }
+    for (idx += DUNGEON_SCENE_STEP_SZ; idx < text_length && json_text[idx] != DUNGEON_SCENE_CHAR_BRACKET_CLOSE; idx += DUNGEON_SCENE_STEP_SZ) {
+        if (json_text[idx] != DUNGEON_SCENE_CHAR_BRACE_OPEN) { continue; }
+        size_t bstart = idx, depth = (size_t)DUNGEON_SCENE_U32_ONE;
+        for (idx += DUNGEON_SCENE_STEP_SZ; idx < text_length && depth > DUNGEON_SCENE_ZERO_SZ; idx += DUNGEON_SCENE_STEP_SZ) {
+            if (json_text[idx] == DUNGEON_SCENE_CHAR_BRACE_OPEN) { depth += DUNGEON_SCENE_STEP_SZ; }
+            else if (json_text[idx] == DUNGEON_SCENE_CHAR_BRACE_CLOSE) { depth -= DUNGEON_SCENE_STEP_SZ; }
+        }
+        if (depth == DUNGEON_SCENE_ZERO_SZ) {
+            if (game != NULL) { apply_entity_block(game, json_text + bstart, idx - bstart); }
+            if (ecs != NULL) { spawn_ecs_entity_block(ecs, tf_t, sp_t, json_text + bstart, idx - bstart); }
+            idx -= DUNGEON_SCENE_STEP_SZ;
+        }
     }
 }
 
@@ -286,6 +278,7 @@ EngineResult dungeon_scene_bridge_load_ecs_vfs(EcsWorld *ecs, ComponentTypeId tr
     engine_result_ignore(allocator_free(scratch_allocator, buffer, size));
     return res;
 }
+
 EngineResult dungeon_scene_bridge_load_vfs(DungeonGame *game, const VfsContext *vfs, StringView uri, Allocator *scratch_allocator)
 {
     if (game == NULL || vfs == NULL || scratch_allocator == NULL || uri.length_bytes == DUNGEON_SCENE_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }

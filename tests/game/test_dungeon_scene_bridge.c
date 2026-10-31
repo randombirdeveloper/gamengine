@@ -70,6 +70,8 @@ static void test_bridge_populate_ecs(TestCaseContext *ctx)
     if (rb != NULL) {
         TEST_CHECK_U32_EQ(ctx, (uint32_t)rb->type, (uint32_t)BODY_TYPE_2D_DYNAMIC);
         TEST_CHECK_FLOAT_NEAR(ctx, rb->mass, TEST_BRIDGE_HERO_MASS, TEST_BRIDGE_EPSILON);
+        TEST_CHECK_TRUE(ctx, rb->is_player);
+        TEST_CHECK_FALSE(ctx, rb->is_enemy);
     }
     if (col != NULL) {
         TEST_CHECK_U32_EQ(ctx, (uint32_t)col->shape_type, (uint32_t)COLLIDER_SHAPE_2D_BOX);

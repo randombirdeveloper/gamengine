@@ -38,6 +38,7 @@ public partial class AudioMixerView : UserControl
         InitializeComponent();
         Loaded += (_, _) =>
         {
+            LoadMixerFromAudioConfig();
             BuildChannelStrips();
             DrawRolloffCurve();
             _timer.Interval = TimeSpan.FromMilliseconds(50);
@@ -45,6 +46,31 @@ public partial class AudioMixerView : UserControl
             _timer.Start();
         };
         Unloaded += (_, _) => _timer.Stop();
+    }
+
+    private void LoadMixerFromAudioConfig()
+    {
+        if (ViewModel == null || string.IsNullOrEmpty(ViewModel.WorkspaceRoot)) return;
+        try
+        {
+            string cfgPath = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "configs", "audio.cfg");
+            if (!System.IO.File.Exists(cfgPath)) return;
+            foreach (string raw in System.IO.File.ReadAllLines(cfgPath))
+            {
+                string line = raw.Trim();
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                string key = line[..eq].Trim();
+                if (!double.TryParse(line[(eq + 1)..].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double gain)) continue;
+                int idx = key switch { "master_gain" => 0, "music_gain" => 1, "sfx_gain" => 2, "voice_gain" => 3, "ui_gain" => 4, _ => -1 };
+                if (idx >= 0 && idx < _channels.Count)
+                {
+                    _channels[idx].IsMuted = gain <= 0.0005;
+                    _channels[idx].VolumeDb = gain <= 0.0005 ? -60.0 : Math.Clamp(20.0 * Math.Log10(gain), -60.0, 6.0);
+                }
+            }
+        }
+        catch { }
     }
 
     private void BuildChannelStrips()
@@ -108,7 +134,7 @@ public partial class AudioMixerView : UserControl
             sp.Children.Add(txtDb);
 
             var btnRow = new UniformGrid { Columns = 2, Margin = new Thickness(0, 4, 0, 0) };
-            var btnMute = new Button { Content = "M", Background = new SolidColorBrush(Color.FromRgb(50, 50, 50)), Foreground = Brushes.White, Margin = new Thickness(1) };
+            var btnMute = new Button { Content = "M", Background = ch.IsMuted ? new SolidColorBrush(Color.FromRgb(239, 68, 68)) : new SolidColorBrush(Color.FromRgb(50, 50, 50)), Foreground = Brushes.White, Margin = new Thickness(1) };
             btnMute.Click += (_, _) =>
             {
                 ch.IsMuted = !ch.IsMuted;
@@ -139,13 +165,14 @@ public partial class AudioMixerView : UserControl
             if (!System.IO.File.Exists(cfgPath)) return;
             static double DbToGain(MixerChannelState c) => c.IsMuted ? 0.0 : Math.Clamp(Math.Pow(10.0, c.VolumeDb / 20.0), 0.0, 2.0);
             string[] lines = [
-                "[audio.device]", "sample_rate_hz = 48000", "channels = 2", "buffer_frames = 1024", "",
-                "[audio.mixer]",
+                "[audio.device]", "sample_rate_hz = 48000", "output_channels = 2", "mix_chunk_frames = 1024", "max_active_voices = 64", "",
+                "[audio.buses]",
                 $"master_gain = {DbToGain(_channels[0]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
                 $"music_gain = {DbToGain(_channels[1]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
                 $"sfx_gain = {DbToGain(_channels[2]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
+                $"voice_gain = {DbToGain(_channels[3]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
                 $"ui_gain = {DbToGain(_channels[4]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}", "",
-                "[audio.spatial]", "doppler_factor = 1.0", "speed_of_sound = 343.3", "max_attenuation_distance = 100.0"
+                "[audio.spatial_3d]", "min_attenuation_distance = 1.5", "max_attenuation_distance = 45.0", "rolloff_factor = 1.0", "default_2d_listener_z_offset = 5.0"
             ];
             System.IO.File.WriteAllLines(cfgPath, lines);
         }

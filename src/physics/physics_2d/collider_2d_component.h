@@ -23,6 +23,8 @@ typedef struct RigidBody2DComponent {
     float gravity_scale;
     bool fixed_rotation;
     bool is_awake;
+    bool is_player;
+    bool is_enemy;
     EntityId entity;
 } RigidBody2DComponent;
 

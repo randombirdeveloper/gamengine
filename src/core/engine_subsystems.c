@@ -1,5 +1,6 @@
 #include "core/engine_subsystems.h"
 #include <string.h>
+#include "core/core_defs.h"
 #include "math/transform3d.h"
 #include "physics/physics_2d/collider_2d_component.h"
 #include "physics/physics_3d/collider_3d_component.h"
@@ -119,4 +120,158 @@ EngineResult engine_subsystems_cleanup(
     sub->is_initialized = false;
     sub->allocator = NULL;
     return ENGINE_RESULT_OK;
+}
+
+void engine_subsystems_step_2d_player(
+    EngineSubsystems *sub,
+    float move_x,
+    float move_y,
+    bool jump,
+    float dt)
+{
+    if (sub == NULL || !sub->has_ecs) {
+        return;
+    }
+    sub->world2d.gravity.y = ENGINE_SUBSYSTEMS_PIXEL_GRAVITY_Y;
+    EcsWorld *w = &sub->ecs;
+    RigidBody2DComponent *player_rb = NULL;
+    RigidBody2DComponent *fallback_rb = NULL;
+    for (size_t i = INDEX_FIRST; i < w->entity_pool.capacity; i += INDEX_STEP) {
+        if (w->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
+            continue;
+        }
+        EntityId id = { .index = (uint32_t)i, .generation = w->entity_pool.generations[i] };
+        RigidBody2DComponent *rb = (RigidBody2DComponent *)ecs_world_get_mut(w, id, sub->rb2d_type);
+        if (rb == NULL || rb->type != BODY_TYPE_2D_DYNAMIC) {
+            continue;
+        }
+        if (rb->is_player && player_rb == NULL) {
+            player_rb = rb;
+        } else if (!rb->is_enemy && fallback_rb == NULL) {
+            fallback_rb = rb;
+        } else if (rb->is_enemy && rb->linear_velocity.x == ENGINE_SUBSYSTEMS_GRAVITY_ZERO) {
+            rb->linear_velocity.x = -ENGINE_SUBSYSTEMS_PLAYER_MOVE_SPEED * ENGINE_SUBSYSTEMS_HALF_SCALE;
+        }
+    }
+    RigidBody2DComponent *active_rb = (player_rb != NULL) ? player_rb : fallback_rb;
+    if (active_rb != NULL) {
+        active_rb->linear_velocity.x = move_x * ENGINE_SUBSYSTEMS_PLAYER_MOVE_SPEED;
+        if (jump &&
+            active_rb->linear_velocity.y >= -ENGINE_SUBSYSTEMS_JUMP_VEL_THRESHOLD &&
+            active_rb->linear_velocity.y <= ENGINE_SUBSYSTEMS_JUMP_VEL_THRESHOLD) {
+            active_rb->linear_velocity.y = ENGINE_SUBSYSTEMS_PLAYER_JUMP_SPEED;
+        }
+        return;
+    }
+    if (move_x == ENGINE_SUBSYSTEMS_GRAVITY_ZERO && move_y == ENGINE_SUBSYSTEMS_GRAVITY_ZERO) {
+        return;
+    }
+    for (size_t i = INDEX_FIRST; i < w->entity_pool.capacity; i += INDEX_STEP) {
+        if (w->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
+            continue;
+        }
+        EntityId id = { .index = (uint32_t)i, .generation = w->entity_pool.generations[i] };
+        if (ecs_world_has(w, id, sub->camera_type)) {
+            continue;
+        }
+        Transform3D *tf = (Transform3D *)ecs_world_get_mut(w, id, sub->transform_type);
+        if (tf != NULL) {
+            tf->position.x += move_x * ENGINE_SUBSYSTEMS_PLAYER_MOVE_SPEED * dt;
+            tf->position.y += move_y * ENGINE_SUBSYSTEMS_PLAYER_MOVE_SPEED * dt;
+            break;
+        }
+    }
+}
+
+bool engine_subsystems_find_player_x(
+    const EngineSubsystems *sub,
+    float *out_player_x)
+{
+    if (sub == NULL || !sub->has_ecs || out_player_x == NULL) {
+        return false;
+    }
+    const EcsWorld *w = &sub->ecs;
+    bool has_fallback = false;
+    float fallback_x = ENGINE_SUBSYSTEMS_GRAVITY_ZERO;
+    for (size_t i = INDEX_FIRST; i < w->entity_pool.capacity; i += INDEX_STEP) {
+        if (w->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
+            continue;
+        }
+        EntityId id = { .index = (uint32_t)i, .generation = w->entity_pool.generations[i] };
+        const RigidBody2DComponent *rb = (const RigidBody2DComponent *)ecs_world_get(w, id, sub->rb2d_type);
+        const Transform3D *tf = (const Transform3D *)ecs_world_get(w, id, sub->transform_type);
+        if (rb == NULL || rb->type != BODY_TYPE_2D_DYNAMIC || tf == NULL) {
+            continue;
+        }
+        if (rb->is_player) {
+            *out_player_x = tf->position.x;
+            return true;
+        }
+        if (!rb->is_enemy && !has_fallback) {
+            fallback_x = tf->position.x;
+            has_fallback = true;
+        }
+    }
+    if (has_fallback) {
+        *out_player_x = fallback_x;
+    }
+    return has_fallback;
+}
+
+void engine_subsystems_render_2d_frame(
+    const EngineSubsystems *sub,
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height)
+{
+    if (sub == NULL || !sub->has_ecs || pixels == NULL || width == U32_ZERO || height == U32_ZERO) {
+        return;
+    }
+    for (uint32_t i = U32_ZERO; i < width * height; i += U32_ONE) {
+        pixels[i] = ENGINE_SUBSYSTEMS_BG_COLOR;
+    }
+    float cam_x = ENGINE_SUBSYSTEMS_GRAVITY_ZERO;
+    (void)engine_subsystems_find_player_x(sub, &cam_x);
+    const EcsWorld *world = &sub->ecs;
+    for (size_t i = INDEX_FIRST; i < world->entity_pool.capacity; i += INDEX_STEP) {
+        if (world->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
+            continue;
+        }
+        EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
+        const Transform3D *tf = (const Transform3D *)ecs_world_get(world, id, sub->transform_type);
+        const Sprite2DComponent *sp = (const Sprite2DComponent *)ecs_world_get(world, id, sub->sprite_type);
+        if (tf == NULL || (sp != NULL && !sp->visible)) {
+            continue;
+        }
+        float sx = (tf->scale.x > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? tf->scale.x : ENGINE_SUBSYSTEMS_F32_ONE;
+        float sy = (tf->scale.y > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? tf->scale.y : ENGINE_SUBSYSTEMS_F32_ONE;
+        int32_t rw = (int32_t)((sp != NULL && sp->size.x > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? sp->size.x : (ENGINE_SUBSYSTEMS_SPRITE_DEFAULT_PX * sx));
+        int32_t rh = (int32_t)((sp != NULL && sp->size.y > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? sp->size.y : (ENGINE_SUBSYSTEMS_SPRITE_DEFAULT_PX * sy));
+        int32_t cx = (int32_t)((float)width * ENGINE_SUBSYSTEMS_HALF_SCALE + (tf->position.x - cam_x)) - rw / (int32_t)U32_TWO;
+        int32_t cy = (int32_t)((float)height * ENGINE_SUBSYSTEMS_HALF_SCALE - tf->position.y) - rh / (int32_t)U32_TWO;
+        uint32_t col = (sp != NULL) ? (((uint32_t)(sp->color_tint.w * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_ALPHA_SHIFT) | ((uint32_t)(sp->color_tint.x * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_RED_SHIFT) | ((uint32_t)(sp->color_tint.y * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_GREEN_SHIFT) | (uint32_t)(sp->color_tint.z * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX)) : ENGINE_SUBSYSTEMS_BG_COLOR;
+        for (int32_t py = cy; py < cy + rh; py++) {
+            for (int32_t px = cx; py >= I32_ZERO && py < (int32_t)height && px < cx + rw; px++) {
+                if (px >= I32_ZERO && px < (int32_t)width) {
+                    pixels[(uint32_t)py * width + (uint32_t)px] = col;
+                }
+            }
+        }
+    }
+}
+
+void engine_subsystems_step_2d_from_input(
+    EngineSubsystems *sub,
+    const InputDeviceState *inp,
+    float dt)
+{
+    if (sub == NULL || inp == NULL) {
+        return;
+    }
+    float mx = (inp->current_keys[PLATFORM_SCANCODE_D] || inp->current_keys[PLATFORM_SCANCODE_RIGHT] ? ENGINE_SUBSYSTEMS_F32_ONE : ENGINE_SUBSYSTEMS_GRAVITY_ZERO) -
+               (inp->current_keys[PLATFORM_SCANCODE_A] || inp->current_keys[PLATFORM_SCANCODE_LEFT] ? ENGINE_SUBSYSTEMS_F32_ONE : ENGINE_SUBSYSTEMS_GRAVITY_ZERO);
+    float my = (inp->current_keys[PLATFORM_SCANCODE_W] || inp->current_keys[PLATFORM_SCANCODE_UP] ? ENGINE_SUBSYSTEMS_F32_ONE : ENGINE_SUBSYSTEMS_GRAVITY_ZERO) -
+               (inp->current_keys[PLATFORM_SCANCODE_S] || inp->current_keys[PLATFORM_SCANCODE_DOWN] ? ENGINE_SUBSYSTEMS_F32_ONE : ENGINE_SUBSYSTEMS_GRAVITY_ZERO);
+    bool jump = inp->current_keys[PLATFORM_SCANCODE_SPACE] || inp->current_keys[PLATFORM_SCANCODE_W] || inp->current_keys[PLATFORM_SCANCODE_UP];
+    engine_subsystems_step_2d_player(sub, mx, my, jump, dt);
 }

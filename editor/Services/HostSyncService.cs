@@ -85,9 +85,19 @@ public static class HostSyncService
             NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "RigidBody2DComponent");
             int btype = string.Equals(rb.BodyType, "Dynamic", StringComparison.OrdinalIgnoreCase) ? 2 :
                         (string.Equals(rb.BodyType, "Kinematic", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
+            bool isPlayer = string.Equals(entity.Tag, "Player", StringComparison.OrdinalIgnoreCase) ||
+                            entity.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) ||
+                            entity.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) ||
+                            entity.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase);
+            bool isEnemy = !isPlayer && (entity.HasComponent<EnemyComponent>() ||
+                            string.Equals(entity.Tag, "Enemy", StringComparison.OrdinalIgnoreCase) ||
+                            entity.Name.Contains("Enemy", StringComparison.OrdinalIgnoreCase) ||
+                            entity.Name.Contains("Goomba", StringComparison.OrdinalIgnoreCase));
             NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody2DComponent", "type", btype);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody2DComponent", "mass", new[] { rb.Mass }, 1);
             NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody2DComponent", "gravity_scale", new[] { rb.GravityScale }, 1);
+            NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody2DComponent", "is_player", isPlayer ? 1 : 0);
+            NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody2DComponent", "is_enemy", isEnemy ? 1 : 0);
         }
         if (entity.GetComponent<ColliderComponent>() is ColliderComponent colComp)
         {

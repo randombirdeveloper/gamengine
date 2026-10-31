@@ -51,6 +51,8 @@ typedef enum HostPlayState {
 #define HOST_REFL_FIELD_MASS "mass"
 #define HOST_REFL_FIELD_GRAVITY_SCALE "gravity_scale"
 #define HOST_REFL_FIELD_LINEAR_VEL "linear_velocity"
+#define HOST_REFL_FIELD_IS_PLAYER "is_player"
+#define HOST_REFL_FIELD_IS_ENEMY "is_enemy"
 #define HOST_REFL_FIELD_HALF_EXTENTS "half_extents"
 #define HOST_REFL_FIELD_RADIUS "radius"
 #define HOST_REFL_FIELD_IS_TRIGGER "is_trigger"
@@ -58,6 +60,7 @@ typedef enum HostPlayState {
 #define HOST_ENTITY_SHIFT_GEN 32U
 #define HOST_ENTITY_MASK_U32 0xFFFFFFFFULL
 #define HOST_SCRATCH_COMP_BUFFER_MAX 512u
+#define HOST_TIME_FAILURE 0
 
 #define HOST_COLOR_BG_SCENE 0xFF1E1E1EU
 #define HOST_COLOR_GRID_LINE 0xFF28282EU

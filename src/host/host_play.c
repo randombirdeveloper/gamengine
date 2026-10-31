@@ -9,7 +9,7 @@
 #include "physics/physics_2d/collider_2d_component.h"
 #include "platform/platform_defs.h"
 
-static void apply_ecs_player_input(EngineHost *host, EcsWorld *world, EngineSubsystems *sub, float dt)
+static void apply_ecs_player_input(EngineHost *host, EngineSubsystems *sub, float dt)
 {
     float move_x = HOST_F32_ZERO;
     if (host_is_key_down(host, PLATFORM_SCANCODE_A) || host_is_key_down(host, PLATFORM_SCANCODE_LEFT)) {
@@ -28,45 +28,7 @@ static void apply_ecs_player_input(EngineHost *host, EcsWorld *world, EngineSubs
     bool jump = host_is_key_down(host, PLATFORM_SCANCODE_SPACE) ||
                 host_is_key_down(host, PLATFORM_SCANCODE_W) ||
                 host_is_key_down(host, PLATFORM_SCANCODE_UP);
-
-    bool found_dynamic = false;
-    size_t cap = world->entity_pool.capacity;
-    for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
-        if (world->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
-            continue;
-        }
-        EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
-        RigidBody2DComponent *rb = (RigidBody2DComponent *)ecs_world_get_mut(world, id, sub->rb2d_type);
-        if (rb != NULL && rb->type == BODY_TYPE_2D_DYNAMIC) {
-            if (!found_dynamic) {
-                found_dynamic = true;
-                rb->linear_velocity.x = move_x * HOST_PLAYER_MOVE_SPEED;
-                if (jump && rb->linear_velocity.y >= -HOST_JUMP_VEL_THRESHOLD && rb->linear_velocity.y <= HOST_JUMP_VEL_THRESHOLD) {
-                    rb->linear_velocity.y = HOST_PLAYER_JUMP_SPEED;
-                }
-            } else if (rb->linear_velocity.x == HOST_F32_ZERO) {
-                rb->linear_velocity.x = -HOST_PLAYER_MOVE_SPEED * HOST_HALF_FACTOR;
-            }
-        }
-    }
-
-    if (!found_dynamic && (move_x != HOST_F32_ZERO || move_y != HOST_F32_ZERO)) {
-        for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
-            if (world->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
-                continue;
-            }
-            EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
-            if (ecs_world_has(world, id, sub->camera_type)) {
-                continue;
-            }
-            Transform3D *tf = (Transform3D *)ecs_world_get_mut(world, id, sub->transform_type);
-            if (tf != NULL) {
-                tf->position.x += move_x * HOST_PLAYER_MOVE_SPEED * dt;
-                tf->position.y += move_y * HOST_PLAYER_MOVE_SPEED * dt;
-                break;
-            }
-        }
-    }
+    engine_subsystems_step_2d_player(sub, move_x, move_y, jump, dt);
 }
 
 static void sync_dungeon_hero_to_ecs(EngineHost *host)
@@ -94,9 +56,12 @@ static void sync_dungeon_hero_to_ecs(EngineHost *host)
         if (fallback_tf == NULL) {
             fallback_tf = tf;
         }
-        if (ecs_world_has(world, id, sub->rb2d_type)) {
+        const RigidBody2DComponent *rb = (const RigidBody2DComponent *)ecs_world_get(world, id, sub->rb2d_type);
+        if (rb != NULL) {
             fallback_tf = tf;
-            break;
+            if (rb->is_player) {
+                break;
+            }
         }
     }
     if (fallback_tf != NULL) {
@@ -114,8 +79,7 @@ void host_play_tick_simulation(EngineHost *host, float delta_time_seconds)
     EcsWorld *world = host_get_ecs_world(host);
     if (sub != NULL && world != NULL && sub->has_ecs) {
         if (!host_is_dungeon_mode(host)) {
-            sub->world2d.gravity.y = HOST_PIXEL_GRAVITY_Y;
-            apply_ecs_player_input(host, world, sub, delta_time_seconds);
+            apply_ecs_player_input(host, sub, delta_time_seconds);
             if (sub->has_world2d) {
                 engine_result_ignore(physics_ecs_bridge_step_2d(&sub->world2d, world, sub->transform_type, delta_time_seconds));
             }
