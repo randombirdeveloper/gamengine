@@ -106,7 +106,7 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     AudioSpec audio_spec = audio_spec_default();
     TimeAccumulatorConfig time_cfg = {ENGINE_APP_FIXED_DT_SECONDS, ENGINE_APP_MAX_FRAME_CLAMP_SECONDS, ENGINE_APP_TIME_SCALE_DEFAULT};
     if (app->bootstrap.config_store != NULL) {
-        engine_result_ignore(config_store_get_float64(app->bootstrap.config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_CLAMP), &time_cfg.max_frame_delta_clamp_seconds));
+        engine_result_ignore(config_store_get_float64(app->bootstrap.config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_CLAMP), &time_cfg.max_clamp_seconds));
     }
     PlatformWindowConfig win_cfg = platform_window_config_default();
     memcpy(win_cfg.title_utf8, ENGINE_APP_TITLE_DEFAULT, sizeof(ENGINE_APP_TITLE_DEFAULT));

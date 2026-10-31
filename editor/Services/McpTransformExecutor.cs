@@ -172,8 +172,8 @@ public static class McpTransformExecutor
         var child = viewModel.ActiveScene.FindEntity(childName) ?? viewModel.SelectedEntity;
         if (child == null) return McpToolCallResult.Failure("Child entity not found.");
         var parent = viewModel.ActiveScene.FindEntity(parentName);
-        if (parent != null && parent != child) { viewModel.ActiveScene.RootEntities.Remove(child); child.Parent = parent; if (!parent.Children.Contains(child)) parent.Children.Add(child); }
-        else { child.Parent?.Children.Remove(child); child.Parent = null; if (!viewModel.ActiveScene.RootEntities.Contains(child)) viewModel.ActiveScene.RootEntities.Add(child); }
+        if (parent != null && parent != child) { viewModel.ActiveScene.RootEntities.Remove(child); if (!parent.Children.Contains(child)) parent.Children.Add(child); }
+        else { if (!viewModel.ActiveScene.RootEntities.Contains(child)) viewModel.ActiveScene.RootEntities.Add(child); }
         return McpToolCallResult.Success($"Reparented '{child.Name}' to '{parent?.Name ?? "Root"}'.");
     }
 
@@ -202,8 +202,8 @@ public static class McpTransformExecutor
         string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
         var ent = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
         if (ent == null) return McpToolCallResult.Failure("Entity not found.");
-        var mat = ent.GetComponent<MaterialComponent>() ?? ent.AddComponent<MaterialComponent>();
-        if (arguments.TryGetProperty("albedo", out var ap)) mat.AlbedoColor = ap.GetString() ?? mat.AlbedoColor;
+        var mat = ent.GetComponent<Material3DComponent>() ?? ent.AddComponent<Material3DComponent>();
+        if (arguments.TryGetProperty("albedo", out var ap)) mat.AlbedoColorHex = ap.GetString() ?? mat.AlbedoColorHex;
         if (arguments.TryGetProperty("roughness", out var rp)) mat.Roughness = (float)rp.GetDouble();
         if (arguments.TryGetProperty("metallic", out var mp)) mat.Metallic = (float)mp.GetDouble();
         return McpToolCallResult.Success($"Configured Material on '{ent.Name}'.");
@@ -261,16 +261,19 @@ public static class McpTransformExecutor
 
     public static McpToolCallResult ExecuteAssetList(MainViewModel viewModel)
     {
-        return McpToolCallResult.Success(JsonSerializer.Serialize(viewModel.AssetFiles.Select(a => new { name = a.Name, type = a.Type, path = a.FullPath })));
+        return McpToolCallResult.Success(JsonSerializer.Serialize(viewModel.AssetItems.Select(a => new { name = a.Name, category = a.Category, path = a.FullPath })));
     }
 
     public static McpToolCallResult ExecuteSimulationControl(JsonElement arguments, MainViewModel viewModel)
     {
         string cmd = arguments.TryGetProperty("action", out var ap) ? ap.GetString() ?? "step" : "step";
-        if (cmd == "start") viewModel.Host.PlayStart();
-        else if (cmd == "pause") viewModel.Host.PlayPause();
-        else if (cmd == "stop") viewModel.Host.PlayStop();
-        else viewModel.Host.PlayStep();
+        if (viewModel.Host.IsInitialized)
+        {
+            if (cmd == "start") NativeMethods.host_play_start(viewModel.Host.Handle);
+            else if (cmd == "pause") NativeMethods.host_play_pause(viewModel.Host.Handle);
+            else if (cmd == "stop") NativeMethods.host_play_stop(viewModel.Host.Handle);
+            else NativeMethods.host_play_step(viewModel.Host.Handle);
+        }
         return McpToolCallResult.Success($"Executed simulation control '{cmd}'.");
     }
 
