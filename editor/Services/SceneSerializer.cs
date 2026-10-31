@@ -81,6 +81,7 @@ public sealed class EntityDto
     public string? RigidbodyType { get; set; }
     public float Mass { get; set; } = 1.0f;
     public float GravityScale { get; set; } = 1.0f;
+    public bool UseGravity { get; set; } = true;
     public string? LightType { get; set; }
     public string? LightColor { get; set; }
     public float LightIntensity { get; set; } = 1.0f;
@@ -101,7 +102,11 @@ public sealed class EntityDto
     public int? EnemyDamage { get; set; }
     public int? GoldVal { get; set; }
     public int? BowAmmo { get; set; }
+    public int? BowDamage { get; set; }
+    public float? BowSpeed { get; set; }
+    public float? BowFireRate { get; set; }
     public string? ArmorType { get; set; }
+    public int? ArmorDefense { get; set; }
     public string? MeshPath { get; set; }
     public string? MeshPrimitive { get; set; }
     public string? MaterialColor { get; set; }
@@ -136,7 +141,11 @@ public sealed class EntityDto
     public List<long>? NavBlocked { get; set; }
     public string? CamFollowTarget { get; set; }
     public float? CamFollowSpeed { get; set; }
+    public float? CamFollowOffsetX { get; set; }
+    public float? CamFollowOffsetY { get; set; }
     public List<EntityDto>? Children { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public List<object> Components { get; set; } = new();
 
     public static EntityDto FromEntity(Entity ent)
     {
@@ -145,12 +154,13 @@ public sealed class EntityDto
             Id = ent.Id, Name = ent.Name, Tag = ent.Tag, Layer = ent.Layer, IsActive = ent.IsActive,
             PosX = ent.Transform.PositionX, PosY = ent.Transform.PositionY, PosZ = ent.Transform.PositionZ,
             RotX = ent.Transform.RotationX, RotY = ent.Transform.RotationY, RotZ = ent.Transform.RotationZ,
-            ScaleX = ent.Transform.ScaleX, ScaleY = ent.Transform.ScaleY, ScaleZ = ent.Transform.ScaleZ
+            ScaleX = ent.Transform.ScaleX, ScaleY = ent.Transform.ScaleY, ScaleZ = ent.Transform.ScaleZ,
+            Components = ent.Components.Select(c => (object)c).ToList()
         };
 
         if (ent.GetComponent<SpriteRendererComponent>() is SpriteRendererComponent s) { dto.TexturePath = s.TexturePath; dto.SpriteColor = s.ColorHex; dto.SortingOrder = s.SortingOrder; }
         if (ent.GetComponent<ColliderComponent>() is ColliderComponent c) { dto.ColliderShape = c.ShapeType; dto.ColliderW = c.SizeX; dto.ColliderH = c.SizeY; dto.IsTrigger = c.IsTrigger; }
-        if (ent.GetComponent<RigidbodyComponent>() is RigidbodyComponent r) { dto.RigidbodyType = r.BodyType; dto.Mass = r.Mass; dto.GravityScale = r.GravityScale; }
+        if (ent.GetComponent<RigidbodyComponent>() is RigidbodyComponent r) { dto.RigidbodyType = r.BodyType; dto.Mass = r.Mass; dto.GravityScale = r.GravityScale; dto.UseGravity = r.UseGravity; }
         if (ent.GetComponent<LightComponent>() is LightComponent l) { dto.LightType = l.LightType; dto.LightColor = l.ColorHex; dto.LightIntensity = l.Intensity; dto.LightRange = l.Range; }
         if (ent.GetComponent<CameraComponent>() is CameraComponent cam) { dto.CameraProj = cam.Projection; dto.CameraFov = cam.FovOrSize; }
         if (ent.GetComponent<AudioSourceComponent>() is AudioSourceComponent a) { dto.AudioClip = a.ClipPath; dto.AudioVol = a.Volume; dto.AudioLoop = a.Loop; }
@@ -159,8 +169,8 @@ public sealed class EntityDto
         if (ent.GetComponent<ChestComponent>() is ChestComponent ch) { dto.ChestType = ch.ChestType; dto.ChestGold = ch.GoldReward; dto.ChestItem = ch.ItemReward; }
         if (ent.GetComponent<EnemyComponent>() is EnemyComponent en) { dto.EnemyType = en.EnemyType; dto.EnemyHp = en.Health; dto.EnemyDamage = en.AttackDamage; }
         if (ent.GetComponent<GoldPickupComponent>() is GoldPickupComponent gp) { dto.GoldVal = gp.Amount; }
-        if (ent.GetComponent<BowComponent>() is BowComponent bw) { dto.BowAmmo = bw.Ammo; }
-        if (ent.GetComponent<ArmorComponent>() is ArmorComponent ar) { dto.ArmorType = ar.ArmorType; }
+        if (ent.GetComponent<BowComponent>() is BowComponent bw) { dto.BowAmmo = bw.Ammo; dto.BowDamage = bw.Damage; dto.BowSpeed = bw.ArrowSpeed; dto.BowFireRate = bw.FireRate; }
+        if (ent.GetComponent<ArmorComponent>() is ArmorComponent ar) { dto.ArmorType = ar.ArmorType; dto.ArmorDefense = ar.Defense; }
         if (ent.GetComponent<Mesh3DComponent>() is Mesh3DComponent m) { dto.MeshPath = m.MeshPath; dto.MeshPrimitive = m.PrimitiveType; }
         if (ent.GetComponent<Material3DComponent>() is Material3DComponent mat) { dto.MaterialColor = mat.AlbedoColorHex; dto.MaterialRoughness = mat.Roughness; dto.MaterialMetallic = mat.Metallic; }
         if (ent.GetComponent<InverseKinematicsComponent>() is InverseKinematicsComponent ik) { dto.IkType = ik.SolverType; dto.IkTarget = ik.TargetEntityName; }
@@ -169,7 +179,7 @@ public sealed class EntityDto
         if (ent.GetComponent<MaterialComponent>() is MaterialComponent m2) { dto.Mat2DAlbedo = m2.AlbedoColorHex; dto.Mat2DTexture = m2.AlbedoTexturePath; dto.Mat2DRoughness = m2.Roughness; dto.Mat2DMetallic = m2.Metallic; }
         if (ent.GetComponent<TilemapComponent>() is TilemapComponent tm) { dto.TileAtlas = tm.TileAtlasPath; dto.TileGridW = tm.GridWidth; dto.TileGridH = tm.GridHeight; dto.TileSize = tm.TileSize; dto.TileCells = new Dictionary<long, int>(tm.Tiles); }
         if (ent.GetComponent<NavGridComponent>() is NavGridComponent nv) { dto.NavWidth = nv.Width; dto.NavHeight = nv.Height; dto.NavCellSize = nv.CellSize; dto.NavTargetX = nv.TargetX; dto.NavTargetY = nv.TargetY; dto.NavBlocked = nv.BlockedCells.ToList(); }
-        if (ent.GetComponent<CameraFollowComponent>() is CameraFollowComponent cf) { dto.CamFollowTarget = cf.TargetEntityName; dto.CamFollowSpeed = cf.SmoothSpeed; }
+        if (ent.GetComponent<CameraFollowComponent>() is CameraFollowComponent cf) { dto.CamFollowTarget = cf.TargetEntityName; dto.CamFollowSpeed = cf.SmoothSpeed; dto.CamFollowOffsetX = cf.OffsetX; dto.CamFollowOffsetY = cf.OffsetY; }
         if (ent.Children.Count > 0) { dto.Children = ent.Children.Select(FromEntity).ToList(); }
         return dto;
     }
@@ -183,7 +193,7 @@ public sealed class EntityDto
 
         if (!string.IsNullOrEmpty(TexturePath) || !string.IsNullOrEmpty(SpriteColor)) ent.Components.Add(new SpriteRendererComponent { TexturePath = TexturePath ?? "@assets://sprites/white.png", ColorHex = SpriteColor ?? "#FFFFFF", SortingOrder = SortingOrder });
         if (!string.IsNullOrEmpty(ColliderShape)) ent.Components.Add(new ColliderComponent { ShapeType = ColliderShape, SizeX = ColliderW, SizeY = ColliderH, IsTrigger = IsTrigger });
-        if (!string.IsNullOrEmpty(RigidbodyType)) ent.Components.Add(new RigidbodyComponent { BodyType = RigidbodyType, Mass = Mass, GravityScale = GravityScale });
+        if (!string.IsNullOrEmpty(RigidbodyType)) ent.Components.Add(new RigidbodyComponent { BodyType = RigidbodyType, Mass = Mass, GravityScale = GravityScale, UseGravity = UseGravity });
         if (!string.IsNullOrEmpty(LightType)) ent.Components.Add(new LightComponent { LightType = LightType, ColorHex = LightColor ?? "#FFDD88", Intensity = LightIntensity, Range = LightRange });
         if (!string.IsNullOrEmpty(CameraProj)) ent.Components.Add(new CameraComponent { Projection = CameraProj, FovOrSize = CameraFov });
         if (!string.IsNullOrEmpty(AudioClip)) ent.Components.Add(new AudioSourceComponent { ClipPath = AudioClip, Volume = AudioVol, Loop = AudioLoop });
@@ -192,8 +202,8 @@ public sealed class EntityDto
         if (!string.IsNullOrEmpty(ChestType)) ent.Components.Add(new ChestComponent { ChestType = ChestType, GoldReward = ChestGold ?? 100, ItemReward = ChestItem ?? "Health Potion" });
         if (!string.IsNullOrEmpty(EnemyType)) ent.Components.Add(new EnemyComponent { EnemyType = EnemyType, Health = EnemyHp ?? 45, AttackDamage = EnemyDamage ?? 12 });
         if (GoldVal.HasValue) ent.Components.Add(new GoldPickupComponent { Amount = GoldVal.Value });
-        if (BowAmmo.HasValue) ent.Components.Add(new BowComponent { Ammo = BowAmmo.Value });
-        if (!string.IsNullOrEmpty(ArmorType)) ent.Components.Add(new ArmorComponent { ArmorType = ArmorType });
+        if (BowAmmo.HasValue) ent.Components.Add(new BowComponent { Ammo = BowAmmo.Value, Damage = BowDamage ?? 20, ArrowSpeed = BowSpeed ?? 450.0f, FireRate = BowFireRate ?? 0.25f });
+        if (!string.IsNullOrEmpty(ArmorType)) ent.Components.Add(new ArmorComponent { ArmorType = ArmorType, Defense = ArmorDefense ?? 22 });
         if (!string.IsNullOrEmpty(MeshPath) || !string.IsNullOrEmpty(MeshPrimitive)) ent.Components.Add(new Mesh3DComponent { MeshPath = MeshPath ?? "", PrimitiveType = MeshPrimitive ?? "Cube" });
         if (!string.IsNullOrEmpty(MaterialColor)) ent.Components.Add(new Material3DComponent { AlbedoColorHex = MaterialColor, Roughness = MaterialRoughness ?? 0.5f, Metallic = MaterialMetallic ?? 0.0f });
         if (!string.IsNullOrEmpty(IkType)) ent.Components.Add(new InverseKinematicsComponent { SolverType = IkType, TargetEntityName = IkTarget ?? "IK_Target" });
@@ -217,7 +227,7 @@ public sealed class EntityDto
             if (NavBlocked != null) { foreach (var b in NavBlocked) nv.BlockedCells.Add(b); }
             ent.Components.Add(nv);
         }
-        if (!string.IsNullOrEmpty(CamFollowTarget)) ent.Components.Add(new CameraFollowComponent { TargetEntityName = CamFollowTarget, SmoothSpeed = CamFollowSpeed ?? 5.0f });
+        if (!string.IsNullOrEmpty(CamFollowTarget)) ent.Components.Add(new CameraFollowComponent { TargetEntityName = CamFollowTarget, SmoothSpeed = CamFollowSpeed ?? 5.0f, OffsetX = CamFollowOffsetX ?? 0.0f, OffsetY = CamFollowOffsetY ?? 50.0f });
         if (Children != null) { foreach (var childDto in Children) ent.AddChild(childDto.ToEntity()); }
         return ent;
     }

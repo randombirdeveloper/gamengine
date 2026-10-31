@@ -13,10 +13,10 @@ public partial class AnimationTimelineView : UserControl
 {
     private readonly DispatcherTimer _timer = new();
     private float _time;
-    private const float Duration = 2.0f;
     private bool _isPlaying;
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
+    private float ActiveDuration => ViewModel?.SelectedEntity?.GetComponent<AnimationComponent>() is { Duration: > 0.01f } anim ? anim.Duration : 2.0f;
 
     public AnimationTimelineView()
     {
@@ -28,11 +28,13 @@ public partial class AnimationTimelineView : UserControl
 
     private void OnTick(object? sender, EventArgs e)
     {
-        _time += 0.016f;
-        if (_time > Duration)
+        float dur = ActiveDuration;
+        float speed = ViewModel?.SelectedEntity?.GetComponent<AnimationComponent>()?.PlaybackSpeed ?? 1.0f;
+        _time += 0.016f * Math.Max(0.1f, speed);
+        if (_time > dur)
         {
             if (CbLoop.IsChecked == true) _time = 0.0f;
-            else { _time = Duration; Stop(); }
+            else { _time = dur; Stop(); }
         }
         UpdatePlayhead();
         EvaluateTargetEntity();
@@ -44,6 +46,7 @@ public partial class AnimationTimelineView : UserControl
         var anim = ViewModel.SelectedEntity.GetComponent<AnimationComponent>();
         if (anim == null) return;
 
+        anim.CurrentTime = _time;
         foreach (var track in anim.Tracks)
         {
             float val = track.Evaluate(_time);
@@ -57,8 +60,9 @@ public partial class AnimationTimelineView : UserControl
 
     private void UpdatePlayhead()
     {
-        TxtTime.Text = $"{_time:F2}s / {Duration:F2}s";
-        double x = (_time / Duration) * TimelineCanvas.ActualWidth;
+        float dur = ActiveDuration;
+        TxtTime.Text = $"{_time:F2}s / {dur:F2}s";
+        double x = (_time / dur) * TimelineCanvas.ActualWidth;
         PlayheadLine.X1 = x;
         PlayheadLine.X2 = x;
         PlayheadLine.Y2 = TimelineCanvas.ActualHeight;
@@ -85,6 +89,8 @@ public partial class AnimationTimelineView : UserControl
             });
         }
 
+        float clipDur = ActiveDuration;
+        var animComp = ViewModel?.SelectedEntity?.GetComponent<AnimationComponent>();
         string[] tracks = ["PositionX", "PositionY", "RotationZ"];
         for (int i = 0; i < tracks.Length; i++)
         {
@@ -105,11 +111,9 @@ public partial class AnimationTimelineView : UserControl
                 StrokeThickness = 1
             });
 
-            var animComp = ViewModel?.SelectedEntity?.GetComponent<AnimationComponent>();
             var matchingTrack = animComp?.Tracks.FirstOrDefault(t => t.PropertyName == tracks[i]);
             if (matchingTrack != null && matchingTrack.Keyframes.Count > 0)
             {
-                float clipDur = animComp != null && animComp.Duration > 0.01f ? animComp.Duration : Duration;
                 foreach (var kf in matchingTrack.Keyframes)
                 {
                     AddKeyMarker(Math.Clamp(kf.Time / clipDur, 0.0f, 1.0f) * w, rowY);
@@ -134,8 +138,9 @@ public partial class AnimationTimelineView : UserControl
 
     private void OnTimelineMouseDown(object sender, MouseButtonEventArgs e)
     {
+        float dur = ActiveDuration;
         double clickX = e.GetPosition(TimelineCanvas).X;
-        _time = (float)Math.Clamp((clickX / TimelineCanvas.ActualWidth) * Duration, 0.0, Duration);
+        _time = (float)Math.Clamp((clickX / Math.Max(1.0, TimelineCanvas.ActualWidth)) * dur, 0.0, dur);
         UpdatePlayhead();
         EvaluateTargetEntity();
     }
@@ -177,9 +182,12 @@ public partial class AnimationTimelineView : UserControl
             anim = new AnimationComponent();
             ViewModel.SelectedEntity.Components.Add(anim);
         }
+        if (_time > anim.Duration) anim.Duration = _time;
         anim.AddKeyframe("PositionX", _time, ViewModel.SelectedEntity.Transform.PositionX);
         anim.AddKeyframe("PositionY", _time, ViewModel.SelectedEntity.Transform.PositionY);
         anim.AddKeyframe("RotationZ", _time, ViewModel.SelectedEntity.Transform.RotationZ);
+        ViewModel.ActiveScene.IsDirty = true;
+        Services.HostSyncService.SyncTransform(ViewModel.Host, ViewModel.SelectedEntity);
         RedrawTimeline();
     }
 }

@@ -54,6 +54,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public int WarningCount { get => _warningCount; private set { _warningCount = value; OnPropertyChanged(); } }
     public int ErrorCount { get => _errorCount; private set { _errorCount = value; OnPropertyChanged(); } }
     public float GridSnap { get; set; }
+    public float MeasuredFps { get; set; } = 60.0f;
+    public float MeasuredFrameTimeMs { get; set; } = 16.66f;
     public bool IsPlayingInEditor { get => _isPlayingInEditor; set { if (_isPlayingInEditor != value) { _isPlayingInEditor = value; OnPropertyChanged(); } } }
 
     public ObservableCollection<string> ConsoleLogs { get; } = new();
@@ -214,6 +216,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (manifest == null) return;
         CurrentManifest = manifest;
         _workspaceRoot = projectPath;
+        try { if (Directory.Exists(projectPath)) Directory.SetCurrentDirectory(projectPath); } catch { }
         Is3DMode = manifest.Is3DMode;
         string relScene = (manifest.StartScene ?? "main.scene").Replace("@scenes://", "").TrimStart('/', '\\');
         string startScenePath = Path.Combine(projectPath, "data", "scenes", relScene);

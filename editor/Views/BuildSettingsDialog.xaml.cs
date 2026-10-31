@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using GameEngine.Editor.Models;
 using GameEngine.Editor.Services;
 
 namespace GameEngine.Editor.Views;
@@ -41,6 +42,8 @@ public partial class BuildSettingsDialog : Window
         var (resW, resH) = (ComboRes?.SelectedIndex) switch { 1 => (1920, 1080), 2 => (800, 600), _ => (1280, 720) };
         OnLogReceived($"[CONFIG] Target: {title} | {resW}x{resH} @ {fps} FPS");
 
+        ApplyBuildConfigsToWorkspace(title, fps, resW, resH);
+
         string outDir = Path.Combine(_workspaceRoot, TxtOutputPath.Text.Trim());
         bool success = await _builder.BuildGameExecutableAsync(_workspaceRoot, outDir, title);
 
@@ -50,8 +53,14 @@ public partial class BuildSettingsDialog : Window
 
         if (success)
         {
-            string manifestPath = Path.Combine(outDir, "project.manifest");
-            File.WriteAllText(manifestPath, $"{{\n  \"ProjectName\": \"{title}\",\n  \"TargetFps\": {fps},\n  \"WindowWidth\": {resW},\n  \"WindowHeight\": {resH},\n  \"StartScene\": \"@scenes://main.scene\"\n}}\n");
+            var manifest = ProjectService.LoadProject(Path.Combine(_workspaceRoot, "project.manifest")) ?? new ProjectManifest();
+            manifest.ProjectName = title;
+            manifest.TargetFps = (uint)fps;
+            manifest.WindowWidth = (uint)resW;
+            manifest.WindowHeight = (uint)resH;
+            manifest.StartScene = "@scenes://main.scene";
+            ProjectService.SaveProject(_workspaceRoot, manifest);
+            ProjectService.SaveProject(outDir, manifest);
             if (ChkBundlePkg.IsChecked == true)
             {
                 string pkgPath = Path.Combine(outDir, "game_assets.pkg");
@@ -70,6 +79,33 @@ public partial class BuildSettingsDialog : Window
             var resultDlg = new BuildResultDialog(false, title, "", "Ninja derleme işlemi sırasında hata oluştu.") { Owner = this };
             resultDlg.ShowDialog();
         }
+    }
+
+    private void ApplyBuildConfigsToWorkspace(string title, int fps, int resW, int resH)
+    {
+        try
+        {
+            string cfgDir = Path.Combine(_workspaceRoot, "data", "configs");
+            Directory.CreateDirectory(cfgDir);
+            UpdateConfigKey(Path.Combine(cfgDir, "engine.cfg"), "target_tick_hz", $"{fps}.0");
+            UpdateConfigKey(Path.Combine(cfgDir, "renderer.cfg"), "width_pixels", resW.ToString());
+            UpdateConfigKey(Path.Combine(cfgDir, "renderer.cfg"), "height_pixels", resH.ToString());
+        }
+        catch { }
+    }
+
+    private static void UpdateConfigKey(string cfgPath, string key, string newValue)
+    {
+        if (!File.Exists(cfgPath)) return;
+        var lines = File.ReadAllLines(cfgPath);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string trimmed = lines[i].Trim();
+            int eq = trimmed.IndexOf('=');
+            if (eq > 0 && trimmed[..eq].Trim() == key)
+                lines[i] = $"{key} = {newValue}";
+        }
+        File.WriteAllLines(cfgPath, lines);
     }
 
     private void OnRunGameClick(object sender, RoutedEventArgs e)

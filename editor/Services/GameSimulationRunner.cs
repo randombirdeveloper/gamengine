@@ -53,9 +53,16 @@ public sealed class GameSimulationRunner
             entity.HasComponent<DestructibleWallComponent>() || entity.Name.Contains("Shrine", StringComparison.OrdinalIgnoreCase))));
 
         _checkpointX = _hero.Transform.PositionX; _checkpointY = _hero.Transform.PositionY;
-        _heroHp = _heroMaxHp = 100; _gold = 0; _ammo = 30; _potions = 2; _weaponTier = 0; _level = 1;
+        _heroHp = _heroMaxHp = 100;
+        _gold = _hero.GetComponent<GoldPickupComponent>()?.Amount ?? 0;
+        _ammo = _hero.GetComponent<BowComponent>()?.Ammo ?? 30;
+        _potions = 2; _weaponTier = 0; _level = 1;
         _velocityY = 0.0f; _isGrounded = false; _jumpsLeft = 2; _hazardCooldown = 0.0f;
         _arrows.Clear(); _texts.Clear(); _keys.Clear();
+        foreach (var ent in _scene.RootEntities)
+        {
+            if (ent.IsActive) BlueprintScriptRunner.ExecuteEvent("OnStart", _scene, ent, 0.0166f, "", _texts, ref _heroHp, _heroMaxHp, ref _gold);
+        }
         _host?.StartPlay();
         IsRunning = true; IsPaused = false;
         _timer.Start();
@@ -78,7 +85,18 @@ public sealed class GameSimulationRunner
         foreach (var ent in _scene.RootEntities)
         {
             if (!ent.IsActive) continue;
+            BlueprintScriptRunner.ExecuteEvent("OnUpdate", _scene, ent, deltaTime, "", _texts, ref _heroHp, _heroMaxHp, ref _gold);
             if (ent.GetComponent<ParticleComponent>() is ParticleComponent pc) pc.StepSimulation(deltaTime);
+            if (ent.GetComponent<CameraFollowComponent>() is CameraFollowComponent cf)
+            {
+                var target = _scene.FindEntity(cf.TargetEntityName) ?? _hero;
+                if (target != null && ent != target)
+                {
+                    float t = Math.Clamp(cf.SmoothSpeed * deltaTime, 0.01f, 1.0f);
+                    ent.Transform.PositionX += ((target.Transform.PositionX + cf.OffsetX) - ent.Transform.PositionX) * t;
+                    ent.Transform.PositionY += ((target.Transform.PositionY + cf.OffsetY) - ent.Transform.PositionY) * t;
+                }
+            }
             if (ent.GetComponent<AnimationComponent>() is AnimationComponent anim && anim.Tracks.Count > 0)
             {
                 anim.CurrentTime += deltaTime * anim.PlaybackSpeed;
@@ -98,7 +116,7 @@ public sealed class GameSimulationRunner
         {
             UpdateDungeonMovement(deltaTime);
             DungeonSimulationHandler.UpdateEnemies(_scene, _hero, _texts, ref _heroHp, ref _gold, ref _level, deltaTime);
-            DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime);
+            DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime, _hero);
             DungeonSimulationHandler.UpdatePickups(_scene, _hero, _texts, ref _gold);
             UpdateHazards();
         }
@@ -106,7 +124,7 @@ public sealed class GameSimulationRunner
         {
             UpdatePlatformerMovement(deltaTime);
             DungeonSimulationHandler.UpdateEnemies(_scene, _hero, _texts, ref _heroHp, ref _gold, ref _level, deltaTime);
-            DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime);
+            DungeonSimulationHandler.UpdateArrows(_scene, _arrows, _texts, ref _gold, deltaTime, _hero);
             DungeonSimulationHandler.UpdatePickups(_scene, _hero, _texts, ref _gold);
         }
 
@@ -128,32 +146,20 @@ public sealed class GameSimulationRunner
 
     private void UpdateDungeonMovement(float deltaTime)
     {
-        float moveX = 0, moveY = 0;
-        if (_keys.Contains(Key.W) || _keys.Contains(Key.Up)) moveY += 1;
-        if (_keys.Contains(Key.S) || _keys.Contains(Key.Down)) moveY -= 1;
-        if (_keys.Contains(Key.A) || _keys.Contains(Key.Left)) moveX -= 1;
-        if (_keys.Contains(Key.D) || _keys.Contains(Key.Right)) moveX += 1;
-
-        if (moveX != 0 || moveY != 0)
+        float moveX = ((_keys.Contains(Key.D) || _keys.Contains(Key.Right)) ? 1f : 0f) - ((_keys.Contains(Key.A) || _keys.Contains(Key.Left)) ? 1f : 0f);
+        float moveY = ((_keys.Contains(Key.W) || _keys.Contains(Key.Up)) ? 1f : 0f) - ((_keys.Contains(Key.S) || _keys.Contains(Key.Down)) ? 1f : 0f);
+        if (moveX == 0 && moveY == 0) return;
+        float length = MathF.Sqrt(moveX * moveX + moveY * moveY);
+        _heroFacingX = moveX / length;
+        float speed = (_keys.Contains(Key.LeftShift) || _keys.Contains(Key.RightShift)) ? 200.0f : 145.0f;
+        float nextX = _hero!.Transform.PositionX + _heroFacingX * speed * deltaTime, nextY = _hero.Transform.PositionY + (moveY / length) * speed * deltaTime;
+        foreach (var ent in _scene!.RootEntities)
         {
-            float length = MathF.Sqrt(moveX * moveX + moveY * moveY);
-            _heroFacingX = moveX / length;
-            float speed = (_keys.Contains(Key.LeftShift) || _keys.Contains(Key.RightShift)) ? 200.0f : 145.0f;
-            float nextX = _hero!.Transform.PositionX + _heroFacingX * speed * deltaTime;
-            float nextY = _hero.Transform.PositionY + (moveY / length) * speed * deltaTime;
-            bool blocked = false;
-            foreach (var ent in _scene!.RootEntities)
-            {
-                if (!ent.IsActive || ent == _hero) continue;
-                if (ent.HasComponent<DestructibleWallComponent>() || ent.Name.Contains("Wall", StringComparison.OrdinalIgnoreCase))
-                {
-                    float hw = (ent.GetComponent<ColliderComponent>()?.SizeX ?? 32.0f) * 0.5f + 12.0f;
-                    float hh = (ent.GetComponent<ColliderComponent>()?.SizeY ?? 32.0f) * 0.5f + 12.0f;
-                    if (MathF.Abs(nextX - ent.Transform.PositionX) < hw && MathF.Abs(nextY - ent.Transform.PositionY) < hh) { blocked = true; break; }
-                }
-            }
-            if (!blocked) { _hero.Transform.PositionX = nextX; _hero.Transform.PositionY = nextY; }
+            if (!ent.IsActive || ent == _hero || (!ent.HasComponent<DestructibleWallComponent>() && !ent.Name.Contains("Wall", StringComparison.OrdinalIgnoreCase))) continue;
+            float hw = (ent.GetComponent<ColliderComponent>()?.SizeX ?? 32.0f) * 0.5f + 12.0f, hh = (ent.GetComponent<ColliderComponent>()?.SizeY ?? 32.0f) * 0.5f + 12.0f;
+            if (MathF.Abs(nextX - ent.Transform.PositionX) < hw && MathF.Abs(nextY - ent.Transform.PositionY) < hh) return;
         }
+        _hero.Transform.PositionX = nextX; _hero.Transform.PositionY = nextY;
     }
 
     private void UpdatePlatformerMovement(float deltaTime)
@@ -163,14 +169,12 @@ public sealed class GameSimulationRunner
         if (_keys.Contains(Key.D) || _keys.Contains(Key.Right)) moveX += 1.0f;
         float moveSpeed = (_keys.Contains(Key.LeftShift) || _keys.Contains(Key.RightShift)) ? 275.0f : 205.0f;
 
-        if (moveX != 0.0f)
-        {
-            _heroFacingX = moveX;
-            _hero!.Transform.PositionX += moveX * moveSpeed * deltaTime;
-        }
+        if (moveX != 0.0f) { _heroFacingX = moveX; _hero!.Transform.PositionX += moveX * moveSpeed * deltaTime; }
 
-        _velocityY -= 680.0f * deltaTime;
-        float previousY = _hero!.Transform.PositionY;
+        var heroRb = _hero!.GetComponent<RigidbodyComponent>();
+        float gravScale = (heroRb != null && (!heroRb.UseGravity || heroRb.BodyType == "Static")) ? 0.0f : (heroRb?.GravityScale ?? 1.0f);
+        _velocityY -= 680.0f * gravScale * deltaTime;
+        float previousY = _hero.Transform.PositionY;
         float newY = previousY + _velocityY * deltaTime;
         _isGrounded = false;
         const float heroHalfH = 16.0f;
@@ -183,9 +187,7 @@ public sealed class GameSimulationRunner
 
             if (entity.Name.Contains("Checkpoint", StringComparison.OrdinalIgnoreCase) && dx < 24.0f && dy < 32.0f && entity.Tag != "CheckpointActive")
             {
-                entity.Tag = "CheckpointActive";
-                _checkpointX = entity.Transform.PositionX;
-                _checkpointY = entity.Transform.PositionY + 10.0f;
+                entity.Tag = "CheckpointActive"; _checkpointX = entity.Transform.PositionX; _checkpointY = entity.Transform.PositionY + 10.0f;
                 _texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 28, Text = "CHECKPOINT KAYDEDİLDİ!", Color = Brushes.LimeGreen });
             }
             else if (entity.Name.Contains("Spring", StringComparison.OrdinalIgnoreCase) && dx < 24.0f && dy < 22.0f && _velocityY <= 0.0f)
@@ -195,8 +197,9 @@ public sealed class GameSimulationRunner
             }
             else if ((entity.Name.Contains("Spike", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Lava", StringComparison.OrdinalIgnoreCase)) && dx < 28.0f && dy < 22.0f && _hazardCooldown <= 0.0f)
             {
-                _hazardCooldown = 0.85f; _heroHp = Math.Max(10, _heroHp - 20); _velocityY = 260.0f;
-                _texts.Add(new SimFloatText { X = _hero.Transform.PositionX, Y = newY + 24, Text = "-20 HP TUZAK!", Color = Brushes.OrangeRed });
+                int dmg = Math.Max(5, 20 - (_hero.GetComponent<ArmorComponent>()?.DamageReduction ?? 0));
+                _hazardCooldown = 0.85f; _heroHp = Math.Max(10, _heroHp - dmg); _velocityY = 260.0f;
+                _texts.Add(new SimFloatText { X = _hero.Transform.PositionX, Y = newY + 24, Text = $"-{dmg} HP TUZAK!", Color = Brushes.OrangeRed });
             }
             else if (entity.Name.Contains("Flagpole", StringComparison.OrdinalIgnoreCase) && dx < 22.0f && dy < 110.0f)
             {
@@ -271,8 +274,9 @@ public sealed class GameSimulationRunner
             {
                 if (MathF.Abs(_hero.Transform.PositionX - ent.Transform.PositionX) < 24.0f && MathF.Abs(_hero.Transform.PositionY - ent.Transform.PositionY) < 24.0f)
                 {
-                    _hazardCooldown = 0.9f; _heroHp = Math.Max(10, _heroHp - 15);
-                    _texts.Add(new SimFloatText { X = _hero.Transform.PositionX, Y = _hero.Transform.PositionY + 20, Text = "-15 HP TUZAK!", Color = Brushes.OrangeRed });
+                    int dmg = Math.Max(5, 15 - (_hero.GetComponent<ArmorComponent>()?.DamageReduction ?? 0));
+                    _hazardCooldown = 0.9f; _heroHp = Math.Max(10, _heroHp - dmg);
+                    _texts.Add(new SimFloatText { X = _hero.Transform.PositionX, Y = _hero.Transform.PositionY + 20, Text = $"-{dmg} HP TUZAK!", Color = Brushes.OrangeRed });
                     break;
                 }
             }

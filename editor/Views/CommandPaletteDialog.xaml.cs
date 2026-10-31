@@ -1,8 +1,9 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using GameEngine.Editor.Models;
+using GameEngine.Editor.Services;
 using GameEngine.Editor.ViewModels;
 
 namespace GameEngine.Editor.Views;
@@ -61,20 +62,42 @@ public partial class CommandPaletteDialog : Window
         AddCommand("Reset Camera", "Return camera to home origin", "H", () => _vm.ResetCamera());
         AddCommand("Toggle 2D / 3D Mode", "Switch spatial projection mode", "F2", () => _vm.Is3DMode = !_vm.Is3DMode);
         AddCommand("Clear Console", "Wipe all console output and error counts", "", () => _vm.ClearLogs());
-        AddCommand("Auto-Generate Tilemap Colliders", "Generate optimized box colliders from tilemap", "", () => Services.TilemapColliderService.GenerateColliders(_vm.ActiveScene));
+        AddCommand("Auto-Generate Tilemap Colliders", "Generate optimized box colliders from tilemap", "", () => TilemapColliderService.GenerateColliders(_vm.ActiveScene));
 
-        foreach (var asset in _vm.AssetItems)
+        foreach (var asset in AssetDatabaseService.FlattenAssets(_vm.AssetItems))
         {
             _allItems.Add(new PaletteItem
             {
                 Title = asset.Name,
-                Subtitle = $"Asset [Type: {asset.Category}]",
+                Subtitle = $"Asset [{asset.Category}: {asset.RelativePath}]",
                 Category = "Assets",
                 CategoryBadge = "AST",
                 BadgeBg = new SolidColorBrush(Color.FromRgb(74, 4, 78)),
                 BadgeFg = new SolidColorBrush(Color.FromRgb(245, 208, 254)),
-                Action = () => _vm.AddLog($"[PALETTE] Selected asset '{asset.Name}'.")
+                Action = () => ExecuteAssetItem(asset)
             });
+        }
+    }
+
+    private void ExecuteAssetItem(AssetItem asset)
+    {
+        string ext = Path.GetExtension(asset.FullPath).ToLowerInvariant();
+        if (ext == ".scene")
+        {
+            _vm.LoadSceneFromDisk(asset.FullPath);
+        }
+        else if (ext is ".prefab" or ".png" or ".jpg" or ".obj" or ".gltf" or ".glb" or ".c")
+        {
+            _vm.SpawnFromDrop(asset.FullPath, 0, 0);
+        }
+        else if (ext is ".wav" or ".ogg")
+        {
+            AudioPlayerService.Instance.Play(asset.FullPath);
+            _vm.AddLog($"[PALETTE] Playing audio asset '{asset.Name}'.");
+        }
+        else
+        {
+            _vm.AddLog($"[PALETTE] Selected asset '{asset.Name}' ({asset.RelativePath}).");
         }
     }
 

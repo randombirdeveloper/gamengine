@@ -39,6 +39,7 @@ public sealed class RigidbodyComponent : Component
     private string _bodyType = "Dynamic";
     private float _mass = 1.0f;
     private float _gravityScale = 1.0f;
+    private bool _useGravity = true;
 
     public override string TypeName => "Rigidbody";
 
@@ -58,6 +59,12 @@ public sealed class RigidbodyComponent : Component
     {
         get => _gravityScale;
         set { if (_gravityScale != value) { _gravityScale = value; OnPropertyChanged(); } }
+    }
+
+    public bool UseGravity
+    {
+        get => _useGravity;
+        set { if (_useGravity != value) { _useGravity = value; OnPropertyChanged(); } }
     }
 }
 

@@ -16,11 +16,12 @@ public partial class AnimatorGraphView : UserControl
     private Point _dragStartStatePos;
     private float _simSpeed = 0.0f;
     private bool _simGrounded = true;
+    private bool _suppressInspectorEvents;
 
     public AnimatorGraphView()
     {
         InitializeComponent();
-        Loaded += (_, _) => RedrawGraph();
+        Loaded += (_, _) => { SyncFromEntity((DataContext as ViewModels.MainViewModel)?.SelectedEntity); RedrawGraph(); };
         SizeChanged += (_, _) => RedrawGraph();
         SelectState(_machine.States.FirstOrDefault(s => s.IsDefault));
     }
@@ -35,53 +36,37 @@ public partial class AnimatorGraphView : UserControl
         {
             var src = _machine.States.FirstOrDefault(s => s.Name == trans.SourceName);
             var tgt = _machine.States.FirstOrDefault(s => s.Name == trans.TargetName);
-            if (src != null && tgt != null)
-            {
-                DrawTransitionArrow(src, tgt, trans);
-            }
+            if (src != null && tgt != null) DrawTransitionArrow(src, tgt, trans);
         }
 
-        foreach (var state in _machine.States)
-        {
-            DrawStateCard(state);
-        }
+        foreach (var state in _machine.States) DrawStateCard(state);
     }
 
     private void DrawGridBackground()
     {
         var brush = new SolidColorBrush(Color.FromArgb(15, 255, 255, 255));
         for (double x = 0; x < 2000; x += 30)
-        {
             GraphCanvas.Children.Add(new Line { X1 = x, Y1 = 0, X2 = x, Y2 = 2000, Stroke = brush, StrokeThickness = 1 });
-        }
         for (double y = 0; y < 2000; y += 30)
-        {
             GraphCanvas.Children.Add(new Line { X1 = 0, Y1 = y, X2 = 2000, Y2 = y, Stroke = brush, StrokeThickness = 1 });
-        }
     }
 
     private void DrawTransitionArrow(AnimatorState src, AnimatorState tgt, AnimatorTransition trans)
     {
-        double x1 = src.X + 70;
-        double y1 = src.Y + 30;
-        double x2 = tgt.X + 70;
-        double y2 = tgt.Y + 30;
-
+        double x1 = src.X + 70, y1 = src.Y + 30, x2 = tgt.X + 70, y2 = tgt.Y + 30;
+        double mx = (x1 + x2) / 2.0, my = (y1 + y2) / 2.0;
         var geom = new PathGeometry();
         var fig = new PathFigure { StartPoint = new Point(x1, y1) };
-        double mx = (x1 + x2) / 2.0;
-        double my = (y1 + y2) / 2.0;
         fig.Segments.Add(new QuadraticBezierSegment(new Point(mx, my - 20), new Point(x2, y2), true));
         geom.Figures.Add(fig);
 
-        var arrowPath = new System.Windows.Shapes.Path
+        GraphCanvas.Children.Add(new System.Windows.Shapes.Path
         {
             Data = geom,
             Stroke = new SolidColorBrush(Color.FromRgb(100, 116, 139)),
             StrokeThickness = 2,
             IsHitTestVisible = false
-        };
-        GraphCanvas.Children.Add(arrowPath);
+        });
 
         var badge = new Border
         {
@@ -116,11 +101,8 @@ public partial class AnimatorGraphView : UserControl
         var titleRow = new Grid();
         titleRow.Children.Add(new TextBlock { Text = state.Name, FontWeight = FontWeights.Bold, Foreground = Brushes.White, FontSize = 12 });
         if (state.IsDefault)
-        {
             titleRow.Children.Add(new TextBlock { Text = "ENTRY", Foreground = new SolidColorBrush(Color.FromRgb(245, 158, 11)), FontWeight = FontWeights.Bold, FontSize = 9, HorizontalAlignment = HorizontalAlignment.Right });
-        }
         sp.Children.Add(titleRow);
-
         sp.Children.Add(new TextBlock { Text = state.ClipName, Foreground = new SolidColorBrush(Color.FromRgb(156, 163, 175)), FontSize = 10, Margin = new Thickness(0, 4, 0, 0) });
         border.Child = sp;
 
@@ -141,12 +123,14 @@ public partial class AnimatorGraphView : UserControl
     private void SelectState(AnimatorState? state)
     {
         _selectedState = state;
-        if (state == null || TxtStateName == null) return;
+        if (state == null || TxtStateName == null) { RedrawGraph(); return; }
+        _suppressInspectorEvents = true;
         TxtStateName.Text = state.Name;
         TxtStateClip.Text = state.ClipName;
         TxtStateSpeed.Text = state.Speed.ToString("F2");
         ChkStateLoop.IsChecked = state.IsLooping;
         ChkStateDefault.IsChecked = state.IsDefault;
+        _suppressInspectorEvents = false;
         RedrawGraph();
     }
 
@@ -163,7 +147,7 @@ public partial class AnimatorGraphView : UserControl
 
     private void OnCanvasMouseUp(object sender, MouseButtonEventArgs e)
     {
-        _draggingState = null;
+        if (_draggingState != null) { _draggingState = null; PersistMachine(); }
     }
 
     private void OnAddStateClick(object sender, RoutedEventArgs e)
@@ -172,6 +156,7 @@ public partial class AnimatorGraphView : UserControl
         var newState = new AnimatorState { Name = $"State_{count}", ClipName = "anim.clip", X = 200 + count * 20, Y = 100 + count * 20 };
         _machine.States.Add(newState);
         SelectState(newState);
+        PersistMachine();
     }
 
     private void OnTriggerAttackClick(object sender, RoutedEventArgs e)
@@ -222,15 +207,23 @@ public partial class AnimatorGraphView : UserControl
             anim.ClipName = active.ClipName;
             anim.PlaybackSpeed = active.Speed;
             anim.Loop = active.IsLooping;
+            vm.ActiveScene.IsDirty = true;
+            Services.HostSyncService.SyncTransform(vm.Host, vm.SelectedEntity);
         }
+        PersistMachine();
         RedrawGraph();
     }
 
     public void SyncFromEntity(Entity? entity)
     {
+        if (DataContext is ViewModels.MainViewModel vm)
+            _machine.LoadForEntity(vm.WorkspaceRoot, entity?.Name);
+
         if (entity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
         {
-            var matched = _machine.States.FirstOrDefault(s => s.ClipName == anim.ClipName) ?? _selectedState ?? _machine.States.FirstOrDefault();
+            var matched = _machine.States.FirstOrDefault(s => s.ClipName == anim.ClipName || s.Name.Equals(anim.ClipName, StringComparison.OrdinalIgnoreCase))
+                ?? _machine.States.FirstOrDefault(s => s.IsDefault)
+                ?? _machine.States.FirstOrDefault();
             if (matched != null)
             {
                 matched.ClipName = anim.ClipName;
@@ -238,29 +231,56 @@ public partial class AnimatorGraphView : UserControl
                 matched.IsLooping = anim.Loop;
                 foreach (var s in _machine.States) s.IsActive = (s == matched);
                 SelectState(matched);
+                return;
             }
         }
+        else if (entity != null)
+        {
+            float spd = entity.GetComponent<EnemyComponent>()?.MoveSpeed ?? 0.0f;
+            _simSpeed = spd > 10.0f ? 1.0f : 0.0f;
+            if (TxtParamSpeed != null) TxtParamSpeed.Text = _simSpeed.ToString("F2");
+            string target = _simSpeed > 0.1f ? "Walk" : "Idle";
+            foreach (var s in _machine.States) s.IsActive = s.Name.Equals(target, StringComparison.OrdinalIgnoreCase);
+            SelectState(_machine.States.FirstOrDefault(s => s.IsActive) ?? _machine.States.FirstOrDefault());
+            return;
+        }
+        foreach (var s in _machine.States) s.IsActive = s.IsDefault;
+        SelectState(_machine.States.FirstOrDefault(s => s.IsDefault));
     }
 
     private void SyncSelectedStateToEntity()
     {
-        if (_selectedState != null && DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
+        if (_suppressInspectorEvents || _selectedState == null) return;
+        if (DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
         {
             anim.ClipName = _selectedState.ClipName;
             anim.PlaybackSpeed = _selectedState.Speed;
             anim.Loop = _selectedState.IsLooping;
+            vm.ActiveScene.IsDirty = true;
+            Services.HostSyncService.SyncTransform(vm.Host, vm.SelectedEntity);
+        }
+        PersistMachine();
+    }
+
+    private void PersistMachine()
+    {
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            _machine.SaveForEntity(vm.WorkspaceRoot, vm.SelectedEntity?.Name);
+            vm.ActiveScene.IsDirty = true;
         }
     }
 
-    private void OnStateNameChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null) _selectedState.Name = TxtStateName.Text; RedrawGraph(); }
-    private void OnStateClipChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null) { _selectedState.ClipName = TxtStateClip.Text; SyncSelectedStateToEntity(); } RedrawGraph(); }
-    private void OnStateSpeedChanged(object sender, TextChangedEventArgs e) { if (_selectedState != null && float.TryParse(TxtStateSpeed.Text, out float sp)) { _selectedState.Speed = sp; SyncSelectedStateToEntity(); } }
-    private void OnStateLoopChanged(object sender, RoutedEventArgs e) { if (_selectedState != null) { _selectedState.IsLooping = (ChkStateLoop.IsChecked == true); SyncSelectedStateToEntity(); } }
+    private void OnStateNameChanged(object sender, TextChangedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null) { _selectedState.Name = TxtStateName.Text; PersistMachine(); RedrawGraph(); } }
+    private void OnStateClipChanged(object sender, TextChangedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null) { _selectedState.ClipName = TxtStateClip.Text; SyncSelectedStateToEntity(); RedrawGraph(); } }
+    private void OnStateSpeedChanged(object sender, TextChangedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null && float.TryParse(TxtStateSpeed.Text, out float sp)) { _selectedState.Speed = sp; SyncSelectedStateToEntity(); } }
+    private void OnStateLoopChanged(object sender, RoutedEventArgs e) { if (!_suppressInspectorEvents && _selectedState != null) { _selectedState.IsLooping = (ChkStateLoop.IsChecked == true); SyncSelectedStateToEntity(); } }
     private void OnStateDefaultChanged(object sender, RoutedEventArgs e)
     {
-        if (_selectedState != null)
+        if (!_suppressInspectorEvents && _selectedState != null)
         {
             foreach (var s in _machine.States) s.IsDefault = (s == _selectedState && ChkStateDefault.IsChecked == true);
+            PersistMachine();
             RedrawGraph();
         }
     }

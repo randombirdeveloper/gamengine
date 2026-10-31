@@ -32,6 +32,13 @@ public partial class AiStateMachineView : UserControl
             foreach (var s in _stateMachine.States) s.IsActive = (s.Name == _currentActive);
             RedrawGraph();
         }
+        else
+        {
+            _currentActive = "None";
+            TxtActiveState.Text = entity != null ? $"No Enemy AI ({entity.Name})" : "Active State: None (No Enemy Selected)";
+            foreach (var s in _stateMachine.States) s.IsActive = false;
+            RedrawGraph();
+        }
     }
 
     public void SetActiveState(string stateName)
@@ -46,6 +53,8 @@ public partial class AiStateMachineView : UserControl
             {
                 enemy.MoveSpeed = _currentActive switch { "Chase" => 120.0f, "Alert" => 60.0f, "Attack" => 40.0f, _ => 0.0f };
             }
+            vm.ActiveScene.IsDirty = true;
+            Services.HostSyncService.SyncFullScene(vm.Host, vm.ActiveScene);
             vm.AddLog($"[AI FSM] State transitioned to '{_currentActive}'.");
         }
         RedrawGraph();

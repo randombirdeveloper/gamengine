@@ -104,6 +104,8 @@ public partial class HierarchyView : UserControl
         {
             string prefabsDir = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "assets", "prefabs");
             string path = PrefabService.SaveEntityAsPrefab(ViewModel.SelectedEntity, prefabsDir);
+            string rootPrefabsDir = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "prefabs");
+            PrefabService.SaveEntityAsPrefab(ViewModel.SelectedEntity, rootPrefabsDir);
             ViewModel.RefreshAssets();
             ViewModel.AddLog($"[PREFAB] Saved entity '{ViewModel.SelectedEntity.Name}' to {path}.");
         }

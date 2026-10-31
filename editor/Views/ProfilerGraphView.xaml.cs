@@ -57,6 +57,7 @@ public partial class ProfilerGraphView : UserControl
 
         TxtFps.Text = $"{fps:F1} FPS";
         TxtFrameTime.Text = $"{ms:F1} ms";
+        if (ViewModel != null) { ViewModel.MeasuredFps = (float)fps; ViewModel.MeasuredFrameTimeMs = (float)ms; }
 
         var host = ViewModel?.Host;
         uint ecsEntCount = host != null ? host.EntityCount : (uint)(ViewModel?.ActiveScene.RootEntities.Count ?? 0);

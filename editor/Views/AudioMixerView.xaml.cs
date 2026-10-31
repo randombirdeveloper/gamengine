@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -30,6 +32,9 @@ public partial class AudioMixerView : UserControl
 
     private readonly List<ProgressBar> _vuBars = new();
     private readonly DispatcherTimer _timer = new();
+    private double _minAttenuationDist = 1.5;
+    private double _maxAttenuationDist = 45.0;
+    private double _rolloffFactor = 1.0;
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
@@ -54,20 +59,23 @@ public partial class AudioMixerView : UserControl
         try
         {
             string cfgPath = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "configs", "audio.cfg");
-            if (!System.IO.File.Exists(cfgPath)) return;
-            foreach (string raw in System.IO.File.ReadAllLines(cfgPath))
+            if (!File.Exists(cfgPath)) return;
+            foreach (string raw in File.ReadAllLines(cfgPath))
             {
                 string line = raw.Trim();
                 int eq = line.IndexOf('=');
                 if (eq <= 0) continue;
                 string key = line[..eq].Trim();
-                if (!double.TryParse(line[(eq + 1)..].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double gain)) continue;
+                if (!double.TryParse(line[(eq + 1)..].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double val)) continue;
                 int idx = key switch { "master_gain" => 0, "music_gain" => 1, "sfx_gain" => 2, "voice_gain" => 3, "ui_gain" => 4, _ => -1 };
                 if (idx >= 0 && idx < _channels.Count)
                 {
-                    _channels[idx].IsMuted = gain <= 0.0005;
-                    _channels[idx].VolumeDb = gain <= 0.0005 ? -60.0 : Math.Clamp(20.0 * Math.Log10(gain), -60.0, 6.0);
+                    _channels[idx].IsMuted = val <= 0.0005;
+                    _channels[idx].VolumeDb = val <= 0.0005 ? -60.0 : Math.Clamp(20.0 * Math.Log10(val), -60.0, 6.0);
                 }
+                else if (key == "min_attenuation_distance") _minAttenuationDist = Math.Max(0.1, val);
+                else if (key == "max_attenuation_distance") _maxAttenuationDist = Math.Max(1.0, val);
+                else if (key == "rolloff_factor") _rolloffFactor = Math.Max(0.01, val);
             }
         }
         catch { }
@@ -162,19 +170,27 @@ public partial class AudioMixerView : UserControl
         try
         {
             string cfgPath = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "configs", "audio.cfg");
-            if (!System.IO.File.Exists(cfgPath)) return;
-            static double DbToGain(MixerChannelState c) => c.IsMuted ? 0.0 : Math.Clamp(Math.Pow(10.0, c.VolumeDb / 20.0), 0.0, 2.0);
-            string[] lines = [
-                "[audio.device]", "sample_rate_hz = 48000", "output_channels = 2", "mix_chunk_frames = 1024", "max_active_voices = 64", "",
-                "[audio.buses]",
-                $"master_gain = {DbToGain(_channels[0]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
-                $"music_gain = {DbToGain(_channels[1]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
-                $"sfx_gain = {DbToGain(_channels[2]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
-                $"voice_gain = {DbToGain(_channels[3]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
-                $"ui_gain = {DbToGain(_channels[4]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}", "",
-                "[audio.spatial_3d]", "min_attenuation_distance = 1.5", "max_attenuation_distance = 45.0", "rolloff_factor = 1.0", "default_2d_listener_z_offset = 5.0"
-            ];
-            System.IO.File.WriteAllLines(cfgPath, lines);
+            if (!File.Exists(cfgPath)) return;
+            static string GainStr(MixerChannelState c) => (c.IsMuted ? 0.0 : Math.Clamp(Math.Pow(10.0, c.VolumeDb / 20.0), 0.0, 2.0)).ToString("F2", CultureInfo.InvariantCulture);
+            var existingLines = File.ReadAllLines(cfgPath);
+            var updatedLines = new List<string>(existingLines.Length);
+            foreach (string line in existingLines)
+            {
+                string trimmed = line.Trim();
+                int eq = trimmed.IndexOf('=');
+                string key = eq > 0 ? trimmed[..eq].Trim() : "";
+                string replacement = key switch
+                {
+                    "master_gain" => $"master_gain = {GainStr(_channels[0])}",
+                    "music_gain" => $"music_gain = {GainStr(_channels[1])}",
+                    "sfx_gain" => $"sfx_gain = {GainStr(_channels[2])}",
+                    "voice_gain" => $"voice_gain = {GainStr(_channels[3])}",
+                    "ui_gain" => $"ui_gain = {GainStr(_channels[4])}",
+                    _ => line
+                };
+                updatedLines.Add(replacement);
+            }
+            File.WriteAllLines(cfgPath, updatedLines);
         }
         catch { }
     }
@@ -229,9 +245,12 @@ public partial class AudioMixerView : UserControl
 
         for (int x = 10; x < w - 10; x += 4)
         {
-            double distNorm = (x - 10.0) / (w - 20.0);
-            double gain = 1.0 / (1.0 + distNorm * 5.0);
-            double y = (h - 20.0) - (gain * (h - 30.0));
+            double distNorm = (x - 10.0) / Math.Max(1.0, w - 20.0);
+            double dist = distNorm * _maxAttenuationDist;
+            double gain = dist <= _minAttenuationDist
+                ? 1.0
+                : _minAttenuationDist / (_minAttenuationDist + _rolloffFactor * (dist - _minAttenuationDist));
+            double y = (h - 20.0) - (Math.Clamp(gain, 0.0, 1.0) * (h - 30.0));
             polyline.Points.Add(new Point(x, y));
         }
 

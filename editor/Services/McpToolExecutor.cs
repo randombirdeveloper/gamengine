@@ -184,11 +184,19 @@ public static class McpToolExecutor
         return McpToolCallResult.Success($"Successfully converted '{blendFilePath}' to '{resultGltf}'.");
     }
 
+    private static readonly System.Diagnostics.Stopwatch s_telemetryClock = System.Diagnostics.Stopwatch.StartNew();
+    private static long s_lastTelemetryTicks;
+
     private static McpToolCallResult ExecuteTelemetryGet(MainViewModel viewModel)
     {
+        long now = s_telemetryClock.ElapsedTicks;
+        double dtSec = s_lastTelemetryTicks > 0 ? Math.Clamp((double)(now - s_lastTelemetryTicks) / System.Diagnostics.Stopwatch.Frequency, 0.001, 0.1) : (viewModel.MeasuredFrameTimeMs / 1000.0);
+        s_lastTelemetryTicks = now;
+        float fps = viewModel.MeasuredFps > 0.1f ? viewModel.MeasuredFps : (float)Math.Round(1.0 / dtSec, 2);
+        float frameTimeMs = viewModel.MeasuredFrameTimeMs > 0.1f ? viewModel.MeasuredFrameTimeMs : (float)Math.Round(dtSec * 1000.0, 2);
         int entCount = viewModel.ActiveScene.RootEntities.Count;
         int drawCalls = viewModel.ActiveScene.RootEntities.Count(e => e.IsActive && (e.HasComponent<SpriteRendererComponent>() || e.HasComponent<Mesh3DComponent>() || e.HasComponent<TilemapComponent>()));
-        return McpToolCallResult.Success(JsonSerializer.Serialize(new { fps = 60.0f, frameTimeMs = 16.66f, drawCalls = Math.Max(1, drawCalls), activeEntities = entCount, nativeEntities = viewModel.Host?.EntityCount ?? (uint)entCount, tickCount = viewModel.Host?.TickCount ?? 0, physicsBodies = viewModel.Host?.PhysicsBodyCount ?? 0, frameArenaBytes = viewModel.Host?.FrameArenaUsed ?? 0, frameArenaCapacity = viewModel.Host?.FrameArenaCapacity ?? 1048576, osHeapBytes = GC.GetTotalMemory(false) }));
+        return McpToolCallResult.Success(JsonSerializer.Serialize(new { fps, frameTimeMs, drawCalls = Math.Max(1, drawCalls), activeEntities = entCount, nativeEntities = viewModel.Host?.EntityCount ?? (uint)entCount, tickCount = viewModel.Host?.TickCount ?? 0, physicsBodies = viewModel.Host?.PhysicsBodyCount ?? 0, frameArenaBytes = viewModel.Host?.FrameArenaUsed ?? 0, frameArenaCapacity = viewModel.Host?.FrameArenaCapacity ?? 1048576, osHeapBytes = GC.GetTotalMemory(false) }));
     }
 
     private static McpToolCallResult ExecuteTilemapSetTile(JsonElement arguments, MainViewModel viewModel)

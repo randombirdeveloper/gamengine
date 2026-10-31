@@ -22,14 +22,44 @@ public sealed class AssetDatabaseService
     public void ScanWorkspace(string workspaceRoot)
     {
         RootItems.Clear();
-        string assetsDir = Path.Combine(workspaceRoot, "data", "assets");
+        string dataDir = Path.Combine(workspaceRoot, "data");
+        string assetsDir = Path.Combine(dataDir, "assets");
         EnsureStandardDirectories(assetsDir);
 
-        var root = ScanDirectory(assetsDir, assetsDir);
+        var root = ScanDirectory(assetsDir, dataDir);
         root.Name = "Assets";
         root.IconText = "📁";
         root.BadgeColor = "#F59E0B";
+
+        string[] extraDirs = ["scenes", "prefabs", "scripts", "configs"];
+        foreach (string extra in extraDirs)
+        {
+            string fullExtra = Path.Combine(dataDir, extra);
+            if (Directory.Exists(fullExtra))
+            {
+                root.Children.Add(ScanDirectory(fullExtra, dataDir));
+            }
+        }
+
         RootItems.Add(root);
+    }
+
+    public static List<AssetItem> FlattenAssets(IEnumerable<AssetItem> items)
+    {
+        var result = new List<AssetItem>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Walk(IEnumerable<AssetItem> list)
+        {
+            foreach (var item in list)
+            {
+                if (!item.IsDirectory && !string.IsNullOrEmpty(item.FullPath) && seen.Add(item.FullPath))
+                    result.Add(item);
+                if (item.Children.Count > 0)
+                    Walk(item.Children);
+            }
+        }
+        Walk(items);
+        return result;
     }
 
     public static string ImportFile(string sourceFilePath, string targetDirectory)
@@ -54,7 +84,7 @@ public sealed class AssetDatabaseService
             ".png" or ".jpg" or ".jpeg" or ".bmp" or ".tga" => Path.Combine(assetsDir, "textures"),
             ".wav" or ".ogg" or ".mp3" or ".flac" => Path.Combine(assetsDir, "audio"),
             ".scene" => Path.Combine(assetsDir, "scenes"),
-            ".c" or ".h" or ".lua" or ".cs" => Path.Combine(assetsDir, "scripts"),
+            ".c" or ".h" or ".lua" or ".cs" or ".bp" => Path.Combine(assetsDir, "scripts"),
             ".mat" or ".material" => Path.Combine(assetsDir, "materials"),
             ".obj" or ".gltf" or ".glb" or ".blend" or ".fbx" => Path.Combine(assetsDir, "models"),
             ".prefab" => Path.Combine(assetsDir, "prefabs"),
@@ -65,7 +95,7 @@ public sealed class AssetDatabaseService
     private static void EnsureStandardDirectories(string assetsDir)
     {
         Directory.CreateDirectory(assetsDir);
-        string[] standard = ["materials", "models", "prefabs", "scenes", "scripts", "textures", "audio"];
+        string[] standard = ["materials", "models", "prefabs", "scenes", "scripts", "textures", "audio", "atlases", "animations"];
         foreach (string sub in standard)
         {
             Directory.CreateDirectory(Path.Combine(assetsDir, sub));
@@ -119,11 +149,11 @@ public sealed class AssetDatabaseService
             ".png" or ".jpg" or ".jpeg" or ".bmp" or ".tga" => "Texture",
             ".wav" or ".ogg" or ".mp3" or ".flac" => "Audio",
             ".scene" => "Scene",
-            ".c" or ".h" or ".lua" or ".cs" => "Script",
+            ".c" or ".h" or ".lua" or ".cs" or ".bp" => "Script",
             ".mat" or ".material" => "Material",
             ".obj" or ".gltf" or ".glb" or ".blend" or ".fbx" => "Model",
             ".prefab" => "Prefab",
-            ".cfg" or ".json" or ".manifest" => "Config",
+            ".cfg" or ".json" or ".manifest" or ".atlas" or ".animgraph" => "Config",
             ".glsl" or ".hlsl" or ".vert" or ".frag" => "Shader",
             _ => "File"
         };

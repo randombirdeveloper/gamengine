@@ -9,9 +9,11 @@ public sealed class SceneOperationService
     {
         if (itemType.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
         {
+            string fileName = Path.GetFileName(itemType);
             string p1 = Path.IsPathRooted(itemType) ? itemType : Path.Combine(workspaceRoot, "data", "assets", itemType);
-            string p2 = Path.Combine(workspaceRoot, "data", "assets", "prefabs", Path.GetFileName(itemType));
-            string prefabPath = File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : itemType);
+            string p2 = Path.Combine(workspaceRoot, "data", "assets", "prefabs", fileName);
+            string p3 = Path.Combine(workspaceRoot, "data", "prefabs", fileName);
+            string prefabPath = File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : (File.Exists(p3) ? p3 : itemType));
             if (File.Exists(prefabPath) && PrefabService.InstantiatePrefab(prefabPath, scene, worldX, worldY, history) is { } prefabEnt)
                 return prefabEnt;
         }
@@ -120,7 +122,7 @@ public sealed class SceneOperationService
         {
             SpriteRendererComponent s => new SpriteRendererComponent { TexturePath = s.TexturePath, ColorHex = s.ColorHex, SortingOrder = s.SortingOrder },
             ColliderComponent c => new ColliderComponent { SizeX = c.SizeX, SizeY = c.SizeY, ShapeType = c.ShapeType, IsTrigger = c.IsTrigger },
-            RigidbodyComponent r => new RigidbodyComponent { BodyType = r.BodyType, Mass = r.Mass, GravityScale = r.GravityScale },
+            RigidbodyComponent r => new RigidbodyComponent { BodyType = r.BodyType, Mass = r.Mass, GravityScale = r.GravityScale, UseGravity = r.UseGravity },
             LightComponent l => new LightComponent { LightType = l.LightType, ColorHex = l.ColorHex, Intensity = l.Intensity, Range = l.Range },
             CameraComponent cm => new CameraComponent { Projection = cm.Projection, FovOrSize = cm.FovOrSize, NearPlane = cm.NearPlane, FarPlane = cm.FarPlane },
             AudioSourceComponent a => new AudioSourceComponent { ClipPath = a.ClipPath, Volume = a.Volume, Loop = a.Loop },
@@ -129,7 +131,7 @@ public sealed class SceneOperationService
             ChestComponent ch => new ChestComponent { ChestType = ch.ChestType, GoldReward = ch.GoldReward, RequiresKey = ch.RequiresKey, ItemReward = ch.ItemReward, IsOpened = ch.IsOpened },
             EnemyComponent en => new EnemyComponent { EnemyType = en.EnemyType, Health = en.Health, MaxHealth = en.MaxHealth, AttackDamage = en.AttackDamage, MoveSpeed = en.MoveSpeed, GoldDrop = en.GoldDrop, AggroRadius = en.AggroRadius },
             GoldPickupComponent gp => new GoldPickupComponent { Amount = gp.Amount, IsCollected = gp.IsCollected },
-            BowComponent bw => new BowComponent { Ammo = bw.Ammo, Damage = bw.Damage, ArrowSpeed = bw.ArrowSpeed },
+            BowComponent bw => new BowComponent { Ammo = bw.Ammo, Damage = bw.Damage, ArrowSpeed = bw.ArrowSpeed, FireRate = bw.FireRate },
             ArmorComponent ar => new ArmorComponent { ArmorType = ar.ArmorType, Defense = ar.Defense, Durability = ar.Durability },
             Mesh3DComponent m => new Mesh3DComponent { MeshPath = m.MeshPath, PrimitiveType = m.PrimitiveType, IsWireframe = m.IsWireframe, CastShadows = m.CastShadows, ReceiveShadows = m.ReceiveShadows, TintColorHex = m.TintColorHex },
             Material3DComponent mat => new Material3DComponent { AlbedoColorHex = mat.AlbedoColorHex, Roughness = mat.Roughness, Metallic = mat.Metallic, NormalMapPath = mat.NormalMapPath, EmissiveColorHex = mat.EmissiveColorHex, EmissiveIntensity = mat.EmissiveIntensity },

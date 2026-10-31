@@ -9,33 +9,29 @@ public static class DungeonSimulationHandler
     public static readonly string[] WeaponNames = ["BIÇAK", "KILIÇ", "BALTA", "BÜYÜK KILIÇ", "SAVAŞ ÇEKİCİ"];
     public static readonly int[] WeaponDamages = [15, 35, 65, 110, 180];
     public static readonly int[] WeaponUpgradeCosts = [40, 80, 150, 250, 0];
+    private static float s_damageCooldown;
+    private static float s_bowCooldown;
 
-    public static void HandleAttack(
-        Scene scene,
-        Entity hero,
-        List<SimArrow> arrows,
-        List<SimFloatText> texts,
-        ref int ammo,
-        ref int gold,
-        ref int potions,
-        int weaponTier,
-        bool isRanged,
-        Point mouseWorld)
+    public static void HandleAttack(Scene scene, Entity hero, List<SimArrow> arrows, List<SimFloatText> texts, ref int ammo, ref int gold, ref int potions, int weaponTier, bool isRanged, Point mouseWorld)
     {
-        float heroX = hero.Transform.PositionX;
-        float heroY = hero.Transform.PositionY;
+        float heroX = hero.Transform.PositionX, heroY = hero.Transform.PositionY;
         if (isRanged)
         {
+            if (s_bowCooldown > 0.0f) return;
+            var bow = hero.GetComponent<BowComponent>();
             if (ammo <= 0)
             {
                 texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = "OK TÜKENDİ!", Color = Brushes.Red });
                 return;
             }
             ammo--;
-            float deltaX = (float)mouseWorld.X - heroX;
-            float deltaY = (float)mouseWorld.Y - heroY;
+            if (bow != null) bow.Ammo = ammo;
+            s_bowCooldown = bow?.FireRate ?? 0.25f;
+            float speed = bow?.ArrowSpeed ?? 450.0f;
+            int arrowDmg = bow?.Damage ?? 20;
+            float deltaX = (float)mouseWorld.X - heroX, deltaY = (float)mouseWorld.Y - heroY;
             float length = MathF.Max(0.01f, MathF.Sqrt(deltaX * deltaX + deltaY * deltaY));
-            arrows.Add(new SimArrow { X = heroX, Y = heroY, Vx = (deltaX / length) * 450.0f, Vy = (deltaY / length) * 450.0f, IsPlayer = true });
+            arrows.Add(new SimArrow { X = heroX, Y = heroY, Vx = (deltaX / length) * speed, Vy = (deltaY / length) * speed, Damage = arrowDmg, IsPlayer = true });
             return;
         }
 
@@ -45,8 +41,7 @@ public static class DungeonSimulationHandler
             if (!entity.IsActive) continue;
             var wall = entity.GetComponent<DestructibleWallComponent>();
             var enemy = entity.GetComponent<EnemyComponent>();
-            float entityX = entity.Transform.PositionX;
-            float entityY = entity.Transform.PositionY;
+            float entityX = entity.Transform.PositionX, entityY = entity.Transform.PositionY;
             float distance = MathF.Sqrt(MathF.Pow(entityX - heroX, 2) + MathF.Pow(entityY - heroY, 2));
             if (distance <= 60.0f)
             {
@@ -113,8 +108,7 @@ public static class DungeonSimulationHandler
                         level++;
                         texts.Add(new SimFloatText { X = heroX, Y = heroY + 35, Text = $"KAT {level} / 20 GEÇİLDİ!", Color = Brushes.Cyan });
                         RespawnLevel(scene, level);
-                        hero.Transform.PositionX = 0;
-                        hero.Transform.PositionY = 0;
+                        hero.Transform.PositionX = 0; hero.Transform.PositionY = 0;
                         return;
                     }
                     texts.Add(new SimFloatText { X = heroX, Y = heroY + 35, Text = "*** ZİNDAN FETHEDİLDİ! ZAFER! ***", Color = Brushes.Gold });
@@ -165,8 +159,7 @@ public static class DungeonSimulationHandler
 
     public static void HandleDrinkPotion(Entity hero, List<SimFloatText> texts, ref int heroHp, int heroMaxHp, ref int potions)
     {
-        float heroX = hero.Transform.PositionX;
-        float heroY = hero.Transform.PositionY;
+        float heroX = hero.Transform.PositionX, heroY = hero.Transform.PositionY;
         if (potions > 0 && heroHp < heroMaxHp)
         {
             potions--;
@@ -183,8 +176,6 @@ public static class DungeonSimulationHandler
             texts.Add(new SimFloatText { X = heroX, Y = heroY + 25, Text = "CAN ZATEN DOLU!", Color = Brushes.Silver });
         }
     }
-
-    private static float s_damageCooldown;
 
     public static void UpdateEnemies(Scene scene, Entity hero, List<SimFloatText> texts, ref int heroHp, ref int gold, ref int level, float deltaTime)
     {
@@ -206,7 +197,7 @@ public static class DungeonSimulationHandler
             else if (distance <= 24.0f && s_damageCooldown <= 0.0f)
             {
                 s_damageCooldown = 0.8f;
-                int defense = hero.GetComponent<ArmorComponent>()?.Defense ?? 0;
+                int defense = hero.GetComponent<ArmorComponent>()?.DamageReduction ?? 0;
                 int damage = Math.Max(1, enemy.AttackDamage - defense);
                 heroHp -= damage;
                 texts.Add(new SimFloatText { X = heroX, Y = heroY + 20, Text = $"-{damage} HP", Color = Brushes.Crimson });
@@ -219,8 +210,10 @@ public static class DungeonSimulationHandler
         }
     }
 
-    public static void UpdateArrows(Scene scene, List<SimArrow> arrows, List<SimFloatText> texts, ref int gold, float deltaTime)
+    public static void UpdateArrows(Scene scene, List<SimArrow> arrows, List<SimFloatText> texts, ref int gold, float deltaTime, Entity? hero = null)
     {
+        if (s_bowCooldown > 0.0f) s_bowCooldown = MathF.Max(0.0f, s_bowCooldown - deltaTime);
+        int fallbackDmg = hero?.GetComponent<BowComponent>()?.Damage ?? 20;
         for (int arrowIndex = arrows.Count - 1; arrowIndex >= 0; arrowIndex--)
         {
             var arrow = arrows[arrowIndex];
@@ -229,6 +222,7 @@ public static class DungeonSimulationHandler
             arrow.Life -= deltaTime;
             if (arrow.Life <= 0) { arrows.RemoveAt(arrowIndex); continue; }
 
+            int dmg = arrow.Damage > 0 ? arrow.Damage : fallbackDmg;
             foreach (var entity in scene.RootEntities)
             {
                 if (!entity.IsActive) continue;
@@ -238,8 +232,8 @@ public static class DungeonSimulationHandler
                     float distance = MathF.Sqrt(MathF.Pow(entity.Transform.PositionX - arrow.X, 2) + MathF.Pow(entity.Transform.PositionY - arrow.Y, 2));
                     if (distance < 22.0f)
                     {
-                        enemy.Health -= 20;
-                        texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 15, Text = "-20 Ok", Color = Brushes.LightGreen });
+                        enemy.Health -= dmg;
+                        texts.Add(new SimFloatText { X = entity.Transform.PositionX, Y = entity.Transform.PositionY + 15, Text = $"-{dmg} Ok", Color = Brushes.LightGreen });
                         if (enemy.Health <= 0)
                         {
                             entity.IsActive = false;
@@ -256,11 +250,10 @@ public static class DungeonSimulationHandler
 
     public static void UpdatePickups(Scene scene, Entity hero, List<SimFloatText> texts, ref int gold)
     {
-        float heroX = hero.Transform.PositionX;
-        float heroY = hero.Transform.PositionY;
+        float heroX = hero.Transform.PositionX, heroY = hero.Transform.PositionY;
         foreach (var entity in scene.RootEntities)
         {
-            if (!entity.IsActive) continue;
+            if (!entity.IsActive || entity == hero) continue;
             var goldComponent = entity.GetComponent<GoldPickupComponent>();
             if (goldComponent != null && !goldComponent.IsCollected)
             {

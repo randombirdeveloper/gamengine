@@ -9,6 +9,7 @@ public sealed class SimArrow
     public float Vx { get; set; }
     public float Vy { get; set; }
     public float Life { get; set; } = 2.0f;
+    public int Damage { get; set; } = 20;
     public bool IsPlayer { get; set; }
 }
 

@@ -112,6 +112,8 @@ public partial class SpriteSlicerDialog : Window
         string outDir = System.IO.Path.Combine(_workspaceRoot, "data", "assets", "atlases");
         string vfsPath = $"@assets://textures/{System.IO.Path.GetFileName(TxtTexturePath.Text)}";
         string outPath = SpriteSlicerService.ExportAtlasFile(vfsPath, _bitmap.PixelWidth, _bitmap.PixelHeight, _frames, outDir);
+        if (Owner is MainWindow mw) mw.ViewModel.RefreshAssets();
+        else if (Application.Current?.MainWindow is MainWindow mainWin) mainWin.ViewModel.RefreshAssets();
 
         StudioDialog.ShowInfo(this, "Dilimleme Başarılı", $"Atlas başarıyla oluşturuldu!\n\nKonum: {outPath}\nDilimlenen Kare Sayısı: {_frames.Count}");
     }

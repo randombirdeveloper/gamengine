@@ -56,8 +56,12 @@ public static class GameSimulationRenderer
         Color bg = isDungeon ? Color.FromRgb(7, 5, 9) : (scene.GameModule == "platformer" ? Color.FromRgb(92, 148, 252) : Color.FromRgb(26, 26, 26));
         canvas.Children.Add(new Rectangle { Width = sw, Height = sh, Fill = new SolidColorBrush(bg) });
 
-        double cx = sw / 2.0 - hero.Transform.PositionX;
-        double cy = sh / 2.0 + hero.Transform.PositionY;
+        var camFollowEnt = scene.RootEntities.FirstOrDefault(e => e.IsActive && e != hero && e.HasComponent<CameraFollowComponent>());
+        var heroFollow = hero.GetComponent<CameraFollowComponent>();
+        double focusX = camFollowEnt != null ? camFollowEnt.Transform.PositionX : (hero.Transform.PositionX + (heroFollow?.OffsetX ?? 0.0f));
+        double focusY = camFollowEnt != null ? camFollowEnt.Transform.PositionY : (hero.Transform.PositionY + (heroFollow?.OffsetY ?? 0.0f));
+        double cx = sw / 2.0 - focusX;
+        double cy = sh / 2.0 + focusY;
 
         if (isDungeon) DungeonBlockRenderer.RenderFloorCheckerboard(canvas, cx, cy, sw, sh, lvl);
 

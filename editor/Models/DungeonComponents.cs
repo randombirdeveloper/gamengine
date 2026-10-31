@@ -99,7 +99,13 @@ public sealed class ArmorComponent : Component
     public int Defense
     {
         get => _defense;
-        set { if (_defense != value) { _defense = value; OnPropertyChanged(); } }
+        set { if (_defense != value) { _defense = value; OnPropertyChanged(); OnPropertyChanged(nameof(DamageReduction)); } }
+    }
+
+    public int DamageReduction
+    {
+        get => _defense;
+        set { if (_defense != value) { _defense = value; OnPropertyChanged(); OnPropertyChanged(nameof(Defense)); } }
     }
 
     public int Durability
@@ -188,8 +194,9 @@ public sealed class BowComponent : Component
 {
     private int _ammo = 30;
     private int _maxAmmo = 99;
-    private int _damage = 18;
-    private float _arrowSpeed = 420.0f;
+    private int _damage = 20;
+    private float _arrowSpeed = 450.0f;
+    private float _fireRate = 0.25f;
 
     public override string TypeName => "Bow";
 
@@ -215,5 +222,11 @@ public sealed class BowComponent : Component
     {
         get => _arrowSpeed;
         set { if (_arrowSpeed != value) { _arrowSpeed = value; OnPropertyChanged(); } }
+    }
+
+    public float FireRate
+    {
+        get => _fireRate;
+        set { if (_fireRate != value) { _fireRate = Math.Max(0.05f, value); OnPropertyChanged(); } }
     }
 }
