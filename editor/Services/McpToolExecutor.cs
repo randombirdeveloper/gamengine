@@ -188,7 +188,7 @@ public static class McpToolExecutor
     {
         int entCount = viewModel.ActiveScene.RootEntities.Count;
         int drawCalls = viewModel.ActiveScene.RootEntities.Count(e => e.IsActive && (e.HasComponent<SpriteRendererComponent>() || e.HasComponent<Mesh3DComponent>() || e.HasComponent<TilemapComponent>()));
-        return McpToolCallResult.Success(JsonSerializer.Serialize(new { fps = 60.0f, frameTimeMs = 16.66f, drawCalls = Math.Max(1, drawCalls), activeEntities = entCount, frameArenaBytes = 1048576, osHeapBytes = GC.GetTotalMemory(false) }));
+        return McpToolCallResult.Success(JsonSerializer.Serialize(new { fps = 60.0f, frameTimeMs = 16.66f, drawCalls = Math.Max(1, drawCalls), activeEntities = entCount, nativeEntities = viewModel.Host?.EntityCount ?? (uint)entCount, tickCount = viewModel.Host?.TickCount ?? 0, physicsBodies = viewModel.Host?.PhysicsBodyCount ?? 0, frameArenaBytes = viewModel.Host?.FrameArenaUsed ?? 0, frameArenaCapacity = viewModel.Host?.FrameArenaCapacity ?? 1048576, osHeapBytes = GC.GetTotalMemory(false) }));
     }
 
     private static McpToolCallResult ExecuteTilemapSetTile(JsonElement arguments, MainViewModel viewModel)
@@ -243,13 +243,7 @@ public static class McpToolExecutor
 
     private static McpToolCallResult ExecuteProjectGetManifest(MainViewModel viewModel)
     {
-        return McpToolCallResult.Success(JsonSerializer.Serialize(new
-        {
-            workspace = viewModel.WorkspaceRoot,
-            is3DMode = viewModel.Is3DMode,
-            activeSceneName = viewModel.ActiveScene.Name,
-            engineVersion = "2.0.0"
-        }));
+        return McpToolCallResult.Success(JsonSerializer.Serialize(new { workspace = viewModel.WorkspaceRoot, projectName = viewModel.CurrentManifest?.ProjectName ?? "", startScene = viewModel.CurrentManifest?.StartScene ?? "", gameModule = viewModel.CurrentManifest?.GameModule ?? "", windowWidth = viewModel.CurrentManifest?.WindowWidth ?? 1280, windowHeight = viewModel.CurrentManifest?.WindowHeight ?? 720, is3DMode = viewModel.Is3DMode, activeSceneName = viewModel.ActiveScene.Name, engineVersion = "2.0.0" }));
     }
 
     private static McpToolCallResult ExecuteBuildTrigger(MainViewModel viewModel)

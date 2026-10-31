@@ -23,6 +23,17 @@ public partial class AiStateMachineView : UserControl
         MouseLeftButtonUp += (_, _) => _draggingNode = null;
     }
 
+    public void SyncFromEntity(Entity? entity)
+    {
+        if (entity?.GetComponent<EnemyComponent>() is EnemyComponent enemy)
+        {
+            _currentActive = enemy.MoveSpeed >= 100.0f ? "Chase" : (enemy.MoveSpeed >= 50.0f ? "Alert" : (enemy.MoveSpeed > 0.0f ? "Attack" : "Idle"));
+            TxtActiveState.Text = $"Active State: {_currentActive} ({entity.Name})";
+            foreach (var s in _stateMachine.States) s.IsActive = (s.Name == _currentActive);
+            RedrawGraph();
+        }
+    }
+
     public void SetActiveState(string stateName)
     {
         _currentActive = stateName;

@@ -226,6 +226,22 @@ public partial class AnimatorGraphView : UserControl
         RedrawGraph();
     }
 
+    public void SyncFromEntity(Entity? entity)
+    {
+        if (entity?.GetComponent<AnimationComponent>() is AnimationComponent anim)
+        {
+            var matched = _machine.States.FirstOrDefault(s => s.ClipName == anim.ClipName) ?? _selectedState ?? _machine.States.FirstOrDefault();
+            if (matched != null)
+            {
+                matched.ClipName = anim.ClipName;
+                matched.Speed = anim.PlaybackSpeed;
+                matched.IsLooping = anim.Loop;
+                foreach (var s in _machine.States) s.IsActive = (s == matched);
+                SelectState(matched);
+            }
+        }
+    }
+
     private void SyncSelectedStateToEntity()
     {
         if (_selectedState != null && DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity?.GetComponent<AnimationComponent>() is AnimationComponent anim)

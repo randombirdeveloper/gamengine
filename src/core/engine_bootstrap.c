@@ -71,11 +71,35 @@ ENGINE_NODISCARD EngineResult engine_bootstrap_init(
     }
 
     if (!is_headless) {
+        engine_result_ignore(config_parser_load_vfs(boot->config_store, &boot->vfs, string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_RENDERER_CFG), allocator));
+        engine_result_ignore(config_parser_load_vfs(boot->config_store, &boot->vfs, string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_PHYSICS_CFG), allocator));
+        engine_result_ignore(config_parser_load_vfs(boot->config_store, &boot->vfs, string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_AUDIO_CFG), allocator));
+        engine_result_ignore(config_parser_load_vfs(boot->config_store, &boot->vfs, string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_INPUT_CFG), allocator));
+        engine_result_ignore(config_parser_load_vfs(boot->config_store, &boot->vfs, string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_MEMORY_CFG), allocator));
+        engine_result_ignore(config_parser_load_vfs(boot->config_store, &boot->vfs, string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_USER_CFG), allocator));
+
+        StringView manifest_uri = string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_LOCALE_MANIFEST);
+        StringView cfg_manifest = string_view_empty();
+        if (config_store_get_string(boot->config_store, string_view_from_cstr(ENGINE_BOOTSTRAP_CFG_KEY_MANIFEST_URI), &cfg_manifest) == ENGINE_RESULT_OK &&
+            cfg_manifest.length_bytes > (size_t)ENGINE_BOOTSTRAP_MOUNT_PRIORITY) {
+            manifest_uri = cfg_manifest;
+        }
+
+        StringView startup_locale = string_view_from_cstr(ENGINE_BOOTSTRAP_LOCALE_DEFAULT);
+        StringView cfg_locale = string_view_empty();
+        if (config_store_get_string(boot->config_store, string_view_from_cstr(ENGINE_BOOTSTRAP_CFG_KEY_USER_LOCALE), &cfg_locale) == ENGINE_RESULT_OK &&
+            cfg_locale.length_bytes > (size_t)ENGINE_BOOTSTRAP_MOUNT_PRIORITY) {
+            startup_locale = cfg_locale;
+        } else if (config_store_get_string(boot->config_store, string_view_from_cstr(ENGINE_BOOTSTRAP_CFG_KEY_STARTUP_LOCALE), &cfg_locale) == ENGINE_RESULT_OK &&
+                   cfg_locale.length_bytes > (size_t)ENGINE_BOOTSTRAP_MOUNT_PRIORITY) {
+            startup_locale = cfg_locale;
+        }
+
         engine_result_ignore(i18n_context_create_from_vfs(
             allocator,
             &boot->vfs,
-            string_view_from_cstr(ENGINE_BOOTSTRAP_FILE_LOCALE_MANIFEST),
-            string_view_from_cstr(ENGINE_BOOTSTRAP_LOCALE_DEFAULT),
+            manifest_uri,
+            startup_locale,
             &boot->i18n));
     }
 

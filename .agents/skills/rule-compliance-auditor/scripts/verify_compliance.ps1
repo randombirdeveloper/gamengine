@@ -10,7 +10,7 @@ $MaxFileLines = 300
 $MaxMainLines = 30
 $ExcludedDirs = @('.git', 'build', 'out', '.cache', 'node_modules', 'bin', 'obj', 'dist')
 $TextExtensions = @(
-    '.c', '.h', '.md', '.cmake', '.json', '.ps1',
+    '.c', '.h', '.cs', '.xaml', '.md', '.cmake', '.json', '.ps1',
     '.cfg', '.loc', '.manifest', '.scene', '.glsl', '.hlsl'
 )
 $AllowedSdl3Prefixes = @(
@@ -145,17 +145,17 @@ foreach ($file in $allFiles) {
         Add-Violation -CheckId 'CHK-MAINCAP' -RelPath $relPath -Line $lines.Count -Detail "src/main.c exceeds $MaxMainLines lines"
     }
 
-    if (@('.c', '.h', '.glsl', '.hlsl') -contains $ext) {
+    if (@('.c', '.h', '.cs', '.glsl', '.hlsl') -contains $ext) {
         Test-CStyleComments -RawText $rawText -RelPath $relPath
     }
     if ($isCmakeLists -or @('.cmake', '.ps1') -contains $ext) {
         Test-HashScriptComments -Lines $lines -RelPath $relPath
     }
-    if ($ext -eq '.md') {
+    if (@('.md', '.xaml') -contains $ext) {
         $htmlCommentToken = '<' + '!--'
         for ($mIdx = 0; $mIdx -lt $lines.Count; $mIdx++) {
             if ($lines[$mIdx].Contains($htmlCommentToken)) {
-                Add-Violation -CheckId 'CHK-NOCOMMENT' -RelPath $relPath -Line ($mIdx + 1) -Detail 'HTML comment prohibited in Markdown'
+                Add-Violation -CheckId 'CHK-NOCOMMENT' -RelPath $relPath -Line ($mIdx + 1) -Detail 'HTML/XML comment prohibited'
                 break
             }
         }

@@ -31,23 +31,20 @@ public partial class MainWindow : Window
             {
                 InspectorPanel.OnEntityChanged();
                 ViewportPanel.Redraw();
+                TimelinePanel.RedrawTimeline();
+                AnimatorPanel.SyncFromEntity(ViewModel.SelectedEntity);
+                NodeGraphPanel.SyncFromEntity(ViewModel.SelectedEntity);
+                AiStatePanel.SyncFromEntity(ViewModel.SelectedEntity);
                 StatusSelectionText.Text = ViewModel.SelectedEntity != null ? $"Selected: {ViewModel.SelectedEntity.Name}" : "Selected: None";
             }
             else if (e.PropertyName is nameof(ViewModel.CameraX) or nameof(ViewModel.CameraY) or nameof(ViewModel.CameraZoom))
-            {
                 StatusCameraText.Text = $"Cam: ({ViewModel.CameraX:F1}, {ViewModel.CameraY:F1}) | {ViewModel.CameraZoom:F1}x";
-            }
             else if (e.PropertyName is nameof(ViewModel.ActiveScene) or nameof(ViewModel.LastSavedTimeText))
             {
-                HierarchyPanel.RefreshTree();
-                InspectorPanel.OnEntityChanged();
-                ViewportPanel.Redraw();
-                UpdateTitleAndSaveBadge();
+                HierarchyPanel.RefreshTree(); InspectorPanel.OnEntityChanged(); ViewportPanel.Redraw();
+                TimelinePanel.RedrawTimeline(); UpdateTitleAndSaveBadge();
             }
-            else if (e.PropertyName == nameof(ViewModel.ActiveTool))
-            {
-                UpdateToolButtons(ViewModel.ActiveTool);
-            }
+            else if (e.PropertyName == nameof(ViewModel.ActiveTool)) UpdateToolButtons(ViewModel.ActiveTool);
             else if (e.PropertyName == nameof(ViewModel.IsPlayingInEditor))
             {
                 ViewportPanel.SetTab(!ViewModel.IsPlayingInEditor);
@@ -58,23 +55,16 @@ public partial class MainWindow : Window
                 BtnPlay.ToolTip = ViewModel.IsPlayingInEditor ? "Simulating in Viewport (Click to Stop)" : "Play (Ctrl+P)";
             }
             else if (e.PropertyName == nameof(ViewModel.IsGameRunning))
-            {
                 BtnPlay.Background = ViewModel.IsGameRunning ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Transparent;
-            }
             else if (e.PropertyName == nameof(ViewModel.IsBuilding))
-            {
                 BuildOverlay.Visibility = ViewModel.IsBuilding ? Visibility.Visible : Visibility.Collapsed;
-            }
             else if (e.PropertyName == nameof(ViewModel.BuildStatus))
-            {
-                TxtBuildOverlayStatus.Text = ViewModel.BuildStatus;
-                TxtBuildOverlayLog.Text = ViewModel.BuildStatus;
-            }
+                TxtBuildOverlayStatus.Text = TxtBuildOverlayLog.Text = ViewModel.BuildStatus;
         };
 
         var hotReload = new Services.ScriptHotReloadService();
-        hotReload.Start(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "scripts"));
-        hotReload.ScriptModified += p => Dispatcher.Invoke(() => ViewModel.AddLog($"[HOT-RELOAD] Script modified: {Path.GetFileName(p)}."));
+        hotReload.Start(Path.Combine(ViewModel.WorkspaceRoot, "data", "scripts"));
+        hotReload.ScriptModified += p => Dispatcher.Invoke(() => { Services.HostSyncService.SyncFullScene(ViewModel.Host, ViewModel.ActiveScene); ViewModel.AddLog($"[HOT-RELOAD] Script modified & synced: {Path.GetFileName(p)}."); });
 
         PreviewKeyDown += OnWindowPreviewKeyDown;
         PreviewKeyUp += OnWindowPreviewKeyUp;
@@ -276,7 +266,6 @@ public partial class MainWindow : Window
             panels[i].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         }
     }
-
     private void OnTabProjectClick(object sender, RoutedEventArgs e) => SelectBottomTab(0);
     private void OnTabConsoleClick(object sender, RoutedEventArgs e) => SelectBottomTab(1);
     private void OnTabTilemapClick(object sender, RoutedEventArgs e) => SelectBottomTab(2);
@@ -287,14 +276,11 @@ public partial class MainWindow : Window
     private void OnTabProfilerClick(object sender, RoutedEventArgs e) => SelectBottomTab(7);
     private void OnTabHistoryClick(object sender, RoutedEventArgs e) => SelectBottomTab(8);
     private void OnTabAiStateClick(object sender, RoutedEventArgs e) => SelectBottomTab(9);
-
     public void OnCommandPaletteClick(object sender, RoutedEventArgs e) => OpenCommandPalette();
     public void OpenCommandPalette() => new CommandPaletteDialog(ViewModel) { Owner = this }.ShowDialog();
-
     private void OnImportAssetClick(object sender, RoutedEventArgs e) => AssetsPanel.ImportAssetWithDialog();
     private void OnRefreshAssetsClick(object sender, RoutedEventArgs e) => ViewModel.RefreshAssets();
     private void OnExitClick(object sender, RoutedEventArgs e) => Close();
-
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         if (ViewModel.ActiveScene.IsDirty)

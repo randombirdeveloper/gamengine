@@ -84,9 +84,25 @@
 #define DUNGEON_SCENE_CHAR_HEX_A_LOWER 'a'
 #define DUNGEON_SCENE_CHAR_HEX_F_LOWER 'f'
 #define DUNGEON_SCENE_KEY_SPRITE_COLOR "SpriteColor"
+#define DUNGEON_SCENE_KEY_TEX_PATH "TexturePath"
 #define DUNGEON_SCENE_KEY_SECRET "Secret"
 #define DUNGEON_SCENE_KEY_TRAP "Trap"
 #define DUNGEON_SCENE_KEY_SPIKE "Spike"
+#define DUNGEON_SCENE_KEY_RB_TYPE "RigidbodyType"
+#define DUNGEON_SCENE_KEY_MASS "Mass"
+#define DUNGEON_SCENE_KEY_GRAV_SCALE "GravityScale"
+#define DUNGEON_SCENE_KEY_COL_SHAPE "ColliderShape"
+#define DUNGEON_SCENE_KEY_IS_TRIGGER "IsTrigger"
+#define DUNGEON_SCENE_KEY_CAM_PROJ "CameraProj"
+#define DUNGEON_SCENE_KEY_CAM_FOV "CameraFov"
+#define DUNGEON_SCENE_VAL_DYNAMIC "Dynamic"
+#define DUNGEON_SCENE_VAL_KINEMATIC "Kinematic"
+#define DUNGEON_SCENE_VAL_CIRCLE "Circle"
+#define DUNGEON_SCENE_VAL_PERSPECTIVE "Perspective"
+#define DUNGEON_SCENE_VAL_TRUE "true"
+#define DUNGEON_SCENE_COMP_RB2D "RigidBody2DComponent"
+#define DUNGEON_SCENE_COMP_COL2D "Collider2DComponent"
+#define DUNGEON_SCENE_COMP_CAMERA "CameraComponent"
 
 #define DUNGEON_SCENE_REVEAL_RADIUS ((uint32_t)8U)
 #define DUNGEON_SCENE_MAX_SCAN_BYTES ((size_t)262144U)

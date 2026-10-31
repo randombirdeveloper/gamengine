@@ -24,6 +24,16 @@
 #define ENGINE_BOOTSTRAP_PATH_SHADERS "data/shaders"
 #define ENGINE_BOOTSTRAP_PATH_USER "data/user"
 #define ENGINE_BOOTSTRAP_FILE_ENGINE_CFG "@config://engine.cfg"
+#define ENGINE_BOOTSTRAP_FILE_RENDERER_CFG "@config://renderer.cfg"
+#define ENGINE_BOOTSTRAP_FILE_PHYSICS_CFG "@config://physics.cfg"
+#define ENGINE_BOOTSTRAP_FILE_AUDIO_CFG "@config://audio.cfg"
+#define ENGINE_BOOTSTRAP_FILE_INPUT_CFG "@config://input_bindings.cfg"
+#define ENGINE_BOOTSTRAP_FILE_MEMORY_CFG "@config://memory.cfg"
+#define ENGINE_BOOTSTRAP_FILE_USER_CFG "@config://user.cfg"
 #define ENGINE_BOOTSTRAP_FILE_LOCALE_MANIFEST "@locales://locale_manifest.cfg"
+
+#define ENGINE_BOOTSTRAP_CFG_KEY_MANIFEST_URI "engine.localization.locale_manifest_uri"
+#define ENGINE_BOOTSTRAP_CFG_KEY_STARTUP_LOCALE "engine.localization.startup_locale"
+#define ENGINE_BOOTSTRAP_CFG_KEY_USER_LOCALE "user.preferences.active_locale"
 
 #endif

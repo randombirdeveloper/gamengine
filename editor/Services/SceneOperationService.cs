@@ -5,8 +5,17 @@ namespace GameEngine.Editor.Services;
 
 public sealed class SceneOperationService
 {
-    public static Entity SpawnFromDrop(Scene scene, string itemType, float worldX, float worldY, HistoryService history)
+    public static Entity SpawnFromDrop(Scene scene, string itemType, float worldX, float worldY, HistoryService history, string workspaceRoot = "")
     {
+        if (itemType.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+        {
+            string p1 = Path.IsPathRooted(itemType) ? itemType : Path.Combine(workspaceRoot, "data", "assets", itemType);
+            string p2 = Path.Combine(workspaceRoot, "data", "assets", "prefabs", Path.GetFileName(itemType));
+            string prefabPath = File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : itemType);
+            if (File.Exists(prefabPath) && PrefabService.InstantiatePrefab(prefabPath, scene, worldX, worldY, history) is { } prefabEnt)
+                return prefabEnt;
+        }
+
         var ent = scene.CreateEntity(itemType);
         ent.Transform.PositionX = worldX;
         ent.Transform.PositionY = worldY;

@@ -36,6 +36,7 @@ public static class McpTransformExecutor
         if (arguments.TryGetProperty("scaleY", out var scaleYProp)) entity.Transform.ScaleY = (float)scaleYProp.GetDouble();
         if (arguments.TryGetProperty("scaleZ", out var scaleZProp)) entity.Transform.ScaleZ = (float)scaleZProp.GetDouble();
 
+        HostSyncService.SyncTransform(viewModel.Host, entity);
         viewModel.LiveSync.SendTransform(entity);
         return McpToolCallResult.Success($"Updated transform for '{entity.Name}'.");
     }
@@ -54,6 +55,7 @@ public static class McpTransformExecutor
         entity.Transform.PositionY += deltaY;
         entity.Transform.PositionZ += deltaZ;
 
+        HostSyncService.SyncTransform(viewModel.Host, entity);
         viewModel.LiveSync.SendTransform(entity);
         return McpToolCallResult.Success($"Translated '{entity.Name}' by ({deltaX}, {deltaY}, {deltaZ}).");
     }
@@ -81,6 +83,7 @@ public static class McpTransformExecutor
         if (newComponent == null) return McpToolCallResult.Failure($"Unknown component type '{componentType}'.");
 
         entity.Components.Add(newComponent);
+        HostSyncService.SyncFullScene(viewModel.Host, viewModel.ActiveScene);
         return McpToolCallResult.Success($"Attached component '{componentType}' to '{entity.Name}'.");
     }
 
@@ -96,6 +99,7 @@ public static class McpTransformExecutor
         if (matchingComponent == null) return McpToolCallResult.Failure($"Component '{componentType}' not found on '{entity.Name}'.");
 
         entity.Components.Remove(matchingComponent);
+        HostSyncService.SyncFullScene(viewModel.Host, viewModel.ActiveScene);
         return McpToolCallResult.Success($"Removed component '{componentType}' from '{entity.Name}'.");
     }
 
@@ -103,10 +107,7 @@ public static class McpTransformExecutor
     {
         string cameraName = arguments.TryGetProperty("name", out var prop) ? prop.GetString() ?? "" : "";
         var cameraEntity = viewModel.ActiveScene.FindEntity(cameraName);
-        if (cameraEntity?.GetComponent<CameraComponent>() == null)
-        {
-            return McpToolCallResult.Failure($"Camera entity '{cameraName}' not found.");
-        }
+        if (cameraEntity?.GetComponent<CameraComponent>() == null) return McpToolCallResult.Failure($"Camera entity '{cameraName}' not found.");
         viewModel.SelectedEntity = cameraEntity;
         return McpToolCallResult.Success($"Active camera set to '{cameraName}'.");
     }
@@ -126,10 +127,7 @@ public static class McpTransformExecutor
 
     public static McpToolCallResult ExecuteViewportSetMode(JsonElement arguments, MainViewModel viewModel)
     {
-        if (arguments.TryGetProperty("is3D", out var is3DProp))
-        {
-            viewModel.Is3DMode = is3DProp.GetBoolean();
-        }
+        if (arguments.TryGetProperty("is3D", out var is3DProp)) viewModel.Is3DMode = is3DProp.GetBoolean();
         return McpToolCallResult.Success($"Viewport mode updated: Is3DMode={viewModel.Is3DMode}.");
     }
 
@@ -162,6 +160,7 @@ public static class McpTransformExecutor
         }
 
         viewModel.ActiveScene.IsDirty = true;
+        HostSyncService.SyncFullScene(viewModel.Host, viewModel.ActiveScene);
         return McpToolCallResult.Success($"Updated '{componentType}' on '{entity.Name}'.");
     }
 
@@ -279,7 +278,9 @@ public static class McpTransformExecutor
 
     public static McpToolCallResult ExecuteConfigReadWrite(JsonElement arguments, MainViewModel viewModel)
     {
-        string cfgPath = System.IO.Path.Combine(viewModel.WorkspaceRoot, "data", "configs", "engine.cfg");
+        string file = arguments.TryGetProperty("file", out var fp) && !string.IsNullOrWhiteSpace(fp.GetString()) ? System.IO.Path.GetFileName(fp.GetString()!) : "engine.cfg";
+        string cfgPath = System.IO.Path.Combine(viewModel.WorkspaceRoot, "data", "configs", file);
+        if (arguments.TryGetProperty("content", out var cp) && cp.GetString() is string newContent) System.IO.File.WriteAllText(cfgPath, newContent);
         string content = System.IO.File.Exists(cfgPath) ? System.IO.File.ReadAllText(cfgPath) : "";
         return McpToolCallResult.Success(content);
     }

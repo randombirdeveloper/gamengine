@@ -77,6 +77,7 @@ public partial class AssetsView : UserControl
                 if (ent != null)
                 {
                     ViewModel.SelectedEntity = ent;
+                    HostSyncService.SyncEntityCreated(ViewModel.Host, ent);
                     ViewModel.LiveSync.SendEntityCreated(ent);
                     ViewModel.AddLog($"[PREFAB] Instantiated '{item.Name}' into scene.");
                 }
@@ -131,7 +132,7 @@ public partial class AssetsView : UserControl
 
     private void OnOpenExplorerClick(object sender, RoutedEventArgs e)
     {
-        string dir = _currentFolderPath ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data", "assets");
+        string dir = _currentFolderPath ?? Path.Combine(ViewModel?.WorkspaceRoot ?? AppDomain.CurrentDomain.BaseDirectory, "data", "assets");
         if (Directory.Exists(dir)) Process.Start(new ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
     }
 

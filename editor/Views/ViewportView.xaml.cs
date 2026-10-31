@@ -22,9 +22,9 @@ public partial class ViewportView : UserControl
     private readonly GameSimulationRunner _gameRunner = new();
     private MainViewModel? ViewModel => DataContext as MainViewModel;
     private bool HasNativeHost => ViewModel?.Host != null;
-    private bool UseNativeGameView => HasNativeHost && !_forceCanvasSim &&
-        (string.Equals(ViewModel?.ActiveScene.GameModule, "dungeon", StringComparison.OrdinalIgnoreCase) ||
-         (ViewModel?.ActiveScene.Name.Contains("Dungeon", StringComparison.OrdinalIgnoreCase) ?? false));
+    private bool IsDungeonScene => string.Equals(ViewModel?.ActiveScene.GameModule, "dungeon", StringComparison.OrdinalIgnoreCase) ||
+        (ViewModel?.ActiveScene.Name.Contains("Dungeon", StringComparison.OrdinalIgnoreCase) ?? false);
+    private bool UseNativeGameView => HasNativeHost && !_forceCanvasSim && IsDungeonScene;
 
     public ViewportView()
     {
@@ -33,11 +33,7 @@ public partial class ViewportView : UserControl
         Loaded += (_, _) =>
         {
             ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, !_isGameTab);
-            if (ViewModel?.Host != null)
-            {
-                NativeViewport.Visibility = Visibility.Visible;
-                NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene);
-            }
+            if (ViewModel?.Host != null) { NativeViewport.Visibility = Visibility.Visible; NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene); }
             Redraw();
         };
         SizeChanged += (_, _) => Redraw();
@@ -46,50 +42,27 @@ public partial class ViewportView : UserControl
         Drop += OnViewportDrop; DragOver += OnViewportDragOver;
     }
 
-    public void ToggleCanvasSimMode()
-    {
-        _forceCanvasSim = !_forceCanvasSim;
-        if (_isGameTab) { SetTab(true); SetTab(false); }
-    }
-
-    private void OnNativeFrameTicked(float dt)
-    {
-        if (_isGameTab && UseNativeGameView && ViewModel?.Host != null && ViewModel.Host.IsPlaying)
-            HostSyncService.PullSceneStateFromHost(ViewModel.Host, ViewModel.ActiveScene);
-    }
+    public void ToggleCanvasSimMode() { _forceCanvasSim = !_forceCanvasSim; if (_isGameTab) { SetTab(true); SetTab(false); } }
+    private void OnNativeFrameTicked(float dt) { if (_isGameTab && UseNativeGameView && ViewModel?.Host is { IsPlaying: true } h) HostSyncService.PullSceneStateFromHost(h, ViewModel.ActiveScene); }
 
     public void TogglePauseSimulation()
     {
         if (!_isGameTab) return;
-        if (UseNativeGameView)
-        {
-            if (ViewModel!.Host!.IsPlaying) ViewModel.Host.PausePlay();
-            else ViewModel.Host.StartPlay();
-        }
+        if (UseNativeGameView) { if (ViewModel!.Host!.IsPlaying) ViewModel.Host.PausePlay(); else ViewModel.Host.StartPlay(); }
         else _gameRunner.TogglePause();
     }
 
     public void StepSimulationFrame()
     {
         if (!_isGameTab) SetTab(false);
-        if (UseNativeGameView)
-        {
-            ViewModel!.Host!.StepPlay();
-            HostSyncService.PullSceneStateFromHost(ViewModel.Host, ViewModel.ActiveScene);
-            NativeViewport.RenderFrame();
-        }
+        if (UseNativeGameView) { ViewModel!.Host!.StepPlay(); HostSyncService.PullSceneStateFromHost(ViewModel.Host, ViewModel.ActiveScene); NativeViewport.RenderFrame(); }
         else _gameRunner.StepOneFrame();
     }
 
     public void Redraw()
     {
         if (ViewModel == null || ActualWidth <= 0 || ActualHeight <= 0 || _isGameTab) return;
-        if (ViewModel.Host != null)
-        {
-            NativeViewport.Visibility = Visibility.Visible;
-            NativeViewport.AttachHost(ViewModel.Host, HostViewKind.Scene);
-            NativeViewport.SetCamera(ViewModel.CameraX, ViewModel.CameraY, ViewModel.CameraZoom);
-        }
+        if (ViewModel.Host != null) { NativeViewport.Visibility = Visibility.Visible; NativeViewport.AttachHost(ViewModel.Host, HostViewKind.Scene); NativeViewport.SetCamera(ViewModel.CameraX, ViewModel.CameraY, ViewModel.CameraZoom); }
         GridCanvas.Children.Clear();
         if (ViewModel.Is3DMode)
         {
@@ -248,9 +221,7 @@ public partial class ViewportView : UserControl
         if (!_isGameTab) return false;
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (UseNativeGameView) { uint code = KeyToScancode(key); if (code == 0) return false; ViewModel!.Host!.SendScancode(code, true); e.Handled = true; return true; }
-        _gameRunner.HandleKeyDown(key);
-        if (key == Key.Space && (ViewModel?.ActiveScene.GameModule == "dungeon")) _gameRunner.HandleAttack(false, new Point(0, 0));
-        e.Handled = true; return true;
+        _gameRunner.HandleKeyDown(key); if (key == Key.Space && IsDungeonScene) _gameRunner.HandleAttack(false, new Point(0, 0)); e.Handled = true; return true;
     }
 
     public bool HandleGameKeyUp(KeyEventArgs e)
@@ -296,8 +267,7 @@ public partial class ViewportView : UserControl
         if (_isGameTab == !isScene && (isScene || _gameRunner.IsRunning || (UseNativeGameView && ViewModel!.Host!.IsPlaying))) return;
         _isGameTab = !isScene;
         ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, isScene);
-        bool hasHost = HasNativeHost;
-        bool useNativeGame = !isScene && UseNativeGameView;
+        bool hasHost = HasNativeHost, useNativeGame = !isScene && UseNativeGameView;
         SimBanner.Visibility = !isScene ? Visibility.Visible : Visibility.Collapsed;
         NativeViewport.Visibility = (isScene ? hasHost : useNativeGame) ? Visibility.Visible : Visibility.Collapsed;
         GameCanvas.Visibility = (!isScene && !useNativeGame) ? Visibility.Visible : Visibility.Collapsed;
@@ -314,16 +284,10 @@ public partial class ViewportView : UserControl
         {
             _playModeSnapshot = ViewModel.ActiveScene.Clone();
             string autoPath = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes", "editor_autosave.scene");
-            Directory.CreateDirectory(Path.GetDirectoryName(autoPath)!);
-            SceneSerializer.SaveScene(ViewModel.ActiveScene, autoPath);
-            if (useNativeGame)
-            {
-                ViewModel.Host!.IsDungeonMode = true;
-                HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene);
-                NativeViewport.AttachHost(ViewModel.Host!, HostViewKind.Game);
-                ViewModel.Host!.StartPlay();
-            }
-            else _gameRunner.Start(GameCanvas, ViewModel.ActiveScene);
+            Directory.CreateDirectory(Path.GetDirectoryName(autoPath)!); SceneSerializer.SaveScene(ViewModel.ActiveScene, autoPath);
+            if (ViewModel.Host != null) ViewModel.Host.IsDungeonMode = IsDungeonScene;
+            if (useNativeGame) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); NativeViewport.AttachHost(ViewModel.Host!, HostViewKind.Game); ViewModel.Host!.StartPlay(); }
+            else _gameRunner.Start(GameCanvas, ViewModel.ActiveScene, ViewModel.Host);
             ViewModel.IsPlayingInEditor = true; Focus(); Keyboard.Focus(this);
         }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View.");

@@ -85,6 +85,7 @@ public partial class AudioMixerView : UserControl
             {
                 ch.VolumeDb = e.NewValue;
                 txtDb.Text = $"{e.NewValue:F1} dB";
+                SaveMixerToAudioConfig();
             };
             Grid.SetColumn(slider, 0);
             meterRow.Children.Add(slider);
@@ -112,6 +113,7 @@ public partial class AudioMixerView : UserControl
             {
                 ch.IsMuted = !ch.IsMuted;
                 btnMute.Background = ch.IsMuted ? new SolidColorBrush(Color.FromRgb(239, 68, 68)) : new SolidColorBrush(Color.FromRgb(50, 50, 50));
+                SaveMixerToAudioConfig();
             };
             var btnSolo = new Button { Content = "S", Background = new SolidColorBrush(Color.FromRgb(50, 50, 50)), Foreground = Brushes.White, Margin = new Thickness(1) };
             btnSolo.Click += (_, _) =>
@@ -126,6 +128,28 @@ public partial class AudioMixerView : UserControl
             strip.Child = sp;
             ChannelsPanel.Children.Add(strip);
         }
+    }
+
+    private void SaveMixerToAudioConfig()
+    {
+        if (ViewModel == null || string.IsNullOrEmpty(ViewModel.WorkspaceRoot)) return;
+        try
+        {
+            string cfgPath = System.IO.Path.Combine(ViewModel.WorkspaceRoot, "data", "configs", "audio.cfg");
+            if (!System.IO.File.Exists(cfgPath)) return;
+            static double DbToGain(MixerChannelState c) => c.IsMuted ? 0.0 : Math.Clamp(Math.Pow(10.0, c.VolumeDb / 20.0), 0.0, 2.0);
+            string[] lines = [
+                "[audio.device]", "sample_rate_hz = 48000", "channels = 2", "buffer_frames = 1024", "",
+                "[audio.mixer]",
+                $"master_gain = {DbToGain(_channels[0]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
+                $"music_gain = {DbToGain(_channels[1]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
+                $"sfx_gain = {DbToGain(_channels[2]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}",
+                $"ui_gain = {DbToGain(_channels[4]).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}", "",
+                "[audio.spatial]", "doppler_factor = 1.0", "speed_of_sound = 343.3", "max_attenuation_distance = 100.0"
+            ];
+            System.IO.File.WriteAllLines(cfgPath, lines);
+        }
+        catch { }
     }
 
     private void OnVuTick(object? sender, EventArgs e)

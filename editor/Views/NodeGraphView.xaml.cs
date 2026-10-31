@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -207,15 +206,48 @@ public partial class NodeGraphView : UserControl
         SyncToSelectedScript();
     }
 
+    public void SyncFromEntity(Models.Entity? entity)
+    {
+        if (entity?.GetComponent<Models.ScriptComponent>() is { } sc && DataContext is ViewModels.MainViewModel vm && !string.IsNullOrWhiteSpace(sc.ScriptFile))
+        {
+            string rel = sc.ScriptFile.Replace("@scripts://", "").Replace("@assets://scripts/", "").TrimStart('/', '\\');
+            string path = System.IO.Path.Combine(vm.WorkspaceRoot, "data", "scripts", rel);
+            if (System.IO.File.Exists(path) && path.EndsWith(".bp", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
+                    if (doc.RootElement.TryGetProperty("nodes", out var nArr) && nArr.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    {
+                        _nodes.Clear(); _wires.Clear();
+                        foreach (var el in nArr.EnumerateArray())
+                            AddNode(el.GetProperty("title").GetString() ?? "Node", Color.FromRgb(59, 130, 246), el.GetProperty("x").GetDouble(), el.GetProperty("y").GetDouble(), ["ExecIn"], ["ExecOut"]);
+                        for (int i = 0; i + 1 < _nodes.Count; i++) _wires.Add((_nodes[i], 0, _nodes[i + 1], 0));
+                        RenderAll();
+                    }
+                }
+                catch { }
+            }
+        }
+    }
+
     private void SyncToSelectedScript()
     {
         if (DataContext is ViewModels.MainViewModel vm && vm.SelectedEntity is { } entity)
         {
             var script = entity.GetComponent<Models.ScriptComponent>();
-            string bpName = $"blueprint_{_nodes.Count}n_{_wires.Count}w.bp";
+            string bpName = $"blueprint_{entity.Name.ToLowerInvariant().Replace(' ', '_')}_{_nodes.Count}n_{_wires.Count}w.bp";
             if (script != null)
             {
                 script.ScriptFile = $"@scripts://{bpName}";
+                try
+                {
+                    string dir = System.IO.Path.Combine(vm.WorkspaceRoot, "data", "scripts");
+                    System.IO.Directory.CreateDirectory(dir);
+                    string json = System.Text.Json.JsonSerializer.Serialize(new { entity = entity.Name, nodes = _nodes.Select(n => new { title = n.Title, x = n.X, y = n.Y }), wireCount = _wires.Count });
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(dir, bpName), json);
+                }
+                catch { }
             }
             HostSyncService.SyncTransform(vm.Host, entity);
         }

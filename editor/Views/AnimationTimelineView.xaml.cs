@@ -64,7 +64,7 @@ public partial class AnimationTimelineView : UserControl
         PlayheadLine.Y2 = TimelineCanvas.ActualHeight;
     }
 
-    private void RedrawTimeline()
+    public void RedrawTimeline()
     {
         TimelineCanvas.Children.Clear();
         TimelineCanvas.Children.Add(PlayheadLine);
@@ -109,15 +109,11 @@ public partial class AnimationTimelineView : UserControl
             var matchingTrack = animComp?.Tracks.FirstOrDefault(t => t.PropertyName == tracks[i]);
             if (matchingTrack != null && matchingTrack.Keyframes.Count > 0)
             {
+                float clipDur = animComp != null && animComp.Duration > 0.01f ? animComp.Duration : Duration;
                 foreach (var kf in matchingTrack.Keyframes)
                 {
-                    AddKeyMarker(Math.Clamp(kf.Time / Duration, 0.0f, 1.0f) * w, rowY);
+                    AddKeyMarker(Math.Clamp(kf.Time / clipDur, 0.0f, 1.0f) * w, rowY);
                 }
-            }
-            else
-            {
-                AddKeyMarker(0.0, rowY);
-                AddKeyMarker(w, rowY);
             }
         }
 

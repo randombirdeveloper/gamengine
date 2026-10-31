@@ -214,7 +214,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         CurrentManifest = manifest;
         _workspaceRoot = projectPath;
         Is3DMode = manifest.Is3DMode;
-        LoadSceneFromDisk(Path.Combine(projectPath, "data", "scenes", "main.scene"));
+        string relScene = (manifest.StartScene ?? "main.scene").Replace("@scenes://", "").TrimStart('/', '\\');
+        string startScenePath = Path.Combine(projectPath, "data", "scenes", relScene);
+        LoadSceneFromDisk(File.Exists(startScenePath) ? startScenePath : Path.Combine(projectPath, "data", "scenes", "main.scene"));
         HostSyncService.SyncFullScene(Host, ActiveScene);
         RefreshAssets();
         LastSavedTimeText = $"Opened {manifest.ProjectName}";
@@ -224,8 +226,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void SaveCurrentScene()
     {
         string path = SceneOperationService.SaveScene(ActiveScene, _workspaceRoot);
-        ActiveScene.FilePath = path;
-        ActiveScene.IsDirty = false;
+        ActiveScene.FilePath = path; ActiveScene.IsDirty = false;
         LastSavedTimeText = $"Saved {DateTime.Now:HH:mm:ss}";
         HostSyncService.SyncFullScene(Host, ActiveScene);
         OnPropertyChanged(nameof(ActiveScene));
@@ -259,7 +260,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void SpawnFromDrop(string itemType, float worldX, float worldY)
     {
-        SelectedEntity = SceneOperationService.SpawnFromDrop(ActiveScene, itemType, worldX, worldY, History);
+        SelectedEntity = SceneOperationService.SpawnFromDrop(ActiveScene, itemType, worldX, worldY, History, _workspaceRoot);
         if (SelectedEntity != null) { HostSyncService.SyncEntityCreated(Host, SelectedEntity); LiveSync.SendEntityCreated(SelectedEntity); }
         AddLog($"[SCENE] Dropped and spawned '{itemType}' at ({worldX:F1}, {worldY:F1}).");
     }
@@ -272,9 +273,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void TryLoadInitialScene()
     {
+        string relStart = (CurrentManifest?.StartScene ?? "main.scene").Replace("@scenes://", "").TrimStart('/', '\\');
+        string p0 = Path.Combine(_workspaceRoot, "data", "scenes", relStart);
         string p1 = Path.Combine(_workspaceRoot, "data", "scenes", "main.scene");
         string p2 = Path.Combine(_workspaceRoot, "data", "scenes", "dungeon_crawl.scene");
-        string target = File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : "");
+        string target = File.Exists(p0) ? p0 : (File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : ""));
         if (!string.IsNullOrEmpty(target) && SceneOperationService.LoadScene(target) is { } loaded) _activeScene = loaded;
     }
 

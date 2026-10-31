@@ -16,6 +16,11 @@
 #define ENGINE_APP_TITLE_DEFAULT "Game Engine Runtime (C17 / SDL3)"
 #define ENGINE_APP_CONFIG_URI_INPUT "@config://input_bindings.cfg"
 #define ENGINE_APP_CFG_KEY_CLAMP "engine.loop.max_frame_delta_clamp_seconds"
+#define ENGINE_APP_CFG_KEY_HZ "engine.loop.fixed_simulation_hz"
+#define ENGINE_APP_CFG_KEY_INIT_SCENE "engine.loop.initial_scene_uri"
+#define ENGINE_APP_CFG_KEY_WIN_W "renderer.window.initial_width_pixels"
+#define ENGINE_APP_CFG_KEY_WIN_H "renderer.window.initial_height_pixels"
+#define ENGINE_APP_CFG_KEY_TITLE_LOC "renderer.window.title_locale_key"
 #define ENGINE_APP_FLAG_HEADLESS "--headless"
 #define ENGINE_APP_FLAG_EDITOR "--editor"
 #define ENGINE_APP_FLAG_SCENE "--scene"
@@ -38,6 +43,10 @@
 #define ENGINE_APP_ECS_BG_COLOR ((uint32_t)0xFF141822U)
 #define ENGINE_APP_ECS_SPRITE_DEFAULT_PX ((float)32.0f)
 #define ENGINE_APP_ECS_HALF_SCALE ((float)0.5f)
+#define ENGINE_APP_ECS_GRAVITY_Y ((float)-680.0f)
+#define ENGINE_APP_ECS_MOVE_SPEED ((float)220.0f)
+#define ENGINE_APP_ECS_JUMP_SPEED ((float)440.0f)
+#define ENGINE_APP_ECS_JUMP_THRESHOLD ((float)12.0f)
 #define ENGINE_APP_F32_ZERO ((float)0.0f)
 #define ENGINE_APP_F32_ONE ((float)1.0f)
 #define ENGINE_APP_COLOR_BYTE_MAX ((float)255.0f)

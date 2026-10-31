@@ -13,6 +13,7 @@ public sealed class GameSimulationRunner
     private Canvas? _canvas;
     private Scene? _scene;
     private Entity? _hero;
+    private Interop.EngineHost? _host;
     private readonly HashSet<Key> _keys = [];
     private readonly List<SimArrow> _arrows = [];
     private readonly List<SimFloatText> _texts = [];
@@ -34,28 +35,24 @@ public sealed class GameSimulationRunner
     public void TogglePause() { if (IsRunning) IsPaused = !IsPaused; }
     public void StepOneFrame() { if (IsRunning) { IsPaused = true; Tick(); } }
 
-    public void Start(Canvas canvas, Scene scene)
+    public void Start(Canvas canvas, Scene scene, Interop.EngineHost? host = null)
     {
         _canvas = canvas;
         _scene = scene;
+        _host = host;
         _hero = scene.RootEntities.FirstOrDefault(entity =>
             entity.Tag == "Player" || entity.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) ||
             entity.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase) ||
             entity.HasComponent<RigidbodyComponent>())
             ?? scene.RootEntities.FirstOrDefault(entity => !entity.HasComponent<CameraComponent>() && !entity.HasComponent<LightComponent>());
-        if (_hero == null)
-        {
-            _hero = scene.CreateEntity("PlayerAvatar");
-            _hero.Components.Add(new SpriteRendererComponent());
-        }
+        if (_hero == null) { _hero = scene.CreateEntity("PlayerAvatar"); _hero.Components.Add(new SpriteRendererComponent()); }
 
         string mod = scene.GameModule?.ToLowerInvariant() ?? "";
         _is3DScene = mod == "3d" || scene.RootEntities.Any(entity => entity.HasComponent<Mesh3DComponent>());
         _isDungeonScene = !_is3DScene && (mod == "dungeon" || (mod == "" && scene.RootEntities.Any(entity =>
             entity.HasComponent<DestructibleWallComponent>() || entity.Name.Contains("Shrine", StringComparison.OrdinalIgnoreCase))));
 
-        _checkpointX = _hero.Transform.PositionX;
-        _checkpointY = _hero.Transform.PositionY;
+        _checkpointX = _hero.Transform.PositionX; _checkpointY = _hero.Transform.PositionY;
         _heroHp = _heroMaxHp = 100; _gold = 0; _ammo = 30; _potions = 2; _weaponTier = 0; _level = 1;
         _velocityY = 0.0f; _isGrounded = false; _jumpsLeft = 2; _hazardCooldown = 0.0f;
         _arrows.Clear(); _texts.Clear(); _keys.Clear();
@@ -95,10 +92,7 @@ public sealed class GameSimulationRunner
             }
         }
 
-        if (_is3DScene)
-        {
-            Update3DMovement(deltaTime);
-        }
+        if (_is3DScene) Update3DMovement(deltaTime);
         else if (_isDungeonScene)
         {
             UpdateDungeonMovement(deltaTime);
@@ -115,6 +109,7 @@ public sealed class GameSimulationRunner
             DungeonSimulationHandler.UpdatePickups(_scene, _hero, _texts, ref _gold);
         }
 
+        if (_host != null) { HostSyncService.SyncTransform(_host, _hero); _host.Tick(deltaTime); }
         UpdateTexts(deltaTime);
         GameSimulationRenderer.Render(_canvas, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene);
     }
