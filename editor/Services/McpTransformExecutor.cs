@@ -194,7 +194,7 @@ public static class McpTransformExecutor
         string entityName = arguments.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
         var entity = viewModel.ActiveScene.FindEntity(entityName) ?? viewModel.SelectedEntity;
         if (entity == null) return McpToolCallResult.Failure("Entity not found.");
-        return McpToolCallResult.Success(JsonSerializer.Serialize(entity.Components.Select(c => new { type = c.TypeName, enabled = c.IsEnabled })));
+        return McpToolCallResult.Success(JsonSerializer.Serialize(entity.Components.Select(c => new { type = c.TypeName })));
     }
 
     public static McpToolCallResult ExecuteMaterialConfigure(JsonElement arguments, MainViewModel viewModel)
@@ -267,12 +267,12 @@ public static class McpTransformExecutor
     public static McpToolCallResult ExecuteSimulationControl(JsonElement arguments, MainViewModel viewModel)
     {
         string cmd = arguments.TryGetProperty("action", out var ap) ? ap.GetString() ?? "step" : "step";
-        if (viewModel.Host.IsInitialized)
+        if (viewModel.Host is { IsInitialized: true } host)
         {
-            if (cmd == "start") NativeMethods.host_play_start(viewModel.Host.Handle);
-            else if (cmd == "pause") NativeMethods.host_play_pause(viewModel.Host.Handle);
-            else if (cmd == "stop") NativeMethods.host_play_stop(viewModel.Host.Handle);
-            else NativeMethods.host_play_step(viewModel.Host.Handle);
+            if (cmd == "start") host.StartPlay();
+            else if (cmd == "pause") host.PausePlay();
+            else if (cmd == "stop") host.StopPlay();
+            else host.StepPlay();
         }
         return McpToolCallResult.Success($"Executed simulation control '{cmd}'.");
     }

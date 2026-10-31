@@ -212,7 +212,7 @@ public partial class NodeGraphView : UserControl
             var script = entity.GetComponent<Models.ScriptComponent>();
             if (script != null)
             {
-                script.ScriptPath = $"@scripts://blueprint_{_nodes.Count}n_{_wires.Count}w.bp";
+                script.ScriptUri = $"@scripts://blueprint_{_nodes.Count}n_{_wires.Count}w.bp";
             }
         }
     }
