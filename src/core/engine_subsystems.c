@@ -14,10 +14,7 @@ static EngineResult reg_comp(EcsWorld *ecs, const char *name, size_t sz, size_t 
     return ecs_world_register_component(ecs, &desc, out_id);
 }
 
-ENGINE_NODISCARD EngineResult engine_subsystems_init(
-    EngineSubsystems *sub,
-    Allocator *allocator,
-    RhiDevice *rhi_dev)
+ENGINE_NODISCARD EngineResult engine_subsystems_init(EngineSubsystems *sub, Allocator *allocator, RhiDevice *rhi_dev)
 {
     (void)rhi_dev;
     if (sub == NULL || allocator == NULL) {
@@ -26,11 +23,7 @@ ENGINE_NODISCARD EngineResult engine_subsystems_init(
     memset(sub, ENGINE_SUBSYSTEMS_MEMSET_ZERO, sizeof(EngineSubsystems));
     sub->allocator = allocator;
 
-    EngineResult res = frame_arena_create(
-        allocator,
-        ENGINE_SUBSYSTEMS_FRAME_ARENA_CAPACITY,
-        ENGINE_SUBSYSTEMS_FRAME_ARENA_ALIGNMENT,
-        &sub->frame_arena);
+    EngineResult res = frame_arena_create(allocator, ENGINE_SUBSYSTEMS_FRAME_ARENA_CAPACITY, ENGINE_SUBSYSTEMS_FRAME_ARENA_ALIGNMENT, &sub->frame_arena);
     if (engine_result_is_error(res)) {
         return res;
     }
@@ -56,24 +49,14 @@ ENGINE_NODISCARD EngineResult engine_subsystems_init(
         return res;
     }
 
-    res = world_2d_init(
-        &sub->world2d,
-        allocator,
-        NULL,
-        vec2_create(ENGINE_SUBSYSTEMS_GRAVITY_ZERO, ENGINE_SUBSYSTEMS_GRAVITY_2D_Y));
+    res = world_2d_init(&sub->world2d, allocator, NULL, vec2_create(ENGINE_SUBSYSTEMS_GRAVITY_ZERO, ENGINE_SUBSYSTEMS_GRAVITY_2D_Y));
     if (engine_result_is_error(res)) {
         engine_subsystems_cleanup(sub);
         return res;
     }
     sub->has_world2d = true;
 
-    res = world_3d_init(
-        &sub->world3d,
-        allocator,
-        vec3_create(
-            ENGINE_SUBSYSTEMS_GRAVITY_ZERO,
-            ENGINE_SUBSYSTEMS_GRAVITY_3D_Y,
-            ENGINE_SUBSYSTEMS_GRAVITY_ZERO));
+    res = world_3d_init(&sub->world3d, allocator, vec3_create(ENGINE_SUBSYSTEMS_GRAVITY_ZERO, ENGINE_SUBSYSTEMS_GRAVITY_3D_Y, ENGINE_SUBSYSTEMS_GRAVITY_ZERO));
     if (engine_result_is_error(res)) {
         engine_subsystems_cleanup(sub);
         return res;
@@ -86,13 +69,11 @@ ENGINE_NODISCARD EngineResult engine_subsystems_init(
         return res;
     }
     sub->has_render_graph = true;
-
     sub->is_initialized = true;
     return ENGINE_RESULT_OK;
 }
 
-EngineResult engine_subsystems_cleanup(
-    EngineSubsystems *sub)
+EngineResult engine_subsystems_cleanup(EngineSubsystems *sub)
 {
     if (sub == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -122,12 +103,27 @@ EngineResult engine_subsystems_cleanup(
     return ENGINE_RESULT_OK;
 }
 
-void engine_subsystems_step_2d_player(
-    EngineSubsystems *sub,
-    float move_x,
-    float move_y,
-    bool jump,
-    float dt)
+static const Transform3D *find_perspective_cam_tf(const EngineSubsystems *sub, EntityId *out_cam_id)
+{
+    const EcsWorld *w = &sub->ecs;
+    for (size_t i = INDEX_FIRST; i < w->entity_pool.capacity; i += INDEX_STEP) {
+        if (w->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
+            continue;
+        }
+        EntityId id = { .index = (uint32_t)i, .generation = w->entity_pool.generations[i] };
+        const CameraComponent *cam = (const CameraComponent *)ecs_world_get(w, id, sub->camera_type);
+        const Transform3D *tf = (const Transform3D *)ecs_world_get(w, id, sub->transform_type);
+        if (cam != NULL && tf != NULL && cam->projection_type == CAMERA_PROJECTION_PERSPECTIVE) {
+            if (out_cam_id != NULL) {
+                *out_cam_id = id;
+            }
+            return tf;
+        }
+    }
+    return NULL;
+}
+
+void engine_subsystems_step_2d_player(EngineSubsystems *sub, float move_x, float move_y, bool jump, float dt)
 {
     if (sub == NULL || !sub->has_ecs) {
         return;
@@ -156,15 +152,22 @@ void engine_subsystems_step_2d_player(
     RigidBody2DComponent *active_rb = (player_rb != NULL) ? player_rb : fallback_rb;
     if (active_rb != NULL) {
         active_rb->linear_velocity.x = move_x * ENGINE_SUBSYSTEMS_PLAYER_MOVE_SPEED;
-        if (jump &&
-            active_rb->linear_velocity.y >= -ENGINE_SUBSYSTEMS_JUMP_VEL_THRESHOLD &&
-            active_rb->linear_velocity.y <= ENGINE_SUBSYSTEMS_JUMP_VEL_THRESHOLD) {
+        if (jump && active_rb->linear_velocity.y >= -ENGINE_SUBSYSTEMS_JUMP_VEL_THRESHOLD && active_rb->linear_velocity.y <= ENGINE_SUBSYSTEMS_JUMP_VEL_THRESHOLD) {
             active_rb->linear_velocity.y = ENGINE_SUBSYSTEMS_PLAYER_JUMP_SPEED;
         }
         return;
     }
     if (move_x == ENGINE_SUBSYSTEMS_GRAVITY_ZERO && move_y == ENGINE_SUBSYSTEMS_GRAVITY_ZERO) {
         return;
+    }
+    EntityId persp_id = {0};
+    if (find_perspective_cam_tf(sub, &persp_id) != NULL) {
+        Transform3D *cam_tf = (Transform3D *)ecs_world_get_mut(w, persp_id, sub->transform_type);
+        if (cam_tf != NULL) {
+            cam_tf->position.x += move_x * ENGINE_SUBSYSTEMS_PLAYER_3D_SPEED * dt;
+            cam_tf->position.z += move_y * ENGINE_SUBSYSTEMS_PLAYER_3D_SPEED * dt;
+            return;
+        }
     }
     for (size_t i = INDEX_FIRST; i < w->entity_pool.capacity; i += INDEX_STEP) {
         if (w->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
@@ -183,9 +186,7 @@ void engine_subsystems_step_2d_player(
     }
 }
 
-bool engine_subsystems_find_player_x(
-    const EngineSubsystems *sub,
-    float *out_player_x)
+bool engine_subsystems_find_player_x(const EngineSubsystems *sub, float *out_player_x)
 {
     if (sub == NULL || !sub->has_ecs || out_player_x == NULL) {
         return false;
@@ -214,15 +215,17 @@ bool engine_subsystems_find_player_x(
     }
     if (has_fallback) {
         *out_player_x = fallback_x;
+        return true;
     }
-    return has_fallback;
+    const Transform3D *persp_tf = find_perspective_cam_tf(sub, NULL);
+    if (persp_tf != NULL) {
+        *out_player_x = persp_tf->position.x;
+        return true;
+    }
+    return false;
 }
 
-void engine_subsystems_render_2d_frame(
-    const EngineSubsystems *sub,
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height)
+void engine_subsystems_render_2d_frame(const EngineSubsystems *sub, uint32_t *pixels, uint32_t width, uint32_t height)
 {
     if (sub == NULL || !sub->has_ecs || pixels == NULL || width == U32_ZERO || height == U32_ZERO) {
         return;
@@ -230,6 +233,8 @@ void engine_subsystems_render_2d_frame(
     for (uint32_t i = U32_ZERO; i < width * height; i += U32_ONE) {
         pixels[i] = ENGINE_SUBSYSTEMS_BG_COLOR;
     }
+    EntityId persp_id = {0};
+    const Transform3D *persp_tf = find_perspective_cam_tf(sub, &persp_id);
     float cam_x = ENGINE_SUBSYSTEMS_GRAVITY_ZERO;
     (void)engine_subsystems_find_player_x(sub, &cam_x);
     const EcsWorld *world = &sub->ecs;
@@ -240,16 +245,32 @@ void engine_subsystems_render_2d_frame(
         EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
         const Transform3D *tf = (const Transform3D *)ecs_world_get(world, id, sub->transform_type);
         const Sprite2DComponent *sp = (const Sprite2DComponent *)ecs_world_get(world, id, sub->sprite_type);
-        if (tf == NULL || (sp != NULL && !sp->visible)) {
+        if (tf == NULL || (sp != NULL && !sp->visible) || (persp_tf != NULL && id.index == persp_id.index)) {
             continue;
         }
         float sx = (tf->scale.x > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? tf->scale.x : ENGINE_SUBSYSTEMS_F32_ONE;
         float sy = (tf->scale.y > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? tf->scale.y : ENGINE_SUBSYSTEMS_F32_ONE;
-        int32_t rw = (int32_t)((sp != NULL && sp->size.x > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? sp->size.x : (ENGINE_SUBSYSTEMS_SPRITE_DEFAULT_PX * sx));
-        int32_t rh = (int32_t)((sp != NULL && sp->size.y > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? sp->size.y : (ENGINE_SUBSYSTEMS_SPRITE_DEFAULT_PX * sy));
-        int32_t cx = (int32_t)((float)width * ENGINE_SUBSYSTEMS_HALF_SCALE + (tf->position.x - cam_x)) - rw / (int32_t)U32_TWO;
-        int32_t cy = (int32_t)((float)height * ENGINE_SUBSYSTEMS_HALF_SCALE - tf->position.y) - rh / (int32_t)U32_TWO;
-        uint32_t col = (sp != NULL) ? (((uint32_t)(sp->color_tint.w * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_ALPHA_SHIFT) | ((uint32_t)(sp->color_tint.x * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_RED_SHIFT) | ((uint32_t)(sp->color_tint.y * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_GREEN_SHIFT) | (uint32_t)(sp->color_tint.z * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX)) : ENGINE_SUBSYSTEMS_BG_COLOR;
+        int32_t rw = I32_ZERO;
+        int32_t rh = I32_ZERO;
+        int32_t cx = I32_ZERO;
+        int32_t cy = I32_ZERO;
+        if (persp_tf != NULL) {
+            float rel_z = tf->position.z - persp_tf->position.z;
+            if (rel_z <= ENGINE_SUBSYSTEMS_3D_NEAR_Z || (sy < ENGINE_SUBSYSTEMS_HALF_SCALE && sx >= ENGINE_SUBSYSTEMS_3D_FLOOR_SCALE)) {
+                continue;
+            }
+            float inv_z = ENGINE_SUBSYSTEMS_3D_FOCAL_PX / rel_z;
+            rw = (int32_t)(sx * inv_z);
+            rh = (int32_t)(sy * inv_z);
+            cx = (int32_t)((float)width * ENGINE_SUBSYSTEMS_HALF_SCALE + (tf->position.x - persp_tf->position.x) * inv_z) - rw / (int32_t)U32_TWO;
+            cy = (int32_t)((float)height * ENGINE_SUBSYSTEMS_HALF_SCALE - (tf->position.y - persp_tf->position.y) * inv_z) - rh / (int32_t)U32_TWO;
+        } else {
+            rw = (int32_t)((sp != NULL && sp->size.x > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? sp->size.x : (ENGINE_SUBSYSTEMS_SPRITE_DEFAULT_PX * sx));
+            rh = (int32_t)((sp != NULL && sp->size.y > ENGINE_SUBSYSTEMS_GRAVITY_ZERO) ? sp->size.y : (ENGINE_SUBSYSTEMS_SPRITE_DEFAULT_PX * sy));
+            cx = (int32_t)((float)width * ENGINE_SUBSYSTEMS_HALF_SCALE + (tf->position.x - cam_x)) - rw / (int32_t)U32_TWO;
+            cy = (int32_t)((float)height * ENGINE_SUBSYSTEMS_HALF_SCALE - tf->position.y) - rh / (int32_t)U32_TWO;
+        }
+        uint32_t col = (sp != NULL) ? (((uint32_t)(sp->color_tint.w * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_ALPHA_SHIFT) | ((uint32_t)(sp->color_tint.x * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_RED_SHIFT) | ((uint32_t)(sp->color_tint.y * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX) << ENGINE_SUBSYSTEMS_GREEN_SHIFT) | (uint32_t)(sp->color_tint.z * ENGINE_SUBSYSTEMS_COLOR_BYTE_MAX)) : ENGINE_SUBSYSTEMS_DEFAULT_TINT;
         for (int32_t py = cy; py < cy + rh; py++) {
             for (int32_t px = cx; py >= I32_ZERO && py < (int32_t)height && px < cx + rw; px++) {
                 if (px >= I32_ZERO && px < (int32_t)width) {
@@ -260,10 +281,7 @@ void engine_subsystems_render_2d_frame(
     }
 }
 
-void engine_subsystems_step_2d_from_input(
-    EngineSubsystems *sub,
-    const InputDeviceState *inp,
-    float dt)
+void engine_subsystems_step_2d_from_input(EngineSubsystems *sub, const InputDeviceState *inp, float dt)
 {
     if (sub == NULL || inp == NULL) {
         return;

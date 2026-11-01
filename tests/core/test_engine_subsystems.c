@@ -5,6 +5,7 @@
 #include "framework/test_assertions.h"
 #include "math/transform3d.h"
 #include "physics/physics_2d/collider_2d_component.h"
+#include "renderer/core/camera_defs.h"
 
 static void test_engine_subsystems_guards_fn(TestCaseContext *ctx)
 {
@@ -75,10 +76,38 @@ static void test_engine_subsystems_player_priority_fn(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, engine_subsystems_cleanup(&sub));
 }
 
+static void test_engine_subsystems_perspective_3d_fn(TestCaseContext *ctx)
+{
+    EngineSubsystems sub = {0};
+    TEST_CHECK_OK(ctx, engine_subsystems_init(&sub, ctx->allocator, NULL));
+    EntityId cam_id = {0};
+    TEST_CHECK_OK(ctx, ecs_world_spawn(&sub.ecs, &cam_id));
+    Transform3D tf = transform3d_identity();
+    tf.position.x = TEST_SUB_CAM_3D_X;
+    tf.position.z = TEST_SUB_CAM_3D_Z;
+    CameraComponent cam = { .projection_type = CAMERA_PROJECTION_PERSPECTIVE, .fov_y_degrees = CAMERA_DEFAULT_FOV_Y_DEGREES, .is_active = true };
+    TEST_CHECK_OK(ctx, ecs_world_attach(&sub.ecs, cam_id, sub.transform_type, &tf));
+    TEST_CHECK_OK(ctx, ecs_world_attach(&sub.ecs, cam_id, sub.camera_type, &cam));
+
+    float found_x = TEST_SUB_MOVE_ZERO;
+    TEST_CHECK_TRUE(ctx, engine_subsystems_find_player_x(&sub, &found_x));
+    TEST_CHECK_FLOAT_NEAR(ctx, found_x, TEST_SUB_CAM_3D_X, TEST_SUB_EPSILON);
+
+    engine_subsystems_step_2d_player(&sub, TEST_SUB_MOVE_ONE, TEST_SUB_MOVE_ONE, false, TEST_SUB_DT);
+    const Transform3D *cam_tf = (const Transform3D *)ecs_world_get(&sub.ecs, cam_id, sub.transform_type);
+    TEST_CHECK_NOT_NULL(ctx, cam_tf);
+    if (cam_tf != NULL) {
+        TEST_CHECK_TRUE(ctx, cam_tf->position.x > TEST_SUB_CAM_3D_X);
+        TEST_CHECK_TRUE(ctx, cam_tf->position.z > TEST_SUB_CAM_3D_Z);
+    }
+    TEST_CHECK_OK(ctx, engine_subsystems_cleanup(&sub));
+}
+
 static const TestCaseDesc k_subsystems_cases[] = {
     {TEST_ENGINE_SUBSYSTEMS_CASE_GUARDS, test_engine_subsystems_guards_fn},
     {TEST_ENGINE_SUBSYSTEMS_CASE_LIFECYCLE, test_engine_subsystems_lifecycle_fn},
-    {TEST_ENGINE_SUBSYSTEMS_CASE_PLAYER_PRIORITY, test_engine_subsystems_player_priority_fn}
+    {TEST_ENGINE_SUBSYSTEMS_CASE_PLAYER_PRIORITY, test_engine_subsystems_player_priority_fn},
+    {TEST_ENGINE_SUBSYSTEMS_CASE_PERSPECTIVE_3D, test_engine_subsystems_perspective_3d_fn}
 };
 
 void test_engine_subsystems_register_suite(TestRunner *runner)

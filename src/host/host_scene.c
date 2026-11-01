@@ -23,6 +23,9 @@ EngineResult host_scene_new(
     if (sub != NULL && sub->has_world2d) {
         engine_result_ignore(world_2d_cleanup(&sub->world2d));
     }
+    if (sub != NULL && sub->has_world3d) {
+        engine_result_ignore(world_3d_cleanup(&sub->world3d));
+    }
 
     const char *name = (scene_name != NULL) ? scene_name : HOST_DEFAULT_SCENE_NAME;
     size_t len = strlen(name);
@@ -62,6 +65,9 @@ EngineResult host_scene_load(
         engine_result_ignore(scene_manager_unload_scene(mgr, world));
         if (sub->has_world2d) {
             engine_result_ignore(world_2d_cleanup(&sub->world2d));
+        }
+        if (sub->has_world3d) {
+            engine_result_ignore(world_3d_cleanup(&sub->world3d));
         }
         bool is_dungeon = false;
         EngineResult json_res = dungeon_scene_bridge_load_ecs_vfs(

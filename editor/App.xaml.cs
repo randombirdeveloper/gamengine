@@ -199,14 +199,30 @@ public partial class App : Application
             var b2 = Mesh3DRenderer.GetBrush(255, 56, 189, 248);
             if (!b1.IsFrozen || !ReferenceEquals(b1, b2))
                 throw new InvalidOperationException("Mesh3DRenderer.GetBrush failed to freeze or cache SolidColorBrush.");
+            var cubeMesh = ModelLoaderService.GetOrLoadMesh("Cube", "Cube");
+            foreach (var face in cubeMesh.Faces)
+            {
+                var va = cubeMesh.Vertices[face.VertexIndexA];
+                float dot = face.NormalX * va.PositionX + face.NormalY * va.PositionY + face.NormalZ * va.PositionZ;
+                if (dot <= 0.0f) throw new InvalidOperationException($"Cube face normal points inward! dot={dot}");
+            }
+            var poolCanvas = new Canvas { Width = 1280, Height = 720 };
+            var cam3D = Mesh3DRenderer.GetSceneCamera3DPosition(0f, 0f, 1.0f, 45.0f, -20.0f);
+            Mesh3DRenderer.Render3DScene(poolCanvas, fpsScene, cam3D, 45.0f, -20.0f, 60.0f, 1280, 720, null);
+            var firstElem = poolCanvas.Children[0];
+            int firstCount = poolCanvas.Children.Count;
+            Mesh3DRenderer.Render3DScene(poolCanvas, fpsScene, cam3D, 46.0f, -20.0f, 60.0f, 1280, 720, null);
+            if (firstCount < 40 || !ReferenceEquals(firstElem, poolCanvas.Children[0]))
+                throw new InvalidOperationException($"Mesh3DRenderer failed to pool UI shapes or culled front faces (count={firstCount}).");
             int yPropEvents = 0;
             hero.Transform.PropertyChanged += (_, pe) => { if (pe.PropertyName == nameof(hero.Transform.PositionY)) yPropEvents++; };
             fpsState.Yaw = 0.0f;
+            FpsSimulationHandler.HandleKeyDown(fpsState, Key.F, texts, hero);
             FpsSimulationHandler.HandleMouseMove(fpsState, new Point(40.0, -15.0), false);
             FpsSimulationHandler.Update(fpsState, fpsScene, hero, [Key.E], texts, ref hp, 100, ref gold, 0.016f, ref hazardCd);
-            if (yPropEvents != 0 || fpsState.Yaw <= 0.0f)
-                throw new InvalidOperationException($"3D FPS grounded Y-jitter or camera turn failure: yPropEvents={yPropEvents}, Yaw={fpsState.Yaw}");
-            Console.WriteLine($"[PASS] 12. Frozen brush cache, zero grounded Y-jitter, 3D mouse/key turn (Yaw={fpsState.Yaw:F1}), and stale NativeHandle immunity verified.");
+            if (yPropEvents != 0 || fpsState.Yaw <= 0.0f || !fpsState.IsAds)
+                throw new InvalidOperationException($"3D FPS grounded Y-jitter, ADS reset, or camera turn failure: yPropEvents={yPropEvents}, Yaw={fpsState.Yaw}, IsAds={fpsState.IsAds}");
+            Console.WriteLine($"[PASS] 12. Outward normals, Canvas shape pool ({firstCount} tris reused), ADS key persistence, 3D orbit/turn (Yaw={fpsState.Yaw:F1}), and stale handle immunity verified.");
             return 0;
         }
         catch (Exception ex)
