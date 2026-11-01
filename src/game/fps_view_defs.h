@@ -177,6 +177,7 @@
 #define FPS_VIEW_HUD_SLOT_W              28
 #define FPS_VIEW_HUD_SLOT_H              8
 #define FPS_VIEW_HUD_SLOT_STEP           36
+#define FPS_VIEW_HUD_PAD_4               4
 #define FPS_VIEW_HUD_PAD_12              12
 #define FPS_VIEW_HUD_PAD_24              24
 
@@ -203,5 +204,63 @@
 #define FPS_VIEW_BANNER_STRIPE_H         8
 #define FPS_VIEW_BANNER_VICTORY_PAD      20
 #define FPS_VIEW_BANNER_OVER_PAD         40
+
+#define FPS_VIEW_COLOR_TEXT_WHITE        0xFFF8FAFCU
+#define FPS_VIEW_COLOR_TEXT_YELLOW       0xFFFDE047U
+#define FPS_VIEW_COLOR_TEXT_MUTED        0xFF94A3B8U
+#define FPS_VIEW_COLOR_TEXT_RED          0xFFEF4444U
+#define FPS_VIEW_COLOR_TEXT_GREEN        0xFF22C55EU
+#define FPS_VIEW_COLOR_PAUSE_BG          0xEA050811U
+#define FPS_VIEW_PAUSE_MENU_W            420
+#define FPS_VIEW_PAUSE_MENU_H            190
+#define FPS_VIEW_PAUSE_TITLE_Y           20
+#define FPS_VIEW_PAUSE_OPT_X_OFF         60
+#define FPS_VIEW_PAUSE_RESUME_Y          70
+#define FPS_VIEW_PAUSE_RESTART_Y         100
+#define FPS_VIEW_PAUSE_SLOTS_Y           130
+#define FPS_VIEW_PAUSE_HINT_Y            160
+#define FPS_VIEW_PAUSE_HINT_X_OFF        20
+#define FPS_VIEW_HUD_TXT_HP_X            24
+#define FPS_VIEW_HUD_TXT_HP_Y            4
+#define FPS_VIEW_HUD_TXT_NAME_Y          48
+#define FPS_VIEW_HUD_TXT_AMMO_X          44
+#define FPS_VIEW_HUD_TXT_SLASH_X         64
+#define FPS_VIEW_HUD_TXT_RES_X           74
+#define FPS_VIEW_HUD_TXT_AMMO_Y          56
+#define FPS_VIEW_HUD_TXT_SCORE_X         64
+#define FPS_VIEW_HUD_TXT_SCORE_VAL_X     104
+#define FPS_VIEW_HUD_BOTTOM_HINT_Y       14
+#define FPS_VIEW_BANNER_TEXT_TITLE_Y     18
+#define FPS_VIEW_BANNER_TEXT_SUB_Y       58
+#define FPS_VIEW_BANNER_VIC_TITLE_X      40
+#define FPS_VIEW_BANNER_VIC_SUB_X        90
+#define FPS_VIEW_BANNER_OVER_TITLE_X     120
+#define FPS_VIEW_BANNER_OVER_SUB_X       100
+
+#define FPS_VIEW_STR_HP                  "HP:"
+#define FPS_VIEW_STR_STAND               "STAND"
+#define FPS_VIEW_STR_CROUCH              "CROUCH"
+#define FPS_VIEW_STR_PRONE               "PRONE"
+#define FPS_VIEW_STR_SNEAK               "SNEAK"
+#define FPS_VIEW_STR_KILLS               "KILLS:"
+#define FPS_VIEW_STR_SCORE               "SCORE:"
+#define FPS_VIEW_STR_AMMO                "AMMO:"
+#define FPS_VIEW_STR_SLASH               "/"
+#define FPS_VIEW_STR_RELOADING           "RELOADING..."
+#define FPS_VIEW_STR_MELEE               "MELEE"
+#define FPS_VIEW_STR_AK47                "AK-47"
+#define FPS_VIEW_STR_P90                 "P90"
+#define FPS_VIEW_STR_GLOCK               "GLOCK"
+#define FPS_VIEW_STR_KNIFE               "KNIFE"
+#define FPS_VIEW_STR_SHOTGUN             "SPAS-12"
+#define FPS_VIEW_STR_CONTROLS_HINT       "[WASD]MOVE [LMB]FIRE [R]RELOAD [C]CROUCH [V]CAM [E]DOOR [ESC]PAUSE"
+#define FPS_VIEW_STR_VICTORY_TITLE       "MISSION COMPLETE"
+#define FPS_VIEW_STR_VICTORY_SUB         "ALL THREATS ELIMINATED"
+#define FPS_VIEW_STR_GAMEOVER_TITLE      "GAME OVER"
+#define FPS_VIEW_STR_GAMEOVER_SUB        "PRESS [R] TO RESTART"
+#define FPS_VIEW_STR_PAUSE_TITLE         "=== PAUSED ==="
+#define FPS_VIEW_STR_PAUSE_RESUME        "[ESC] RESUME"
+#define FPS_VIEW_STR_PAUSE_RESTART       "[R] RESTART MISSION"
+#define FPS_VIEW_STR_PAUSE_SLOTS         "[1-5] WEAPONS"
 
 #endif

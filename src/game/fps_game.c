@@ -32,6 +32,7 @@ EngineResult fps_game_create(Allocator *allocator, FpsGame **out_game)
     game->score = FPS_U32_ZERO;
     game->is_game_over = false;
     game->is_victory = false;
+    game->is_paused = false;
     game->queued_audio_count = FPS_SZ_ZERO;
 
     engine_result_ignore(fps_hospital_init(&game->hospital));
@@ -53,6 +54,29 @@ EngineResult fps_game_destroy(FpsGame *game)
     }
     Allocator *allocator = game->allocator;
     return allocator_free(allocator, game, sizeof(FpsGame));
+}
+
+EngineResult fps_game_restart(FpsGame *game)
+{
+    if (game == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    game->monster_count = FPS_U32_ZERO;
+    game->kill_count = FPS_U32_ZERO;
+    game->score = FPS_U32_ZERO;
+    game->is_game_over = false;
+    game->is_victory = false;
+    game->is_paused = false;
+    game->queued_audio_count = FPS_SZ_ZERO;
+
+    engine_result_ignore(fps_hospital_init(&game->hospital));
+    Vec3 spawn_pos = {0};
+    engine_result_ignore(fps_hospital_get_spawn_position(&game->hospital, &spawn_pos));
+    engine_result_ignore(fps_player_init(&game->player, spawn_pos));
+    engine_result_ignore(fps_weapon_inventory_init(&game->weapons));
+    engine_result_ignore(fps_equipment_init(&game->equipment));
+    engine_result_ignore(fps_game_spawn_monsters(game));
+    return ENGINE_RESULT_OK;
 }
 
 EngineResult fps_game_spawn_monsters(FpsGame *game)
@@ -94,7 +118,7 @@ EngineResult fps_game_update(
     if (game == NULL || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (game->is_game_over || game->is_victory) {
+    if (game->is_game_over || game->is_victory || game->is_paused) {
         return ENGINE_RESULT_OK;
     }
 

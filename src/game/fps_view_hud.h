@@ -38,4 +38,9 @@ void fps_view_hud_draw_banner(
     bool is_victory,
     bool is_game_over);
 
+void fps_view_hud_draw_pause_menu(
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height);
+
 #endif

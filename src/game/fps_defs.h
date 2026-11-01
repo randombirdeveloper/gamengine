@@ -11,6 +11,8 @@
 #define FPS_U32_THREE ((uint32_t)3U)
 #define FPS_U32_FOUR ((uint32_t)4U)
 #define FPS_U32_FIVE ((uint32_t)5U)
+#define FPS_U32_SIX ((uint32_t)6U)
+#define FPS_U32_SEVEN ((uint32_t)7U)
 
 #define FPS_SZ_ZERO ((size_t)0U)
 #define FPS_SZ_ONE ((size_t)1U)

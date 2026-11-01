@@ -37,9 +37,17 @@ void sw3d_raster_draw_triangle(
     if (target == NULL || v0 == NULL || v1 == NULL || v2 == NULL) {
         return;
     }
+    const Sw3dVertex *tv0 = v0;
+    const Sw3dVertex *tv1 = v1;
+    const Sw3dVertex *tv2 = v2;
     float area = (v1->sx - v0->sx) * (v2->sy - v0->sy) - (v1->sy - v0->sy) * (v2->sx - v0->sx);
-    if (area <= SW3D_F32_ZERO) {
+    if (fabsf(area) < SW3D_F32_EPSILON) {
         return;
+    }
+    if (area < SW3D_F32_ZERO) {
+        tv1 = v2;
+        tv2 = v1;
+        area = -area;
     }
     float inv_area = SW3D_F32_ONE / area;
     uint32_t w = sw3d_target_get_width(target);
@@ -47,10 +55,10 @@ void sw3d_raster_draw_triangle(
     uint32_t *pixels = sw3d_target_get_pixels(target);
     float *depth_buffer = sw3d_target_get_depth_buffer(target);
 
-    float min_x = fminf(v0->sx, fminf(v1->sx, v2->sx));
-    float max_x = fmaxf(v0->sx, fmaxf(v1->sx, v2->sx));
-    float min_y = fminf(v0->sy, fminf(v1->sy, v2->sy));
-    float max_y = fmaxf(v0->sy, fmaxf(v1->sy, v2->sy));
+    float min_x = fminf(tv0->sx, fminf(tv1->sx, tv2->sx));
+    float max_x = fmaxf(tv0->sx, fmaxf(tv1->sx, tv2->sx));
+    float min_y = fminf(tv0->sy, fminf(tv1->sy, tv2->sy));
+    float max_y = fmaxf(tv0->sy, fmaxf(tv1->sy, tv2->sy));
 
     int32_t x0 = (int32_t)min_x, x1 = (int32_t)max_x + (int32_t)U32_ONE;
     int32_t y0 = (int32_t)min_y, y1 = (int32_t)max_y + (int32_t)U32_ONE;
@@ -67,11 +75,11 @@ void sw3d_raster_draw_triangle(
         uint32_t row_idx = (uint32_t)py * w;
         for (int32_t px = x0; px < x1; px++) {
             float fpx = (float)px + SW3D_HALF_FACTOR;
-            float w0 = ((v1->sy - v2->sy) * (fpx - v2->sx) + (v2->sx - v1->sx) * (fpy - v2->sy)) * inv_area;
-            float w1 = ((v2->sy - v0->sy) * (fpx - v2->sx) + (v0->sx - v2->sx) * (fpy - v2->sy)) * inv_area;
+            float w0 = ((tv1->sy - tv2->sy) * (fpx - tv2->sx) + (tv2->sx - tv1->sx) * (fpy - tv2->sy)) * inv_area;
+            float w1 = ((tv2->sy - tv0->sy) * (fpx - tv2->sx) + (tv0->sx - tv2->sx) * (fpy - tv2->sy)) * inv_area;
             float w2 = SW3D_F32_ONE - w0 - w1;
             if (w0 >= SW3D_F32_ZERO && w1 >= SW3D_F32_ZERO && w2 >= SW3D_F32_ZERO) {
-                float inv_z = w0 * v0->inv_z + w1 * v1->inv_z + w2 * v2->inv_z;
+                float inv_z = w0 * tv0->inv_z + w1 * tv1->inv_z + w2 * tv2->inv_z;
                 uint32_t p_idx = row_idx + (uint32_t)px;
                 if (inv_z > depth_buffer[p_idx]) {
                     depth_buffer[p_idx] = inv_z;
@@ -103,17 +111,14 @@ void sw3d_raster_draw_polygon_3d(
             sw3d_camera_transform_point(cam, world_verts[i]),
             sw3d_camera_transform_point(cam, world_verts[i + U32_ONE])
         };
-        float avg_depth = (tri_cam[SW3D_INDEX_0].z + tri_cam[SW3D_INDEX_1].z + tri_cam[SW3D_INDEX_2].z) / (float)SW3D_VERT_PER_TRI;
-        if (avg_depth <= SW3D_F32_ZERO) {
-            continue;
-        }
-        uint32_t final_color = apply_lighting_and_fog(color, lf, avg_depth);
 
         Vec3 clipped[SW3D_MAX_CLIPPED_TRIS][SW3D_VERT_PER_TRI];
         uint32_t clip_count = U32_ZERO;
         sw3d_clip_triangle_near_plane(tri_cam, SW3D_NEAR_PLANE, clipped, &clip_count);
 
         for (uint32_t c = U32_ZERO; c < clip_count; c += U32_ONE) {
+            float c_depth = (clipped[c][SW3D_INDEX_0].z + clipped[c][SW3D_INDEX_1].z + clipped[c][SW3D_INDEX_2].z) / (float)SW3D_VERT_PER_TRI;
+            uint32_t final_color = apply_lighting_and_fog(color, lf, c_depth);
             Sw3dVertex v0, v1, v2;
             if (sw3d_camera_project_point(cam, clipped[c][SW3D_INDEX_0], &v0) &&
                 sw3d_camera_project_point(cam, clipped[c][SW3D_INDEX_1], &v1) &&

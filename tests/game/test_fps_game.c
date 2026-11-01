@@ -33,6 +33,10 @@ static void test_fps_game_loop_case(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_game_update(game, 0.0f, 0.0f, 0.0f, 0.0f, false, false, true, false, 0U, 0.016f));
     TEST_CHECK_TRUE(ctx, game->weapons.slots[FPS_WEAPON_AK47].current_mag < FPS_AK47_MAG_CAP);
 
+    TEST_CHECK_OK(ctx, fps_game_restart(game));
+    TEST_CHECK_U32_EQ(ctx, game->weapons.slots[FPS_WEAPON_AK47].current_mag, FPS_AK47_MAG_CAP);
+    TEST_CHECK_FALSE(ctx, game->is_paused);
+
     TEST_CHECK_OK(ctx, fps_game_destroy(game));
 }
 
@@ -59,6 +63,7 @@ static void test_fps_game_invalid_case(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_game_create(NULL, &game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_create(ctx->allocator, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_destroy(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_restart(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_update(NULL, 0.0f, 0.0f, 0.0f, 0.0f, false, false, false, false, 0U, 0.016f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_poll_audio_events(NULL, events, 4U, &count), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }

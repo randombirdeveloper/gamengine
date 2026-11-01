@@ -39,4 +39,8 @@ ENGINE_NODISCARD FpsGame *fps_game_module_get_game(
 ENGINE_NODISCARD FpsView *fps_game_module_get_view(
     FpsGameModule *mod);
 
+void fps_game_module_handle_key_down(
+    FpsGameModule *mod,
+    uint32_t scancode);
+
 #endif

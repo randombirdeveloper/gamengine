@@ -4,6 +4,7 @@
 #include "framework/test_assertions.h"
 #include "game/fps_game_module.h"
 #include "game/test_fps_game_module_defs.h"
+#include "platform/platform_defs.h"
 
 static EngineResult mod_oom_operation(Allocator *allocator, void *user_data)
 {
@@ -36,6 +37,19 @@ static void test_fps_mod_lifecycle_case(TestCaseContext *ctx)
 
     TEST_CHECK_OK(ctx, desc.vtable.update(desc.user_data, TEST_FPS_MOD_DELTA));
     TEST_CHECK_OK(ctx, desc.vtable.render(desc.user_data));
+
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_ESCAPE);
+    TEST_CHECK_TRUE(ctx, fps_game_module_get_game(mod)->is_paused);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_ESCAPE);
+    TEST_CHECK_TRUE(ctx, !fps_game_module_get_game(mod)->is_paused);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_C);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_Z);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_V);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_1);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_2);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_E);
+    fps_game_module_handle_key_down(mod, PLATFORM_SCANCODE_R);
+    fps_game_module_handle_key_down(NULL, PLATFORM_SCANCODE_ESCAPE);
 
     desc.vtable.shutdown(desc.user_data);
     TEST_CHECK_NULL(ctx, fps_game_module_get_game(mod));

@@ -46,16 +46,118 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
         r->is_cleared = (monster_counts[i] == FPS_U32_ZERO);
     }
 
+    const float door_xs[FPS_HOSPITAL_DOOR_COUNT] = {
+        FPS_DOOR_0_X, FPS_DOOR_1_X, FPS_DOOR_2_X, FPS_DOOR_3_X,
+        FPS_DOOR_4_X, FPS_DOOR_5_X, FPS_DOOR_6_X, FPS_DOOR_7_X
+    };
+
+    const float door_zs[FPS_HOSPITAL_DOOR_COUNT] = {
+        FPS_DOOR_0_Z, FPS_DOOR_1_Z, FPS_DOOR_2_Z, FPS_DOOR_3_Z,
+        FPS_DOOR_4_Z, FPS_DOOR_5_Z, FPS_DOOR_6_Z, FPS_DOOR_7_Z
+    };
+
     for (uint32_t d = FPS_U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += FPS_U32_ONE) {
         FpsHospitalDoor *door = &hospital->doors[d];
-        door->position.x = ((float)((int32_t)d - FPS_DOOR_INDEX_SUB) * FPS_DOOR_OFFSET_X_FACTOR);
+        door->position.x = door_xs[d];
         door->position.y = FPS_F32_ZERO;
-        door->position.z = ((float)((int32_t)d % FPS_DOOR_MOD_FOUR) * FPS_DOOR_MOD_FACTOR + FPS_DOOR_Z_BASE);
+        door->position.z = door_zs[d];
         door->is_locked = (d == (FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE));
         door->is_open = false;
     }
 
     return ENGINE_RESULT_OK;
+}
+
+static void test_wall_segment(
+    Vec3 *pos,
+    float r,
+    float min_x,
+    float max_x,
+    float min_z,
+    float max_z)
+{
+    float b_min_x = min_x - r;
+    float b_max_x = max_x + r;
+    float b_min_z = min_z - r;
+    float b_max_z = max_z + r;
+
+    if (pos->x <= b_min_x || pos->x >= b_max_x || pos->z <= b_min_z || pos->z >= b_max_z) {
+        return;
+    }
+    float d_left = pos->x - b_min_x;
+    float d_right = b_max_x - pos->x;
+    float d_back = pos->z - b_min_z;
+    float d_front = b_max_z - pos->z;
+
+    float min_d = d_left;
+    if (d_right < min_d) { min_d = d_right; }
+    if (d_back < min_d) { min_d = d_back; }
+    if (d_front < min_d) { min_d = d_front; }
+
+    if (min_d == d_left) {
+        pos->x = b_min_x;
+    } else if (min_d == d_right) {
+        pos->x = b_max_x;
+    } else if (min_d == d_back) {
+        pos->z = b_min_z;
+    } else {
+        pos->z = b_max_z;
+    }
+}
+
+static void collide_room_walls(
+    const FpsHospital *hospital,
+    Vec3 *pos,
+    float r,
+    uint32_t room_idx)
+{
+    const FpsHospitalRoom *rm = &hospital->rooms[room_idx];
+    float rx = rm->center.x;
+    float rz = rm->center.z;
+    float ex = rm->extents.x;
+    float ez = rm->extents.z;
+    float hw = FPS_DOORWAY_HALF_WIDTH;
+    float t = FPS_HOSPITAL_WALL_HALF_THICK;
+
+    const FpsHospitalDoor *dr = &hospital->doors[room_idx];
+    bool has_n_door = (room_idx == FPS_U32_ZERO);
+    bool has_s_door = (room_idx == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE));
+    bool has_w_door = (room_idx == FPS_U32_TWO || room_idx == FPS_U32_FOUR || room_idx == FPS_U32_SIX);
+    bool has_e_door = (room_idx == FPS_U32_ONE || room_idx == FPS_U32_THREE || room_idx == FPS_U32_FIVE);
+
+    if (has_n_door) {
+        test_wall_segment(pos, r, rx - ex, dr->position.x - hw, rz + ez - t, rz + ez + t);
+        test_wall_segment(pos, r, dr->position.x + hw, rx + ex, rz + ez - t, rz + ez + t);
+    } else {
+        test_wall_segment(pos, r, rx - ex, rx + ex, rz + ez - t, rz + ez + t);
+    }
+
+    if (has_s_door) {
+        test_wall_segment(pos, r, rx - ex, dr->position.x - hw, rz - ez - t, rz - ez + t);
+        test_wall_segment(pos, r, dr->position.x + hw, rx + ex, rz - ez - t, rz - ez + t);
+    } else {
+        test_wall_segment(pos, r, rx - ex, rx + ex, rz - ez - t, rz - ez + t);
+    }
+
+    if (has_w_door) {
+        test_wall_segment(pos, r, rx - ex - t, rx - ex + t, rz - ez, dr->position.z - hw);
+        test_wall_segment(pos, r, rx - ex - t, rx - ex + t, dr->position.z + hw, rz + ez);
+    } else {
+        test_wall_segment(pos, r, rx - ex - t, rx - ex + t, rz - ez, rz + ez);
+    }
+
+    if (has_e_door) {
+        test_wall_segment(pos, r, rx + ex - t, rx + ex + t, rz - ez, dr->position.z - hw);
+        test_wall_segment(pos, r, rx + ex - t, rx + ex + t, dr->position.z + hw, rz + ez);
+    } else {
+        test_wall_segment(pos, r, rx + ex - t, rx + ex + t, rz - ez, rz + ez);
+    }
+
+    if (!dr->is_open) {
+        float dw_x = (has_w_door || has_e_door) ? FPS_HOSPITAL_DOOR_HALF_THICK : hw;
+        float dw_z = (has_w_door || has_e_door) ? hw : FPS_HOSPITAL_DOOR_HALF_THICK;
+        test_wall_segment(pos, r, dr->position.x - dw_x, dr->position.x + dw_x, dr->position.z - dw_z, dr->position.z + dw_z);
+    }
 }
 
 EngineResult fps_hospital_get_spawn_position(
@@ -86,9 +188,15 @@ EngineResult fps_hospital_check_wall_collision(
     float min_z = FPS_HOSPITAL_BOUND_MIN_Z + r;
     float max_z = FPS_HOSPITAL_BOUND_MAX_Z - r;
 
-    out_corrected_position->x = math_clamp_f32(position.x, min_x, max_x);
-    out_corrected_position->y = position.y;
-    out_corrected_position->z = math_clamp_f32(position.z, min_z, max_z);
+    Vec3 pos = position;
+    pos.x = math_clamp_f32(pos.x, min_x, max_x);
+    pos.z = math_clamp_f32(pos.z, min_z, max_z);
+
+    for (uint32_t i = FPS_U32_ZERO; i < FPS_HOSPITAL_ROOM_COUNT; i += FPS_U32_ONE) {
+        collide_room_walls(hospital, &pos, r, i);
+    }
+
+    *out_corrected_position = pos;
     return ENGINE_RESULT_OK;
 }
 

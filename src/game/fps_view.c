@@ -275,6 +275,9 @@ EngineResult fps_view_render(
     fps_view_hud_draw_crosshair(view->pixels, view->width, view->height, view->hit_flash_timer > FPS_VIEW_F32_ZERO);
     fps_view_hud_draw_status(view->pixels, view->width, view->height, &game->player, &game->weapons, game->score, game->kill_count);
     fps_view_hud_draw_banner(view->pixels, view->width, view->height, game->is_victory, game->is_game_over);
+    if (game->is_paused) {
+        fps_view_hud_draw_pause_menu(view->pixels, view->width, view->height);
+    }
 
     if (window != NULL) {
         return platform_window_present_framebuffer(window, view->pixels, view->width, view->height);

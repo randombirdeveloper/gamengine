@@ -127,5 +127,7 @@ void game_registry_handle_key_down(
     }
     if (registry->is_dungeon_active && registry->dungeon_mod != NULL) {
         dungeon_game_module_handle_key_down(registry->dungeon_mod, scancode);
+    } else if (!registry->is_dungeon_active && registry->fps_mod != NULL) {
+        fps_game_module_handle_key_down(registry->fps_mod, scancode);
     }
 }

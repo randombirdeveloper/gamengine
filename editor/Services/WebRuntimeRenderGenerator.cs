@@ -198,7 +198,5 @@ public static class WebRuntimeRenderGenerator
         sb.AppendLine("        ctx.fillStyle = '#0F172A'; ctx.fillRect(0, 0, w, h);");
         sb.AppendLine("        ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 16px Consolas, monospace'; ctx.fillText('2D SAHNE AKTIF', 32, 48);");
         sb.AppendLine("      }");
-        sb.AppendLine("    }");
-        sb.AppendLine("}");
     }
 }

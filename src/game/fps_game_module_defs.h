@@ -12,5 +12,6 @@
 #define FPS_MOD_F32_ZERO                 0.0f
 #define FPS_MOD_F32_ONE                  1.0f
 #define FPS_MOD_FIXED_DT                 0.0166667f
+#define FPS_DOOR_INTERACT_DIST_SQ        9.0f
 
 #endif

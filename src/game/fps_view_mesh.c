@@ -32,8 +32,13 @@ static void normalize_mesh_bounds(AssetMesh3D *mesh)
 
     float cx = (min_x + max_x) * FPS_VIEW_MESH_HALF;
     float cz = (min_z + max_z) * FPS_VIEW_MESH_HALF;
-    float h = max_y - min_y;
-    float inv = (h > FPS_VIEW_MESH_EPSILON) ? (FPS_VIEW_MESH_F32_ONE / h) : FPS_VIEW_MESH_F32_ONE;
+    float extent_x = max_x - min_x;
+    float extent_y = max_y - min_y;
+    float extent_z = max_z - min_z;
+    float max_extent = extent_x;
+    if (extent_y > max_extent) { max_extent = extent_y; }
+    if (extent_z > max_extent) { max_extent = extent_z; }
+    float inv = (max_extent > FPS_VIEW_MESH_EPSILON) ? (FPS_VIEW_MESH_F32_ONE / max_extent) : FPS_VIEW_MESH_F32_ONE;
 
     for (uint32_t i = FPS_VIEW_MESH_U32_ZERO; i < mesh->vertex_count; i += FPS_VIEW_MESH_U32_ONE) {
         mesh->vertices[i].position.x = (mesh->vertices[i].position.x - cx) * inv;
@@ -141,11 +146,13 @@ void fps_view_mesh_draw(
         norm = vec3_scale(norm, FPS_VIEW_MESH_F32_ONE / sqrtf(len_sq));
 
         Vec3 cam_dir = vec3_sub(cam->position, p0);
-        if (vec3_dot(norm, cam_dir) <= FPS_VIEW_MESH_F32_ZERO) {
-            continue;
+        if (vec3_dot(norm, cam_dir) < FPS_VIEW_MESH_F32_ZERO) {
+            norm = vec3_scale(norm, -FPS_VIEW_MESH_F32_ONE);
+            Vec3 tri_rev[FPS_VIEW_MESH_VERT_PER_TRI] = { p0, p2, p1 };
+            sw3d_raster_draw_polygon_3d(target, cam, tri_rev, FPS_VIEW_MESH_VERT_PER_TRI, color, norm, light_dir);
+        } else {
+            Vec3 tri[FPS_VIEW_MESH_VERT_PER_TRI] = { p0, p1, p2 };
+            sw3d_raster_draw_polygon_3d(target, cam, tri, FPS_VIEW_MESH_VERT_PER_TRI, color, norm, light_dir);
         }
-
-        Vec3 tri[FPS_VIEW_MESH_VERT_PER_TRI] = { p0, p1, p2 };
-        sw3d_raster_draw_polygon_3d(target, cam, tri, FPS_VIEW_MESH_VERT_PER_TRI, color, norm, light_dir);
     }
 }

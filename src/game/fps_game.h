@@ -23,6 +23,7 @@ typedef struct FpsGame {
     uint32_t score;
     bool is_game_over;
     bool is_victory;
+    bool is_paused;
     uint32_t queued_audio_events[FPS_AUDIO_EVENT_COUNT];
     size_t queued_audio_count;
     Allocator *allocator;
@@ -33,6 +34,9 @@ ENGINE_NODISCARD EngineResult fps_game_create(
     FpsGame **out_game);
 
 ENGINE_NODISCARD EngineResult fps_game_destroy(
+    FpsGame *game);
+
+ENGINE_NODISCARD EngineResult fps_game_restart(
     FpsGame *game);
 
 ENGINE_NODISCARD EngineResult fps_game_spawn_monsters(

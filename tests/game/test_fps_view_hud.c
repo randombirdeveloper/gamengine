@@ -24,6 +24,7 @@ static void test_fps_view_hud_draw_case(TestCaseContext *ctx)
     fps_view_hud_draw_banner(pixels, TEST_HUD_TEST_DIM, TEST_HUD_TEST_DIM, true, false);
     fps_view_hud_draw_banner(pixels, TEST_HUD_TEST_DIM, TEST_HUD_TEST_DIM, false, true);
     fps_view_hud_draw_banner(pixels, TEST_HUD_TEST_DIM, TEST_HUD_TEST_DIM, false, false);
+    fps_view_hud_draw_pause_menu(pixels, TEST_HUD_TEST_DIM, TEST_HUD_TEST_DIM);
 }
 
 static void test_fps_view_hud_null_guards_case(TestCaseContext *ctx)
@@ -32,6 +33,7 @@ static void test_fps_view_hud_null_guards_case(TestCaseContext *ctx)
     fps_view_hud_draw_status(NULL, U32_ZERO, U32_ZERO, NULL, NULL, U32_ZERO, U32_ZERO);
     fps_view_hud_draw_enemy_health(NULL, NULL, NULL, vec3_zero(), U32_ZERO, U32_ZERO);
     fps_view_hud_draw_banner(NULL, U32_ZERO, U32_ZERO, false, false);
+    fps_view_hud_draw_pause_menu(NULL, U32_ZERO, U32_ZERO);
     TEST_CHECK_TRUE(ctx, true);
 }
 
