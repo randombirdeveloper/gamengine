@@ -21,6 +21,9 @@
 #define FPS_VIEW_F32_ONE                 1.0f
 #define FPS_VIEW_F32_TWO                 2.0f
 #define FPS_VIEW_F32_EPSILON             0.0001f
+#define FPS_VIEW_LIGHT_DIR_X             0.4f
+#define FPS_VIEW_LIGHT_DIR_Y             0.8f
+#define FPS_VIEW_LIGHT_DIR_Z             0.4f
 
 #define FPS_VIEW_EYE_STAND               1.65f
 #define FPS_VIEW_EYE_CROUCH              0.95f

@@ -9,8 +9,6 @@
 
 typedef struct EngineApp EngineApp;
 typedef struct CameraController2D CameraController2D;
-typedef struct DungeonGame DungeonGame;
-typedef struct DungeonView DungeonView;
 typedef struct EditorOverlay EditorOverlay;
 typedef struct GameModuleRegistry GameModuleRegistry;
 
@@ -30,12 +28,6 @@ ENGINE_API ENGINE_NODISCARD bool engine_app_is_running(
     const EngineApp *app);
 
 ENGINE_API ENGINE_NODISCARD CameraController2D *engine_app_get_camera_controller(
-    EngineApp *app);
-
-ENGINE_API ENGINE_NODISCARD DungeonGame *engine_app_get_dungeon_game(
-    EngineApp *app);
-
-ENGINE_API ENGINE_NODISCARD DungeonView *engine_app_get_dungeon_view(
     EngineApp *app);
 
 ENGINE_API ENGINE_NODISCARD EditorOverlay *engine_app_get_editor_overlay(

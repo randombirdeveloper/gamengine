@@ -127,6 +127,12 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_game_module_defs.h
     tests/game/test_fps_game_module.h
     tests/game/test_fps_game_module.c
+    tests/game/test_dungeon_game_module_defs.h
+    tests/game/test_dungeon_game_module.h
+    tests/game/test_dungeon_game_module.c
+    tests/game/test_game_registry_defs.h
+    tests/game/test_game_registry.h
+    tests/game/test_game_registry.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

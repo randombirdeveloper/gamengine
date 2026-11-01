@@ -108,6 +108,12 @@ add_library(engine_game STATIC
     src/game/fps_game_module_defs.h
     src/game/fps_game_module.h
     src/game/fps_game_module.c
+    src/game/dungeon_game_module_defs.h
+    src/game/dungeon_game_module.h
+    src/game/dungeon_game_module.c
+    src/game/game_registry_defs.h
+    src/game/game_registry.h
+    src/game/game_registry.c
 )
 
 add_dependencies(engine_game compliance_audit)
@@ -119,6 +125,7 @@ target_include_directories(engine_game
 
 target_link_libraries(engine_game
     PUBLIC
+        engine_sw3d
         engine_passes_2d
         engine_renderer_core
         engine_platform_input_audio

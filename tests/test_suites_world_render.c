@@ -80,6 +80,9 @@
 #include "renderer/passes_3d/test_skybox_pass.h"
 #include "renderer/passes_3d/test_debug_3d_pass.h"
 #include "renderer/passes_3d/test_camera_controller_3d.h"
+#include "renderer/sw3d/test_sw3d_clip.h"
+#include "renderer/sw3d/test_sw3d_target.h"
+#include "renderer/sw3d/test_sw3d_raster.h"
 #include "renderer/rhi/test_rhi_cmd_list.h"
 #include "renderer/rhi/test_rhi_device.h"
 #include "renderer/rhi/test_rhi_types.h"
@@ -181,6 +184,9 @@ void test_suites_world_render_register(TestRunner *runner)
     test_skybox_pass_register_suite(runner);
     test_debug_3d_pass_register_suite(runner);
     test_camera_controller_3d_register_suite(runner);
+    test_sw3d_clip_register_suite(runner);
+    test_sw3d_target_register_suite(runner);
+    test_sw3d_raster_register_suite(runner);
 
     test_collision_layers_register_suite(runner);
     test_raycast_hit_register_suite(runner);

@@ -21,6 +21,8 @@ static EngineResult fps_mod_init_cb(void *user_data)
     if (mod->game == NULL) {
         EngineResult r = fps_game_create(mod->allocator, &mod->game);
         if (r != ENGINE_RESULT_OK) {
+            engine_result_ignore(fps_game_destroy(mod->game));
+            mod->game = NULL;
             return r;
         }
     }
@@ -29,6 +31,8 @@ static EngineResult fps_mod_init_cb(void *user_data)
         uint32_t h = (mod->window != NULL && mod->window->config.height > U32_ZERO) ? mod->window->config.height : FPS_VIEW_DEFAULT_HEIGHT;
         EngineResult r = fps_view_create(mod->allocator, w, h, &mod->view);
         if (r != ENGINE_RESULT_OK) {
+            engine_result_ignore(fps_game_destroy(mod->game));
+            mod->game = NULL;
             return r;
         }
     }

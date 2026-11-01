@@ -13,10 +13,7 @@
 #include "core/time_accumulator.h"
 #include "ecs/ecs_transform_system.h"
 #include "editor/editor_overlay.h"
-#include "game/dungeon_game.h"
-#include "game/dungeon_scene_bridge.h"
-#include "game/dungeon_view.h"
-#include "game/fps_game_module.h"
+#include "game/game_registry.h"
 #include "input/input_manager.h"
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
@@ -30,7 +27,6 @@ struct EngineApp {
     Allocator *allocator;
     bool is_running;
     bool is_headless;
-    bool is_dungeon_scene;
     PlatformWindow window;
     void *platform_backend;
     void *audio_backend;
@@ -44,9 +40,7 @@ struct EngineApp {
     EngineBootstrap bootstrap;
     EngineSubsystems subsystems;
     GameModuleRegistry game_modules;
-    DungeonGame *dungeon_game;
-    DungeonView *dungeon_view;
-    FpsGameModule *fps_mod;
+    GameRegistry *game_registry;
     EditorOverlay *editor_overlay;
     uint32_t *editor_pixels;
     uint32_t editor_px_w;
@@ -63,37 +57,6 @@ static void present_custom_frame(EngineApp *app, bool is_editor)
         engine_subsystems_render_2d_frame(&app->subsystems, app->editor_pixels, w, h);
     }
     engine_result_ignore(platform_window_present_framebuffer(&app->window, app->editor_pixels, w, h));
-}
-
-static EngineResult dungeon_mod_init(void *user_data) { (void)user_data; return ENGINE_RESULT_OK; }
-static void dungeon_mod_shutdown(void *user_data) { (void)user_data; }
-
-static EngineResult dungeon_mod_update(void *user_data, float delta_time)
-{
-    EngineApp *app = (EngineApp *)user_data;
-    if (app == NULL) { return ENGINE_RESULT_OK; }
-    if (!app->is_dungeon_scene) {
-        engine_subsystems_step_2d_from_input(&app->subsystems, input_manager_device_state(app->input_mgr), delta_time);
-        return ENGINE_RESULT_OK;
-    }
-    if (app->dungeon_game != NULL) {
-        engine_result_ignore(dungeon_game_handle_input(app->dungeon_game, input_manager_device_state(app->input_mgr)));
-        engine_result_ignore(dungeon_game_update(app->dungeon_game, delta_time));
-        if (dungeon_menu_is_quit_requested(dungeon_game_get_menu_const(app->dungeon_game))) { app->is_running = false; }
-    }
-    return ENGINE_RESULT_OK;
-}
-
-static EngineResult dungeon_mod_render(void *user_data)
-{
-    EngineApp *app = (EngineApp *)user_data;
-    if (app == NULL) { return ENGINE_RESULT_OK; }
-    if (!app->is_dungeon_scene) {
-        present_custom_frame(app, false);
-        return ENGINE_RESULT_OK;
-    }
-    if (app->dungeon_view == NULL || app->dungeon_game == NULL) { return ENGINE_RESULT_OK; }
-    return dungeon_view_render(app->dungeon_view, app->dungeon_game, &app->window, (float)ENGINE_APP_FIXED_DT_SECONDS);
 }
 
 static EngineResult init_backends(EngineApp *app)
@@ -123,54 +86,52 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     if (status == ENGINE_RESULT_OK) { status = engine_app_pacer_init(&app->pacer, app->is_headless, ENGINE_APP_HEADLESS_MAX_FRAMES); }
     if (status == ENGINE_RESULT_OK) { status = time_accumulator_init(&app->time_accum, &time_cfg); }
     if (status == ENGINE_RESULT_OK) { status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO); }
-    uint64_t seed = (!app->is_headless && app->pacer.prev_ticks != U64_ZERO) ? app->pacer.prev_ticks : DUNGEON_GEN_DEFAULT_SEED;
-    if (status == ENGINE_RESULT_OK) { status = dungeon_game_create(allocator, seed, &app->dungeon_game); }
-    if (status == ENGINE_RESULT_OK) { status = dungeon_view_create(allocator, DUNGEON_VIEW_WIDTH, DUNGEON_VIEW_HEIGHT, &app->dungeon_view); }
     if (status == ENGINE_RESULT_OK) { status = editor_overlay_create(allocator, win_cfg.width, win_cfg.height, &app->editor_overlay); }
     if (status == ENGINE_RESULT_OK) {
-        GameModuleDesc desc = {ENGINE_APP_MODULE_NAME_DUNGEON, ENGINE_APP_MODULE_VER_MAJOR, ENGINE_APP_MODULE_VER_MINOR, app, {dungeon_mod_init, dungeon_mod_update, dungeon_mod_render, dungeon_mod_shutdown}};
-        engine_result_ignore(game_module_registry_init(&app->game_modules));
-        engine_result_ignore(game_module_register(&app->game_modules, &desc));
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = fps_game_module_create(allocator, &app->window, app->input_mgr, &app->fps_mod);
-        if (status == ENGINE_RESULT_OK) {
-            GameModuleDesc fps_desc = {0};
-            engine_result_ignore(fps_game_module_get_desc(app->fps_mod, &fps_desc));
-            engine_result_ignore(game_module_register(&app->game_modules, &fps_desc));
-        }
+        GameRegistryContext g_ctx = {
+            allocator,
+            &app->window,
+            app->input_mgr,
+            &app->subsystems.ecs,
+            app->subsystems.transform_type,
+            app->subsystems.sprite_type,
+            &app->bootstrap.vfs,
+            (!app->is_headless && app->pacer.prev_ticks != U64_ZERO) ? app->pacer.prev_ticks : U64_ZERO,
+            app->is_headless
+        };
+        status = game_registry_create(&g_ctx, &app->game_modules, &app->game_registry);
     }
     return status;
 }
 
-static EngineResult load_startup_scene(EngineApp *app, int argc, char **argv, Allocator *allocator)
+static EngineResult load_startup_scene(EngineApp *app, int argc, char **argv)
 {
-    app->is_dungeon_scene = true;
     const char *scene_arg = engine_bootstrap_get_arg_value(argc, argv, ENGINE_APP_FLAG_SCENE);
-    if (scene_arg != NULL && app->dungeon_game != NULL) {
-        EngineResult r = dungeon_scene_bridge_load_ecs_vfs(&app->subsystems.ecs, app->subsystems.transform_type, app->subsystems.sprite_type, app->dungeon_game, &app->bootstrap.vfs, string_view_from_cstr(scene_arg), allocator, &app->is_dungeon_scene);
-        if (!app->is_dungeon_scene && app->fps_mod != NULL) { engine_result_ignore(game_module_set_active(&app->game_modules, FPS_MODULE_NAME)); }
-        engine_result_ignore(game_module_init_active(&app->game_modules));
-        return r;
+    if (scene_arg != NULL && app->game_registry != NULL) {
+        bool is_dungeon = false;
+        return game_registry_load_scene(app->game_registry, string_view_from_cstr(scene_arg), &is_dungeon);
     }
-    if (!app->is_headless && app->dungeon_game != NULL) {
+    if (!app->is_headless && app->game_registry != NULL) {
         StringView cfg_scene = string_view_empty();
         if (app->bootstrap.config_store != NULL) {
             engine_result_ignore(config_store_get_string(app->bootstrap.config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_INIT_SCENE), &cfg_scene));
         }
-        StringView uris[] = {string_view_from_cstr(ENGINE_APP_URI_MAIN_SCENE), string_view_from_cstr(ENGINE_APP_URI_AUTOSAVE_SCENE), cfg_scene, string_view_from_cstr(ENGINE_APP_URI_DUNGEON_SCENE)};
+        StringView uris[] = {
+            string_view_from_cstr(ENGINE_APP_URI_MAIN_SCENE),
+            string_view_from_cstr(ENGINE_APP_URI_AUTOSAVE_SCENE),
+            cfg_scene,
+            string_view_from_cstr(ENGINE_APP_URI_DUNGEON_SCENE)
+        };
         for (size_t i = INDEX_FIRST; i < sizeof(uris) / sizeof(uris[INDEX_FIRST]); i += INDEX_STEP) {
             if (uris[i].length_bytes == SIZE_ZERO) { continue; }
-            EngineResult s = dungeon_scene_bridge_load_ecs_vfs(&app->subsystems.ecs, app->subsystems.transform_type, app->subsystems.sprite_type, app->dungeon_game, &app->bootstrap.vfs, uris[i], allocator, &app->is_dungeon_scene);
+            bool is_dungeon = false;
+            EngineResult s = game_registry_load_scene(app->game_registry, uris[i], &is_dungeon);
             if (s == ENGINE_RESULT_OK || s == ENGINE_RESULT_ERR_OUT_OF_MEMORY) {
-                if (!app->is_dungeon_scene && app->fps_mod != NULL) { engine_result_ignore(game_module_set_active(&app->game_modules, FPS_MODULE_NAME)); }
-                engine_result_ignore(game_module_init_active(&app->game_modules));
                 return s;
             }
         }
     }
-    engine_result_ignore(game_module_init_active(&app->game_modules));
-    return ENGINE_RESULT_OK;
+    return game_module_init_active(&app->game_modules);
 }
 
 EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, EngineApp **out_app)
@@ -184,7 +145,7 @@ EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, Engi
     app->is_headless = engine_bootstrap_check_arg_flag(argc, argv, ENGINE_APP_FLAG_HEADLESS);
     status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless);
     if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, allocator); }
-    if (status == ENGINE_RESULT_OK) { status = load_startup_scene(app, argc, argv, allocator); }
+    if (status == ENGINE_RESULT_OK) { status = load_startup_scene(app, argc, argv); }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_app_destroy(app));
         return status;
@@ -201,14 +162,14 @@ EngineResult engine_app_destroy(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Allocator *allocator = app->allocator;
-    game_module_shutdown_active(&app->game_modules);
-    if (app->fps_mod != NULL) { engine_result_ignore(fps_game_module_destroy(app->fps_mod)); }
+    if (app->game_registry != NULL) {
+        engine_result_ignore(game_registry_destroy(app->game_registry));
+        app->game_registry = NULL;
+    }
     if (app->editor_pixels != NULL) {
         engine_result_ignore(allocator_free(allocator, app->editor_pixels, (size_t)app->editor_px_w * (size_t)app->editor_px_h * sizeof(uint32_t)));
     }
     if (app->editor_overlay != NULL) { engine_result_ignore(editor_overlay_destroy(app->editor_overlay)); }
-    if (app->dungeon_view != NULL) { engine_result_ignore(dungeon_view_destroy(app->dungeon_view)); }
-    if (app->dungeon_game != NULL) { engine_result_ignore(dungeon_game_destroy(app->dungeon_game)); }
     engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
     engine_result_ignore(input_manager_destroy(app->input_mgr));
     engine_result_ignore(audio_engine_destroy(app->audio_engine));
@@ -235,8 +196,8 @@ static void process_frame_events(EngineApp *app)
         } else if (ev->type == PLATFORM_EVENT_WINDOW_RESIZED && ev->data.window.width > U32_ZERO && ev->data.window.height > U32_ZERO) {
             app->window.config.width = ev->data.window.width;
             app->window.config.height = ev->data.window.height;
-        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && !editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode) && app->dungeon_game != NULL && app->is_dungeon_scene) {
-            dungeon_menu_handle_key_down(dungeon_game_get_menu(app->dungeon_game), (uint32_t)ev->data.key.scancode);
+        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && !editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode) && app->game_registry != NULL) {
+            game_registry_handle_key_down(app->game_registry, (uint32_t)ev->data.key.scancode);
         } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION && editor_overlay_is_active(app->editor_overlay)) {
             editor_overlay_handle_mouse_motion(app->editor_overlay, ev->data.mouse_motion.x, ev->data.mouse_motion.y);
         } else if ((ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN || ev->type == PLATFORM_EVENT_MOUSE_BUTTON_UP) && editor_overlay_is_active(app->editor_overlay)) {
@@ -279,8 +240,6 @@ EngineResult engine_app_run(EngineApp *app)
 
 bool engine_app_is_running(const EngineApp *app) { return (app != NULL) && app->is_running; }
 CameraController2D *engine_app_get_camera_controller(EngineApp *app) { return (app != NULL) ? &app->camera_ctrl : NULL; }
-DungeonGame *engine_app_get_dungeon_game(EngineApp *app) { return (app != NULL) ? app->dungeon_game : NULL; }
-DungeonView *engine_app_get_dungeon_view(EngineApp *app) { return (app != NULL) ? app->dungeon_view : NULL; }
 EditorOverlay *engine_app_get_editor_overlay(EngineApp *app) { return (app != NULL) ? app->editor_overlay : NULL; }
 GameModuleRegistry *engine_app_get_game_modules(EngineApp *app) { return (app != NULL) ? &app->game_modules : NULL; }
 

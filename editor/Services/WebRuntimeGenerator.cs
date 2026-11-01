@@ -172,7 +172,7 @@ public static class WebRuntimeGenerator
         sb.AppendLine("        for (const d of doors) { const target = d.isOpen ? 1.6 : 0; d.openOffset += (target - d.openOffset) * Math.min(1, dt * 8); }");
         sb.AppendLine("      }");
         sb.AppendLine("      for (const k in pressed) delete pressed[k];");
-        sb.AppendLine("      WebRuntimeRenderGenerator.AppendRenderJs(sb);");
+        WebRuntimeRenderGenerator.AppendRenderJs(sb);
         sb.AppendLine("      requestAnimationFrame(frame);");
         sb.AppendLine("    }");
         sb.AppendLine("    requestAnimationFrame(frame);");

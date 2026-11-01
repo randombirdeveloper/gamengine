@@ -1,0 +1,11 @@
+#ifndef GAME_DUNGEON_GAME_MODULE_DEFS_H
+#define GAME_DUNGEON_GAME_MODULE_DEFS_H
+
+#include <stdint.h>
+
+#define DUNGEON_MODULE_NAME "dungeon"
+#define DUNGEON_MODULE_VERSION_MAJOR ((uint32_t)1U)
+#define DUNGEON_MODULE_VERSION_MINOR ((uint32_t)0U)
+#define DUNGEON_MODULE_FIXED_DT (0.016666667f)
+
+#endif

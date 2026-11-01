@@ -206,3 +206,24 @@ target_link_libraries(engine_render_extract
     PRIVATE
         engine_strict_c17_flags
 )
+
+
+add_library(engine_sw3d STATIC
+    src/renderer/sw3d/sw3d_defs.h
+    src/renderer/sw3d/sw3d_clip.h
+    src/renderer/sw3d/sw3d_clip.c
+    src/renderer/sw3d/sw3d_target.h
+    src/renderer/sw3d/sw3d_target.c
+    src/renderer/sw3d/sw3d_raster.h
+    src/renderer/sw3d/sw3d_raster.c
+)
+
+add_dependencies(engine_sw3d compliance_audit)
+
+target_link_libraries(engine_sw3d
+    PUBLIC
+        engine_math
+        engine_foundation
+    PRIVATE
+        engine_strict_c17_flags
+)
