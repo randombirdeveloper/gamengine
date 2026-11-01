@@ -20,17 +20,7 @@ public static class FpsFast3DRenderer
     private static readonly SolidColorBrush BulletEnemyTipBrush = Brushes.Red;
     private static readonly SolidColorBrush MuzzleFlashBrush = Mesh3DRenderer.GetBrush(225, 250, 204, 21);
     private static readonly Pen MuzzleFlashPen = CreateFrozenPen(Brushes.OrangeRed, 2.0);
-    private static readonly SolidColorBrush HudBgBrush = Mesh3DRenderer.GetBrush(225, 15, 23, 42);
-    private static readonly Pen HudBorderPen = CreateFrozenPen(Mesh3DRenderer.GetBrush(56, 189, 248), 1.5);
-    private static readonly SolidColorBrush BarBgBrush = Mesh3DRenderer.GetBrush(30, 41, 59);
-    private static readonly Pen BarBorderPen = CreateFrozenPen(Mesh3DRenderer.GetBrush(100, 116, 139), 1.0);
-    private static readonly SolidColorBrush HpBarBrush = Mesh3DRenderer.GetBrush(34, 197, 94);
-    private static readonly SolidColorBrush ArmorBarBrush = Mesh3DRenderer.GetBrush(59, 130, 246);
-    private static readonly SolidColorBrush HelmetBarBrush = Mesh3DRenderer.GetBrush(16, 185, 129);
-    private static readonly SolidColorBrush HelpBgBrush = Mesh3DRenderer.GetBrush(195, 15, 23, 42);
-    private static readonly SolidColorBrush HelpTextBrush = Mesh3DRenderer.GetBrush(148, 163, 184);
     private static readonly Typeface HudTypeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
-    private static readonly Typeface HelpTypeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly MeshData LowPolyPlaneMesh = Mesh3DRenderer.CreateLowPolyPlane();
     private static readonly List<ProjectedTriangle> ReusableTriangles = new(1024);
     private static readonly List<(float depth, Point p0, Point p1, Point p2, Color col)> ReusableWeaponTris = new(128);
@@ -47,23 +37,34 @@ public static class FpsFast3DRenderer
     {
         if (sw <= 0 || sh <= 0) return;
         dc.DrawRectangle(DarkBgBrush, null, new Rect(0, 0, sw, sh));
-        float eyeH = state.IsCrouching ? 0.95f : 1.65f, fov = state.IsAds ? 42.0f : 65.0f;
-        Vector3 camPos = new(hero.Transform.PositionX, hero.Transform.PositionY + eyeH, hero.Transform.PositionZ);
+        float eyeH = state.Stance switch { 1 => 0.95f, 2 => 0.35f, 3 => 1.55f, _ => 1.65f };
+        float fov = state.IsAds ? 42.0f : 65.0f;
         Vector3 camFwd = Mesh3DRenderer.GetCameraForward(state.Yaw, state.Pitch);
+        Vector3 camPos;
+        if (state.IsThirdPerson)
+        {
+            Vector3 camRight = Vector3.Normalize(Vector3.Cross(camFwd, Vector3.UnitY));
+            camPos = new Vector3(hero.Transform.PositionX, hero.Transform.PositionY + eyeH + 0.35f, hero.Transform.PositionZ) - camFwd * 3.4f + camRight * 0.75f;
+        }
+        else
+        {
+            camPos = new Vector3(hero.Transform.PositionX, hero.Transform.PositionY + eyeH, hero.Transform.PositionZ);
+        }
+
         Matrix4x4 vp = Mesh3DRenderer.ComputeViewMatrix(camPos, state.Yaw, state.Pitch) * Mesh3DRenderer.ComputeProjectionMatrix(fov, (float)(sw / Math.Max(1.0, sh)), 0.1f, 1000.0f);
         DrawPerspectiveGrid(dc, camPos, camFwd, vp, sw, sh);
-        CollectAndDrawTriangles(dc, scene, camPos, camFwd, vp, sw, sh);
+        CollectAndDrawTriangles(dc, scene, hero, state, camPos, camFwd, vp, sw, sh);
         DrawEnemyBars(dc, scene, vp, sw, sh);
-        DrawWeapon3D(dc, state, sw, sh);
+        if (!state.IsThirdPerson) DrawWeapon3D(dc, state, sw, sh);
         DrawBullets(dc, state.Bullets, vp, sw, sh);
         DrawCrosshair(dc, state, sw, sh);
         DrawFloatingTexts(dc, texts, sw, sh);
-        DrawHud(dc, state, hp, maxHp, sw, sh);
+        FpsFast3DHudRenderer.DrawHud(dc, state, hp, maxHp, sw, sh);
     }
 
     private static void DrawPerspectiveGrid(DrawingContext dc, Vector3 camPos, Vector3 camFwd, Matrix4x4 vp, double sw, double sh)
     {
-        const int gridExtent = 10;
+        const int gridExtent = 12;
         const float gridSpacing = 2.0f;
         StreamGeometry geom = new();
         using (var gc = geom.Open())
@@ -90,7 +91,7 @@ public static class FpsFast3DRenderer
         }
     }
 
-    private static void CollectAndDrawTriangles(DrawingContext dc, Scene scene, Vector3 camPos, Vector3 camFwd, Matrix4x4 vp, double sw, double sh)
+    private static void CollectAndDrawTriangles(DrawingContext dc, Scene scene, Entity hero, FpsSimulationState state, Vector3 camPos, Vector3 camFwd, Matrix4x4 vp, double sw, double sh)
     {
         ReusableTriangles.Clear();
         Vector3 sun = Vector3.Normalize(new Vector3(0.45f, 1.0f, -0.55f));
@@ -101,33 +102,22 @@ public static class FpsFast3DRenderer
             var mesh = mc.PrimitiveType.Equals("Plane", StringComparison.OrdinalIgnoreCase) ? LowPolyPlaneMesh : ModelLoaderService.GetOrLoadMesh(mc.MeshPath, mc.PrimitiveType);
             Color baseColor = Mesh3DRenderer.ParseColorHex(entity.GetComponent<Material3DComponent>()?.AlbedoColorHex ?? mc.TintColorHex);
             Matrix4x4 world = Mesh3DRenderer.ComputeWorldMatrix(entity.Transform);
-            bool cull = !mc.IsWireframe && !mesh.Name.Equals("Plane", StringComparison.OrdinalIgnoreCase);
-            foreach (var face in mesh.Faces)
+            AppendMeshTriangles(mesh, world, baseColor, mc.IsWireframe, entity, camPos, camFwd, vp, sun, sw, sh, clipped);
+        }
+
+        if (state.IsThirdPerson)
+        {
+            float playerYawRad = state.Yaw * (MathF.PI / 180.0f);
+            Matrix4x4 heroWorld = Matrix4x4.CreateScale(0.018f) * Matrix4x4.CreateRotationY(playerYawRad) * Matrix4x4.CreateTranslation(new Vector3(hero.Transform.PositionX, hero.Transform.PositionY, hero.Transform.PositionZ));
+            var bodyMesh = ModelLoaderService.GetOrLoadMesh("@assets://models/character_full.obj", "Custom");
+            AppendMeshTriangles(bodyMesh, heroWorld, Color.FromRgb(56, 189, 248), false, hero, camPos, camFwd, vp, sun, sw, sh, clipped);
+            if (state.Equipment.HasBackpack)
             {
-                if (face.VertexIndexA >= mesh.Vertices.Count || face.VertexIndexB >= mesh.Vertices.Count || face.VertexIndexC >= mesh.Vertices.Count) continue;
-                var va = mesh.Vertices[face.VertexIndexA]; var vb = mesh.Vertices[face.VertexIndexB]; var vc = mesh.Vertices[face.VertexIndexC];
-                Vector3 wA = Vector3.Transform(new Vector3(va.PositionX, va.PositionY, va.PositionZ), world);
-                Vector3 wB = Vector3.Transform(new Vector3(vb.PositionX, vb.PositionY, vb.PositionZ), world);
-                Vector3 wC = Vector3.Transform(new Vector3(vc.PositionX, vc.PositionY, vc.PositionZ), world);
-                Vector3 normal = Vector3.TransformNormal(new Vector3(face.NormalX, face.NormalY, face.NormalZ), world);
-                if (normal.LengthSquared() < 0.000001f) normal = Vector3.Cross(wC - wA, wB - wA);
-                if (normal.LengthSquared() < 0.000001f) continue;
-                normal = Vector3.Normalize(normal);
-                Vector3 toCam = camPos - ((wA + wB + wC) * (1.0f / 3.0f));
-                if (cull) { if (Vector3.Dot(normal, toCam) <= 0.0f) continue; }
-                else if (Vector3.Dot(normal, toCam) < 0.0f) normal = -normal;
-                int count = Mesh3DRenderer.ClipTriangleNearPlane(wA, wB, wC, camPos, camFwd, 0.15f, clipped);
-                if (count < 3) continue;
-                float diff = Math.Clamp(0.32f + (0.68f * MathF.Max(0.0f, Vector3.Dot(normal, sun))), 0.18f, 1.0f);
-                Color shaded = Color.FromRgb((byte)(baseColor.R * diff), (byte)(baseColor.G * diff), (byte)(baseColor.B * diff));
-                for (int t = 0; t < count - 2; t++)
-                {
-                    Vector3 p0 = clipped[0], p1 = clipped[t + 1], p2 = clipped[t + 2];
-                    if (!Mesh3DRenderer.ProjectToScreen(p0, vp, sw, sh, out Point sA, out _) || !Mesh3DRenderer.ProjectToScreen(p1, vp, sw, sh, out Point sB, out _) || !Mesh3DRenderer.ProjectToScreen(p2, vp, sw, sh, out Point sC, out _)) continue;
-                    ReusableTriangles.Add(new ProjectedTriangle { ScreenPointA = sA, ScreenPointB = sB, ScreenPointC = sC, DepthZ = Vector3.DistanceSquared(camPos, (p0 + p1 + p2) * (1.0f / 3.0f)), ShadedColor = shaded, IsWireframe = mc.IsWireframe, SourceEntity = entity });
-                }
+                var bpMesh = ModelLoaderService.GetOrLoadMesh("@assets://models/equipment_backpack.obj", "Custom");
+                AppendMeshTriangles(bpMesh, heroWorld, Color.FromRgb(217, 119, 6), false, hero, camPos, camFwd, vp, sun, sw, sh, clipped);
             }
         }
+
         ReusableTriangles.Sort(DepthDesc);
         foreach (var tri in ReusableTriangles)
         {
@@ -144,6 +134,36 @@ public static class FpsFast3DRenderer
         }
     }
 
+    private static void AppendMeshTriangles(MeshData mesh, Matrix4x4 world, Color baseColor, bool isWireframe, Entity entity, Vector3 camPos, Vector3 camFwd, Matrix4x4 vp, Vector3 sun, double sw, double sh, Span<Vector3> clipped)
+    {
+        bool cull = !isWireframe && !mesh.Name.Equals("Plane", StringComparison.OrdinalIgnoreCase);
+        foreach (var face in mesh.Faces)
+        {
+            if (face.VertexIndexA >= mesh.Vertices.Count || face.VertexIndexB >= mesh.Vertices.Count || face.VertexIndexC >= mesh.Vertices.Count) continue;
+            var va = mesh.Vertices[face.VertexIndexA]; var vb = mesh.Vertices[face.VertexIndexB]; var vc = mesh.Vertices[face.VertexIndexC];
+            Vector3 wA = Vector3.Transform(new Vector3(va.PositionX, va.PositionY, va.PositionZ), world);
+            Vector3 wB = Vector3.Transform(new Vector3(vb.PositionX, vb.PositionY, vb.PositionZ), world);
+            Vector3 wC = Vector3.Transform(new Vector3(vc.PositionX, vc.PositionY, vc.PositionZ), world);
+            Vector3 normal = Vector3.TransformNormal(new Vector3(face.NormalX, face.NormalY, face.NormalZ), world);
+            if (normal.LengthSquared() < 0.000001f) normal = Vector3.Cross(wC - wA, wB - wA);
+            if (normal.LengthSquared() < 0.000001f) continue;
+            normal = Vector3.Normalize(normal);
+            Vector3 toCam = camPos - ((wA + wB + wC) * (1.0f / 3.0f));
+            if (cull) { if (Vector3.Dot(normal, toCam) <= 0.0f) continue; }
+            else if (Vector3.Dot(normal, toCam) < 0.0f) normal = -normal;
+            int count = Mesh3DRenderer.ClipTriangleNearPlane(wA, wB, wC, camPos, camFwd, 0.15f, clipped);
+            if (count < 3) continue;
+            float diff = Math.Clamp(0.32f + (0.68f * MathF.Max(0.0f, Vector3.Dot(normal, sun))), 0.18f, 1.0f);
+            Color shaded = Color.FromRgb((byte)(baseColor.R * diff), (byte)(baseColor.G * diff), (byte)(baseColor.B * diff));
+            for (int t = 0; t < count - 2; t++)
+            {
+                Vector3 p0 = clipped[0], p1 = clipped[t + 1], p2 = clipped[t + 2];
+                if (!Mesh3DRenderer.ProjectToScreen(p0, vp, sw, sh, out Point sA, out _) || !Mesh3DRenderer.ProjectToScreen(p1, vp, sw, sh, out Point sB, out _) || !Mesh3DRenderer.ProjectToScreen(p2, vp, sw, sh, out Point sC, out _)) continue;
+                ReusableTriangles.Add(new ProjectedTriangle { ScreenPointA = sA, ScreenPointB = sB, ScreenPointC = sC, DepthZ = Vector3.DistanceSquared(camPos, (p0 + p1 + p2) * (1.0f / 3.0f)), ShadedColor = shaded, IsWireframe = isWireframe, SourceEntity = entity });
+            }
+        }
+    }
+
     private static void DrawEnemyBars(DrawingContext dc, Scene scene, Matrix4x4 vp, double sw, double sh)
     {
         foreach (var ent in scene.RootEntities)
@@ -152,14 +172,15 @@ public static class FpsFast3DRenderer
             Vector3 pos = new(ent.Transform.PositionX, ent.Transform.PositionY + Math.Max(1.2f, ent.Transform.ScaleY * 1.1f), ent.Transform.PositionZ);
             if (!Mesh3DRenderer.ProjectToScreen(pos, vp, sw, sh, out Point hpPt, out _) || hpPt.X < -60 || hpPt.X > sw + 60 || hpPt.Y < -40 || hpPt.Y > sh + 40) continue;
             double w = 46.0, ratio = Math.Clamp((double)ec.Health / Math.Max(1, ec.MaxHealth), 0.0, 1.0);
-            dc.DrawRoundedRectangle(BarBgBrush, BarBorderPen, new Rect(hpPt.X - w * 0.5, hpPt.Y - 10, w, 6), 2, 2);
+            dc.DrawRoundedRectangle(Mesh3DRenderer.GetBrush(30, 41, 59), CreateFrozenPen(Mesh3DRenderer.GetBrush(100, 116, 139), 1.0), new Rect(hpPt.X - w * 0.5, hpPt.Y - 10, w, 6), 2, 2);
             dc.DrawRoundedRectangle(ratio > 0.4 ? Mesh3DRenderer.GetBrush(239, 68, 68) : Mesh3DRenderer.GetBrush(245, 158, 11), null, new Rect(hpPt.X - w * 0.5 + 1, hpPt.Y - 9, Math.Max(0, (w - 2) * ratio), 4), 2, 2);
         }
     }
 
     private static void DrawWeapon3D(DrawingContext dc, FpsSimulationState state, double sw, double sh)
     {
-        var mesh = ModelLoaderService.GetOrLoadMesh("@assets://models/assault_rifle.obj", "Custom");
+        var wp = state.ActiveWeapon;
+        var mesh = ModelLoaderService.GetOrLoadMesh(wp.MeshPath, "Custom");
         Matrix4x4 proj = Mesh3DRenderer.ComputeProjectionMatrix(55.0f, (float)(sw / Math.Max(1.0, sh)), 0.05f, 10.0f);
         float rad = MathF.PI / 180.0f, rx = (-state.RecoilKick * 12.0f + (state.ReloadTimer > 0.0f ? 26.0f : 0.0f)) * rad, ry = (state.IsAds ? 0.0f : 4.0f) * rad;
         Vector3 gunPos = new(state.IsAds ? 0.0f : -0.28f, (state.IsAds ? -0.15f : -0.24f) - state.RecoilKick * 0.03f - (state.ReloadTimer > 0.0f ? 0.12f : 0.0f), (state.IsAds ? 0.48f : 0.65f) - state.RecoilKick * 0.06f);
@@ -225,32 +246,5 @@ public static class FpsFast3DRenderer
             var ft = new FormattedText(t.Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, HudTypeface, 13.0, t.Color, 1.0);
             dc.DrawText(ft, new Point(cx - ft.Width * 0.5, cy - 50 - (1.2 - t.Life) * 35));
         }
-    }
-
-    private static void DrawHud(DrawingContext dc, FpsSimulationState state, int hp, int maxHp, double sw, double sh)
-    {
-        string stance = state.ReloadTimer > 0 ? "ŞARJÖR DEĞİŞTİRİLİYOR..." : (state.IsCrouching ? "EĞİLDİ (CROUCH)" : (state.IsAds ? "NİŞAN (ADS)" : "AYAKTA"));
-        string info = $"MERMİ: {state.MagAmmo}/{state.ReserveAmmo}  |  SKOR: {state.Score}  |  [{stance}]";
-        var ftInfo = new FormattedText(info, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, HudTypeface, 11.5, Brushes.White, 1.0);
-        double barWidth = 64.0, totalHudW = 12.0 + 3.0 * (barWidth + 70.0) + ftInfo.Width + 24.0;
-        dc.DrawRoundedRectangle(HudBgBrush, HudBorderPen, new Rect(14, 12, totalHudW, 30), 6, 6);
-        double curX = 26.0, barY = 21.0;
-        DrawBar(dc, $"CAN {hp}/{maxHp}", (double)hp / Math.Max(1, maxHp), HpBarBrush, ref curX, barY, barWidth);
-        DrawBar(dc, $"ZIRH {state.Armor}", state.Armor / 100.0, ArmorBarBrush, ref curX, barY, barWidth);
-        DrawBar(dc, $"KASK {state.Helmet}", state.Helmet / 100.0, HelmetBarBrush, ref curX, barY, barWidth);
-        dc.DrawText(ftInfo, new Point(curX + 6, 19));
-        var ftHelp = new FormattedText("WASD: Hareket | Fare: Nişan | Sol Tık: Ateş | Sağ Tık/F: Dürbün (ADS) | Space: Zıpla | R: Şarjör | C: Çömelme | Esc: İmleç Kilidi", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, HelpTypeface, 10.0, HelpTextBrush, 1.0);
-        dc.DrawRoundedRectangle(HelpBgBrush, null, new Rect(14, sh - 30, ftHelp.Width + 20, 22), 4, 4);
-        dc.DrawText(ftHelp, new Point(24, sh - 26));
-    }
-
-    private static void DrawBar(DrawingContext dc, string label, double ratio, SolidColorBrush fill, ref double curX, double y, double width)
-    {
-        var ftLabel = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, HudTypeface, 11.0, Brushes.White, 1.0);
-        dc.DrawText(ftLabel, new Point(curX, y - 2));
-        curX += ftLabel.Width + 6;
-        dc.DrawRoundedRectangle(BarBgBrush, BarBorderPen, new Rect(curX, y, width, 10), 2, 2);
-        dc.DrawRoundedRectangle(fill, null, new Rect(curX + 1, y + 1, Math.Max(0, (width - 2) * Math.Clamp(ratio, 0.0, 1.0)), 8), 2, 2);
-        curX += width + 14;
     }
 }

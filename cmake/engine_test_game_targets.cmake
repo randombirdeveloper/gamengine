@@ -94,6 +94,27 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_scene_bridge_defs.h
     tests/game/test_dungeon_scene_bridge.h
     tests/game/test_dungeon_scene_bridge.c
+    tests/game/test_fps_player_defs.h
+    tests/game/test_fps_player.h
+    tests/game/test_fps_player.c
+    tests/game/test_fps_weapon_defs.h
+    tests/game/test_fps_weapon.h
+    tests/game/test_fps_weapon.c
+    tests/game/test_fps_equipment_defs.h
+    tests/game/test_fps_equipment.h
+    tests/game/test_fps_equipment.c
+    tests/game/test_fps_monster_defs.h
+    tests/game/test_fps_monster.h
+    tests/game/test_fps_monster.c
+    tests/game/test_fps_hospital_defs.h
+    tests/game/test_fps_hospital.h
+    tests/game/test_fps_hospital.c
+    tests/game/test_fps_audio_defs.h
+    tests/game/test_fps_audio.h
+    tests/game/test_fps_audio.c
+    tests/game/test_fps_game_defs.h
+    tests/game/test_fps_game.h
+    tests/game/test_fps_game.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

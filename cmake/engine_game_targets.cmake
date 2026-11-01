@@ -83,6 +83,21 @@ add_library(engine_game STATIC
     src/game/dungeon_scene_bridge_defs.h
     src/game/dungeon_scene_bridge.h
     src/game/dungeon_scene_bridge.c
+    src/game/fps_defs.h
+    src/game/fps_player.h
+    src/game/fps_player.c
+    src/game/fps_weapon.h
+    src/game/fps_weapon.c
+    src/game/fps_equipment.h
+    src/game/fps_equipment.c
+    src/game/fps_monster.h
+    src/game/fps_monster.c
+    src/game/fps_hospital.h
+    src/game/fps_hospital.c
+    src/game/fps_audio.h
+    src/game/fps_audio.c
+    src/game/fps_game.h
+    src/game/fps_game.c
 )
 
 add_dependencies(engine_game compliance_audit)

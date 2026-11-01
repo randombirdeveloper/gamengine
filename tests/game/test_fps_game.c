@@ -1,0 +1,82 @@
+#include "game/test_fps_game.h"
+#include <stddef.h>
+#include "framework/test_assertions.h"
+#include "game/fps_game.h"
+#include "game/test_fps_game_defs.h"
+#include "memory/tracking_allocator.h"
+
+static void test_fps_game_lifecycle_case(TestCaseContext *ctx)
+{
+    TrackingAllocator tracker;
+    Allocator *allocator = NULL;
+    TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &allocator));
+
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(ctx, fps_game_create(allocator, &game));
+    TEST_CHECK_NOT_NULL(ctx, game);
+    TEST_CHECK_TRUE(ctx, game->monster_count > 0U);
+    TEST_CHECK_FALSE(ctx, game->is_game_over);
+
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+    TEST_CHECK_U64_EQ(ctx, tracker.stats.active_allocation_count, 0ULL);
+    TEST_CHECK_U64_EQ(ctx, (uint64_t)tracker.stats.active_allocated_bytes, 0ULL);
+}
+
+static void test_fps_game_loop_case(TestCaseContext *ctx)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(ctx, fps_game_create(ctx->allocator, &game));
+
+    TEST_CHECK_OK(ctx, fps_game_update(game, 1.0f, 0.0f, 0.0f, 0.0f, false, false, false, false, 0U, 0.016f));
+    TEST_CHECK_TRUE(ctx, game->player.is_moving);
+
+    TEST_CHECK_OK(ctx, fps_game_update(game, 0.0f, 0.0f, 0.0f, 0.0f, false, false, true, false, 0U, 0.016f));
+    TEST_CHECK_TRUE(ctx, game->weapons.slots[FPS_WEAPON_AK47].current_mag < FPS_AK47_MAG_CAP);
+
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+}
+
+static void test_fps_game_audio_poll_case(TestCaseContext *ctx)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(ctx, fps_game_create(ctx->allocator, &game));
+
+    TEST_CHECK_OK(ctx, fps_game_update(game, 0.0f, 0.0f, 0.0f, 0.0f, false, false, true, false, 0U, 0.016f));
+
+    uint32_t events[FPS_AUDIO_EVENT_COUNT] = {0};
+    size_t count = 0U;
+    TEST_CHECK_OK(ctx, fps_game_poll_audio_events(game, events, FPS_AUDIO_EVENT_COUNT, &count));
+    TEST_CHECK_TRUE(ctx, count > 0U);
+
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+}
+
+static void test_fps_game_invalid_case(TestCaseContext *ctx)
+{
+    FpsGame *game = NULL;
+    uint32_t events[4] = {0};
+    size_t count = 0U;
+    TEST_CHECK_RESULT(ctx, fps_game_create(NULL, &game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_create(ctx->allocator, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_destroy(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_update(NULL, 0.0f, 0.0f, 0.0f, 0.0f, false, false, false, false, 0U, 0.016f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_poll_audio_events(NULL, events, 4U, &count), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
+static const TestCaseDesc k_fps_game_cases[] = {
+    {TEST_CASE_FPS_GAME_LIFECYCLE, test_fps_game_lifecycle_case},
+    {TEST_CASE_FPS_GAME_LOOP, test_fps_game_loop_case},
+    {TEST_CASE_FPS_GAME_AUDIO_POLL, test_fps_game_audio_poll_case},
+    {TEST_CASE_FPS_GAME_INVALID, test_fps_game_invalid_case}
+};
+
+static const TestSuiteDesc k_fps_game_suite = {
+    TEST_FPS_GAME_SUITE_NAME,
+    k_fps_game_cases,
+    sizeof(k_fps_game_cases) / sizeof(k_fps_game_cases[0])
+};
+
+void test_fps_game_register_suite(TestRunner *runner)
+{
+    test_runner_register_suite(runner, &k_fps_game_suite);
+}

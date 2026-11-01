@@ -30,6 +30,13 @@
 #include "game/test_dungeon_loot.h"
 #include "game/test_dungeon_bow.h"
 #include "game/test_dungeon_scene_bridge.h"
+#include "game/test_fps_player.h"
+#include "game/test_fps_weapon.h"
+#include "game/test_fps_equipment.h"
+#include "game/test_fps_monster.h"
+#include "game/test_fps_hospital.h"
+#include "game/test_fps_audio.h"
+#include "game/test_fps_game.h"
 
 void test_suites_game_register(TestRunner *runner)
 {
@@ -64,4 +71,11 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_loot_register_suite(runner);
     test_dungeon_bow_register_suite(runner);
     test_dungeon_scene_bridge_register_suite(runner);
+    test_fps_player_register_suite(runner);
+    test_fps_weapon_register_suite(runner);
+    test_fps_equipment_register_suite(runner);
+    test_fps_monster_register_suite(runner);
+    test_fps_hospital_register_suite(runner);
+    test_fps_audio_register_suite(runner);
+    test_fps_game_register_suite(runner);
 }

@@ -1,0 +1,175 @@
+#include "game/fps_monster.h"
+#include <math.h>
+#include <stddef.h>
+#include "core/core_defs.h"
+#include "game/fps_monster_defs.h"
+#include "math/scalar_ops.h"
+
+EngineResult fps_monster_init(
+    FpsMonster *monster,
+    uint32_t kind,
+    Vec3 spawn_position,
+    float patrol_radius)
+{
+    if (monster == NULL || kind >= FPS_MONSTER_KIND_COUNT) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    monster->monster_kind = kind;
+    monster->position = spawn_position;
+    monster->patrol_origin = spawn_position;
+    monster->patrol_radius = patrol_radius;
+    monster->yaw_degrees = FPS_F32_ZERO;
+    monster->attack_timer = FPS_F32_ZERO;
+    monster->state_timer = FPS_F32_ZERO;
+    monster->attack_range = FPS_ATTACK_DIST_DEFAULT;
+    monster->attack_cooldown = FPS_ATTACK_COOLDOWN_DEFAULT;
+    monster->ai_state = (patrol_radius > FPS_F32_ZERO) ? FPS_AI_STATE_PATROL : FPS_AI_STATE_IDLE;
+    monster->is_active = true;
+
+    if (kind == FPS_MONSTER_CRAWLER) {
+        monster->health = FPS_CRAWLER_HP;
+        monster->max_health = FPS_CRAWLER_HP;
+        monster->damage = FPS_CRAWLER_DMG;
+        monster->move_speed = FPS_CRAWLER_SPEED;
+        monster->detection_radius = FPS_CRAWLER_DETECT;
+        monster->hearing_sensitivity = FPS_CRAWLER_HEARING;
+    } else if (kind == FPS_MONSTER_TANK) {
+        monster->health = FPS_TANK_HP;
+        monster->max_health = FPS_TANK_HP;
+        monster->damage = FPS_TANK_DMG;
+        monster->move_speed = FPS_TANK_SPEED;
+        monster->detection_radius = FPS_TANK_DETECT;
+        monster->hearing_sensitivity = FPS_TANK_HEARING;
+    } else {
+        monster->health = FPS_ZOMBIE_HP;
+        monster->max_health = FPS_ZOMBIE_HP;
+        monster->damage = FPS_ZOMBIE_DMG;
+        monster->move_speed = FPS_ZOMBIE_SPEED;
+        monster->detection_radius = FPS_ZOMBIE_DETECT;
+        monster->hearing_sensitivity = FPS_ZOMBIE_HEARING;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_monster_update_ai(
+    FpsMonster *monster,
+    Vec3 player_position,
+    float player_noise_radius,
+    float delta_time,
+    uint32_t *out_audio_event,
+    uint32_t *out_attack_damage)
+{
+    if (monster == NULL || delta_time <= FPS_F32_ZERO || out_audio_event == NULL || out_attack_damage == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_audio_event = FPS_AUDIO_EVENT_NONE;
+    *out_attack_damage = FPS_U32_ZERO;
+
+    if (!monster->is_active || monster->ai_state == FPS_AI_STATE_DEAD) {
+        return ENGINE_RESULT_OK;
+    }
+
+    if (monster->attack_timer > FPS_F32_ZERO) {
+        monster->attack_timer -= delta_time;
+    }
+    monster->state_timer += delta_time;
+
+    float dx = player_position.x - monster->position.x;
+    float dz = player_position.z - monster->position.z;
+    float dist = math_sqrt_f32(dx * dx + dz * dz);
+
+    bool can_hear = (player_noise_radius * monster->hearing_sensitivity) >= dist;
+    bool can_see = dist <= monster->detection_radius;
+
+    if (monster->ai_state == FPS_AI_STATE_IDLE || monster->ai_state == FPS_AI_STATE_PATROL) {
+        if (can_see) {
+            monster->ai_state = FPS_AI_STATE_CHASE;
+            monster->state_timer = FPS_F32_ZERO;
+            *out_audio_event = FPS_AUDIO_EVENT_MONSTER_GROWL;
+        } else if (can_hear) {
+            monster->ai_state = FPS_AI_STATE_ALERT;
+            monster->state_timer = FPS_F32_ZERO;
+            *out_audio_event = FPS_AUDIO_EVENT_MONSTER_GROWL;
+        }
+    } else if (monster->ai_state == FPS_AI_STATE_ALERT) {
+        if (can_see) {
+            monster->ai_state = FPS_AI_STATE_CHASE;
+            monster->state_timer = FPS_F32_ZERO;
+        } else if (monster->state_timer >= FPS_ALERT_DURATION) {
+            monster->ai_state = (monster->patrol_radius > FPS_F32_ZERO) ? FPS_AI_STATE_PATROL : FPS_AI_STATE_IDLE;
+            monster->state_timer = FPS_F32_ZERO;
+        }
+    }
+
+    if (monster->ai_state == FPS_AI_STATE_CHASE) {
+        if (dist > FPS_F32_ZERO) {
+            float angle_rad = atan2f(dx, dz);
+            monster->yaw_degrees = math_rad_to_deg_f32(angle_rad);
+
+            if (dist > monster->attack_range) {
+                float step = monster->move_speed * delta_time;
+                monster->position.x += (dx / dist) * step;
+                monster->position.z += (dz / dist) * step;
+            } else {
+                monster->ai_state = FPS_AI_STATE_ATTACK;
+            }
+        }
+        if (monster->state_timer >= FPS_GROWL_INTERVAL) {
+            monster->state_timer = FPS_F32_ZERO;
+            *out_audio_event = FPS_AUDIO_EVENT_MONSTER_GROWL;
+        }
+    } else if (monster->ai_state == FPS_AI_STATE_ATTACK) {
+        if (dist <= monster->attack_range) {
+            if (monster->attack_timer <= FPS_F32_ZERO) {
+                monster->attack_timer = monster->attack_cooldown;
+                *out_attack_damage = monster->damage;
+                *out_audio_event = FPS_AUDIO_EVENT_MONSTER_ATTACK;
+            }
+        } else {
+            monster->ai_state = FPS_AI_STATE_CHASE;
+        }
+    } else if (monster->ai_state == FPS_AI_STATE_PATROL && monster->patrol_radius > FPS_F32_ZERO) {
+        float px = monster->position.x - monster->patrol_origin.x;
+        float pz = monster->position.z - monster->patrol_origin.z;
+        float pdist = math_sqrt_f32(px * px + pz * pz);
+        if (pdist >= monster->patrol_radius) {
+            monster->yaw_degrees += FPS_MONSTER_PATROL_TURN_DEG;
+        }
+        float rad = math_deg_to_rad_f32(monster->yaw_degrees);
+        monster->position.x += sinf(rad) * (monster->move_speed * FPS_F32_HALF) * delta_time;
+        monster->position.z += cosf(rad) * (monster->move_speed * FPS_F32_HALF) * delta_time;
+    }
+
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_monster_apply_damage(
+    FpsMonster *monster,
+    uint32_t damage,
+    uint32_t *out_audio_event)
+{
+    if (monster == NULL || out_audio_event == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_audio_event = FPS_AUDIO_EVENT_MONSTER_HIT;
+    if (monster->health > damage) {
+        monster->health -= damage;
+        monster->ai_state = FPS_AI_STATE_CHASE;
+    } else {
+        monster->health = FPS_U32_ZERO;
+        monster->ai_state = FPS_AI_STATE_DEAD;
+        monster->is_active = false;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_monster_get_mesh_path(
+    const FpsMonster *monster,
+    const char **out_mesh_path)
+{
+    if (monster == NULL || out_mesh_path == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_mesh_path = FPS_PATH_ZOMBIE;
+    return ENGINE_RESULT_OK;
+}
