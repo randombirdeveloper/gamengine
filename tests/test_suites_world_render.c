@@ -69,6 +69,7 @@
 #include "renderer/core/test_material_cache.h"
 #include "renderer/core/test_render_graph.h"
 #include "renderer/core/test_render_extract_system.h"
+#include "renderer/core/test_render_interpolation.h"
 #include "renderer/core/test_render_queue.h"
 #include "renderer/core/test_framebuffer_present_pass.h"
 #include "renderer/passes_2d/test_camera_controller_2d.h"
@@ -180,6 +181,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_render_queue_register_suite(runner);
     test_render_graph_register_suite(runner);
     test_render_extract_system_register_suite(runner);
+    test_render_interpolation_register_suite(runner);
     test_framebuffer_present_pass_register_suite(runner);
 
     test_sprite_component_register_suite(runner);

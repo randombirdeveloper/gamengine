@@ -13,6 +13,8 @@ typedef struct RenderGraphContext {
     const CameraFrameUniforms *camera;
     RenderQueue *queue;
     void *custom_pass_data;
+    float interpolation_alpha;
+    float render_time_seconds;
 } RenderGraphContext;
 
 typedef struct RenderPassVTable {

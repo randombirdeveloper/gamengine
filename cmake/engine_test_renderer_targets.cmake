@@ -71,6 +71,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/core/test_render_extract_system_defs.h
     tests/renderer/core/test_render_extract_system.h
     tests/renderer/core/test_render_extract_system.c
+    tests/renderer/core/test_render_interpolation_defs.h
+    tests/renderer/core/test_render_interpolation.h
+    tests/renderer/core/test_render_interpolation.c
     tests/renderer/core/test_framebuffer_present_pass_defs.h
     tests/renderer/core/test_framebuffer_present_pass.h
     tests/renderer/core/test_framebuffer_present_pass.c

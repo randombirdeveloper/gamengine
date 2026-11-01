@@ -11,6 +11,7 @@
 #include "physics/physics_2d/world_2d.h"
 #include "physics/physics_3d/world_3d.h"
 #include "renderer/core/render_graph.h"
+#include "renderer/core/render_interpolation.h"
 #include "renderer/rhi/rhi_device.h"
 
 typedef struct EngineSubsystems {
@@ -20,6 +21,7 @@ typedef struct EngineSubsystems {
     World2D world2d;
     World3D world3d;
     RenderGraph render_graph;
+    RenderInterpolation render_interp;
     ComponentTypeId transform_type;
     ComponentTypeId sprite_type;
     ComponentTypeId mesh_type;
@@ -33,6 +35,7 @@ typedef struct EngineSubsystems {
     bool has_world2d;
     bool has_world3d;
     bool has_render_graph;
+    bool has_render_interp;
     bool is_initialized;
 } EngineSubsystems;
 
@@ -65,5 +68,12 @@ void engine_subsystems_render_2d_frame(
     uint32_t *pixels,
     uint32_t width,
     uint32_t height);
+
+void engine_subsystems_render_2d_frame_interpolated(
+    const EngineSubsystems *sub,
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height,
+    float alpha);
 
 #endif

@@ -99,12 +99,16 @@ add_library(engine_renderer_core STATIC
     src/renderer/core/framebuffer_present_pass_defs.h
     src/renderer/core/framebuffer_present_pass.h
     src/renderer/core/framebuffer_present_pass.c
+    src/renderer/core/render_interpolation_defs.h
+    src/renderer/core/render_interpolation.h
+    src/renderer/core/render_interpolation.c
 )
 
 add_dependencies(engine_renderer_core compliance_audit)
 
 target_link_libraries(engine_renderer_core
     PUBLIC
+        engine_ecs
         engine_rhi
         engine_math
         engine_foundation

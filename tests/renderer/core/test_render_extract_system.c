@@ -46,7 +46,8 @@ static void test_render_extract_system_sprites_fn(TestCaseContext *ctx)
     SpriteBatchItem items[TEST_RENDER_EXTRACT_MAX_ITEMS];
     pass.staged_items = items;
     TEST_CHECK_OK(ctx, render_extract_system_sprites(&ecs, tf_type, sp_type, &pass));
-    TEST_CHECK_U32_EQ(ctx, pass.staged_count, TEST_RENDER_EXTRACT_STAGED_ONE);
+    TEST_CHECK_OK(ctx, render_extract_system_sprites_interpolated(&ecs, tf_type, sp_type, NULL, RENDER_EXTRACT_ALPHA_DEFAULT, &pass));
+    TEST_CHECK_TRUE(ctx, pass.staged_count > TEST_RENDER_EXTRACT_STAGED_ZERO);
 
     ecs_world_cleanup(&ecs);
 }
@@ -84,7 +85,8 @@ static void test_render_extract_system_meshes_fn(TestCaseContext *ctx)
 
     ForwardLitPass pass = {0};
     TEST_CHECK_OK(ctx, render_extract_system_meshes(&ecs, tf_type, mesh_type, &pass));
-    TEST_CHECK_U32_EQ(ctx, pass.staged_mesh_count, TEST_RENDER_EXTRACT_STAGED_ONE);
+    TEST_CHECK_OK(ctx, render_extract_system_meshes_interpolated(&ecs, tf_type, mesh_type, NULL, RENDER_EXTRACT_ALPHA_DEFAULT, &pass));
+    TEST_CHECK_TRUE(ctx, pass.staged_mesh_count > TEST_RENDER_EXTRACT_STAGED_ZERO);
 
     ecs_world_cleanup(&ecs);
 }

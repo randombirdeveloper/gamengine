@@ -55,7 +55,8 @@ static void present_custom_frame(EngineApp *app, bool is_editor)
     if (is_editor) {
         engine_result_ignore(editor_overlay_render(app->editor_overlay, app->editor_pixels, w, h));
     } else {
-        engine_subsystems_render_2d_frame(&app->subsystems, app->editor_pixels, w, h);
+        float alpha = (float)time_accumulator_alpha(&app->time_accum);
+        engine_subsystems_render_2d_frame_interpolated(&app->subsystems, app->editor_pixels, w, h, alpha);
     }
     engine_result_ignore(platform_window_present_framebuffer(&app->window, app->editor_pixels, w, h));
 }
@@ -227,10 +228,12 @@ EngineResult engine_app_run(EngineApp *app)
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
             float step_dt = (float)time_accumulator_fixed_dt(&app->time_accum);
+            engine_result_ignore(render_interpolation_pre_step(&app->subsystems.render_interp, &app->subsystems.ecs, app->subsystems.transform_type));
             engine_result_ignore(game_module_update_active(&app->game_modules, step_dt));
             engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
             engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
             input_manager_consume_step(app->input_mgr);
+            engine_result_ignore(render_interpolation_post_step(&app->subsystems.render_interp, &app->subsystems.ecs, app->subsystems.transform_type));
         }
         engine_result_ignore(ecs_transform_system_update(&app->subsystems.ecs, app->subsystems.transform_type));
         Transform3D cam_tf = {0};
