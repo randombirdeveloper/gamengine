@@ -24,9 +24,8 @@ static bool slice_contains(const char *slice, size_t slice_len, const char *need
 static float parse_float_val(const char *str, size_t len)
 {
     if (str == NULL || len == DUNGEON_SCENE_ZERO_SZ) { return DUNGEON_SCENE_ZERO_F32; }
-    size_t idx = DUNGEON_SCENE_ZERO_SZ;
-    bool neg = (str[idx] == DUNGEON_SCENE_CHAR_MINUS);
-    if (neg) { idx += DUNGEON_SCENE_STEP_SZ; }
+    bool neg = (str[DUNGEON_SCENE_ZERO_SZ] == DUNGEON_SCENE_CHAR_MINUS);
+    size_t idx = neg ? DUNGEON_SCENE_STEP_SZ : DUNGEON_SCENE_ZERO_SZ;
     float val = DUNGEON_SCENE_ZERO_F32;
     while (idx < len && str[idx] >= DUNGEON_SCENE_CHAR_ZERO && str[idx] <= DUNGEON_SCENE_CHAR_NINE) {
         val = (val * DUNGEON_SCENE_DECIMAL_BASE) + (float)(str[idx] - DUNGEON_SCENE_CHAR_ZERO);
@@ -186,9 +185,7 @@ static void spawn_ecs_entity_block(EcsWorld *ecs, ComponentTypeId tf_t, Componen
     engine_result_ignore(ecs_world_attach(ecs, id, tf_t, &tf));
     float cw = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_W, DUNGEON_SCENE_ZERO_F32), ch = find_float_or(b, blen, DUNGEON_SCENE_KEY_COL_H, DUNGEON_SCENE_ZERO_F32);
     size_t cs = DUNGEON_SCENE_ZERO_SZ, cl = DUNGEON_SCENE_ZERO_SZ;
-    bool has_color = find_key(b, blen, DUNGEON_SCENE_KEY_SPRITE_COLOR, &cs, &cl) ||
-                     find_key(b, blen, DUNGEON_SCENE_KEY_ALBEDO_HEX, &cs, &cl) ||
-                     find_key(b, blen, DUNGEON_SCENE_KEY_MESH_TINT_HEX, &cs, &cl);
+    bool has_color = find_key(b, blen, DUNGEON_SCENE_KEY_SPRITE_COLOR, &cs, &cl) || find_key(b, blen, DUNGEON_SCENE_KEY_ALBEDO_HEX, &cs, &cl) || find_key(b, blen, DUNGEON_SCENE_KEY_MESH_TINT_HEX, &cs, &cl);
     if (sp_t != ECS_INVALID_COMPONENT_TYPE_ID) {
         Sprite2DComponent sp = {0};
         engine_result_ignore(sprite_component_init(&sp));
@@ -260,12 +257,16 @@ EngineResult dungeon_scene_bridge_apply_text(DungeonGame *game, const char *json
     return ENGINE_RESULT_OK;
 }
 
+bool dungeon_scene_bridge_is_fps_scene(const char *json_text, size_t text_length)
+{
+    if (json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) { return false; }
+    return slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_FPS3D) || slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_HOSPITAL) || slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_FPSPLAYER);
+}
+
 EngineResult dungeon_scene_bridge_populate_ecs(EcsWorld *ecs, ComponentTypeId transform_type, ComponentTypeId sprite_type, const char *json_text, size_t text_length, bool *out_is_dungeon_scene)
 {
     if (ecs == NULL || json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    if (out_is_dungeon_scene != NULL) {
-        *out_is_dungeon_scene = slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_LOWER) || slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_UPPER) || slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_PORTAL);
-    }
+    if (out_is_dungeon_scene != NULL) { *out_is_dungeon_scene = slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_LOWER) || slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_DUNGEON_UPPER) || slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_PORTAL); }
     iterate_entity_blocks(json_text, text_length, NULL, ecs, transform_type, sprite_type);
     return ENGINE_RESULT_OK;
 }

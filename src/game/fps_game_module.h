@@ -1,0 +1,35 @@
+#ifndef GAME_FPS_GAME_MODULE_H
+#define GAME_FPS_GAME_MODULE_H
+
+#include "core/compiler_attributes.h"
+#include "core/engine_result.h"
+#include "core/game_module.h"
+#include "game/fps_game.h"
+#include "game/fps_game_module_defs.h"
+#include "game/fps_view.h"
+#include "input/input_manager.h"
+#include "memory/allocator.h"
+#include "platform/platform_window.h"
+
+typedef struct FpsGameModule FpsGameModule;
+
+ENGINE_NODISCARD EngineResult fps_game_module_create(
+    Allocator *allocator,
+    PlatformWindow *window,
+    InputManager *input_mgr,
+    FpsGameModule **out_mod);
+
+EngineResult fps_game_module_destroy(
+    FpsGameModule *mod);
+
+ENGINE_NODISCARD EngineResult fps_game_module_get_desc(
+    FpsGameModule *mod,
+    GameModuleDesc *out_desc);
+
+ENGINE_NODISCARD FpsGame *fps_game_module_get_game(
+    FpsGameModule *mod);
+
+ENGINE_NODISCARD FpsView *fps_game_module_get_view(
+    FpsGameModule *mod);
+
+#endif

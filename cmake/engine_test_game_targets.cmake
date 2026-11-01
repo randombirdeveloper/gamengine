@@ -115,6 +115,18 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_game_defs.h
     tests/game/test_fps_game.h
     tests/game/test_fps_game.c
+    tests/game/test_fps_view_defs.h
+    tests/game/test_fps_view.h
+    tests/game/test_fps_view.c
+    tests/game/test_fps_view_hud_defs.h
+    tests/game/test_fps_view_hud.h
+    tests/game/test_fps_view_hud.c
+    tests/game/test_fps_view_raster_defs.h
+    tests/game/test_fps_view_raster.h
+    tests/game/test_fps_view_raster.c
+    tests/game/test_fps_game_module_defs.h
+    tests/game/test_fps_game_module.h
+    tests/game/test_fps_game_module.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

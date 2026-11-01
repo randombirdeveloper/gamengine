@@ -37,6 +37,10 @@
 #include "game/test_fps_hospital.h"
 #include "game/test_fps_audio.h"
 #include "game/test_fps_game.h"
+#include "game/test_fps_view.h"
+#include "game/test_fps_view_hud.h"
+#include "game/test_fps_view_raster.h"
+#include "game/test_fps_game_module.h"
 
 void test_suites_game_register(TestRunner *runner)
 {
@@ -78,4 +82,8 @@ void test_suites_game_register(TestRunner *runner)
     test_fps_hospital_register_suite(runner);
     test_fps_audio_register_suite(runner);
     test_fps_game_register_suite(runner);
+    test_fps_view_register_suite(runner);
+    test_fps_view_hud_register_suite(runner);
+    test_fps_view_raster_register_suite(runner);
+    test_fps_game_module_register_suite(runner);
 }

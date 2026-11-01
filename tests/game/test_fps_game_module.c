@@ -1,0 +1,80 @@
+#include "game/test_fps_game_module.h"
+#include "core/core_defs.h"
+#include "fixtures/fixture_memory.h"
+#include "framework/test_assertions.h"
+#include "game/fps_game_module.h"
+#include "game/test_fps_game_module_defs.h"
+
+static EngineResult mod_oom_operation(Allocator *allocator, void *user_data)
+{
+    (void)user_data;
+    FpsGameModule *mod = NULL;
+    EngineResult status = fps_game_module_create(allocator, NULL, NULL, &mod);
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_game_module_destroy(mod);
+    }
+    return status;
+}
+
+static void test_fps_mod_lifecycle_case(TestCaseContext *ctx)
+{
+    FpsGameModule *mod = NULL;
+    TEST_CHECK_OK(ctx, fps_game_module_create(ctx->allocator, NULL, NULL, &mod));
+    TEST_CHECK_NOT_NULL(ctx, mod);
+
+    GameModuleDesc desc = {0};
+    TEST_CHECK_OK(ctx, fps_game_module_get_desc(mod, &desc));
+    TEST_CHECK_NOT_NULL(ctx, desc.module_name);
+    TEST_CHECK_TRUE(ctx, desc.vtable.init != NULL);
+    TEST_CHECK_TRUE(ctx, desc.vtable.update != NULL);
+    TEST_CHECK_TRUE(ctx, desc.vtable.render != NULL);
+    TEST_CHECK_TRUE(ctx, desc.vtable.shutdown != NULL);
+
+    TEST_CHECK_OK(ctx, desc.vtable.init(desc.user_data));
+    TEST_CHECK_NOT_NULL(ctx, fps_game_module_get_game(mod));
+    TEST_CHECK_NOT_NULL(ctx, fps_game_module_get_view(mod));
+
+    TEST_CHECK_OK(ctx, desc.vtable.update(desc.user_data, TEST_FPS_MOD_DELTA));
+    TEST_CHECK_OK(ctx, desc.vtable.render(desc.user_data));
+
+    desc.vtable.shutdown(desc.user_data);
+    TEST_CHECK_NULL(ctx, fps_game_module_get_game(mod));
+    TEST_CHECK_NULL(ctx, fps_game_module_get_view(mod));
+
+    TEST_CHECK_OK(ctx, fps_game_module_destroy(mod));
+}
+
+static void test_fps_mod_guards_case(TestCaseContext *ctx)
+{
+    FpsGameModule *mod = NULL;
+    GameModuleDesc desc = {0};
+    TEST_CHECK_RESULT(ctx, fps_game_module_create(NULL, NULL, NULL, &mod), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_module_create(ctx->allocator, NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_module_destroy(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_module_get_desc(NULL, &desc), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_module_get_desc(mod, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_NULL(ctx, fps_game_module_get_game(NULL));
+    TEST_CHECK_NULL(ctx, fps_game_module_get_view(NULL));
+}
+
+static void test_fps_mod_oom_sweep_case(TestCaseContext *ctx)
+{
+    fixture_memory_run_oom_sweep(ctx, mod_oom_operation, NULL, TEST_FPS_MOD_OOM_MAX_CALLS);
+}
+
+static const TestCaseDesc k_fps_mod_cases[] = {
+    {TEST_CASE_FPS_MOD_LIFECYCLE, test_fps_mod_lifecycle_case},
+    {TEST_CASE_FPS_MOD_GUARDS, test_fps_mod_guards_case},
+    {TEST_CASE_FPS_MOD_OOM, test_fps_mod_oom_sweep_case}
+};
+
+static const TestSuiteDesc k_fps_mod_suite = {
+    TEST_FPS_MOD_SUITE_NAME,
+    k_fps_mod_cases,
+    sizeof(k_fps_mod_cases) / sizeof(k_fps_mod_cases[INDEX_FIRST])
+};
+
+void test_fps_game_module_register_suite(TestRunner *runner)
+{
+    test_runner_register_suite(runner, &k_fps_mod_suite);
+}

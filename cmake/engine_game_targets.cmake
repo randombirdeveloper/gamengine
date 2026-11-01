@@ -98,6 +98,16 @@ add_library(engine_game STATIC
     src/game/fps_audio.c
     src/game/fps_game.h
     src/game/fps_game.c
+    src/game/fps_view_defs.h
+    src/game/fps_view_raster.h
+    src/game/fps_view_raster.c
+    src/game/fps_view_hud.h
+    src/game/fps_view_hud.c
+    src/game/fps_view.h
+    src/game/fps_view.c
+    src/game/fps_game_module_defs.h
+    src/game/fps_game_module.h
+    src/game/fps_game_module.c
 )
 
 add_dependencies(engine_game compliance_audit)
