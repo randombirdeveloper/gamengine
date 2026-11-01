@@ -29,6 +29,12 @@ public static class ProjectService
         foreach (string sub in subDirs)
             Directory.CreateDirectory(Path.Combine(fullProjectPath, sub.Replace('/', Path.DirectorySeparatorChar)));
 
+        string engineRoot = ResolveEngineRoot(parentDir);
+        string srcAssets = Path.Combine(engineRoot, "data", "assets");
+        if (Directory.Exists(srcAssets)) CopyDirectory(srcAssets, Path.Combine(fullProjectPath, "data", "assets"));
+        string srcShaders = Path.Combine(engineRoot, "data", "shaders");
+        if (Directory.Exists(srcShaders)) CopyDirectory(srcShaders, Path.Combine(fullProjectPath, "data", "shaders"));
+
         string gameModule = templateType switch
         {
             "3D FPS Shooter & Polygon" => "fps3d",
@@ -156,9 +162,11 @@ public static class ProjectService
         TryAddDir(workspaceRoot);
         foreach (string r in GetRecentProjects()) TryAddDir(r);
 
+        string engineRoot = ResolveEngineRoot(workspaceRoot);
         string?[] searchRoots =
         [
             workspaceRoot,
+            Path.Combine(engineRoot, "projects"),
             Path.GetDirectoryName(workspaceRoot),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AetherProjects")
         ];
@@ -252,5 +260,33 @@ public static class ProjectService
     private static void WriteIfMissing(string path, string content)
     {
         if (!File.Exists(path)) File.WriteAllText(path, content);
+    }
+
+    public static string ResolveEngineRoot(string startDir)
+    {
+        string? current = string.IsNullOrWhiteSpace(startDir) ? Directory.GetCurrentDirectory() : startDir;
+        while (!string.IsNullOrEmpty(current))
+        {
+            if (File.Exists(Path.Combine(current, "CMakeLists.txt")) && Directory.Exists(Path.Combine(current, "data")))
+                return current;
+            current = Path.GetDirectoryName(current);
+        }
+        return string.IsNullOrWhiteSpace(startDir) ? Directory.GetCurrentDirectory() : startDir;
+    }
+
+    public static string GetDefaultProjectsDirectory(string rootHint)
+    {
+        string engineRoot = ResolveEngineRoot(rootHint);
+        string projectsDir = Path.Combine(engineRoot, "projects");
+        if (!Directory.Exists(projectsDir)) { try { Directory.CreateDirectory(projectsDir); } catch { } }
+        return projectsDir;
+    }
+
+    public static void CopyDirectory(string sourceDir, string targetDir)
+    {
+        if (!Directory.Exists(sourceDir)) return;
+        Directory.CreateDirectory(targetDir);
+        foreach (var f in Directory.GetFiles(sourceDir)) File.Copy(f, Path.Combine(targetDir, Path.GetFileName(f)), true);
+        foreach (var d in Directory.GetDirectories(sourceDir)) CopyDirectory(d, Path.Combine(targetDir, Path.GetFileName(d)));
     }
 }

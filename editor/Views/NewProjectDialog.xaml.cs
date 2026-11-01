@@ -18,7 +18,7 @@ public partial class NewProjectDialog : Window
     public NewProjectDialog(string defaultLocation)
     {
         InitializeComponent();
-        TxtLocation.Text = Directory.Exists(defaultLocation) ? defaultLocation : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        TxtLocation.Text = ProjectService.GetDefaultProjectsDirectory(defaultLocation);
         LoadDiscoveredAndRecentProjects(defaultLocation);
         UpdateTargetPath();
     }

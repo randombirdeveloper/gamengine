@@ -1,6 +1,7 @@
 #ifndef GAME_FPS_GAME_MODULE_H
 #define GAME_FPS_GAME_MODULE_H
 
+#include "audio/audio_engine.h"
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "core/game_module.h"
@@ -10,8 +11,14 @@
 #include "input/input_manager.h"
 #include "memory/allocator.h"
 #include "platform/platform_window.h"
+#include "vfs/vfs_context.h"
 
 typedef struct FpsGameModule FpsGameModule;
+
+ENGINE_NODISCARD EngineResult fps_game_module_set_audio(
+    FpsGameModule *mod,
+    AudioEngine *audio_engine,
+    VfsContext *vfs);
 
 ENGINE_NODISCARD EngineResult fps_game_module_create(
     Allocator *allocator,

@@ -97,7 +97,8 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
             app->subsystems.sprite_type,
             &app->bootstrap.vfs,
             (!app->is_headless && app->pacer.prev_ticks != U64_ZERO) ? app->pacer.prev_ticks : U64_ZERO,
-            app->is_headless
+            app->is_headless,
+            app->audio_engine
         };
         status = game_registry_create(&g_ctx, &app->game_modules, &app->game_registry);
     }

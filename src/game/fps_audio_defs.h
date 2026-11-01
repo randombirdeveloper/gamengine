@@ -17,6 +17,7 @@
 #define FPS_WAV_HURT "@assets://audio/sfx_creature_hit.wav"
 #define FPS_WAV_RELOAD "@assets://audio/sfx_reload.wav"
 #define FPS_WAV_EQUIP "@assets://audio/sfx_equip.wav"
+#define FPS_WAV_AMBIENCE "@assets://audio/sfx_hospital_ambience.wav"
 
 #define FPS_VOL_LOUD ((float)1.0f)
 #define FPS_VOL_NORMAL ((float)0.75f)

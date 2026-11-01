@@ -3,8 +3,10 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_view_hud.h"
+#include "game/fps_view_mesh.h"
 #include "game/fps_view_raster.h"
 #include "memory/memory_defs.h"
+#include "renderer/sw3d/sw3d_raster.h"
 
 struct FpsView {
     Allocator *allocator;
@@ -15,6 +17,10 @@ struct FpsView {
     float elapsed_time;
     float hit_flash_timer;
     uint32_t prev_kills;
+    AssetMesh3D *zombie_mesh;
+    AssetMesh3D *ak47_mesh;
+    AssetMesh3D *door_mesh;
+    AssetMesh3D *char_mesh;
 };
 
 EngineResult fps_view_create(
@@ -67,7 +73,38 @@ EngineResult fps_view_destroy(FpsView *view)
     if (view->depth_buffer != NULL) {
         engine_result_ignore(allocator_free(allocator, view->depth_buffer, depth_bytes));
     }
+    if (view->zombie_mesh != NULL) {
+        fps_view_mesh_free(allocator, view->zombie_mesh);
+    }
+    if (view->ak47_mesh != NULL) {
+        fps_view_mesh_free(allocator, view->ak47_mesh);
+    }
+    if (view->door_mesh != NULL) {
+        fps_view_mesh_free(allocator, view->door_mesh);
+    }
+    if (view->char_mesh != NULL) {
+        fps_view_mesh_free(allocator, view->char_mesh);
+    }
     return allocator_free(allocator, view, sizeof(FpsView));
+}
+
+void fps_view_load_assets(FpsView *view, VfsContext *vfs)
+{
+    if (view == NULL || vfs == NULL) {
+        return;
+    }
+    if (view->zombie_mesh == NULL) {
+        engine_result_ignore(fps_view_mesh_load_vfs(view->allocator, vfs, FPS_PATH_ZOMBIE_OBJ, &view->zombie_mesh));
+    }
+    if (view->ak47_mesh == NULL) {
+        engine_result_ignore(fps_view_mesh_load_vfs(view->allocator, vfs, FPS_PATH_AK47_OBJ, &view->ak47_mesh));
+    }
+    if (view->door_mesh == NULL) {
+        engine_result_ignore(fps_view_mesh_load_vfs(view->allocator, vfs, FPS_PATH_DOOR_OBJ, &view->door_mesh));
+    }
+    if (view->char_mesh == NULL) {
+        engine_result_ignore(fps_view_mesh_load_vfs(view->allocator, vfs, FPS_PATH_CHAR_OBJ, &view->char_mesh));
+    }
 }
 
 static void render_hospital_rooms(FpsView *v, const FpsViewCamera *cam, const FpsHospital *hosp)
@@ -83,31 +120,41 @@ static void render_hospital_rooms(FpsView *v, const FpsViewCamera *cam, const Fp
         ceil_center.y = FPS_VIEW_ROOM_WALL_H;
         fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, ceil_center, flr_size, FPS_VIEW_COLOR_SKY_BOTTOM);
 
-        Vec3 w_north = {room->center.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z + room->extents.z};
-        Vec3 s_north = {room->extents.x * FPS_VIEW_F32_TWO, FPS_VIEW_ROOM_WALL_H, FPS_VIEW_ROOM_WALL_THICK};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, w_north, s_north, FPS_VIEW_COLOR_WALL_BASE);
+        Vec3 s_ns = {room->extents.x * FPS_VIEW_F32_TWO, FPS_VIEW_ROOM_WALL_H, FPS_VIEW_ROOM_WALL_THICK};
+        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z + room->extents.z}, s_ns, FPS_VIEW_COLOR_WALL_BASE);
+        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z - room->extents.z}, s_ns, FPS_VIEW_COLOR_WALL_BASE);
 
-        Vec3 w_south = {room->center.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z - room->extents.z};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, w_south, s_north, FPS_VIEW_COLOR_WALL_BASE);
-
-        Vec3 w_west = {room->center.x - room->extents.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z};
-        Vec3 s_west = {FPS_VIEW_ROOM_WALL_THICK, FPS_VIEW_ROOM_WALL_H, room->extents.z * FPS_VIEW_F32_TWO};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, w_west, s_west, FPS_VIEW_COLOR_WALL_ACCENT);
-
-        Vec3 w_east = {room->center.x + room->extents.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, w_east, s_west, FPS_VIEW_COLOR_WALL_ACCENT);
+        Vec3 s_ew = {FPS_VIEW_ROOM_WALL_THICK, FPS_VIEW_ROOM_WALL_H, room->extents.z * FPS_VIEW_F32_TWO};
+        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x - room->extents.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z}, s_ew, FPS_VIEW_COLOR_WALL_ACCENT);
+        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x + room->extents.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z}, s_ew, FPS_VIEW_COLOR_WALL_ACCENT);
     }
     for (uint32_t d = U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += U32_ONE) {
         const FpsHospitalDoor *door = &hosp->doors[d];
-        Vec3 door_sz = {FPS_VIEW_DOOR_SZ_X, FPS_VIEW_DOOR_SZ_Y, FPS_VIEW_DOOR_SZ_Z};
         Vec3 door_pos = door->position;
         door_pos.y = FPS_VIEW_DOOR_POS_Y;
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, door_pos, door_sz, FPS_VIEW_COLOR_DOOR);
+        if (v->door_mesh != NULL) {
+            Sw3dTarget target;
+            sw3d_target_init(&target, v->pixels, v->depth_buffer, cam->width, cam->height);
+            Sw3dCamera sc;
+            sw3d_camera_init(&sc, cam->position, cam->yaw_degrees, cam->pitch_degrees, cam->fov_degrees, cam->width, cam->height);
+            Vec3 light = vec3_normalize(vec3_create(FPS_VIEW_MESH_LIGHT_X, FPS_VIEW_MESH_LIGHT_Y, FPS_VIEW_MESH_LIGHT_Z));
+            Vec3 d_scale = {FPS_VIEW_MESH_SCALE_DOOR, FPS_VIEW_MESH_SCALE_DOOR, FPS_VIEW_MESH_SCALE_DOOR};
+            fps_view_mesh_draw(&target, &sc, v->door_mesh, door_pos, FPS_VIEW_F32_ZERO, FPS_VIEW_F32_ZERO, d_scale, FPS_VIEW_MESH_COLOR_DOOR, light);
+        } else {
+            Vec3 door_sz = {FPS_VIEW_DOOR_SZ_X, FPS_VIEW_DOOR_SZ_Y, FPS_VIEW_DOOR_SZ_Z};
+            fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, door_pos, door_sz, FPS_VIEW_COLOR_DOOR);
+        }
     }
 }
 
 static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsGame *game)
 {
+    Sw3dTarget target;
+    sw3d_target_init(&target, v->pixels, v->depth_buffer, cam->width, cam->height);
+    Sw3dCamera sc;
+    sw3d_camera_init(&sc, cam->position, cam->yaw_degrees, cam->pitch_degrees, cam->fov_degrees, cam->width, cam->height);
+    Vec3 light = vec3_normalize(vec3_create(FPS_VIEW_MESH_LIGHT_X, FPS_VIEW_MESH_LIGHT_Y, FPS_VIEW_MESH_LIGHT_Z));
+
     for (uint32_t m = U32_ZERO; m < game->monster_count; m += U32_ONE) {
         const FpsMonster *mon = &game->monsters[m];
         if (!mon->is_active) {
@@ -116,41 +163,65 @@ static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsGame 
         fps_view_raster_draw_shadow(v->pixels, v->depth_buffer, cam, mon->position, FPS_VIEW_SHADOW_RAD_X, FPS_VIEW_SHADOW_RAD_Z);
 
         uint32_t body_col = (mon->monster_kind == FPS_MONSTER_TANK) ? FPS_VIEW_COLOR_TANK_BODY : ((mon->monster_kind == FPS_MONSTER_CRAWLER) ? FPS_VIEW_COLOR_CRAWLER_BODY : FPS_VIEW_COLOR_ZOMBIE_BODY);
-        Vec3 b_sz = (mon->monster_kind == FPS_MONSTER_TANK) ? (Vec3){FPS_VIEW_TANK_SZ_X, FPS_VIEW_TANK_SZ_Y, FPS_VIEW_TANK_SZ_Z} : ((mon->monster_kind == FPS_MONSTER_CRAWLER) ? (Vec3){FPS_VIEW_CRAWLER_SZ_X, FPS_VIEW_CRAWLER_SZ_Y, FPS_VIEW_CRAWLER_SZ_Z} : (Vec3){FPS_VIEW_ZOMBIE_SZ_X, FPS_VIEW_ZOMBIE_SZ_Y, FPS_VIEW_ZOMBIE_SZ_Z});
-        Vec3 b_pos = mon->position;
-        b_pos.y += b_sz.y * FPS_VIEW_HALF_FACTOR;
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, b_pos, b_sz, body_col);
-
-        Vec3 h_pos = mon->position;
-        h_pos.y += b_sz.y + FPS_VIEW_HEAD_OFFSET_Y;
-        Vec3 h_sz = {FPS_VIEW_HEAD_SZ, FPS_VIEW_HEAD_SZ, FPS_VIEW_HEAD_SZ};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, h_pos, h_sz, FPS_VIEW_COLOR_ZOMBIE_HEAD);
+        if (v->zombie_mesh != NULL) {
+            Vec3 scale = {FPS_VIEW_MESH_SCALE_ZOMBIE, FPS_VIEW_MESH_SCALE_ZOMBIE, FPS_VIEW_MESH_SCALE_ZOMBIE};
+            fps_view_mesh_draw(&target, &sc, v->zombie_mesh, mon->position, mon->yaw_degrees, FPS_VIEW_F32_ZERO, scale, body_col, light);
+        } else {
+            Vec3 b_sz = (mon->monster_kind == FPS_MONSTER_TANK) ? (Vec3){FPS_VIEW_TANK_SZ_X, FPS_VIEW_TANK_SZ_Y, FPS_VIEW_TANK_SZ_Z} : ((mon->monster_kind == FPS_MONSTER_CRAWLER) ? (Vec3){FPS_VIEW_CRAWLER_SZ_X, FPS_VIEW_CRAWLER_SZ_Y, FPS_VIEW_CRAWLER_SZ_Z} : (Vec3){FPS_VIEW_ZOMBIE_SZ_X, FPS_VIEW_ZOMBIE_SZ_Y, FPS_VIEW_ZOMBIE_SZ_Z});
+            Vec3 b_pos = mon->position;
+            b_pos.y += b_sz.y * FPS_VIEW_HALF_FACTOR;
+            fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, b_pos, b_sz, body_col);
+            Vec3 h_pos = mon->position;
+            h_pos.y += b_sz.y + FPS_VIEW_HEAD_OFFSET_Y;
+            Vec3 h_sz = {FPS_VIEW_HEAD_SZ, FPS_VIEW_HEAD_SZ, FPS_VIEW_HEAD_SZ};
+            fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, h_pos, h_sz, FPS_VIEW_COLOR_ZOMBIE_HEAD);
+        }
 
         fps_view_hud_draw_enemy_health(v->pixels, v->depth_buffer, cam, mon->position, mon->health, mon->max_health);
     }
 }
 
-static void render_viewmodel(FpsView *v, const FpsGame *game)
+static void render_viewmodel(FpsView *v, const FpsViewCamera *cam, const FpsGame *game)
 {
     if (game->player.camera_mode == FPS_CAMERA_THIRD_PERSON) {
+        if (v->char_mesh != NULL) {
+            Sw3dTarget target;
+            sw3d_target_init(&target, v->pixels, v->depth_buffer, cam->width, cam->height);
+            Sw3dCamera sc;
+            sw3d_camera_init(&sc, cam->position, cam->yaw_degrees, cam->pitch_degrees, cam->fov_degrees, cam->width, cam->height);
+            Vec3 light = vec3_normalize(vec3_create(FPS_VIEW_MESH_LIGHT_X, FPS_VIEW_MESH_LIGHT_Y, FPS_VIEW_MESH_LIGHT_Z));
+            Vec3 c_scale = {FPS_VIEW_MESH_SCALE_CHAR, FPS_VIEW_MESH_SCALE_CHAR, FPS_VIEW_MESH_SCALE_CHAR};
+            fps_view_mesh_draw(&target, &sc, v->char_mesh, game->player.position, game->player.yaw_degrees, FPS_VIEW_F32_ZERO, c_scale, FPS_VIEW_MESH_COLOR_CHAR, light);
+        }
+        return;
+    }
+    if (v->ak47_mesh != NULL) {
+        Sw3dTarget target;
+        sw3d_target_init(&target, v->pixels, v->depth_buffer, cam->width, cam->height);
+        Sw3dCamera sc;
+        sw3d_camera_init(&sc, cam->position, cam->yaw_degrees, cam->pitch_degrees, cam->fov_degrees, cam->width, cam->height);
+        Vec3 light = vec3_normalize(vec3_create(FPS_VIEW_MESH_LIGHT_X, FPS_VIEW_MESH_LIGHT_Y, FPS_VIEW_MESH_LIGHT_Z));
+
+        float yr = cam->yaw_degrees * FPS_VIEW_DEG_TO_RAD;
+        float pr = cam->pitch_degrees * FPS_VIEW_DEG_TO_RAD;
+        float fx = sinf(yr) * cosf(pr), fy = -sinf(pr), fz = cosf(yr) * cosf(pr);
+        float rx = cosf(yr), rz = -sinf(yr);
+        Vec3 wpn_pos = cam->position;
+        wpn_pos.x += fx * FPS_VIEW_MESH_WPN_FWD + rx * FPS_VIEW_MESH_WPN_RIGHT;
+        wpn_pos.y += fy * FPS_VIEW_MESH_WPN_FWD - FPS_VIEW_MESH_WPN_DOWN;
+        wpn_pos.z += fz * FPS_VIEW_MESH_WPN_FWD + rz * FPS_VIEW_MESH_WPN_RIGHT;
+        Vec3 w_scale = {FPS_VIEW_MESH_SCALE_AK47, FPS_VIEW_MESH_SCALE_AK47, FPS_VIEW_MESH_SCALE_AK47};
+        fps_view_mesh_draw(&target, &sc, v->ak47_mesh, wpn_pos, cam->yaw_degrees - FPS_VIEW_MESH_WPN_YAW_OFFSET, cam->pitch_degrees, w_scale, FPS_VIEW_MESH_COLOR_AK47, light);
         return;
     }
     int32_t gx = (int32_t)v->width - FPS_VIEW_VM_OFFSET_X;
     int32_t gy = (int32_t)v->height - FPS_VIEW_VM_OFFSET_Y;
     float bob = sinf(v->elapsed_time * FPS_VIEW_VM_BOB_FREQ) * (game->player.is_moving ? FPS_VIEW_VM_BOB_MOVE : FPS_VIEW_VM_BOB_IDLE);
     gy += (int32_t)bob;
-
     for (int32_t y = gy; y < gy + FPS_VIEW_VM_H && y < (int32_t)v->height; y++) {
         uint32_t row = (uint32_t)y * v->width;
         for (int32_t x = gx; x < gx + FPS_VIEW_VM_W && x < (int32_t)v->width; x++) {
-            int32_t lx = x - gx, ly = y - gy;
-            if (lx >= FPS_VIEW_VM_BARREL_X0 && lx <= FPS_VIEW_VM_BARREL_X1 && ly >= FPS_VIEW_VM_BARREL_Y0 && ly <= FPS_VIEW_VM_BARREL_Y1) {
-                v->pixels[row + (uint32_t)x] = FPS_VIEW_COLOR_FLOOR_B;
-            } else if (lx >= FPS_VIEW_VM_BODY_X0 && lx <= FPS_VIEW_VM_BODY_X1 && ly >= FPS_VIEW_VM_BODY_Y0 && ly <= FPS_VIEW_VM_BODY_Y1) {
-                v->pixels[row + (uint32_t)x] = FPS_VIEW_COLOR_WALL_BASE;
-            } else if (lx >= FPS_VIEW_VM_GRIP_X0 && lx <= FPS_VIEW_VM_GRIP_X1 && ly >= FPS_VIEW_VM_GRIP_Y0 && ly <= FPS_VIEW_VM_GRIP_Y1) {
-                v->pixels[row + (uint32_t)x] = FPS_VIEW_COLOR_FLOOR_A;
-            }
+            v->pixels[row + (uint32_t)x] = FPS_VIEW_COLOR_WALL_BASE;
         }
     }
 }
@@ -199,7 +270,7 @@ EngineResult fps_view_render(
     fps_view_raster_clear(view->pixels, view->depth_buffer, view->width, view->height, cam.pitch_degrees);
     render_hospital_rooms(view, &cam, &game->hospital);
     render_monsters(view, &cam, game);
-    render_viewmodel(view, game);
+    render_viewmodel(view, &cam, game);
 
     fps_view_hud_draw_crosshair(view->pixels, view->width, view->height, view->hit_flash_timer > FPS_VIEW_F32_ZERO);
     fps_view_hud_draw_status(view->pixels, view->width, view->height, &game->player, &game->weapons, game->score, game->kill_count);

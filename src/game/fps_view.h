@@ -8,8 +8,13 @@
 #include "game/fps_view_defs.h"
 #include "memory/allocator.h"
 #include "platform/platform_window.h"
+#include "vfs/vfs_context.h"
 
 typedef struct FpsView FpsView;
+
+void fps_view_load_assets(
+    FpsView *view,
+    VfsContext *vfs);
 
 ENGINE_NODISCARD EngineResult fps_view_create(
     Allocator *allocator,

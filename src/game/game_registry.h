@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "audio/audio_engine.h"
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "core/game_module.h"
@@ -23,6 +24,7 @@ typedef struct GameRegistryContext {
     VfsContext *vfs;
     uint64_t seed;
     bool is_headless;
+    AudioEngine *audio_engine;
 } GameRegistryContext;
 
 typedef struct GameRegistry GameRegistry;

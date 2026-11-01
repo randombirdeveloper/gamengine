@@ -118,6 +118,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_view_defs.h
     tests/game/test_fps_view.h
     tests/game/test_fps_view.c
+    tests/game/test_fps_view_mesh_defs.h
+    tests/game/test_fps_view_mesh.h
+    tests/game/test_fps_view_mesh.c
     tests/game/test_fps_view_hud_defs.h
     tests/game/test_fps_view_hud.h
     tests/game/test_fps_view_hud.c

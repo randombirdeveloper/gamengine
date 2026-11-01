@@ -86,8 +86,11 @@ public static class ExportPresetService
         string sceneContent = File.Exists(mainScenePath) ? File.ReadAllText(mainScenePath) : "";
         string escapedScene = sceneContent.Replace("\\", "\\\\").Replace("`", "\\`").Replace("$", "\\$");
 
+        string audioBundle = WebAssetPacker.PackAudioBase64(workspaceRoot);
+        string modelsBundle = WebAssetPacker.PackModelsJson(workspaceRoot);
+
         string jsPath = Path.Combine(outputDir, $"{gameName}.js");
-        File.WriteAllText(jsPath, WebRuntimeGenerator.BuildRuntimeJs(gameName, escapedScene));
+        File.WriteAllText(jsPath, audioBundle + "\n" + modelsBundle + "\n" + WebRuntimeGenerator.BuildRuntimeJs(gameName, escapedScene));
 
         string htmlPath = Path.Combine(outputDir, $"{gameName}.html");
         File.WriteAllText(htmlPath,

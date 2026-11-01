@@ -53,6 +53,9 @@ EngineResult game_registry_create(
         engine_result_ignore(allocator_free(ctx->allocator, reg, sizeof(GameRegistry)));
         return res;
     }
+    if (reg->fps_mod != NULL) {
+        engine_result_ignore(fps_game_module_set_audio(reg->fps_mod, ctx->audio_engine, ctx->vfs));
+    }
     GameModuleDesc f_desc = {0};
     engine_result_ignore(fps_game_module_get_desc(reg->fps_mod, &f_desc));
     engine_result_ignore(game_module_register(module_reg, &f_desc));

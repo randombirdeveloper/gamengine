@@ -105,6 +105,9 @@ add_library(engine_game STATIC
     src/game/fps_view_hud.c
     src/game/fps_view.h
     src/game/fps_view.c
+    src/game/fps_view_mesh_defs.h
+    src/game/fps_view_mesh.h
+    src/game/fps_view_mesh.c
     src/game/fps_game_module_defs.h
     src/game/fps_game_module.h
     src/game/fps_game_module.c
