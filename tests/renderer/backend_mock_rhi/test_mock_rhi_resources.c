@@ -20,14 +20,14 @@ static void test_mock_rhi_resources_buffer_lifecycle(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, rhi_buffer_handle_is_valid(handle));
     TEST_CHECK_U32_EQ(ctx, pool.active_buffer_count, MOCK_RHI_COUNT_ONE);
 
-    uint8_t dummy_data[TEST_MOCK_RES_BUFFER_SIZE] = {0};
-    TEST_CHECK_OK(ctx, mock_resource_pool_update_buffer(&pool, handle, TEST_MOCK_RES_OFFSET_ZERO, dummy_data, sizeof(dummy_data)));
+    uint8_t dummy_data[TEST_MOCK_RES_BUFFER_SIZE + MOCK_RHI_COUNT_ONE] = {0};
+    TEST_CHECK_OK(ctx, mock_resource_pool_update_buffer(&pool, handle, TEST_MOCK_RES_OFFSET_ZERO, dummy_data, TEST_MOCK_RES_BUFFER_SIZE));
 
     RhiBufferHandle stale_handle = handle;
     stale_handle.generation += MOCK_RHI_COUNT_ONE;
-    TEST_CHECK_RESULT(ctx, mock_resource_pool_update_buffer(&pool, stale_handle, TEST_MOCK_RES_OFFSET_ZERO, dummy_data, sizeof(dummy_data)), ENGINE_RESULT_ERR_STALE_HANDLE);
+    TEST_CHECK_RESULT(ctx, mock_resource_pool_update_buffer(&pool, stale_handle, TEST_MOCK_RES_OFFSET_ZERO, dummy_data, TEST_MOCK_RES_BUFFER_SIZE), ENGINE_RESULT_ERR_STALE_HANDLE);
 
-    TEST_CHECK_RESULT(ctx, mock_resource_pool_update_buffer(&pool, handle, TEST_MOCK_RES_OFFSET_ZERO, dummy_data, sizeof(dummy_data) + MOCK_RHI_COUNT_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, mock_resource_pool_update_buffer(&pool, handle, TEST_MOCK_RES_OFFSET_ZERO, dummy_data, TEST_MOCK_RES_BUFFER_SIZE + MOCK_RHI_COUNT_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_OK(ctx, mock_resource_pool_destroy_buffer(&pool, handle));
     TEST_CHECK_U32_EQ(ctx, pool.active_buffer_count, MOCK_RHI_COUNT_ZERO);
