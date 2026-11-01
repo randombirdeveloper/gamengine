@@ -1,0 +1,16 @@
+#ifndef TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_UPLOAD_RING_DEFS_H
+#define TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_UPLOAD_RING_DEFS_H
+
+#include <stdint.h>
+
+#define TEST_UPLOAD_RING_SUITE_NAME "sdl_gpu_upload_ring"
+#define TEST_UPLOAD_RING_CASE_HEADLESS "sdl_gpu_upload_ring_headless"
+#define TEST_UPLOAD_RING_CASE_GUARDS "sdl_gpu_upload_ring_guards"
+
+#define TEST_UPLOAD_RING_SEGMENT_SIZE (1024U)
+#define TEST_UPLOAD_RING_BUFFER_BYTES (128U)
+#define TEST_UPLOAD_RING_TEXTURE_DIM (16U)
+#define TEST_UPLOAD_RING_PITCH_BYTES (64U)
+#define TEST_UPLOAD_RING_DUMMY_PTR ((void *)(uintptr_t)1)
+
+#endif

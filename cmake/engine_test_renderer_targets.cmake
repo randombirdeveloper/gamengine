@@ -53,6 +53,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory_defs.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ring_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ring.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ring.c
     tests/renderer/core/test_camera_system_defs.h
     tests/renderer/core/test_camera_system.h
     tests/renderer/core/test_camera_system.c
@@ -68,6 +71,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/core/test_render_extract_system_defs.h
     tests/renderer/core/test_render_extract_system.h
     tests/renderer/core/test_render_extract_system.c
+    tests/renderer/core/test_framebuffer_present_pass_defs.h
+    tests/renderer/core/test_framebuffer_present_pass.h
+    tests/renderer/core/test_framebuffer_present_pass.c
     tests/renderer/passes_2d/test_sprite_component_defs.h
     tests/renderer/passes_2d/test_sprite_component.h
     tests/renderer/passes_2d/test_sprite_component.c

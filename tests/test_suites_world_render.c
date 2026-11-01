@@ -58,6 +58,7 @@
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_retirement.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_frame_lifecycle.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_upload_ring.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_format_mapping.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_pipeline.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_pipeline_cache.h"
@@ -69,6 +70,7 @@
 #include "renderer/core/test_render_graph.h"
 #include "renderer/core/test_render_extract_system.h"
 #include "renderer/core/test_render_queue.h"
+#include "renderer/core/test_framebuffer_present_pass.h"
 #include "renderer/passes_2d/test_camera_controller_2d.h"
 #include "renderer/passes_2d/test_debug_2d_pass.h"
 #include "renderer/passes_2d/test_sprite_animator.h"
@@ -171,12 +173,14 @@ void test_suites_world_render_register(TestRunner *runner)
     test_sdl_gpu_retirement_register_suite(runner);
     test_sdl_gpu_frame_lifecycle_register_suite(runner);
     test_sdl_gpu_backend_factory_register_suite(runner);
+    test_sdl_gpu_upload_ring_register_suite(runner);
 
     test_camera_system_register_suite(runner);
     test_material_cache_register_suite(runner);
     test_render_queue_register_suite(runner);
     test_render_graph_register_suite(runner);
     test_render_extract_system_register_suite(runner);
+    test_framebuffer_present_pass_register_suite(runner);
 
     test_sprite_component_register_suite(runner);
     test_sprite_batch_pass_register_suite(runner);

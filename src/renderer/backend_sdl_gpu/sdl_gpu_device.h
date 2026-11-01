@@ -9,6 +9,7 @@
 #include "renderer/backend_sdl_gpu/sdl_gpu_resources.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_retirement.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_swapchain.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_upload_ring.h"
 #include "renderer/rhi/rhi_device.h"
 
 typedef struct SdlGpuDeviceConfig {
@@ -28,6 +29,7 @@ typedef struct SdlGpuDevice {
     SdlGpuSwapchain swapchain;
     SdlGpuFrameLifecycle lifecycle;
     SdlGpuRetirementQueue retirement;
+    SdlGpuUploadRing upload_ring;
     bool is_initialized;
 } SdlGpuDevice;
 

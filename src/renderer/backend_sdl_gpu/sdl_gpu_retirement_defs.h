@@ -13,7 +13,8 @@ typedef enum SdlGpuRetireType {
     SDL_GPU_RETIRE_NONE = 0,
     SDL_GPU_RETIRE_BUFFER = 1,
     SDL_GPU_RETIRE_TEXTURE = 2,
-    SDL_GPU_RETIRE_SAMPLER = 3
+    SDL_GPU_RETIRE_SAMPLER = 3,
+    SDL_GPU_RETIRE_TRANSFER_BUFFER = 4
 } SdlGpuRetireType;
 
 #endif

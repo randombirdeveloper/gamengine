@@ -1,7 +1,7 @@
 #include "renderer/backend_sdl_gpu/sdl_gpu_device.h"
 #include <string.h>
 #include "renderer/backend_sdl_gpu/sdl_gpu_cmd_executor.h"
-#include "renderer/backend_sdl_gpu/sdl_gpu_transfer.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_upload_ring.h"
 
 static EngineResult sdl_rhi_create_buffer(void *state, const RhiBufferDesc *desc, RhiBufferHandle *out_handle)
 {
@@ -28,7 +28,9 @@ static EngineResult sdl_rhi_update_buffer(void *state, RhiBufferHandle handle, s
     if (offset_bytes + size_bytes > slot->desc.size_bytes) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return sdl_gpu_transfer_buffer_upload(dev->device, slot->buffer, offset_bytes, data, size_bytes);
+    return sdl_gpu_upload_ring_buffer(
+        &dev->upload_ring, dev->device, dev->lifecycle.active_cmd_buf,
+        &dev->retirement, slot->buffer, offset_bytes, data, size_bytes);
 }
 
 static EngineResult sdl_rhi_create_texture(void *state, const RhiTextureDesc *desc, RhiTextureHandle *out_handle)
@@ -55,7 +57,9 @@ static EngineResult sdl_rhi_update_texture(
     if (!slot->is_active || slot->generation != handle.generation) {
         return ENGINE_RESULT_ERR_STALE_HANDLE;
     }
-    return sdl_gpu_transfer_texture_upload(dev->device, slot->texture, mip_level, layer, x, y, width, height, pixels, pitch_bytes);
+    return sdl_gpu_upload_ring_texture(
+        &dev->upload_ring, dev->device, dev->lifecycle.active_cmd_buf,
+        &dev->retirement, slot->texture, mip_level, layer, x, y, width, height, pixels, pitch_bytes);
 }
 
 static EngineResult sdl_rhi_create_sampler(void *state, const RhiSamplerDesc *desc, RhiSamplerHandle *out_handle)
@@ -112,7 +116,11 @@ static EngineResult sdl_rhi_begin_frame(void *state, RhiFrameInfo *out_info)
     if (dev == NULL || out_info == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return sdl_gpu_frame_lifecycle_begin(&dev->lifecycle, dev->device, &dev->swapchain, &dev->retirement, out_info);
+    EngineResult res = sdl_gpu_frame_lifecycle_begin(&dev->lifecycle, dev->device, &dev->swapchain, &dev->retirement, out_info);
+    if (res == ENGINE_RESULT_OK) {
+        sdl_gpu_upload_ring_begin_frame(&dev->upload_ring, dev->lifecycle.current_slot);
+    }
+    return res;
 }
 
 static EngineResult sdl_rhi_get_frame_info(void *state, RhiFrameInfo *out_info)
@@ -213,20 +221,19 @@ EngineResult sdl_gpu_device_init(
     gpu_dev->device = dev;
     sdl_gpu_frame_lifecycle_init(&gpu_dev->lifecycle);
     sdl_gpu_retirement_init(&gpu_dev->retirement);
+    sdl_gpu_upload_ring_init(&gpu_dev->upload_ring, dev, SDL_GPU_UPLOAD_RING_DEFAULT_SEGMENT_SIZE);
     EngineResult res_init = sdl_gpu_resources_init(&gpu_dev->resources, allocator, dev);
     if (res_init != ENGINE_RESULT_OK) {
-        if (dev != NULL) {
-            SDL_DestroyGPUDevice(dev);
-        }
+        sdl_gpu_upload_ring_cleanup(&gpu_dev->upload_ring, dev);
+        if (dev != NULL) { SDL_DestroyGPUDevice(dev); }
         return res_init;
     }
     sdl_gpu_resources_set_retirement(&gpu_dev->resources, &gpu_dev->retirement);
     EngineResult pc_init = sdl_gpu_pipeline_cache_init(&gpu_dev->pipeline_cache, allocator, dev);
     if (pc_init != ENGINE_RESULT_OK) {
         engine_result_ignore(sdl_gpu_resources_cleanup(&gpu_dev->resources));
-        if (dev != NULL) {
-            SDL_DestroyGPUDevice(dev);
-        }
+        sdl_gpu_upload_ring_cleanup(&gpu_dev->upload_ring, dev);
+        if (dev != NULL) { SDL_DestroyGPUDevice(dev); }
         return pc_init;
     }
     SdlGpuSwapchainConfig sc_cfg = {
@@ -238,9 +245,8 @@ EngineResult sdl_gpu_device_init(
     if (sc_res != ENGINE_RESULT_OK) {
         engine_result_ignore(sdl_gpu_pipeline_cache_cleanup(&gpu_dev->pipeline_cache));
         engine_result_ignore(sdl_gpu_resources_cleanup(&gpu_dev->resources));
-        if (dev != NULL) {
-            SDL_DestroyGPUDevice(dev);
-        }
+        sdl_gpu_upload_ring_cleanup(&gpu_dev->upload_ring, dev);
+        if (dev != NULL) { SDL_DestroyGPUDevice(dev); }
         return sc_res;
     }
     gpu_dev->is_initialized = true;
@@ -256,6 +262,7 @@ EngineResult sdl_gpu_device_cleanup(SdlGpuDevice *gpu_dev)
     if (gpu_dev->device != NULL) {
         SDL_WaitForGPUIdle(gpu_dev->device);
     }
+    sdl_gpu_upload_ring_cleanup(&gpu_dev->upload_ring, gpu_dev->device);
     sdl_gpu_retirement_flush_all(&gpu_dev->retirement, gpu_dev->device);
     engine_result_ignore(sdl_gpu_swapchain_cleanup(&gpu_dev->swapchain));
     engine_result_ignore(sdl_gpu_pipeline_cache_cleanup(&gpu_dev->pipeline_cache));

@@ -68,6 +68,9 @@ add_library(engine_backend_sdl_gpu STATIC
     src/renderer/backend_sdl_gpu/sdl_gpu_backend_factory_defs.h
     src/renderer/backend_sdl_gpu/sdl_gpu_backend_factory.h
     src/renderer/backend_sdl_gpu/sdl_gpu_backend_factory.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_upload_ring_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_upload_ring.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_upload_ring.c
 )
 
 add_dependencies(engine_backend_sdl_gpu compliance_audit)
@@ -93,6 +96,9 @@ add_library(engine_renderer_core STATIC
     src/renderer/core/render_queue.c
     src/renderer/core/render_graph.h
     src/renderer/core/render_graph.c
+    src/renderer/core/framebuffer_present_pass_defs.h
+    src/renderer/core/framebuffer_present_pass.h
+    src/renderer/core/framebuffer_present_pass.c
 )
 
 add_dependencies(engine_renderer_core compliance_audit)

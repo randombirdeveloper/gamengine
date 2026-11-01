@@ -53,6 +53,8 @@ static void release_single_resource(SDL_GPUDevice *device, SdlGpuRetireType type
         SDL_ReleaseGPUTexture(device, (SDL_GPUTexture *)resource);
     } else if (type == SDL_GPU_RETIRE_SAMPLER) {
         SDL_ReleaseGPUSampler(device, (SDL_GPUSampler *)resource);
+    } else if (type == SDL_GPU_RETIRE_TRANSFER_BUFFER) {
+        SDL_ReleaseGPUTransferBuffer(device, (SDL_GPUTransferBuffer *)resource);
     }
 }
 

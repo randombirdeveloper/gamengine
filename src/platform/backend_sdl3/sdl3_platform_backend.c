@@ -9,10 +9,6 @@
 struct Sdl3PlatformBackend {
     Allocator *allocator;
     SDL_Window *sdl_window;
-    SDL_Renderer *sdl_renderer;
-    SDL_Texture *sdl_texture;
-    uint32_t tex_w;
-    uint32_t tex_h;
     bool initialized;
 };
 
@@ -53,10 +49,6 @@ static EngineResult sdl3_vtable_create_window(void *user_data, const PlatformWin
     if (b->sdl_window == NULL) { return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE; }
     SDL_SetWindowMinimumSize(b->sdl_window, (int)config->min_width, (int)config->min_height);
     (void)SDL_ShowCursor();
-    b->sdl_renderer = SDL_CreateRenderer(b->sdl_window, NULL);
-    if (b->sdl_renderer != NULL) {
-        SDL_SetRenderVSync(b->sdl_renderer, PLATFORM_VSYNC_ENABLED);
-    }
     out_window->native_handle = (void *)b->sdl_window;
     return ENGINE_RESULT_OK;
 }
@@ -66,11 +58,7 @@ static EngineResult sdl3_vtable_destroy_window(void *user_data, PlatformWindow *
     Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
     (void)window;
     if (b == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    if (b->sdl_texture != NULL) { SDL_DestroyTexture(b->sdl_texture); b->sdl_texture = NULL; }
-    if (b->sdl_renderer != NULL) { SDL_DestroyRenderer(b->sdl_renderer); b->sdl_renderer = NULL; }
     if (b->sdl_window != NULL) { SDL_DestroyWindow(b->sdl_window); b->sdl_window = NULL; }
-    b->tex_w = U32_ZERO;
-    b->tex_h = U32_ZERO;
     return ENGINE_RESULT_OK;
 }
 
@@ -160,33 +148,11 @@ static uint64_t sdl3_vtable_get_frequency(void *user_data)
 
 static EngineResult sdl3_vtable_present_framebuffer(void *user_data, PlatformWindow *window, const uint32_t *pixels, uint32_t width, uint32_t height)
 {
-    Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
+    (void)user_data;
     (void)window;
-    if (b == NULL || b->sdl_window == NULL || pixels == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    if (b->sdl_renderer != NULL) {
-        if (b->sdl_texture == NULL || b->tex_w != width || b->tex_h != height) {
-            if (b->sdl_texture != NULL) { SDL_DestroyTexture(b->sdl_texture); }
-            b->sdl_texture = SDL_CreateTexture(b->sdl_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, (int)width, (int)height);
-            b->tex_w = width;
-            b->tex_h = height;
-            if (b->sdl_texture != NULL) { SDL_SetTextureScaleMode(b->sdl_texture, SDL_SCALEMODE_NEAREST); }
-        }
-        if (b->sdl_texture != NULL) {
-            SDL_UpdateTexture(b->sdl_texture, NULL, pixels, (int)(width * sizeof(uint32_t)));
-            SDL_RenderClear(b->sdl_renderer);
-            SDL_RenderTexture(b->sdl_renderer, b->sdl_texture, NULL, NULL);
-            SDL_RenderPresent(b->sdl_renderer);
-            return ENGINE_RESULT_OK;
-        }
+    if (pixels == NULL || width == U32_ZERO || height == U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    SDL_Surface *surf = SDL_GetWindowSurface(b->sdl_window);
-    if (surf == NULL) { return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE; }
-    int pitch = (int)(width * sizeof(uint32_t));
-    SDL_Surface *src = SDL_CreateSurfaceFrom((int)width, (int)height, SDL_PIXELFORMAT_XRGB8888, (void *)pixels, pitch);
-    if (src == NULL) { return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE; }
-    SDL_BlitSurfaceScaled(src, NULL, surf, NULL, SDL_SCALEMODE_NEAREST);
-    SDL_DestroySurface(src);
-    SDL_UpdateWindowSurface(b->sdl_window);
     return ENGINE_RESULT_OK;
 }
 
@@ -226,8 +192,6 @@ EngineResult sdl3_platform_backend_destroy(Sdl3PlatformBackend *backend)
     Allocator *allocator = NULL;
     if (backend == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     allocator = backend->allocator;
-    if (backend->sdl_texture != NULL) { SDL_DestroyTexture(backend->sdl_texture); backend->sdl_texture = NULL; }
-    if (backend->sdl_renderer != NULL) { SDL_DestroyRenderer(backend->sdl_renderer); backend->sdl_renderer = NULL; }
     if (backend->sdl_window != NULL) { SDL_DestroyWindow(backend->sdl_window); backend->sdl_window = NULL; }
     if (backend->initialized) { SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD); backend->initialized = false; }
     return allocator_free(allocator, backend, sizeof(Sdl3PlatformBackend));
