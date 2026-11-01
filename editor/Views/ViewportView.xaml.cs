@@ -265,7 +265,7 @@ public partial class ViewportView : UserControl
         if (_isGameTab == !isScene && (isScene || _gameRunner.IsRunning || (UseNativeGameView && ViewModel!.Host!.IsPlaying))) return;
         _isGameTab = !isScene; ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, isScene);
         bool hasHost = HasNativeHost, useNativeGame = !isScene && UseNativeGameView;
-        SimBanner.Visibility = !isScene ? Visibility.Visible : Visibility.Collapsed;
+        SimBanner.Visibility = (!isScene && !(ViewModel?.Is3DMode == true || ViewModel?.ActiveScene.GameModule == "fps3d")) ? Visibility.Visible : Visibility.Collapsed;
         NativeViewport.Visibility = (isScene ? hasHost : useNativeGame) ? Visibility.Visible : Visibility.Collapsed;
         FpsSurface.Visibility = (!isScene && !useNativeGame && (ViewModel?.Is3DMode == true || ViewModel?.ActiveScene.GameModule == "fps3d")) ? Visibility.Visible : Visibility.Collapsed;
         GameCanvas.Visibility = (!isScene && !useNativeGame && FpsSurface.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
