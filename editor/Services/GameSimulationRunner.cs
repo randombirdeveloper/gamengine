@@ -2,14 +2,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
 using GameEngine.Editor.Models;
 
 namespace GameEngine.Editor.Services;
 
 public sealed class GameSimulationRunner
 {
-    private readonly DispatcherTimer _timer;
     private Canvas? _canvas;
     private Views.FpsViewportSurface? _fpsSurface;
     private Scene? _scene;
@@ -23,7 +21,7 @@ public sealed class GameSimulationRunner
     private int _gold, _heroHp = 100, _heroMaxHp = 100, _ammo = 30, _potions = 2, _weaponTier, _level = 1, _jumpsLeft = 2;
     private bool _isGrounded, _is3DScene, _isDungeonScene, _jumpKeyHeld;
 
-    private readonly System.Diagnostics.Stopwatch _clock = new();
+    private readonly EditorFrameLoop _frameLoop = new();
     private bool _isTicking;
 
     public bool IsRunning { get; private set; }
@@ -34,27 +32,23 @@ public sealed class GameSimulationRunner
 
     public GameSimulationRunner()
     {
-        _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16.0) };
-        _timer.Tick += (_, _) => { if (!IsPaused && !_isTicking) Tick(); };
+        _frameLoop.FixedUpdate += StepSimulation;
+        _frameLoop.Render += RenderSimulation;
     }
 
-    public void TogglePause() { if (IsRunning) { IsPaused = !IsPaused; _clock.Restart(); } }
-    public void StepOneFrame() { if (IsRunning) { IsPaused = true; _clock.Reset(); Tick(); } }
+    public void TogglePause() { if (IsRunning) { _frameLoop.IsPaused = !_frameLoop.IsPaused; IsPaused = _frameLoop.IsPaused; } }
+    public void StepOneFrame() { if (IsRunning) { _frameLoop.Step(); IsPaused = true; } }
 
     public void Start(Canvas canvas, Scene scene, Interop.EngineHost? host = null, Views.FpsViewportSurface? fpsSurface = null)
     {
         _canvas = canvas; _scene = scene; _host = host; _fpsSurface = fpsSurface;
-        _hero = scene.RootEntities.FirstOrDefault(entity =>
-            entity.Tag == "Player" || entity.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) ||
-            entity.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase) ||
-            entity.HasComponent<RigidbodyComponent>())
-            ?? scene.RootEntities.FirstOrDefault(entity => !entity.HasComponent<CameraComponent>() && !entity.HasComponent<LightComponent>());
+        _hero = scene.RootEntities.FirstOrDefault(e => e.Tag == "Player" || e.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) || e.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) || e.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase) || e.HasComponent<RigidbodyComponent>())
+            ?? scene.RootEntities.FirstOrDefault(e => !e.HasComponent<CameraComponent>() && !e.HasComponent<LightComponent>());
         if (_hero == null) { _hero = scene.CreateEntity("PlayerAvatar"); _hero.Components.Add(new SpriteRendererComponent()); }
 
         string mod = scene.GameModule?.ToLowerInvariant() ?? "";
-        _is3DScene = mod is "3d" or "fps3d" || scene.RootEntities.Any(entity => entity.HasComponent<Mesh3DComponent>());
-        _isDungeonScene = !_is3DScene && (mod == "dungeon" || (mod == "" && scene.RootEntities.Any(entity =>
-            entity.HasComponent<DestructibleWallComponent>() || entity.Name.Contains("Shrine", StringComparison.OrdinalIgnoreCase))));
+        _is3DScene = mod is "3d" or "fps3d" || scene.RootEntities.Any(e => e.HasComponent<Mesh3DComponent>());
+        _isDungeonScene = !_is3DScene && (mod == "dungeon" || (mod == "" && scene.RootEntities.Any(e => e.HasComponent<DestructibleWallComponent>() || e.Name.Contains("Shrine", StringComparison.OrdinalIgnoreCase))));
 
         _checkpointX = _hero.Transform.PositionX; _checkpointY = _hero.Transform.PositionY;
         _heroHp = _heroMaxHp = 100; _gold = _hero.GetComponent<GoldPickupComponent>()?.Amount ?? 0; _ammo = _hero.GetComponent<BowComponent>()?.Ammo ?? 30;
@@ -65,12 +59,10 @@ public sealed class GameSimulationRunner
         foreach (var ent in _scene.RootEntities)
             if (ent.IsActive) BlueprintScriptRunner.ExecuteEvent("OnStart", _scene, ent, 0.0166f, "", _texts, ref _heroHp, _heroMaxHp, ref _gold);
         _host?.StartPlay();
-        IsRunning = true; IsPaused = false;
-        _clock.Restart();
-        _timer.Start();
+        IsRunning = true; IsPaused = false; _frameLoop.IsPaused = false; _frameLoop.Start();
     }
 
-    public void Stop() { _host?.StopPlay(); IsRunning = false; IsPaused = false; _clock.Stop(); _timer.Stop(); _canvas?.Children.Clear(); _fpsSurface?.Clear(); }
+    public void Stop() { _host?.StopPlay(); IsRunning = false; IsPaused = false; _frameLoop.Stop(); _canvas?.Children.Clear(); _fpsSurface?.Clear(); }
 
     public void HandleKeyDown(Key inputKey)
     {
@@ -99,14 +91,12 @@ public sealed class GameSimulationRunner
     public void HandleInteract() { if (IsRunning && _hero != null && _scene != null) DungeonSimulationHandler.HandleInteract(_scene, _hero, _texts, ref _gold, ref _weaponTier, ref _level, ref _potions, ref _heroHp, _heroMaxHp); }
     public void HandleDrinkPotion() { if (IsRunning && _hero != null) DungeonSimulationHandler.HandleDrinkPotion(_hero, _texts, ref _heroHp, _heroMaxHp, ref _potions); }
 
-    private void Tick()
+    private void StepSimulation(float deltaTime)
     {
         if (!IsRunning || _hero == null || _scene == null || _canvas == null || _isTicking) return;
         _isTicking = true;
         try
         {
-            float elapsed = (float)_clock.Elapsed.TotalSeconds; _clock.Restart();
-            float deltaTime = elapsed > 0.001f ? Math.Clamp(elapsed, 0.004f, 0.04f) : 0.0166f;
             _pulseTime += deltaTime * 3.5f;
             if (_hazardCooldown > 0.0f) _hazardCooldown = MathF.Max(0.0f, _hazardCooldown - deltaTime);
 
@@ -156,14 +146,19 @@ public sealed class GameSimulationRunner
 
             if (_host != null) { HostSyncService.SyncTransformFast(_host, _hero); try { _host.Tick(deltaTime); } catch { } }
             UpdateTexts(deltaTime);
-            if (_is3DScene && _fpsSurface != null)
-            {
-                using var dc = _fpsSurface.RenderOpen();
-                FpsFast3DRenderer.Render(dc, _scene, _hero, _fpsState, _heroHp, _heroMaxHp, _gold, _texts, _fpsSurface.ActualWidth, _fpsSurface.ActualHeight);
-            }
-            else GameSimulationRenderer.Render(_canvas!, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene, _fpsState);
         }
         finally { _isTicking = false; }
+    }
+
+    private void RenderSimulation(float alpha)
+    {
+        if (!IsRunning || _hero == null || _scene == null || _canvas == null) return;
+        if (_is3DScene && _fpsSurface != null)
+        {
+            using var dc = _fpsSurface.RenderOpen();
+            FpsFast3DRenderer.Render(dc, _scene, _hero, _fpsState, _heroHp, _heroMaxHp, _gold, _texts, _fpsSurface.ActualWidth, _fpsSurface.ActualHeight);
+        }
+        else GameSimulationRenderer.Render(_canvas!, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene, _fpsState);
     }
 
     private void UpdateDungeonMovement(float deltaTime)

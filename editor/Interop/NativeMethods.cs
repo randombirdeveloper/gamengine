@@ -170,6 +170,11 @@ internal static class NativeMethods
         float zoom);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void host_viewport_update_camera_follow(
+        IntPtr viewport,
+        float deltaTimeSeconds);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern uint host_viewport_get_width(IntPtr viewport);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]

@@ -59,6 +59,10 @@ ENGINE_API ENGINE_NODISCARD EngineResult host_viewport_set_camera(
     float cam_y,
     float zoom);
 
+ENGINE_API void host_viewport_update_camera_follow(
+    HostViewport *viewport,
+    float delta_time_seconds);
+
 ENGINE_API uint32_t host_viewport_get_width(
     const HostViewport *viewport);
 

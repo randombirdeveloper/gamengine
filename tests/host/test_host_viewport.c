@@ -49,6 +49,7 @@ static void test_host_viewport_lifecycle_and_render(TestCaseContext *ctx)
     res = host_viewport_create(host, HOST_VIEW_GAME, TEST_VIEWPORT_W, TEST_VIEWPORT_H, &game_vp);
     TEST_CHECK_OK(ctx, res);
     TEST_CHECK_NOT_NULL(ctx, game_vp);
+    host_viewport_update_camera_follow(game_vp, TEST_VIEWPORT_DT);
     HostFrame game_frame = {0};
     res = host_viewport_render(game_vp, &game_frame);
     TEST_CHECK_OK(ctx, res);
@@ -80,6 +81,8 @@ static void test_host_viewport_invalid_args(TestCaseContext *ctx)
 
     res = host_viewport_create(NULL, HOST_VIEW_SCENE, 0U, 0U, NULL);
     TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    host_viewport_update_camera_follow(NULL, TEST_VIEWPORT_DT);
 
     res = host_viewport_destroy(NULL);
     TEST_CHECK_OK(ctx, res);

@@ -82,6 +82,7 @@ typedef enum HostPlayState {
 #define HOST_JUMP_VEL_THRESHOLD 12.0f
 #define HOST_PIXEL_GRAVITY_Y -680.0f
 #define HOST_CAM_FOLLOW_LERP 0.15f
+#define HOST_CAM_FOLLOW_DECAY_RATE 10.0f
 
 #define HOST_GRID_SPACING 32u
 #define HOST_GRID_MAJOR_MULT 4

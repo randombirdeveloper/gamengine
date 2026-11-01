@@ -9,6 +9,7 @@
 #define TEST_VIEWPORT_PAN_X 10.0f
 #define TEST_VIEWPORT_PAN_Y 20.0f
 #define TEST_VIEWPORT_ZOOM 1.5f
+#define TEST_VIEWPORT_DT 0.0166f
 
 #define TEST_CASE_HOST_VIEWPORT_LIFECYCLE "host_viewport_lifecycle_and_render"
 #define TEST_CASE_HOST_VIEWPORT_INVALID_ARGS "host_viewport_invalid_args"

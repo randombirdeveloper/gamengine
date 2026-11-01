@@ -83,11 +83,12 @@ public sealed class EngineViewportControl : Image, IDisposable
         if (_viewportHandle == IntPtr.Zero) return;
 
         HostResult res = NativeMethods.host_viewport_render(_viewportHandle, out HostFrame frame);
-        if (res == HostResult.Ok && frame.Pixels != IntPtr.Zero)
+        if (res == HostResult.Ok && frame.Pixels != IntPtr.Zero && frame.Width > 0 && frame.Height > 0 && frame.StrideBytes > 0)
         {
-            if (_bitmap == null || _bitmap.PixelWidth != (int)frame.Width || _bitmap.PixelHeight != (int)frame.Height)
+            int fw = (int)frame.Width, fh = (int)frame.Height;
+            if (_bitmap == null || _bitmap.PixelWidth != fw || _bitmap.PixelHeight != fh)
             {
-                _bitmap = new WriteableBitmap((int)frame.Width, (int)frame.Height, 96, 96, PixelFormats.Bgr32, null);
+                _bitmap = new WriteableBitmap(fw, fh, 96, 96, PixelFormats.Bgr32, null);
                 Source = _bitmap;
             }
             _bitmap.Lock();
@@ -95,10 +96,15 @@ public sealed class EngineViewportControl : Image, IDisposable
             {
                 unsafe
                 {
-                    long totalBytes = (long)frame.StrideBytes * (long)frame.Height;
-                    Buffer.MemoryCopy((void*)frame.Pixels, (void*)_bitmap.BackBuffer, totalBytes, totalBytes);
+                    long totalBytes = (long)frame.StrideBytes * (long)fh;
+                    long backBytes = (long)_bitmap.BackBufferStride * (long)fh;
+                    long copyBytes = Math.Min(totalBytes, backBytes);
+                    if (copyBytes > 0)
+                    {
+                        Buffer.MemoryCopy((void*)frame.Pixels, (void*)_bitmap.BackBuffer, backBytes, copyBytes);
+                    }
                 }
-                _bitmap.AddDirtyRect(new Int32Rect(0, 0, (int)frame.Width, (int)frame.Height));
+                _bitmap.AddDirtyRect(new Int32Rect(0, 0, fw, fh));
             }
             finally
             {
@@ -156,18 +162,17 @@ public sealed class EngineViewportControl : Image, IDisposable
         if (elapsed > 0.05) elapsed = 0.05;
 
         _accumSec += elapsed;
-        if (_accumSec < FixedStepSec) return;
-
         int steps = 0;
         while (_accumSec >= FixedStepSec && steps < 2)
         {
             _accumSec -= FixedStepSec;
             steps++;
-            if (_host != null && !_isDisposed)
+            if (_host != null && !_isDisposed && _host.IsPlaying)
             {
                 try
                 {
                     _host.Tick((float)FixedStepSec);
+                    NativeMethods.host_viewport_update_camera_follow(_viewportHandle, (float)FixedStepSec);
                     FrameTicked?.Invoke((float)FixedStepSec);
                 }
                 catch { }

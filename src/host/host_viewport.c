@@ -1,4 +1,5 @@
 #include "host/host_viewport.h"
+#include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
 #include "math/transform3d.h"
@@ -64,12 +65,15 @@ static void draw_scene_grid(HostViewport *vp, int32_t ox, int32_t oy)
     draw_rect_fast(vp->pixels, vp->width, vp->height, ox, (int32_t)HOST_U32_ZERO, ox, (int32_t)vp->height - (int32_t)HOST_U32_ONE, HOST_COLOR_AXIS_Y);
 }
 
-static void update_game_camera_follow(HostViewport *vp, const EngineSubsystems *sub)
+void host_viewport_update_camera_follow(HostViewport *vp, float delta_time_seconds)
 {
-    if (vp->kind != HOST_VIEW_GAME || sub == NULL) { return; }
+    if (vp == NULL || vp->kind != HOST_VIEW_GAME || delta_time_seconds <= HOST_F32_ZERO) { return; }
+    EngineSubsystems *sub = host_get_subsystems(vp->host);
+    if (sub == NULL) { return; }
     float player_x = HOST_F32_ZERO;
     if (engine_subsystems_find_player_x(sub, &player_x)) {
-        vp->camera_x += (player_x - vp->camera_x) * HOST_CAM_FOLLOW_LERP;
+        float blend = HOST_F32_ONE - expf(-HOST_CAM_FOLLOW_DECAY_RATE * delta_time_seconds);
+        vp->camera_x += (player_x - vp->camera_x) * blend;
     }
 }
 
@@ -158,7 +162,6 @@ EngineResult host_viewport_render(HostViewport *viewport, HostFrame *out_frame)
 
     EcsWorld *world = host_get_ecs_world(viewport->host);
     EngineSubsystems *sub = host_get_subsystems(viewport->host);
-    update_game_camera_follow(viewport, sub);
 
     uint32_t bg_color = (viewport->kind == HOST_VIEW_SCENE) ? HOST_COLOR_BG_SCENE : HOST_COLOR_BG_GAME;
     size_t total_px = (size_t)viewport->width * (size_t)viewport->height;
