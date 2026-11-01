@@ -11,6 +11,7 @@ public sealed class GameSimulationRunner
 {
     private readonly DispatcherTimer _timer;
     private Canvas? _canvas;
+    private Views.FpsViewportSurface? _fpsSurface;
     private Scene? _scene;
     private Entity? _hero;
     private Interop.EngineHost? _host;
@@ -27,21 +28,22 @@ public sealed class GameSimulationRunner
 
     public bool IsRunning { get; private set; }
     public bool IsPaused { get; private set; }
+    public bool Is3DScene => _is3DScene;
     public int CurrentLevel => _level;
     public int PlayerGold => _gold;
 
     public GameSimulationRunner()
     {
-        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(15.0) };
+        _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16.0) };
         _timer.Tick += (_, _) => { if (!IsPaused && !_isTicking) Tick(); };
     }
 
     public void TogglePause() { if (IsRunning) { IsPaused = !IsPaused; _clock.Restart(); } }
     public void StepOneFrame() { if (IsRunning) { IsPaused = true; _clock.Reset(); Tick(); } }
 
-    public void Start(Canvas canvas, Scene scene, Interop.EngineHost? host = null)
+    public void Start(Canvas canvas, Scene scene, Interop.EngineHost? host = null, Views.FpsViewportSurface? fpsSurface = null)
     {
-        _canvas = canvas; _scene = scene; _host = host;
+        _canvas = canvas; _scene = scene; _host = host; _fpsSurface = fpsSurface;
         _hero = scene.RootEntities.FirstOrDefault(entity =>
             entity.Tag == "Player" || entity.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) ||
             entity.Name.Contains("Hero", StringComparison.OrdinalIgnoreCase) || entity.Name.Contains("Mario", StringComparison.OrdinalIgnoreCase) ||
@@ -55,25 +57,20 @@ public sealed class GameSimulationRunner
             entity.HasComponent<DestructibleWallComponent>() || entity.Name.Contains("Shrine", StringComparison.OrdinalIgnoreCase))));
 
         _checkpointX = _hero.Transform.PositionX; _checkpointY = _hero.Transform.PositionY;
-        _heroHp = _heroMaxHp = 100;
-        _gold = _hero.GetComponent<GoldPickupComponent>()?.Amount ?? 0;
-        _ammo = _hero.GetComponent<BowComponent>()?.Ammo ?? 30;
-        _potions = 2; _weaponTier = 0; _level = 1;
-        _velocityY = 0.0f; _isGrounded = false; _jumpsLeft = 2; _hazardCooldown = 0.0f;
+        _heroHp = _heroMaxHp = 100; _gold = _hero.GetComponent<GoldPickupComponent>()?.Amount ?? 0; _ammo = _hero.GetComponent<BowComponent>()?.Ammo ?? 30;
+        _potions = 2; _weaponTier = 0; _level = 1; _velocityY = 0.0f; _isGrounded = false; _jumpsLeft = 2; _hazardCooldown = 0.0f;
         _arrows.Clear(); _texts.Clear(); _keys.Clear();
         FpsSimulationHandler.Reset(_fpsState, scene);
         if (_isDungeonScene) DungeonSimulationHandler.RespawnLevel(scene, _level);
         foreach (var ent in _scene.RootEntities)
-        {
             if (ent.IsActive) BlueprintScriptRunner.ExecuteEvent("OnStart", _scene, ent, 0.0166f, "", _texts, ref _heroHp, _heroMaxHp, ref _gold);
-        }
         _host?.StartPlay();
         IsRunning = true; IsPaused = false;
         _clock.Restart();
         _timer.Start();
     }
 
-    public void Stop() { _host?.StopPlay(); IsRunning = false; IsPaused = false; _clock.Stop(); _timer.Stop(); _canvas?.Children.Clear(); }
+    public void Stop() { _host?.StopPlay(); IsRunning = false; IsPaused = false; _clock.Stop(); _timer.Stop(); _canvas?.Children.Clear(); _fpsSurface?.Clear(); }
 
     public void HandleKeyDown(Key inputKey)
     {
@@ -89,7 +86,8 @@ public sealed class GameSimulationRunner
     }
 
     public void HandleKeyUp(Key inputKey) => _keys.Remove(inputKey);
-    public void HandleMouseMove(Point cur, Point delta, double sw, double sh, bool rightButtonDown) { if (IsRunning && _is3DScene) FpsSimulationHandler.HandleMouseMove(_fpsState, delta, rightButtonDown, cur, sw, sh); }
+    public void HandleMouseMove(double deltaX, double deltaY, bool rightButtonDown) { if (IsRunning && _is3DScene) FpsSimulationHandler.HandleMouseMove(_fpsState, deltaX, deltaY, rightButtonDown); }
+    public void HandleMouseMove(Point cur, Point delta, double sw, double sh, bool rightButtonDown) => HandleMouseMove(delta.X, delta.Y, rightButtonDown);
 
     public void HandleAttack(bool isRanged, Point mouseWorld)
     {
@@ -158,7 +156,12 @@ public sealed class GameSimulationRunner
 
             if (_host != null) { HostSyncService.SyncTransformFast(_host, _hero); try { _host.Tick(deltaTime); } catch { } }
             UpdateTexts(deltaTime);
-            GameSimulationRenderer.Render(_canvas, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene, _fpsState);
+            if (_is3DScene && _fpsSurface != null)
+            {
+                using var dc = _fpsSurface.RenderOpen();
+                FpsFast3DRenderer.Render(dc, _scene, _hero, _fpsState, _heroHp, _heroMaxHp, _gold, _texts, _fpsSurface.ActualWidth, _fpsSurface.ActualHeight);
+            }
+            else GameSimulationRenderer.Render(_canvas!, _scene, _hero, _arrows, _texts, _pulseTime, _level, _heroHp, _heroMaxHp, _gold, _ammo, _potions, _weaponTier, _is3DScene, _isDungeonScene, _fpsState);
         }
         finally { _isTicking = false; }
     }

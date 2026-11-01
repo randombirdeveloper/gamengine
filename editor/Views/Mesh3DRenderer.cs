@@ -62,7 +62,7 @@ public static class Mesh3DRenderer
         return poly;
     }
 
-    private static MeshData CreateLowPolyPlane()
+    public static MeshData CreateLowPolyPlane()
     {
         var m = new MeshData { Name = "Plane" };
         for (int z = 0; z <= 2; z++) for (int x = 0; x <= 2; x++) m.Vertices.Add(new MeshVertex(-5.0f + (x * 5.0f), 0.0f, -5.0f + (z * 5.0f)));
@@ -178,7 +178,7 @@ public static class Mesh3DRenderer
         }
     }
 
-    private static int ClipTriangleNearPlane(Vector3 a, Vector3 b, Vector3 c, Vector3 camPos, Vector3 camFwd, float nearDist, Span<Vector3> outPts)
+    public static int ClipTriangleNearPlane(Vector3 a, Vector3 b, Vector3 c, Vector3 camPos, Vector3 camFwd, float nearDist, Span<Vector3> outPts)
     {
         Span<Vector3> inPts = [a, b, c];
         Span<float> d = [Vector3.Dot(a - camPos, camFwd) - nearDist, Vector3.Dot(b - camPos, camFwd) - nearDist, Vector3.Dot(c - camPos, camFwd) - nearDist];
@@ -258,8 +258,8 @@ public static class Mesh3DRenderer
     {
         var mesh = ModelLoaderService.GetOrLoadMesh("@assets://models/assault_rifle.obj", "Custom");
         Matrix4x4 proj = ComputeProjectionMatrix(55.0f, (float)(sw / Math.Max(1.0, sh)), 0.05f, 10.0f);
-        float rad = MathF.PI / 180.0f, rx = (-recoilKick * 12.0f + (reloadTimer > 0.0f ? 26.0f : 0.0f)) * rad, ry = (isAds ? 0.0f : -5.0f) * rad;
-        Vector3 gunPos = new(isAds ? 0.0f : 0.28f, (isAds ? -0.15f : -0.24f) - recoilKick * 0.03f - (reloadTimer > 0.0f ? 0.12f : 0.0f), (isAds ? 0.48f : 0.65f) - recoilKick * 0.06f);
+        float rad = MathF.PI / 180.0f, rx = (-recoilKick * 12.0f + (reloadTimer > 0.0f ? 26.0f : 0.0f)) * rad, ry = (isAds ? 0.0f : 4.0f) * rad;
+        Vector3 gunPos = new(isAds ? 0.0f : -0.28f, (isAds ? -0.15f : -0.24f) - recoilKick * 0.03f - (reloadTimer > 0.0f ? 0.12f : 0.0f), (isAds ? 0.48f : 0.65f) - recoilKick * 0.06f);
         Matrix4x4 world = Matrix4x4.CreateScale(0.24f, 0.24f, 0.32f) * Matrix4x4.CreateFromYawPitchRoll(ry, rx, 0.0f) * Matrix4x4.CreateTranslation(gunPos), mvp = world * proj;
         if (muzzleFlashTimer > 0.0f && ProjectToScreen(Vector3.Transform(new Vector3(0.0f, 0.08f, 1.35f), world), proj, sw, sh, out Point fp, out _))
         {
@@ -284,7 +284,7 @@ public static class Mesh3DRenderer
         foreach (var t in ReusableWeaponTris) RentPolygon(canvas, t.p0, t.p1, t.p2, GetBrush(t.col), WeaponStrokeBrush, 0.5);
     }
 
-    private static Color ParseColorHex(string hex)
+    public static Color ParseColorHex(string hex)
     {
         if (string.IsNullOrEmpty(hex)) return Color.FromRgb(180, 180, 180);
         string c = hex.Trim().TrimStart('#');

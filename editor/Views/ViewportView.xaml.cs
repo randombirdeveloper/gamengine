@@ -31,6 +31,8 @@ public partial class ViewportView : UserControl
         InitializeComponent();
         NativeViewport.FrameTicked += OnNativeFrameTicked;
         Loaded += (_, _) => { ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, !_isGameTab); if (ViewModel?.Host != null) { NativeViewport.Visibility = Visibility.Visible; NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene); } Redraw(); };
+        Unloaded += (_, _) => FpsMouseLook.Unlock(this);
+        LostFocus += (_, _) => { if (_isGameTab && _gameRunner.Is3DScene) FpsMouseLook.Unlock(this); };
         SizeChanged += (_, _) => Redraw();
         MouseEnter += (_, e) => { _lastMousePos = e.GetPosition(this); _hasLastMousePos = true; };
         MouseDown += OnViewportMouseDown; MouseMove += OnViewportMouseMove; MouseUp += OnViewportMouseUp;
@@ -57,7 +59,13 @@ public partial class ViewportView : UserControl
     private void OnViewportMouseDown(object sender, MouseButtonEventArgs e)
     {
         Focus(); Keyboard.Focus(this); _lastMousePos = _mouseDownPos = e.GetPosition(this); _hasLastMousePos = true;
-        if (_isGameTab) { CaptureMouse(); if (UseNativeGameView && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right)) ViewModel!.Host!.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, true); else if (!UseNativeGameView && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right)) _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos); return; }
+        if (_isGameTab)
+        {
+            if (!UseNativeGameView && _gameRunner.Is3DScene) FpsMouseLook.Lock(this); else CaptureMouse();
+            if (UseNativeGameView && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right)) ViewModel!.Host!.SendScancode(e.ChangedButton == MouseButton.Left ? 41u : 5u, true);
+            else if (!UseNativeGameView && (e.ChangedButton == MouseButton.Left || e.ChangedButton == MouseButton.Right)) _gameRunner.HandleAttack(e.ChangedButton == MouseButton.Right, _lastMousePos);
+            return;
+        }
         if (e.ChangedButton == MouseButton.Middle) { _dragMode = DragMode.Pan; CaptureMouse(); return; }
         if ((e.ChangedButton == MouseButton.Right || (e.ChangedButton == MouseButton.Left && Keyboard.IsKeyDown(Key.LeftAlt))) && ViewModel?.Is3DMode == true) { _dragMode = DragMode.Orbit3D; CaptureMouse(); return; }
         if (e.ChangedButton == MouseButton.Left) HandleLeftMouseDown(_lastMousePos);
@@ -120,6 +128,11 @@ public partial class ViewportView : UserControl
 
     private void OnViewportMouseMove(object sender, MouseEventArgs e)
     {
+        if (_isGameTab && !UseNativeGameView && _gameRunner.Is3DScene && FpsMouseLook.IsLocked)
+        {
+            if (FpsMouseLook.GetMovement(this, out double mdx, out double mdy)) _gameRunner.HandleMouseMove(mdx, mdy, e.RightButton == MouseButtonState.Pressed);
+            return;
+        }
         Point cur = e.GetPosition(this);
         if (!_hasLastMousePos) { _lastMousePos = cur; _hasLastMousePos = true; }
         Point delta = new(Math.Clamp(cur.X - _lastMousePos.X, -80.0, 80.0), Math.Clamp(cur.Y - _lastMousePos.Y, -80.0, 80.0)); _lastMousePos = cur;
@@ -187,16 +200,16 @@ public partial class ViewportView : UserControl
 
     public static uint KeyToScancode(Key key) => key switch
     {
-        Key.A => 1, Key.D => 4, Key.E => 5, Key.F => 6, Key.I => 9, Key.Q => 17, Key.R => 18, Key.S => 19, Key.U => 21, Key.W => 23,
-        Key.D1 or Key.NumPad1 => 27, Key.D2 or Key.NumPad2 => 28, Key.D3 or Key.NumPad3 => 29, Key.D4 or Key.NumPad4 => 30, Key.D5 or Key.NumPad5 => 31,
-        Key.Enter => 37, Key.Escape => 38, Key.Tab => 40, Key.Space => 41,
-        Key.Right => 75, Key.Left => 76, Key.Down => 77, Key.Up => 78, Key.LeftShift => 80, Key.RightShift => 84, _ => 0
+        Key.A => 1, Key.D => 4, Key.E => 5, Key.F => 6, Key.I => 9, Key.Q => 17, Key.R => 18, Key.S => 19, Key.U => 21, Key.W => 23, Key.D1 or Key.NumPad1 => 27, Key.D2 or Key.NumPad2 => 28, Key.D3 or Key.NumPad3 => 29, Key.D4 or Key.NumPad4 => 30, Key.D5 or Key.NumPad5 => 31, Key.Enter => 37, Key.Escape => 38, Key.Tab => 40, Key.Space => 41, Key.Right => 75, Key.Left => 76, Key.Down => 77, Key.Up => 78, Key.LeftShift => 80, Key.RightShift => 84, _ => 0
+
     };
 
     public bool HandleGameKeyDown(KeyEventArgs e)
     {
         if (!_isGameTab) return false;
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+
+        if (key == Key.Escape && FpsMouseLook.IsLocked) { FpsMouseLook.Unlock(this); e.Handled = true; return true; }
         if (UseNativeGameView) { uint code = KeyToScancode(key); if (code == 0) return false; ViewModel!.Host!.SendScancode(code, true); e.Handled = true; return true; }
         _gameRunner.HandleKeyDown(key); if (key == Key.Space && IsDungeonScene) _gameRunner.HandleAttack(false, new Point(0, 0)); e.Handled = true; return true;
     }
@@ -205,6 +218,7 @@ public partial class ViewportView : UserControl
     {
         if (!_isGameTab) return false;
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+
         if (UseNativeGameView) { uint c = KeyToScancode(key); if (c == 0) return false; ViewModel!.Host!.SendScancode(c, false); e.Handled = true; return true; }
         _gameRunner.HandleKeyUp(key); e.Handled = true; return true;
     }
@@ -253,11 +267,12 @@ public partial class ViewportView : UserControl
         bool hasHost = HasNativeHost, useNativeGame = !isScene && UseNativeGameView;
         SimBanner.Visibility = !isScene ? Visibility.Visible : Visibility.Collapsed;
         NativeViewport.Visibility = (isScene ? hasHost : useNativeGame) ? Visibility.Visible : Visibility.Collapsed;
-        GameCanvas.Visibility = (!isScene && !useNativeGame) ? Visibility.Visible : Visibility.Collapsed;
+        FpsSurface.Visibility = (!isScene && !useNativeGame && (ViewModel?.Is3DMode == true || ViewModel?.ActiveScene.GameModule == "fps3d")) ? Visibility.Visible : Visibility.Collapsed;
+        GameCanvas.Visibility = (!isScene && !useNativeGame && FpsSurface.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
         GridCanvas.Visibility = EntitiesCanvas.Visibility = GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
         if (isScene)
         {
-            ReleaseMouseCapture();
+            FpsMouseLook.Unlock(this); ReleaseMouseCapture();
             if (hasHost) { ViewModel!.Host!.StopPlay(); NativeViewport.AttachHost(ViewModel.Host, HostViewKind.Scene); }
             _gameRunner.Stop();
             if (_playModeSnapshot != null && ViewModel != null)
@@ -272,7 +287,7 @@ public partial class ViewportView : UserControl
             Directory.CreateDirectory(Path.GetDirectoryName(autoPath)!); SceneSerializer.SaveScene(ViewModel.ActiveScene, autoPath);
             if (ViewModel.Host != null) ViewModel.Host.IsDungeonMode = IsDungeonScene;
             if (useNativeGame) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); BlueprintScriptRunner.ExecuteSceneStep("OnStart", ViewModel.ActiveScene, 0.0166f, ViewModel.WorkspaceRoot, ViewModel.Host); NativeViewport.AttachHost(ViewModel.Host!, HostViewKind.Game); ViewModel.Host!.StartPlay(); }
-            else _gameRunner.Start(GameCanvas, ViewModel.ActiveScene, ViewModel.Host);
+            else { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene, ViewModel.Host, FpsSurface); if (FpsSurface.Visibility == Visibility.Visible) FpsMouseLook.Lock(this); }
             ViewModel.IsPlayingInEditor = true; Focus(); Keyboard.Focus(this);
         }
         ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View.");

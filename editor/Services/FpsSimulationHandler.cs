@@ -20,7 +20,6 @@ public sealed class FpsSimulationState
     public bool IsCrouching { get; set; }
     public bool IsAds { get; set; }
     public bool IsAdsKeyToggled { get; set; }
-    public float EdgeTurnX { get; set; }
     public int MagAmmo { get; set; } = 30;
     public int ReserveAmmo { get; set; } = 120;
     public int Armor { get; set; } = 50;
@@ -41,19 +40,21 @@ public static class FpsSimulationHandler
 {
     public static void Reset(FpsSimulationState state, Scene scene)
     {
-        state.Yaw = 0.0f; state.Pitch = 2.0f; state.VelocityY = 0.0f; state.IsGrounded = true; state.IsCrouching = false; state.IsAds = state.IsAdsKeyToggled = false; state.EdgeTurnX = 0.0f;
+        state.Yaw = 0.0f; state.Pitch = 2.0f; state.VelocityY = 0.0f; state.IsGrounded = true; state.IsCrouching = false; state.IsAds = state.IsAdsKeyToggled = false;
         state.MagAmmo = 30; state.ReserveAmmo = 120; state.Armor = 50; state.Helmet = 25; state.Score = 0;
         state.ReloadTimer = state.FireCooldown = state.RecoilKick = state.MuzzleFlashTimer = state.HitMarkerTimer = 0.0f;
         state.Bullets.Clear(); state.RespawnTimers.Clear(); state.InitialX.Clear(); state.EnemyFireCooldowns.Clear();
         foreach (var e in scene.RootEntities) state.InitialX[e] = e.Transform.PositionX;
     }
 
-    public static void HandleMouseMove(FpsSimulationState state, Point delta, bool rightButtonDown, Point mousePos = default, double sw = 0, double sh = 0)
+    public static void HandleMouseMove(FpsSimulationState state, double deltaX, double deltaY, bool rightButtonDown)
     {
-        state.IsAds = rightButtonDown || state.IsAdsKeyToggled; float sens = state.IsAds ? 0.22f : 0.36f;
-        state.Yaw = (state.Yaw + (float)delta.X * sens) % 360.0f; state.Pitch = Math.Clamp(state.Pitch + (float)delta.Y * sens, -65.0f, 65.0f);
-        state.EdgeTurnX = sw > 160 && mousePos.Y >= 0 && mousePos.Y <= sh ? (mousePos.X is >= 0 and < 56 ? -1.0f : (mousePos.X > sw - 56 && mousePos.X <= sw ? 1.0f : 0.0f)) : 0.0f;
+        state.IsAds = rightButtonDown || state.IsAdsKeyToggled; float sens = state.IsAds ? 0.16f : 0.26f;
+        state.Yaw = (state.Yaw + (float)deltaX * sens) % 360.0f; state.Pitch = Math.Clamp(state.Pitch + (float)deltaY * sens, -80.0f, 80.0f);
     }
+
+    public static void HandleMouseMove(FpsSimulationState state, Point delta, bool rightButtonDown, Point mousePos = default, double sw = 0, double sh = 0) =>
+        HandleMouseMove(state, delta.X, delta.Y, rightButtonDown);
 
     public static void HandleKeyDown(FpsSimulationState state, Key key, List<SimFloatText> texts, Entity hero)
     {
@@ -146,9 +147,8 @@ public static class FpsSimulationHandler
     {
         if (keys.Contains(Key.Left) || keys.Contains(Key.Q)) state.Yaw = (state.Yaw - 115.0f * dt) % 360.0f;
         if (keys.Contains(Key.Right) || keys.Contains(Key.E)) state.Yaw = (state.Yaw + 115.0f * dt) % 360.0f;
-        if (MathF.Abs(state.EdgeTurnX) > 0.01f) state.Yaw = (state.Yaw + state.EdgeTurnX * 110.0f * dt) % 360.0f;
-        if (keys.Contains(Key.Up)) state.Pitch = Math.Clamp(state.Pitch - 75.0f * dt, -65.0f, 65.0f);
-        if (keys.Contains(Key.Down)) state.Pitch = Math.Clamp(state.Pitch + 75.0f * dt, -65.0f, 65.0f);
+        if (keys.Contains(Key.Up)) state.Pitch = Math.Clamp(state.Pitch - 75.0f * dt, -80.0f, 80.0f);
+        if (keys.Contains(Key.Down)) state.Pitch = Math.Clamp(state.Pitch + 75.0f * dt, -80.0f, 80.0f);
 
         if (state.FireCooldown > 0.0f) state.FireCooldown = MathF.Max(0.0f, state.FireCooldown - dt);
         if (state.MuzzleFlashTimer > 0.0f) state.MuzzleFlashTimer = MathF.Max(0.0f, state.MuzzleFlashTimer - dt);

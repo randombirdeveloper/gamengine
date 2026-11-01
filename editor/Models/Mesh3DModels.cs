@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace GameEngine.Editor.Models;
 
-public sealed class ProjectedTriangle
+public struct ProjectedTriangle
 {
     public System.Windows.Point ScreenPointA { get; set; }
     public System.Windows.Point ScreenPointB { get; set; }
