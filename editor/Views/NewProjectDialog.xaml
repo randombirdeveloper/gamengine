@@ -48,11 +48,11 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Margin="0,0,8,0">
                     <TextBlock Text="Yeni Proje Adı:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtProjectName" Text="MyAwesomeGame" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5" TextChanged="OnInputsChanged"/>
+                    <TextBox x:Name="TxtProjectName" Text="NewGame" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5" TextChanged="OnInputsChanged"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="Geliştirici / Stüdyo:" Foreground="#CCCCCC" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtAuthor" Text="Syrox Studio" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5"/>
+                    <TextBox x:Name="TxtAuthor" Text="Developer" Background="#141416" Foreground="#FFFFFF" BorderBrush="#383840" Padding="8,5"/>
                 </StackPanel>
             </Grid>
 

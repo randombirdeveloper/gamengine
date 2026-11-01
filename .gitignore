@@ -15,3 +15,7 @@ compile_commands.json
 *.lib
 *.pdb
 *.ilk
+projects/
+Fps2/
+FpsShooter/
+MyAwesomeGame/

@@ -24,7 +24,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Game Title:" VerticalAlignment="Center" Foreground="#AAAAAA"/>
-                    <TextBox x:Name="TxtGameTitle" Grid.Column="1" Text="MyAwesomeGame" Background="#18181B" Foreground="#FFFFFF" Padding="6,4"/>
+                    <TextBox x:Name="TxtGameTitle" Grid.Column="1" Text="NewGame" Background="#18181B" Foreground="#FFFFFF" Padding="6,4"/>
                 </Grid>
                 <Grid Margin="0,4">
                     <Grid.ColumnDefinitions>

@@ -115,7 +115,7 @@ public static class ExportPresetService
         using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
         {
             WriteZipText(zip, "AndroidManifest.xml",
-                $"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.syrox.{gameName.ToLowerInvariant().Replace(" ", "")}\" android:versionCode=\"1\" android:versionName=\"2.0.0\">\n" +
+                $"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.aether.{gameName.ToLowerInvariant().Replace(" ", "")}\" android:versionCode=\"1\" android:versionName=\"2.0.0\">\n" +
                 $"  <uses-feature android:glEsVersion=\"0x00030000\" android:required=\"true\"/>\n" +
                 $"  <application android:label=\"{gameName}\" android:hasCode=\"true\">\n" +
                 $"    <activity android:name=\"org.libsdl.app.SDLActivity\" android:exported=\"true\" android:screenOrientation=\"landscape\"/>\n" +

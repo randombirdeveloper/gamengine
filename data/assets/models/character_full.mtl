@@ -1,4 +1,4 @@
-# Blender 5.2.3 LTS MTL File: 'None'
+﻿# Blender 5.2.3 LTS MTL File: 'None'
 # www.blender.org
 
 newmtl Arms
@@ -18,10 +18,10 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Backpack/Backpack_BaseColor.jpg
-map_Ns C:/Users/Syrox/Desktop/Textures/Textures/Backpack/Backpack_OcclusionRoughnessMetallic.jpg
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Backpack/Backpack_OcclusionRoughnessMetallic.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Backpack/Backpack_Normal.jpg
+map_Kd textures/Backpack/Backpack_BaseColor.jpg
+map_Ns textures/Backpack/Backpack_OcclusionRoughnessMetallic.jpg
+map_refl textures/Backpack/Backpack_OcclusionRoughnessMetallic.jpg
+map_Bump -bm 1.000000 textures/Backpack/Backpack_Normal.jpg
 
 newmtl Body2
 Ns 20.000006
@@ -40,10 +40,10 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_BaseColor.jpg
-map_Ns C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_Normal.jpg
+map_Kd textures/Gloves/Gloves_BaseColor.jpg
+map_Ns textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
+map_refl textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
+map_Bump -bm 1.000000 textures/Gloves/Gloves_Normal.jpg
 
 newmtl Hair3
 Ns 24.706625
@@ -52,9 +52,9 @@ Ks 0.000000 0.000000 0.000000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 1
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/HairStyle/HairBrown_Diffuse_2.jpg
-map_d C:/Users/Syrox/Desktop/Textures/Textures/HairStyle/HairBrown_Alpha.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/HairStyle/HairBrown_Normal.jpg
+map_Kd textures/HairStyle/HairBrown_Diffuse_2.jpg
+map_d textures/HairStyle/HairBrown_Alpha.jpg
+map_Bump -bm 1.000000 textures/HairStyle/HairBrown_Normal.jpg
 
 newmtl Head
 Ns 353.541595
@@ -64,9 +64,9 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 1
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Body/Body_BaseColor.<UDIM>.png
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Body/Body_OcclusionRoughnessMetallic.<UDIM>.png
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Body/Body_Normal.<UDIM>.png
+map_Kd textures/Body/Body_BaseColor.<UDIM>.png
+map_refl textures/Body/Body_OcclusionRoughnessMetallic.<UDIM>.png
+map_Bump -bm 1.000000 textures/Body/Body_Normal.<UDIM>.png
 
 newmtl Jacket1
 Ka 1.000000 1.000000 1.000000
@@ -75,10 +75,10 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Jacket/Jacket_BaseColor.jpg
-map_Ns C:/Users/Syrox/Desktop/Textures/Textures/Jacket/Jacket_OcclusionRoughnessMetallic.jpg
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Jacket/Jacket_OcclusionRoughnessMetallic.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Jacket/Jacket_Normal.jpg
+map_Kd textures/Jacket/Jacket_BaseColor.jpg
+map_Ns textures/Jacket/Jacket_OcclusionRoughnessMetallic.jpg
+map_refl textures/Jacket/Jacket_OcclusionRoughnessMetallic.jpg
+map_Bump -bm 1.000000 textures/Jacket/Jacket_Normal.jpg
 
 newmtl Jeans1
 Ka 1.000000 1.000000 1.000000
@@ -87,10 +87,10 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Jeans/Jeans_BaseColor.jpg
-map_Ns C:/Users/Syrox/Desktop/Textures/Textures/Jeans/Jeans_OcclusionRoughnessMetallic.jpg
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Jeans/Jeans_OcclusionRoughnessMetallic.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Jeans/Jeans_Normal.jpg
+map_Kd textures/Jeans/Jeans_BaseColor.jpg
+map_Ns textures/Jeans/Jeans_OcclusionRoughnessMetallic.jpg
+map_refl textures/Jeans/Jeans_OcclusionRoughnessMetallic.jpg
+map_Bump -bm 1.000000 textures/Jeans/Jeans_Normal.jpg
 
 newmtl Shoes1
 Ka 1.000000 1.000000 1.000000
@@ -99,7 +99,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Shoes/Shoes_BaseColor.jpg
-map_Ns C:/Users/Syrox/Desktop/Textures/Textures/Shoes/Shoes_OcclusionRoughnessMetallic.jpg
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Shoes/Shoes_OcclusionRoughnessMetallic.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Shoes/Shoes_Normal.jpg
+map_Kd textures/Shoes/Shoes_BaseColor.jpg
+map_Ns textures/Shoes/Shoes_OcclusionRoughnessMetallic.jpg
+map_refl textures/Shoes/Shoes_OcclusionRoughnessMetallic.jpg
+map_Bump -bm 1.000000 textures/Shoes/Shoes_Normal.jpg

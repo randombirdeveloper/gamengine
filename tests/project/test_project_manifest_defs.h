@@ -7,7 +7,7 @@
 #define TEST_CASE_PROJ_MAN_INVALID "project_manifest_invalid_arguments"
 
 #define TEST_PROJ_NAME "MyGame"
-#define TEST_PROJ_AUTHOR "Syrox"
+#define TEST_PROJ_AUTHOR "Developer"
 #define TEST_PROJ_BUF_CAP ((size_t)256U)
 #define TEST_PROJ_ZERO_SZ ((size_t)0U)
 #define TEST_PROJ_SMALL_CAP ((size_t)10U)

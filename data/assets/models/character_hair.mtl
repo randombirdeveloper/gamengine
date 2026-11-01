@@ -1,4 +1,4 @@
-# Blender 5.2.3 LTS MTL File: 'Survival_Character.blend'
+﻿# Blender 5.2.3 LTS MTL File: 'Survival_Character.blend'
 # www.blender.org
 
 newmtl Hair3
@@ -8,6 +8,6 @@ Ks 0.000000 0.000000 0.000000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 1
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/HairStyle/HairBrown_Diffuse_2.jpg
-map_d C:/Users/Syrox/Desktop/Textures/Textures/HairStyle/HairBrown_Alpha.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/HairStyle/HairBrown_Normal.jpg
+map_Kd textures/HairStyle/HairBrown_Diffuse_2.jpg
+map_d textures/HairStyle/HairBrown_Alpha.jpg
+map_Bump -bm 1.000000 textures/HairStyle/HairBrown_Normal.jpg

@@ -20,7 +20,7 @@ public sealed class EngineRunner
         string exePath = Path.Combine(root, "build", "ninja-debug", "engine_app.exe");
         if (!File.Exists(exePath))
         {
-            string alt = Path.Combine(workspaceRoot, "dist", "GameBuild", "MyAwesomeGame.exe");
+            string alt = Path.Combine(workspaceRoot, "dist", "Windows", "engine_app.exe");
             if (File.Exists(alt)) exePath = alt;
             else
             {

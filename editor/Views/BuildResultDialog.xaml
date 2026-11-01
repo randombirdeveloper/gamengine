@@ -29,7 +29,7 @@
                 <StackPanel>
                     <Grid Margin="0,0,0,6">
                         <TextBlock Text="Oyun Başlığı:" Foreground="#888888" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="TxtGameName" Text="MyAwesomeGame" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="TxtGameName" Text="Game" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Right"/>
                     </Grid>
                     <Grid Margin="0,0,0,6">
                         <TextBlock Text="Hedef Platform:" Foreground="#888888" FontWeight="SemiBold"/>
@@ -41,7 +41,7 @@
                     </Grid>
                     <Separator Background="#26262A" Margin="0,4,0,8"/>
                     <TextBlock Text="Çıktı Konumu:" Foreground="#888888" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                    <TextBox x:Name="TxtPath" Text="C:\dist\MyAwesomeGame.exe" Background="#1E1E22" Foreground="#A7F3D0" BorderBrush="#383840" Padding="6,4" IsReadOnly="True" FontSize="10" FontFamily="Consolas"/>
+                    <TextBox x:Name="TxtPath" Text="dist\Windows\game.exe" Background="#1E1E22" Foreground="#A7F3D0" BorderBrush="#383840" Padding="6,4" IsReadOnly="True" FontSize="10" FontFamily="Consolas"/>
                 </StackPanel>
             </Border>
 

@@ -1,1 +1,0 @@
-{"Name":"Goomba","Tag":"Enemy","Width":32,"Height":32,"SpriteColor":"#F87171","ColliderShape":"Box","ColliderW":32,"ColliderH":32,"RigidbodyType":"Dynamic","Gravity":1,"EnemyType":"Goomba","EnemyHp":2,"EnemyDamage":1,"EnemySpeed":90}

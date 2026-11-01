@@ -22,7 +22,7 @@ Make the WPF Editor (`editor/`) a thin front end over the real C17 engine (`engi
 | D10 | Scene loading is a substring guesser. | `dungeon_scene_bridge.c` scans for keys (`Name`, `Tag`, `PosX`, ...) and infers roles from names (`Hero`, `Wall`, `Chest`, `Enemy_`). Components, scripts, tilemaps, and the Mario scene are silently ignored. |
 | D11 | Two editors exist natively. | `src/editor/*` (34 modules, `engine_editor.exe`, `EditorOverlay`, `--editor`) duplicates the WPF editor. Neither reuses the other. Only a subset of `src/editor` is genuine headless editor logic. |
 | D12 | Three scene formats and duplicate scene files. | C# JSON DTO, engine `scene_serializer`, and the bridge's ad-hoc scan. `data/scenes/` holds byte-identical copies (`main`, `dungeon_crawl`, `editor_autosave`, 26119 bytes each). |
-| D13 | Build and project paths are not shared. | `BuildService` only runs `ninja engine_app` and copies the exe. `engine.dll` is not part of the editor build. Standalone launch passes `@scenes://` with `cwd=workspaceRoot`, and `MyAwesomeGame/data` is a separate tree. |
+| D13 | Build and project paths are not shared. | `BuildService` only runs `ninja engine_app` and copies the exe. `engine.dll` is not part of the editor build. Standalone launch passes `@scenes://` with `cwd=workspaceRoot`, and `game_project/data` is a separate tree. |
 | D14 | Project memory overstates reality. | `PROJECT_MEMORY.md` claims "Real-Time Live IPC Sync" and "100% pixel-perfect parity". Both are false under D4 and D8. |
 
 Root cause: the editor was grown as a self-contained C# application and the engine as a self-contained C application, joined only by a process launch and a text file. No ABI, no shared state, and no shared renderer were ever defined between them.

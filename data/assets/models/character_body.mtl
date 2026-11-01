@@ -1,4 +1,4 @@
-# Blender 5.2.3 LTS MTL File: 'None'
+﻿# Blender 5.2.3 LTS MTL File: 'None'
 # www.blender.org
 
 newmtl Arms
@@ -29,6 +29,6 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 1
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Body/Body_BaseColor.<UDIM>.png
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Body/Body_OcclusionRoughnessMetallic.<UDIM>.png
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Body/Body_Normal.<UDIM>.png
+map_Kd textures/Body/Body_BaseColor.<UDIM>.png
+map_refl textures/Body/Body_OcclusionRoughnessMetallic.<UDIM>.png
+map_Bump -bm 1.000000 textures/Body/Body_Normal.<UDIM>.png

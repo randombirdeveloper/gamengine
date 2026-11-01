@@ -1,7 +1,0 @@
-[app.window]
-title = "FpsShooter"
-
-[ui.menu]
-start_game = "Oyunu Başlat"
-settings = "Ayarlar"
-quit = "Çıkış"

@@ -7,7 +7,7 @@ public sealed class DungeonGeneratorPlugin : IEditorPlugin
     public string Id => "builtin.dungeon.generator";
     public string Name => "Dungeon World Generator";
     public string Version => "1.0.0";
-    public string Author => "Syrox Engine Team";
+    public string Author => "Aether Engine Team";
     public string Description => "Procedural 20-level dungeon creator with armor, chests, destructible walls, and mob spawners.";
 
     public void Initialize(IPluginContext context)
@@ -33,7 +33,7 @@ public sealed class GamePreviewPlugin : IEditorPlugin
     public string Id => "builtin.game.preview";
     public string Name => "In-Editor Game Simulator";
     public string Version => "1.0.0";
-    public string Author => "Syrox Engine Team";
+    public string Author => "Aether Engine Team";
     public string Description => "Real-time in-viewport game simulation with WASD, bow, combat, and live mob AI.";
 
     public void Initialize(IPluginContext context)

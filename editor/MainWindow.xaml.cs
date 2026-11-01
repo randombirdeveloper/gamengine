@@ -254,7 +254,7 @@ public partial class MainWindow : Window
     private void OnLayoutWideClick(object sender, RoutedEventArgs e) { if (RowMain == null) return; RowMain.Height = new GridLength(4, GridUnitType.Star); RowBottom.Height = new GridLength(1, GridUnitType.Star); ColHierarchy.Width = new GridLength(200); ColInspector.Width = new GridLength(240); }
     private void OnLayoutTallClick(object sender, RoutedEventArgs e) { if (RowMain == null) return; RowMain.Height = new GridLength(2, GridUnitType.Star); RowBottom.Height = new GridLength(2, GridUnitType.Star); ColHierarchy.Width = new GridLength(320); ColInspector.Width = new GridLength(320); }
     private void OnLayoutChanged(object sender, SelectionChangedEventArgs e) { if (ComboLayout == null || RowMain == null) return; if (ComboLayout.SelectedIndex == 0) OnLayoutDefaultClick(sender, e); else if (ComboLayout.SelectedIndex == 1) OnLayoutWideClick(sender, e); else if (ComboLayout.SelectedIndex == 2) OnLayoutTallClick(sender, e); }
-    private void OnAboutClick(object sender, RoutedEventArgs e) => StudioDialog.ShowInfo(this, "Hakkında", "Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nSyrox Engine Team");
+    private void OnAboutClick(object sender, RoutedEventArgs e) => StudioDialog.ShowInfo(this, "Hakkında", "Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nAether Engine Team");
 
     private void SelectBottomTab(int tabIndex)
     {

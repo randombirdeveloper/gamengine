@@ -173,10 +173,10 @@ public partial class App : Application
             vm.Host?.Dispose();
             Console.WriteLine($"[PASS] 10. 3D Gizmo projection ({gx:F1}, {gy:F1}), live Rotate gizmo & CloseProject verified.");
 
-            string webHtml = ExportPresetService.GenerateWebAssemblyBundle(rootDir, Path.Combine(rootDir, "dist", "WebGL"), "MyAwesomeGame");
-            string webJs = File.ReadAllText(Path.Combine(rootDir, "dist", "WebGL", "MyAwesomeGame.js"));
-            if (!File.Exists(webHtml) || !webJs.Contains("dungeonGrid") || !webJs.Contains("carveCorridor") || !webJs.Contains("drawKnight") || !webJs.Contains("drawDungeonEnemy") || !webJs.Contains("revealMinimap"))
-                throw new InvalidOperationException("WebAssembly bundle did not include 32x32 procedural dungeon matrix, pixel-art sprites, and Fog-of-War minimap.");
+            string webHtml = ExportPresetService.GenerateWebAssemblyBundle(rootDir, Path.Combine(rootDir, "dist", "WebGL"), "AetherGame");
+            string webJs = File.ReadAllText(Path.Combine(rootDir, "dist", "WebGL", "AetherGame.js"));
+            if (!File.Exists(webHtml) || !webJs.Contains("AetherWasmRuntime") || !webJs.Contains("clipAndDrawPoly") || !webJs.Contains("drawBox3D") || !webJs.Contains("shootActiveWeapon"))
+                throw new InvalidOperationException("WebAssembly bundle did not include AetherWasmRuntime, clipAndDrawPoly, drawBox3D, and shootActiveWeapon.");
             var dScene = DungeonLevelBuilder.BuildDungeonLevel();
             var gob = dScene.FindEntity("Enemy_Goblin_Scout") ?? throw new InvalidOperationException("Enemy_Goblin_Scout missing");
             var secChest = dScene.FindEntity("Chest_Mystic_SecretVault") ?? throw new InvalidOperationException("Chest_Mystic_SecretVault missing");

@@ -19,7 +19,7 @@
 #define TEST_CFG_VAL_WIDTH_1 ((int64_t)1280LL)
 #define TEST_CFG_VAL_WIDTH_2 ((int64_t)1920LL)
 #define TEST_CFG_VAL_HZ 60.0
-#define TEST_CFG_VAL_TITLE "Syrox Engine"
+#define TEST_CFG_VAL_TITLE "Game Engine"
 #define TEST_CFG_GRAV_X 0.0
 #define TEST_CFG_GRAV_Y (-9.81)
 #define TEST_CFG_GRAV_Z 0.0

@@ -43,7 +43,7 @@ prefer_packed_archives = false
 archive_extension = ".pak"
 
 [vfs.user_sandbox]
-organization_id = "syrox_engine"
+organization_id = "aether_engine"
 application_id = "modular_2d_3d_runtime"
 ```
 

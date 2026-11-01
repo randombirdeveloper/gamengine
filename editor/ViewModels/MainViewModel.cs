@@ -185,7 +185,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, gameTitle);
         string webOutDir = Path.Combine(_workspaceRoot, "dist", "WebGL");
         ExportPresetService.GenerateWebAssemblyBundle(_workspaceRoot, webOutDir, gameTitle);
-        if (!string.Equals(gameTitle, "MyAwesomeGame", StringComparison.OrdinalIgnoreCase)) ExportPresetService.GenerateWebAssemblyBundle(_workspaceRoot, webOutDir, "MyAwesomeGame");
         IsBuilding = false; BuildStatus = success ? "Derleme Başarıyla Tamamlandı!" : "Derleme Başarısız Oldu!";
         new BuildResultDialog(success, gameTitle, Path.Combine(distDir, $"{gameTitle}.exe")).ShowDialog();
     }

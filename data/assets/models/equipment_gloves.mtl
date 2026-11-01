@@ -1,4 +1,4 @@
-# Blender 5.2.3 LTS MTL File: 'Survival_Character.blend'
+﻿# Blender 5.2.3 LTS MTL File: 'Survival_Character.blend'
 # www.blender.org
 
 newmtl Gloves1
@@ -8,7 +8,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_BaseColor.jpg
-map_Ns C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
-map_refl C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
-map_Bump -bm 1.000000 C:/Users/Syrox/Desktop/Textures/Textures/Gloves/Gloves_Normal.jpg
+map_Kd textures/Gloves/Gloves_BaseColor.jpg
+map_Ns textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
+map_refl textures/Gloves/Gloves_OcclusionRoughnessMetallic.jpg
+map_Bump -bm 1.000000 textures/Gloves/Gloves_Normal.jpg

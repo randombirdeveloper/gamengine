@@ -1,1 +1,0 @@
-{"Name":"Hero","Tag":"Player","Width":36,"Height":48,"SpriteColor":"#38BDF8","ColliderShape":"Box","ColliderW":36,"ColliderH":48,"RigidbodyType":"Dynamic","Gravity":1,"HasPlayer":true,"PlayerSpeed":220,"JumpForce":420,"PlayerHp":5,"PlayerMaxHp":5}
