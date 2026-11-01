@@ -1,0 +1,1 @@
+{"Name":"Coin","Tag":"Pickup","Width":24,"Height":24,"SpriteColor":"#FACC15","ColliderShape":"Circle","ColliderW":24,"ColliderH":24,"IsTrigger":true,"GoldVal":10}

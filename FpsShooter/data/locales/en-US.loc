@@ -1,0 +1,7 @@
+[app.window]
+title = "FpsShooter"
+
+[ui.menu]
+start_game = "Start Game"
+settings = "Settings"
+quit = "Quit"
