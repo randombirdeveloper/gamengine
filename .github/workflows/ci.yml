@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  linux-clang-asan-ubsan:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang ninja-build cmake libsdl3-dev
+
+      - name: Configure CMake with Clang and ASan/UBSan
+        run: |
+          cmake -B build/clang-asan -G Ninja \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DENGINE_ENABLE_ASAN=ON \
+            -DENGINE_ENABLE_UBSAN=ON
+
+      - name: Build with Ninja
+        run: ninja -C build/clang-asan
+
+      - name: Run CTest with ASan and UBSan
+        run: ctest --test-dir build/clang-asan --output-on-failure
+        env:
+          ASAN_OPTIONS: "detect_leaks=1:abort_on_error=1:halt_on_error=1"
+          UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"

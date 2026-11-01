@@ -1,0 +1,24 @@
+{
+    "timestamp":  "2026-11-02T00:05:07Z",
+    "commit":  "77f5bf2",
+    "preset":  "ninja-debug",
+    "scene":  "dungeon_crawl.scene",
+    "resolution":  "1280x720",
+    "warmupSeconds":  1,
+    "measureSeconds":  1,
+    "iterations":  1,
+    "runs":  [
+                 {
+                     "iteration":  1,
+                     "simulatedFrames":  3600,
+                     "elapsedSeconds":  0.0679746,
+                     "avgFps":  52960.96,
+                     "avgFrameMs":  0.019,
+                     "p95FrameMs":  0.02,
+                     "p99FrameMs":  0.021,
+                     "drawCalls":  1,
+                     "uploadBytes":  3686400,
+                     "osHeapAllocationsInSteadyLoop":  0
+                 }
+             ]
+}

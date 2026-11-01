@@ -19,7 +19,7 @@
 
   <Target Name="CopyNativeEngineBinaries" AfterTargets="Build">
     <PropertyGroup>
-      <EngineBuildDir>$(MSBuildThisFileDirectory)..\build\ninja-debug</EngineBuildDir>
+      <EngineBuildDir Condition="'$(EngineBuildDir)' == ''">$(MSBuildThisFileDirectory)..\build\ninja-debug</EngineBuildDir>
     </PropertyGroup>
     <ItemGroup>
       <NativeDlls Include="$(EngineBuildDir)\engine.dll" Condition="Exists('$(EngineBuildDir)\engine.dll')" />

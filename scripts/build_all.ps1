@@ -22,8 +22,9 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+$dotnetConfig = if ($Preset -like "*release*") { "Release" } else { "Debug" }
 $editorProj = Join-Path $workspaceRoot "editor\GameEngine.Editor.csproj"
-dotnet build $editorProj -c Debug
+dotnet build $editorProj -c $dotnetConfig "-p:EngineBuildDir=$buildDir"
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
