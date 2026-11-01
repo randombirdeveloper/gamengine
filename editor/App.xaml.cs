@@ -63,6 +63,18 @@ public partial class App : Application
             return;
         }
 
+        if (startupArgs.Args.Contains("--generate-screenshots"))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var win = new MainWindow();
+            string outDir = Path.Combine(rootDir, "docs", "screenshots");
+            DocScreenshotGenerator.GenerateAll(win, outDir);
+            win.ViewModel.ActiveScene.IsDirty = false;
+            win.ViewModel.Host?.Dispose();
+            Shutdown(0);
+            return;
+        }
+
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;
         mainWindow.Show();
