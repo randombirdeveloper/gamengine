@@ -13,6 +13,8 @@ typedef struct InputGamepadState {
     bool connected;
     uint8_t current_buttons[INPUT_GAMEPAD_BUTTON_COUNT];
     uint8_t previous_buttons[INPUT_GAMEPAD_BUTTON_COUNT];
+    uint8_t pressed_buttons[INPUT_GAMEPAD_BUTTON_COUNT];
+    uint8_t released_buttons[INPUT_GAMEPAD_BUTTON_COUNT];
     float raw_axes[INPUT_GAMEPAD_AXIS_COUNT];
     float filtered_axes[INPUT_GAMEPAD_AXIS_COUNT];
 } InputGamepadState;
@@ -20,6 +22,8 @@ typedef struct InputGamepadState {
 typedef struct InputDeviceState {
     uint8_t current_keys[PLATFORM_SCANCODE_COUNT];
     uint8_t previous_keys[PLATFORM_SCANCODE_COUNT];
+    uint8_t pressed_keys[PLATFORM_SCANCODE_COUNT];
+    uint8_t released_keys[PLATFORM_SCANCODE_COUNT];
     float mouse_x;
     float mouse_y;
     float mouse_dx;
@@ -28,6 +32,8 @@ typedef struct InputDeviceState {
     float mouse_wheel_y;
     uint8_t current_mouse_buttons[INPUT_MOUSE_BUTTON_COUNT];
     uint8_t previous_mouse_buttons[INPUT_MOUSE_BUTTON_COUNT];
+    uint8_t pressed_mouse_buttons[INPUT_MOUSE_BUTTON_COUNT];
+    uint8_t released_mouse_buttons[INPUT_MOUSE_BUTTON_COUNT];
     InputGamepadState gamepads[INPUT_MAX_GAMEPADS];
     float stick_deadzone;
     float trigger_threshold;
@@ -39,6 +45,8 @@ ENGINE_NODISCARD EngineResult input_device_state_init(
     float trigger_threshold);
 
 void input_device_state_new_frame(InputDeviceState *state);
+
+void input_device_state_consume_step(InputDeviceState *state);
 
 void input_device_state_process_event(
     InputDeviceState *state,

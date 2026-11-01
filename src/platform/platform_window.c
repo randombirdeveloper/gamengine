@@ -167,6 +167,22 @@ void platform_window_delay_ms(const PlatformWindow *window, uint32_t ms)
     }
 }
 
+uint64_t platform_window_get_counter(const PlatformWindow *window)
+{
+    if (window != NULL && window->vtable.get_counter != NULL) {
+        return window->vtable.get_counter(window->backend_user_data);
+    }
+    return PLATFORM_COUNTER_ZERO;
+}
+
+uint64_t platform_window_get_frequency(const PlatformWindow *window)
+{
+    if (window != NULL && window->vtable.get_frequency != NULL) {
+        return window->vtable.get_frequency(window->backend_user_data);
+    }
+    return PLATFORM_FREQUENCY_DEFAULT;
+}
+
 EngineResult platform_window_present_framebuffer(
     PlatformWindow *window,
     const uint32_t *pixels,

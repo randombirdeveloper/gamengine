@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "core/engine_app_pacer_defs.h"
 #include "core/game_module.h"
 #include "ecs/ecs_transform_system.h"
 #include "host/host_play.h"
@@ -40,6 +41,7 @@ struct EngineHost {
     bool has_history;
     bool has_log_sink;
     bool is_dungeon_mode;
+    float fixed_dt;
 };
 
 static void set_last_error(EngineHost *host, const char *err_msg)
@@ -133,6 +135,7 @@ EngineResult host_create(const HostConfig *config, Allocator *optional_allocator
         host->allocator = allocator;
     }
     host->owns_os_backend = owns_backend;
+    host->fixed_dt = (float)ENGINE_APP_PACER_FIXED_DT;
     set_last_error(host, HOST_ERR_MSG_NONE);
     engine_result_ignore(game_module_registry_init(&host->game_modules));
 
@@ -247,4 +250,16 @@ bool host_is_key_down(const EngineHost *host, uint32_t scancode)
 {
     return (host != NULL && scancode < PLATFORM_SCANCODE_COUNT) &&
            (host->input_state.current_keys[scancode] != (uint8_t)HOST_KEY_UP);
+}
+
+float host_get_fixed_dt(const EngineHost *host)
+{
+    return (host != NULL && host->fixed_dt > HOST_F32_ZERO) ? host->fixed_dt : (float)ENGINE_APP_PACER_FIXED_DT;
+}
+
+void host_set_fixed_dt(EngineHost *host, float fixed_dt)
+{
+    if (host != NULL && fixed_dt > HOST_F32_ZERO) {
+        host->fixed_dt = fixed_dt;
+    }
 }

@@ -39,4 +39,19 @@ bool mock_platform_backend_is_window_created(
 const char *mock_platform_backend_window_title(
     const MockPlatformBackend *backend);
 
+void mock_platform_backend_set_counter(
+    MockPlatformBackend *backend,
+    uint64_t counter);
+
+void mock_platform_backend_advance_counter(
+    MockPlatformBackend *backend,
+    uint64_t delta_ticks);
+
+void mock_platform_backend_set_frequency(
+    MockPlatformBackend *backend,
+    uint64_t frequency);
+
+uint32_t mock_platform_backend_last_delay_ms(
+    const MockPlatformBackend *backend);
+
 #endif

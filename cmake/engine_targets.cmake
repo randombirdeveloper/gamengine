@@ -19,6 +19,9 @@ add_library(engine_foundation STATIC
     src/core/clock_source.c
     src/core/time_accumulator.h
     src/core/time_accumulator.c
+    src/core/engine_app_pacer_defs.h
+    src/core/engine_app_pacer.h
+    src/core/engine_app_pacer.c
     src/memory/memory_defs.h
     src/memory/allocator.h
     src/memory/allocator.c
@@ -252,9 +255,6 @@ add_executable(engine_app WIN32
     src/core/engine_app_defs.h
     src/core/engine_app.h
     src/core/engine_app.c
-    src/core/engine_app_pacer_defs.h
-    src/core/engine_app_pacer.h
-    src/core/engine_app_pacer.c
 )
 
 if(WIN32)

@@ -70,7 +70,7 @@ EngineResult host_play_step(EngineHost *host)
     }
     HostPlayState prev_state = host_get_play_state(host);
     host_set_play_state(host, HOST_PLAY_PLAYING);
-    EngineResult res = host_tick(host, HOST_DEFAULT_FIXED_DT_SEC);
+    EngineResult res = host_tick(host, host_get_fixed_dt(host));
     host_set_play_state(host, (prev_state == HOST_PLAY_STOPPED) ? HOST_PLAY_PAUSED : prev_state);
     return res;
 }

@@ -190,10 +190,10 @@
 
 ## 5. Runtime Execution and Frame Pipeline
 
-- **Monotonic Clocks**: `clock_source_now_ticks` computes high-resolution nanosecond delta time.
+- **Monotonic Clocks & Pacing**: `clock_source_now_ticks` computes high-resolution nanosecond delta time. `EngineAppPacer` enforces absolute drift-free frame targets, VSync sleep bypass, and reference resets.
 - **Frame Arena Reset**: `frame_arena_begin_frame` resets transient scratch allocator in O(1) time.
-- **Event Dispatch**: `platform_window_poll_events` drains window and OS events into `InputManager`.
-- **Fixed Timestep Accumulator**: `time_accumulator_update` steps fixed physics ticks (60Hz default, 16.66ms).
+- **Event Dispatch**: `platform_window_poll_events` drains window events into `InputManager` with input edge latching.
+- **Fixed Timestep Accumulator**: `time_accumulator_consume` steps fixed physics ticks with substep budget and drop telemetry.
 - **Physics ECS Bridge**: `physics_ecs_bridge_step_2d` and `step_3d` resolve collisions and update `Transform3D`.
 - **Transform Propagation**: `ecs_transform_system_update` normalizes quaternions and cascades world matrices.
 - **Camera Updates**: `camera_controller_2d_update` / `3d` updates view and projection matrices.
@@ -264,7 +264,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- **Test Architecture**: 272 suites, 707 cases, 590,317 assertions with zero leaks across all nominal and failure paths, plus 12 headless C# Editor self-test suites (`GameEngine.Editor.exe --self-test`).
+- **Test Architecture**: 273 suites, 716 cases, 590,301 assertions with zero leaks across all nominal and failure paths, plus 12 headless C# Editor self-test suites (`GameEngine.Editor.exe --self-test`).
 - **3D Engine & Editor Optimization**: SW3D rasterizer CW/CCW winding fix & 3D mesh 3-axis aspect normalization, hospital perimeter & closed-door AABB wall collision, full HUD typography & ammo counters via `dungeon_font`, ESC pause menu & level restart, WebGL runtime JS syntax fix, native hardware VSync streaming texture in `Sdl3PlatformBackend` to eliminate screen tearing and CPU stutter, per-pixel Z-buffer depth sorting and Lambertian lighting in `FpsViewRaster`, WebGL real 3D scene execution in `WebRuntimeGenerator` without seed logic, frozen `SolidColorBrush` cache (`Mesh3DRenderer.GetBrush`), outward-normal backface culling, Sutherland-Hodgman near-plane triangle and grid clipping (`stackalloc Vector3[4]`), 2D screen-bounds frustum culling, `DispatcherPriority.Background` game loop with `Stopwatch` delta timing, zero grounded `PositionY` property-change churn, proportional 3D pan/orbit & mouse-capture look, stale `NativeHandle` crash immunity (`HostSyncService`), and C17 `world_2d_cleanup` / `world_3d_cleanup` active-slot and configuration preservation.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.

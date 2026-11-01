@@ -94,9 +94,50 @@ static void test_gamepad_buttons_and_radial_deadzone(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, filtered > INPUT_AXIS_ZERO);
 }
 
+static void test_tap_latch_and_substep_consume(TestCaseContext *ctx)
+{
+    InputDeviceState state = {0};
+    PlatformEvent ev_down = {0};
+    PlatformEvent ev_up = {0};
+    PlatformEvent ev_move = {0};
+    float mdx = 0.0f;
+    float mdy = 0.0f;
+
+    TEST_CHECK_OK(ctx, input_device_state_init(&state, TEST_INPUT_DEADZONE, TEST_INPUT_TRIGGER_THRESH));
+
+    ev_down.type = PLATFORM_EVENT_KEY_DOWN;
+    ev_down.data.key.scancode = PLATFORM_SCANCODE_SPACE;
+    input_device_state_process_event(&state, &ev_down);
+
+    ev_up.type = PLATFORM_EVENT_KEY_UP;
+    ev_up.data.key.scancode = PLATFORM_SCANCODE_SPACE;
+    input_device_state_process_event(&state, &ev_up);
+
+    ev_move.type = PLATFORM_EVENT_MOUSE_MOTION;
+    ev_move.data.mouse_motion.dx = TEST_INPUT_MOUSE_DX;
+    ev_move.data.mouse_motion.dy = TEST_INPUT_MOUSE_DY;
+    input_device_state_process_event(&state, &ev_move);
+
+    TEST_CHECK_FALSE(ctx, input_device_is_key_down(&state, PLATFORM_SCANCODE_SPACE));
+    TEST_CHECK_TRUE(ctx, input_device_is_key_pressed(&state, PLATFORM_SCANCODE_SPACE));
+    TEST_CHECK_TRUE(ctx, input_device_is_key_released(&state, PLATFORM_SCANCODE_SPACE));
+
+    input_device_get_mouse_delta(&state, &mdx, &mdy);
+    TEST_CHECK_TRUE(ctx, mdx == TEST_INPUT_MOUSE_DX);
+
+    input_device_state_consume_step(&state);
+
+    TEST_CHECK_FALSE(ctx, input_device_is_key_pressed(&state, PLATFORM_SCANCODE_SPACE));
+    TEST_CHECK_FALSE(ctx, input_device_is_key_released(&state, PLATFORM_SCANCODE_SPACE));
+    input_device_get_mouse_delta(&state, &mdx, &mdy);
+    TEST_CHECK_TRUE(ctx, mdx == 0.0f);
+    TEST_CHECK_TRUE(ctx, mdy == 0.0f);
+}
+
 static const TestCaseDesc k_input_dev_cases[] = {
     {TEST_CASE_INPUT_DEV_KEYBOARD_MOUSE, test_keyboard_and_mouse_edges},
-    {TEST_CASE_INPUT_DEV_GAMEPAD_RADIAL, test_gamepad_buttons_and_radial_deadzone}};
+    {TEST_CASE_INPUT_DEV_GAMEPAD_RADIAL, test_gamepad_buttons_and_radial_deadzone},
+    {TEST_CASE_INPUT_DEV_TAP_AND_SUBSTEP, test_tap_latch_and_substep_consume}};
 
 void test_input_device_state_register_suite(TestRunner *runner)
 {

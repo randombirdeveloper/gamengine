@@ -146,6 +146,18 @@ static void sdl3_vtable_delay_ms(void *user_data, uint32_t ms)
     SDL_Delay((uint64_t)ms);
 }
 
+static uint64_t sdl3_vtable_get_counter(void *user_data)
+{
+    (void)user_data;
+    return SDL_GetPerformanceCounter();
+}
+
+static uint64_t sdl3_vtable_get_frequency(void *user_data)
+{
+    (void)user_data;
+    return SDL_GetPerformanceFrequency();
+}
+
 static EngineResult sdl3_vtable_present_framebuffer(void *user_data, PlatformWindow *window, const uint32_t *pixels, uint32_t width, uint32_t height)
 {
     Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
@@ -192,6 +204,8 @@ PlatformBackendVTable sdl3_platform_backend_vtable(void)
     vt.set_window_title = sdl3_vtable_set_window_title;
     vt.get_native_window_handle = sdl3_vtable_get_native_window_handle;
     vt.delay_ms = sdl3_vtable_delay_ms;
+    vt.get_counter = sdl3_vtable_get_counter;
+    vt.get_frequency = sdl3_vtable_get_frequency;
     vt.present_framebuffer = sdl3_vtable_present_framebuffer;
     return vt;
 }

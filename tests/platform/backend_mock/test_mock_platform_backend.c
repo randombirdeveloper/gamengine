@@ -43,6 +43,13 @@ static void test_queue_events_and_window_lifecycle(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, vtable.present_framebuffer(mock, &window, &dummy_px, 1, 1));
     TEST_CHECK_RESULT(ctx, vtable.present_framebuffer(mock, &window, NULL, 0, 0), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
+    mock_platform_backend_set_counter(mock, 100ULL);
+    TEST_CHECK_U64_EQ(ctx, vtable.get_counter(mock), 100ULL);
+    mock_platform_backend_advance_counter(mock, 50ULL);
+    TEST_CHECK_U64_EQ(ctx, vtable.get_counter(mock), 150ULL);
+    vtable.delay_ms(mock, 16U);
+    TEST_CHECK_U32_EQ(ctx, mock_platform_backend_last_delay_ms(mock), 16U);
+
     TEST_CHECK_FALSE(ctx, mock_platform_backend_is_window_created(mock));
     TEST_CHECK_OK(ctx, vtable.create_window(mock, &cfg, &window));
     TEST_CHECK_TRUE(ctx, mock_platform_backend_is_window_created(mock));

@@ -22,6 +22,9 @@ ENGINE_NODISCARD EngineResult input_manager_destroy(
 void input_manager_new_frame(
     InputManager *manager);
 
+void input_manager_consume_step(
+    InputManager *manager);
+
 void input_manager_process_event(
     InputManager *manager,
     const PlatformEvent *event);

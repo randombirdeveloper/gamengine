@@ -1,9 +1,9 @@
 #include "editor/editor_app.h"
 #include <string.h>
-#include <time.h>
 #include "core/clock_defs.h"
 #include "core/clock_source.h"
 #include "core/core_defs.h"
+#include "core/engine_app_pacer.h"
 #include "core/string_view.h"
 #include "core/time_accumulator.h"
 #include "input/input_manager.h"
@@ -18,12 +18,12 @@ struct EditorApp {
     bool is_running;
     bool is_headless;
     size_t headless_frame_limit;
-    size_t headless_frames_run;
     PlatformWindow window;
     void *platform_backend;
     PlatformBackendVTable platform_vt;
     InputManager *input_mgr;
     ClockSource clock;
+    EngineAppPacer pacer;
     TimeAccumulator time_accum;
     EditorOverlay *overlay;
     uint32_t *pixels;
@@ -33,18 +33,12 @@ struct EditorApp {
 
 static uint64_t editor_clock_now_ticks(void *user_data)
 {
-    struct timespec ts = {0};
-    (void)user_data;
-    if (timespec_get(&ts, TIME_UTC) == EDITOR_APP_TIME_FAILURE) {
-        return CLOCK_TICKS_ZERO;
-    }
-    return ((uint64_t)ts.tv_sec * EDITOR_APP_NSEC_PER_SEC) + (uint64_t)ts.tv_nsec;
+    return platform_window_get_counter((const PlatformWindow *)user_data);
 }
 
 static uint64_t editor_clock_frequency(void *user_data)
 {
-    (void)user_data;
-    return EDITOR_APP_NSEC_PER_SEC;
+    return platform_window_get_frequency((const PlatformWindow *)user_data);
 }
 
 static bool editor_check_headless(int argc, char **argv)
@@ -64,7 +58,7 @@ static bool editor_check_headless(int argc, char **argv)
 static EngineResult editor_init_subsystems(EditorApp *app, Allocator *allocator)
 {
     ClockSourceVTable clock_vt = {editor_clock_now_ticks, editor_clock_frequency};
-    TimeAccumulatorConfig time_cfg = {EDITOR_APP_FIXED_DT_SECONDS, EDITOR_APP_MAX_FRAME_CLAMP_SECONDS, EDITOR_APP_TIME_SCALE_DEFAULT};
+    TimeAccumulatorConfig time_cfg = {EDITOR_APP_FIXED_DT_SECONDS, EDITOR_APP_MAX_FRAME_CLAMP_SECONDS, EDITOR_APP_TIME_SCALE_DEFAULT, CLOCK_MAX_SUBSTEPS_DEFAULT};
     PlatformWindowConfig win_cfg = platform_window_config_default();
     win_cfg.width = EDITOR_APP_DEFAULT_WINDOW_WIDTH;
     win_cfg.height = EDITOR_APP_DEFAULT_WINDOW_HEIGHT;
@@ -82,7 +76,16 @@ static EngineResult editor_init_subsystems(EditorApp *app, Allocator *allocator)
         s = input_manager_create(allocator, NULL, string_view_empty(), &app->input_mgr);
     }
     if (s == ENGINE_RESULT_OK) {
-        s = clock_source_init(&app->clock, &clock_vt, NULL);
+        s = clock_source_init(&app->clock, &clock_vt, &app->window);
+    }
+    if (s == ENGINE_RESULT_OK) {
+        EngineAppPacerConfig pacer_cfg = {0};
+        pacer_cfg.frame_limit_hz = ENGINE_APP_PACER_HZ_UNLIMITED;
+        pacer_cfg.vsync_enabled = win_cfg.vsync;
+        pacer_cfg.presentation_handles_pacing = win_cfg.vsync;
+        pacer_cfg.is_headless = app->is_headless;
+        pacer_cfg.headless_frame_limit = app->headless_frame_limit;
+        s = engine_app_pacer_init(&app->pacer, &app->clock, &pacer_cfg);
     }
     if (s == ENGINE_RESULT_OK) {
         s = time_accumulator_init(&app->time_accum, &time_cfg);
@@ -163,7 +166,6 @@ static void editor_process_events(EditorApp *app)
     PlatformEvent events[EDITOR_APP_EVENT_QUEUE_CAPACITY] = {0};
     size_t event_count = SIZE_ZERO;
 
-    input_manager_new_frame(app->input_mgr);
     if (platform_window_poll_events(&app->window, events, EDITOR_APP_EVENT_QUEUE_CAPACITY, &event_count) != ENGINE_RESULT_OK) {
         return;
     }
@@ -205,35 +207,21 @@ EngineResult editor_app_run(EditorApp *app)
     if (app == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    uint64_t prev = clock_source_now_ticks(&app->clock);
-    while (app->is_running) {
-        uint64_t curr = clock_source_now_ticks(&app->clock);
-        double delta = clock_source_elapsed_seconds(&app->clock, prev, curr);
-        prev = curr;
-
+    while (app->is_running && engine_app_pacer_is_running(&app->pacer)) {
+        double delta = engine_app_pacer_begin_frame(&app->pacer);
         editor_process_events(app);
         if (!app->is_running) {
             break;
         }
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta));
         while (time_accumulator_consume_step(&app->time_accum)) {
+            input_manager_consume_step(app->input_mgr);
         }
         engine_result_ignore(editor_overlay_render(app->overlay, app->pixels, app->width, app->height));
         engine_result_ignore(platform_window_present_framebuffer(&app->window, app->pixels, app->width, app->height));
-
-        if (app->is_headless) {
-            app->headless_frames_run += SIZE_ONE;
-            if (app->headless_frames_run >= app->headless_frame_limit) {
-                app->is_running = false;
-            }
-        } else {
-            double elapsed = clock_source_elapsed_seconds(&app->clock, curr, clock_source_now_ticks(&app->clock));
-            if (elapsed < EDITOR_APP_FIXED_DT_SECONDS) {
-                uint32_t ms = (uint32_t)((EDITOR_APP_FIXED_DT_SECONDS - elapsed) * EDITOR_APP_MS_PER_SECOND);
-                if (ms >= EDITOR_APP_MIN_DELAY_MS) {
-                    platform_window_delay_ms(&app->window, ms);
-                }
-            }
+        engine_app_pacer_end_frame(&app->pacer, &app->window);
+        if (!engine_app_pacer_is_running(&app->pacer)) {
+            app->is_running = false;
         }
     }
     return ENGINE_RESULT_OK;

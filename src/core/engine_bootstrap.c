@@ -172,6 +172,10 @@ void engine_bootstrap_apply_app_config(
         time_cfg->fixed_dt_seconds = (double)ENGINE_APP_F32_ONE / hz;
     }
     engine_result_ignore(config_store_get_float64(boot->config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_CLAMP), &time_cfg->max_clamp_seconds));
+    int64_t cfg_substeps = (int64_t)U32_ZERO;
+    if (config_store_get_int64(boot->config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_SUBSTEPS), &cfg_substeps) == ENGINE_RESULT_OK && cfg_substeps > (int64_t)U32_ZERO) {
+        time_cfg->max_substeps = (uint32_t)cfg_substeps;
+    }
     int64_t cfg_w = (int64_t)U32_ZERO;
     int64_t cfg_h = (int64_t)U32_ZERO;
     if (config_store_get_int64(boot->config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_WIN_W), &cfg_w) == ENGINE_RESULT_OK && cfg_w >= (int64_t)ENGINE_APP_MIN_WINDOW_WIDTH) {

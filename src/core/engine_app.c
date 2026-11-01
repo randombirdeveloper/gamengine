@@ -3,6 +3,7 @@
 #include "audio/audio_engine.h"
 #include "audio/backend_mock/mock_audio_backend.h"
 #include "audio/backend_sdl3/sdl3_audio_backend.h"
+#include "core/clock_defs.h"
 #include "core/core_defs.h"
 #include "core/engine_app_defs.h"
 #include "core/engine_app_pacer.h"
@@ -34,6 +35,7 @@ struct EngineApp {
     AudioBackendVTable audio_vt;
     InputManager *input_mgr;
     AudioEngine *audio_engine;
+    ClockSource clock;
     EngineAppPacer pacer;
     TimeAccumulator time_accum;
     CameraController2D camera_ctrl;
@@ -69,10 +71,20 @@ static EngineResult init_backends(EngineApp *app)
     return s;
 }
 
+static uint64_t engine_clock_now_ticks(void *user_data)
+{
+    return platform_window_get_counter((const PlatformWindow *)user_data);
+}
+
+static uint64_t engine_clock_frequency(void *user_data)
+{
+    return platform_window_get_frequency((const PlatformWindow *)user_data);
+}
+
 static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
 {
     AudioSpec audio_spec = audio_spec_default();
-    TimeAccumulatorConfig time_cfg = {ENGINE_APP_FIXED_DT_SECONDS, ENGINE_APP_MAX_FRAME_CLAMP_SECONDS, ENGINE_APP_TIME_SCALE_DEFAULT};
+    TimeAccumulatorConfig time_cfg = {ENGINE_APP_FIXED_DT_SECONDS, ENGINE_APP_MAX_FRAME_CLAMP_SECONDS, ENGINE_APP_TIME_SCALE_DEFAULT, CLOCK_MAX_SUBSTEPS_DEFAULT};
     PlatformWindowConfig win_cfg = platform_window_config_default();
     memcpy(win_cfg.title_utf8, ENGINE_APP_TITLE_DEFAULT, sizeof(ENGINE_APP_TITLE_DEFAULT));
     engine_bootstrap_apply_app_config(&app->bootstrap, &time_cfg, &win_cfg);
@@ -82,7 +94,19 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     if (status == ENGINE_RESULT_OK) { status = audio_engine_create(allocator, &app->audio_vt, app->audio_backend, &audio_spec, &app->audio_engine); }
     if (status == ENGINE_RESULT_OK) { engine_bootstrap_apply_audio_config(&app->bootstrap, app->audio_engine); }
     if (status == ENGINE_RESULT_OK) { status = engine_bootstrap_create_input(&app->bootstrap, allocator, app->is_headless, ENGINE_APP_CONFIG_URI_INPUT, &app->input_mgr); }
-    if (status == ENGINE_RESULT_OK) { status = engine_app_pacer_init(&app->pacer, app->is_headless, ENGINE_APP_HEADLESS_MAX_FRAMES); }
+    if (status == ENGINE_RESULT_OK) {
+        ClockSourceVTable clock_vt = {engine_clock_now_ticks, engine_clock_frequency};
+        status = clock_source_init(&app->clock, &clock_vt, &app->window);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        EngineAppPacerConfig pacer_cfg = {0};
+        pacer_cfg.frame_limit_hz = ENGINE_APP_PACER_HZ_UNLIMITED;
+        pacer_cfg.vsync_enabled = win_cfg.vsync;
+        pacer_cfg.presentation_handles_pacing = win_cfg.vsync;
+        pacer_cfg.is_headless = app->is_headless;
+        pacer_cfg.headless_frame_limit = ENGINE_APP_HEADLESS_MAX_FRAMES;
+        status = engine_app_pacer_init(&app->pacer, &app->clock, &pacer_cfg);
+    }
     if (status == ENGINE_RESULT_OK) { status = time_accumulator_init(&app->time_accum, &time_cfg); }
     if (status == ENGINE_RESULT_OK) { status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO); }
     if (status == ENGINE_RESULT_OK) { status = editor_overlay_create(allocator, win_cfg.width, win_cfg.height, &app->editor_overlay); }
@@ -202,10 +226,11 @@ EngineResult engine_app_run(EngineApp *app)
         if (!app->is_running) { break; }
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
-            engine_result_ignore(game_module_update_active(&app->game_modules, (float)ENGINE_APP_FIXED_DT_SECONDS));
-            engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
-            engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, (float)ENGINE_APP_FIXED_DT_SECONDS));
-            input_manager_new_frame(app->input_mgr);
+            float step_dt = (float)time_accumulator_fixed_dt(&app->time_accum);
+            engine_result_ignore(game_module_update_active(&app->game_modules, step_dt));
+            engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
+            engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
+            input_manager_consume_step(app->input_mgr);
         }
         engine_result_ignore(ecs_transform_system_update(&app->subsystems.ecs, app->subsystems.transform_type));
         Transform3D cam_tf = {0};

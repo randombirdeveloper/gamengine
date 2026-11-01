@@ -10,14 +10,18 @@ typedef struct TimeAccumulatorConfig {
     double fixed_dt_seconds;
     double max_clamp_seconds;
     double time_scale;
+    uint32_t max_substeps;
 } TimeAccumulatorConfig;
 
 typedef struct TimeAccumulator {
     double fixed_dt_seconds;
     double max_clamp_seconds;
     double time_scale;
+    uint32_t max_substeps;
+    uint32_t substeps_consumed_this_frame;
     double accumulated_seconds;
     double total_elapsed_seconds;
+    double total_dropped_seconds;
     uint64_t total_steps_executed;
 } TimeAccumulator;
 
@@ -41,6 +45,10 @@ double time_accumulator_fixed_dt(const TimeAccumulator *acc);
 
 double time_accumulator_total_elapsed(const TimeAccumulator *acc);
 
+double time_accumulator_total_dropped(const TimeAccumulator *acc);
+
 uint64_t time_accumulator_step_count(const TimeAccumulator *acc);
+
+uint32_t time_accumulator_substeps_this_frame(const TimeAccumulator *acc);
 
 #endif

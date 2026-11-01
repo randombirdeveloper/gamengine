@@ -8,7 +8,7 @@
 
 static void test_fixed_steps_and_alpha(TestCaseContext *ctx)
 {
-    TimeAccumulatorConfig cfg = {TEST_TIME_ACC_DT, TEST_TIME_ACC_CLAMP, TEST_TIME_ACC_SCALE_NORMAL};
+    TimeAccumulatorConfig cfg = {TEST_TIME_ACC_DT, TEST_TIME_ACC_CLAMP, TEST_TIME_ACC_SCALE_NORMAL, TEST_TIME_ACC_SUBSTEPS_MAX};
     TimeAccumulator acc = {0};
     uint64_t consumed = U64_ZERO;
     double alpha = CLOCK_SECONDS_ZERO;
@@ -35,7 +35,7 @@ static void test_fixed_steps_and_alpha(TestCaseContext *ctx)
 
 static void test_spiral_clamp_and_time_scale(TestCaseContext *ctx)
 {
-    TimeAccumulatorConfig cfg = {TEST_TIME_ACC_DT, TEST_TIME_ACC_CLAMP, TEST_TIME_ACC_SCALE_NORMAL};
+    TimeAccumulatorConfig cfg = {TEST_TIME_ACC_DT, TEST_TIME_ACC_CLAMP, TEST_TIME_ACC_SCALE_NORMAL, TEST_TIME_ACC_SUBSTEPS_MAX};
     TimeAccumulator acc = {0};
     uint64_t consumed = U64_ZERO;
 
@@ -60,9 +60,29 @@ static void test_spiral_clamp_and_time_scale(TestCaseContext *ctx)
     TEST_CHECK_U64_EQ(ctx, consumed, TEST_TIME_ACC_STEPS_TWO);
 }
 
+static void test_substep_budget_and_drop(TestCaseContext *ctx)
+{
+    TimeAccumulatorConfig cfg = {TEST_TIME_ACC_DT, TEST_TIME_ACC_BUDGET_CLAMP, TEST_TIME_ACC_SCALE_NORMAL, TEST_TIME_ACC_SUBSTEPS_FOUR};
+    TimeAccumulator acc = {0};
+    uint64_t consumed = U64_ZERO;
+
+    TEST_CHECK_OK(ctx, time_accumulator_init(&acc, &cfg));
+    TEST_CHECK_OK(ctx, time_accumulator_update(&acc, TEST_TIME_ACC_DELTA_TEN_STEPS));
+    while (time_accumulator_consume_step(&acc)) {
+        consumed += U64_ONE;
+    }
+    TEST_CHECK_U64_EQ(ctx, consumed, TEST_TIME_ACC_STEPS_FOUR);
+    TEST_CHECK_TRUE(ctx, time_accumulator_total_dropped(&acc) > CLOCK_SECONDS_ZERO);
+    TEST_CHECK_TRUE(ctx, time_accumulator_alpha(&acc) < CLOCK_ALPHA_MAX);
+
+    TimeAccumulatorConfig invalid_cfg = {CLOCK_SECONDS_ZERO, TEST_TIME_ACC_CLAMP, TEST_TIME_ACC_SCALE_NORMAL, TEST_TIME_ACC_SUBSTEPS_FOUR};
+    TEST_CHECK_RESULT(ctx, time_accumulator_init(&acc, &invalid_cfg), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
 static const TestCaseDesc k_time_acc_cases[] = {
     {TEST_CASE_TIME_ACC_FIXED_STEPS, test_fixed_steps_and_alpha},
-    {TEST_CASE_TIME_ACC_CLAMP_AND_SCALE, test_spiral_clamp_and_time_scale}};
+    {TEST_CASE_TIME_ACC_CLAMP_AND_SCALE, test_spiral_clamp_and_time_scale},
+    {TEST_CASE_TIME_ACC_SUBSTEP_BUDGET, test_substep_budget_and_drop}};
 
 void test_time_accumulator_register_suite(TestRunner *runner)
 {

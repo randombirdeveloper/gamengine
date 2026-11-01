@@ -105,4 +105,11 @@ ENGINE_API bool host_is_key_down(
     const EngineHost *host,
     uint32_t scancode);
 
+ENGINE_API float host_get_fixed_dt(
+    const EngineHost *host);
+
+ENGINE_API void host_set_fixed_dt(
+    EngineHost *host,
+    float fixed_dt);
+
 #endif

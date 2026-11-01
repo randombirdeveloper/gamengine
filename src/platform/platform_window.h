@@ -63,6 +63,10 @@ typedef struct PlatformBackendVTable {
     void (*delay_ms)(
         void *user_data,
         uint32_t ms);
+    uint64_t (*get_counter)(
+        void *user_data);
+    uint64_t (*get_frequency)(
+        void *user_data);
     EngineResult (*present_framebuffer)(
         void *user_data,
         PlatformWindow *window,
@@ -125,6 +129,10 @@ bool platform_window_is_open(const PlatformWindow *window);
 bool platform_window_has_focus(const PlatformWindow *window);
 
 void platform_window_delay_ms(const PlatformWindow *window, uint32_t ms);
+
+uint64_t platform_window_get_counter(const PlatformWindow *window);
+
+uint64_t platform_window_get_frequency(const PlatformWindow *window);
 
 ENGINE_NODISCARD EngineResult platform_window_present_framebuffer(
     PlatformWindow *window,

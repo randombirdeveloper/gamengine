@@ -59,6 +59,13 @@ void input_manager_new_frame(InputManager *manager)
     }
 }
 
+void input_manager_consume_step(InputManager *manager)
+{
+    if (manager != NULL) {
+        input_device_state_consume_step(&manager->device_state);
+    }
+}
+
 void input_manager_process_event(InputManager *manager, const PlatformEvent *event)
 {
     if (manager != NULL && event != NULL) {

@@ -20,9 +20,5 @@
 #define EDITOR_APP_ARG_START ((int)1)
 #define EDITOR_APP_ARG_STEP ((int)1)
 #define EDITOR_APP_ARGC_ZERO ((int)0)
-#define EDITOR_APP_TIME_FAILURE ((int)0)
-#define EDITOR_APP_NSEC_PER_SEC ((uint64_t)1000000000ULL)
-#define EDITOR_APP_MS_PER_SECOND (1000.0)
-#define EDITOR_APP_MIN_DELAY_MS ((uint32_t)1U)
 
 #endif
