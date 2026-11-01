@@ -13,10 +13,15 @@ typedef struct MockRhiDevice {
     uint32_t swapchain_width;
     uint32_t swapchain_height;
     RhiTextureHandle swapchain_texture;
+    uint64_t current_frame_index;
+    RhiFrameInfo current_frame_info;
+    bool is_frame_active;
     bool fail_buffer_alloc;
     bool fail_texture_alloc;
     bool fail_shader_alloc;
     bool fail_pipeline_alloc;
+    bool fail_acquire;
+    bool simulate_minimized;
     bool fail_submit;
 } MockRhiDevice;
 

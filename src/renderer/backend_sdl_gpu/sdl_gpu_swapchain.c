@@ -2,6 +2,17 @@
 #include <string.h>
 #include "renderer/backend_sdl_gpu/sdl_gpu_format_mapping.h"
 
+static RhiPresentMode rhi_present_mode_from_sdl(SDL_GPUPresentMode pmode)
+{
+    if (pmode == SDL_GPU_PRESENTMODE_MAILBOX) {
+        return RHI_PRESENT_MODE_MAILBOX;
+    }
+    if (pmode == SDL_GPU_PRESENTMODE_IMMEDIATE) {
+        return RHI_PRESENT_MODE_IMMEDIATE;
+    }
+    return RHI_PRESENT_MODE_VSYNC;
+}
+
 EngineResult sdl_gpu_swapchain_init(
     SdlGpuSwapchain *swapchain,
     SDL_GPUDevice *device,
@@ -23,19 +34,31 @@ EngineResult sdl_gpu_swapchain_init(
             return pm_res;
         }
     }
-    swapchain->present_mode = pmode;
     if (device != NULL && window != NULL) {
         if (!SDL_ClaimWindowForGPUDevice(device, window)) {
             return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
         }
         swapchain->is_claimed = true;
         if (!SDL_SetGPUSwapchainParameters(device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, pmode)) {
-            SDL_ReleaseWindowFromGPUDevice(device, window);
-            swapchain->is_claimed = false;
-            return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
+            if (pmode != SDL_GPU_PRESENTMODE_VSYNC) {
+                pmode = SDL_GPU_PRESENTMODE_VSYNC;
+                if (!SDL_SetGPUSwapchainParameters(device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, pmode)) {
+                    SDL_ReleaseWindowFromGPUDevice(device, window);
+                    swapchain->is_claimed = false;
+                    return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
+                }
+            } else {
+                SDL_ReleaseWindowFromGPUDevice(device, window);
+                swapchain->is_claimed = false;
+                return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
+            }
         }
+        swapchain->present_mode = pmode;
+        swapchain->effective_present_mode = rhi_present_mode_from_sdl(pmode);
         swapchain->swapchain_format = SDL_GetGPUSwapchainTextureFormat(device, window);
     } else {
+        swapchain->present_mode = pmode;
+        swapchain->effective_present_mode = rhi_present_mode_from_sdl(pmode);
         swapchain->swapchain_format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
         swapchain->is_claimed = false;
     }
@@ -71,12 +94,20 @@ EngineResult sdl_gpu_swapchain_set_parameters(
         if (res != ENGINE_RESULT_OK) {
             return res;
         }
-        swapchain->present_mode = pmode;
         if (swapchain->is_claimed && swapchain->device != NULL && swapchain->window != NULL) {
             if (!SDL_SetGPUSwapchainParameters(swapchain->device, swapchain->window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, pmode)) {
-                return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
+                if (pmode != SDL_GPU_PRESENTMODE_VSYNC) {
+                    pmode = SDL_GPU_PRESENTMODE_VSYNC;
+                    if (!SDL_SetGPUSwapchainParameters(swapchain->device, swapchain->window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, pmode)) {
+                        return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
+                    }
+                } else {
+                    return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
+                }
             }
         }
+        swapchain->present_mode = pmode;
+        swapchain->effective_present_mode = rhi_present_mode_from_sdl(pmode);
     }
     return ENGINE_RESULT_OK;
 }

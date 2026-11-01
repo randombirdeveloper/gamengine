@@ -1,0 +1,8 @@
+#ifndef TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_FRAME_LIFECYCLE_DEFS_H
+#define TESTS_RENDERER_BACKEND_SDL_GPU_TEST_SDL_GPU_FRAME_LIFECYCLE_DEFS_H
+
+#define TEST_FLC_SUITE_NAME "sdl_gpu_frame_lifecycle"
+#define TEST_FLC_CASE_HEADLESS "sdl_gpu_frame_lifecycle_headless"
+#define TEST_FLC_CASE_GUARDS "sdl_gpu_frame_lifecycle_guards"
+
+#endif

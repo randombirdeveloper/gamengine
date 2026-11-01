@@ -17,4 +17,11 @@ ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_execute(
     SdlGpuSwapchain *swapchain,
     const RhiCmdList *cmd_list);
 
+ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_encode(
+    SDL_GPUCommandBuffer *cb,
+    SdlGpuResources *resources,
+    SdlGpuPipelineCache *pipeline_cache,
+    SdlGpuSwapchain *swapchain,
+    const RhiCmdList *cmd_list);
+
 #endif

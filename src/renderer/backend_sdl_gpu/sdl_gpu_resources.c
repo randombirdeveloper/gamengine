@@ -1,6 +1,7 @@
 #include "renderer/backend_sdl_gpu/sdl_gpu_resources.h"
 #include <string.h>
 #include "renderer/backend_sdl_gpu/sdl_gpu_format_mapping.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_retirement.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_state_mapping.h"
 
 EngineResult sdl_gpu_resources_init(SdlGpuResources *res, Allocator *allocator, SDL_GPUDevice *device)
@@ -12,6 +13,13 @@ EngineResult sdl_gpu_resources_init(SdlGpuResources *res, Allocator *allocator, 
     res->allocator = allocator;
     res->device = device;
     return ENGINE_RESULT_OK;
+}
+
+void sdl_gpu_resources_set_retirement(SdlGpuResources *res, struct SdlGpuRetirementQueue *retirement)
+{
+    if (res != NULL) {
+        res->retirement = retirement;
+    }
 }
 
 EngineResult sdl_gpu_resources_cleanup(SdlGpuResources *res)
@@ -92,7 +100,11 @@ EngineResult sdl_gpu_resources_destroy_buffer(SdlGpuResources *res, RhiBufferHan
         return ENGINE_RESULT_ERR_STALE_HANDLE;
     }
     if (res->device != NULL && slot->buffer != NULL) {
-        SDL_ReleaseGPUBuffer(res->device, slot->buffer);
+        if (res->retirement != NULL) {
+            engine_result_ignore(sdl_gpu_retirement_push(res->retirement, SDL_GPU_RETIRE_BUFFER, slot->buffer, NULL));
+        } else {
+            SDL_ReleaseGPUBuffer(res->device, slot->buffer);
+        }
     }
     slot->buffer = NULL;
     slot->is_active = false;
@@ -163,7 +175,11 @@ EngineResult sdl_gpu_resources_destroy_texture(SdlGpuResources *res, RhiTextureH
         return ENGINE_RESULT_ERR_STALE_HANDLE;
     }
     if (res->device != NULL && slot->texture != NULL) {
-        SDL_ReleaseGPUTexture(res->device, slot->texture);
+        if (res->retirement != NULL) {
+            engine_result_ignore(sdl_gpu_retirement_push(res->retirement, SDL_GPU_RETIRE_TEXTURE, slot->texture, NULL));
+        } else {
+            SDL_ReleaseGPUTexture(res->device, slot->texture);
+        }
     }
     slot->texture = NULL;
     slot->is_active = false;
@@ -216,7 +232,11 @@ EngineResult sdl_gpu_resources_destroy_sampler(SdlGpuResources *res, RhiSamplerH
         return ENGINE_RESULT_ERR_STALE_HANDLE;
     }
     if (res->device != NULL && slot->sampler != NULL) {
-        SDL_ReleaseGPUSampler(res->device, slot->sampler);
+        if (res->retirement != NULL) {
+            engine_result_ignore(sdl_gpu_retirement_push(res->retirement, SDL_GPU_RETIRE_SAMPLER, slot->sampler, NULL));
+        } else {
+            SDL_ReleaseGPUSampler(res->device, slot->sampler);
+        }
     }
     slot->sampler = NULL;
     slot->is_active = false;

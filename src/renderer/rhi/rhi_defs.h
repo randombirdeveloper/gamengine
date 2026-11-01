@@ -173,6 +173,20 @@ typedef enum RhiIndexElementSize {
     RHI_INDEX_32BIT = 1
 } RhiIndexElementSize;
 
+typedef enum RhiPresentMode {
+    RHI_PRESENT_MODE_VSYNC = 0,
+    RHI_PRESENT_MODE_IMMEDIATE = 1,
+    RHI_PRESENT_MODE_MAILBOX = 2
+} RhiPresentMode;
+
+typedef struct RhiFrameInfo {
+    uint32_t width;
+    uint32_t height;
+    uint64_t frame_index;
+    RhiPresentMode present_mode;
+    bool is_renderable;
+} RhiFrameInfo;
+
 typedef struct RhiColor {
     float r;
     float g;

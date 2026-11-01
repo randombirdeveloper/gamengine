@@ -21,6 +21,12 @@ static void test_sdl_gpu_device_lifecycle_and_dispatch(TestCaseContext *ctx)
     RhiDevice rhi_dev;
     sdl_gpu_device_get_rhi_device(&gpu_dev, &rhi_dev);
 
+    RhiFrameInfo info = {0};
+    TEST_CHECK_OK(ctx, rhi_device_begin_frame(&rhi_dev, &info));
+    TEST_CHECK_TRUE(ctx, info.is_renderable);
+    TEST_CHECK_OK(ctx, rhi_device_get_frame_info(&rhi_dev, &info));
+    TEST_CHECK_OK(ctx, rhi_device_end_frame(&rhi_dev));
+
     RhiBufferDesc b_desc = {
         .size_bytes = TEST_DEV_BUF_BYTES,
         .usage_flags = RHI_BUFFER_USAGE_VERTEX

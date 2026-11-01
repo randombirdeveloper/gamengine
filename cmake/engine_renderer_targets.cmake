@@ -57,8 +57,17 @@ add_library(engine_backend_sdl_gpu STATIC
     src/renderer/backend_sdl_gpu/sdl_gpu_cmd_executor_defs.h
     src/renderer/backend_sdl_gpu/sdl_gpu_cmd_executor.h
     src/renderer/backend_sdl_gpu/sdl_gpu_cmd_executor.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_retirement_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_retirement.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_retirement.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_frame_lifecycle_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_frame_lifecycle.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_frame_lifecycle.c
     src/renderer/backend_sdl_gpu/sdl_gpu_device.h
     src/renderer/backend_sdl_gpu/sdl_gpu_device.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_backend_factory_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_backend_factory.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_backend_factory.c
 )
 
 add_dependencies(engine_backend_sdl_gpu compliance_audit)
@@ -67,6 +76,7 @@ target_link_libraries(engine_backend_sdl_gpu
     PUBLIC
         engine_rhi
         engine_foundation
+        engine_platform_input_audio
         SDL3::SDL3
     PRIVATE
         engine_strict_c17_flags

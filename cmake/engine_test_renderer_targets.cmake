@@ -44,6 +44,15 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_cmd_executor_defs.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_cmd_executor.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_cmd_executor.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_retirement_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_retirement.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_retirement.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_frame_lifecycle_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_frame_lifecycle.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_frame_lifecycle.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory.c
     tests/renderer/core/test_camera_system_defs.h
     tests/renderer/core/test_camera_system.h
     tests/renderer/core/test_camera_system.c

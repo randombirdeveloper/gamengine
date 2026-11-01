@@ -11,8 +11,7 @@ typedef struct MockDeviceState {
 static EngineResult mock_create_buffer(void *state, const RhiBufferDesc *desc, RhiBufferHandle *out_handle)
 {
     (void)desc;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     *out_handle = (RhiBufferHandle){ TEST_DEV_SLOT_INDEX, TEST_DEV_GENERATION };
     return ENGINE_RESULT_OK;
 }
@@ -20,27 +19,21 @@ static EngineResult mock_create_buffer(void *state, const RhiBufferDesc *desc, R
 static EngineResult mock_destroy_buffer(void *state, RhiBufferHandle handle)
 {
     (void)handle;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
 }
 
 static EngineResult mock_update_buffer(void *state, RhiBufferHandle handle, size_t offset_bytes, const void *data, size_t size_bytes)
 {
-    (void)handle;
-    (void)offset_bytes;
-    (void)data;
-    (void)size_bytes;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    (void)handle; (void)offset_bytes; (void)data; (void)size_bytes;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
 }
 
 static EngineResult mock_create_texture(void *state, const RhiTextureDesc *desc, RhiTextureHandle *out_handle)
 {
     (void)desc;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     *out_handle = (RhiTextureHandle){ TEST_DEV_SLOT_INDEX, TEST_DEV_GENERATION };
     return ENGINE_RESULT_OK;
 }
@@ -48,42 +41,24 @@ static EngineResult mock_create_texture(void *state, const RhiTextureDesc *desc,
 static EngineResult mock_destroy_texture(void *state, RhiTextureHandle handle)
 {
     (void)handle;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
 }
 
 static EngineResult mock_update_texture(
-    void *state,
-    RhiTextureHandle handle,
-    uint32_t mip_level,
-    uint32_t layer,
-    uint32_t x,
-    uint32_t y,
-    uint32_t width,
-    uint32_t height,
-    const void *pixels,
-    size_t pitch_bytes)
+    void *state, RhiTextureHandle handle, uint32_t mip_level, uint32_t layer,
+    uint32_t x, uint32_t y, uint32_t width, uint32_t height, const void *pixels, size_t pitch_bytes)
 {
-    (void)handle;
-    (void)mip_level;
-    (void)layer;
-    (void)x;
-    (void)y;
-    (void)width;
-    (void)height;
-    (void)pixels;
-    (void)pitch_bytes;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    (void)handle; (void)mip_level; (void)layer; (void)x; (void)y;
+    (void)width; (void)height; (void)pixels; (void)pitch_bytes;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
 }
 
 static EngineResult mock_create_sampler(void *state, const RhiSamplerDesc *desc, RhiSamplerHandle *out_handle)
 {
     (void)desc;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     *out_handle = (RhiSamplerHandle){ TEST_DEV_SLOT_INDEX, TEST_DEV_GENERATION };
     return ENGINE_RESULT_OK;
 }
@@ -91,16 +66,14 @@ static EngineResult mock_create_sampler(void *state, const RhiSamplerDesc *desc,
 static EngineResult mock_destroy_sampler(void *state, RhiSamplerHandle handle)
 {
     (void)handle;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
 }
 
 static EngineResult mock_create_shader(void *state, const RhiShaderDesc *desc, RhiShaderHandle *out_handle)
 {
     (void)desc;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     *out_handle = (RhiShaderHandle){ TEST_DEV_SLOT_INDEX, TEST_DEV_GENERATION };
     return ENGINE_RESULT_OK;
 }
@@ -108,16 +81,14 @@ static EngineResult mock_create_shader(void *state, const RhiShaderDesc *desc, R
 static EngineResult mock_destroy_shader(void *state, RhiShaderHandle handle)
 {
     (void)handle;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
 }
 
 static EngineResult mock_create_pipeline(void *state, const RhiGraphicsPipelineDesc *desc, RhiPipelineHandle *out_handle)
 {
     (void)desc;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     *out_handle = (RhiPipelineHandle){ TEST_DEV_SLOT_INDEX, TEST_DEV_GENERATION };
     return ENGINE_RESULT_OK;
 }
@@ -125,8 +96,7 @@ static EngineResult mock_create_pipeline(void *state, const RhiGraphicsPipelineD
 static EngineResult mock_destroy_pipeline(void *state, RhiPipelineHandle handle)
 {
     (void)handle;
-    MockDeviceState *s = (MockDeviceState *)state;
-    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    ((MockDeviceState *)state)->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
 }
 
@@ -140,9 +110,32 @@ static EngineResult mock_acquire_swapchain_texture(void *state, RhiTextureHandle
     return ENGINE_RESULT_OK;
 }
 
+static EngineResult mock_begin_frame(void *state, RhiFrameInfo *out_info)
+{
+    MockDeviceState *s = (MockDeviceState *)state;
+    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    *out_info = (RhiFrameInfo){ .width = TEST_DEV_SWAPCHAIN_WIDTH, .height = TEST_DEV_SWAPCHAIN_HEIGHT, .frame_index = 0, .present_mode = RHI_PRESENT_MODE_VSYNC, .is_renderable = true };
+    return ENGINE_RESULT_OK;
+}
+
+static EngineResult mock_get_frame_info(void *state, RhiFrameInfo *out_info)
+{
+    MockDeviceState *s = (MockDeviceState *)state;
+    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    *out_info = (RhiFrameInfo){ .width = TEST_DEV_SWAPCHAIN_WIDTH, .height = TEST_DEV_SWAPCHAIN_HEIGHT, .frame_index = 0, .present_mode = RHI_PRESENT_MODE_VSYNC, .is_renderable = true };
+    return ENGINE_RESULT_OK;
+}
+
 static EngineResult mock_submit_command_list(void *state, const RhiCmdList *cmd_list)
 {
     (void)cmd_list;
+    MockDeviceState *s = (MockDeviceState *)state;
+    s->call_count += TEST_DEV_CALL_COUNT_ONE;
+    return ENGINE_RESULT_OK;
+}
+
+static EngineResult mock_end_frame(void *state)
+{
     MockDeviceState *s = (MockDeviceState *)state;
     s->call_count += TEST_DEV_CALL_COUNT_ONE;
     return ENGINE_RESULT_OK;
@@ -171,22 +164,16 @@ static EngineResult mock_destroy_device(void *state)
 }
 
 static const RhiDeviceVTable s_mock_vtable = {
-    .create_buffer = mock_create_buffer,
-    .destroy_buffer = mock_destroy_buffer,
-    .update_buffer = mock_update_buffer,
-    .create_texture = mock_create_texture,
-    .destroy_texture = mock_destroy_texture,
-    .update_texture = mock_update_texture,
-    .create_sampler = mock_create_sampler,
-    .destroy_sampler = mock_destroy_sampler,
-    .create_shader = mock_create_shader,
-    .destroy_shader = mock_destroy_shader,
-    .create_pipeline = mock_create_pipeline,
-    .destroy_pipeline = mock_destroy_pipeline,
+    .create_buffer = mock_create_buffer, .destroy_buffer = mock_destroy_buffer,
+    .update_buffer = mock_update_buffer, .create_texture = mock_create_texture,
+    .destroy_texture = mock_destroy_texture, .update_texture = mock_update_texture,
+    .create_sampler = mock_create_sampler, .destroy_sampler = mock_destroy_sampler,
+    .create_shader = mock_create_shader, .destroy_shader = mock_destroy_shader,
+    .create_pipeline = mock_create_pipeline, .destroy_pipeline = mock_destroy_pipeline,
     .acquire_swapchain_texture = mock_acquire_swapchain_texture,
-    .submit_command_list = mock_submit_command_list,
-    .wait_idle = mock_wait_idle,
-    .get_supported_shader_formats = mock_get_supported_shader_formats,
+    .begin_frame = mock_begin_frame, .get_frame_info = mock_get_frame_info,
+    .submit_command_list = mock_submit_command_list, .end_frame = mock_end_frame,
+    .wait_idle = mock_wait_idle, .get_supported_shader_formats = mock_get_supported_shader_formats,
     .destroy_device = mock_destroy_device
 };
 
@@ -203,14 +190,10 @@ static void test_rhi_device_dispatch_all(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, rhi_device_destroy_buffer(&dev, b_handle));
 
     RhiTextureDesc t_desc = {
-        .dimension = RHI_TEXTURE_DIMENSION_2D,
-        .format = RHI_TEXTURE_FORMAT_RGBA8_UNORM,
-        .width = TEST_DEV_TEX_SIZE,
-        .height = TEST_DEV_TEX_SIZE,
-        .layer_count = RHI_COUNT_ONE,
-        .mip_levels = RHI_COUNT_ONE,
-        .sample_count = RHI_COUNT_ONE,
-        .usage_flags = RHI_TEXTURE_USAGE_SAMPLING
+        .dimension = RHI_TEXTURE_DIMENSION_2D, .format = RHI_TEXTURE_FORMAT_RGBA8_UNORM,
+        .width = TEST_DEV_TEX_SIZE, .height = TEST_DEV_TEX_SIZE,
+        .layer_count = RHI_COUNT_ONE, .mip_levels = RHI_COUNT_ONE,
+        .sample_count = RHI_COUNT_ONE, .usage_flags = RHI_TEXTURE_USAGE_SAMPLING
     };
     RhiTextureHandle t_handle = RHI_TEXTURE_HANDLE_INVALID;
     TEST_CHECK_OK(ctx, rhi_device_create_texture(&dev, &t_desc, &t_handle));
@@ -242,7 +225,12 @@ static void test_rhi_device_dispatch_all(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, sw_w, TEST_DEV_SWAPCHAIN_WIDTH);
     TEST_CHECK_U32_EQ(ctx, sw_h, TEST_DEV_SWAPCHAIN_HEIGHT);
 
+    RhiFrameInfo frame_info = {0};
+    TEST_CHECK_OK(ctx, rhi_device_begin_frame(&dev, &frame_info));
+    TEST_CHECK_TRUE(ctx, frame_info.is_renderable);
+    TEST_CHECK_OK(ctx, rhi_device_get_frame_info(&dev, &frame_info));
     TEST_CHECK_OK(ctx, rhi_device_submit_command_list(&dev, NULL));
+    TEST_CHECK_OK(ctx, rhi_device_end_frame(&dev));
     TEST_CHECK_OK(ctx, rhi_device_wait_idle(&dev));
 
     uint32_t formats = TEST_DEV_ZERO_U32;
@@ -268,7 +256,10 @@ static void test_rhi_device_null_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, rhi_device_create_pipeline(NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, rhi_device_destroy_pipeline(NULL, RHI_PIPELINE_HANDLE_INVALID), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, rhi_device_acquire_swapchain_texture(NULL, NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, rhi_device_begin_frame(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, rhi_device_get_frame_info(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, rhi_device_submit_command_list(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, rhi_device_end_frame(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, rhi_device_wait_idle(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, rhi_device_get_supported_shader_formats(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, rhi_device_destroy(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

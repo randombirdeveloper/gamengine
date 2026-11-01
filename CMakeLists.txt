@@ -12,6 +12,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(ENGINE_ENABLE_SANITIZERS "Enable ASan and UBSan instrumentation" OFF)
 option(ENGINE_FORCE_HEADLESS_TESTS "Force headless mock backends in automated tests" ON)
+option(ENGINE_REQUIRE_SHADERS "Require SPIR-V shader compilation" OFF)
 
 enable_testing()
 

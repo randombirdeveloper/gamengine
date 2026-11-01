@@ -13,5 +13,6 @@
 #define TEST_MOCK_DEVICE_CASE_LIFECYCLE "mock_rhi_device_lifecycle_and_dispatch"
 #define TEST_MOCK_DEVICE_CASE_LEAK "mock_rhi_device_leak_detection"
 #define TEST_MOCK_DEVICE_CASE_FAILURE "mock_rhi_device_failure_injection"
+#define TEST_MOCK_DEVICE_CASE_FRAME_LIFECYCLE "mock_rhi_device_frame_lifecycle"
 
 #endif

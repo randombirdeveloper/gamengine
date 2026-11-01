@@ -55,6 +55,9 @@
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_device.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_cmd_executor.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_transfer.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_retirement.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_frame_lifecycle.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_backend_factory.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_format_mapping.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_pipeline.h"
 #include "renderer/backend_sdl_gpu/test_sdl_gpu_pipeline_cache.h"
@@ -165,6 +168,9 @@ void test_suites_world_render_register(TestRunner *runner)
     test_sdl_gpu_device_register_suite(runner);
     test_sdl_gpu_cmd_executor_register_suite(runner);
     test_sdl_gpu_transfer_register_suite(runner);
+    test_sdl_gpu_retirement_register_suite(runner);
+    test_sdl_gpu_frame_lifecycle_register_suite(runner);
+    test_sdl_gpu_backend_factory_register_suite(runner);
 
     test_camera_system_register_suite(runner);
     test_material_cache_register_suite(runner);

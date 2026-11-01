@@ -112,10 +112,55 @@ static void test_mock_rhi_device_failure_injection(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock_dev));
 }
 
+static void test_mock_rhi_device_frame_lifecycle(TestCaseContext *ctx)
+{
+    MockRhiDevice mock_dev;
+    TEST_CHECK_OK(ctx, mock_rhi_device_init(&mock_dev, ctx->allocator));
+
+    RhiDevice dev;
+    mock_rhi_device_get_rhi_device(&mock_dev, &dev);
+
+    RhiFrameInfo info = {0};
+    TEST_CHECK_RESULT(ctx, rhi_device_get_frame_info(&dev, &info), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, rhi_device_end_frame(&dev), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    TEST_CHECK_OK(ctx, rhi_device_begin_frame(&dev, &info));
+    TEST_CHECK_TRUE(ctx, info.is_renderable);
+    TEST_CHECK_U32_EQ(ctx, info.width, MOCK_RHI_SWAPCHAIN_WIDTH);
+    TEST_CHECK_U32_EQ(ctx, info.height, MOCK_RHI_SWAPCHAIN_HEIGHT);
+    TEST_CHECK_U64_EQ(ctx, info.frame_index, 0);
+
+    RhiFrameInfo info2 = {0};
+    TEST_CHECK_OK(ctx, rhi_device_get_frame_info(&dev, &info2));
+    TEST_CHECK_TRUE(ctx, info2.is_renderable);
+
+    RhiCmdList cmd_list;
+    TEST_CHECK_OK(ctx, rhi_cmd_list_init(&cmd_list, ctx->allocator, MOCK_RHI_COUNT_ONE));
+    TEST_CHECK_OK(ctx, rhi_device_submit_command_list(&dev, &cmd_list));
+    TEST_CHECK_OK(ctx, rhi_device_end_frame(&dev));
+
+    mock_dev.fail_acquire = true;
+    TEST_CHECK_RESULT(ctx, rhi_device_begin_frame(&dev, &info), ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE);
+    mock_dev.fail_acquire = false;
+
+    mock_dev.simulate_minimized = true;
+    TEST_CHECK_OK(ctx, rhi_device_begin_frame(&dev, &info));
+    TEST_CHECK_TRUE(ctx, !info.is_renderable);
+    TEST_CHECK_U32_EQ(ctx, info.width, 0);
+    TEST_CHECK_U32_EQ(ctx, info.height, 0);
+    TEST_CHECK_OK(ctx, rhi_device_submit_command_list(&dev, &cmd_list));
+    TEST_CHECK_OK(ctx, rhi_device_end_frame(&dev));
+    mock_dev.simulate_minimized = false;
+
+    TEST_CHECK_OK(ctx, rhi_cmd_list_cleanup(&cmd_list));
+    TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock_dev));
+}
+
 static const TestCaseDesc MOCK_DEV_CASES[] = {
     { TEST_MOCK_DEVICE_CASE_LIFECYCLE, test_mock_rhi_device_lifecycle_and_dispatch },
     { TEST_MOCK_DEVICE_CASE_LEAK, test_mock_rhi_device_leak_detection },
-    { TEST_MOCK_DEVICE_CASE_FAILURE, test_mock_rhi_device_failure_injection }
+    { TEST_MOCK_DEVICE_CASE_FAILURE, test_mock_rhi_device_failure_injection },
+    { TEST_MOCK_DEVICE_CASE_FRAME_LIFECYCLE, test_mock_rhi_device_frame_lifecycle }
 };
 
 void test_mock_rhi_device_register_suite(TestRunner *runner)

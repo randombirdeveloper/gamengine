@@ -147,6 +147,50 @@ static void dispatch_draw_cmd(
     }
 }
 
+ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_encode(
+    SDL_GPUCommandBuffer *cb,
+    SdlGpuResources *resources,
+    SdlGpuPipelineCache *pipeline_cache,
+    SdlGpuSwapchain *swapchain,
+    const RhiCmdList *cmd_list)
+{
+    if (cmd_list == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (cb == NULL) {
+        return ENGINE_RESULT_OK;
+    }
+    SDL_GPURenderPass *current_pass = NULL;
+    SdlGpuPassBindings bindings = {0};
+    for (uint32_t i = SDL_GPU_CMD_INDEX_ZERO; i < cmd_list->command_count; i += SDL_GPU_CMD_INDEX_STEP) {
+        const RhiCommand *cmd = &cmd_list->commands[i];
+        if (cmd->type == RHI_CMD_BEGIN_RENDER_PASS) {
+            memset(&bindings, SDL_GPU_CMD_INDEX_ZERO, sizeof(bindings));
+            SDL_GPUColorTargetInfo targets[SDL_GPU_MAX_COLOR_TARGETS];
+            uint32_t target_count = SDL_GPU_CMD_COUNT_ZERO;
+            translate_color_targets(&cmd->as.begin_pass, resources, swapchain, targets, &target_count);
+            if (target_count > SDL_GPU_CMD_COUNT_ZERO && targets[SDL_GPU_CMD_INDEX_ZERO].texture == NULL) {
+                continue;
+            }
+            SDL_GPUDepthStencilTargetInfo depth_target;
+            translate_depth_target(&cmd->as.begin_pass, resources, &depth_target);
+            const SDL_GPUDepthStencilTargetInfo *p_depth = cmd->as.begin_pass.has_depth_stencil ? &depth_target : NULL;
+            current_pass = SDL_BeginGPURenderPass(cb, targets, target_count, p_depth);
+        } else if (cmd->type == RHI_CMD_END_RENDER_PASS) {
+            if (current_pass != NULL) {
+                SDL_EndGPURenderPass(current_pass);
+                current_pass = NULL;
+            }
+        } else if (current_pass != NULL) {
+            dispatch_draw_cmd(current_pass, resources, pipeline_cache, &bindings, cmd);
+        }
+    }
+    if (current_pass != NULL) {
+        SDL_EndGPURenderPass(current_pass);
+    }
+    return ENGINE_RESULT_OK;
+}
+
 ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_execute(
     SDL_GPUDevice *device,
     SdlGpuResources *resources,
@@ -168,30 +212,10 @@ ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_execute(
         engine_result_ignore(sdl_gpu_swapchain_acquire_texture(
             swapchain, cb, &swapchain->swapchain_texture, &swapchain->width, &swapchain->height));
     }
-    SDL_GPURenderPass *current_pass = NULL;
-    SdlGpuPassBindings bindings = {0};
-    for (uint32_t i = SDL_GPU_CMD_INDEX_ZERO; i < cmd_list->command_count; i += SDL_GPU_CMD_INDEX_STEP) {
-        const RhiCommand *cmd = &cmd_list->commands[i];
-        if (cmd->type == RHI_CMD_BEGIN_RENDER_PASS) {
-            memset(&bindings, SDL_GPU_CMD_INDEX_ZERO, sizeof(bindings));
-            SDL_GPUColorTargetInfo targets[SDL_GPU_MAX_COLOR_TARGETS];
-            uint32_t target_count = SDL_GPU_CMD_COUNT_ZERO;
-            translate_color_targets(&cmd->as.begin_pass, resources, swapchain, targets, &target_count);
-            SDL_GPUDepthStencilTargetInfo depth_target;
-            translate_depth_target(&cmd->as.begin_pass, resources, &depth_target);
-            const SDL_GPUDepthStencilTargetInfo *p_depth = cmd->as.begin_pass.has_depth_stencil ? &depth_target : NULL;
-            current_pass = SDL_BeginGPURenderPass(cb, targets, target_count, p_depth);
-        } else if (cmd->type == RHI_CMD_END_RENDER_PASS) {
-            if (current_pass != NULL) {
-                SDL_EndGPURenderPass(current_pass);
-                current_pass = NULL;
-            }
-        } else if (current_pass != NULL) {
-            dispatch_draw_cmd(current_pass, resources, pipeline_cache, &bindings, cmd);
-        }
-    }
-    if (current_pass != NULL) {
-        SDL_EndGPURenderPass(current_pass);
+    EngineResult enc_res = sdl_gpu_cmd_executor_encode(cb, resources, pipeline_cache, swapchain, cmd_list);
+    if (enc_res != ENGINE_RESULT_OK) {
+        SDL_CancelGPUCommandBuffer(cb);
+        return enc_res;
     }
     if (!SDL_SubmitGPUCommandBuffer(cb)) {
         return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;

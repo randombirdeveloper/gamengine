@@ -124,12 +124,36 @@ EngineResult rhi_device_acquire_swapchain_texture(RhiDevice *device, RhiTextureH
     return device->vtable->acquire_swapchain_texture(device->state, out_handle, out_width, out_height);
 }
 
+EngineResult rhi_device_begin_frame(RhiDevice *device, RhiFrameInfo *out_info)
+{
+    if (device == NULL || device->vtable == NULL || device->vtable->begin_frame == NULL || out_info == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    return device->vtable->begin_frame(device->state, out_info);
+}
+
+EngineResult rhi_device_get_frame_info(RhiDevice *device, RhiFrameInfo *out_info)
+{
+    if (device == NULL || device->vtable == NULL || device->vtable->get_frame_info == NULL || out_info == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    return device->vtable->get_frame_info(device->state, out_info);
+}
+
 EngineResult rhi_device_submit_command_list(RhiDevice *device, const RhiCmdList *cmd_list)
 {
     if (device == NULL || device->vtable == NULL || device->vtable->submit_command_list == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     return device->vtable->submit_command_list(device->state, cmd_list);
+}
+
+EngineResult rhi_device_end_frame(RhiDevice *device)
+{
+    if (device == NULL || device->vtable == NULL || device->vtable->end_frame == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    return device->vtable->end_frame(device->state);
 }
 
 EngineResult rhi_device_wait_idle(RhiDevice *device)

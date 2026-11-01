@@ -17,7 +17,10 @@ typedef struct RhiDeviceVTable {
     EngineResult (*create_pipeline)(void *state, const RhiGraphicsPipelineDesc *desc, RhiPipelineHandle *out_handle);
     EngineResult (*destroy_pipeline)(void *state, RhiPipelineHandle handle);
     EngineResult (*acquire_swapchain_texture)(void *state, RhiTextureHandle *out_handle, uint32_t *out_width, uint32_t *out_height);
+    EngineResult (*begin_frame)(void *state, RhiFrameInfo *out_info);
+    EngineResult (*get_frame_info)(void *state, RhiFrameInfo *out_info);
     EngineResult (*submit_command_list)(void *state, const RhiCmdList *cmd_list);
+    EngineResult (*end_frame)(void *state);
     EngineResult (*wait_idle)(void *state);
     EngineResult (*get_supported_shader_formats)(void *state, uint32_t *out_formats);
     EngineResult (*destroy_device)(void *state);
@@ -46,7 +49,10 @@ ENGINE_NODISCARD EngineResult rhi_device_create_pipeline(RhiDevice *device, cons
 ENGINE_NODISCARD EngineResult rhi_device_destroy_pipeline(RhiDevice *device, RhiPipelineHandle handle);
 
 ENGINE_NODISCARD EngineResult rhi_device_acquire_swapchain_texture(RhiDevice *device, RhiTextureHandle *out_handle, uint32_t *out_width, uint32_t *out_height);
+ENGINE_NODISCARD EngineResult rhi_device_begin_frame(RhiDevice *device, RhiFrameInfo *out_info);
+ENGINE_NODISCARD EngineResult rhi_device_get_frame_info(RhiDevice *device, RhiFrameInfo *out_info);
 ENGINE_NODISCARD EngineResult rhi_device_submit_command_list(RhiDevice *device, const RhiCmdList *cmd_list);
+ENGINE_NODISCARD EngineResult rhi_device_end_frame(RhiDevice *device);
 ENGINE_NODISCARD EngineResult rhi_device_wait_idle(RhiDevice *device);
 ENGINE_NODISCARD EngineResult rhi_device_get_supported_shader_formats(RhiDevice *device, uint32_t *out_formats);
 ENGINE_NODISCARD EngineResult rhi_device_destroy(RhiDevice *device);

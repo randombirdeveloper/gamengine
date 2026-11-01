@@ -4,8 +4,10 @@
 #include <SDL3/SDL_gpu.h>
 #include "core/compiler_attributes.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_defs.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_frame_lifecycle.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_pipeline_cache.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_resources.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_retirement.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_swapchain.h"
 #include "renderer/rhi/rhi_device.h"
 
@@ -24,6 +26,8 @@ typedef struct SdlGpuDevice {
     SdlGpuResources resources;
     SdlGpuPipelineCache pipeline_cache;
     SdlGpuSwapchain swapchain;
+    SdlGpuFrameLifecycle lifecycle;
+    SdlGpuRetirementQueue retirement;
     bool is_initialized;
 } SdlGpuDevice;
 

@@ -17,6 +17,7 @@ typedef struct SdlGpuSwapchain {
     SDL_GPUTexture *swapchain_texture;
     SDL_GPUTextureFormat swapchain_format;
     SDL_GPUPresentMode present_mode;
+    RhiPresentMode effective_present_mode;
     uint32_t width;
     uint32_t height;
     bool is_claimed;

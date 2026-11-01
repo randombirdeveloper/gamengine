@@ -28,9 +28,12 @@ typedef struct SdlGpuSamplerSlot {
     bool is_active;
 } SdlGpuSamplerSlot;
 
+struct SdlGpuRetirementQueue;
+
 typedef struct SdlGpuResources {
     Allocator *allocator;
     SDL_GPUDevice *device;
+    struct SdlGpuRetirementQueue *retirement;
     SdlGpuBufferSlot buffers[SDL_GPU_BACKEND_MAX_BUFFERS];
     SdlGpuTextureSlot textures[SDL_GPU_BACKEND_MAX_TEXTURES];
     SdlGpuSamplerSlot samplers[SDL_GPU_BACKEND_MAX_SAMPLERS];
@@ -40,6 +43,7 @@ typedef struct SdlGpuResources {
 } SdlGpuResources;
 
 ENGINE_NODISCARD EngineResult sdl_gpu_resources_init(SdlGpuResources *res, Allocator *allocator, SDL_GPUDevice *device);
+void sdl_gpu_resources_set_retirement(SdlGpuResources *res, struct SdlGpuRetirementQueue *retirement);
 EngineResult sdl_gpu_resources_cleanup(SdlGpuResources *res);
 
 ENGINE_NODISCARD EngineResult sdl_gpu_resources_create_buffer(SdlGpuResources *res, const RhiBufferDesc *desc, RhiBufferHandle *out_handle);
