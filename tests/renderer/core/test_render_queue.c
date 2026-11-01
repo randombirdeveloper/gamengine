@@ -66,6 +66,13 @@ static void test_render_queue_sort_ordering(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, render_queue_get_filtered(&queue, (uint8_t)TEST_RQ_LAYER_WORLD, (uint8_t)TEST_RQ_LAYER_WORLD, RENDER_SIZE_ZERO, &w0));
     TEST_CHECK_U64_EQ(ctx, w0.sort_key, cmd_world_opaque.sort_key);
 
+    const RenderDrawCommand *span_cmds = NULL;
+    size_t span_count = RENDER_SIZE_ZERO;
+    TEST_CHECK_OK(ctx, render_queue_get_layer_span(&queue, (uint8_t)TEST_RQ_LAYER_WORLD, (uint8_t)TEST_RQ_LAYER_WORLD, &span_cmds, &span_count));
+    TEST_CHECK_SIZE_EQ(ctx, span_count, (size_t)RENDER_INT_ONE + (size_t)RENDER_INT_ONE);
+    TEST_CHECK_TRUE(ctx, span_cmds != NULL);
+    TEST_CHECK_U64_EQ(ctx, span_cmds[RENDER_SIZE_ZERO].sort_key, cmd_world_opaque.sort_key);
+
     TEST_CHECK_OK(ctx, render_queue_cleanup(&queue));
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
@@ -101,6 +108,11 @@ static void test_render_queue_growth_and_guards(TestCaseContext *ctx)
     TEST_CHECK_U64_EQ(ctx, (uint64_t)render_queue_count(&queue), RENDER_SIZE_ZERO);
 
     RenderDrawCommand dummy;
+    const RenderDrawCommand *dummy_span = NULL;
+    size_t dummy_count = RENDER_SIZE_ZERO;
+    TEST_CHECK_RESULT(ctx, render_queue_get_layer_span(NULL, (uint8_t)RENDER_SIZE_ZERO, (uint8_t)RENDER_SIZE_ZERO, &dummy_span, &dummy_count), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, render_queue_get_layer_span(&queue, (uint8_t)RENDER_SIZE_ZERO, (uint8_t)RENDER_SIZE_ZERO, NULL, &dummy_count), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, render_queue_get_layer_span(&queue, (uint8_t)RENDER_SIZE_ZERO, (uint8_t)RENDER_SIZE_ZERO, &dummy_span, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, render_queue_get(&queue, TEST_RQ_INVALID_INDEX, &dummy), ENGINE_RESULT_ERR_NOT_FOUND);
     TEST_CHECK_RESULT(ctx, render_queue_init(NULL, tracked, TEST_RQ_INIT_CAP), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, render_queue_push(NULL, &dummy), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

@@ -45,6 +45,14 @@ ENGINE_NODISCARD size_t render_queue_count(const RenderQueue *queue);
 
 ENGINE_NODISCARD uint8_t render_key_get_layer(uint64_t sort_key);
 
+ENGINE_NODISCARD EngineResult render_queue_get_layer_span(
+    const RenderQueue *queue,
+    uint8_t min_layer,
+    uint8_t max_layer,
+    const RenderDrawCommand **out_commands,
+    size_t *out_count
+);
+
 ENGINE_NODISCARD EngineResult render_queue_get_filtered(
     const RenderQueue *queue,
     uint8_t min_layer,

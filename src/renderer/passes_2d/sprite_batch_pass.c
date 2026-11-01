@@ -184,14 +184,13 @@ ENGINE_NODISCARD EngineResult sprite_batch_pass_prepare(
 static EngineResult sprite_batch_dispatch_runs(
     SpriteBatchPass *pass,
     RenderGraphContext *ctx,
+    const RenderDrawCommand *cmds,
     size_t count)
 {
     size_t run_start = SPRITE_BATCH_OFFSET_ZERO;
     while (run_start < count) {
-        RenderDrawCommand first_cmd = {0};
-        EngineResult res = render_queue_get_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI, run_start, &first_cmd);
-        if (engine_result_is_error(res)) return res;
-        uint32_t first_idx = (uint32_t)(uintptr_t)first_cmd.user_data;
+        const RenderDrawCommand *first_cmd = &cmds[run_start];
+        uint32_t first_idx = (uint32_t)(uintptr_t)first_cmd->user_data;
         if (first_idx >= pass->staged_count) {
             run_start += (size_t)SPRITE_U32_ONE;
             continue;
@@ -199,15 +198,19 @@ static EngineResult sprite_batch_dispatch_runs(
         RhiTextureHandle current_tex = pass->staged_items[first_idx].sprite.texture;
         size_t run_end = run_start + (size_t)SPRITE_U32_ONE;
         while (run_end < count) {
-            RenderDrawCommand next_cmd = {0};
-            res = render_queue_get_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI, run_end, &next_cmd);
-            if (engine_result_is_error(res) || next_cmd.material_id != first_cmd.material_id) break;
+            const RenderDrawCommand *next_cmd = &cmds[run_end];
+            if (next_cmd->material_id != first_cmd->material_id) {
+                break;
+            }
+            if ((run_end - run_start) >= SPRITE_BATCH_MAX_SPRITES_PER_SUB_BATCH) {
+                break;
+            }
             run_end += (size_t)SPRITE_U32_ONE;
         }
         uint32_t run_sprites = (uint32_t)(run_end - run_start);
         uint32_t run_indices = run_sprites * SPRITE_INDICES_PER_QUAD;
         uint32_t first_index = (uint32_t)run_start * SPRITE_INDICES_PER_QUAD;
-        res = rhi_cmd_bind_texture(ctx->cmd_list, SPRITE_BATCH_TEX_BIND_ZERO, current_tex);
+        EngineResult res = rhi_cmd_bind_texture(ctx->cmd_list, SPRITE_BATCH_TEX_BIND_ZERO, current_tex);
         if (engine_result_is_error(res)) return res;
         res = rhi_cmd_draw_indexed(ctx->cmd_list, run_indices, SPRITE_BATCH_INSTANCE_ONE, first_index, SPRITE_BATCH_INT32_ZERO, SPRITE_U32_ZERO);
         if (engine_result_is_error(res)) return res;
@@ -228,15 +231,16 @@ ENGINE_NODISCARD EngineResult sprite_batch_pass_execute(
     if (pass->staged_count == SPRITE_U32_ZERO) return ENGINE_RESULT_OK;
     EngineResult res = render_queue_sort(ctx->queue);
     if (engine_result_is_error(res)) return res;
-    size_t count = render_queue_count_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI);
-    if (count == (size_t)SPRITE_U32_ZERO) return ENGINE_RESULT_OK;
+    const RenderDrawCommand *layer_cmds = NULL;
+    size_t count = SPRITE_BATCH_OFFSET_ZERO;
+    res = render_queue_get_layer_span(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI, &layer_cmds, &count);
+    if (engine_result_is_error(res) || count == (size_t)SPRITE_U32_ZERO || layer_cmds == NULL) {
+        return res;
+    }
     pass->drawn_count = SPRITE_U32_ZERO;
     pass->draw_call_count = SPRITE_U32_ZERO;
     for (size_t i = (size_t)SPRITE_U32_ZERO; i < count; ++i) {
-        RenderDrawCommand cmd = {0};
-        res = render_queue_get_filtered(ctx->queue, (uint8_t)RENDER_LAYER_2D_BACKGROUND, (uint8_t)RENDER_LAYER_2D_UI, i, &cmd);
-        if (engine_result_is_error(res)) return res;
-        uint32_t item_idx = (uint32_t)(uintptr_t)cmd.user_data;
+        uint32_t item_idx = (uint32_t)(uintptr_t)layer_cmds[i].user_data;
         if (item_idx >= pass->staged_count || pass->drawn_count >= pass->max_sprites) continue;
         const SpriteBatchItem *item = &pass->staged_items[item_idx];
         SpriteVertex2D *dst = &pass->vertex_staging[pass->drawn_count * SPRITE_VERTICES_PER_QUAD];
@@ -261,7 +265,7 @@ ENGINE_NODISCARD EngineResult sprite_batch_pass_execute(
         engine_result_is_ok(rhi_cmd_bind_vertex_buffer(ctx->cmd_list, SPRITE_BATCH_VBO_BIND_ZERO, pass->vertex_buffer, (size_t)SPRITE_BATCH_OFFSET_ZERO)) &&
         engine_result_is_ok(rhi_cmd_bind_index_buffer(ctx->cmd_list, pass->index_buffer, (size_t)SPRITE_BATCH_OFFSET_ZERO, RHI_INDEX_16BIT)) &&
         engine_result_is_ok(rhi_cmd_bind_sampler(ctx->cmd_list, SPRITE_BATCH_SAMPLER_BIND_ZERO, pass->sampler))) {
-        res = sprite_batch_dispatch_runs(pass, ctx, count);
+        res = sprite_batch_dispatch_runs(pass, ctx, layer_cmds, count);
     }
     EngineResult end_res = rhi_cmd_end_render_pass(ctx->cmd_list);
     return engine_result_is_error(res) ? res : end_res;
