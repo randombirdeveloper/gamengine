@@ -24,13 +24,13 @@ static void test_host_lifecycle_and_tick(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, host_get_history(host));
     TEST_CHECK_NOT_NULL(ctx, host_get_bootstrap(host));
     TEST_CHECK_NOT_NULL(ctx, host_get_subsystems(host));
-    TEST_CHECK_NOT_NULL(ctx, host_get_dungeon_game(host));
-    TEST_CHECK_NOT_NULL(ctx, host_get_dungeon_view(host));
-    TEST_CHECK_TRUE(ctx, host_is_dungeon_mode(host));
-    host_set_dungeon_mode(host, false);
+    TEST_CHECK_NULL(ctx, host_get_dungeon_game(host));
+    TEST_CHECK_NULL(ctx, host_get_dungeon_view(host));
     TEST_CHECK_FALSE(ctx, host_is_dungeon_mode(host));
     host_set_dungeon_mode(host, true);
     TEST_CHECK_TRUE(ctx, host_is_dungeon_mode(host));
+    host_set_dungeon_mode(host, false);
+    TEST_CHECK_FALSE(ctx, host_is_dungeon_mode(host));
 
     host_input_key(host, TEST_HOST_U32_ONE, true);
     TEST_CHECK_TRUE(ctx, host_is_key_down(host, TEST_HOST_U32_ONE));

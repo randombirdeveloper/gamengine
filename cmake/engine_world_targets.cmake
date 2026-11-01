@@ -83,12 +83,17 @@ add_library(engine_scene STATIC
     src/scene/scene_template_defs.h
     src/scene/scene_template.h
     src/scene/scene_template.c
+    src/scene/scene_json_loader_defs.h
+    src/scene/scene_json_loader.h
+    src/scene/scene_json_loader.c
 )
 
 add_dependencies(engine_scene compliance_audit)
 
 target_link_libraries(engine_scene
     PUBLIC
+        engine_physics_2d
+        engine_renderer_core
         engine_passes_2d
         engine_passes_3d
         engine_ecs

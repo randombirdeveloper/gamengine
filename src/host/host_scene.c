@@ -2,8 +2,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "core/string_view.h"
-#include "game/dungeon_game.h"
-#include "game/dungeon_scene_bridge.h"
+#include "scene/scene_json_loader.h"
 
 EngineResult host_scene_new(
     EngineHost *host,
@@ -58,7 +57,6 @@ EngineResult host_scene_load(
         return ENGINE_RESULT_OK;
     }
 
-    DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(host);
     EngineBootstrap *boot = host_get_bootstrap(host);
     EngineSubsystems *sub = host_get_subsystems(host);
     if (boot != NULL && sub != NULL && mgr->allocator != NULL) {
@@ -69,18 +67,14 @@ EngineResult host_scene_load(
         if (sub->has_world3d) {
             engine_result_ignore(world_3d_cleanup(&sub->world3d));
         }
-        bool is_dungeon = false;
-        EngineResult json_res = dungeon_scene_bridge_load_ecs_vfs(
+        EngineResult json_res = scene_json_loader_load_vfs(
             world,
             sub->transform_type,
             sub->sprite_type,
-            dg,
             &boot->vfs,
             string_view_from_cstr(scene_vfs_path),
-            mgr->allocator,
-            &is_dungeon);
+            mgr->allocator);
         if (json_res == ENGINE_RESULT_OK) {
-            host_set_dungeon_mode(host, is_dungeon);
             mgr->is_scene_loaded = true;
             scene_string_copy(mgr->active_scene_name, SCENE_MAX_NAME_LENGTH, scene_vfs_path);
             return ENGINE_RESULT_OK;

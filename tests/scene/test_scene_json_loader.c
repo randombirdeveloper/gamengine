@@ -1,0 +1,182 @@
+#include "scene/test_scene_json_loader.h"
+#include <stdalign.h>
+#include <string.h>
+#include "core/core_defs.h"
+#include "framework/test_assertions.h"
+#include "math/transform3d.h"
+#include "physics/physics_2d/collider_2d_component.h"
+#include "renderer/core/camera_defs.h"
+#include "renderer/passes_2d/sprite_component.h"
+#include "scene/scene_json_loader.h"
+#include "scene/test_scene_json_loader_defs.h"
+#include "vfs/vfs_backend_mock.h"
+#include "vfs/vfs_context.h"
+
+static EngineResult setup_test_ecs_world(
+    Allocator *allocator,
+    EcsWorld *world,
+    ComponentTypeId *out_transform_id,
+    ComponentTypeId *out_sprite_id)
+{
+    EngineResult res = ecs_world_init(world, allocator, TEST_SCN_JSON_INITIAL_CAP);
+    if (res != ENGINE_RESULT_OK) {
+        return res;
+    }
+    ComponentDescriptor t_desc = {
+        .name = "Transform3D",
+        .size = sizeof(Transform3D),
+        .alignment = alignof(Transform3D)
+    };
+    res = ecs_world_register_component(world, &t_desc, out_transform_id);
+    if (res != ENGINE_RESULT_OK) {
+        ecs_world_cleanup(world);
+        return res;
+    }
+    ComponentDescriptor s_desc = {
+        .name = "Sprite2DComponent",
+        .size = sizeof(Sprite2DComponent),
+        .alignment = alignof(Sprite2DComponent)
+    };
+    res = ecs_world_register_component(world, &s_desc, out_sprite_id);
+    if (res != ENGINE_RESULT_OK) {
+        ecs_world_cleanup(world);
+        return res;
+    }
+    ComponentTypeId rb_id = 0U;
+    ComponentDescriptor rb_desc = {
+        .name = SCENE_JSON_COMP_RB2D,
+        .size = sizeof(RigidBody2DComponent),
+        .alignment = alignof(RigidBody2DComponent)
+    };
+    res = ecs_world_register_component(world, &rb_desc, &rb_id);
+    if (res != ENGINE_RESULT_OK) {
+        ecs_world_cleanup(world);
+        return res;
+    }
+    ComponentTypeId col_id = 0U;
+    ComponentDescriptor col_desc = {
+        .name = SCENE_JSON_COMP_COL2D,
+        .size = sizeof(Collider2DComponent),
+        .alignment = alignof(Collider2DComponent)
+    };
+    res = ecs_world_register_component(world, &col_desc, &col_id);
+    if (res != ENGINE_RESULT_OK) {
+        ecs_world_cleanup(world);
+        return res;
+    }
+    ComponentTypeId cam_id = 0U;
+    ComponentDescriptor cam_desc = {
+        .name = SCENE_JSON_COMP_CAMERA,
+        .size = sizeof(CameraComponent),
+        .alignment = alignof(CameraComponent)
+    };
+    res = ecs_world_register_component(world, &cam_desc, &cam_id);
+    if (res != ENGINE_RESULT_OK) {
+        ecs_world_cleanup(world);
+        return res;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+static void test_scene_json_loader_invalid_args(TestCaseContext *ctx)
+{
+    EcsWorld world = {0};
+    ComponentTypeId tf_id = 0U;
+    ComponentTypeId sp_id = 0U;
+    EngineResult res = setup_test_ecs_world(ctx->allocator, &world, &tf_id, &sp_id);
+    TEST_CHECK_OK(ctx, res);
+
+    TEST_CHECK_TRUE(ctx, scene_json_loader_populate_ecs(NULL, tf_id, sp_id, TEST_SCN_JSON_EMPTY_ENTITIES, strlen(TEST_SCN_JSON_EMPTY_ENTITIES)) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_TRUE(ctx, scene_json_loader_populate_ecs(&world, tf_id, sp_id, NULL, strlen(TEST_SCN_JSON_EMPTY_ENTITIES)) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_TRUE(ctx, scene_json_loader_populate_ecs(&world, tf_id, sp_id, TEST_SCN_JSON_EMPTY_ENTITIES, SCENE_JSON_ZERO_SZ) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    VfsContext vfs = {0};
+    StringView uri = string_view_from_cstr(TEST_SCN_JSON_VFS_FILE_PATH);
+    TEST_CHECK_TRUE(ctx, scene_json_loader_load_vfs(NULL, tf_id, sp_id, &vfs, uri, ctx->allocator) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_TRUE(ctx, scene_json_loader_load_vfs(&world, tf_id, sp_id, NULL, uri, ctx->allocator) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_TRUE(ctx, scene_json_loader_load_vfs(&world, tf_id, sp_id, &vfs, uri, NULL) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    ecs_world_cleanup(&world);
+}
+
+static void test_scene_json_loader_empty(TestCaseContext *ctx)
+{
+    EcsWorld world = {0};
+    ComponentTypeId tf_id = 0U;
+    ComponentTypeId sp_id = 0U;
+    EngineResult res = setup_test_ecs_world(ctx->allocator, &world, &tf_id, &sp_id);
+    TEST_CHECK_OK(ctx, res);
+
+    const char *empty_json = TEST_SCN_JSON_EMPTY_ENTITIES;
+    res = scene_json_loader_populate_ecs(&world, tf_id, sp_id, empty_json, strlen(empty_json));
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_SIZE_EQ(ctx, world.entity_pool.active_count, SCENE_JSON_ZERO_SZ);
+
+    ecs_world_cleanup(&world);
+}
+
+static void test_scene_json_loader_entities(TestCaseContext *ctx)
+{
+    EcsWorld world = {0};
+    ComponentTypeId tf_id = 0U;
+    ComponentTypeId sp_id = 0U;
+    EngineResult res = setup_test_ecs_world(ctx->allocator, &world, &tf_id, &sp_id);
+    TEST_CHECK_OK(ctx, res);
+
+    const char *sample_json = TEST_SCN_JSON_SAMPLE_ENTITIES;
+    res = scene_json_loader_populate_ecs(&world, tf_id, sp_id, sample_json, strlen(sample_json));
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_SIZE_EQ(ctx, world.entity_pool.active_count, TEST_SCN_JSON_EXPECTED_COUNT);
+
+    ecs_world_cleanup(&world);
+}
+
+static void test_scene_json_loader_vfs(TestCaseContext *ctx)
+{
+    EcsWorld world = {0};
+    ComponentTypeId tf_id = 0U;
+    ComponentTypeId sp_id = 0U;
+    EngineResult res = setup_test_ecs_world(ctx->allocator, &world, &tf_id, &sp_id);
+    TEST_CHECK_OK(ctx, res);
+
+    VfsContext vfs = {0};
+    res = vfs_context_create(ctx->allocator, &vfs);
+    TEST_CHECK_OK(ctx, res);
+
+    VfsBackendMock *mock = NULL;
+    res = vfs_backend_mock_create(ctx->allocator, false, &mock);
+    TEST_CHECK_OK(ctx, res);
+
+    res = vfs_context_mount(&vfs, string_view_from_cstr("memory"), 0U, vfs_backend_mock_as_backend(mock), true);
+    TEST_CHECK_OK(ctx, res);
+
+    const char *sample_json = TEST_SCN_JSON_SAMPLE_ENTITIES;
+    size_t sample_len = strlen(sample_json);
+    ByteSpan span = byte_span_from_parts((const uint8_t *)sample_json, sample_len);
+    res = vfs_context_write_atomic(&vfs, string_view_from_cstr(TEST_SCN_JSON_VFS_FILE_PATH), span);
+    TEST_CHECK_OK(ctx, res);
+
+    res = scene_json_loader_load_vfs(&world, tf_id, sp_id, &vfs, string_view_from_cstr(TEST_SCN_JSON_VFS_FILE_PATH), ctx->allocator);
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_SIZE_EQ(ctx, world.entity_pool.active_count, TEST_SCN_JSON_EXPECTED_COUNT);
+
+    engine_result_ignore(vfs_context_destroy(&vfs));
+    ecs_world_cleanup(&world);
+}
+
+static const TestCaseDesc JSON_LOADER_TEST_CASES[] = {
+    { TEST_CASE_SCN_JSON_INVALID_ARGS, test_scene_json_loader_invalid_args },
+    { TEST_CASE_SCN_JSON_EMPTY, test_scene_json_loader_empty },
+    { TEST_CASE_SCN_JSON_ENTITIES, test_scene_json_loader_entities },
+    { TEST_CASE_SCN_JSON_VFS, test_scene_json_loader_vfs }
+};
+
+void test_scene_json_loader_register_suite(TestRunner *runner)
+{
+    const TestSuiteDesc suite = {
+        .suite_name = TEST_SCENE_JSON_SUITE_NAME,
+        .cases = JSON_LOADER_TEST_CASES,
+        .case_count = (size_t)(sizeof(JSON_LOADER_TEST_CASES) / sizeof(JSON_LOADER_TEST_CASES[0]))
+    };
+    test_runner_register_suite(runner, &suite);
+}

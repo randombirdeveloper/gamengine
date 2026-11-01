@@ -23,7 +23,6 @@ add_dependencies(engine_host compliance_audit)
 target_link_libraries(engine_host
     PUBLIC
         engine_editor
-        engine_game
         engine_orchestration
         engine_platform_input_audio
         engine_scene

@@ -266,7 +266,6 @@ add_dependencies(engine_app compliance_audit)
 target_link_libraries(engine_app
     PRIVATE
         engine_editor
-        engine_game
         engine_orchestration
         engine_passes_2d
         engine_passes_3d

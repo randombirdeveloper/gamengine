@@ -36,7 +36,6 @@ target_include_directories(engine
 target_link_libraries(engine
     PUBLIC
         engine_editor
-        engine_game
         engine_orchestration
         engine_passes_2d
         engine_passes_3d

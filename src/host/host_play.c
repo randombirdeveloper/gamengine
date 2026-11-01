@@ -1,9 +1,5 @@
 #include "host/host_play.h"
 #include "core/core_defs.h"
-#include "core/string_view.h"
-#include "game/dungeon_game.h"
-#include "game/dungeon_scene_bridge.h"
-#include "game/dungeon_scene_bridge_defs.h"
 #include "math/transform3d.h"
 #include "physics/common/physics_ecs_bridge.h"
 #include "physics/physics_2d/collider_2d_component.h"
@@ -31,45 +27,6 @@ static void apply_ecs_player_input(EngineHost *host, EngineSubsystems *sub, floa
     engine_subsystems_step_2d_player(sub, move_x, move_y, jump, dt);
 }
 
-static void sync_dungeon_hero_to_ecs(EngineHost *host)
-{
-    DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(host);
-    EcsWorld *world = host_get_ecs_world(host);
-    EngineSubsystems *sub = host_get_subsystems(host);
-    if (dg == NULL || world == NULL || sub == NULL) {
-        return;
-    }
-    size_t cap = world->entity_pool.capacity;
-    Transform3D *fallback_tf = NULL;
-    for (size_t i = HOST_SZ_ZERO; i < cap; i += HOST_SZ_ONE) {
-        if (world->entity_pool.alive_flags[i] != ECS_FLAG_ALIVE) {
-            continue;
-        }
-        EntityId id = { .index = (uint32_t)i, .generation = world->entity_pool.generations[i] };
-        if (ecs_world_has(world, id, sub->camera_type)) {
-            continue;
-        }
-        Transform3D *tf = (Transform3D *)ecs_world_get_mut(world, id, sub->transform_type);
-        if (tf == NULL) {
-            continue;
-        }
-        if (fallback_tf == NULL) {
-            fallback_tf = tf;
-        }
-        const RigidBody2DComponent *rb = (const RigidBody2DComponent *)ecs_world_get(world, id, sub->rb2d_type);
-        if (rb != NULL) {
-            fallback_tf = tf;
-            if (rb->is_player) {
-                break;
-            }
-        }
-    }
-    if (fallback_tf != NULL) {
-        fallback_tf->position.x = dg->player.position.x - DUNGEON_SCENE_CENTER_X;
-        fallback_tf->position.y = DUNGEON_SCENE_CENTER_Y - dg->player.position.y;
-    }
-}
-
 void host_play_tick_simulation(EngineHost *host, float delta_time_seconds)
 {
     if (host == NULL || host_get_play_state(host) != HOST_PLAY_PLAYING) {
@@ -78,18 +35,13 @@ void host_play_tick_simulation(EngineHost *host, float delta_time_seconds)
     EngineSubsystems *sub = host_get_subsystems(host);
     EcsWorld *world = host_get_ecs_world(host);
     if (sub != NULL && world != NULL && sub->has_ecs) {
-        if (!host_is_dungeon_mode(host)) {
-            apply_ecs_player_input(host, sub, delta_time_seconds);
-            if (sub->has_world2d) {
-                engine_result_ignore(physics_ecs_bridge_step_2d(&sub->world2d, world, sub->transform_type, delta_time_seconds));
-            }
+        apply_ecs_player_input(host, sub, delta_time_seconds);
+        if (sub->has_world2d) {
+            engine_result_ignore(physics_ecs_bridge_step_2d(&sub->world2d, world, sub->transform_type, delta_time_seconds));
         }
         if (sub->has_world3d) {
             engine_result_ignore(physics_ecs_bridge_step_3d(&sub->world3d, world, sub->transform_type, delta_time_seconds));
         }
-    }
-    if (host_is_dungeon_mode(host)) {
-        sync_dungeon_hero_to_ecs(host);
     }
 }
 
@@ -97,17 +49,6 @@ EngineResult host_play_start(EngineHost *host)
 {
     if (host == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    if (host_is_dungeon_mode(host)) {
-        DungeonGame *dg = (DungeonGame *)host_get_dungeon_game(host);
-        EngineBootstrap *boot = host_get_bootstrap(host);
-        if (dg != NULL && boot != NULL && boot->allocator != NULL) {
-            dg->playthrough_seed += HOST_U64_ONE;
-            EngineResult s = dungeon_scene_bridge_load_vfs(dg, &boot->vfs, string_view_from_cstr(HOST_URI_AUTOSAVE_SCENE), boot->allocator);
-            if (s != ENGINE_RESULT_OK) {
-                engine_result_ignore(dungeon_scene_bridge_load_vfs(dg, &boot->vfs, string_view_from_cstr(HOST_URI_MAIN_SCENE), boot->allocator));
-            }
-        }
     }
     host_set_play_state(host, HOST_PLAY_PLAYING);
     return ENGINE_RESULT_OK;

@@ -77,6 +77,9 @@ target_sources(engine_test_runner PRIVATE
     tests/scene/test_scene_template_defs.h
     tests/scene/test_scene_template.h
     tests/scene/test_scene_template.c
+    tests/scene/test_scene_json_loader_defs.h
+    tests/scene/test_scene_json_loader.h
+    tests/scene/test_scene_json_loader.c
     tests/assets/test_asset_manifest_defs.h
     tests/assets/test_asset_manifest.h
     tests/assets/test_asset_manifest.c

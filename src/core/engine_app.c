@@ -13,7 +13,6 @@
 #include "core/time_accumulator.h"
 #include "ecs/ecs_transform_system.h"
 #include "editor/editor_overlay.h"
-#include "game/game_registry.h"
 #include "input/input_manager.h"
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
@@ -22,6 +21,7 @@
 #include "platform/backend_sdl3/sdl3_platform_backend.h"
 #include "platform/platform_window.h"
 #include "renderer/passes_2d/camera_controller_2d.h"
+#include "scene/scene_json_loader.h"
 
 struct EngineApp {
     Allocator *allocator;
@@ -40,7 +40,6 @@ struct EngineApp {
     EngineBootstrap bootstrap;
     EngineSubsystems subsystems;
     GameModuleRegistry game_modules;
-    GameRegistry *game_registry;
     EditorOverlay *editor_overlay;
     uint32_t *editor_pixels;
     uint32_t editor_px_w;
@@ -87,32 +86,18 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     if (status == ENGINE_RESULT_OK) { status = time_accumulator_init(&app->time_accum, &time_cfg); }
     if (status == ENGINE_RESULT_OK) { status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO); }
     if (status == ENGINE_RESULT_OK) { status = editor_overlay_create(allocator, win_cfg.width, win_cfg.height, &app->editor_overlay); }
-    if (status == ENGINE_RESULT_OK) {
-        GameRegistryContext g_ctx = {
-            allocator,
-            &app->window,
-            app->input_mgr,
-            &app->subsystems.ecs,
-            app->subsystems.transform_type,
-            app->subsystems.sprite_type,
-            &app->bootstrap.vfs,
-            (!app->is_headless && app->pacer.prev_ticks != U64_ZERO) ? app->pacer.prev_ticks : U64_ZERO,
-            app->is_headless,
-            app->audio_engine
-        };
-        status = game_registry_create(&g_ctx, &app->game_modules, &app->game_registry);
-    }
     return status;
 }
 
 static EngineResult load_startup_scene(EngineApp *app, int argc, char **argv)
 {
     const char *scene_arg = engine_bootstrap_get_arg_value(argc, argv, ENGINE_APP_FLAG_SCENE);
-    if (scene_arg != NULL && app->game_registry != NULL) {
-        bool is_dungeon = false;
-        return game_registry_load_scene(app->game_registry, string_view_from_cstr(scene_arg), &is_dungeon);
+    if (scene_arg != NULL) {
+        return scene_json_loader_load_vfs(
+            &app->subsystems.ecs, app->subsystems.transform_type, app->subsystems.sprite_type,
+            &app->bootstrap.vfs, string_view_from_cstr(scene_arg), app->allocator);
     }
-    if (!app->is_headless && app->game_registry != NULL) {
+    if (!app->is_headless) {
         StringView cfg_scene = string_view_empty();
         if (app->bootstrap.config_store != NULL) {
             engine_result_ignore(config_store_get_string(app->bootstrap.config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_INIT_SCENE), &cfg_scene));
@@ -120,19 +105,22 @@ static EngineResult load_startup_scene(EngineApp *app, int argc, char **argv)
         StringView uris[] = {
             string_view_from_cstr(ENGINE_APP_URI_MAIN_SCENE),
             string_view_from_cstr(ENGINE_APP_URI_AUTOSAVE_SCENE),
-            cfg_scene,
-            string_view_from_cstr(ENGINE_APP_URI_DUNGEON_SCENE)
+            cfg_scene
         };
         for (size_t i = INDEX_FIRST; i < sizeof(uris) / sizeof(uris[INDEX_FIRST]); i += INDEX_STEP) {
             if (uris[i].length_bytes == SIZE_ZERO) { continue; }
-            bool is_dungeon = false;
-            EngineResult s = game_registry_load_scene(app->game_registry, uris[i], &is_dungeon);
+            EngineResult s = scene_json_loader_load_vfs(
+                &app->subsystems.ecs, app->subsystems.transform_type, app->subsystems.sprite_type,
+                &app->bootstrap.vfs, uris[i], app->allocator);
             if (s == ENGINE_RESULT_OK || s == ENGINE_RESULT_ERR_OUT_OF_MEMORY) {
                 return s;
             }
         }
     }
-    return game_module_init_active(&app->game_modules);
+    if (game_module_get_active(&app->game_modules) != NULL) {
+        return game_module_init_active(&app->game_modules);
+    }
+    return ENGINE_RESULT_OK;
 }
 
 EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, EngineApp **out_app)
@@ -163,10 +151,6 @@ EngineResult engine_app_destroy(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Allocator *allocator = app->allocator;
-    if (app->game_registry != NULL) {
-        engine_result_ignore(game_registry_destroy(app->game_registry));
-        app->game_registry = NULL;
-    }
     if (app->editor_pixels != NULL) {
         engine_result_ignore(allocator_free(allocator, app->editor_pixels, (size_t)app->editor_px_w * (size_t)app->editor_px_h * sizeof(uint32_t)));
     }
@@ -197,8 +181,8 @@ static void process_frame_events(EngineApp *app)
         } else if (ev->type == PLATFORM_EVENT_WINDOW_RESIZED && ev->data.window.width > U32_ZERO && ev->data.window.height > U32_ZERO) {
             app->window.config.width = ev->data.window.width;
             app->window.config.height = ev->data.window.height;
-        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && !editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode) && app->game_registry != NULL) {
-            game_registry_handle_key_down(app->game_registry, (uint32_t)ev->data.key.scancode);
+        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN) {
+            engine_result_ignore(editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode));
         } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION && editor_overlay_is_active(app->editor_overlay)) {
             editor_overlay_handle_mouse_motion(app->editor_overlay, ev->data.mouse_motion.x, ev->data.mouse_motion.y);
         } else if ((ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN || ev->type == PLATFORM_EVENT_MOUSE_BUTTON_UP) && editor_overlay_is_active(app->editor_overlay)) {
@@ -230,8 +214,10 @@ EngineResult engine_app_run(EngineApp *app)
         audio_engine_update(app->audio_engine);
         if (editor_overlay_is_active(app->editor_overlay)) {
             present_custom_frame(app, true);
-        } else {
+        } else if (game_module_get_active(&app->game_modules) != NULL) {
             engine_result_ignore(game_module_render_active(&app->game_modules));
+        } else {
+            present_custom_frame(app, false);
         }
         engine_app_pacer_end_frame(&app->pacer, &app->window);
         if (!engine_app_pacer_is_running(&app->pacer)) { app->is_running = false; }
