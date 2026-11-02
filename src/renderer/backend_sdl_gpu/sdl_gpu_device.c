@@ -1,4 +1,5 @@
 #include "renderer/backend_sdl_gpu/sdl_gpu_device.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_readback.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_upload_ops.h"
 #include <string.h>
 #include "renderer/backend_sdl_gpu/sdl_gpu_cmd_executor.h"
@@ -131,6 +132,7 @@ static EngineResult sdl_rhi_wait_idle(void *state)
     if (dev->device != NULL && !SDL_WaitForGPUIdle(dev->device)) {
         return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
     }
+    if (!dev->lifecycle.is_frame_active) { sdl_gpu_retirement_flush_all(&dev->retirement, dev->device); }
     return ENGINE_RESULT_OK;
 }
 
@@ -139,7 +141,15 @@ static EngineResult sdl_rhi_get_supported_shader_formats(void *state, uint32_t *
     if (state == NULL || out_formats == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    SdlGpuDevice *device = state;
     *out_formats = RHI_SHADER_FORMAT_SPIRV | RHI_SHADER_FORMAT_DXIL | RHI_SHADER_FORMAT_MSL;
+    if (device->device != NULL) {
+        SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(device->device);
+        *out_formats = SDL_GPU_COUNT_ZERO;
+        if ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != SDL_GPU_COUNT_ZERO) { *out_formats |= RHI_SHADER_FORMAT_SPIRV; }
+        if ((formats & SDL_GPU_SHADERFORMAT_DXIL) != SDL_GPU_COUNT_ZERO) { *out_formats |= RHI_SHADER_FORMAT_DXIL; }
+        if ((formats & SDL_GPU_SHADERFORMAT_MSL) != SDL_GPU_COUNT_ZERO) { *out_formats |= RHI_SHADER_FORMAT_MSL; }
+    }
     return ENGINE_RESULT_OK;
 }
 
@@ -159,7 +169,7 @@ static const RhiDeviceVTable s_sdl_rhi_vtable = {
     .begin_frame = sdl_rhi_begin_frame, .get_frame_info = sdl_rhi_get_frame_info,
     .submit_command_list = sdl_rhi_submit_command_list, .end_frame = sdl_rhi_end_frame,
     .wait_idle = sdl_rhi_wait_idle, .get_supported_shader_formats = sdl_rhi_get_supported_shader_formats,
-    .destroy_device = sdl_rhi_destroy_device_stub
+    .destroy_device = sdl_rhi_destroy_device_stub, .read_texture = sdl_gpu_read_texture
 };
 
 EngineResult sdl_gpu_device_init(

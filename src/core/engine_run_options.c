@@ -55,9 +55,13 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
         } else if (strcmp(argument, ENGINE_RUN_FLAG_SECONDS) == I32_ZERO) {
             numeric = &options.duration_seconds;
             maximum = ENGINE_RUN_MAX_SECONDS;
+        } else if (strcmp(argument, ENGINE_RUN_FLAG_VARIANT) == I32_ZERO) {
+            numeric = &options.snapshot_variant;
+            maximum = UINT32_MAX;
         }
         bool telemetry = strcmp(argument, ENGINE_RUN_FLAG_TELEMETRY) == I32_ZERO;
-        if (numeric == NULL && !telemetry) {
+        bool snapshot = strcmp(argument, ENGINE_RUN_FLAG_SNAPSHOT) == I32_ZERO;
+        if (numeric == NULL && !telemetry && !snapshot) {
             continue;
         }
         argument_index += ENGINE_RUN_ARGUMENT_STEP;
@@ -70,16 +74,21 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
                 return status;
             }
         } else {
-            options.telemetry_uri = string_view_from_cstr(argv[argument_index]);
+            StringView uri = string_view_from_cstr(argv[argument_index]);
             VfsParsedUri path = {0};
-            if (vfs_path_parse_uri(options.telemetry_uri, &path) != ENGINE_RESULT_OK) {
+            if (vfs_path_parse_uri(uri, &path) != ENGINE_RESULT_OK) {
                 return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
             }
+            if (snapshot) { options.snapshot_uri = uri; }
+            else { options.telemetry_uri = uri; }
         }
     }
     if (!string_view_is_empty(options.telemetry_uri) && options.frame_limit == U32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (string_view_is_empty(options.snapshot_uri) && options.snapshot_variant != U32_ZERO) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (!string_view_is_empty(options.snapshot_uri) &&
+        (!string_view_is_empty(options.telemetry_uri) || options.benchmark)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     *out_options = options;
     return ENGINE_RESULT_OK;
 }

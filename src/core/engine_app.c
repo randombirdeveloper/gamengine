@@ -45,11 +45,14 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     engine_bootstrap_apply_app_config(&app->bootstrap, &time_cfg, &win_cfg);
     if (app->run_options.width != U32_ZERO) { win_cfg.width = app->run_options.width; }
     if (app->run_options.height != U32_ZERO) { win_cfg.height = app->run_options.height; }
+    win_cfg.hidden = !string_view_is_empty(app->run_options.snapshot_uri);
+    win_cfg.focusable = !app->run_options.benchmark;
     EngineResult status = engine_subsystems_init(&app->subsystems, allocator, NULL);
     if (status == ENGINE_RESULT_OK) { status = init_backends(app); }
     if (status == ENGINE_RESULT_OK) { status = platform_window_create(&app->platform_vt, app->platform_backend, &win_cfg, &app->window); }
     if (status == ENGINE_RESULT_OK) { status = audio_engine_create(allocator, &app->audio_vt, app->audio_backend, &audio_spec, &app->audio_engine); }
     if (status == ENGINE_RESULT_OK) { engine_bootstrap_apply_audio_config(&app->bootstrap, app->audio_engine); }
+    if (status == ENGINE_RESULT_OK && win_cfg.hidden) { audio_engine_set_bus_volume(app->audio_engine, AUDIO_BUS_MASTER, FLOAT_ZERO); }
     if (status == ENGINE_RESULT_OK) { status = engine_bootstrap_create_input(&app->bootstrap, allocator, app->is_headless, ENGINE_APP_CONFIG_URI_INPUT, &app->input_mgr); }
     if (status == ENGINE_RESULT_OK) {
         ClockSourceVTable clock_vt = {engine_clock_now_ticks, engine_clock_frequency};
@@ -152,6 +155,9 @@ static void process_frame_events(EngineApp *app)
 EngineResult engine_app_run(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (!string_view_is_empty(app->run_options.snapshot_uri)) {
+        return game_registry_save_snapshot(app->game_registry, app->run_options.snapshot_uri, app->run_options.snapshot_variant);
+    }
     uint32_t frames_run = U32_ZERO;
     engine_app_pacer_reset_reference(&app->pacer);
     uint64_t run_start = clock_source_now_ticks(&app->clock);

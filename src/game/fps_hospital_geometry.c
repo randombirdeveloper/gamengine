@@ -10,6 +10,21 @@ static AABB3 make_solid(float minimum_x, float maximum_x, float minimum_z, float
         vec3_create(maximum_x, height, maximum_z));
 }
 
+uint32_t fps_hospital_solid_door_index(const FpsHospital *hospital, AABB3 solid)
+{
+    if (hospital == NULL || fabsf(solid.min.y) > MATH_EPSILON_F32) { return FPS_HOSPITAL_DOOR_COUNT; }
+    Vec3 size = aabb3_extents(solid);
+    if (fabsf(size.x - FPS_DOORWAY_HALF_WIDTH * FPS_F32_TWO) > MATH_EPSILON_F32 &&
+        fabsf(size.z - FPS_DOORWAY_HALF_WIDTH * FPS_F32_TWO) > MATH_EPSILON_F32) { return FPS_HOSPITAL_DOOR_COUNT; }
+    Vec3 center = aabb3_center(solid);
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_DOOR_COUNT; index += FPS_U32_ONE) {
+        const FpsHospitalDoor *door = &hospital->doors[index];
+        if (!door->is_open && fabsf(center.x - door->position.x) <= MATH_EPSILON_F32 &&
+            fabsf(center.z - door->position.z) <= MATH_EPSILON_F32) { return index; }
+    }
+    return FPS_HOSPITAL_DOOR_COUNT;
+}
+
 static void add_wall(
     AABB3 *solids, size_t *count, bool along_x, float plane,
     float minimum, float maximum, float height)

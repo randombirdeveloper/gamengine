@@ -50,6 +50,8 @@ static EngineResult sdl3_vtable_create_window(void *user_data, const PlatformWin
     if (config->resizable) { flags |= SDL_WINDOW_RESIZABLE; }
     if (config->high_dpi) { flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY; }
     if (config->fullscreen) { flags |= SDL_WINDOW_FULLSCREEN; }
+    if (config->hidden) { flags |= SDL_WINDOW_HIDDEN; }
+    if (!config->focusable) { flags |= SDL_WINDOW_NOT_FOCUSABLE; }
     title = (config->title_utf8[INDEX_FIRST] != CHAR_NULL_TERMINATOR) ? config->title_utf8 : PLATFORM_WINDOW_DEFAULT_TITLE;
     b->sdl_window = SDL_CreateWindow(title, (int)config->width, (int)config->height, flags);
     if (b->sdl_window == NULL) { return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE; }

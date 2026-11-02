@@ -1,0 +1,30 @@
+{
+  "assets": [
+    {
+      "source": "Ak47.blend",
+      "file": "fps_ak47.obj",
+      "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
+      "objects": ["Cube", "Cube.001", "Cube.002", "Cube.003", "Cube.004", "Cube.005", "Cube.006", "Cylinder", "Sphere", "Sphere.001", "Sphere.002", "Sphere.003", "Sphere.004", "Sphere.005", "Sphere.006"]
+    },
+    {
+      "source": "FPS_Starter_Pack_Free/FPS_pack_free.blend",
+      "file": "fps_p90.obj",
+      "root": "P90_rig",
+      "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
+      "objects": ["Body", "front", "Mag", "scope"]
+    },
+    {
+      "source": "FPS_Starter_Pack_Free/FPS_pack_free.blend",
+      "file": "fps_glock.obj",
+      "root": "Glock_Rig",
+      "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
+      "objects": ["glock_LP_export", "glock_mag_LP_export"]
+    },
+    {
+      "source": "blendswap_knife.blend",
+      "file": "fps_knife.obj",
+      "basis": [[0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]],
+      "objects": ["BLADE_LOW", "GRIP_LOW"]
+    }
+  ]
+}

@@ -116,8 +116,8 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
 
         if (inp->current_keys[PLATFORM_SCANCODE_LEFT]) { yaw_delta -= FPS_MODULE_KEY_TURN_SPEED * delta_time; }
         if (inp->current_keys[PLATFORM_SCANCODE_RIGHT]) { yaw_delta += FPS_MODULE_KEY_TURN_SPEED * delta_time; }
-        if (inp->current_keys[PLATFORM_SCANCODE_UP]) { pitch_delta += FPS_MODULE_KEY_TURN_SPEED * delta_time; }
-        if (inp->current_keys[PLATFORM_SCANCODE_DOWN]) { pitch_delta -= FPS_MODULE_KEY_TURN_SPEED * delta_time; }
+        if (inp->current_keys[PLATFORM_SCANCODE_UP]) { pitch_delta -= FPS_MODULE_KEY_TURN_SPEED * delta_time; }
+        if (inp->current_keys[PLATFORM_SCANCODE_DOWN]) { pitch_delta += FPS_MODULE_KEY_TURN_SPEED * delta_time; }
 
         yaw_delta += inp->mouse_dx * FPS_MODULE_MOUSE_SENSITIVITY;
         pitch_delta += inp->mouse_dy * FPS_MODULE_MOUSE_SENSITIVITY;

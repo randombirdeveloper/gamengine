@@ -1,0 +1,54 @@
+#include "game/fps_gpu_frame.h"
+#include <string.h>
+#include "game/fps_gpu_draw.h"
+#include "game/fps_view_hud.h"
+static EngineResult begin_pass(FpsGpuView *view, RhiTextureHandle target, bool clear_color, bool depth)
+{
+    RhiRenderPassDesc desc = {0};
+    desc.color_attachment_count = U32_ONE;
+    desc.color_attachments[INDEX_FIRST].texture = target;
+    desc.color_attachments[INDEX_FIRST].load_op = clear_color ? RHI_LOAD_OP_CLEAR : RHI_LOAD_OP_LOAD;
+    desc.color_attachments[INDEX_FIRST].store_op = RHI_STORE_OP_STORE;
+    desc.has_depth_stencil = depth;
+    desc.depth_stencil_attachment.texture = view->depth;
+    desc.depth_stencil_attachment.load_op = RHI_LOAD_OP_CLEAR;
+    desc.depth_stencil_attachment.store_op = RHI_STORE_OP_STORE;
+    desc.depth_stencil_attachment.clear_depth = FPS_F32_ONE;
+    EngineResult status = rhi_cmd_begin_render_pass(&view->commands, &desc);
+    RhiViewport viewport = {FPS_F32_ZERO, FPS_F32_ZERO, (float)view->width, (float)view->height, FPS_F32_ZERO, FPS_F32_ONE};
+    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_set_viewport(&view->commands, &viewport); }
+    if (status == ENGINE_RESULT_OK && depth) { status = rhi_cmd_bind_pipeline(&view->commands, view->pipeline); }
+    return status;
+}
+
+EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsGame *game, RhiTextureHandle target)
+{
+    if (view == NULL || game == NULL || !rhi_texture_handle_is_valid(target)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    rhi_cmd_list_reset(&view->commands);
+    EngineResult status = begin_pass(view, target, true, true);
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_world(view, game); }
+    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
+    if (status == ENGINE_RESULT_OK) { status = begin_pass(view, target, false, true); }
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_weapon(view, game); }
+    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
+    if (status == ENGINE_RESULT_OK) { status = begin_pass(view, target, false, false); }
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_hud(view, game); }
+    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
+    return status;
+}
+
+EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsGame *game)
+{
+    if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT ||
+        view->hud_pixels == NULL || view->width == U32_ZERO || view->height == U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    memset(view->hud_pixels, BYTE_ZERO, (size_t)view->width * view->height * sizeof(uint32_t));
+    fps_view_hud_draw_crosshair(view->hud_pixels, view->width, view->height, false);
+    fps_view_hud_draw_status(view->hud_pixels, view->width, view->height,
+        &game->player, &game->weapons, game->score, game->kill_count);
+    fps_view_hud_draw_banner(view->hud_pixels, view->width, view->height, game->is_victory, game->is_game_over);
+    if (game->is_paused) { fps_view_hud_draw_pause_menu(view->hud_pixels, view->width, view->height); }
+    return rhi_device_update_texture(view->device, view->hud, U32_ZERO, U32_ZERO, U32_ZERO, U32_ZERO,
+        view->width, view->height, view->hud_pixels, (size_t)view->width * sizeof(uint32_t));
+}

@@ -1,0 +1,7 @@
+#ifndef TEST_GAME_FPS_GPU_SNAPSHOT_DEFS_H
+#define TEST_GAME_FPS_GPU_SNAPSHOT_DEFS_H
+#define TEST_FPS_GPU_FRAME_SUITE "fps_gpu_frame"
+#define TEST_FPS_GPU_FRAME_CASE "shared_window_and_offscreen_commands"
+#define TEST_FPS_GPU_SNAPSHOT_SUITE "fps_gpu_snapshot"
+#define TEST_FPS_GPU_SNAPSHOT_CASE "offscreen_texture_readback_and_vfs_export"
+#endif

@@ -50,6 +50,8 @@ add_executable(engine_test_runner
     tests/debug/test_frame_telemetry_defs.h
     tests/debug/test_frame_telemetry.h
     tests/debug/test_frame_telemetry.c
+    tests/debug/test_frame_snapshot.h
+    tests/debug/test_frame_snapshot.c
     src/core/engine_app_pacer_defs.h
     src/core/engine_app_pacer.h
     src/core/engine_app_pacer.c

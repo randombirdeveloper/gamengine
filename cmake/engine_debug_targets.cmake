@@ -1,4 +1,7 @@
 add_library(engine_debug STATIC
+    src/debug/frame_snapshot.h
+    src/debug/frame_snapshot.c
+    src/debug/frame_snapshot_defs.h
     src/debug/frame_telemetry_defs.h
     src/debug/frame_telemetry.h
     src/debug/frame_telemetry.c

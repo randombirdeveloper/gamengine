@@ -24,6 +24,7 @@ typedef struct RhiDeviceVTable {
     EngineResult (*wait_idle)(void *state);
     EngineResult (*get_supported_shader_formats)(void *state, uint32_t *out_formats);
     EngineResult (*destroy_device)(void *state);
+    EngineResult (*read_texture)(void *state, RhiTextureHandle handle, void *out_pixels, size_t capacity_bytes);
 } RhiDeviceVTable;
 
 typedef struct RhiDevice {

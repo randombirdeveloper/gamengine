@@ -1,4 +1,8 @@
 add_library(engine_game STATIC
+    src/game/fps_gpu_frame.h
+    src/game/fps_gpu_frame.c
+    src/game/fps_gpu_snapshot.h
+    src/game/fps_gpu_snapshot.c
     src/game/fps_game_interpolation.h
     src/game/fps_game_interpolation.c
     src/game/fps_hospital_props.h
@@ -162,6 +166,7 @@ target_include_directories(engine_game
 
 target_link_libraries(engine_game
     PUBLIC
+        engine_debug
         engine_passes_3d
         engine_sw3d
         engine_passes_2d

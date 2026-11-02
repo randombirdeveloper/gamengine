@@ -1,0 +1,75 @@
+{
+    "timestampUtc":  "2026-11-02T21:40:35.2471694+00:00",
+    "commit":  "6e4e44c",
+    "workingTreeDirty":  true,
+    "preset":  "ninja-release",
+    "scene":  "fps_shooter_polygon.scene",
+    "scenario":  "spawn_rotation",
+    "renderPath":  "SDL_GPU mesh rendering with real window presentation",
+    "resolution":  "1920x1080",
+    "warmupSeconds":  10,
+    "measureSeconds":  60,
+    "adapters":  [
+                     {
+                         "Name":  "NVIDIA GeForce RTX 4050 Laptop GPU",
+                         "DriverVersion":  "32.0.16.2101"
+                     },
+                     {
+                         "Name":  "Intel(R) UHD Graphics",
+                         "DriverVersion":  "31.0.101.4255"
+                     }
+                 ],
+    "runs":  [
+                 {
+                     "iteration":  1,
+                     "sampleFile":  "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_458b108f082f4e90ad1388c19f371a58_1.csv",
+                     "measuredFrames":  8590,
+                     "measuredSeconds":  59.999361500000141,
+                     "averageFps":  143.16819021482385,
+                     "averageFrameMs":  6.984791792782322,
+                     "p50FrameMs":  6.942,
+                     "p95FrameMs":  7.3284,
+                     "p99FrameMs":  8.2718,
+                     "worstFrameMs":  14.5513,
+                     "framesOver50Ms":  0,
+                     "averageWorkIncludingPresentMs":  6.9842900698486705,
+                     "gpuTimeMs":  null,
+                     "drawCalls":  null,
+                     "osHeapAllocations":  null
+                 },
+                 {
+                     "iteration":  2,
+                     "sampleFile":  "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_458b108f082f4e90ad1388c19f371a58_2.csv",
+                     "measuredFrames":  8603,
+                     "measuredSeconds":  60.00079089999992,
+                     "averageFps":  143.38144332694142,
+                     "averageFrameMs":  6.9744032198070345,
+                     "p50FrameMs":  6.9436,
+                     "p95FrameMs":  7.3041,
+                     "p99FrameMs":  7.8385,
+                     "worstFrameMs":  17.0453,
+                     "framesOver50Ms":  0,
+                     "averageWorkIncludingPresentMs":  6.9739607346274584,
+                     "gpuTimeMs":  null,
+                     "drawCalls":  null,
+                     "osHeapAllocations":  null
+                 },
+                 {
+                     "iteration":  3,
+                     "sampleFile":  "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_458b108f082f4e90ad1388c19f371a58_3.csv",
+                     "measuredFrames":  8600,
+                     "measuredSeconds":  60.004608799999851,
+                     "averageFps":  143.32232426786558,
+                     "averageFrameMs":  6.9772800930232384,
+                     "p50FrameMs":  6.9441,
+                     "p95FrameMs":  7.3226,
+                     "p99FrameMs":  7.9843,
+                     "worstFrameMs":  16.9686,
+                     "framesOver50Ms":  0,
+                     "averageWorkIncludingPresentMs":  6.9768840116278943,
+                     "gpuTimeMs":  null,
+                     "drawCalls":  null,
+                     "osHeapAllocations":  null
+                 }
+             ]
+}

@@ -27,9 +27,23 @@ static void test_options(TestCaseContext *context)
     TEST_CHECK_U32_EQ(context, options.frame_limit, U32_ZERO);
 }
 
+static void test_snapshots(TestCaseContext *context)
+{
+    EngineRunOptions options = {0};
+    char *arguments[] = {TEST_RUN_OPTIONS_PROGRAM, ENGINE_RUN_FLAG_SNAPSHOT, TEST_RUN_OPTIONS_SNAPSHOT_URI,
+        ENGINE_RUN_FLAG_VARIANT, TEST_RUN_OPTIONS_VARIANT};
+    TEST_CHECK_OK(context, engine_run_options_parse(TEST_RUN_OPTIONS_SNAPSHOT_ARGC, arguments, &options));
+    TEST_CHECK_U32_EQ(context, options.snapshot_variant, TEST_RUN_OPTIONS_EXPECTED_VARIANT);
+    TEST_CHECK_TRUE(context, string_view_equals(options.snapshot_uri, string_view_from_cstr(TEST_RUN_OPTIONS_SNAPSHOT_URI)));
+    arguments[INDEX_SECOND + INDEX_STEP] = TEST_RUN_OPTIONS_TRAVERSAL_URI;
+    TEST_CHECK_RESULT(context, engine_run_options_parse(TEST_RUN_OPTIONS_SNAPSHOT_ARGC, arguments, &options), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    char *missing_snapshot[] = {TEST_RUN_OPTIONS_PROGRAM, ENGINE_RUN_FLAG_VARIANT, TEST_RUN_OPTIONS_VARIANT};
+    TEST_CHECK_RESULT(context, engine_run_options_parse(TEST_RUN_OPTIONS_ONLY_VARIANT_ARGC, missing_snapshot, &options), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
 void test_engine_run_options_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_RUN_OPTIONS_CASE, test_options}};
+    static const TestCaseDesc cases[] = {{TEST_RUN_OPTIONS_CASE, test_options}, {TEST_RUN_OPTIONS_SNAPSHOT_CASE, test_snapshots}};
     TestSuiteDesc suite = {TEST_RUN_OPTIONS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

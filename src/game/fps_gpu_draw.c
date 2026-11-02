@@ -48,7 +48,8 @@ static Mat4 camera_matrix(const FpsPlayer *player, float aspect, const FpsRender
 
 EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsGame *game)
 {
-    if (view == NULL || game == NULL || view->height == U32_ZERO) {
+    if (view == NULL || game == NULL || view->height == U32_ZERO || view->width == U32_ZERO ||
+        game->monster_count > FPS_MONSTER_MAX_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     view->view_projection = camera_matrix(&game->player, (float)view->width / (float)view->height, &view->settings);
@@ -63,6 +64,10 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsGame *game)
             if (!frustum_contains_aabb(&frustum, solids[solid_index])) { continue; }
             Mat4 model = mat4_from_trs(aabb3_center(solids[solid_index]), quat_identity(), aabb3_extents(solids[solid_index]));
             uint32_t color = solid_index < FPS_HOSPITAL_WALL_START ? FPS_VIEW_COLOR_FLOOR_A : FPS_VIEW_COLOR_WALL_BASE;
+            uint32_t door = fps_hospital_solid_door_index(&game->hospital, solids[solid_index]);
+            if (door < FPS_HOSPITAL_DOOR_COUNT) {
+                color = game->hospital.doors[door].is_locked ? FPS_GPU_LOCKED_DOOR_COLOR : FPS_GPU_DOOR_COLOR;
+            }
             status = draw_mesh(view, FPS_GPU_CUBE_SLOT, model, color);
             if (status != ENGINE_RESULT_OK) { return status; }
         }
@@ -115,7 +120,7 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsGame *game)
         movement.y = fabsf(cosf(game->elapsed_seconds * motion.x)) * motion.y;
     }
     eye = vec3_add(eye, quat_rotate_vec3(camera_rotation, movement));
-    EngineResult status = draw_mesh(view, FPS_GPU_ARMS_SLOT,
+    EngineResult status = draw_mesh(view, FPS_GPU_ARMS_SLOT + game->weapons.active_slot,
         mat4_from_trs(eye, weapon_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE)), FPS_GPU_ARMS_COLOR);
     if (status != ENGINE_RESULT_OK) { return status; }
     Vec3 position = vec3_add(eye, quat_rotate_vec3(weapon_rotation, profile->offset));

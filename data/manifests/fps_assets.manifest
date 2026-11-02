@@ -4,27 +4,43 @@ uri = "@assets://models/monster_zombie.obj"
 
 [asset.fps_ak47]
 type = "raw_binary"
-uri = "@assets://models/ak47.obj"
+uri = "@assets://models/fps_ak47.obj"
 
 [asset.fps_p90]
 type = "raw_binary"
-uri = "@assets://models/p90_smg.obj"
+uri = "@assets://models/fps_p90.obj"
 
 [asset.fps_glock]
 type = "raw_binary"
-uri = "@assets://models/glock_pistol.obj"
+uri = "@assets://models/fps_glock.obj"
 
 [asset.fps_knife]
 type = "raw_binary"
-uri = "@assets://models/combat_knife.obj"
+uri = "@assets://models/fps_knife.obj"
 
 [asset.fps_shotgun]
 type = "raw_binary"
 uri = "@assets://models/spas12_shotgun.obj"
 
-[asset.fps_arms]
+[asset.fps_arms_ak47]
 type = "raw_binary"
-uri = "@assets://models/fps_arms_grip.obj"
+uri = "@assets://models/fps_arms_ak47.obj"
+
+[asset.fps_arms_p90]
+type = "raw_binary"
+uri = "@assets://models/fps_arms_p90.obj"
+
+[asset.fps_arms_glock]
+type = "raw_binary"
+uri = "@assets://models/fps_arms_glock.obj"
+
+[asset.fps_arms_knife]
+type = "raw_binary"
+uri = "@assets://models/fps_arms_knife.obj"
+
+[asset.fps_arms_shotgun]
+type = "raw_binary"
+uri = "@assets://models/fps_arms_shotgun.obj"
 
 [asset.fps_gurney]
 type = "raw_binary"

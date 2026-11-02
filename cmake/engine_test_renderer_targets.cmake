@@ -1,4 +1,10 @@
 target_sources(engine_test_runner PRIVATE
+    tests/renderer/rhi/test_rhi_readback.h
+    tests/renderer/rhi/test_rhi_readback.c
+    tests/renderer/backend_mock_rhi/test_mock_rhi_texture_io.h
+    tests/renderer/backend_mock_rhi/test_mock_rhi_texture_io.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_readback.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_readback.c
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ops_defs.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ops.h
     tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ops.c

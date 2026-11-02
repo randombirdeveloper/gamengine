@@ -1,4 +1,5 @@
 #include "test_suites_foundation.h"
+#include "debug/test_frame_snapshot.h"
 #include "containers/test_dense_array.h"
 #include "containers/test_handle.h"
 #include "containers/test_hash_table.h"
@@ -45,6 +46,7 @@
 
 void test_suites_foundation_register(TestRunner *runner)
 {
+    test_frame_snapshot_register_suite(runner);
     test_engine_result_register_suite(runner);
     test_string_view_register_suite(runner);
     test_hash_fnv1a_register_suite(runner);

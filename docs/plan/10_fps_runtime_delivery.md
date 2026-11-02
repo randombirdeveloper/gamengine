@@ -31,6 +31,11 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - `data/shaders/fps_hud.*.glsl`: HUD dokusunu alfa ile birleştirir.
 - `data/shaders/spirv`: derleyici bulunmayan kurulumlar için önceden derlenmiş shader dosyalarıdır.
 - SDL'nin koordinat dönüşümüne eklenen fazladan Y çevirme kaldırılmıştır.
+- `fps_gpu_frame.c`: pencereli çizim ve offscreen doğrulama için aynı geçiş kayıt işlevlerini kullanır.
+- `rhi_readback.c`, `sdl_gpu_readback.c` ve `mock_rhi_texture_io.c`: kapasite/handle kontrolleri ve fence beklemesiyle doku verisini CPU'ya alır.
+- `fps_gpu_snapshot.c` ve `debug/frame_snapshot.c`: gizli pencerede GPU görüntüsü üretip VFS üzerinden BMP kaydeder.
+- `--snapshot @user://image.bmp --variant 1 --width 1280 --height 720` normal sahne döngüsünü açmadan görüntü alır.
+- Snapshot modu ses çıkışını kapatır; benchmark penceresi kullanıcı girdisi odağını almaz.
 - VSync seçimi gerçek swapchain sunum moduna iletilir.
 - Bu yol henüz PBR, gölge haritası veya FXAA içermez.
 
@@ -73,15 +78,19 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - `data/manifests/fps_assets.manifest`: GPU modellerinin mantıksal varlık kimliklerini ve VFS adreslerini içerir.
 - `src/game/fps_gpu_mesh_assets.c`: manifest ve AssetRegistry tanıtıcıları üzerinden modelleri alır ve simetrik bırakır.
 - Kollar ve hastane eşyaları ortak kamera/fiziksel ölçeklerini korur; bağımsız otomatik normalizasyondan geçirilmez.
+- `scripts/prepare_fps_weapons.py` ve `fps_weapons_import.json`: AK-47, P90, Glock ve bıçağı bütün tanımlı bileşenleriyle tekrar çıkarır.
+- Eski rig'lerde Blender 5.2 ile farklı sonuç görüldüğü için teslim edilen silah/kol geometrileri Blender 2.79 ile hazırlanmıştır.
 - `scripts/prepare_fps_arms.py`: kaynak armature kontrol noktalarından kamera uzayında bir kavrama pozu üretir.
 - `data/manifests/fps_arms_import.json`: kol pozu, koordinat tabanı ve ölçek profilidir.
+- Beş silah için ayrı kavrama pozları kullanılır; bıçak pozunda destek kolu aşağı alınır.
+- Namlu yönleri ve kamera ölçekleri gerçek GPU görüntüleri üzerinden düzeltilmiştir.
 - `scripts/prepare_hospital_assets.py`: Blender 2.79 ile eski hastane kaynağından seçili mesh'leri güvenli olarak çıkarır.
 - `data/manifests/fps_hospital_import.json`: sedye ve otomat nesnelerinin kimliklerini ve fiziksel ölçeklerini belirtir.
 - Hastane kaynağı masaüstündeki dosya ve ZIP içinde aynı SHA-256 değerine sahiptir; özgün dosyalar değiştirilmemiştir.
 - `src/game/fps_hospital_props.c`: mobilyaların dünya dönüşümünü ve çarpışma sınırlarını ortak hesaplar.
 - Kaynak hash'leri, değişiklikler ve araç sürümleri provenance JSON dosyalarındadır.
 - Kaynak lisans bildirimleri `data/licenses` altındadır; hastane arşivindeki fan-art/ticari kullanım sınırlaması korunur.
-- Kollar şu anda statik kavrama mesh'idir; runtime skeletal skinning henüz uygulanmamıştır.
+- Kollar şu anda silaha göre seçilen statik kavrama mesh'leridir; runtime skeletal skinning henüz uygulanmamıştır.
 
 ### Editör ve dağıtım
 
@@ -110,8 +119,11 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - GPU timestamp, draw-call ve OS-heap ölçümü eklenmeden bunlar raporda `null` kalır.
 - Ön ölçüm: 1080p, 10 saniye ısınma, üç ayrı 60 saniye; ortalama 139.48/140.62/141.47 FPS.
 - Ön ölçüm p99: 13.85/12.99/11.83 ms; üçünde de 50 ms üzeri kare sıfırdır.
+- Tam modeller ve mobilyalarla tekrar: 143.17/143.38/143.32 FPS; p99 8.27/7.84/7.98 ms; 50 ms üzeri kare sıfır.
+- İkinci ölçüm kaydı: `docs/validation/fps_gpu_1080p_2026-11-03.json`; ölçüm sırasında çalışma ağacı değişiklikleri henüz commit edilmemiştir.
 - Bu ölçüm başlangıç odasında dönüş senaryosudur; bütün bölümün performans kabulü değildir.
-- Mobilya ve interpolasyon sonrasındaki son paket ayrıca yeniden ölçülmelidir.
+- `scripts/validate_fps_visuals.ps1`: beş silahı üç çözünürlükte gizli GPU yolunda üretir; BMP boyutunu, başlığını ve varyant ayrımını doğrular.
+- 640x360, 1280x720 ve 1920x1080 için 15 GPU görüntüsü başarıyla oluşturulmuştur; bu test sanatsal doğruluğun tamamını otomatik kanıtlamaz.
 
 ## Nihai kapsam için kalan teknik işler
 
@@ -127,7 +139,7 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 10. Bütün FPS HUD metinlerini ve etkileşim ipuçlarını EN/TR kataloglarına geçir; çizim fontunun Türkçe karakter desteğini doğrula.
 11. Sesleri 3B kaynaklara, mesafe düşümüne ve duvar arkasında zayıflamaya bağla; reload/fire seslerini animasyon olaylarıyla eşleştir.
 12. Kare başına heap tahsisini ve GPU sürelerini gerçekten ölç; zaman bütçelerini otomatik kabul kapısına bağla.
-13. Görsel testleri farklı uygulama pencerelerinden etkilenmeyen GPU readback/offscreen yolu ile üret.
+13. Tamamlanan GPU readback/offscreen yoluna referans görüntü karşılaştırmaları ve otomatik geometri/örtüşme kontrolleri ekle.
 14. Tüm silahlar, dar pencere, DPI, minimize/restore, odak kaybı, uzun ateş/reload, bölüm bitirme ve uzun süre çalışma matrisini tamamla.
 15. Bölüm rotası, çatışma, bütün düşmanlar ve düşük/orta/yüksek donanım için tekrarlanabilir performans kayıtları al.
 

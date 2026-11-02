@@ -1,4 +1,6 @@
 add_library(engine_rhi STATIC
+    src/renderer/rhi/rhi_readback.h
+    src/renderer/rhi/rhi_readback.c
     src/renderer/rhi/rhi_uniforms.h
     src/renderer/rhi/rhi_uniforms.c
     src/renderer/rhi/rhi_defs.h
@@ -20,6 +22,8 @@ target_link_libraries(engine_rhi
 )
 
 add_library(engine_backend_mock_rhi STATIC
+    src/renderer/backend_mock_rhi/mock_rhi_texture_io.h
+    src/renderer/backend_mock_rhi/mock_rhi_texture_io.c
     src/renderer/backend_mock_rhi/mock_rhi_defs.h
     src/renderer/backend_mock_rhi/mock_rhi_resources.h
     src/renderer/backend_mock_rhi/mock_rhi_resources.c
@@ -40,6 +44,8 @@ target_link_libraries(engine_backend_mock_rhi
 )
 
 add_library(engine_backend_sdl_gpu STATIC
+    src/renderer/backend_sdl_gpu/sdl_gpu_readback.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_readback.c
     src/renderer/backend_sdl_gpu/sdl_gpu_upload_ops.h
     src/renderer/backend_sdl_gpu/sdl_gpu_upload_ops.c
     src/renderer/backend_sdl_gpu/sdl_gpu_framebuffer_defs.h

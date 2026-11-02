@@ -1,0 +1,85 @@
+{
+    "blender":  "2.79 (sub 0)",
+    "profile_sha256":  "1ca22bc2fcad9df70db34bb9120b5336593dddf4114b3d8b24b98c3054e740ac",
+    "assets":  [
+                   {
+                       "triangles":  4966,
+                       "source_sha256":  "8f0413f35a764ff1375f555f57cc8f2b36aacfafb81af5c4958feb39cee40f4f",
+                       "source":  "Ak47.blend",
+                       "vertices":  2511,
+                       "components":  [
+                                          "Cube",
+                                          "Cube.001",
+                                          "Cube.002",
+                                          "Cube.003",
+                                          "Cube.004",
+                                          "Cube.005",
+                                          "Cube.006",
+                                          "Cylinder",
+                                          "Sphere",
+                                          "Sphere.001",
+                                          "Sphere.002",
+                                          "Sphere.003",
+                                          "Sphere.004",
+                                          "Sphere.005",
+                                          "Sphere.006"
+                                      ],
+                       "dimensions":  [
+                                          0.38833925127983093,
+                                          2.838558077812195,
+                                          9.667359828948975
+                                      ],
+                       "file":  "fps_ak47.obj"
+                   },
+                   {
+                       "triangles":  12685,
+                       "source_sha256":  "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db",
+                       "source":  "FPS_pack_free.blend",
+                       "vertices":  6620,
+                       "components":  [
+                                          "Body",
+                                          "front",
+                                          "Mag",
+                                          "scope"
+                                      ],
+                       "dimensions":  [
+                                          0.5742912292480469,
+                                          2.79073503613472,
+                                          5.420604228973389
+                                      ],
+                       "file":  "fps_p90.obj"
+                   },
+                   {
+                       "triangles":  5819,
+                       "source_sha256":  "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db",
+                       "source":  "FPS_pack_free.blend",
+                       "vertices":  3197,
+                       "components":  [
+                                          "glock_LP_export",
+                                          "glock_mag_LP_export"
+                                      ],
+                       "dimensions":  [
+                                          0.3719804584980011,
+                                          1.3076251447200775,
+                                          1.9324384331703186
+                                      ],
+                       "file":  "fps_glock.obj"
+                   },
+                   {
+                       "triangles":  2474,
+                       "source_sha256":  "4b0c65f63ad38c3f886f776faa36d3aa4856d4d692d1183b31bad057e467521a",
+                       "source":  "blendswap_knife.blend",
+                       "vertices":  1350,
+                       "components":  [
+                                          "BLADE_LOW",
+                                          "GRIP_LOW"
+                                      ],
+                       "dimensions":  [
+                                          0.8271529972553253,
+                                          2.327739119529724,
+                                          9.440781593322754
+                                      ],
+                       "file":  "fps_knife.obj"
+                   }
+               ]
+}

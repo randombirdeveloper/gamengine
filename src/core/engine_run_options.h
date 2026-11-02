@@ -11,6 +11,8 @@ typedef struct EngineRunOptions {
     uint32_t height;
     uint32_t duration_seconds;
     StringView telemetry_uri;
+    StringView snapshot_uri;
+    uint32_t snapshot_variant;
     bool benchmark;
 } EngineRunOptions;
 

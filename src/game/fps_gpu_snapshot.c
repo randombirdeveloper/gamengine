@@ -1,0 +1,41 @@
+#include "game/fps_gpu_snapshot.h"
+#include "debug/frame_snapshot.h"
+#include "game/fps_gpu_assets.h"
+#include "game/fps_gpu_frame.h"
+#include "game/fps_game_module_types.h"
+#include "renderer/rhi/rhi_readback.h"
+
+EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsGame *game, VfsContext *vfs,
+    StringView uri, uint32_t width, uint32_t height)
+{
+    if (view == NULL || game == NULL || vfs == NULL || string_view_is_empty(uri)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    RhiFrameInfo active_frame = {0};
+    if (rhi_device_get_frame_info(view->device, &active_frame) == ENGINE_RESULT_OK) { return ENGINE_RESULT_ERR_CORRUPT_STATE; }
+    EngineResult status = fps_gpu_assets_resize(view, width, height);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    RhiTextureDesc desc = {RHI_TEXTURE_DIMENSION_2D, RHI_TEXTURE_FORMAT_BGRA8_UNORM, width, height,
+        U32_ONE, U32_ONE, U32_ONE, RHI_TEXTURE_USAGE_COLOR_TARGET | RHI_TEXTURE_USAGE_SAMPLING};
+    RhiTextureHandle target = RHI_TEXTURE_HANDLE_INVALID;
+    status = rhi_device_create_texture(view->device, &desc, &target);
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_frame_prepare_hud(view, game); }
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_frame_record(view, game, target); }
+    if (status == ENGINE_RESULT_OK) { status = rhi_device_submit_command_list(view->device, &view->commands); }
+    size_t bytes = (size_t)width * height * sizeof(uint32_t);
+    if (status == ENGINE_RESULT_OK) { status = rhi_device_read_texture(view->device, target, view->hud_pixels, bytes); }
+    if (status == ENGINE_RESULT_OK) {
+        status = frame_snapshot_save_bgra(view->allocator, vfs, uri, width, height, view->hud_pixels, bytes);
+    }
+    engine_result_ignore(rhi_device_wait_idle(view->device));
+    if (rhi_texture_handle_is_valid(target)) { engine_result_ignore(rhi_device_destroy_texture(view->device, target)); }
+    return status;
+}
+
+EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri, uint32_t variant)
+{
+    if (module == NULL || module->gpu_view == NULL || module->game == NULL || module->window == NULL ||
+        module->vfs == NULL || variant > FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    module->render_game = *module->game;
+    if (variant != U32_ZERO) { module->render_game.weapons.active_slot = variant - U32_ONE; }
+    return fps_gpu_snapshot_save(module->gpu_view, &module->render_game, module->vfs, uri,
+        module->window->config.width, module->window->config.height);
+}

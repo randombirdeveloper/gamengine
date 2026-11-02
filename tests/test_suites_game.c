@@ -1,4 +1,6 @@
 #include "test_suites_game.h"
+#include "game/test_fps_gpu_frame.h"
+#include "game/test_fps_gpu_snapshot.h"
 #include "game/test_fps_game_interpolation.h"
 #include "game/test_fps_hospital_props.h"
 #include "game/test_fps_gpu_mesh_assets.h"
@@ -63,6 +65,8 @@
 
 void test_suites_game_register(TestRunner *runner)
 {
+    test_fps_gpu_frame_register_suite(runner);
+    test_fps_gpu_snapshot_register_suite(runner);
     test_fps_game_interpolation_register_suite(runner);
     test_fps_hospital_props_register_suite(runner);
     test_fps_gpu_mesh_assets_register_suite(runner);

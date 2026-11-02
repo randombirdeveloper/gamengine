@@ -1,4 +1,7 @@
 #include "test_suites_world_render.h"
+#include "renderer/rhi/test_rhi_readback.h"
+#include "renderer/backend_mock_rhi/test_mock_rhi_texture_io.h"
+#include "renderer/backend_sdl_gpu/test_sdl_gpu_readback.h"
 #include "assets/test_asset_loader_table.h"
 #include "assets/test_asset_manifest.h"
 #include "assets/test_asset_registry.h"
@@ -111,6 +114,9 @@
 
 void test_suites_world_render_register(TestRunner *runner)
 {
+    test_rhi_readback_register_suite(runner);
+    test_mock_rhi_texture_io_register_suite(runner);
+    test_sdl_gpu_readback_register_suite(runner);
     test_ecs_entity_pool_register_suite(runner);
     test_ecs_sparse_set_register_suite(runner);
     test_ecs_world_register_suite(runner);

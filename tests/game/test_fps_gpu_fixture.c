@@ -42,7 +42,8 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
     }
     static const char *const mesh_paths[] = {
         TEST_GPU_MODEL_ZOMBIE, TEST_GPU_MODEL_AK47, TEST_GPU_MODEL_P90, TEST_GPU_MODEL_GLOCK,
-        TEST_GPU_MODEL_KNIFE, TEST_GPU_MODEL_SHOTGUN, TEST_GPU_MODEL_ARMS, TEST_GPU_MODEL_GURNEY, TEST_GPU_MODEL_VENDING
+        TEST_GPU_MODEL_KNIFE, TEST_GPU_MODEL_SHOTGUN, TEST_GPU_MODEL_ARMS, TEST_GPU_MODEL_ARMS_P90,
+        TEST_GPU_MODEL_ARMS_GLOCK, TEST_GPU_MODEL_ARMS_KNIFE, TEST_GPU_MODEL_ARMS_SHOTGUN, TEST_GPU_MODEL_GURNEY, TEST_GPU_MODEL_VENDING
     };
     if (status == ENGINE_RESULT_OK) {
         status = mount_fixture_files(fixture, allocator, TEST_GPU_ASSET_SCHEME, mesh_paths,

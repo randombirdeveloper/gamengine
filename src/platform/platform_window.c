@@ -14,6 +14,7 @@ PlatformWindowConfig platform_window_config_default(void)
     cfg.resizable = true;
     cfg.vsync = true;
     cfg.high_dpi = true;
+    cfg.focusable = true;
     return cfg;
 }
 

@@ -1,4 +1,5 @@
 #include "renderer/backend_mock_rhi/mock_rhi_device.h"
+#include "renderer/backend_mock_rhi/mock_rhi_texture_io.h"
 #include <string.h>
 
 static EngineResult mock_rhi_create_buffer(void *state, const RhiBufferDesc *desc, RhiBufferHandle *out_handle)
@@ -35,22 +36,6 @@ static EngineResult mock_rhi_destroy_texture(void *state, RhiTextureHandle handl
 {
     MockRhiDevice *dev = (MockRhiDevice *)state;
     return (dev != NULL) ? mock_resource_pool_destroy_texture(&dev->pool, handle) : ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-}
-
-static EngineResult mock_rhi_update_texture(
-    void *state, RhiTextureHandle handle, uint32_t mip_level, uint32_t layer,
-    uint32_t x, uint32_t y, uint32_t width, uint32_t height, const void *pixels, size_t pitch_bytes)
-{
-    (void)mip_level; (void)layer; (void)x; (void)y; (void)width; (void)height; (void)pitch_bytes;
-    MockRhiDevice *dev = (MockRhiDevice *)state;
-    if (dev == NULL || pixels == NULL || handle.slot_index >= MOCK_RHI_MAX_TEXTURES) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    if (!dev->pool.textures[handle.slot_index].is_active ||
-        dev->pool.textures[handle.slot_index].generation != handle.generation) {
-        return ENGINE_RESULT_ERR_STALE_HANDLE;
-    }
-    return ENGINE_RESULT_OK;
 }
 
 static EngineResult mock_rhi_create_sampler(void *state, const RhiSamplerDesc *desc, RhiSamplerHandle *out_handle)
@@ -205,6 +190,7 @@ static const RhiDeviceVTable s_mock_rhi_vtable = {
     .begin_frame = mock_rhi_begin_frame, .get_frame_info = mock_rhi_get_frame_info,
     .submit_command_list = mock_rhi_submit_command_list, .end_frame = mock_rhi_end_frame,
     .wait_idle = mock_rhi_wait_idle, .get_supported_shader_formats = mock_rhi_get_supported_shader_formats,
+    .read_texture = mock_rhi_read_texture,
     .destroy_device = mock_rhi_destroy_device_stub
 };
 

@@ -20,6 +20,8 @@ typedef struct PlatformWindowConfig {
     bool vsync;
     bool high_dpi;
     char title_utf8[PLATFORM_MAX_TITLE_BYTES];
+    bool hidden;
+    bool focusable;
 } PlatformWindowConfig;
 
 typedef struct PlatformWindow PlatformWindow;

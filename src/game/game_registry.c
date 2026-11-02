@@ -1,5 +1,6 @@
 #include "game/game_registry.h"
 #include "game/fps_game_interpolation.h"
+#include "game/fps_gpu_snapshot.h"
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/dungeon_game_module.h"
@@ -151,4 +152,10 @@ void game_registry_handle_key_down(
 void game_registry_set_render_alpha(GameRegistry *registry, float alpha)
 {
     if (registry != NULL && registry->fps_mod != NULL) { fps_game_module_set_render_alpha(registry->fps_mod, alpha); }
+}
+
+EngineResult game_registry_save_snapshot(GameRegistry *registry, StringView uri, uint32_t variant)
+{
+    if (registry == NULL || registry->is_dungeon_active) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    return fps_game_module_save_snapshot(registry->fps_mod, uri, variant);
 }

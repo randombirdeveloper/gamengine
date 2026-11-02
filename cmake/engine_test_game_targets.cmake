@@ -1,4 +1,8 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_gpu_frame.h
+    tests/game/test_fps_gpu_frame.c
+    tests/game/test_fps_gpu_snapshot.h
+    tests/game/test_fps_gpu_snapshot.c
     tests/game/test_fps_game_interpolation.h
     tests/game/test_fps_game_interpolation.c
     tests/game/test_fps_hospital_props.h
