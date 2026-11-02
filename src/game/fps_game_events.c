@@ -10,6 +10,12 @@ void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
         mod->game->is_paused = !mod->game->is_paused;
         return;
     }
+    if (scancode == PLATFORM_SCANCODE_F10 && mod->i18n != NULL) {
+        bool turkish = string_view_equals(i18n_active_locale_tag(mod->i18n), string_view_from_cstr(FPS_HUD_LOCALE_TR));
+        EngineResult status = i18n_set_active_locale(mod->i18n, string_view_from_cstr(turkish ? FPS_HUD_LOCALE_EN : FPS_HUD_LOCALE_TR));
+        if (status == ENGINE_RESULT_OK) { engine_result_ignore(fps_hud_texts_refresh(mod->i18n, &mod->hud_texts)); }
+        return;
+    }
     if (scancode == PLATFORM_SCANCODE_R && (mod->game->is_game_over || mod->game->is_paused || mod->game->is_victory)) {
         engine_result_ignore(fps_game_restart(mod->game));
         mod->has_previous_state = false;

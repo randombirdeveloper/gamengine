@@ -1,5 +1,6 @@
 #include "game/fps_hospital.h"
 #include <stddef.h>
+#include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_hospital_defs.h"
 #include "game/fps_hospital_geometry.h"
@@ -107,7 +108,7 @@ static void test_wall_segment(
     }
 }
 
-static void collide_room_walls(
+static EngineResult collide_room_walls(
     const FpsHospital *hospital,
     Vec3 *pos,
     float r,
@@ -115,13 +116,13 @@ static void collide_room_walls(
 {
     AABB3 solids[FPS_HOSPITAL_SOLID_CAPACITY] = {0};
     size_t count = FPS_SZ_ZERO;
-    if (fps_hospital_room_solids(hospital, room_idx, solids, &count) != ENGINE_RESULT_OK) {
-        return;
-    }
+    EngineResult status = fps_hospital_room_solids(hospital, room_idx, solids, &count);
+    if (status != ENGINE_RESULT_OK) { return status; }
     for (size_t solid_index = FPS_HOSPITAL_WALL_START; solid_index < count; solid_index += FPS_SZ_ONE) {
         AABB3 solid = solids[solid_index];
         test_wall_segment(pos, r, solid.min.x, solid.max.x, solid.min.z, solid.max.z);
     }
+    return ENGINE_RESULT_OK;
 }
 EngineResult fps_hospital_get_spawn_position(
     const FpsHospital *hospital,
@@ -142,7 +143,8 @@ EngineResult fps_hospital_check_wall_collision(
     float radius,
     Vec3 *out_corrected_position)
 {
-    if (hospital == NULL || out_corrected_position == NULL) {
+    if (hospital == NULL || out_corrected_position == NULL || !isfinite(radius) || radius < FPS_F32_ZERO ||
+        !isfinite(position.x) || !isfinite(position.y) || !isfinite(position.z)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     float r = math_max_f32(radius, FPS_F32_HALF);
@@ -156,7 +158,8 @@ EngineResult fps_hospital_check_wall_collision(
     pos.z = math_clamp_f32(pos.z, min_z, max_z);
 
     for (uint32_t i = FPS_U32_ZERO; i < FPS_HOSPITAL_ROOM_COUNT; i += FPS_U32_ONE) {
-        collide_room_walls(hospital, &pos, r, i);
+        EngineResult status = collide_room_walls(hospital, &pos, r, i);
+        if (status != ENGINE_RESULT_OK) { return status; }
     }
 
     *out_corrected_position = pos;

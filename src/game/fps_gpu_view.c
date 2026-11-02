@@ -4,6 +4,11 @@
 #include "game/fps_gpu_frame.h"
 #include "game/fps_view_hud.h"
 
+void fps_gpu_view_set_hud_texts(FpsGpuView *view, const FpsHudTexts *texts)
+{
+    if (view != NULL) { view->hud_texts = texts; }
+}
+
 EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsContext *vfs, FpsGpuView **out_view)
 {
     if (out_view == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -67,7 +72,7 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
     if (rhi_sampler_handle_is_valid(view->sampler)) { engine_result_ignore(rhi_device_destroy_sampler(view->device, view->sampler)); }
     engine_result_ignore(rhi_cmd_list_cleanup(&view->commands));
     if (view->hud_pixels != NULL) {
-        engine_result_ignore(allocator_free(view->allocator, view->hud_pixels, (size_t)view->width * view->height * sizeof(uint32_t)));
+        engine_result_ignore(allocator_free(view->allocator, view->hud_pixels, (size_t)view->hud_width * view->hud_height * sizeof(uint32_t)));
     }
     return allocator_free(view->allocator, view, sizeof(*view));
 }

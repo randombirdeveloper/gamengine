@@ -9,6 +9,7 @@ static EngineResult start_fps_scene(EngineApp *app, StringView uri)
     context.window = &app->window;
     context.input_mgr = app->input_mgr;
     context.audio_engine = app->audio_engine;
+    context.i18n = app->bootstrap.i18n;
     context.ecs = &app->subsystems.ecs;
     context.transform_type = app->subsystems.transform_type;
     context.sprite_type = app->subsystems.sprite_type;

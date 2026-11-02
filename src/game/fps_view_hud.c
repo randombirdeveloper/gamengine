@@ -3,21 +3,21 @@
 #include "core/core_defs.h"
 #include "game/dungeon_font.h"
 
-static const char *hud_weapon_name(uint32_t weapon_type)
+static const char *hud_weapon_name(uint32_t weapon_type, const FpsHudTexts *texts)
 {
-    if (weapon_type == FPS_WEAPON_P90) { return FPS_VIEW_STR_P90; }
-    if (weapon_type == FPS_WEAPON_GLOCK) { return FPS_VIEW_STR_GLOCK; }
-    if (weapon_type == FPS_WEAPON_KNIFE) { return FPS_VIEW_STR_KNIFE; }
-    if (weapon_type == FPS_WEAPON_SHOTGUN) { return FPS_VIEW_STR_SHOTGUN; }
-    return FPS_VIEW_STR_AK47;
+    if (weapon_type == FPS_WEAPON_P90) { return fps_hud_text(texts, FPS_HUD_P90); }
+    if (weapon_type == FPS_WEAPON_GLOCK) { return fps_hud_text(texts, FPS_HUD_GLOCK); }
+    if (weapon_type == FPS_WEAPON_KNIFE) { return fps_hud_text(texts, FPS_HUD_KNIFE); }
+    if (weapon_type == FPS_WEAPON_SHOTGUN) { return fps_hud_text(texts, FPS_HUD_SHOTGUN); }
+    return fps_hud_text(texts, FPS_HUD_AK47);
 }
 
-static const char *hud_stance_name(uint32_t stance)
+static const char *hud_stance_name(uint32_t stance, const FpsHudTexts *texts)
 {
-    if (stance == FPS_STANCE_CROUCH) { return FPS_VIEW_STR_CROUCH; }
-    if (stance == FPS_STANCE_PRONE) { return FPS_VIEW_STR_PRONE; }
-    if (stance == FPS_STANCE_SNEAK) { return FPS_VIEW_STR_SNEAK; }
-    return FPS_VIEW_STR_STAND;
+    if (stance == FPS_STANCE_CROUCH) { return fps_hud_text(texts, FPS_HUD_CROUCH); }
+    if (stance == FPS_STANCE_PRONE) { return fps_hud_text(texts, FPS_HUD_PRONE); }
+    if (stance == FPS_STANCE_SNEAK) { return fps_hud_text(texts, FPS_HUD_SNEAK); }
+    return fps_hud_text(texts, FPS_HUD_STAND);
 }
 
 static void hud_fill_rect(
@@ -93,9 +93,10 @@ void fps_view_hud_draw_status(
     const FpsPlayer *player,
     const FpsWeaponInventory *weapons,
     uint32_t score,
-    uint32_t kills)
+    uint32_t kills, const FpsHudTexts *texts)
 {
-    if (pixels == NULL || player == NULL || weapons == NULL || width < FPS_VIEW_MIN_HUD_W || height < FPS_VIEW_MIN_HUD_H) {
+    if (pixels == NULL || player == NULL || weapons == NULL || weapons->active_slot >= FPS_WEAPON_COUNT ||
+        width < FPS_VIEW_MIN_HUD_W || height < FPS_VIEW_MIN_HUD_H) {
         return;
     }
     int32_t left_x = (int32_t)FPS_VIEW_HUD_MARGIN;
@@ -119,9 +120,9 @@ void fps_view_hud_draw_status(
     uint32_t stance_col = (player->stance == FPS_STANCE_STAND) ? FPS_VIEW_COLOR_STANCE_STAND : ((player->stance == FPS_STANCE_CROUCH) ? FPS_VIEW_COLOR_STANCE_CROUCH : FPS_VIEW_COLOR_STANCE_PRONE);
     hud_fill_rect(pixels, width, height, left_x + (int32_t)COUNT_TWO, top_y + FPS_VIEW_HUD_STANCE_Y, FPS_VIEW_HUD_STANCE_W, FPS_VIEW_HUD_STANCE_H, stance_col);
 
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_HP, left_x + FPS_VIEW_HUD_PAD_4, top_y + FPS_VIEW_HUD_TXT_HP_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_HP), left_x + FPS_VIEW_HUD_PAD_4, top_y + FPS_VIEW_HUD_TXT_HP_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
     dungeon_font_draw_uint32(pixels, width, height, hp, left_x + FPS_VIEW_HUD_TXT_HP_X, top_y + FPS_VIEW_HUD_TXT_HP_Y, FPS_VIEW_COLOR_HP_BAR, DUNGEON_FONT_SCALE_ONE);
-    dungeon_font_draw_string(pixels, width, height, hud_stance_name(player->stance), left_x + FPS_VIEW_HUD_PAD_4, top_y + FPS_VIEW_HUD_TXT_NAME_Y, stance_col, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, hud_stance_name(player->stance, texts), left_x + FPS_VIEW_HUD_TXT_STANCE_X, top_y + FPS_VIEW_HUD_TXT_NAME_Y, stance_col, DUNGEON_FONT_SCALE_ONE);
 
     int32_t rx = (int32_t)width - FPS_VIEW_HUD_RIGHT_W - (int32_t)FPS_VIEW_HUD_MARGIN;
     int32_t ry = (int32_t)height - FPS_VIEW_HUD_RIGHT_H - (int32_t)FPS_VIEW_HUD_MARGIN;
@@ -141,15 +142,15 @@ void fps_view_hud_draw_status(
         hud_fill_rect(pixels, width, height, slot_x, ry + FPS_VIEW_HUD_SLOT_Y, FPS_VIEW_HUD_SLOT_W, FPS_VIEW_HUD_SLOT_H, slot_col);
     }
 
-    dungeon_font_draw_string(pixels, width, height, hud_weapon_name(weapons->active_slot), rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_PAD_4, FPS_VIEW_COLOR_TEXT_YELLOW, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, hud_weapon_name(weapons->active_slot, texts), rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_PAD_4, FPS_VIEW_COLOR_TEXT_YELLOW, DUNGEON_FONT_SCALE_ONE);
     if (active_w->is_reloading) {
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_RELOADING, rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_RED, DUNGEON_FONT_SCALE_ONE);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_RELOADING), rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_RED, DUNGEON_FONT_SCALE_ONE);
     } else if (weapons->active_slot == FPS_WEAPON_KNIFE) {
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_MELEE, rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_MELEE), rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
     } else {
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_AMMO, rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_AMMO), rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
         dungeon_font_draw_uint32(pixels, width, height, active_w->current_mag, rx + FPS_VIEW_HUD_TXT_AMMO_X, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_SLASH, rx + FPS_VIEW_HUD_TXT_SLASH_X, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_SLASH), rx + FPS_VIEW_HUD_TXT_SLASH_X, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
         dungeon_font_draw_uint32(pixels, width, height, active_w->reserve_ammo, rx + FPS_VIEW_HUD_TXT_RES_X, ry + FPS_VIEW_HUD_TXT_AMMO_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
     }
 
@@ -161,14 +162,14 @@ void fps_view_hud_draw_status(
     for (uint32_t k = U32_ZERO; k < pip_count; k += U32_ONE) {
         hud_fill_rect(pixels, width, height, kx + (int32_t)COUNT_TWO + (int32_t)k * FPS_VIEW_HUD_KILL_PIP_STEP, ky + FPS_VIEW_HUD_PAD_12, FPS_VIEW_HUD_KILL_PIP_W, FPS_VIEW_HUD_KILL_PIP_H, FPS_VIEW_COLOR_HITMARKER);
     }
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_KILLS, kx + FPS_VIEW_HUD_PAD_4, ky + (int32_t)COUNT_TWO, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_KILLS), kx + FPS_VIEW_HUD_PAD_4, ky + (int32_t)COUNT_TWO, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
     dungeon_font_draw_uint32(pixels, width, height, kills, kx + FPS_VIEW_HUD_TXT_AMMO_X, ky + (int32_t)COUNT_TWO, FPS_VIEW_COLOR_TEXT_RED, DUNGEON_FONT_SCALE_ONE);
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_SCORE, kx + FPS_VIEW_HUD_TXT_SCORE_X, ky + (int32_t)COUNT_TWO, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_SCORE), kx + FPS_VIEW_HUD_TXT_SCORE_X, ky + (int32_t)COUNT_TWO, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
     dungeon_font_draw_uint32(pixels, width, height, score, kx + FPS_VIEW_HUD_TXT_SCORE_VAL_X, ky + (int32_t)COUNT_TWO, FPS_VIEW_COLOR_TEXT_YELLOW, DUNGEON_FONT_SCALE_ONE);
 
-    int32_t hint_w = dungeon_font_string_width(FPS_VIEW_STR_CONTROLS_HINT, DUNGEON_FONT_SCALE_ONE);
+    int32_t hint_w = dungeon_font_string_width(fps_hud_text(texts, FPS_HUD_CONTROLS_HINT), DUNGEON_FONT_SCALE_ONE);
     int32_t hint_x = (int32_t)(width / U32_TWO) - hint_w / (int32_t)COUNT_TWO;
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_CONTROLS_HINT, hint_x, (int32_t)height - FPS_VIEW_HUD_BOTTOM_HINT_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_CONTROLS_HINT), hint_x, (int32_t)height - FPS_VIEW_HUD_BOTTOM_HINT_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
 }
 
 void fps_view_hud_draw_enemy_health(
@@ -205,7 +206,7 @@ void fps_view_hud_draw_banner(
     uint32_t width,
     uint32_t height,
     bool is_victory,
-    bool is_game_over)
+    bool is_game_over, const FpsHudTexts *texts)
 {
     if (pixels == NULL || (!is_victory && !is_game_over)) {
         return;
@@ -222,18 +223,18 @@ void fps_view_hud_draw_banner(
     hud_fill_rect(pixels, width, height, bx + (int32_t)FPS_VIEW_HUD_HP_Y, by + FPS_VIEW_BANNER_STRIPE_Y, stripe_w, FPS_VIEW_BANNER_STRIPE_H, border_col);
 
     if (is_victory) {
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_VICTORY_TITLE, bx + FPS_VIEW_BANNER_VIC_TITLE_X, by + FPS_VIEW_BANNER_TEXT_TITLE_Y, FPS_VIEW_COLOR_TEXT_GREEN, DUNGEON_FONT_SCALE_TWO);
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_VICTORY_SUB, bx + FPS_VIEW_BANNER_VIC_SUB_X, by + FPS_VIEW_BANNER_TEXT_SUB_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_VICTORY_TITLE), bx + FPS_VIEW_BANNER_VIC_TITLE_X, by + FPS_VIEW_BANNER_TEXT_TITLE_Y, FPS_VIEW_COLOR_TEXT_GREEN, DUNGEON_FONT_SCALE_TWO);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_VICTORY_SUB), bx + FPS_VIEW_BANNER_VIC_SUB_X, by + FPS_VIEW_BANNER_TEXT_SUB_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
     } else {
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_GAMEOVER_TITLE, bx + FPS_VIEW_BANNER_OVER_TITLE_X, by + FPS_VIEW_BANNER_TEXT_TITLE_Y, FPS_VIEW_COLOR_TEXT_RED, DUNGEON_FONT_SCALE_TWO);
-        dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_GAMEOVER_SUB, bx + FPS_VIEW_BANNER_OVER_SUB_X, by + FPS_VIEW_BANNER_TEXT_SUB_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_GAMEOVER_TITLE), bx + FPS_VIEW_BANNER_OVER_TITLE_X, by + FPS_VIEW_BANNER_TEXT_TITLE_Y, FPS_VIEW_COLOR_TEXT_RED, DUNGEON_FONT_SCALE_TWO);
+        dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_GAMEOVER_SUB), bx + FPS_VIEW_BANNER_OVER_SUB_X, by + FPS_VIEW_BANNER_TEXT_SUB_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
     }
 }
 
 void fps_view_hud_draw_pause_menu(
     uint32_t *pixels,
     uint32_t width,
-    uint32_t height)
+    uint32_t height, const FpsHudTexts *texts)
 {
     if (pixels == NULL || width < FPS_VIEW_MIN_HUD_W || height < FPS_VIEW_MIN_HUD_H) {
         return;
@@ -244,12 +245,12 @@ void fps_view_hud_draw_pause_menu(
     hud_fill_rect(pixels, width, height, px, py, FPS_VIEW_PAUSE_MENU_W, FPS_VIEW_PAUSE_MENU_H, FPS_VIEW_COLOR_PAUSE_BG);
     hud_stroke_rect(pixels, width, height, px, py, FPS_VIEW_PAUSE_MENU_W, FPS_VIEW_PAUSE_MENU_H, FPS_VIEW_COLOR_CARD_BORDER);
 
-    int32_t title_w = dungeon_font_string_width(FPS_VIEW_STR_PAUSE_TITLE, DUNGEON_FONT_SCALE_TWO);
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_PAUSE_TITLE, px + (FPS_VIEW_PAUSE_MENU_W - title_w) / (int32_t)COUNT_TWO, py + FPS_VIEW_PAUSE_TITLE_Y, FPS_VIEW_COLOR_TEXT_YELLOW, DUNGEON_FONT_SCALE_TWO);
+    int32_t title_w = dungeon_font_string_width(fps_hud_text(texts, FPS_HUD_PAUSE_TITLE), DUNGEON_FONT_SCALE_TWO);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_PAUSE_TITLE), px + (FPS_VIEW_PAUSE_MENU_W - title_w) / (int32_t)COUNT_TWO, py + FPS_VIEW_PAUSE_TITLE_Y, FPS_VIEW_COLOR_TEXT_YELLOW, DUNGEON_FONT_SCALE_TWO);
 
     int32_t opt_x = px + FPS_VIEW_PAUSE_OPT_X_OFF;
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_PAUSE_RESUME, opt_x, py + FPS_VIEW_PAUSE_RESUME_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_PAUSE_RESTART, opt_x, py + FPS_VIEW_PAUSE_RESTART_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_PAUSE_SLOTS, opt_x, py + FPS_VIEW_PAUSE_SLOTS_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
-    dungeon_font_draw_string(pixels, width, height, FPS_VIEW_STR_CONTROLS_HINT, px + FPS_VIEW_PAUSE_HINT_X_OFF, py + FPS_VIEW_PAUSE_HINT_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_PAUSE_RESUME), opt_x, py + FPS_VIEW_PAUSE_RESUME_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_PAUSE_RESTART), opt_x, py + FPS_VIEW_PAUSE_RESTART_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_PAUSE_SLOTS), opt_x, py + FPS_VIEW_PAUSE_SLOTS_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
+    dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_CONTROLS_HINT), px + FPS_VIEW_PAUSE_HINT_X_OFF, py + FPS_VIEW_PAUSE_HINT_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
 }

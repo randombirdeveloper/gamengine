@@ -34,6 +34,18 @@ static void test_layout(TestCaseContext *context)
     game->has_level_hospital = true;
     TEST_CHECK_OK(context, fps_game_restart(game));
     TEST_CHECK_FLOAT_NEAR(context, game->player.position.z, hospital.rooms[FPS_U32_ZERO].center.z, MATH_EPSILON_F32);
+    uint32_t spawned = FPS_U32_ZERO;
+    for (uint32_t room = FPS_U32_ONE; room < FPS_HOSPITAL_ROOM_COUNT; room += FPS_U32_ONE) {
+        for (uint32_t index = FPS_U32_ZERO; index < hospital.rooms[room].monster_spawn_count; index += FPS_U32_ONE) {
+            const FpsMonster *monster = &game->monsters[spawned++];
+            uint32_t actual_room = FPS_U32_ZERO;
+            TEST_CHECK_OK(context, fps_hospital_get_room_by_position(&hospital, monster->patrol_origin, &actual_room));
+            TEST_CHECK_U32_EQ(context, actual_room, room);
+            Vec3 corrected = {0};
+            TEST_CHECK_OK(context, fps_hospital_check_wall_collision(&hospital, monster->position, FPS_F32_HALF, &corrected));
+            TEST_CHECK_FLOAT_NEAR(context, vec3_length_sq(vec3_sub(corrected, monster->position)), FPS_F32_ZERO, MATH_EPSILON_F32);
+        }
+    }
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         uint32_t room = FPS_U32_ZERO;
         TEST_CHECK_OK(context, fps_hospital_get_room_by_position(&hospital, game->monsters[index].patrol_origin, &room));

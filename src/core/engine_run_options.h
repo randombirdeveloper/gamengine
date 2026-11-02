@@ -13,6 +13,7 @@ typedef struct EngineRunOptions {
     StringView telemetry_uri;
     StringView snapshot_uri;
     uint32_t snapshot_variant;
+    StringView locale_tag;
     bool benchmark;
 } EngineRunOptions;
 

@@ -125,6 +125,20 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - `scripts/validate_fps_visuals.ps1`: beş silahı üç çözünürlükte gizli GPU yolunda üretir; BMP boyutunu, başlığını ve varyant ayrımını doğrular.
 - 640x360, 1280x720 ve 1920x1080 için 15 GPU görüntüsü başarıyla oluşturulmuştur; bu test sanatsal doğruluğun tamamını otomatik kanıtlamaz.
 
+### Arayüz, dil ve doğma güvenliği
+
+- `fps_hud_texts`: 25 kullanıcı metnini EN/TR kataloglarından alır; dil nesli değişmedikçe tekrar arama veya tahsis yapmaz.
+- `dungeon_font_unicode`: Ç/Ğ/İ/ı/Ö/Ş/Ü glifleri, UTF-8 kod noktası genişliği ve taşmaya dayanıklı kırpma sağlar.
+- `fps_game_events`: F10 ile oyun sırasında veya duraklatılmışken dil değiştirir; CLI `--locale` başlangıç dilini seçer.
+- `fps_renderer.cfg` içindeki `fps.hud.reference_height`, GPU arayüzünün mantıksal çözünürlüğünü doğrulanmış şemayla belirler.
+- 1920x1080 için HUD 960x540 çizilir; her kare temizlenen/aktarılan piksel verisi %75 azalır ve metin okunabilirliği artar.
+- GPU snapshot tam çözünürlük için ayrı, çarpım taşması denetlenen tampon ayırır; küçük HUD tamponuna büyük görüntü yazmaz.
+- Duruş metni aynı renkli gösterge alanından ayrılmıştır; görünürlüğü piksel tabanlı regresyonla doğrulanır.
+- `fps_game_spawn_monsters`: toplam kapasiteyi önceden denetler, oda içine sığan ızgara kurar ve her doğma noktasına çarpışma düzeltmesi uygular.
+- Hareket, bakış ve çarpışma girişlerinde NaN/sonsuz değerler reddedilir; hata çıktısı oyuncuyu sıfır koordinatına taşımaz.
+- 309 test paketi, 773 vaka, 593331 doğrulama Debug/Release/UBSan altında geçmiştir.
+- Son arayüz sürümünde 25 gizli GPU görüntüsü EN/TR, beş silah, üç standart çözünürlük ve 641x361 satır hizalamasını kapsar.
+- Yukarıdaki performans raporu bu HUD değişikliğinden önce alınmıştır; yeni sürüm için tekrar ölçülmüş sonuç olarak sunulmaz.
 ## Nihai kapsam için kalan teknik işler
 
 1. `src/assets` altında offline cook formatı: UV, normal, tangent, material bölümleri, rig ve klip verisini sınırları doğrulanmış dosyalara aktar.
@@ -133,10 +147,10 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 4. `mesh_pipeline` ve shader'larda material dokuları, PBR, gamma dönüşümü, gölgeler, el feneri ve aliasing çözümünü uygula.
 5. Oda geometrisini sahne entity'leriyle bağla; editörde taşınan FPS nesneleri yerel çalışma sonucunu da değiştirmeli.
 6. Hareketi swept capsule ve adım/yamaç/tavan kurallarıyla tamamla; yüksek hızda tünelleme testlerini ekle.
-7. AI için kapı ve mobilyaları dikkate alan yol bulma, güvenli spawn, hedef kaybı ve saldırı durum geçişleri ekle.
+7. AI için kapı ve mobilyaları dikkate alan yol bulma, spawn noktalarının birbirinden uzaklık denetimi, hedef kaybı ve saldırı durum geçişleri ekle.
 8. 15–20 dakikalık görev sırasını, ipuçlarını, etkileşimleri, kazanma/yenilgi koşullarını ve geri dönüş yollarını bölüm verisinde tanımla.
 9. Kalıcı checkpoint ve ayarları sürümlü VFS dosyalarıyla uygula; bozuk kayıt ve eski bölüm sürümünde güvenli geri dönüşü test et.
-10. Bütün FPS HUD metinlerini ve etkileşim ipuçlarını EN/TR kataloglarına geçir; çizim fontunun Türkçe karakter desteğini doğrula.
+10. Tamamlanan EN/TR HUD ve Türkçe glif altyapısını yeni görev/etkileşim metinlerine uygula; bütün ekran durumlarının taşma kontrollerini genişlet.
 11. Sesleri 3B kaynaklara, mesafe düşümüne ve duvar arkasında zayıflamaya bağla; reload/fire seslerini animasyon olaylarıyla eşleştir.
 12. Kare başına heap tahsisini ve GPU sürelerini gerçekten ölç; zaman bütçelerini otomatik kabul kapısına bağla.
 13. Tamamlanan GPU readback/offscreen yoluna referans görüntü karşılaştırmaları ve otomatik geometri/örtüşme kontrolleri ekle.
@@ -148,5 +162,5 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - Geliştirme: `build/ninja-debug/engine_app.exe`.
 - Optimize sürüm: `build/ninja-release/engine_app.exe`.
 - Doğrulanan Windows paketi: `build/fps-playable/HospitalFPS.exe`.
-- Kontroller: WASD, fare, sol tık, R, 1–5, E, C, Z, Shift, Space ve Escape.
+- Kontroller: WASD, fare, sol tık, R, 1–5, E, C, Z, Shift, Space, Escape ve F10 (EN/TR).
 - Yeni başlatma: duraklama, yenilgi veya zafer durumunda R.

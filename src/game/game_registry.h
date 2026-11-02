@@ -25,6 +25,7 @@ typedef struct GameRegistryContext {
     uint64_t seed;
     bool is_headless;
     AudioEngine *audio_engine;
+    I18nContext *i18n;
 } GameRegistryContext;
 
 typedef struct GameRegistry GameRegistry;

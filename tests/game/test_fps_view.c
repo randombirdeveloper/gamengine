@@ -81,8 +81,8 @@ static void test_fps_view_raster_and_hud_case(TestCaseContext *ctx)
 
     fps_view_hud_draw_crosshair(pixels, TEST_FPS_VIEW_TEST_DIM, TEST_FPS_VIEW_TEST_DIM, true);
     fps_view_hud_draw_crosshair(pixels, TEST_FPS_VIEW_TEST_DIM, TEST_FPS_VIEW_TEST_DIM, false);
-    fps_view_hud_draw_banner(pixels, TEST_FPS_VIEW_TEST_DIM, TEST_FPS_VIEW_TEST_DIM, true, false);
-    fps_view_hud_draw_banner(pixels, TEST_FPS_VIEW_TEST_DIM, TEST_FPS_VIEW_TEST_DIM, false, true);
+    fps_view_hud_draw_banner(pixels, TEST_FPS_VIEW_TEST_DIM, TEST_FPS_VIEW_TEST_DIM, true, false, NULL);
+    fps_view_hud_draw_banner(pixels, TEST_FPS_VIEW_TEST_DIM, TEST_FPS_VIEW_TEST_DIM, false, true, NULL);
     fps_view_hud_draw_enemy_health(pixels, depth, &cam, box_c, TEST_FPS_VIEW_ENEMY_HP, TEST_FPS_VIEW_ENEMY_MAX_HP);
 }
 

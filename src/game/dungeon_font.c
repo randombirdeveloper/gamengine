@@ -1,6 +1,9 @@
 #include "game/dungeon_font.h"
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/dungeon_font_unicode.h"
+#include "game/dungeon_font_unicode_defs.h"
+#include "i18n/i18n_utf8.h"
 
 static const uint8_t GLYPH_LETTERS[DUNGEON_FONT_LETTERS_COUNT][DUNGEON_FONT_GLYPH_ROWS] = {
     {DUNGEON_FONT_HEX_6, DUNGEON_FONT_HEX_9, DUNGEON_FONT_HEX_F, DUNGEON_FONT_HEX_9, DUNGEON_FONT_HEX_9, DUNGEON_FONT_HEX_0},
@@ -85,44 +88,39 @@ static const uint8_t *get_glyph(char ch)
     return GLYPH_EMPTY;
 }
 
-void dungeon_font_draw_char(
-    uint32_t *pixels,
-    uint32_t screen_w,
-    uint32_t screen_h,
-    char ch,
-    int32_t dest_x,
-    int32_t dest_y,
-    uint32_t color,
-    int32_t scale)
+void dungeon_font_draw_codepoint(uint32_t *pixels, uint32_t screen_w, uint32_t screen_h,
+    uint32_t codepoint, int32_t dest_x, int32_t dest_y, uint32_t color, int32_t scale)
 {
-    if (pixels == NULL || scale <= (int32_t)U32_ZERO) {
-        return;
-    }
-    const uint8_t *rows = get_glyph(ch);
-    for (int32_t r = (int32_t)U32_ZERO; r < DUNGEON_FONT_CHAR_HEIGHT; r += (int32_t)U32_ONE) {
-        uint8_t row_bits = rows[r];
-        for (int32_t c = (int32_t)U32_ZERO; c < DUNGEON_FONT_CHAR_WIDTH; c += (int32_t)U32_ONE) {
-            uint8_t bit = (uint8_t)(DUNGEON_FONT_BIT_MASK_BASE << (DUNGEON_FONT_CHAR_WIDTH - (int32_t)U32_ONE - c));
-            if ((row_bits & bit) == (uint8_t)U32_ZERO) {
-                continue;
-            }
-            int32_t px0 = dest_x + (c * scale);
-            int32_t py0 = dest_y + (r * scale);
-            for (int32_t sy = (int32_t)U32_ZERO; sy < scale; sy += (int32_t)U32_ONE) {
-                int32_t py = py0 + sy;
-                if (py < (int32_t)U32_ZERO || py >= (int32_t)screen_h) continue;
-                size_t row_offset = (size_t)py * (size_t)screen_w;
-                for (int32_t sx = (int32_t)U32_ZERO; sx < scale; sx += (int32_t)U32_ONE) {
-                    int32_t px = px0 + sx;
-                    if (px >= (int32_t)U32_ZERO && px < (int32_t)screen_w) {
-                        pixels[row_offset + (size_t)px] = color;
-                    }
+    if (pixels == NULL || scale <= I32_ZERO || screen_w == U32_ZERO || screen_h == U32_ZERO ||
+        screen_w > INT32_MAX || screen_h > INT32_MAX || (size_t)screen_w > SIZE_MAX / screen_h / sizeof(uint32_t)) { return; }
+    const uint8_t *rows = codepoint <= DUNGEON_FONT_ASCII_MAX ? get_glyph((char)codepoint) : dungeon_font_unicode_rows(codepoint);
+    if (rows == NULL) { return; }
+    for (int32_t row = I32_ZERO; row < DUNGEON_FONT_CHAR_HEIGHT; row += (int32_t)U32_ONE) {
+        for (int32_t column = I32_ZERO; column < DUNGEON_FONT_CHAR_WIDTH; column += (int32_t)U32_ONE) {
+            uint8_t bit = (uint8_t)(DUNGEON_FONT_BIT_MASK_BASE << (DUNGEON_FONT_CHAR_WIDTH - (int32_t)U32_ONE - column));
+            if ((rows[row] & bit) == U32_ZERO) { continue; }
+            int64_t x0 = (int64_t)dest_x + (int64_t)column * scale;
+            int64_t y0 = (int64_t)dest_y + (int64_t)row * scale;
+            int64_t x1 = x0 + scale;
+            int64_t y1 = y0 + scale;
+            if (x0 < I32_ZERO) { x0 = I32_ZERO; }
+            if (y0 < I32_ZERO) { y0 = I32_ZERO; }
+            if (x1 > (int64_t)screen_w) { x1 = screen_w; }
+            if (y1 > (int64_t)screen_h) { y1 = screen_h; }
+            for (int64_t y = y0; y < y1; y += (int32_t)U32_ONE) {
+                for (int64_t x = x0; x < x1; x += (int32_t)U32_ONE) {
+                    pixels[(size_t)y * screen_w + (size_t)x] = color;
                 }
             }
         }
     }
 }
 
+void dungeon_font_draw_char(uint32_t *pixels, uint32_t screen_w, uint32_t screen_h,
+    char ch, int32_t dest_x, int32_t dest_y, uint32_t color, int32_t scale)
+{
+    dungeon_font_draw_codepoint(pixels, screen_w, screen_h, (uint8_t)ch, dest_x, dest_y, color, scale);
+}
 void dungeon_font_draw_string(
     uint32_t *pixels,
     uint32_t screen_w,
@@ -136,17 +134,18 @@ void dungeon_font_draw_string(
     if (pixels == NULL || text == NULL || scale <= (int32_t)U32_ZERO) {
         return;
     }
-    size_t len = strlen(text);
-    int32_t cur_x = dest_x;
-    for (size_t i = SIZE_ZERO; i < len; i += SIZE_ONE) {
-        char ch = text[i];
-        if (ch != DUNGEON_FONT_ASCII_SPACE) {
-            dungeon_font_draw_char(pixels, screen_w, screen_h, ch, cur_x, dest_y, color, scale);
+    StringView source = string_view_from_cstr(text);
+    size_t offset = SIZE_ZERO;
+    int64_t cursor = dest_x;
+    while (offset < source.length_bytes && cursor < (int64_t)screen_w) {
+        uint32_t codepoint = U32_ZERO;
+        if (i18n_utf8_decode_next(source, &offset, &codepoint) != ENGINE_RESULT_OK) { return; }
+        if (cursor >= INT32_MIN && cursor <= INT32_MAX) {
+            dungeon_font_draw_codepoint(pixels, screen_w, screen_h, codepoint, (int32_t)cursor, dest_y, color, scale);
         }
-        cur_x += DUNGEON_FONT_TOTAL_ADVANCE * scale;
+        cursor += (int64_t)DUNGEON_FONT_TOTAL_ADVANCE * scale;
     }
 }
-
 void dungeon_font_draw_uint32(
     uint32_t *pixels,
     uint32_t screen_w,
@@ -179,5 +178,9 @@ int32_t dungeon_font_string_width(const char *text, int32_t scale)
     if (text == NULL || scale <= (int32_t)U32_ZERO) {
         return (int32_t)U32_ZERO;
     }
-    return (int32_t)strlen(text) * DUNGEON_FONT_TOTAL_ADVANCE * scale;
+    size_t count = SIZE_ZERO;
+    if (i18n_utf8_count_codepoints(string_view_from_cstr(text), &count) != ENGINE_RESULT_OK) { return I32_ZERO; }
+    int64_t advance = (int64_t)DUNGEON_FONT_TOTAL_ADVANCE * scale;
+    if (count > (size_t)(INT32_MAX / advance)) { return INT32_MAX; }
+    return (int32_t)((int64_t)count * advance);
 }

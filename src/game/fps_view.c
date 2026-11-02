@@ -175,10 +175,10 @@ EngineResult fps_view_render(FpsView *view, const FpsGame *game, PlatformWindow 
     render_viewmodel(view, &cam, game);
 
     fps_view_hud_draw_crosshair(view->pixels, view->width, view->height, view->hit_flash_timer > FPS_VIEW_F32_ZERO);
-    fps_view_hud_draw_status(view->pixels, view->width, view->height, &game->player, &game->weapons, game->score, game->kill_count);
-    fps_view_hud_draw_banner(view->pixels, view->width, view->height, game->is_victory, game->is_game_over);
+    fps_view_hud_draw_status(view->pixels, view->width, view->height, &game->player, &game->weapons, game->score, game->kill_count, view->hud_texts);
+    fps_view_hud_draw_banner(view->pixels, view->width, view->height, game->is_victory, game->is_game_over, view->hud_texts);
     if (game->is_paused) {
-        fps_view_hud_draw_pause_menu(view->pixels, view->width, view->height);
+        fps_view_hud_draw_pause_menu(view->pixels, view->width, view->height, view->hud_texts);
     }
 
     if (window != NULL) {

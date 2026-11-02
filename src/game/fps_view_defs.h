@@ -223,6 +223,7 @@
 #define FPS_VIEW_HUD_TXT_HP_X            24
 #define FPS_VIEW_HUD_TXT_HP_Y            4
 #define FPS_VIEW_HUD_TXT_NAME_Y          48
+#define FPS_VIEW_HUD_TXT_STANCE_X        60
 #define FPS_VIEW_HUD_TXT_AMMO_X          44
 #define FPS_VIEW_HUD_TXT_SLASH_X         64
 #define FPS_VIEW_HUD_TXT_RES_X           74
@@ -237,30 +238,5 @@
 #define FPS_VIEW_BANNER_OVER_TITLE_X     120
 #define FPS_VIEW_BANNER_OVER_SUB_X       100
 
-#define FPS_VIEW_STR_HP                  "HP:"
-#define FPS_VIEW_STR_STAND               "STAND"
-#define FPS_VIEW_STR_CROUCH              "CROUCH"
-#define FPS_VIEW_STR_PRONE               "PRONE"
-#define FPS_VIEW_STR_SNEAK               "SNEAK"
-#define FPS_VIEW_STR_KILLS               "KILLS:"
-#define FPS_VIEW_STR_SCORE               "SCORE:"
-#define FPS_VIEW_STR_AMMO                "AMMO:"
-#define FPS_VIEW_STR_SLASH               "/"
-#define FPS_VIEW_STR_RELOADING           "RELOADING..."
-#define FPS_VIEW_STR_MELEE               "MELEE"
-#define FPS_VIEW_STR_AK47                "AK-47"
-#define FPS_VIEW_STR_P90                 "P90"
-#define FPS_VIEW_STR_GLOCK               "GLOCK"
-#define FPS_VIEW_STR_KNIFE               "KNIFE"
-#define FPS_VIEW_STR_SHOTGUN             "SPAS-12"
-#define FPS_VIEW_STR_CONTROLS_HINT       "[WASD]MOVE [LMB]FIRE [R]RELOAD [C]CROUCH [Z]PRONE [E]DOOR [ESC]PAUSE"
-#define FPS_VIEW_STR_VICTORY_TITLE       "MISSION COMPLETE"
-#define FPS_VIEW_STR_VICTORY_SUB         "ALL THREATS ELIMINATED"
-#define FPS_VIEW_STR_GAMEOVER_TITLE      "GAME OVER"
-#define FPS_VIEW_STR_GAMEOVER_SUB        "PRESS [R] TO RESTART"
-#define FPS_VIEW_STR_PAUSE_TITLE         "=== PAUSED ==="
-#define FPS_VIEW_STR_PAUSE_RESUME        "[ESC] RESUME"
-#define FPS_VIEW_STR_PAUSE_RESTART       "[R] RESTART MISSION"
-#define FPS_VIEW_STR_PAUSE_SLOTS         "[1-5] WEAPONS"
 
 #endif

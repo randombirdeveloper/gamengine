@@ -3,12 +3,15 @@
 #include "game/fps_game_module.h"
 #include "game/fps_gpu_view.h"
 #include "assets/loader_audio_wav.h"
+#include "game/fps_hud_texts.h"
 struct FpsGameModule {
     Allocator *allocator;
     PlatformWindow *window;
     InputManager *input_mgr;
     AudioEngine *audio_engine;
     VfsContext *vfs;
+    I18nContext *i18n;
+    FpsHudTexts hud_texts;
     FpsGame *game;
     FpsGame previous_game;
     FpsGame render_game;

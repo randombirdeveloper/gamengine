@@ -71,6 +71,7 @@ EngineResult game_registry_create(
         return res;
     }
     if (reg->fps_mod != NULL) {
+        fps_game_module_set_i18n(reg->fps_mod, ctx->i18n);
         engine_result_ignore(fps_game_module_set_audio(reg->fps_mod, ctx->audio_engine, ctx->vfs));
     }
     GameModuleDesc f_desc = {0};

@@ -16,6 +16,10 @@
 - Editor integration checks cover native FPS attach/resize/restart/scene isolation, valid Blender export and stale-output rejection, and launching a self-contained Windows package.
 - Final model build at 1080p, three 60-second spawn-rotation runs: 143.17/143.38/143.32 average FPS; p99 8.27/7.84/7.98 ms; zero frames over 50 ms. Evidence: docs/validation/fps_gpu_1080p_2026-11-03.json. This does not validate the complete level route.
 - Playable package output: build/fps-playable/HospitalFPS.exe. User telemetry and editor recovery scenes are excluded from packaging.
+- FPS localization: fps_hud_texts caches 25 EN/TR catalog values by locale generation; dungeon_font_unicode supplies Turkish bitmap glyphs. F10 swaps locale even while paused; --locale selects startup language.
+- HUD uses a validated fps.hud.reference_height logical texture (960x540 at 1080p); CPU fill/upload bytes drop 75%. Full-resolution snapshots use a separate checked readback allocation. Stance text no longer overlaps its same-color indicator.
+- Monster spawn uses room-bounded grids, preflights total capacity, and checks collision for each spawn; invalid movement/collision inputs propagate typed errors.
+- Final verification: Debug, Release and MinGW UBSan CTest pass; 25 native GPU images cover all five weapons, EN/TR, 640x360 through 1920x1080 and odd 641x361 stride.
 - Pre-existing data/scenes/editor_autosave.scene changes are user-owned and must be preserved.
 ## 1. Executive Identity and Architecture
 - **Engine Standard**: Pure ISO C17 (`-std=c17`), zero compiler warnings under `-Werror` / `/WX`, zero global mutable state, zero magic literals.
@@ -146,7 +150,7 @@
     - Phase 24 (Stage 6) — ECS Physics Bridge Sparse Set Iteration & In-Place Body Updates (`physics_ecs_bridge`): Cached component type IDs once per bridge step; updated active physics bodies in-place directly without destroying/recreating; replaced full-capacity pool scanning with dense sparse-set iteration (`rb_set->dense_entities`, `col_set->dense_entities`) for O(K) active entity scaling.
     - Phase 24 (Stage 7) — Dimension-Agnostic Render Interpolation, Snap Entity & Interpolated Pass Extraction (`render_interpolation`, `render_graph`, `render_extract_system`, `engine_subsystems`, `engine_app`): Implemented generation-validated render pose history (`prev_pose`, `curr_pose`) with linear position/scale lerp and shortest-path quaternion slerp; injected `interpolation_alpha` and `render_time_seconds` into `RenderGraphContext`; added `render_interpolation_snap_entity` for teleport/spawn pop-free continuity; wired pre/post step hooks into `EngineApp` fixed simulation loop; upgraded `render_extract_system_sprites_interpolated` and `render_extract_system_meshes_interpolated` without modifying persistent ECS transforms; compacted `engine_subsystems.c` to 257 lines.
     - Phase 24 (Stage 8) — Unified Editor Frame Loop, Viewport Decoupling & Framerate-Independent Host Camera (`EditorFrameLoop`, `GameSimulationRunner`, `EngineViewportControl`, `host_viewport`, `NativeMethods`): Created `EditorFrameLoop` backed by `CompositionTarget.Rendering` separating 60 Hz fixed simulation steps (`FixedUpdate`) from refresh-rate-unlocked composition rendering (`Render(alpha)`); decoupled `EngineViewportControl` rendering from 60 Hz clamping; added bounded buffer memory validation during native-to-WPF bitmap copy; converted `host_viewport` camera follow to framerate-independent exponential decay (`HOST_CAM_FOLLOW_DECAY_RATE 10.0f`) driven by simulation dt.
-- **Test Metrics**: 307 suites, 771 cases, 593,049 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 309 suites, 773 cases, 593,331 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.
@@ -260,7 +264,7 @@
 - **Telemetry & Debug**: Ring-buffer frame timings, profiler HUD overlay, bit-exact replay stream serialization.
 ---
 ## 10. Test Framework and Verification Fixtures
-- **Test Architecture**: 307 suites, 771 cases, 593,049 assertions with zero leaks across all nominal and failure paths, plus 12 headless C# Editor self-test suites (`GameEngine.Editor.exe --self-test`).
+- **Test Architecture**: 309 suites, 773 cases, 593,331 assertions with zero leaks across all nominal and failure paths, plus 12 headless C# Editor self-test suites (`GameEngine.Editor.exe --self-test`).
 - **Engine Pacing & Stability Overhaul**: SW3D rasterizer CW/CCW winding fix & 3D mesh aspect normalization, hospital perimeter AABB collision, HUD typography via `dungeon_font`, WebGL runtime decoupled 60Hz fixed simulation loop from `requestAnimationFrame` with position interpolation (`alpha`), tab visibility accumulator reset, and 16-channel recycling Web audio pool; RHI frame lifecycle (`begin_frame`, `get_frame_info`, `end_frame`), retirement fence queue, and upload ring buffer; linear layer span extraction and 16k batch splitting in `SpriteBatchPass`; dense sparse-set physics bridge; `RenderInterpolation` module with pose history and quaternion slerp; unlocked `CompositionTarget.Rendering` in WPF editor with unmanaged buffer bounds checks and framerate-independent exponential decay camera tracking; verified 0 OS heap allocations in steady frame loop and zero warnings across Debug and Release LTO.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.

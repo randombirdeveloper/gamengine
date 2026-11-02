@@ -47,7 +47,9 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     if (app->run_options.height != U32_ZERO) { win_cfg.height = app->run_options.height; }
     win_cfg.hidden = !string_view_is_empty(app->run_options.snapshot_uri);
     win_cfg.focusable = !app->run_options.benchmark;
-    EngineResult status = engine_subsystems_init(&app->subsystems, allocator, NULL);
+    EngineResult status = ENGINE_RESULT_OK;
+    if (!string_view_is_empty(app->run_options.locale_tag)) { status = i18n_set_active_locale(app->bootstrap.i18n, app->run_options.locale_tag); }
+    if (status == ENGINE_RESULT_OK) { status = engine_subsystems_init(&app->subsystems, allocator, NULL); }
     if (status == ENGINE_RESULT_OK) { status = init_backends(app); }
     if (status == ENGINE_RESULT_OK) { status = platform_window_create(&app->platform_vt, app->platform_backend, &win_cfg, &app->window); }
     if (status == ENGINE_RESULT_OK) { status = audio_engine_create(allocator, &app->audio_vt, app->audio_backend, &audio_spec, &app->audio_engine); }

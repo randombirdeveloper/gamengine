@@ -1,5 +1,6 @@
 param(
     [string]$Preset = "ninja-debug",
+    [ValidateSet("en-US", "tr-TR")][string]$Locale = "tr-TR",
     [string[]]$Resolutions = @("640x360", "1280x720", "1920x1080"),
     [string]$OutputPath = "build/fps_visual_validation.json"
 )
@@ -24,7 +25,7 @@ foreach ($resolution in $Resolutions) {
         $start = [Diagnostics.ProcessStartInfo]::new()
         $start.FileName = $executable
         $start.WorkingDirectory = $workspaceRoot
-        $start.Arguments = "--snapshot $uri --width $width --height $height --variant $variant"
+        $start.Arguments = "--snapshot $uri --width $width --height $height --variant $variant --locale $Locale"
         $start.UseShellExecute = $false
         $start.CreateNoWindow = $true
         $process = [Diagnostics.Process]::new()
@@ -53,6 +54,7 @@ foreach ($resolution in $Resolutions) {
 $report = [PSCustomObject]@{
     timestampUtc = [DateTimeOffset]::UtcNow.ToString("o")
     preset = $Preset
+    locale = $Locale
     method = "Hidden-window SDL_GPU offscreen rendering, synchronized GPU readback, and VFS BMP export"
     images = $images
 }

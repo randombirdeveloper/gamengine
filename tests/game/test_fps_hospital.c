@@ -1,5 +1,6 @@
 #include "game/test_fps_hospital.h"
 #include <stddef.h>
+#include <math.h>
 #include "framework/test_assertions.h"
 #include "game/fps_hospital.h"
 #include "game/test_fps_hospital_defs.h"
@@ -50,6 +51,11 @@ static void test_fps_hospital_invalid_case(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_hospital_check_wall_collision(NULL, pos, 0.5f, &pos), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_hospital_toggle_door(NULL, 0U, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_hospital_get_room_by_position(NULL, pos, &room_idx), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+    TEST_CHECK_RESULT(ctx, fps_hospital_check_wall_collision(&hospital, pos, NAN, &pos), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    hospital.rooms[FPS_U32_ZERO].extents.x = FPS_F32_ZERO;
+    TEST_CHECK_RESULT(ctx, fps_hospital_check_wall_collision(&hospital, pos, FPS_F32_HALF, &pos), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 static const TestCaseDesc k_fps_hospital_cases[] = {

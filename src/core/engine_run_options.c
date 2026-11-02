@@ -61,7 +61,8 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
         }
         bool telemetry = strcmp(argument, ENGINE_RUN_FLAG_TELEMETRY) == I32_ZERO;
         bool snapshot = strcmp(argument, ENGINE_RUN_FLAG_SNAPSHOT) == I32_ZERO;
-        if (numeric == NULL && !telemetry && !snapshot) {
+        bool locale = strcmp(argument, ENGINE_RUN_FLAG_LOCALE) == I32_ZERO;
+        if (numeric == NULL && !telemetry && !snapshot && !locale) {
             continue;
         }
         argument_index += ENGINE_RUN_ARGUMENT_STEP;
@@ -76,10 +77,11 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
         } else {
             StringView uri = string_view_from_cstr(argv[argument_index]);
             VfsParsedUri path = {0};
-            if (vfs_path_parse_uri(uri, &path) != ENGINE_RESULT_OK) {
+            if (string_view_is_empty(uri) || (!locale && vfs_path_parse_uri(uri, &path) != ENGINE_RESULT_OK)) {
                 return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
             }
-            if (snapshot) { options.snapshot_uri = uri; }
+            if (locale) { options.locale_tag = uri; }
+            else if (snapshot) { options.snapshot_uri = uri; }
             else { options.telemetry_uri = uri; }
         }
     }

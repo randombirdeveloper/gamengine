@@ -6,6 +6,8 @@
 #include "vfs/vfs_context.h"
 
 typedef struct FpsGpuView FpsGpuView;
+struct FpsHudTexts;
+void fps_gpu_view_set_hud_texts(FpsGpuView *view, const struct FpsHudTexts *texts);
 ENGINE_NODISCARD EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsContext *vfs, FpsGpuView **out_view);
 ENGINE_NODISCARD EngineResult fps_gpu_view_render(FpsGpuView *view, const FpsGame *game);
 EngineResult fps_gpu_view_destroy(FpsGpuView *view);

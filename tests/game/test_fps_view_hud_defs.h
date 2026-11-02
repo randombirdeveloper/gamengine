@@ -12,5 +12,8 @@
 #define TEST_HUD_HEALTH_SAMPLE           75U
 #define TEST_HUD_SCORE_SAMPLE            100U
 #define TEST_HUD_KILLS_SAMPLE            3U
+#define TEST_HUD_LAYOUT_WIDTH            640U
+#define TEST_HUD_LAYOUT_HEIGHT           360U
+#define TEST_HUD_STANCE_LABEL            "I"
 
 #endif

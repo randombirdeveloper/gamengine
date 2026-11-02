@@ -25,6 +25,9 @@ void dungeon_font_draw_string(
     uint32_t color,
     int32_t scale);
 
+void dungeon_font_draw_codepoint(uint32_t *pixels, uint32_t screen_w, uint32_t screen_h,
+    uint32_t codepoint, int32_t dest_x, int32_t dest_y, uint32_t color, int32_t scale);
+
 void dungeon_font_draw_uint32(
     uint32_t *pixels,
     uint32_t screen_w,

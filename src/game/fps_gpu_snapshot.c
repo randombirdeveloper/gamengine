@@ -8,10 +8,19 @@
 EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsGame *game, VfsContext *vfs,
     StringView uri, uint32_t width, uint32_t height)
 {
-    if (view == NULL || game == NULL || vfs == NULL || string_view_is_empty(uri)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (view == NULL || game == NULL || vfs == NULL || string_view_is_empty(uri) || width > INT32_MAX || height > INT32_MAX) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
     RhiFrameInfo active_frame = {0};
     if (rhi_device_get_frame_info(view->device, &active_frame) == ENGINE_RESULT_OK) { return ENGINE_RESULT_ERR_CORRUPT_STATE; }
     EngineResult status = fps_gpu_assets_resize(view, width, height);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    size_t bytes = SIZE_ZERO;
+    status = memory_multiply_size_checked(width, height, &bytes);
+    if (status == ENGINE_RESULT_OK) { status = memory_multiply_size_checked(bytes, sizeof(uint32_t), &bytes); }
+    if (status != ENGINE_RESULT_OK) { return status; }
+    uint32_t *pixels = NULL;
+    status = allocator_alloc(view->allocator, bytes, _Alignof(uint32_t), (void **)&pixels);
     if (status != ENGINE_RESULT_OK) { return status; }
     RhiTextureDesc desc = {RHI_TEXTURE_DIMENSION_2D, RHI_TEXTURE_FORMAT_BGRA8_UNORM, width, height,
         U32_ONE, U32_ONE, U32_ONE, RHI_TEXTURE_USAGE_COLOR_TARGET | RHI_TEXTURE_USAGE_SAMPLING};
@@ -20,13 +29,13 @@ EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsGame *game, VfsCon
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_frame_prepare_hud(view, game); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_frame_record(view, game, target); }
     if (status == ENGINE_RESULT_OK) { status = rhi_device_submit_command_list(view->device, &view->commands); }
-    size_t bytes = (size_t)width * height * sizeof(uint32_t);
-    if (status == ENGINE_RESULT_OK) { status = rhi_device_read_texture(view->device, target, view->hud_pixels, bytes); }
+    if (status == ENGINE_RESULT_OK) { status = rhi_device_read_texture(view->device, target, pixels, bytes); }
     if (status == ENGINE_RESULT_OK) {
-        status = frame_snapshot_save_bgra(view->allocator, vfs, uri, width, height, view->hud_pixels, bytes);
+        status = frame_snapshot_save_bgra(view->allocator, vfs, uri, width, height, pixels, bytes);
     }
     engine_result_ignore(rhi_device_wait_idle(view->device));
     if (rhi_texture_handle_is_valid(target)) { engine_result_ignore(rhi_device_destroy_texture(view->device, target)); }
+    engine_result_ignore(allocator_free(view->allocator, pixels, bytes));
     return status;
 }
 

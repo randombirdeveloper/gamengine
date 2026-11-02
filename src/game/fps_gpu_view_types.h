@@ -4,6 +4,7 @@
 #include "game/fps_gpu_view.h"
 #include "game/fps_gpu_view_defs.h"
 #include "game/fps_render_settings.h"
+#include "game/fps_hud_texts.h"
 #include "renderer/passes_3d/mesh_gpu.h"
 #include "math/mat4.h"
 
@@ -20,8 +21,11 @@ struct FpsGpuView {
     uint32_t *hud_pixels;
     uint32_t width;
     uint32_t height;
+    uint32_t hud_width;
+    uint32_t hud_height;
     Mat4 view_projection;
     FpsRenderSettings settings;
+    const FpsHudTexts *hud_texts;
 };
 
 typedef struct FpsGpuObjectUniforms {

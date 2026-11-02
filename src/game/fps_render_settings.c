@@ -22,7 +22,8 @@ static EngineResult read_settings(ConfigStore *store, FpsRenderSettings *setting
     static const ConfigFieldSchema schema[] = {
         {FPS_RENDER_KEY_FOV, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_RENDER_MIN_FOV, FPS_RENDER_MAX_FOV},
         {FPS_RENDER_KEY_NEAR, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_RENDER_MIN_NEAR, FPS_RENDER_MAX_NEAR},
-        {FPS_RENDER_KEY_FAR, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_RENDER_MIN_FAR, FPS_RENDER_MAX_FAR}
+        {FPS_RENDER_KEY_FAR, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_RENDER_MIN_FAR, FPS_RENDER_MAX_FAR},
+        {FPS_RENDER_KEY_HUD_HEIGHT, CONFIG_VALUE_TYPE_INT64, true, FPS_RENDER_MIN_HUD_HEIGHT, FPS_RENDER_MAX_HUD_HEIGHT}
     };
     EngineResult status = config_schema_validate_section(store, schema, sizeof(schema) / sizeof(schema[INDEX_FIRST]));
     if (status != ENGINE_RESULT_OK) { return status; }
@@ -33,6 +34,10 @@ static EngineResult read_settings(ConfigStore *store, FpsRenderSettings *setting
     settings->near_plane = (float)value;
     engine_result_ignore(config_store_get_float64(store, string_view_from_cstr(FPS_RENDER_KEY_FAR), &value));
     settings->far_plane = (float)value;
+    int64_t hud_height = I32_ZERO;
+    status = config_store_get_int64(store, string_view_from_cstr(FPS_RENDER_KEY_HUD_HEIGHT), &hud_height);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    settings->hud_reference_height = (uint32_t)hud_height;
     double motion[FPS_U32_FOUR] = {0};
     if (config_store_get_tuple(store, string_view_from_cstr(FPS_RENDER_KEY_MOTION), FPS_U32_FOUR, motion) != ENGINE_RESULT_OK) {
         return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;

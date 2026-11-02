@@ -6,6 +6,9 @@
 #define FPS_RENDER_KEY_NEAR "fps.camera.near_plane"
 #define FPS_RENDER_KEY_FAR "fps.camera.far_plane"
 #define FPS_RENDER_KEY_MOTION "fps.viewmodel.motion"
+#define FPS_RENDER_KEY_HUD_HEIGHT "fps.hud.reference_height"
+#define FPS_RENDER_MIN_HUD_HEIGHT 360.0
+#define FPS_RENDER_MAX_HUD_HEIGHT 1080.0
 #define FPS_RENDER_MAX_BOB 0.05
 #define FPS_RENDER_MAX_RECOIL_SCALE 0.1
 #define FPS_RENDER_MIN_FOV 40.0

@@ -1,4 +1,10 @@
 add_library(engine_game STATIC
+    src/game/fps_hud_texts.h
+    src/game/fps_hud_texts.c
+    src/game/fps_hud_texts_defs.h
+    src/game/dungeon_font_unicode.h
+    src/game/dungeon_font_unicode.c
+    src/game/dungeon_font_unicode_defs.h
     src/game/fps_gpu_frame.h
     src/game/fps_gpu_frame.c
     src/game/fps_gpu_snapshot.h

@@ -5,6 +5,10 @@
 #define TEST_GPU_OBJ "v 0 0 0\nv 1 0 0\nv 0 1 1\nf 1 2 3\n"
 #define TEST_GPU_SHADER_DIRECTORY "spirv/"
 #define TEST_GPU_FIXTURE_DIMENSION 64U
+#define TEST_GPU_DISPLAY_WIDTH 1920U
+#define TEST_GPU_DISPLAY_HEIGHT 1080U
+#define TEST_GPU_HUD_WIDTH 960U
+#define TEST_GPU_HUD_HEIGHT 540U
 #define TEST_GPU_FIXTURE_OOM_LIMIT 512U
 #define TEST_GPU_VIEW_SUITE "fps_gpu_view"
 #define TEST_GPU_VIEW_CASE "render_mesh_hud_and_minimized"
@@ -24,7 +28,7 @@
 
 #define TEST_GPU_CONFIG_SCHEME "config"
 #define TEST_GPU_RENDER_CONFIG_FILE "fps_renderer.cfg"
-#define TEST_GPU_RENDER_SETTINGS "[fps.camera]\nfov_degrees = 65.0\nnear_plane = 0.08\nfar_plane = 250.0\n\n[fps.viewmodel]\nmotion = (8.0, 0.012, 0.006, 30.0)\n\n[fps.ak47]\noffset = (0.18, -0.22, 0.65)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.85\n\n[fps.p90]\noffset = (0.18, -0.24, 0.60)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.50\n\n[fps.glock]\noffset = (0.16, -0.20, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.25\n\n[fps.knife]\noffset = (0.20, -0.20, 0.45)\nrotation = (0.0, 0.0, 0.0)\nscale = 0.32\n\n[fps.shotgun]\noffset = (0.20, -0.24, 0.70)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.95\n"
+#define TEST_GPU_RENDER_SETTINGS "[fps.camera]\nfov_degrees = 65.0\nnear_plane = 0.08\nfar_plane = 250.0\n\n[fps.viewmodel]\nmotion = (8.0, 0.012, 0.006, 30.0)\n\n[fps.hud]\nreference_height = 540\n\n[fps.ak47]\noffset = (0.18, -0.22, 0.65)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.85\n\n[fps.p90]\noffset = (0.18, -0.24, 0.60)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.50\n\n[fps.glock]\noffset = (0.16, -0.20, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.25\n\n[fps.knife]\noffset = (0.20, -0.20, 0.45)\nrotation = (0.0, 0.0, 0.0)\nscale = 0.32\n\n[fps.shotgun]\noffset = (0.20, -0.24, 0.70)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.95\n"
 #define TEST_GPU_SHADER_MESH_VERTEX "spirv/fps_mesh.vert.spv"
 #define TEST_GPU_SHADER_MESH_FRAGMENT "spirv/fps_mesh.frag.spv"
 #define TEST_GPU_SHADER_HUD_VERTEX "spirv/fps_hud.vert.spv"

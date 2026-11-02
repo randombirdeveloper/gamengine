@@ -31,9 +31,10 @@ static void test_snapshots(TestCaseContext *context)
 {
     EngineRunOptions options = {0};
     char *arguments[] = {TEST_RUN_OPTIONS_PROGRAM, ENGINE_RUN_FLAG_SNAPSHOT, TEST_RUN_OPTIONS_SNAPSHOT_URI,
-        ENGINE_RUN_FLAG_VARIANT, TEST_RUN_OPTIONS_VARIANT};
+        ENGINE_RUN_FLAG_VARIANT, TEST_RUN_OPTIONS_VARIANT, ENGINE_RUN_FLAG_LOCALE, TEST_RUN_OPTIONS_LOCALE};
     TEST_CHECK_OK(context, engine_run_options_parse(TEST_RUN_OPTIONS_SNAPSHOT_ARGC, arguments, &options));
     TEST_CHECK_U32_EQ(context, options.snapshot_variant, TEST_RUN_OPTIONS_EXPECTED_VARIANT);
+    TEST_CHECK_TRUE(context, string_view_equals(options.locale_tag, string_view_from_cstr(TEST_RUN_OPTIONS_LOCALE)));
     TEST_CHECK_TRUE(context, string_view_equals(options.snapshot_uri, string_view_from_cstr(TEST_RUN_OPTIONS_SNAPSHOT_URI)));
     arguments[INDEX_SECOND + INDEX_STEP] = TEST_RUN_OPTIONS_TRAVERSAL_URI;
     TEST_CHECK_RESULT(context, engine_run_options_parse(TEST_RUN_OPTIONS_SNAPSHOT_ARGC, arguments, &options), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

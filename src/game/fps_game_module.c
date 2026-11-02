@@ -8,6 +8,11 @@
 #include "game/fps_audio_defs.h"
 #include "platform/platform_defs.h"
 
+void fps_game_module_set_i18n(FpsGameModule *mod, I18nContext *i18n)
+{
+    if (mod != NULL) { mod->i18n = i18n; }
+}
+
 void fps_game_module_play_audio(FpsGameModule *mod, uint32_t ev)
 {
     if (mod == NULL || mod->audio_engine == NULL || ev == FPS_AUDIO_EVENT_NONE || ev >= FPS_AUDIO_EVENT_COUNT || mod->wav_assets[ev] == NULL) {
@@ -63,12 +68,20 @@ static EngineResult fps_mod_init_cb(void *user_data)
             return r;
         }
     }
+    if (mod->i18n != NULL) {
+        EngineResult status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    } else if (mod->window != NULL && mod->window->render_device != NULL) {
+        return ENGINE_RESULT_ERR_I18N_LOCALE_NOT_LOADED;
+    }
     if (mod->window != NULL && mod->window->render_device != NULL && mod->vfs != NULL) {
         EngineResult status = fps_gpu_view_create(mod->allocator, mod->window->render_device, mod->vfs, &mod->gpu_view);
         if (status != ENGINE_RESULT_OK) { return status; }
     } else if (mod->view != NULL && mod->vfs != NULL) {
         fps_view_load_assets(mod->view, mod->vfs);
     }
+    fps_gpu_view_set_hud_texts(mod->gpu_view, &mod->hud_texts);
+    fps_view_set_hud_texts(mod->view, &mod->hud_texts);
     if (mod->vfs != NULL && mod->allocator != NULL) {
         for (uint32_t e = U32_ONE; e < FPS_AUDIO_EVENT_COUNT; e += U32_ONE) {
             const char *path = NULL;
@@ -90,9 +103,14 @@ static EngineResult fps_mod_init_cb(void *user_data)
 static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
 {
     FpsGameModule *mod = (FpsGameModule *)user_data;
-    if (mod == NULL || mod->game == NULL || mod->game->is_paused) {
+    if (mod == NULL || mod->game == NULL) {
         return ENGINE_RESULT_OK;
     }
+    if (mod->i18n != NULL) {
+        EngineResult status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    if (mod->game->is_paused) { return ENGINE_RESULT_OK; }
     const InputDeviceState *inp = (mod->input_mgr != NULL) ? input_manager_device_state(mod->input_mgr) : NULL;
 
     float fwd = FPS_MOD_F32_ZERO;

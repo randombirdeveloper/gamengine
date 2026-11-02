@@ -19,6 +19,9 @@ static void test_resize(TestCaseContext *context)
     TEST_CHECK_U32_EQ(context, previous_depth.slot_index, view->depth.slot_index);
     fixture.backend.fail_texture_alloc = false;
     TEST_CHECK_OK(context, fps_gpu_assets_resize(view, TEST_GPU_FIXTURE_DIMENSION + U32_ONE, TEST_GPU_FIXTURE_DIMENSION));
+    TEST_CHECK_OK(context, fps_gpu_assets_resize(view, TEST_GPU_DISPLAY_WIDTH, TEST_GPU_DISPLAY_HEIGHT));
+    TEST_CHECK_U32_EQ(context, view->hud_width, TEST_GPU_HUD_WIDTH);
+    TEST_CHECK_U32_EQ(context, view->hud_height, TEST_GPU_HUD_HEIGHT);
     TEST_CHECK_RESULT(context, fps_gpu_assets_resize(view, U32_ZERO, U32_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_gpu_assets_init(NULL, &fixture.vfs), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_gpu_view_destroy(view));

@@ -1,4 +1,8 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_hud_texts.h
+    tests/game/test_fps_hud_texts.c
+    tests/game/test_dungeon_font_unicode.h
+    tests/game/test_dungeon_font_unicode.c
     tests/game/test_fps_gpu_frame.h
     tests/game/test_fps_gpu_frame.c
     tests/game/test_fps_gpu_snapshot.h

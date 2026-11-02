@@ -1,5 +1,6 @@
 #include "game/test_fps_game.h"
 #include <stddef.h>
+#include <math.h>
 #include "framework/test_assertions.h"
 #include "game/fps_game.h"
 #include "game/test_fps_game_defs.h"
@@ -66,6 +67,14 @@ static void test_fps_game_invalid_case(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_game_restart(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_update(NULL, 0.0f, 0.0f, 0.0f, 0.0f, false, false, false, false, 0U, 0.016f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_poll_audio_events(NULL, events, 4U, &count), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(ctx, fps_game_create(ctx->allocator, &game));
+    TEST_CHECK_RESULT(ctx, fps_game_update(game, NAN, FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO,
+        false, false, false, false, FPS_WEAPON_AK47, FPS_F32_HALF), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    uint32_t previous_count = game->monster_count;
+    game->hospital.rooms[FPS_U32_ONE].monster_spawn_count = FPS_MONSTER_MAX_COUNT;
+    TEST_CHECK_RESULT(ctx, fps_game_spawn_monsters(game), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);
+    TEST_CHECK_U32_EQ(ctx, game->monster_count, previous_count);
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
 }
 
 static const TestCaseDesc k_fps_game_cases[] = {

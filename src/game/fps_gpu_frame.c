@@ -40,15 +40,15 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsGame *game, RhiText
 EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsGame *game)
 {
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT ||
-        view->hud_pixels == NULL || view->width == U32_ZERO || view->height == U32_ZERO) {
+        view->hud_pixels == NULL || view->hud_width == U32_ZERO || view->hud_height == U32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(view->hud_pixels, BYTE_ZERO, (size_t)view->width * view->height * sizeof(uint32_t));
-    fps_view_hud_draw_crosshair(view->hud_pixels, view->width, view->height, false);
-    fps_view_hud_draw_status(view->hud_pixels, view->width, view->height,
-        &game->player, &game->weapons, game->score, game->kill_count);
-    fps_view_hud_draw_banner(view->hud_pixels, view->width, view->height, game->is_victory, game->is_game_over);
-    if (game->is_paused) { fps_view_hud_draw_pause_menu(view->hud_pixels, view->width, view->height); }
+    memset(view->hud_pixels, BYTE_ZERO, (size_t)view->hud_width * view->hud_height * sizeof(uint32_t));
+    fps_view_hud_draw_crosshair(view->hud_pixels, view->hud_width, view->hud_height, false);
+    fps_view_hud_draw_status(view->hud_pixels, view->hud_width, view->hud_height,
+        &game->player, &game->weapons, game->score, game->kill_count, view->hud_texts);
+    fps_view_hud_draw_banner(view->hud_pixels, view->hud_width, view->hud_height, game->is_victory, game->is_game_over, view->hud_texts);
+    if (game->is_paused) { fps_view_hud_draw_pause_menu(view->hud_pixels, view->hud_width, view->hud_height, view->hud_texts); }
     return rhi_device_update_texture(view->device, view->hud, U32_ZERO, U32_ZERO, U32_ZERO, U32_ZERO,
-        view->width, view->height, view->hud_pixels, (size_t)view->width * sizeof(uint32_t));
+        view->hud_width, view->hud_height, view->hud_pixels, (size_t)view->hud_width * sizeof(uint32_t));
 }

@@ -2,6 +2,11 @@
 #include "game/fps_view_types.h"
 #include "game/fps_view_mesh.h"
 
+void fps_view_set_hud_texts(FpsView *view, const FpsHudTexts *texts)
+{
+    if (view != NULL) { view->hud_texts = texts; }
+}
+
 EngineResult fps_view_resize(FpsView *view, uint32_t width, uint32_t height)
 {
     if (view == NULL || width == U32_ZERO || height == U32_ZERO || width > INT32_MAX || height > INT32_MAX ||

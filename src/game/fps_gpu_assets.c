@@ -1,4 +1,5 @@
 #include "game/fps_gpu_assets.h"
+#include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_gpu_mesh_assets.h"
 #include "game/fps_weapon_defs.h"
@@ -53,14 +54,18 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
 
 EngineResult fps_gpu_assets_resize(FpsGpuView *view, uint32_t width, uint32_t height)
 {
-    if (view == NULL || width == U32_ZERO || height == U32_ZERO) {
+    if (view == NULL || width == U32_ZERO || height == U32_ZERO || view->settings.hud_reference_height == U32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (view->width == width && view->height == height) {
         return ENGINE_RESULT_OK;
     }
+    double scale = (double)height / view->settings.hud_reference_height;
+    if (scale < (double)FPS_F32_ONE) { scale = (double)FPS_F32_ONE; }
+    uint32_t hud_width = (uint32_t)ceil((double)width / scale);
+    uint32_t hud_height = (uint32_t)ceil((double)height / scale);
     size_t bytes = SIZE_ZERO;
-    EngineResult status = memory_multiply_size_checked(width, height, &bytes);
+    EngineResult status = memory_multiply_size_checked(hud_width, hud_height, &bytes);
     if (status == ENGINE_RESULT_OK) {
         status = memory_multiply_size_checked(bytes, sizeof(uint32_t), &bytes);
     }
@@ -78,6 +83,8 @@ EngineResult fps_gpu_assets_resize(FpsGpuView *view, uint32_t width, uint32_t he
     }
     desc.format = RHI_TEXTURE_FORMAT_BGRA8_UNORM;
     desc.usage_flags = RHI_TEXTURE_USAGE_SAMPLING;
+    desc.width = hud_width;
+    desc.height = hud_height;
     if (status == ENGINE_RESULT_OK) {
         status = rhi_device_create_texture(view->device, &desc, &hud);
     }
@@ -87,7 +94,7 @@ EngineResult fps_gpu_assets_resize(FpsGpuView *view, uint32_t width, uint32_t he
         return status;
     }
     if (view->hud_pixels != NULL) {
-        engine_result_ignore(allocator_free(view->allocator, view->hud_pixels, (size_t)view->width * view->height * sizeof(uint32_t)));
+        engine_result_ignore(allocator_free(view->allocator, view->hud_pixels, (size_t)view->hud_width * view->hud_height * sizeof(uint32_t)));
     }
     if (rhi_texture_handle_is_valid(view->depth)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->depth)); }
     if (rhi_texture_handle_is_valid(view->hud)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->hud)); }
@@ -96,5 +103,7 @@ EngineResult fps_gpu_assets_resize(FpsGpuView *view, uint32_t width, uint32_t he
     view->hud_pixels = pixels;
     view->width = width;
     view->height = height;
+    view->hud_width = hud_width;
+    view->hud_height = hud_height;
     return ENGINE_RESULT_OK;
 }

@@ -1,4 +1,6 @@
 #include "test_suites_game.h"
+#include "game/test_fps_hud_texts.h"
+#include "game/test_dungeon_font_unicode.h"
 #include "game/test_fps_gpu_frame.h"
 #include "game/test_fps_gpu_snapshot.h"
 #include "game/test_fps_game_interpolation.h"
@@ -65,6 +67,8 @@
 
 void test_suites_game_register(TestRunner *runner)
 {
+    test_fps_hud_texts_register_suite(runner);
+    test_dungeon_font_unicode_register_suite(runner);
     test_fps_gpu_frame_register_suite(runner);
     test_fps_gpu_snapshot_register_suite(runner);
     test_fps_game_interpolation_register_suite(runner);
