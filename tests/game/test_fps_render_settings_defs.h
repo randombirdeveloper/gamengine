@@ -1,0 +1,5 @@
+#ifndef TEST_FPS_RENDER_SETTINGS_DEFS_H
+#define TEST_FPS_RENDER_SETTINGS_DEFS_H
+#define TEST_FPS_RENDER_SETTINGS_SUITE "fps_render_settings"
+#define TEST_FPS_RENDER_SETTINGS_CASE "required_camera_and_weapon_profiles"
+#endif

@@ -3,7 +3,7 @@
 #include "core/core_defs.h"
 #include "renderer/sw3d/sw3d_defs.h"
 
-static uint32_t apply_lighting_and_fog(uint32_t base_color, float light_factor, float depth)
+uint32_t sw3d_raster_shade_color(uint32_t base_color, float light_factor, float depth)
 {
     float lf = (light_factor < SW3D_LIGHT_MIN) ? SW3D_LIGHT_MIN : ((light_factor > SW3D_LIGHT_MAX) ? SW3D_LIGHT_MAX : light_factor);
     uint32_t r = (uint32_t)(((float)((base_color >> SW3D_BYTE_SHIFT_RED) & SW3D_BYTE_MASK) * lf));
@@ -118,7 +118,7 @@ void sw3d_raster_draw_polygon_3d(
 
         for (uint32_t c = U32_ZERO; c < clip_count; c += U32_ONE) {
             float c_depth = (clipped[c][SW3D_INDEX_0].z + clipped[c][SW3D_INDEX_1].z + clipped[c][SW3D_INDEX_2].z) / (float)SW3D_VERT_PER_TRI;
-            uint32_t final_color = apply_lighting_and_fog(color, lf, c_depth);
+            uint32_t final_color = sw3d_raster_shade_color(color, lf, c_depth);
             Sw3dVertex v0, v1, v2;
             if (sw3d_camera_project_point(cam, clipped[c][SW3D_INDEX_0], &v0) &&
                 sw3d_camera_project_point(cam, clipped[c][SW3D_INDEX_1], &v1) &&

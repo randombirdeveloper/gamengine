@@ -1,0 +1,39 @@
+#include "game/test_fps_monster_world.h"
+#include <math.h>
+#include "framework/test_assertions.h"
+#include "game/fps_monster_world.h"
+#include "game/test_fps_monster_world_defs.h"
+
+static void test_occluded_attack(TestCaseContext *context)
+{
+    FpsHospital hospital = {0};
+    FpsPlayer player = {0};
+    FpsMonster monster = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    Vec3 player_position = hospital.doors[FPS_U32_ZERO].position;
+    player_position.z -= TEST_MONSTER_WORLD_DOOR_OFFSET;
+    Vec3 monster_position = hospital.doors[FPS_U32_ZERO].position;
+    monster_position.z += TEST_MONSTER_WORLD_DOOR_OFFSET;
+    TEST_CHECK_OK(context, fps_player_init(&player, player_position));
+    TEST_CHECK_OK(context, fps_monster_init(&monster, FPS_MONSTER_ZOMBIE, monster_position, FPS_F32_ZERO));
+    monster.ai_state = FPS_AI_STATE_ATTACK;
+    uint32_t audio = FPS_AUDIO_EVENT_NONE;
+    uint32_t damage = FPS_U32_ZERO;
+    TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage));
+    TEST_CHECK_U32_EQ(context, damage, FPS_U32_ZERO);
+    hospital.doors[FPS_U32_ZERO].is_open = true;
+    monster.ai_state = FPS_AI_STATE_ATTACK;
+    TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage));
+    TEST_CHECK_TRUE(context, damage > FPS_U32_ZERO);
+    TEST_CHECK_RESULT(context, fps_monster_step_world(NULL, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_monster_step_world(&monster, NULL, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_monster_step_world(&monster, &hospital, NULL, TEST_MONSTER_WORLD_DELTA, &audio, &damage), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_monster_step_world(&monster, &hospital, &player, NAN, &audio, &damage), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
+void test_fps_monster_world_register_suite(TestRunner *runner)
+{
+    static const TestCaseDesc cases[] = {{TEST_MONSTER_WORLD_CASE, test_occluded_attack}};
+    TestSuiteDesc suite = {TEST_MONSTER_WORLD_SUITE, cases, sizeof(cases) / sizeof(cases[FPS_U32_ZERO])};
+    engine_result_ignore(test_runner_register_suite(runner, &suite));
+}

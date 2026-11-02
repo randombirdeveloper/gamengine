@@ -1,0 +1,23 @@
+#ifndef GAME_FPS_GPU_VIEW_DEFS_H
+#define GAME_FPS_GPU_VIEW_DEFS_H
+
+#define FPS_GPU_MESH_COUNT 10U
+#define FPS_GPU_PROP_START 8U
+#define FPS_GPU_PROP_COLOR 0xFF92A3ADU
+#define FPS_GPU_CUBE_SLOT 0U
+#define FPS_GPU_ZOMBIE_SLOT 1U
+#define FPS_GPU_WEAPON_START 2U
+#define FPS_GPU_ARMS_SLOT 7U
+#define FPS_GPU_VERTEX_SHADER "@shaders://spirv/fps_mesh.vert.spv"
+#define FPS_GPU_FRAGMENT_SHADER "@shaders://spirv/fps_mesh.frag.spv"
+#define FPS_GPU_HUD_VERTEX_SHADER "@shaders://spirv/fps_hud.vert.spv"
+#define FPS_GPU_HUD_FRAGMENT_SHADER "@shaders://spirv/fps_hud.frag.spv"
+#define FPS_GPU_CUBE_VERTEX_COUNT 8U
+#define FPS_GPU_CUBE_INDEX_COUNT 36U
+#define FPS_GPU_CUBE_POSITIONS {{-0.5f,-0.5f,-0.5f},{0.5f,-0.5f,-0.5f},{0.5f,0.5f,-0.5f},{-0.5f,0.5f,-0.5f},{-0.5f,-0.5f,0.5f},{0.5f,-0.5f,0.5f},{0.5f,0.5f,0.5f},{-0.5f,0.5f,0.5f}}
+#define FPS_GPU_CUBE_INDICES {0U,2U,1U,0U,3U,2U,4U,5U,6U,4U,6U,7U,0U,1U,5U,0U,5U,4U,3U,7U,6U,3U,6U,2U,0U,4U,7U,0U,7U,3U,1U,2U,6U,1U,6U,5U}
+#define FPS_GPU_PATH_ARMS "@assets://models/fps_arms_grip.obj"
+#define FPS_GPU_ARMS_COLOR 0xFFC1A18AU
+#define FPS_GPU_FULLSCREEN_VERTICES 3U
+
+#endif

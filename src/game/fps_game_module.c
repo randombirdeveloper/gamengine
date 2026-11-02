@@ -1,27 +1,14 @@
 #include "game/fps_game_module.h"
+#include "game/fps_game_module_types.h"
+#include "game/fps_game_events.h"
+#include "game/fps_level_settings.h"
+#include "game/fps_game_interpolation.h"
 #include <string.h>
-#include "assets/loader_audio_wav.h"
 #include "core/core_defs.h"
-#include "game/fps_audio.h"
 #include "game/fps_audio_defs.h"
-#include "memory/memory_defs.h"
 #include "platform/platform_defs.h"
 
-struct FpsGameModule {
-    Allocator *allocator;
-    PlatformWindow *window;
-    InputManager *input_mgr;
-    AudioEngine *audio_engine;
-    VfsContext *vfs;
-    FpsGame *game;
-    FpsView *view;
-    AssetAudioWav *wav_assets[FPS_AUDIO_EVENT_COUNT];
-    AssetAudioWav *ambience_wav;
-    Handle ambience_voice;
-    bool is_initialized;
-};
-
-static void fps_mod_play_audio(FpsGameModule *mod, uint32_t ev)
+void fps_game_module_play_audio(FpsGameModule *mod, uint32_t ev)
 {
     if (mod == NULL || mod->audio_engine == NULL || ev == FPS_AUDIO_EVENT_NONE || ev >= FPS_AUDIO_EVENT_COUNT || mod->wav_assets[ev] == NULL) {
         return;
@@ -58,8 +45,15 @@ static EngineResult fps_mod_init_cb(void *user_data)
             mod->game = NULL;
             return r;
         }
+        if (mod->vfs != NULL) {
+            r = fps_level_settings_load(mod->allocator, mod->vfs, &mod->game->level_hospital);
+            if (r != ENGINE_RESULT_OK) { return r; }
+            mod->game->has_level_hospital = true;
+            r = fps_game_restart(mod->game);
+            if (r != ENGINE_RESULT_OK) { return r; }
+        }
     }
-    if (mod->view == NULL) {
+    if (mod->view == NULL && (mod->window == NULL || mod->window->render_device == NULL)) {
         uint32_t w = (mod->window != NULL && mod->window->config.width > U32_ZERO) ? mod->window->config.width : FPS_VIEW_DEFAULT_WIDTH;
         uint32_t h = (mod->window != NULL && mod->window->config.height > U32_ZERO) ? mod->window->config.height : FPS_VIEW_DEFAULT_HEIGHT;
         EngineResult r = fps_view_create(mod->allocator, w, h, &mod->view);
@@ -69,7 +63,10 @@ static EngineResult fps_mod_init_cb(void *user_data)
             return r;
         }
     }
-    if (mod->view != NULL && mod->vfs != NULL) {
+    if (mod->window != NULL && mod->window->render_device != NULL && mod->vfs != NULL) {
+        EngineResult status = fps_gpu_view_create(mod->allocator, mod->window->render_device, mod->vfs, &mod->gpu_view);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    } else if (mod->view != NULL && mod->vfs != NULL) {
         fps_view_load_assets(mod->view, mod->vfs);
     }
     if (mod->vfs != NULL && mod->allocator != NULL) {
@@ -81,10 +78,12 @@ static EngineResult fps_mod_init_cb(void *user_data)
         }
         load_wav_file(mod->vfs, mod->allocator, FPS_WAV_AMBIENCE, &mod->ambience_wav);
     }
-    if (mod->audio_engine != NULL && mod->ambience_wav != NULL && mod->ambience_voice.slot_index == U32_ZERO) {
+    if (mod->audio_engine != NULL && mod->ambience_wav != NULL && !resource_handle_is_valid(mod->ambience_voice, AUDIO_VOICE_RESOURCE_TYPE_ID)) {
         engine_result_ignore(audio_engine_play_2d(mod->audio_engine, mod->ambience_wav->samples_interleaved_f32, mod->ambience_wav->total_samples, AUDIO_BUS_SFX, FPS_VOL_QUIET, FPS_MOD_F32_ZERO, true, &mod->ambience_voice));
     }
     mod->is_initialized = true;
+    mod->render_alpha = FPS_F32_ONE;
+    mod->has_previous_state = false;
     return ENGINE_RESULT_OK;
 }
 
@@ -110,9 +109,10 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
         fwd = (inp->current_keys[PLATFORM_SCANCODE_W] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO) - (inp->current_keys[PLATFORM_SCANCODE_S] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO);
         str = (inp->current_keys[PLATFORM_SCANCODE_D] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO) - (inp->current_keys[PLATFORM_SCANCODE_A] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO);
         sprint = inp->current_keys[PLATFORM_SCANCODE_LSHIFT] || inp->current_keys[PLATFORM_SCANCODE_RSHIFT];
-        jump = inp->current_keys[PLATFORM_SCANCODE_SPACE];
-        fire = (inp->current_mouse_buttons[PLATFORM_MOUSE_BUTTON_LEFT] != BYTE_ZERO);
-        reload = inp->current_keys[PLATFORM_SCANCODE_R];
+        jump = input_device_is_key_pressed(inp, PLATFORM_SCANCODE_SPACE);
+        fire = mod->game->weapons.active_slot == FPS_WEAPON_GLOCK ?
+            input_device_is_mouse_pressed(inp, PLATFORM_MOUSE_BUTTON_LEFT) : input_device_is_mouse_down(inp, PLATFORM_MOUSE_BUTTON_LEFT);
+        reload = input_device_is_key_pressed(inp, PLATFORM_SCANCODE_R);
 
         if (inp->current_keys[PLATFORM_SCANCODE_LEFT]) { yaw_delta -= FPS_MODULE_KEY_TURN_SPEED * delta_time; }
         if (inp->current_keys[PLATFORM_SCANCODE_RIGHT]) { yaw_delta += FPS_MODULE_KEY_TURN_SPEED * delta_time; }
@@ -120,16 +120,19 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
         if (inp->current_keys[PLATFORM_SCANCODE_DOWN]) { pitch_delta -= FPS_MODULE_KEY_TURN_SPEED * delta_time; }
 
         yaw_delta += inp->mouse_dx * FPS_MODULE_MOUSE_SENSITIVITY;
-        pitch_delta -= inp->mouse_dy * FPS_MODULE_MOUSE_SENSITIVITY;
+        pitch_delta += inp->mouse_dy * FPS_MODULE_MOUSE_SENSITIVITY;
     }
 
+    mod->previous_game = *mod->game;
+    mod->has_previous_state = true;
     EngineResult r = fps_game_update(mod->game, fwd, str, yaw_delta, pitch_delta, sprint, jump, fire, reload, switch_slot, delta_time);
+    if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, mod->game, delta_time); }
     if (mod->audio_engine != NULL) {
         uint32_t audio_events[FPS_AUDIO_EVENT_COUNT];
         size_t audio_count = SIZE_ZERO;
         if (fps_game_poll_audio_events(mod->game, audio_events, FPS_AUDIO_EVENT_COUNT, &audio_count) == ENGINE_RESULT_OK) {
             for (size_t a = SIZE_ZERO; a < audio_count; a += SIZE_ONE) {
-                fps_mod_play_audio(mod, audio_events[a]);
+                fps_game_module_play_audio(mod, audio_events[a]);
             }
         }
     }
@@ -139,10 +142,12 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
 static EngineResult fps_mod_render_cb(void *user_data)
 {
     FpsGameModule *mod = (FpsGameModule *)user_data;
-    if (mod == NULL || mod->game == NULL || mod->view == NULL) {
+    if (mod == NULL || mod->game == NULL || (mod->view == NULL && mod->gpu_view == NULL)) {
         return ENGINE_RESULT_OK;
     }
-    return fps_view_render(mod->view, mod->game, mod->window, FPS_MOD_FIXED_DT);
+    const FpsGame *render_game = fps_game_module_render_state(mod);
+    if (mod->gpu_view != NULL) { return fps_gpu_view_render(mod->gpu_view, render_game); }
+    return fps_view_render(mod->view, render_game, mod->window, FPS_MOD_F32_ZERO);
 }
 
 static void fps_mod_shutdown_cb(void *user_data)
@@ -151,7 +156,7 @@ static void fps_mod_shutdown_cb(void *user_data)
     if (mod == NULL) {
         return;
     }
-    if (mod->audio_engine != NULL && mod->ambience_voice.slot_index != U32_ZERO) {
+    if (mod->audio_engine != NULL && resource_handle_is_valid(mod->ambience_voice, AUDIO_VOICE_RESOURCE_TYPE_ID)) {
         audio_engine_stop(mod->audio_engine, mod->ambience_voice);
         memset(&mod->ambience_voice, BYTE_ZERO, sizeof(Handle));
     }
@@ -166,6 +171,10 @@ static void fps_mod_shutdown_cb(void *user_data)
             engine_result_ignore(loader_audio_wav_unload(mod->allocator, mod->ambience_wav));
             mod->ambience_wav = NULL;
         }
+    }
+    if (mod->gpu_view != NULL) {
+        engine_result_ignore(fps_gpu_view_destroy(mod->gpu_view));
+        mod->gpu_view = NULL;
     }
     if (mod->view != NULL) {
         engine_result_ignore(fps_view_destroy(mod->view));
@@ -202,7 +211,7 @@ EngineResult fps_game_module_create(
     }
     *out_mod = NULL;
     FpsGameModule *mod = NULL;
-    EngineResult res = allocator_alloc_zeroed(allocator, sizeof(FpsGameModule), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&mod);
+    EngineResult res = allocator_alloc_zeroed(allocator, sizeof(FpsGameModule), _Alignof(FpsGameModule), (void **)&mod);
     if (res != ENGINE_RESULT_OK) {
         return res;
     }
@@ -243,57 +252,3 @@ EngineResult fps_game_module_get_desc(
 
 FpsGame *fps_game_module_get_game(FpsGameModule *mod) { return (mod != NULL) ? mod->game : NULL; }
 FpsView *fps_game_module_get_view(FpsGameModule *mod) { return (mod != NULL) ? mod->view : NULL; }
-
-void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
-{
-    if (mod == NULL || mod->game == NULL) {
-        return;
-    }
-    if (scancode == PLATFORM_SCANCODE_ESCAPE) {
-        mod->game->is_paused = !mod->game->is_paused;
-        return;
-    }
-    if (scancode == PLATFORM_SCANCODE_R && (mod->game->is_game_over || mod->game->is_paused)) {
-        engine_result_ignore(fps_game_restart(mod->game));
-        return;
-    }
-    if (scancode == PLATFORM_SCANCODE_C || scancode == PLATFORM_SCANCODE_Z) {
-        uint32_t s = (scancode == PLATFORM_SCANCODE_C) ? ((mod->game->player.stance == FPS_STANCE_CROUCH) ? FPS_STANCE_STAND : FPS_STANCE_CROUCH) : ((mod->game->player.stance == FPS_STANCE_PRONE) ? FPS_STANCE_STAND : FPS_STANCE_PRONE);
-        uint32_t ev = FPS_AUDIO_EVENT_NONE;
-        if (fps_player_set_stance(&mod->game->player, s, &ev) == ENGINE_RESULT_OK) {
-            fps_mod_play_audio(mod, ev);
-        }
-        return;
-    }
-    if (scancode == PLATFORM_SCANCODE_V) {
-        engine_result_ignore(fps_player_toggle_camera_mode(&mod->game->player));
-        return;
-    }
-    if (scancode >= PLATFORM_SCANCODE_1 && scancode <= PLATFORM_SCANCODE_5) {
-        uint32_t slot = (uint32_t)(scancode - PLATFORM_SCANCODE_1);
-        uint32_t ev = FPS_AUDIO_EVENT_NONE;
-        if (fps_weapon_switch_slot(&mod->game->weapons, slot, &ev) == ENGINE_RESULT_OK) {
-            fps_mod_play_audio(mod, ev);
-        }
-        return;
-    }
-    if (scancode == PLATFORM_SCANCODE_E) {
-        float min_dist_sq = FPS_DOOR_INTERACT_DIST_SQ;
-        int32_t best_door = FPS_TARGET_INDEX_NONE;
-        for (uint32_t d = FPS_U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += FPS_U32_ONE) {
-            float dx = mod->game->player.position.x - mod->game->hospital.doors[d].position.x;
-            float dz = mod->game->player.position.z - mod->game->hospital.doors[d].position.z;
-            float d2 = dx * dx + dz * dz;
-            if (d2 < min_dist_sq) {
-                min_dist_sq = d2;
-                best_door = (int32_t)d;
-            }
-        }
-        if (best_door != FPS_TARGET_INDEX_NONE) {
-            uint32_t ev = FPS_AUDIO_EVENT_NONE;
-            if (fps_hospital_toggle_door(&mod->game->hospital, (uint32_t)best_door, &ev) == ENGINE_RESULT_OK) {
-                fps_mod_play_audio(mod, ev);
-            }
-        }
-    }
-}

@@ -1,0 +1,8 @@
+{
+  "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
+  "unit_scale": 1.0,
+  "assets": [
+    {"object": "Layer:3D_M", "file": "hospital_gurney.obj", "scale": 0.6},
+    {"object": "OrangesplosionMachine", "file": "hospital_vending.obj", "scale": 0.65}
+  ]
+}

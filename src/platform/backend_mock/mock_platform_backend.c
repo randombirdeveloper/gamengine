@@ -145,6 +145,13 @@ static EngineResult mock_present_framebuffer(void *user_data, PlatformWindow *wi
     return ENGINE_RESULT_OK;
 }
 
+static EngineResult mock_set_relative_mouse(void *user_data, bool enabled)
+{
+    (void)enabled;
+    MockPlatformBackend *backend = (MockPlatformBackend *)user_data;
+    return backend != NULL && backend->window_created ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+}
+
 PlatformBackendVTable mock_platform_backend_vtable(void)
 {
     PlatformBackendVTable vt = {0};
@@ -162,6 +169,7 @@ PlatformBackendVTable mock_platform_backend_vtable(void)
     vt.get_counter = mock_get_counter;
     vt.get_frequency = mock_get_frequency;
     vt.present_framebuffer = mock_present_framebuffer;
+    vt.set_relative_mouse = mock_set_relative_mouse;
     return vt;
 }
 

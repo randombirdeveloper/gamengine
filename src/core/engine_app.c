@@ -1,52 +1,6 @@
 #include "core/engine_app.h"
-#include <string.h>
-#include "audio/audio_engine.h"
-#include "audio/backend_mock/mock_audio_backend.h"
-#include "audio/backend_sdl3/sdl3_audio_backend.h"
-#include "core/clock_defs.h"
-#include "core/core_defs.h"
-#include "core/engine_app_defs.h"
-#include "core/engine_app_pacer.h"
-#include "core/engine_bootstrap.h"
-#include "core/engine_subsystems.h"
-#include "core/game_module.h"
-#include "core/string_view.h"
-#include "core/time_accumulator.h"
-#include "ecs/ecs_transform_system.h"
-#include "editor/editor_overlay.h"
-#include "input/input_manager.h"
-#include "memory/memory_defs.h"
-#include "memory/os_memory_backend.h"
-#include "physics/common/physics_ecs_bridge.h"
-#include "platform/backend_mock/mock_platform_backend.h"
-#include "platform/backend_sdl3/sdl3_platform_backend.h"
-#include "platform/platform_window.h"
-#include "renderer/passes_2d/camera_controller_2d.h"
-#include "scene/scene_json_loader.h"
-
-struct EngineApp {
-    Allocator *allocator;
-    bool is_running;
-    bool is_headless;
-    PlatformWindow window;
-    void *platform_backend;
-    void *audio_backend;
-    PlatformBackendVTable platform_vt;
-    AudioBackendVTable audio_vt;
-    InputManager *input_mgr;
-    AudioEngine *audio_engine;
-    ClockSource clock;
-    EngineAppPacer pacer;
-    TimeAccumulator time_accum;
-    CameraController2D camera_ctrl;
-    EngineBootstrap bootstrap;
-    EngineSubsystems subsystems;
-    GameModuleRegistry game_modules;
-    EditorOverlay *editor_overlay;
-    uint32_t *editor_pixels;
-    uint32_t editor_px_w;
-    uint32_t editor_px_h;
-};
+#include "core/engine_app_state_types.h"
+#include "core/engine_app_scene.h"
 
 static void present_custom_frame(EngineApp *app, bool is_editor)
 {
@@ -89,6 +43,8 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     PlatformWindowConfig win_cfg = platform_window_config_default();
     memcpy(win_cfg.title_utf8, ENGINE_APP_TITLE_DEFAULT, sizeof(ENGINE_APP_TITLE_DEFAULT));
     engine_bootstrap_apply_app_config(&app->bootstrap, &time_cfg, &win_cfg);
+    if (app->run_options.width != U32_ZERO) { win_cfg.width = app->run_options.width; }
+    if (app->run_options.height != U32_ZERO) { win_cfg.height = app->run_options.height; }
     EngineResult status = engine_subsystems_init(&app->subsystems, allocator, NULL);
     if (status == ENGINE_RESULT_OK) { status = init_backends(app); }
     if (status == ENGINE_RESULT_OK) { status = platform_window_create(&app->platform_vt, app->platform_backend, &win_cfg, &app->window); }
@@ -114,40 +70,6 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     return status;
 }
 
-static EngineResult load_startup_scene(EngineApp *app, int argc, char **argv)
-{
-    const char *scene_arg = engine_bootstrap_get_arg_value(argc, argv, ENGINE_APP_FLAG_SCENE);
-    if (scene_arg != NULL) {
-        return scene_json_loader_load_vfs(
-            &app->subsystems.ecs, app->subsystems.transform_type, app->subsystems.sprite_type,
-            &app->bootstrap.vfs, string_view_from_cstr(scene_arg), app->allocator);
-    }
-    if (!app->is_headless) {
-        StringView cfg_scene = string_view_empty();
-        if (app->bootstrap.config_store != NULL) {
-            engine_result_ignore(config_store_get_string(app->bootstrap.config_store, string_view_from_cstr(ENGINE_APP_CFG_KEY_INIT_SCENE), &cfg_scene));
-        }
-        StringView uris[] = {
-            string_view_from_cstr(ENGINE_APP_URI_MAIN_SCENE),
-            string_view_from_cstr(ENGINE_APP_URI_AUTOSAVE_SCENE),
-            cfg_scene
-        };
-        for (size_t i = INDEX_FIRST; i < sizeof(uris) / sizeof(uris[INDEX_FIRST]); i += INDEX_STEP) {
-            if (uris[i].length_bytes == SIZE_ZERO) { continue; }
-            EngineResult s = scene_json_loader_load_vfs(
-                &app->subsystems.ecs, app->subsystems.transform_type, app->subsystems.sprite_type,
-                &app->bootstrap.vfs, uris[i], app->allocator);
-            if (s == ENGINE_RESULT_OK || s == ENGINE_RESULT_ERR_OUT_OF_MEMORY) {
-                return s;
-            }
-        }
-    }
-    if (game_module_get_active(&app->game_modules) != NULL) {
-        return game_module_init_active(&app->game_modules);
-    }
-    return ENGINE_RESULT_OK;
-}
-
 EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, EngineApp **out_app)
 {
     if (allocator == NULL || out_app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -157,9 +79,13 @@ EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, Engi
     if (status != ENGINE_RESULT_OK) { return status; }
     app->allocator = allocator;
     app->is_headless = engine_bootstrap_check_arg_flag(argc, argv, ENGINE_APP_FLAG_HEADLESS);
-    status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless);
+    status = engine_run_options_parse(argc, argv, &app->run_options);
+    if (status == ENGINE_RESULT_OK) { status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless); }
     if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, allocator); }
-    if (status == ENGINE_RESULT_OK) { status = load_startup_scene(app, argc, argv); }
+    if (status == ENGINE_RESULT_OK) { status = engine_app_load_startup_scene(app, argc, argv); }
+    if (status == ENGINE_RESULT_OK && !string_view_is_empty(app->run_options.telemetry_uri)) {
+        status = frame_telemetry_init(&app->telemetry, allocator, app->run_options.frame_limit);
+    }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_app_destroy(app));
         return status;
@@ -176,10 +102,12 @@ EngineResult engine_app_destroy(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Allocator *allocator = app->allocator;
+    engine_result_ignore(frame_telemetry_cleanup(&app->telemetry));
     if (app->editor_pixels != NULL) {
         engine_result_ignore(allocator_free(allocator, app->editor_pixels, (size_t)app->editor_px_w * (size_t)app->editor_px_h * sizeof(uint32_t)));
     }
     if (app->editor_overlay != NULL) { engine_result_ignore(editor_overlay_destroy(app->editor_overlay)); }
+    if (app->game_registry != NULL) { engine_result_ignore(game_registry_destroy(app->game_registry)); }
     engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
     engine_result_ignore(input_manager_destroy(app->input_mgr));
     engine_result_ignore(audio_engine_destroy(app->audio_engine));
@@ -206,7 +134,11 @@ static void process_frame_events(EngineApp *app)
         } else if (ev->type == PLATFORM_EVENT_WINDOW_RESIZED && ev->data.window.width > U32_ZERO && ev->data.window.height > U32_ZERO) {
             app->window.config.width = ev->data.window.width;
             app->window.config.height = ev->data.window.height;
-        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN) {
+        } else if (ev->type == PLATFORM_EVENT_WINDOW_FOCUS_LOST || ev->type == PLATFORM_EVENT_WINDOW_FOCUS_GAINED) {
+            app->window.has_focus = ev->type == PLATFORM_EVENT_WINDOW_FOCUS_GAINED;
+            if (!app->run_options.benchmark) { game_registry_set_focus(app->game_registry, app->window.has_focus); }
+        } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && !ev->data.key.is_repeat) {
+            game_registry_handle_key_down(app->game_registry, (uint32_t)ev->data.key.scancode);
             engine_result_ignore(editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode));
         } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION && editor_overlay_is_active(app->editor_overlay)) {
             editor_overlay_handle_mouse_motion(app->editor_overlay, ev->data.mouse_motion.x, ev->data.mouse_motion.y);
@@ -220,16 +152,27 @@ static void process_frame_events(EngineApp *app)
 EngineResult engine_app_run(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    uint32_t frames_run = U32_ZERO;
+    engine_app_pacer_reset_reference(&app->pacer);
+    uint64_t run_start = clock_source_now_ticks(&app->clock);
     while (app->is_running && engine_app_pacer_is_running(&app->pacer)) {
         double delta_sec = engine_app_pacer_begin_frame(&app->pacer);
         engine_result_ignore(frame_arena_begin_frame(&app->subsystems.frame_arena));
         process_frame_events(app);
+        engine_result_ignore(platform_window_set_relative_mouse(&app->window,
+            !app->run_options.benchmark && app->window.has_focus && game_registry_wants_mouse_capture(app->game_registry)));
+        if (app->run_options.benchmark) {
+            input_manager_device_state(app->input_mgr)->current_keys[PLATFORM_SCANCODE_RIGHT] = BYTE_ONE;
+        }
         if (!app->is_running) { break; }
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
             float step_dt = (float)time_accumulator_fixed_dt(&app->time_accum);
             engine_result_ignore(render_interpolation_pre_step(&app->subsystems.render_interp, &app->subsystems.ecs, app->subsystems.transform_type));
-            engine_result_ignore(game_module_update_active(&app->game_modules, step_dt));
+            if (game_module_get_active(&app->game_modules) != NULL) {
+                EngineResult update_status = game_module_update_active(&app->game_modules, step_dt);
+                if (update_status != ENGINE_RESULT_OK) { return update_status; }
+            }
             engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
             engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
             input_manager_consume_step(app->input_mgr);
@@ -243,12 +186,27 @@ EngineResult engine_app_run(EngineApp *app)
         if (editor_overlay_is_active(app->editor_overlay)) {
             present_custom_frame(app, true);
         } else if (game_module_get_active(&app->game_modules) != NULL) {
-            engine_result_ignore(game_module_render_active(&app->game_modules));
+            game_registry_set_render_alpha(app->game_registry, (float)time_accumulator_alpha(&app->time_accum));
+            EngineResult render_status = game_module_render_active(&app->game_modules);
+            if (render_status != ENGINE_RESULT_OK) { return render_status; }
         } else {
             present_custom_frame(app, false);
         }
         engine_app_pacer_end_frame(&app->pacer, &app->window);
+        if (app->telemetry.samples != NULL) {
+            double work = clock_source_elapsed_seconds(&app->clock, app->pacer.curr_ticks, clock_source_now_ticks(&app->clock));
+            engine_result_ignore(frame_telemetry_record(&app->telemetry, delta_sec * ENGINE_APP_MS_PER_SECOND, work * ENGINE_APP_MS_PER_SECOND));
+        }
+        frames_run += U32_ONE;
+        if (app->run_options.duration_seconds != U32_ZERO &&
+            clock_source_elapsed_seconds(&app->clock, run_start, clock_source_now_ticks(&app->clock)) >= (double)app->run_options.duration_seconds) {
+            app->is_running = false;
+        }
+        if (app->run_options.frame_limit != U32_ZERO && frames_run >= app->run_options.frame_limit) { app->is_running = false; }
         if (!engine_app_pacer_is_running(&app->pacer)) { app->is_running = false; }
+    }
+    if (app->telemetry.samples != NULL) {
+        return frame_telemetry_export(&app->telemetry, &app->bootstrap.vfs, app->run_options.telemetry_uri);
     }
     return ENGINE_RESULT_OK;
 }

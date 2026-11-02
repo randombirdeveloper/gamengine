@@ -1,7 +1,21 @@
 # Game Engine Project Memory Bank
-
+## FPS Native Runtime Delivery — 2026-11-03
+- Implementation ledger and remaining acceptance work: [docs/plan/10_fps_runtime_delivery.md](docs/plan/10_fps_runtime_delivery.md). This milestone does not complete the full horror-game content plan.
+- FPS Game mode and standalone now use the same C17 module and SDL_GPU mesh renderer; the editor embeds a separately owned native process.
+- Real framebuffer presentation, indexed GPU meshes, shader uniforms, HUD composition, VSync, frustum culling, render-only pose interpolation, focus/pause handling, validated CLI options and real frame CSV telemetry are connected.
+- New modules: engine_app_scene, engine_bootstrap_mounts, engine_run_options, frame_telemetry, rhi_uniforms, mesh_gpu, mesh_pipeline, sdl_gpu_framebuffer, sdl_gpu_upload_ops.
+- New game modules: fps_combat, fps_monster_world, fps_hospital_geometry, fps_hospital_props, fps_level_settings, fps_render_settings, fps_gpu_view/assets/draw/mesh_assets, fps_game_events, fps_game_interpolation, fps_view_buffers.
+- Level and viewmodel parameters: data/configs/fps_level.cfg and fps_renderer.cfg. Models resolve through data/manifests/fps_assets.manifest and AssetRegistry; @manifests:// is now mounted.
+- OBJ loading no longer silently truncates large meshes; negative indices, polygon triangulation, exponent coordinates and corrupt index rejection are tested. Binary mesh loading validates alignment, sizes, indices and submeshes.
+- Shared eight-room geometry, eight real doors, final-door unlocking, aim-based combat occlusion and furniture collision replace inconsistent rendering/collision paths.
+- Desktop arms are baked through prepare_fps_arms.py. Legacy hospital.blend was opened with Blender 2.79 and gurney/vending meshes extracted through prepare_hospital_assets.py; originals are unchanged.
+- Source hashes, import profiles and attribution notices live in data/manifests and data/licenses. Hospital source notice restricts commercial use; runtime skeletal animations and PBR are still outstanding.
+- Test gates: Debug CTest and Windows UBSan-trap preset pass; this MinGW sanitizer configuration does not establish AddressSanitizer coverage.
+- Editor integration checks cover native FPS attach/resize/restart/scene isolation, valid Blender export and stale-output rejection, and launching a self-contained Windows package.
+- Preliminary 1080p spawn-rotation runs: 139.48–141.47 average FPS; p99 11.83–13.85 ms; zero frames over 50 ms across three 60-second samples. Remeasure final furniture/interpolation build.
+- Playable package output: build/fps-playable/HospitalFPS.exe. User telemetry and editor recovery scenes are excluded from packaging.
+- Pre-existing data/scenes/editor_autosave.scene changes are user-owned and must be preserved.
 ## 1. Executive Identity and Architecture
-
 - **Engine Standard**: Pure ISO C17 (`-std=c17`), zero compiler warnings under `-Werror` / `/WX`, zero global mutable state, zero magic literals.
 - **Platform & Media**: SDL3 (`SDL_GPU`, `SDL_Events`, `SDL_AudioStream`, `SDL_Window`), strictly encapsulated behind domain abstraction interfaces.
 - **Build Executor**: Ninja exclusively, configured via CMake Ninja presets (`CMakePresets.json`).
@@ -130,12 +144,9 @@
     - Phase 24 (Stage 6) — ECS Physics Bridge Sparse Set Iteration & In-Place Body Updates (`physics_ecs_bridge`): Cached component type IDs once per bridge step; updated active physics bodies in-place directly without destroying/recreating; replaced full-capacity pool scanning with dense sparse-set iteration (`rb_set->dense_entities`, `col_set->dense_entities`) for O(K) active entity scaling.
     - Phase 24 (Stage 7) — Dimension-Agnostic Render Interpolation, Snap Entity & Interpolated Pass Extraction (`render_interpolation`, `render_graph`, `render_extract_system`, `engine_subsystems`, `engine_app`): Implemented generation-validated render pose history (`prev_pose`, `curr_pose`) with linear position/scale lerp and shortest-path quaternion slerp; injected `interpolation_alpha` and `render_time_seconds` into `RenderGraphContext`; added `render_interpolation_snap_entity` for teleport/spawn pop-free continuity; wired pre/post step hooks into `EngineApp` fixed simulation loop; upgraded `render_extract_system_sprites_interpolated` and `render_extract_system_meshes_interpolated` without modifying persistent ECS transforms; compacted `engine_subsystems.c` to 257 lines.
     - Phase 24 (Stage 8) — Unified Editor Frame Loop, Viewport Decoupling & Framerate-Independent Host Camera (`EditorFrameLoop`, `GameSimulationRunner`, `EngineViewportControl`, `host_viewport`, `NativeMethods`): Created `EditorFrameLoop` backed by `CompositionTarget.Rendering` separating 60 Hz fixed simulation steps (`FixedUpdate`) from refresh-rate-unlocked composition rendering (`Render(alpha)`); decoupled `EngineViewportControl` rendering from 60 Hz clamping; added bounded buffer memory validation during native-to-WPF bitmap copy; converted `host_viewport` camera follow to framerate-independent exponential decay (`HOST_CAM_FOLLOW_DECAY_RATE 10.0f`) driven by simulation dt.
-- **Test Metrics**: 279 suites, 732 cases, 590,487 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
-
+- **Test Metrics**: 301 suites, 764 cases, 592,565 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
-
 ## 2. Toolchain, Presets, and Operational Commands
-
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.
 - **Build Tools**: Ninja 1.13.2, CMake 3.26+ at `C:\Program Files\CMake\bin`.
 - **SDL3 Distribution**: MinGW binary distribution fetched via CMake `_deps/sdl3_mingw_prebuilt-src`.
@@ -150,11 +161,8 @@
   - Direct Test Binary: `.\build\ninja-debug\engine_test_runner.exe`
   - Suite Filter: `.\build\ninja-debug\engine_test_runner.exe --suite=<name>`
   - Compliance Gate: `powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/rule-compliance-auditor/scripts/verify_compliance.ps1`
-
 ---
-
 ## 3. Subsystem Domain Topology (24 Domains)
-
 | Domain | C/H | Primary Structs | Architectural Responsibility |
 | :--- | :--- | :--- | :--- |
 | `src/core` | 8/17 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView`, `EngineAppPacer`, `GameModule` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks, DLL game module registry |
@@ -181,22 +189,16 @@
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
 | `src/gameplay` | 2/3 | `CharacterControllerState`, `InventoryContainer`, `InventoryItem`, `InventorySlot` | 2D/3D sprint controller, stamina dynamics, jump impulse, stackable slot inventory, weight limits |
 | `src/project` | 2/3 | `ProjectManifest`, `ProjectManager` | Project manifest serialization/deserialization, multi-project workspace lifecycle |
-
 ---
-
 ## 4. Canonical Core APIs and Types
-
 - `EngineResult`: `ENGINE_RESULT_OK` (0), `ENGINE_RESULT_ERR_INVALID_ARGUMENT`, `ENGINE_RESULT_ERR_OUT_OF_MEMORY`, `ENGINE_RESULT_ERR_NOT_FOUND`, `ENGINE_RESULT_ERR_CAPACITY_EXCEEDED`, `ENGINE_RESULT_ERR_IO_FAILURE`.
 - `Allocator`: Injected pointer; functions `allocator_alloc`, `allocator_alloc_zeroed`, `allocator_realloc`, `allocator_free`.
 - `StringView`: Non-owning view `{ const char *bytes; size_t length_bytes; }`; `string_view_from_cstr`, `string_view_from_parts`, `string_view_equals`, `string_view_slice`.
 - `Handle`: 64-bit packed identifier (32-bit slot index, 24-bit generation, 8-bit resource type tag); `handle_is_valid`, `handle_pack_u64`, `handle_unpack_u64`.
 - `Transform3D`: Unified spatial transform `{ Vec3 position; Quat rotation; Vec3 scale; }`; converts to `Mat4` via `mat4_trs(pos, rot, scale)`.
 - `ComponentDescriptor`: `{ const char *name; size_t size; size_t alignment; }`; registered via `ecs_world_register_component`.
-
 ---
-
 ## 5. Runtime Execution and Frame Pipeline
-
 - **Monotonic Clocks & Pacing**: `clock_source_now_ticks` computes high-resolution nanosecond delta time. `EngineAppPacer` enforces absolute drift-free frame targets, VSync sleep bypass, and reference resets.
 - **Frame Arena Reset**: `frame_arena_begin_frame` resets transient scratch allocator in O(1) time.
 - **Event Dispatch**: `platform_window_poll_events` drains window events into `InputManager` with input edge latching.
@@ -207,11 +209,8 @@
 - **Spatial Audio**: `audio_engine_update` computes listener orientation and emitter attenuation.
 - **Render Extraction**: `render_extract_system` extracts active sprites and meshes into `RenderQueue`.
 - **Render Graph Submission**: Passes execute in DAG topological order, recording and submitting to `RhiDevice`.
-
 ---
-
 ## 6. Memory Model and Allocator Contracts
-
 - `OsMemoryBackend`: Exclusive point of OS heap calls; manages aligned system allocations.
 - `TrackingAllocator`: Monitors active bytes, peak watermark, allocation count; catches leaks and double frees.
 - `FailingAllocator`: Injects synthetic OOM on exact N-th call for 100% deterministic failure testing.
@@ -219,11 +218,8 @@
 - `FrameArena`: 2MB per-frame scratch memory reset at frame start; zero allocations in hot loop.
 - `PoolAllocator`: Fixed-stride O(1) chunk allocation with 64-byte SIMD alignment.
 - `FreelistAllocator`: Variable-size allocations with boundary-tag block coalescing.
-
 ---
-
 ## 7. VFS Mounts, Configs, and Localization Mapping
-
 - **Mount Table**:
   - `config` -> `data/configs/` (`engine.cfg`, `audio.cfg`, `physics.cfg`, `renderer.cfg`, `input_bindings.cfg`, `memory.cfg`, `user.cfg`)
   - `locales` -> `data/locales/` (`locale_manifest.cfg`, `en-US.loc`, `tr-TR.loc`)
@@ -234,11 +230,8 @@
 - **Mount API Invariant**: Plain scheme string passed to `vfs_context_mount` (`"config"` not `"@config"`).
 - **Config Store**: Hierarchical dot-separated keys (`engine.window.width`), typed values (`int64`, `float64`, `bool`, `string`, `tuple`, `array`).
 - **I18N**: Keyed by `LOCALE_KEY_*` constants, UTF-8 validated, plural category evaluation (`one`, `other`).
-
 ---
-
 ## 8. ECS Components, RHI Passes, and Physics Pipeline
-
 - **Component Registry**:
   - `Transform3D`: Position (`Vec3`), Rotation (`Quat`), Scale (`Vec3`).
   - `Sprite2DComponent`: Texture handle, UV min/max (`Vec2`), size (`Vec2`), color (`Vec4`), layer, z-order.
@@ -256,33 +249,24 @@
 - **Physics Simulation**:
   - 2D: Uniform spatial hash broadphase, SAT/Circle narrowphase, sequential impulse solver.
   - 3D: Dynamic BVH broadphase, GJK/EPA/primitive narrowphase, constraint solver.
-
 ---
-
 ## 9. Audio, UI, and Asset Architecture
-
 - **Audio Specs**: 48,000 Hz, 32-bit float stereo; 3D inverse-distance attenuation rolloff, multi-bus mixer.
 - **UI System**: Anchor-based layout with min/max bounds; UTF-8 text shaper with Turkish glyph coverage; batch quad render.
 - **Asset Pipeline**: 10 binary format loaders (`texture`, `atlas`, `shader`, `wav`, `tilemap`, `mesh_3d`, `font`, `material`, `scene`, `package`); software 3D mesh rasterization (`fps_view_mesh`) with automatic horizontal centering, ground alignment, and unit-height normalization; Web asset packaging (`WebAssetPacker`) with Base64 audio URIs and compact JSON mesh geometry; default root `projects/` directory creation.
 - **Scene Graph**: Transform hierarchies, component serialization, slot-map entity persistence.
 - **Telemetry & Debug**: Ring-buffer frame timings, profiler HUD overlay, bit-exact replay stream serialization.
-
 ---
-
 ## 10. Test Framework and Verification Fixtures
-
-- **Test Architecture**: 279 suites, 732 cases, 590,487 assertions with zero leaks across all nominal and failure paths, plus 12 headless C# Editor self-test suites (`GameEngine.Editor.exe --self-test`).
+- **Test Architecture**: 301 suites, 764 cases, 592,565 assertions with zero leaks across all nominal and failure paths, plus 12 headless C# Editor self-test suites (`GameEngine.Editor.exe --self-test`).
 - **Engine Pacing & Stability Overhaul**: SW3D rasterizer CW/CCW winding fix & 3D mesh aspect normalization, hospital perimeter AABB collision, HUD typography via `dungeon_font`, WebGL runtime decoupled 60Hz fixed simulation loop from `requestAnimationFrame` with position interpolation (`alpha`), tab visibility accumulator reset, and 16-channel recycling Web audio pool; RHI frame lifecycle (`begin_frame`, `get_frame_info`, `end_frame`), retirement fence queue, and upload ring buffer; linear layer span extraction and 16k batch splitting in `SpriteBatchPass`; dense sparse-set physics bridge; `RenderInterpolation` module with pose history and quaternion slerp; unlocked `CompositionTarget.Rendering` in WPF editor with unmanaged buffer bounds checks and framerate-independent exponential decay camera tracking; verified 0 OS heap allocations in steady frame loop and zero warnings across Debug and Release LTO.
 - **Core Fixtures**:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.
   - `fixture_vfs_create_mock`: In-memory isolated virtual filesystem with mock mount tables.
   - `fixture_rhi_create_mock`: Headless mock GPU device recording calls without hardware dependency.
-
 ---
-
 ## 11. Constitutional Invariants and Maintenance Protocol
-
 - **Zero Comments**: Absolute prohibition of `//`, `/*`, `*/`, `#` comments in scripts, or HTML comments in Markdown.
 - **300-Line Ceiling**: Every `.c`, `.h`, `.md`, `.cmake`, or `.ps1` file must be `<= 300` physical lines.
 - **1:1 Pairing**: Every `.c` file has an identically named `.h` file in the same directory (except `src/main.c`).

@@ -1,0 +1,47 @@
+#include "game/test_fps_gpu_draw.h"
+#include "framework/test_assertions.h"
+#include "game/fps_gpu_assets.h"
+#include "game/fps_gpu_draw.h"
+#include "game/test_fps_gpu_fixture.h"
+#include "game/test_fps_gpu_fixture_defs.h"
+
+static void test_commands(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGpuView *view = NULL;
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
+    TEST_CHECK_OK(context, fps_gpu_assets_resize(view, TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION));
+    RhiRenderPassDesc desc = {0};
+    desc.color_attachment_count = U32_ONE;
+    desc.color_attachments[INDEX_FIRST].texture = fixture.backend.swapchain_texture;
+    TEST_CHECK_OK(context, rhi_cmd_begin_render_pass(&view->commands, &desc));
+    TEST_CHECK_OK(context, fps_gpu_draw_world(view, game));
+    Vec3 below_eye = game->player.position;
+    below_eye.x += FPS_F32_HALF;
+    below_eye.y += game->player.current_eye_height - FPS_F32_HALF;
+    below_eye.z += FPS_F32_ONE;
+    Vec3 projected = mat4_transform_vec3(view->view_projection, below_eye);
+    TEST_CHECK_TRUE(context, projected.x > FPS_F32_ZERO);
+    TEST_CHECK_TRUE(context, projected.y < FPS_F32_ZERO);
+    uint32_t previous_count = view->commands.command_count;
+    TEST_CHECK_OK(context, fps_gpu_draw_weapon(view, game));
+    TEST_CHECK_TRUE(context, view->commands.command_count > previous_count);
+    TEST_CHECK_OK(context, fps_gpu_draw_hud(view, game));
+    TEST_CHECK_OK(context, rhi_cmd_end_render_pass(&view->commands));
+    TEST_CHECK_RESULT(context, fps_gpu_draw_world(NULL, game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_gpu_draw_weapon(view, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_gpu_draw_hud(NULL, game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
+
+void test_fps_gpu_draw_register_suite(TestRunner *runner)
+{
+    static const TestCaseDesc cases[] = {{TEST_GPU_DRAW_CASE, test_commands}};
+    TestSuiteDesc suite = {TEST_GPU_DRAW_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
+    engine_result_ignore(test_runner_register_suite(runner, &suite));
+}

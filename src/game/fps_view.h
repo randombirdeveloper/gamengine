@@ -11,6 +11,7 @@
 #include "vfs/vfs_context.h"
 
 typedef struct FpsView FpsView;
+ENGINE_NODISCARD EngineResult fps_view_update(FpsView *view, const FpsGame *game, float delta_seconds);
 
 void fps_view_load_assets(
     FpsView *view,

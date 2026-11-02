@@ -1,4 +1,5 @@
 #include "game/test_fps_player.h"
+#include <math.h>
 #include <stddef.h>
 #include "framework/test_assertions.h"
 #include "game/fps_player.h"
@@ -76,6 +77,10 @@ static void test_fps_player_damage_case(TestCaseContext *ctx)
 
 static void test_fps_player_invalid_case(TestCaseContext *ctx)
 {
+    FpsPlayer player = {0};
+    TEST_CHECK_OK(ctx, fps_player_init(&player, vec3_zero()));
+    TEST_CHECK_RESULT(ctx, fps_player_update_look(&player, INFINITY, FPS_F32_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_player_update_look(&player, FPS_F32_ZERO, NAN), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     uint32_t ev = 0U;
     TEST_CHECK_RESULT(ctx, fps_player_init(NULL, vec3_zero()), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_player_set_stance(NULL, FPS_STANCE_STAND, &ev), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

@@ -16,8 +16,10 @@ public sealed class EngineRunner
     {
         if (IsRunning) { return false; }
 
-        string root = ResolveEngineRoot(workspaceRoot);
-        string exePath = Path.Combine(root, "build", "ninja-debug", "engine_app.exe");
+        string root = NativeRuntimePaths.ResolveEngineRoot(workspaceRoot);
+        string exePath;
+        try { exePath = NativeRuntimePaths.FindExecutable(root); }
+        catch (FileNotFoundException exception) { OutputReceived?.Invoke(exception.Message); return false; }
         if (!File.Exists(exePath))
         {
             string alt = Path.Combine(workspaceRoot, "dist", "Windows", "engine_app.exe");

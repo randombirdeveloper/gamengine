@@ -1,5 +1,6 @@
 #include "game/fps_weapon.h"
 #include <stddef.h>
+#include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_weapon_defs.h"
 #include "math/scalar_ops.h"
@@ -71,10 +72,13 @@ EngineResult fps_weapon_switch_slot(
     if (!inventory->slots[target_slot].is_unlocked) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (target_slot == inventory->active_slot) {
+        if (out_audio_event != NULL) { *out_audio_event = FPS_AUDIO_EVENT_NONE; }
+        return ENGINE_RESULT_OK;
+    }
     inventory->slots[inventory->active_slot].is_reloading = false;
     inventory->slots[inventory->active_slot].reload_timer = FPS_F32_ZERO;
     inventory->active_slot = target_slot;
-    inventory->slots[target_slot].fire_timer = FPS_F32_ZERO;
 
     if (out_audio_event != NULL) {
         *out_audio_event = (target_slot == FPS_WEAPON_KNIFE) ?
@@ -185,7 +189,7 @@ EngineResult fps_weapon_update(
     FpsWeaponInventory *inventory,
     float delta_time)
 {
-    if (inventory == NULL || delta_time <= FPS_F32_ZERO) {
+    if (inventory == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     inventory->recoil_kick = math_max_f32(FPS_F32_ZERO, inventory->recoil_kick - delta_time * FPS_RECOIL_RECOVERY_SPEED);

@@ -23,6 +23,7 @@ typedef struct PlatformWindowConfig {
 } PlatformWindowConfig;
 
 typedef struct PlatformWindow PlatformWindow;
+typedef struct RhiDevice RhiDevice;
 
 typedef struct PlatformBackendVTable {
     EngineResult (*init)(void *user_data);
@@ -73,18 +74,21 @@ typedef struct PlatformBackendVTable {
         const uint32_t *pixels,
         uint32_t width,
         uint32_t height);
+    EngineResult (*set_relative_mouse)(void *user_data, bool enabled);
 } PlatformBackendVTable;
 
 struct PlatformWindow {
     PlatformBackendVTable vtable;
     void *backend_user_data;
     void *native_handle;
+    RhiDevice *render_device;
     PlatformWindowConfig config;
     uint32_t current_width;
     uint32_t current_height;
     float current_dpi_scale;
     bool is_open;
     bool has_focus;
+    bool relative_mouse;
 };
 
 PlatformWindowConfig platform_window_config_default(void);
@@ -127,6 +131,7 @@ void *platform_window_native_handle(const PlatformWindow *window);
 bool platform_window_is_open(const PlatformWindow *window);
 
 bool platform_window_has_focus(const PlatformWindow *window);
+ENGINE_NODISCARD EngineResult platform_window_set_relative_mouse(PlatformWindow *window, bool enabled);
 
 void platform_window_delay_ms(const PlatformWindow *window, uint32_t ms);
 

@@ -35,6 +35,21 @@ add_executable(engine_test_runner
     src/core/engine_app_defs.h
     src/core/engine_app.h
     src/core/engine_app.c
+    src/core/engine_app_state_types.h
+    src/core/engine_app_scene.h
+    src/core/engine_app_scene.c
+    tests/core/test_engine_app_scene_defs.h
+    tests/core/test_engine_app_scene.h
+    tests/core/test_engine_app_scene.c
+    tests/core/test_engine_bootstrap_mounts_defs.h
+    tests/core/test_engine_bootstrap_mounts.h
+    tests/core/test_engine_bootstrap_mounts.c
+    tests/core/test_engine_run_options_defs.h
+    tests/core/test_engine_run_options.h
+    tests/core/test_engine_run_options.c
+    tests/debug/test_frame_telemetry_defs.h
+    tests/debug/test_frame_telemetry.h
+    tests/debug/test_frame_telemetry.c
     src/core/engine_app_pacer_defs.h
     src/core/engine_app_pacer.h
     src/core/engine_app_pacer.c

@@ -1,0 +1,12 @@
+#ifndef TEST_FPS_COMBAT_DEFS_H
+#define TEST_FPS_COMBAT_DEFS_H
+
+#define TEST_COMBAT_SUITE "fps_combat"
+#define TEST_COMBAT_TRACE_CASE "aim_occlusion_and_backstab"
+#define TEST_COMBAT_INVALID_CASE "guards"
+#define TEST_COMBAT_TARGET_DISTANCE 4.0f
+#define TEST_COMBAT_OFF_AXIS 3.0f
+#define TEST_COMBAT_BEHIND_WALL_DISTANCE 12.0f
+#define TEST_COMBAT_OPPOSITE_YAW 180.0f
+
+#endif

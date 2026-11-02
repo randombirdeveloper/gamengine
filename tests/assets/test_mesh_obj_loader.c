@@ -70,7 +70,37 @@ static void test_mesh_obj_loader_oom_sweep(TestCaseContext *ctx)
     }
 }
 
+static void test_large_and_invalid(TestCaseContext *ctx)
+{
+    const size_t prefix_bytes = sizeof(TEST_MESH_OBJ_PREFIX) - MESH_OBJ_SIZE_ONE;
+    const size_t face_bytes = sizeof(TEST_MESH_OBJ_NEGATIVE_FACE) - MESH_OBJ_SIZE_ONE;
+    const size_t bytes = prefix_bytes + TEST_MESH_OBJ_LARGE_FACES * face_bytes;
+    uint8_t *text = NULL;
+    TEST_CHECK_OK(ctx, allocator_alloc(ctx->allocator, bytes, _Alignof(uint8_t), (void **)&text));
+    memcpy(text, TEST_MESH_OBJ_PREFIX, prefix_bytes);
+    for (size_t index = MESH_OBJ_SIZE_ZERO; index < TEST_MESH_OBJ_LARGE_FACES; index += MESH_OBJ_SIZE_ONE) {
+        memcpy(text + prefix_bytes + index * face_bytes, TEST_MESH_OBJ_NEGATIVE_FACE, face_bytes);
+    }
+    AssetMesh3D *mesh = NULL;
+    TEST_CHECK_OK(ctx, mesh_obj_load_from_bytes(ctx->allocator, text, bytes, &mesh));
+    TEST_CHECK_U32_EQ(ctx, mesh->index_count, TEST_MESH_OBJ_LARGE_FACES * TEST_MESH_OBJ_TRIANGLE_INDICES);
+    TEST_CHECK_U32_EQ(ctx, mesh->indices[mesh->index_count - MESH_OBJ_U32_ONE], MESH_OBJ_U32_TWO);
+    TEST_CHECK_OK(ctx, mesh_obj_free(ctx->allocator, mesh));
+    TEST_CHECK_OK(ctx, allocator_free(ctx->allocator, text, bytes));
+    static const char *const invalid[] = {TEST_MESH_OBJ_BAD_INDEX, TEST_MESH_OBJ_BAD_FLOAT, TEST_MESH_OBJ_BAD_LINE};
+    for (size_t index = MESH_OBJ_SIZE_ZERO; index < sizeof(invalid) / sizeof(invalid[MESH_OBJ_SIZE_ZERO]); index += MESH_OBJ_SIZE_ONE) {
+        TEST_CHECK_RESULT(ctx, mesh_obj_load_from_bytes(ctx->allocator, (const uint8_t *)invalid[index], strlen(invalid[index]), &mesh),
+            ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+        TEST_CHECK_TRUE(ctx, mesh == NULL);
+    }
+    TEST_CHECK_OK(ctx, mesh_obj_load_from_bytes(ctx->allocator, (const uint8_t *)TEST_MESH_OBJ_POLYGON,
+        sizeof(TEST_MESH_OBJ_POLYGON) - MESH_OBJ_SIZE_ONE, &mesh));
+    TEST_CHECK_U32_EQ(ctx, mesh->index_count, TEST_MESH_OBJ_POLYGON_INDICES);
+    TEST_CHECK_OK(ctx, mesh_obj_free(ctx->allocator, mesh));
+}
+
 static const TestCaseDesc MESH_OBJ_LOADER_CASES[] = {
+    { TEST_MESH_OBJ_CASE_LARGE, test_large_and_invalid },
     { TEST_MESH_OBJ_LOADER_CASE_NOMINAL, test_mesh_obj_loader_nominal_and_leak },
     { TEST_MESH_OBJ_LOADER_CASE_GUARDS, test_mesh_obj_loader_guards_and_corrupt },
     { TEST_MESH_OBJ_LOADER_CASE_OOM, test_mesh_obj_loader_oom_sweep }

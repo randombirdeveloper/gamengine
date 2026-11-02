@@ -1,5 +1,6 @@
 #include "assets/loader_mesh_3d.h"
 #include <string.h>
+#include <math.h>
 
 ENGINE_NODISCARD EngineResult loader_mesh_3d_create_vtable(
     AssetLoaderVTable *out_vtable)
@@ -23,11 +24,14 @@ ENGINE_NODISCARD EngineResult loader_mesh_3d_load(
     if (allocator == NULL || bytes == NULL || out_asset_data == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    *out_asset_data = NULL;
     if (byte_count < sizeof(Mesh3DHeaderDisk)) {
         return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
     }
 
-    const Mesh3DHeaderDisk *hdr = (const Mesh3DHeaderDisk *)bytes;
+    Mesh3DHeaderDisk header = {0};
+    memcpy(&header, bytes, sizeof(header));
+    const Mesh3DHeaderDisk *hdr = &header;
     if (memcmp(hdr->magic, MESH_3D_MAGIC, MESH_3D_MAGIC_LEN) != (int)MESH_3D_U32_ZERO) {
         return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
     }
@@ -38,14 +42,17 @@ ENGINE_NODISCARD EngineResult loader_mesh_3d_load(
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
 
-    size_t v_size = (size_t)hdr->vertex_count * sizeof(Vertex3D);
-    size_t i_size = (size_t)hdr->index_count * sizeof(uint32_t);
-    size_t s_size = (size_t)hdr->submesh_count * sizeof(Submesh3D);
-    size_t expected_size = sizeof(Mesh3DHeaderDisk) + v_size + i_size + s_size;
-
-    if (byte_count < expected_size) {
+    size_t remaining = byte_count - sizeof(Mesh3DHeaderDisk);
+    if ((size_t)hdr->vertex_count > remaining / sizeof(Vertex3D)) {
         return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
     }
+    size_t v_size = (size_t)hdr->vertex_count * sizeof(Vertex3D);
+    remaining -= v_size;
+    if ((size_t)hdr->index_count > remaining / sizeof(uint32_t)) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+    size_t i_size = (size_t)hdr->index_count * sizeof(uint32_t);
+    remaining -= i_size;
+    if ((size_t)hdr->submesh_count > remaining / sizeof(Submesh3D)) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+    size_t s_size = (size_t)hdr->submesh_count * sizeof(Submesh3D);
 
     AssetMesh3D *mesh = NULL;
     EngineResult res = allocator_alloc(allocator, sizeof(AssetMesh3D), _Alignof(AssetMesh3D), (void **)&mesh);
@@ -72,6 +79,26 @@ ENGINE_NODISCARD EngineResult loader_mesh_3d_load(
 
     mesh->submesh_count = hdr->submesh_count;
     mesh->total_bounds = hdr->total_bounds;
+    for (uint32_t index = MESH_3D_U32_ZERO; index < mesh->index_count; index += MESH_3D_U32_ONE) {
+        if (mesh->indices[index] >= mesh->vertex_count) {
+            engine_result_ignore(loader_mesh_3d_unload(allocator, mesh));
+            return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+        }
+    }
+    for (uint32_t index = MESH_3D_U32_ZERO; index < mesh->vertex_count; index += MESH_3D_U32_ONE) {
+        Vec3 position = mesh->vertices[index].position;
+        if (!isfinite(position.x) || !isfinite(position.y) || !isfinite(position.z)) {
+            engine_result_ignore(loader_mesh_3d_unload(allocator, mesh));
+            return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+        }
+    }
+    for (uint32_t index = MESH_3D_U32_ZERO; index < mesh->submesh_count; index += MESH_3D_U32_ONE) {
+        Submesh3D submesh = mesh->submeshes[index];
+        if (submesh.first_index > mesh->index_count || submesh.index_count > mesh->index_count - submesh.first_index) {
+            engine_result_ignore(loader_mesh_3d_unload(allocator, mesh));
+            return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+        }
+    }
     *out_asset_data = mesh;
     return ENGINE_RESULT_OK;
 }

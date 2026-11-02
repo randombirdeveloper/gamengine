@@ -4,6 +4,9 @@
 #include "game/fps_defs.h"
 
 #define FPS_PATH_HOSPITAL_STRUCT "@assets://models/hospital_structure.obj"
+#define FPS_HOSPITAL_PROP_KIND_COUNT 2U
+#define FPS_HOSPITAL_PROP_GURNEY 0U
+#define FPS_HOSPITAL_PROP_VENDING 1U
 
 #define FPS_ROOM_NAME_RECEPTION "Reception_Lobby"
 #define FPS_ROOM_NAME_TRIAGE "Triage_Emergency"

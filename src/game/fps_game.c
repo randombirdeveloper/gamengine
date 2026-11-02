@@ -3,6 +3,9 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_game_defs.h"
+#include "game/fps_combat.h"
+#include "game/fps_hospital_geometry.h"
+#include "game/fps_monster_world.h"
 #include "math/scalar_ops.h"
 #include "memory/memory_defs.h"
 
@@ -27,22 +30,11 @@ EngineResult fps_game_create(Allocator *allocator, FpsGame **out_game)
         return res;
     }
     game->allocator = allocator;
-    game->monster_count = FPS_U32_ZERO;
-    game->kill_count = FPS_U32_ZERO;
-    game->score = FPS_U32_ZERO;
-    game->is_game_over = false;
-    game->is_victory = false;
-    game->is_paused = false;
-    game->queued_audio_count = FPS_SZ_ZERO;
-
-    engine_result_ignore(fps_hospital_init(&game->hospital));
-    Vec3 spawn_pos = {0};
-    engine_result_ignore(fps_hospital_get_spawn_position(&game->hospital, &spawn_pos));
-    engine_result_ignore(fps_player_init(&game->player, spawn_pos));
-    engine_result_ignore(fps_weapon_inventory_init(&game->weapons));
-    engine_result_ignore(fps_equipment_init(&game->equipment));
-    engine_result_ignore(fps_game_spawn_monsters(game));
-
+    res = fps_game_restart(game);
+    if (res != ENGINE_RESULT_OK) {
+        engine_result_ignore(fps_game_destroy(game));
+        return res;
+    }
     *out_game = game;
     return ENGINE_RESULT_OK;
 }
@@ -64,12 +56,14 @@ EngineResult fps_game_restart(FpsGame *game)
     game->monster_count = FPS_U32_ZERO;
     game->kill_count = FPS_U32_ZERO;
     game->score = FPS_U32_ZERO;
+    game->elapsed_seconds = FPS_F32_ZERO;
     game->is_game_over = false;
     game->is_victory = false;
     game->is_paused = false;
     game->queued_audio_count = FPS_SZ_ZERO;
 
-    engine_result_ignore(fps_hospital_init(&game->hospital));
+    if (game->has_level_hospital) { game->hospital = game->level_hospital; }
+    else { engine_result_ignore(fps_hospital_init(&game->hospital)); }
     Vec3 spawn_pos = {0};
     engine_result_ignore(fps_hospital_get_spawn_position(&game->hospital, &spawn_pos));
     engine_result_ignore(fps_player_init(&game->player, spawn_pos));
@@ -115,12 +109,13 @@ EngineResult fps_game_update(
     uint32_t switch_slot,
     float delta_time)
 {
-    if (game == NULL || delta_time <= FPS_F32_ZERO) {
+    if (game == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (game->is_game_over || game->is_victory || game->is_paused) {
         return ENGINE_RESULT_OK;
     }
+    game->elapsed_seconds += delta_time;
 
     if (switch_slot < FPS_WEAPON_COUNT && switch_slot != game->weapons.active_slot) {
         uint32_t sw_audio = FPS_AUDIO_EVENT_NONE;
@@ -147,28 +142,14 @@ EngineResult fps_game_update(
     }
 
     if (fire) {
-        float best_dist = FPS_MAX_RAY_DIST_DEFAULT;
-        int32_t target_idx = FPS_TARGET_INDEX_NONE;
-        bool is_backstab = false;
-
-        for (uint32_t m = FPS_U32_ZERO; m < game->monster_count; m += FPS_U32_ONE) {
-            FpsMonster *mon = &game->monsters[m];
-            if (!mon->is_active) {
-                continue;
-            }
-            float dx = mon->position.x - game->player.position.x;
-            float dz = mon->position.z - game->player.position.z;
-            float dist = math_sqrt_f32(dx * dx + dz * dz);
-            if (dist < best_dist) {
-                best_dist = dist;
-                target_idx = (int32_t)m;
-                float mon_rad = math_deg_to_rad_f32(mon->yaw_degrees);
-                float ply_rad = math_deg_to_rad_f32(game->player.yaw_degrees);
-                float dot = sinf(mon_rad) * sinf(ply_rad) + cosf(mon_rad) * cosf(ply_rad);
-                is_backstab = (dot > FPS_BACKSTAB_DOT_THRESHOLD);
-            }
+        FpsCombatHit hit = {0};
+        EngineResult trace_status = fps_combat_trace(game, &hit);
+        if (trace_status != ENGINE_RESULT_OK) {
+            return trace_status;
         }
-
+        float best_dist = hit.distance;
+        int32_t target_idx = hit.monster_index;
+        bool is_backstab = hit.is_backstab;
         uint32_t dmg = FPS_U32_ZERO;
         uint32_t fire_audio = FPS_AUDIO_EVENT_NONE;
         bool did_backstab = false;
@@ -200,15 +181,24 @@ EngineResult fps_game_update(
     engine_result_ignore(fps_equipment_get_total_defense(&game->equipment, &total_defense));
 
     uint32_t active_count = FPS_U32_ZERO;
+    bool outer_rooms_cleared = true;
+    for (uint32_t room = FPS_U32_ZERO; room < FPS_HOSPITAL_ROOM_COUNT; room += FPS_U32_ONE) {
+        game->hospital.rooms[room].is_cleared = true;
+    }
     for (uint32_t m = FPS_U32_ZERO; m < game->monster_count; m += FPS_U32_ONE) {
         FpsMonster *mon = &game->monsters[m];
         if (!mon->is_active) {
             continue;
         }
         active_count += FPS_U32_ONE;
+        uint32_t home_room = FPS_U32_ZERO;
+        engine_result_ignore(fps_hospital_get_room_by_position(&game->hospital, mon->patrol_origin, &home_room));
+        game->hospital.rooms[home_room].is_cleared = false;
+        if (home_room != FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE) { outer_rooms_cleared = false; }
         uint32_t m_audio = FPS_AUDIO_EVENT_NONE;
         uint32_t m_dmg = FPS_U32_ZERO;
-        engine_result_ignore(fps_monster_update_ai(mon, game->player.position, game->player.noise_radius, delta_time, &m_audio, &m_dmg));
+        EngineResult monster_status = fps_monster_step_world(mon, &game->hospital, &game->player, delta_time, &m_audio, &m_dmg);
+        if (monster_status != ENGINE_RESULT_OK) { return monster_status; }
         queue_audio_event(game, m_audio);
 
         if (m_dmg > FPS_U32_ZERO) {
@@ -220,6 +210,8 @@ EngineResult fps_game_update(
         }
     }
 
+    if (outer_rooms_cleared) { game->hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked = false; }
+    engine_result_ignore(fps_hospital_get_room_by_position(&game->hospital, game->player.position, &game->hospital.active_room_index));
     if (active_count == FPS_U32_ZERO && game->monster_count > FPS_U32_ZERO) {
         game->is_victory = true;
     }
@@ -241,6 +233,8 @@ EngineResult fps_game_poll_audio_events(
         out_events[i] = game->queued_audio_events[i];
     }
     *out_count = count;
-    game->queued_audio_count = FPS_SZ_ZERO;
+    size_t remaining = game->queued_audio_count - count;
+    memmove(game->queued_audio_events, game->queued_audio_events + count, remaining * sizeof(*out_events));
+    game->queued_audio_count = remaining;
     return ENGINE_RESULT_OK;
 }

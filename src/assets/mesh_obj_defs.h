@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <float.h>
 #include "assets/mesh_3d_defs.h"
 
 #define MESH_OBJ_MAX_LINE_BYTES ((size_t)256U)
@@ -21,6 +22,10 @@
 #define MESH_OBJ_CHAR_F 'f'
 #define MESH_OBJ_CHAR_NULL '\0'
 #define MESH_OBJ_CHAR_MINUS '-'
+#define MESH_OBJ_CHAR_PLUS '+'
+#define MESH_OBJ_CHAR_EXPONENT 'e'
+#define MESH_OBJ_CHAR_EXPONENT_UPPER 'E'
+#define MESH_OBJ_EXPONENT_LIMIT 1000
 #define MESH_OBJ_CHAR_DOT '.'
 #define MESH_OBJ_CHAR_DIGIT_0 '0'
 #define MESH_OBJ_CHAR_DIGIT_9 '9'
@@ -29,6 +34,7 @@
 #define MESH_OBJ_U32_ONE ((uint32_t)1U)
 #define MESH_OBJ_U32_TWO ((uint32_t)2U)
 #define MESH_OBJ_U32_THREE ((uint32_t)3U)
+#define MESH_OBJ_U32_TEN ((uint32_t)10U)
 
 #define MESH_OBJ_I32_ZERO ((int32_t)0)
 #define MESH_OBJ_I32_ONE ((int32_t)1)
@@ -41,6 +47,10 @@
 #define MESH_OBJ_FLOAT_ZERO ((float)0.0f)
 #define MESH_OBJ_FLOAT_ONE ((float)1.0f)
 #define MESH_OBJ_FLOAT_TEN ((float)10.0f)
+#define MESH_OBJ_DOUBLE_ZERO 0.0
+#define MESH_OBJ_DOUBLE_ONE 1.0
+#define MESH_OBJ_DOUBLE_TEN 10.0
+#define MESH_OBJ_PARSE_EMPTY {0}
 #define MESH_OBJ_FLOAT_LARGE ((float)1000000.0f)
 #define MESH_OBJ_FLOAT_NEG_LARGE ((float)-1000000.0f)
 

@@ -39,7 +39,26 @@ static void test_fps_view_raster_null_guards_case(TestCaseContext *ctx)
     fps_view_raster_draw_shadow(NULL, NULL, NULL, vec3_zero(), FPS_VIEW_F32_ZERO, FPS_VIEW_F32_ZERO);
 }
 
+static void test_projected_quad(TestCaseContext *context)
+{
+    uint32_t pixels[TEST_RASTER_TEST_PIXELS] = {0};
+    float depth[TEST_RASTER_TEST_PIXELS] = {0};
+    FpsViewProjVertex first = {TEST_RASTER_QUAD_MIN, TEST_RASTER_QUAD_MIN, FPS_F32_ONE, true};
+    FpsViewProjVertex second = {TEST_RASTER_QUAD_MAX, TEST_RASTER_QUAD_MIN, FPS_F32_ONE, true};
+    FpsViewProjVertex third = {TEST_RASTER_QUAD_MAX, TEST_RASTER_QUAD_MAX, FPS_F32_ONE, true};
+    FpsViewProjVertex fourth = {TEST_RASTER_QUAD_MIN, TEST_RASTER_QUAD_MAX, FPS_F32_ONE, true};
+    fps_view_raster_draw_quad_depth(pixels, depth, TEST_RASTER_TEST_DIM, TEST_RASTER_TEST_DIM,
+        &first, &second, &third, &fourth, TEST_RASTER_SAMPLE_COLOR, FPS_F32_ONE);
+    size_t center = TEST_RASTER_QUAD_CENTER * TEST_RASTER_TEST_DIM + TEST_RASTER_QUAD_CENTER;
+    TEST_CHECK_U32_EQ(context, pixels[center], TEST_RASTER_SAMPLE_COLOR);
+    first.sz = second.sz = third.sz = fourth.sz = FPS_F32_TWO;
+    fps_view_raster_draw_quad_depth(pixels, depth, TEST_RASTER_TEST_DIM, TEST_RASTER_TEST_DIM,
+        &first, &second, &third, &fourth, FPS_VIEW_COLOR_TEXT_RED, FPS_F32_ONE);
+    TEST_CHECK_U32_EQ(context, pixels[center], TEST_RASTER_SAMPLE_COLOR);
+}
+
 static const TestCaseDesc k_fps_view_raster_cases[] = {
+    {TEST_RASTER_QUAD_CASE, test_projected_quad},
     {TEST_CASE_RASTER_OPS, test_fps_view_raster_ops_case},
     {TEST_CASE_RASTER_GUARDS, test_fps_view_raster_null_guards_case}
 };

@@ -18,6 +18,8 @@ typedef struct SdlGpuDeviceConfig {
     uint32_t window_width;
     uint32_t window_height;
     bool debug_mode;
+    SDL_GPUShaderFormat shader_formats;
+    uint32_t upload_segment_bytes;
 } SdlGpuDeviceConfig;
 
 typedef struct SdlGpuDevice {

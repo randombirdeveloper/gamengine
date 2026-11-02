@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_HOSPITAL_PROPS_DEFS_H
+#define TEST_GAME_FPS_HOSPITAL_PROPS_DEFS_H
+#define TEST_HOSPITAL_PROPS_SUITE "fps_hospital_props"
+#define TEST_HOSPITAL_PROPS_CASE "imported_models_share_collision_transforms"
+#endif

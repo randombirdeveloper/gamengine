@@ -1,4 +1,5 @@
 #include "core/engine_bootstrap.h"
+#include "core/engine_bootstrap_mounts.h"
 #include <string.h>
 #include "config/config_parser.h"
 #include "core/core_defs.h"
@@ -7,33 +8,6 @@
 #include "memory/memory_defs.h"
 #include "vfs/vfs_backend_mock.h"
 #include "vfs/vfs_backend_os.h"
-
-static EngineResult mount_directory(
-    VfsContext *vfs,
-    Allocator *allocator,
-    const char *scheme,
-    const char *dir_path)
-{
-    VfsBackendOs *os_back = NULL;
-    EngineResult res = vfs_backend_os_create(allocator, string_view_from_cstr(dir_path), false, &os_back);
-    if (engine_result_is_error(res)) {
-        VfsBackendMock *mock = NULL;
-        res = vfs_backend_mock_create(allocator, false, &mock);
-        if (engine_result_is_error(res)) {
-            return res;
-        }
-        res = vfs_context_mount(vfs, string_view_from_cstr(scheme), ENGINE_BOOTSTRAP_MOUNT_PRIORITY, vfs_backend_mock_as_backend(mock), true);
-        if (engine_result_is_error(res)) {
-            engine_result_ignore(vfs_backend_mock_destroy(mock));
-        }
-        return res;
-    }
-    res = vfs_context_mount(vfs, string_view_from_cstr(scheme), ENGINE_BOOTSTRAP_MOUNT_PRIORITY, vfs_backend_os_as_backend(os_back), true);
-    if (engine_result_is_error(res)) {
-        engine_result_ignore(vfs_backend_os_destroy(os_back));
-    }
-    return res;
-}
 
 ENGINE_NODISCARD EngineResult engine_bootstrap_init(
     EngineBootstrap *boot,
@@ -53,15 +27,11 @@ ENGINE_NODISCARD EngineResult engine_bootstrap_init(
     }
     boot->has_vfs = true;
 
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_CONFIG, ENGINE_BOOTSTRAP_PATH_CONFIG));
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_LOCALES, ENGINE_BOOTSTRAP_PATH_LOCALES));
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_ASSETS, ENGINE_BOOTSTRAP_PATH_ASSETS));
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_SCENES, ENGINE_BOOTSTRAP_PATH_SCENES));
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_SHADERS, ENGINE_BOOTSTRAP_PATH_SHADERS));
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_SCRIPTS, ENGINE_BOOTSTRAP_PATH_SCRIPTS));
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_PREFABS, ENGINE_BOOTSTRAP_PATH_PREFABS));
-    engine_result_ignore(mount_directory(&boot->vfs, allocator, ENGINE_BOOTSTRAP_SCHEME_USER, ENGINE_BOOTSTRAP_PATH_USER));
-
+    res = engine_bootstrap_mount_defaults(boot, is_headless);
+    if (res != ENGINE_RESULT_OK) {
+        engine_result_ignore(engine_bootstrap_cleanup(boot));
+        return res;
+    }
     res = config_store_create(allocator, &boot->config_store);
     if (engine_result_is_error(res)) {
         engine_bootstrap_cleanup(boot);

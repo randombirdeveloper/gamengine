@@ -132,32 +132,7 @@ target_link_libraries(engine_data
         engine_strict_c17_flags
 )
 
-add_library(engine_debug STATIC
-    src/debug/debug_defs.h
-    src/debug/telemetry_tracker.h
-    src/debug/telemetry_tracker.c
-    src/debug/profiler_overlay.h
-    src/debug/profiler_overlay.c
-    src/debug/replay_recorder.h
-    src/debug/replay_recorder.c
-    src/debug/replay_player.h
-    src/debug/replay_player.c
-    src/debug/in_game_console_defs.h
-    src/debug/in_game_console.h
-    src/debug/in_game_console.c
-)
-
-add_dependencies(engine_debug compliance_audit)
-
-target_link_libraries(engine_debug
-    PUBLIC
-        engine_platform_input_audio
-        engine_ui
-        engine_data
-        engine_foundation
-    PRIVATE
-        engine_strict_c17_flags
-)
+include("${CMAKE_SOURCE_DIR}/cmake/engine_debug_targets.cmake")
 
 add_library(engine_platform_input_audio STATIC
     src/platform/platform_defs.h
@@ -212,6 +187,7 @@ add_dependencies(engine_backend_sdl3 compliance_audit)
 
 target_link_libraries(engine_backend_sdl3
     PUBLIC
+        engine_backend_sdl_gpu
         engine_platform_input_audio
         SDL3::SDL3
     PRIVATE
@@ -219,6 +195,11 @@ target_link_libraries(engine_backend_sdl3
 )
 
 add_library(engine_orchestration STATIC
+    src/core/engine_bootstrap_mounts.h
+    src/core/engine_bootstrap_mounts.c
+    src/core/engine_run_options_defs.h
+    src/core/engine_run_options.h
+    src/core/engine_run_options.c
     src/core/engine_bootstrap_defs.h
     src/core/engine_bootstrap.h
     src/core/engine_bootstrap.c
@@ -255,6 +236,9 @@ add_executable(engine_app WIN32
     src/core/engine_app_defs.h
     src/core/engine_app.h
     src/core/engine_app.c
+    src/core/engine_app_state_types.h
+    src/core/engine_app_scene.h
+    src/core/engine_app_scene.c
 )
 
 if(WIN32)
@@ -265,6 +249,7 @@ add_dependencies(engine_app compliance_audit)
 
 target_link_libraries(engine_app
     PRIVATE
+        engine_game
         engine_editor
         engine_orchestration
         engine_passes_2d

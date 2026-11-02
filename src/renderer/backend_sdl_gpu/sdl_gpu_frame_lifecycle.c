@@ -45,6 +45,7 @@ EngineResult sdl_gpu_frame_lifecycle_begin(
         if (device != NULL) {
             SDL_GPUFence *fence = lc->in_flight_fences[lc->current_slot];
             SDL_WaitForGPUFences(device, true, &fence, SDL_GPU_FENCE_WAIT_COUNT_ONE);
+            sdl_gpu_retirement_poll(retirement, device);
             SDL_ReleaseGPUFence(device, fence);
         }
         lc->in_flight_fences[lc->current_slot] = NULL;

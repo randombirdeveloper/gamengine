@@ -1,4 +1,38 @@
 add_library(engine_game STATIC
+    src/game/fps_game_interpolation.h
+    src/game/fps_game_interpolation.c
+    src/game/fps_hospital_props.h
+    src/game/fps_hospital_props.c
+    src/game/fps_gpu_mesh_assets.h
+    src/game/fps_gpu_mesh_assets.c
+    src/game/fps_gpu_mesh_assets_defs.h
+    src/game/fps_level_settings.h
+    src/game/fps_level_settings.c
+    src/game/fps_level_settings_defs.h
+    src/game/fps_view_types.h
+    src/game/fps_view_buffers.h
+    src/game/fps_view_buffers.c
+    src/game/fps_monster_world.h
+    src/game/fps_monster_world.c
+    src/game/fps_render_settings_defs.h
+    src/game/fps_render_settings.h
+    src/game/fps_render_settings.c
+    src/game/fps_gpu_view_defs.h
+    src/game/fps_gpu_view_types.h
+    src/game/fps_gpu_view.h
+    src/game/fps_gpu_view.c
+    src/game/fps_gpu_draw.h
+    src/game/fps_gpu_draw.c
+    src/game/fps_gpu_assets.h
+    src/game/fps_gpu_assets.c
+    src/game/fps_game_module_types.h
+    src/game/fps_game_events.h
+    src/game/fps_game_events.c
+    src/game/fps_hospital_geometry_defs.h
+    src/game/fps_hospital_geometry.h
+    src/game/fps_hospital_geometry.c
+    src/game/fps_combat.h
+    src/game/fps_combat.c
     src/game/dungeon_defs.h
     src/game/dungeon_tile.h
     src/game/dungeon_tile.c
@@ -128,6 +162,7 @@ target_include_directories(engine_game
 
 target_link_libraries(engine_game
     PUBLIC
+        engine_passes_3d
         engine_sw3d
         engine_passes_2d
         engine_renderer_core

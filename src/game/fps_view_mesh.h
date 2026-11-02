@@ -17,9 +17,14 @@ ENGINE_NODISCARD EngineResult fps_view_mesh_load_vfs(
     const char *vfs_path,
     AssetMesh3D **out_mesh);
 
+ENGINE_NODISCARD EngineResult fps_view_mesh_load_vfs_raw(
+    Allocator *allocator, VfsContext *vfs, const char *vfs_path, AssetMesh3D **out_mesh);
+
 void fps_view_mesh_free(
     Allocator *allocator,
     AssetMesh3D *mesh);
+
+void fps_view_mesh_normalize(AssetMesh3D *mesh);
 
 void fps_view_mesh_draw(
     Sw3dTarget *target,

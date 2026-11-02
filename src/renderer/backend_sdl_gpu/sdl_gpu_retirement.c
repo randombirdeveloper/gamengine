@@ -68,15 +68,12 @@ void sdl_gpu_retirement_poll(
     uint32_t write_idx = SDL_GPU_RETIRE_INDEX_ZERO;
     for (uint32_t i = SDL_GPU_RETIRE_INDEX_ZERO; i < queue->count; i += SDL_GPU_RETIRE_INDEX_STEP) {
         SdlGpuRetireItem *item = &queue->items[i];
-        bool is_done = true;
+        bool is_done = device == NULL;
         if (device != NULL && item->fence != NULL) {
             is_done = SDL_QueryGPUFence(device, item->fence);
         }
         if (is_done) {
             release_single_resource(device, item->type, item->resource);
-            if (device != NULL && item->fence != NULL) {
-                SDL_ReleaseGPUFence(device, item->fence);
-            }
             item->type = SDL_GPU_RETIRE_NONE;
             item->resource = NULL;
             item->fence = NULL;
@@ -100,9 +97,6 @@ void sdl_gpu_retirement_flush_all(
     for (uint32_t i = SDL_GPU_RETIRE_INDEX_ZERO; i < queue->count; i += SDL_GPU_RETIRE_INDEX_STEP) {
         SdlGpuRetireItem *item = &queue->items[i];
         release_single_resource(device, item->type, item->resource);
-        if (device != NULL && item->fence != NULL) {
-            SDL_ReleaseGPUFence(device, item->fence);
-        }
     }
     queue->count = SDL_GPU_RETIRE_COUNT_ZERO;
 }

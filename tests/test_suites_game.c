@@ -1,4 +1,20 @@
 #include "test_suites_game.h"
+#include "game/test_fps_game_interpolation.h"
+#include "game/test_fps_hospital_props.h"
+#include "game/test_fps_gpu_mesh_assets.h"
+#include "game/test_fps_level_settings.h"
+#include "game/test_fps_combat.h"
+#include "game/test_fps_view_buffers.h"
+#include "game/test_fps_monster_world.h"
+#include "game/test_fps_render_settings.h"
+#include "game/test_fps_gpu_view.h"
+#include "game/test_fps_gpu_assets.h"
+#include "game/test_fps_gpu_draw.h"
+#include "game/test_fps_game_events.h"
+#include "renderer/rhi/test_rhi_uniforms.h"
+#include "renderer/passes_3d/test_mesh_gpu.h"
+#include "renderer/passes_3d/test_mesh_pipeline.h"
+#include "game/test_fps_hospital_geometry.h"
 #include "game/test_dungeon_enemy.h"
 #include "game/test_dungeon_font.h"
 #include "game/test_dungeon_game.h"
@@ -47,6 +63,22 @@
 
 void test_suites_game_register(TestRunner *runner)
 {
+    test_fps_game_interpolation_register_suite(runner);
+    test_fps_hospital_props_register_suite(runner);
+    test_fps_gpu_mesh_assets_register_suite(runner);
+    test_fps_level_settings_register_suite(runner);
+    test_fps_combat_register_suite(runner);
+    test_fps_view_buffers_register_suite(runner);
+    test_fps_monster_world_register_suite(runner);
+    test_fps_render_settings_register_suite(runner);
+    test_fps_gpu_view_register_suite(runner);
+    test_fps_gpu_assets_register_suite(runner);
+    test_fps_gpu_draw_register_suite(runner);
+    test_fps_game_events_register_suite(runner);
+    test_rhi_uniforms_register_suite(runner);
+    test_mesh_gpu_register_suite(runner);
+    test_mesh_pipeline_register_suite(runner);
+    test_fps_hospital_geometry_register_suite(runner);
     test_dungeon_tile_register_suite(runner);
     test_dungeon_matrix_register_suite(runner);
     test_dungeon_gen_register_suite(runner);

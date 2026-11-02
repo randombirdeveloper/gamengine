@@ -1,0 +1,17 @@
+#ifndef RENDERER_MESH_GPU_H
+#define RENDERER_MESH_GPU_H
+
+#include "assets/mesh_3d_types.h"
+#include "renderer/rhi/rhi_device.h"
+
+typedef struct MeshGpu {
+    RhiBufferHandle vertices;
+    RhiBufferHandle indices;
+    uint32_t index_count;
+    AABB3 bounds;
+} MeshGpu;
+
+ENGINE_NODISCARD EngineResult mesh_gpu_upload(RhiDevice *device, const AssetMesh3D *source, MeshGpu *out_mesh);
+EngineResult mesh_gpu_release(RhiDevice *device, MeshGpu *mesh);
+
+#endif

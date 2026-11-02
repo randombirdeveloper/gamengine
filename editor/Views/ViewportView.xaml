@@ -56,6 +56,7 @@
 
         <Grid Grid.Row="1">
             <views:EngineViewportControl x:Name="NativeViewport" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+            <views:NativeFpsViewport x:Name="GpuFpsViewport" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Visibility="Collapsed" />
             <Canvas x:Name="GridCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False" />
             <Canvas x:Name="EntitiesCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False" />
             <Canvas x:Name="GizmoCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsHitTestVisible="False" />

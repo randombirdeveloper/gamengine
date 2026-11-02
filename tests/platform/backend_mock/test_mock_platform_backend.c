@@ -52,6 +52,13 @@ static void test_queue_events_and_window_lifecycle(TestCaseContext *ctx)
 
     TEST_CHECK_FALSE(ctx, mock_platform_backend_is_window_created(mock));
     TEST_CHECK_OK(ctx, vtable.create_window(mock, &cfg, &window));
+    window.is_open = true;
+    window.vtable = vtable;
+    window.backend_user_data = mock;
+    TEST_CHECK_OK(ctx, platform_window_set_relative_mouse(&window, true));
+    TEST_CHECK_TRUE(ctx, window.relative_mouse);
+    TEST_CHECK_OK(ctx, platform_window_set_relative_mouse(&window, false));
+    TEST_CHECK_FALSE(ctx, window.relative_mouse);
     TEST_CHECK_TRUE(ctx, mock_platform_backend_is_window_created(mock));
 
     ev_in.type = PLATFORM_EVENT_KEY_DOWN;

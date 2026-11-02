@@ -40,6 +40,10 @@ ENGINE_NODISCARD EngineResult fps_monster_update_ai(
     uint32_t *out_audio_event,
     uint32_t *out_attack_damage);
 
+ENGINE_NODISCARD EngineResult fps_monster_update_ai_visible(
+    FpsMonster *monster, Vec3 player_position, float player_noise_radius, float delta_time,
+    bool has_line_of_sight, uint32_t *out_audio_event, uint32_t *out_attack_damage);
+
 ENGINE_NODISCARD EngineResult fps_monster_apply_damage(
     FpsMonster *monster,
     uint32_t damage,

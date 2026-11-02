@@ -1,0 +1,100 @@
+#include "game/fps_gpu_assets.h"
+#include "core/core_defs.h"
+#include "game/fps_gpu_mesh_assets.h"
+#include "game/fps_weapon_defs.h"
+#include "renderer/passes_3d/mesh_pipeline.h"
+
+static EngineResult upload_cube(FpsGpuView *view)
+{
+    static const Vec3 positions[FPS_GPU_CUBE_VERTEX_COUNT] = FPS_GPU_CUBE_POSITIONS;
+    uint32_t indices[FPS_GPU_CUBE_INDEX_COUNT] = FPS_GPU_CUBE_INDICES;
+    Vertex3D vertices[FPS_GPU_CUBE_VERTEX_COUNT] = {0};
+    for (uint32_t index = U32_ZERO; index < FPS_GPU_CUBE_VERTEX_COUNT; index += U32_ONE) {
+        vertices[index].position = positions[index];
+    }
+    AssetMesh3D source = {0};
+    source.vertices = vertices;
+    source.indices = indices;
+    source.vertex_count = FPS_GPU_CUBE_VERTEX_COUNT;
+    source.index_count = FPS_GPU_CUBE_INDEX_COUNT;
+    return mesh_gpu_upload(view->device, &source, &view->meshes[FPS_GPU_CUBE_SLOT]);
+}
+
+EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
+{
+    if (view == NULL || view->device == NULL || view->allocator == NULL || vfs == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    EngineResult status = fps_render_settings_load(view->allocator, vfs, &view->settings);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    status = mesh_pipeline_create(view->device, view->allocator, vfs,
+        string_view_from_cstr(FPS_GPU_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_FRAGMENT_SHADER), false, &view->pipeline);
+    if (status == ENGINE_RESULT_OK) {
+        status = mesh_pipeline_create(view->device, view->allocator, vfs,
+            string_view_from_cstr(FPS_GPU_HUD_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_HUD_FRAGMENT_SHADER), true, &view->hud_pipeline);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = upload_cube(view);
+    }
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_mesh_assets_upload(view, vfs); }
+    RhiSamplerDesc sampler = {0};
+    sampler.min_filter = RHI_FILTER_MODE_NEAREST;
+    sampler.mag_filter = RHI_FILTER_MODE_NEAREST;
+    sampler.mipmap_mode = RHI_FILTER_MODE_NEAREST;
+    sampler.address_u = RHI_SAMPLER_ADDRESS_CLAMP_TO_EDGE;
+    sampler.address_v = RHI_SAMPLER_ADDRESS_CLAMP_TO_EDGE;
+    sampler.address_w = RHI_SAMPLER_ADDRESS_CLAMP_TO_EDGE;
+    sampler.max_anisotropy = FPS_F32_ONE;
+    if (status == ENGINE_RESULT_OK) {
+        status = rhi_device_create_sampler(view->device, &sampler, &view->sampler);
+    }
+    return status;
+}
+
+EngineResult fps_gpu_assets_resize(FpsGpuView *view, uint32_t width, uint32_t height)
+{
+    if (view == NULL || width == U32_ZERO || height == U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (view->width == width && view->height == height) {
+        return ENGINE_RESULT_OK;
+    }
+    size_t bytes = SIZE_ZERO;
+    EngineResult status = memory_multiply_size_checked(width, height, &bytes);
+    if (status == ENGINE_RESULT_OK) {
+        status = memory_multiply_size_checked(bytes, sizeof(uint32_t), &bytes);
+    }
+    if (status != ENGINE_RESULT_OK) {
+        return status;
+    }
+    uint32_t *pixels = NULL;
+    status = allocator_alloc_zeroed(view->allocator, bytes, _Alignof(uint32_t), (void **)&pixels);
+    RhiTextureDesc desc = {RHI_TEXTURE_DIMENSION_2D, RHI_TEXTURE_FORMAT_D32_FLOAT, width, height,
+        U32_ONE, U32_ONE, U32_ONE, RHI_TEXTURE_USAGE_DEPTH_STENCIL_TARGET};
+    RhiTextureHandle depth = RHI_TEXTURE_HANDLE_INVALID;
+    RhiTextureHandle hud = RHI_TEXTURE_HANDLE_INVALID;
+    if (status == ENGINE_RESULT_OK) {
+        status = rhi_device_create_texture(view->device, &desc, &depth);
+    }
+    desc.format = RHI_TEXTURE_FORMAT_BGRA8_UNORM;
+    desc.usage_flags = RHI_TEXTURE_USAGE_SAMPLING;
+    if (status == ENGINE_RESULT_OK) {
+        status = rhi_device_create_texture(view->device, &desc, &hud);
+    }
+    if (status != ENGINE_RESULT_OK) {
+        if (pixels != NULL) { engine_result_ignore(allocator_free(view->allocator, pixels, bytes)); }
+        if (rhi_texture_handle_is_valid(depth)) { engine_result_ignore(rhi_device_destroy_texture(view->device, depth)); }
+        return status;
+    }
+    if (view->hud_pixels != NULL) {
+        engine_result_ignore(allocator_free(view->allocator, view->hud_pixels, (size_t)view->width * view->height * sizeof(uint32_t)));
+    }
+    if (rhi_texture_handle_is_valid(view->depth)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->depth)); }
+    if (rhi_texture_handle_is_valid(view->hud)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->hud)); }
+    view->depth = depth;
+    view->hud = hud;
+    view->hud_pixels = pixels;
+    view->width = width;
+    view->height = height;
+    return ENGINE_RESULT_OK;
+}

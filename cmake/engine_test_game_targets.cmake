@@ -1,4 +1,44 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_game_interpolation.h
+    tests/game/test_fps_game_interpolation.c
+    tests/game/test_fps_hospital_props.h
+    tests/game/test_fps_hospital_props.c
+    tests/game/test_fps_gpu_mesh_assets.h
+    tests/game/test_fps_gpu_mesh_assets.c
+    tests/game/test_fps_level_settings.h
+    tests/game/test_fps_level_settings.c
+    tests/game/test_fps_view_buffers_defs.h
+    tests/game/test_fps_view_buffers.h
+    tests/game/test_fps_view_buffers.c
+    tests/game/test_fps_monster_world_defs.h
+    tests/game/test_fps_monster_world.h
+    tests/game/test_fps_monster_world.c
+    tests/game/test_fps_render_settings_defs.h
+    tests/game/test_fps_render_settings.h
+    tests/game/test_fps_render_settings.c
+    tests/game/test_fps_gpu_fixture_defs.h
+    tests/game/test_fps_gpu_fixture.h
+    tests/game/test_fps_gpu_fixture.c
+    tests/game/test_fps_gpu_view.h
+    tests/game/test_fps_gpu_view.c
+    tests/game/test_fps_gpu_assets.h
+    tests/game/test_fps_gpu_assets.c
+    tests/game/test_fps_gpu_draw.h
+    tests/game/test_fps_gpu_draw.c
+    tests/game/test_fps_game_events.h
+    tests/game/test_fps_game_events.c
+    tests/renderer/rhi/test_rhi_uniforms.h
+    tests/renderer/rhi/test_rhi_uniforms.c
+    tests/renderer/passes_3d/test_mesh_gpu.h
+    tests/renderer/passes_3d/test_mesh_gpu.c
+    tests/renderer/passes_3d/test_mesh_pipeline.h
+    tests/renderer/passes_3d/test_mesh_pipeline.c
+    tests/game/test_fps_combat_defs.h
+    tests/game/test_fps_combat.h
+    tests/game/test_fps_combat.c
+    tests/game/test_fps_hospital_geometry_defs.h
+    tests/game/test_fps_hospital_geometry.h
+    tests/game/test_fps_hospital_geometry.c
     tests/test_suites_game.h
     tests/test_suites_game.c
     tests/game/test_dungeon_tile_defs.h

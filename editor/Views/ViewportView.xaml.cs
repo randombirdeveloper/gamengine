@@ -30,6 +30,7 @@ public partial class ViewportView : UserControl
     {
         InitializeComponent();
         NativeViewport.FrameTicked += OnNativeFrameTicked;
+        GpuFpsViewport.Failed += message => ViewModel?.AddLog("[FPS] " + message);
         Loaded += (_, _) => { ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, !_isGameTab); if (ViewModel?.Host != null) { NativeViewport.Visibility = Visibility.Visible; NativeViewport.AttachHost(ViewModel.Host, _isGameTab ? HostViewKind.Game : HostViewKind.Scene); } Redraw(); };
         Unloaded += (_, _) => FpsMouseLook.Unlock(this);
         LostFocus += (_, _) => { if (_isGameTab && _gameRunner.Is3DScene) FpsMouseLook.Unlock(this); };
@@ -259,39 +260,6 @@ public partial class ViewportView : UserControl
     private void OnFocusClick(object sender, RoutedEventArgs e) { ViewModel?.FocusCameraOnSelected(); Redraw(); }
     private void OnToggle2D3DClick(object sender, RoutedEventArgs e) { if (ViewModel != null) { ViewModel.Is3DMode = !ViewModel.Is3DMode; BtnToggle2D3D.Content = ViewModel.Is3DMode ? "3D" : "2D"; Redraw(); } }
     private void OnFullscreenClick(object sender, RoutedEventArgs e) => (Application.Current?.MainWindow as MainWindow)?.ToggleFullscreenViewport();
-
-    public void SetTab(bool isScene)
-    {
-        if (_isGameTab == !isScene && (isScene || _gameRunner.IsRunning || (UseNativeGameView && ViewModel!.Host!.IsPlaying))) return;
-        _isGameTab = !isScene; ViewportTabController.ApplyTabStyle(BtnSceneTab, BtnGameTab, isScene);
-        bool hasHost = HasNativeHost, useNativeGame = !isScene && UseNativeGameView;
-        SimBanner.Visibility = (!isScene && !(ViewModel?.Is3DMode == true || ViewModel?.ActiveScene.GameModule == "fps3d")) ? Visibility.Visible : Visibility.Collapsed;
-        NativeViewport.Visibility = (isScene ? hasHost : useNativeGame) ? Visibility.Visible : Visibility.Collapsed;
-        FpsSurface.Visibility = (!isScene && !useNativeGame && (ViewModel?.Is3DMode == true || ViewModel?.ActiveScene.GameModule == "fps3d")) ? Visibility.Visible : Visibility.Collapsed;
-        GameCanvas.Visibility = (!isScene && !useNativeGame && FpsSurface.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
-        GridCanvas.Visibility = EntitiesCanvas.Visibility = GizmoCanvas.Visibility = isScene ? Visibility.Visible : Visibility.Collapsed;
-        if (isScene)
-        {
-            FpsMouseLook.Unlock(this); ReleaseMouseCapture();
-            if (hasHost) { ViewModel!.Host!.StopPlay(); NativeViewport.AttachHost(ViewModel.Host, HostViewKind.Scene); }
-            _gameRunner.Stop();
-            if (_playModeSnapshot != null && ViewModel != null)
-            { string? prevSel = ViewModel.SelectedEntity?.Name; ViewModel.ActiveScene = _playModeSnapshot; _playModeSnapshot = null; ViewModel.SelectedEntity = (prevSel != null ? ViewModel.ActiveScene.FindEntity(prevSel) : null) ?? ViewModel.ActiveScene.RootEntities.FirstOrDefault(); }
-            if (ViewModel != null) ViewModel.IsPlayingInEditor = false;
-            Redraw();
-        }
-        else if (ViewModel != null)
-        {
-            _playModeSnapshot = ViewModel.ActiveScene.Clone();
-            string autoPath = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes", "editor_autosave.scene");
-            Directory.CreateDirectory(Path.GetDirectoryName(autoPath)!); SceneSerializer.SaveScene(ViewModel.ActiveScene, autoPath);
-            if (ViewModel.Host != null) ViewModel.Host.IsDungeonMode = IsDungeonScene;
-            if (useNativeGame) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); BlueprintScriptRunner.ExecuteSceneStep("OnStart", ViewModel.ActiveScene, 0.0166f, ViewModel.WorkspaceRoot, ViewModel.Host); NativeViewport.AttachHost(ViewModel.Host!, HostViewKind.Game); ViewModel.Host!.StartPlay(); }
-            else { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene, ViewModel.Host, FpsSurface); if (FpsSurface.Visibility == Visibility.Visible) FpsMouseLook.Lock(this); }
-            ViewModel.IsPlayingInEditor = true; Focus(); Keyboard.Focus(this);
-        }
-        ViewModel?.AddLog(isScene ? "[VIEWPORT] Switched to Scene Edit View (Scene restored)." : "[VIEWPORT] Switched to Live Game View.");
-    }
 
     private void OnSceneTabClick(object sender, RoutedEventArgs e) => SetTab(true);
     private void OnGameTabClick(object sender, RoutedEventArgs e) => SetTab(false);

@@ -41,6 +41,27 @@ public partial class App : Application
             return;
         }
 
+        if (startupArgs.Args.Contains("--self-test-package"))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(await EditorPackagingTests.RunAsync(rootDir));
+            return;
+        }
+
+        if (startupArgs.Args.Contains("--self-test-native-fps"))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(await EditorNativeFpsTests.RunAsync(rootDir));
+            return;
+        }
+
+        if (startupArgs.Args.Contains("--self-test-blender"))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(EditorBlenderImportTests.Run());
+            return;
+        }
+
         if (startupArgs.Args.Contains("--self-test"))
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

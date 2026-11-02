@@ -1,5 +1,8 @@
 add_library(engine SHARED
     src/core/engine_app.c
+    src/core/engine_app_state_types.h
+    src/core/engine_app_scene.h
+    src/core/engine_app_scene.c
     src/core/engine_app.h
     src/core/engine_app_pacer.c
     src/core/engine_app_pacer.h
@@ -35,6 +38,7 @@ target_include_directories(engine
 
 target_link_libraries(engine
     PUBLIC
+        engine_game
         engine_editor
         engine_orchestration
         engine_passes_2d

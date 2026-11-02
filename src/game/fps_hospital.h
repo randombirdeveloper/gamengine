@@ -4,7 +4,14 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
+#include "game/fps_hospital_defs.h"
 #include "math/vec3.h"
+#include "math/vec4.h"
+
+typedef struct FpsHospitalPropProfile {
+    Vec4 placement;
+    Vec3 dimensions;
+} FpsHospitalPropProfile;
 
 typedef struct FpsHospitalRoom {
     const char *room_name;
@@ -23,6 +30,8 @@ typedef struct FpsHospitalDoor {
 typedef struct FpsHospital {
     FpsHospitalRoom rooms[FPS_HOSPITAL_ROOM_COUNT];
     FpsHospitalDoor doors[FPS_HOSPITAL_DOOR_COUNT];
+    FpsHospitalPropProfile props[FPS_HOSPITAL_PROP_KIND_COUNT];
+    bool has_props;
     uint32_t active_room_index;
     const char *structure_mesh_path;
 } FpsHospital;

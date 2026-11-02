@@ -52,6 +52,8 @@ typedef struct RhiShaderDesc {
     const uint8_t *bytecode;
     size_t bytecode_size;
     const char *entrypoint;
+    uint32_t uniform_buffer_count;
+    uint32_t sampler_count;
 } RhiShaderDesc;
 
 typedef struct RhiVertexAttribute {

@@ -5,10 +5,12 @@
 #include "memory/memory_defs.h"
 #include "platform/backend_sdl3/sdl3_event_translator.h"
 #include "platform/platform_defs.h"
+#include "renderer/backend_sdl_gpu/sdl_gpu_framebuffer.h"
 
 struct Sdl3PlatformBackend {
     Allocator *allocator;
     SDL_Window *sdl_window;
+    SdlGpuFramebuffer *presenter;
     bool initialized;
 };
 
@@ -28,6 +30,10 @@ static EngineResult sdl3_vtable_shutdown(void *user_data)
     Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
     if (b == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (b->initialized) {
+        if (b->presenter != NULL) {
+            engine_result_ignore(sdl_gpu_framebuffer_destroy(b->presenter));
+            b->presenter = NULL;
+        }
         SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
         b->initialized = false;
     }
@@ -47,9 +53,16 @@ static EngineResult sdl3_vtable_create_window(void *user_data, const PlatformWin
     title = (config->title_utf8[INDEX_FIRST] != CHAR_NULL_TERMINATOR) ? config->title_utf8 : PLATFORM_WINDOW_DEFAULT_TITLE;
     b->sdl_window = SDL_CreateWindow(title, (int)config->width, (int)config->height, flags);
     if (b->sdl_window == NULL) { return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE; }
+    EngineResult present_status = sdl_gpu_framebuffer_create(b->allocator, b->sdl_window, config->vsync, &b->presenter);
+    if (present_status != ENGINE_RESULT_OK) {
+        SDL_DestroyWindow(b->sdl_window);
+        b->sdl_window = NULL;
+        return present_status;
+    }
     SDL_SetWindowMinimumSize(b->sdl_window, (int)config->min_width, (int)config->min_height);
     (void)SDL_ShowCursor();
     out_window->native_handle = (void *)b->sdl_window;
+    out_window->render_device = sdl_gpu_framebuffer_device(b->presenter);
     return ENGINE_RESULT_OK;
 }
 
@@ -58,6 +71,10 @@ static EngineResult sdl3_vtable_destroy_window(void *user_data, PlatformWindow *
     Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
     (void)window;
     if (b == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (b->presenter != NULL) {
+        engine_result_ignore(sdl_gpu_framebuffer_destroy(b->presenter));
+        b->presenter = NULL;
+    }
     if (b->sdl_window != NULL) { SDL_DestroyWindow(b->sdl_window); b->sdl_window = NULL; }
     return ENGINE_RESULT_OK;
 }
@@ -148,12 +165,19 @@ static uint64_t sdl3_vtable_get_frequency(void *user_data)
 
 static EngineResult sdl3_vtable_present_framebuffer(void *user_data, PlatformWindow *window, const uint32_t *pixels, uint32_t width, uint32_t height)
 {
-    (void)user_data;
     (void)window;
-    if (pixels == NULL || width == U32_ZERO || height == U32_ZERO) {
+    Sdl3PlatformBackend *backend = (Sdl3PlatformBackend *)user_data;
+    if (backend == NULL || backend->presenter == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return ENGINE_RESULT_OK;
+    return sdl_gpu_framebuffer_present(backend->presenter, pixels, width, height);
+}
+
+static EngineResult sdl3_set_relative_mouse(void *user_data, bool enabled)
+{
+    Sdl3PlatformBackend *backend = (Sdl3PlatformBackend *)user_data;
+    if (backend == NULL || backend->sdl_window == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    return SDL_SetWindowRelativeMouseMode(backend->sdl_window, enabled) ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE;
 }
 
 PlatformBackendVTable sdl3_platform_backend_vtable(void)
@@ -173,6 +197,7 @@ PlatformBackendVTable sdl3_platform_backend_vtable(void)
     vt.get_counter = sdl3_vtable_get_counter;
     vt.get_frequency = sdl3_vtable_get_frequency;
     vt.present_framebuffer = sdl3_vtable_present_framebuffer;
+    vt.set_relative_mouse = sdl3_set_relative_mouse;
     return vt;
 }
 
@@ -192,6 +217,9 @@ EngineResult sdl3_platform_backend_destroy(Sdl3PlatformBackend *backend)
     Allocator *allocator = NULL;
     if (backend == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     allocator = backend->allocator;
+    if (backend->presenter != NULL) {
+        engine_result_ignore(sdl_gpu_framebuffer_destroy(backend->presenter));
+    }
     if (backend->sdl_window != NULL) { SDL_DestroyWindow(backend->sdl_window); backend->sdl_window = NULL; }
     if (backend->initialized) { SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD); backend->initialized = false; }
     return allocator_free(allocator, backend, sizeof(Sdl3PlatformBackend));

@@ -1,4 +1,6 @@
 add_library(engine_rhi STATIC
+    src/renderer/rhi/rhi_uniforms.h
+    src/renderer/rhi/rhi_uniforms.c
     src/renderer/rhi/rhi_defs.h
     src/renderer/rhi/rhi_types.h
     src/renderer/rhi/rhi_types.c
@@ -38,6 +40,11 @@ target_link_libraries(engine_backend_mock_rhi
 )
 
 add_library(engine_backend_sdl_gpu STATIC
+    src/renderer/backend_sdl_gpu/sdl_gpu_upload_ops.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_upload_ops.c
+    src/renderer/backend_sdl_gpu/sdl_gpu_framebuffer_defs.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_framebuffer.h
+    src/renderer/backend_sdl_gpu/sdl_gpu_framebuffer.c
     src/renderer/backend_sdl_gpu/sdl_gpu_defs.h
     src/renderer/backend_sdl_gpu/sdl_gpu_format_mapping.h
     src/renderer/backend_sdl_gpu/sdl_gpu_format_mapping.c
@@ -178,6 +185,11 @@ target_link_libraries(engine_ui
 )
 
 add_library(engine_passes_3d STATIC
+    src/renderer/passes_3d/mesh_gpu.h
+    src/renderer/passes_3d/mesh_gpu.c
+    src/renderer/passes_3d/mesh_pipeline_defs.h
+    src/renderer/passes_3d/mesh_pipeline.h
+    src/renderer/passes_3d/mesh_pipeline.c
     src/renderer/passes_3d/passes_3d_defs.h
     src/renderer/passes_3d/mesh_3d_component.h
     src/renderer/passes_3d/mesh_3d_component.c

@@ -17,6 +17,17 @@ PlatformWindowConfig platform_window_config_default(void)
     return cfg;
 }
 
+EngineResult platform_window_set_relative_mouse(PlatformWindow *window, bool enabled)
+{
+    if (window == NULL || !window->is_open || window->vtable.set_relative_mouse == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (window->relative_mouse == enabled) { return ENGINE_RESULT_OK; }
+    EngineResult status = window->vtable.set_relative_mouse(window->backend_user_data, enabled);
+    if (status == ENGINE_RESULT_OK) { window->relative_mouse = enabled; }
+    return status;
+}
+
 EngineResult platform_window_create(
     const PlatformBackendVTable *vtable,
     void *backend_user_data,

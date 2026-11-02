@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "core/core_defs.h"
 #include "game/fps_hospital_defs.h"
+#include "game/fps_hospital_geometry.h"
 #include "math/scalar_ops.h"
 
 EngineResult fps_hospital_init(FpsHospital *hospital)
@@ -10,6 +11,7 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     hospital->structure_mesh_path = FPS_PATH_HOSPITAL_STRUCT;
+    hospital->has_props = false;
     hospital->active_room_index = FPS_U32_ZERO;
 
     const char *names[FPS_HOSPITAL_ROOM_COUNT] = {
@@ -111,55 +113,16 @@ static void collide_room_walls(
     float r,
     uint32_t room_idx)
 {
-    const FpsHospitalRoom *rm = &hospital->rooms[room_idx];
-    float rx = rm->center.x;
-    float rz = rm->center.z;
-    float ex = rm->extents.x;
-    float ez = rm->extents.z;
-    float hw = FPS_DOORWAY_HALF_WIDTH;
-    float t = FPS_HOSPITAL_WALL_HALF_THICK;
-
-    const FpsHospitalDoor *dr = &hospital->doors[room_idx];
-    bool has_n_door = (room_idx == FPS_U32_ZERO);
-    bool has_s_door = (room_idx == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE));
-    bool has_w_door = (room_idx == FPS_U32_TWO || room_idx == FPS_U32_FOUR || room_idx == FPS_U32_SIX);
-    bool has_e_door = (room_idx == FPS_U32_ONE || room_idx == FPS_U32_THREE || room_idx == FPS_U32_FIVE);
-
-    if (has_n_door) {
-        test_wall_segment(pos, r, rx - ex, dr->position.x - hw, rz + ez - t, rz + ez + t);
-        test_wall_segment(pos, r, dr->position.x + hw, rx + ex, rz + ez - t, rz + ez + t);
-    } else {
-        test_wall_segment(pos, r, rx - ex, rx + ex, rz + ez - t, rz + ez + t);
+    AABB3 solids[FPS_HOSPITAL_SOLID_CAPACITY] = {0};
+    size_t count = FPS_SZ_ZERO;
+    if (fps_hospital_room_solids(hospital, room_idx, solids, &count) != ENGINE_RESULT_OK) {
+        return;
     }
-
-    if (has_s_door) {
-        test_wall_segment(pos, r, rx - ex, dr->position.x - hw, rz - ez - t, rz - ez + t);
-        test_wall_segment(pos, r, dr->position.x + hw, rx + ex, rz - ez - t, rz - ez + t);
-    } else {
-        test_wall_segment(pos, r, rx - ex, rx + ex, rz - ez - t, rz - ez + t);
-    }
-
-    if (has_w_door) {
-        test_wall_segment(pos, r, rx - ex - t, rx - ex + t, rz - ez, dr->position.z - hw);
-        test_wall_segment(pos, r, rx - ex - t, rx - ex + t, dr->position.z + hw, rz + ez);
-    } else {
-        test_wall_segment(pos, r, rx - ex - t, rx - ex + t, rz - ez, rz + ez);
-    }
-
-    if (has_e_door) {
-        test_wall_segment(pos, r, rx + ex - t, rx + ex + t, rz - ez, dr->position.z - hw);
-        test_wall_segment(pos, r, rx + ex - t, rx + ex + t, dr->position.z + hw, rz + ez);
-    } else {
-        test_wall_segment(pos, r, rx + ex - t, rx + ex + t, rz - ez, rz + ez);
-    }
-
-    if (!dr->is_open) {
-        float dw_x = (has_w_door || has_e_door) ? FPS_HOSPITAL_DOOR_HALF_THICK : hw;
-        float dw_z = (has_w_door || has_e_door) ? hw : FPS_HOSPITAL_DOOR_HALF_THICK;
-        test_wall_segment(pos, r, dr->position.x - dw_x, dr->position.x + dw_x, dr->position.z - dw_z, dr->position.z + dw_z);
+    for (size_t solid_index = FPS_HOSPITAL_WALL_START; solid_index < count; solid_index += FPS_SZ_ONE) {
+        AABB3 solid = solids[solid_index];
+        test_wall_segment(pos, r, solid.min.x, solid.max.x, solid.min.z, solid.max.z);
     }
 }
-
 EngineResult fps_hospital_get_spawn_position(
     const FpsHospital *hospital,
     Vec3 *out_spawn_position)

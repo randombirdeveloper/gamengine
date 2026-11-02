@@ -6,7 +6,7 @@
 #include "math/scalar_ops.h"
 #include "renderer/sw3d/sw3d_raster.h"
 
-static void normalize_mesh_bounds(AssetMesh3D *mesh)
+void fps_view_mesh_normalize(AssetMesh3D *mesh)
 {
     if (mesh == NULL || mesh->vertices == NULL || mesh->vertex_count == FPS_VIEW_MESH_U32_ZERO) {
         return;
@@ -45,9 +45,15 @@ static void normalize_mesh_bounds(AssetMesh3D *mesh)
         mesh->vertices[i].position.y = (mesh->vertices[i].position.y - min_y) * inv;
         mesh->vertices[i].position.z = (mesh->vertices[i].position.z - cz) * inv;
     }
+    mesh->total_bounds = aabb3_create(
+        vec3_create((min_x - cx) * inv, FPS_VIEW_MESH_F32_ZERO, (min_z - cz) * inv),
+        vec3_create((max_x - cx) * inv, extent_y * inv, (max_z - cz) * inv));
+    for (uint32_t index = FPS_VIEW_MESH_U32_ZERO; index < mesh->submesh_count; index += FPS_VIEW_MESH_U32_ONE) {
+        mesh->submeshes[index].local_bounds = mesh->total_bounds;
+    }
 }
 
-EngineResult fps_view_mesh_load_vfs(
+EngineResult fps_view_mesh_load_vfs_raw(
     Allocator *allocator,
     VfsContext *vfs,
     const char *vfs_path,
@@ -69,9 +75,15 @@ EngineResult fps_view_mesh_load_vfs(
     if (res != ENGINE_RESULT_OK) {
         return res;
     }
-    normalize_mesh_bounds(mesh);
     *out_mesh = mesh;
     return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_view_mesh_load_vfs(Allocator *allocator, VfsContext *vfs, const char *path, AssetMesh3D **out_mesh)
+{
+    EngineResult status = fps_view_mesh_load_vfs_raw(allocator, vfs, path, out_mesh);
+    if (status == ENGINE_RESULT_OK) { fps_view_mesh_normalize(*out_mesh); }
+    return status;
 }
 
 void fps_view_mesh_free(

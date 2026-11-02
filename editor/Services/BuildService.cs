@@ -15,12 +15,11 @@ public sealed class BuildService
 
         string engineRoot = ResolveEngineRoot(workspaceRoot);
         string ninjaPath = FindNinjaExecutable();
-        string buildDir = Path.Combine(engineRoot, "build", "ninja-debug");
+        string buildDir = Path.Combine(engineRoot, "build", "ninja-release");
 
         if (!Directory.Exists(buildDir))
         {
-            LogReceived?.Invoke($"[ERROR] Build directory not found: {buildDir}");
-            return false;
+            if (!await ConfigureReleaseAsync(engineRoot)) return false;
         }
 
         StepChanged?.Invoke("C17 ISO kaynak kodları ve SDL3 derleniyor...");
@@ -86,6 +85,7 @@ public sealed class BuildService
         if (Directory.Exists(projectData) && !string.Equals(projectData, engineData, StringComparison.OrdinalIgnoreCase))
             CopyDirectory(projectData, dataDest);
         LogReceived?.Invoke($"[PACKAGED] Copied VFS asset tree to {dataDest}");
+        Directory.CreateDirectory(Path.Combine(dataDest, "user"));
 
         string manifestSrc = Path.Combine(workspaceRoot, "project.manifest");
         if (File.Exists(manifestSrc))
@@ -132,9 +132,29 @@ public sealed class BuildService
     {
         Directory.CreateDirectory(targetDir);
         foreach (var filePath in Directory.GetFiles(sourceDir))
-            File.Copy(filePath, Path.Combine(targetDir, Path.GetFileName(filePath)), true);
+            if (Path.GetFileName(filePath) != "editor_autosave.scene") File.Copy(filePath, Path.Combine(targetDir, Path.GetFileName(filePath)), true);
         foreach (var subDir in Directory.GetDirectories(sourceDir))
-            CopyDirectory(subDir, Path.Combine(targetDir, Path.GetFileName(subDir)));
+            if (Path.GetFileName(subDir) != "user") CopyDirectory(subDir, Path.Combine(targetDir, Path.GetFileName(subDir)));
+    }
+
+    private async Task<bool> ConfigureReleaseAsync(string engineRoot)
+    {
+        var start = new ProcessStartInfo("cmake")
+        {
+            WorkingDirectory = engineRoot, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true
+        };
+        start.ArgumentList.Add("--preset");
+        start.ArgumentList.Add("ninja-release");
+        AppendEnvironmentPath(start);
+        using var process = Process.Start(start);
+        if (process == null) return false;
+        Task<string> output = process.StandardOutput.ReadToEndAsync();
+        Task<string> errors = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        LogReceived?.Invoke(await output);
+        LogReceived?.Invoke(await errors);
+        return process.ExitCode == 0;
     }
 
     private static string ResolveEngineRoot(string startDir)

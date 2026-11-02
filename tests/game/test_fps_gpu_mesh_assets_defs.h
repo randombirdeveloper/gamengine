@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_GPU_MESH_ASSETS_DEFS_H
+#define TEST_GAME_FPS_GPU_MESH_ASSETS_DEFS_H
+#define TEST_FPS_GPU_MESH_ASSETS_SUITE "fps_gpu_mesh_assets"
+#define TEST_FPS_GPU_MESH_ASSETS_CASE "manifest_handles_and_failure_cleanup"
+#endif

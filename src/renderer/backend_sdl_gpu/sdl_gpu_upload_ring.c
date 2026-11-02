@@ -66,9 +66,21 @@ static EngineResult acquire_upload_staging(
     uint32_t *out_offset,
     bool *out_is_fallback)
 {
+    if (size_bytes > UINT32_MAX) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
     SdlGpuUploadSegment *seg = &ring->segments[ring->active_slot];
+    if (size_bytes > seg->capacity_bytes && seg->write_offset == SDL_GPU_UPLOAD_RING_OFFSET_ZERO) {
+        SDL_GPUTransferBufferCreateInfo replacement_info = {0};
+        replacement_info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        replacement_info.size = (uint32_t)size_bytes;
+        SDL_GPUTransferBuffer *replacement = SDL_CreateGPUTransferBuffer(device, &replacement_info);
+        if (replacement == NULL) { return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE; }
+        if (seg->transfer_buffer != NULL) { SDL_ReleaseGPUTransferBuffer(device, seg->transfer_buffer); }
+        seg->transfer_buffer = replacement;
+        seg->capacity_bytes = (uint32_t)size_bytes;
+    }
+    if (seg->write_offset > UINT32_MAX - SDL_GPU_UPLOAD_RING_ALIGNMENT) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
     uint32_t aligned_offset = align_up_u32(seg->write_offset, SDL_GPU_UPLOAD_RING_ALIGNMENT);
-    if (seg->transfer_buffer != NULL && (aligned_offset + (uint32_t)size_bytes) <= seg->capacity_bytes) {
+    if (seg->transfer_buffer != NULL && aligned_offset <= seg->capacity_bytes && size_bytes <= seg->capacity_bytes - aligned_offset) {
         *out_tb = seg->transfer_buffer;
         *out_offset = aligned_offset;
         *out_is_fallback = false;
@@ -104,8 +116,11 @@ static EngineResult finalize_staging(
         return ok ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
     }
     if (is_fallback && retirement != NULL) {
-        return sdl_gpu_retirement_push(retirement, SDL_GPU_RETIRE_TRANSFER_BUFFER, tb, NULL);
+        EngineResult status = sdl_gpu_retirement_push(retirement, SDL_GPU_RETIRE_TRANSFER_BUFFER, tb, NULL);
+        if (status != ENGINE_RESULT_OK) { SDL_ReleaseGPUTransferBuffer(device, tb); }
+        return status;
     }
+    if (is_fallback) { SDL_ReleaseGPUTransferBuffer(device, tb); }
     return ENGINE_RESULT_OK;
 }
 
@@ -180,7 +195,9 @@ EngineResult sdl_gpu_upload_ring_texture(
     if (dst_texture == NULL || pixels == NULL || width == SDL_GPU_UPLOAD_RING_COUNT_ZERO || height == SDL_GPU_UPLOAD_RING_COUNT_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (pitch_bytes < ((size_t)width * SDL_GPU_BYTES_PER_PIXEL_RGBA8)) {
+    if (pitch_bytes < ((size_t)width * SDL_GPU_BYTES_PER_PIXEL_RGBA8) ||
+        pitch_bytes % SDL_GPU_BYTES_PER_PIXEL_RGBA8 != SDL_GPU_UPLOAD_RING_OFFSET_ZERO ||
+        pitch_bytes > UINT32_MAX / height) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (device == NULL) {
@@ -217,7 +234,8 @@ EngineResult sdl_gpu_upload_ring_texture(
         if (is_fallback) { SDL_ReleaseGPUTransferBuffer(device, tb); }
         return ENGINE_RESULT_ERR_RHI_DEVICE_FAILURE;
     }
-    SDL_GPUTextureTransferInfo src_info = {.transfer_buffer = tb, .offset = src_offset, .pixels_per_row = width, .rows_per_layer = height};
+    SDL_GPUTextureTransferInfo src_info = {.transfer_buffer = tb, .offset = src_offset,
+        .pixels_per_row = (uint32_t)(pitch_bytes / SDL_GPU_BYTES_PER_PIXEL_RGBA8), .rows_per_layer = height};
     SDL_GPUTextureRegion dst_reg = {.texture = dst_texture, .mip_level = mip_level, .layer = layer, .x = x, .y = y, .w = width, .h = height, .d = SDL_GPU_UPLOAD_RING_COUNT_ONE};
     SDL_UploadToGPUTexture(copy_pass, &src_info, &dst_reg, false);
     SDL_EndGPUCopyPass(copy_pass);

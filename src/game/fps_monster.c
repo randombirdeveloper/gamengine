@@ -59,7 +59,15 @@ EngineResult fps_monster_update_ai(
     uint32_t *out_audio_event,
     uint32_t *out_attack_damage)
 {
-    if (monster == NULL || delta_time <= FPS_F32_ZERO || out_audio_event == NULL || out_attack_damage == NULL) {
+    return fps_monster_update_ai_visible(monster, player_position, player_noise_radius,
+        delta_time, true, out_audio_event, out_attack_damage);
+}
+
+EngineResult fps_monster_update_ai_visible(
+    FpsMonster *monster, Vec3 player_position, float player_noise_radius, float delta_time,
+    bool has_line_of_sight, uint32_t *out_audio_event, uint32_t *out_attack_damage)
+{
+    if (monster == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO || out_audio_event == NULL || out_attack_damage == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     *out_audio_event = FPS_AUDIO_EVENT_NONE;
@@ -79,7 +87,7 @@ EngineResult fps_monster_update_ai(
     float dist = math_sqrt_f32(dx * dx + dz * dz);
 
     bool can_hear = (player_noise_radius * monster->hearing_sensitivity) >= dist;
-    bool can_see = dist <= monster->detection_radius;
+    bool can_see = has_line_of_sight && dist <= monster->detection_radius;
 
     if (monster->ai_state == FPS_AI_STATE_IDLE || monster->ai_state == FPS_AI_STATE_PATROL) {
         if (can_see) {
@@ -119,7 +127,7 @@ EngineResult fps_monster_update_ai(
             *out_audio_event = FPS_AUDIO_EVENT_MONSTER_GROWL;
         }
     } else if (monster->ai_state == FPS_AI_STATE_ATTACK) {
-        if (dist <= monster->attack_range) {
+        if (has_line_of_sight && dist <= monster->attack_range) {
             if (monster->attack_timer <= FPS_F32_ZERO) {
                 monster->attack_timer = monster->attack_cooldown;
                 *out_attack_damage = monster->damage;

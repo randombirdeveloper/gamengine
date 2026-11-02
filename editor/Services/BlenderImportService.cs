@@ -56,38 +56,45 @@ public static class BlenderImportService
             return null;
         }
 
-        Directory.CreateDirectory(outputDirectory);
-        string baseFileName = Path.GetFileNameWithoutExtension(blendFilePath);
-        string outputGltfPath = Path.Combine(outputDirectory, baseFileName + ".gltf");
-
-        string pythonExpression = $"import bpy; bpy.ops.export_scene.gltf(filepath=r'{outputGltfPath}', export_format='GLTF_EMBEDDED')";
-
-        var processStartInfo = new ProcessStartInfo
+        string stagingDirectory = Path.Combine(Path.GetFullPath(outputDirectory), Path.GetFileNameWithoutExtension(blendFilePath) + "_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(stagingDirectory);
+        string outputPath = Path.Combine(stagingDirectory, Path.GetFileNameWithoutExtension(blendFilePath) + ".gltf");
+        string encodedPath = System.Text.Json.JsonSerializer.Serialize(outputPath);
+        string expression = "import bpy; bpy.ops.export_scene.gltf(filepath=" + encodedPath + ", export_format='GLTF_SEPARATE')";
+        var start = new ProcessStartInfo(blenderExecutable)
         {
-            FileName = blenderExecutable,
-            Arguments = $"-b \"{blendFilePath}\" --python-expr \"{pythonExpression}\"",
-            CreateNoWindow = true,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
+            CreateNoWindow = true, UseShellExecute = false,
+            RedirectStandardOutput = true, RedirectStandardError = true
         };
-
+        foreach (string argument in new[] { "--background", "--factory-startup", "--disable-autoexec", blendFilePath, "--python-expr", expression }) start.ArgumentList.Add(argument);
+        bool completed = false;
         try
         {
-            using var process = Process.Start(processStartInfo);
+            using var process = Process.Start(start);
             if (process == null) return null;
-            process.WaitForExit(30000);
-
-            if (File.Exists(outputGltfPath))
+            Task<string> output = process.StandardOutput.ReadToEndAsync();
+            Task<string> errors = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(30000))
             {
-                return outputGltfPath;
+                process.Kill(true);
+                process.WaitForExit();
+                return null;
             }
+            Task.WhenAll(output, errors).GetAwaiter().GetResult();
+            if (process.ExitCode != 0 || !File.Exists(outputPath) || new FileInfo(outputPath).Length == 0) return null;
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(outputPath));
+            if (!document.RootElement.TryGetProperty("asset", out var asset) ||
+                !asset.TryGetProperty("version", out var version) || version.GetString() != "2.0") return null;
+            completed = true;
+            return outputPath;
         }
-        catch
+        catch (Exception exception) when (exception is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or System.Text.Json.JsonException)
         {
             return null;
         }
-
-        return null;
+        finally
+        {
+            if (!completed && Directory.Exists(stagingDirectory)) Directory.Delete(stagingDirectory, true);
+        }
     }
 }

@@ -1,0 +1,20 @@
+{
+    "asset":  "fps_arms_grip.obj",
+    "author":  "contmike (Bela Szabo)",
+    "title":  "FPS Starter Pack (Free Version)",
+    "source":  "https://blendswap.com/blend/19260",
+    "legacy_source":  "http://www.blendswap.com/blends/view/87416",
+    "license":  "CC-BY-3.0",
+    "license_uri":  "https://creativecommons.org/licenses/by/3.0/",
+    "source_sha256":  "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db",
+    "changes":  [
+                    "Baked armature pose using hand IK controls",
+                    "Converted source coordinates to camera space",
+                    "Triangulated geometry and exported OBJ",
+                    "Applied scale from fps_arms_import.json"
+                ],
+    "source_profile":  "fps_arms_import.json",
+    "vertices":  2892,
+    "triangles":  5776,
+    "blender":  "5.2.3"
+}

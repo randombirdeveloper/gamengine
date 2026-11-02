@@ -13,5 +13,9 @@
 #define TEST_RASTER_FOV                  65.0f
 #define TEST_RASTER_P_Z                  5.0f
 #define TEST_RASTER_SAMPLE_COLOR         0xFF475569U
+#define TEST_RASTER_QUAD_MIN 8.0f
+#define TEST_RASTER_QUAD_MAX 24.0f
+#define TEST_RASTER_QUAD_CENTER 16U
+#define TEST_RASTER_QUAD_CASE "projected_quad_depth_occlusion"
 
 #endif

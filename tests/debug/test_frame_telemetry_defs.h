@@ -1,0 +1,12 @@
+#ifndef TEST_FRAME_TELEMETRY_DEFS_H
+#define TEST_FRAME_TELEMETRY_DEFS_H
+#define TEST_FRAME_TELEMETRY_SUITE "debug.frame_telemetry"
+#define TEST_FRAME_TELEMETRY_CASE "measured_samples_export_and_faults"
+#define TEST_FRAME_TELEMETRY_OOM "allocation_failure_cleanup"
+#define TEST_FRAME_TELEMETRY_URI "@user://frames.csv"
+#define TEST_FRAME_TELEMETRY_SCHEME "user"
+#define TEST_FRAME_TELEMETRY_CAPACITY 2U
+#define TEST_FRAME_TELEMETRY_INTERVAL 16.666667
+#define TEST_FRAME_TELEMETRY_WORK 7.125
+#define TEST_FRAME_TELEMETRY_OOM_LIMIT 16U
+#endif

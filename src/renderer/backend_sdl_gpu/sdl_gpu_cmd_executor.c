@@ -164,7 +164,13 @@ ENGINE_NODISCARD EngineResult sdl_gpu_cmd_executor_encode(
     SdlGpuPassBindings bindings = {0};
     for (uint32_t i = SDL_GPU_CMD_INDEX_ZERO; i < cmd_list->command_count; i += SDL_GPU_CMD_INDEX_STEP) {
         const RhiCommand *cmd = &cmd_list->commands[i];
-        if (cmd->type == RHI_CMD_BEGIN_RENDER_PASS) {
+        if (cmd->type == RHI_CMD_PUSH_UNIFORMS) {
+            if (cmd->as.push_uniforms.stage == RHI_SHADER_STAGE_VERTEX) {
+                SDL_PushGPUVertexUniformData(cb, cmd->as.push_uniforms.slot, cmd->as.push_uniforms.data, cmd->as.push_uniforms.size_bytes);
+            } else {
+                SDL_PushGPUFragmentUniformData(cb, cmd->as.push_uniforms.slot, cmd->as.push_uniforms.data, cmd->as.push_uniforms.size_bytes);
+            }
+        } else if (cmd->type == RHI_CMD_BEGIN_RENDER_PASS) {
             memset(&bindings, SDL_GPU_CMD_INDEX_ZERO, sizeof(bindings));
             SDL_GPUColorTargetInfo targets[SDL_GPU_MAX_COLOR_TARGETS];
             uint32_t target_count = SDL_GPU_CMD_COUNT_ZERO;

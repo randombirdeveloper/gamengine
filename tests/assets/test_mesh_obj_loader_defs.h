@@ -16,5 +16,15 @@
 
 #define TEST_MESH_OBJ_EXPECTED_V 4U
 #define TEST_MESH_OBJ_EXPECTED_I 6U
+#define TEST_MESH_OBJ_CASE_LARGE "complete_large_mesh_negative_indices_and_corrupt_input"
+#define TEST_MESH_OBJ_LARGE_FACES 5000U
+#define TEST_MESH_OBJ_TRIANGLE_INDICES 3U
+#define TEST_MESH_OBJ_PREFIX "v 0e0 0 0\nv 1e0 0 0\nv 0 1e0 0\n"
+#define TEST_MESH_OBJ_NEGATIVE_FACE "f -3 -2 -1\n"
+#define TEST_MESH_OBJ_BAD_INDEX "v 0 0 0\nf 1 2 42949672960\n"
+#define TEST_MESH_OBJ_BAD_FLOAT "v 1e9999 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\n"
+#define TEST_MESH_OBJ_BAD_LINE "v 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\n"
+#define TEST_MESH_OBJ_POLYGON "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nv -1 0 0\nf -5 -4 -3 -2 -1\n"
+#define TEST_MESH_OBJ_POLYGON_INDICES 9U
 
 #endif

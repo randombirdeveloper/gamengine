@@ -150,6 +150,6 @@
 #define FPS_PLAYER_MAX_HEALTH ((uint32_t)100U)
 
 #define FPS_HOSPITAL_ROOM_COUNT ((uint32_t)8U)
-#define FPS_HOSPITAL_DOOR_COUNT ((uint32_t)12U)
+#define FPS_HOSPITAL_DOOR_COUNT ((uint32_t)8U)
 
 #endif

@@ -45,5 +45,9 @@ ENGINE_NODISCARD EngineResult game_registry_load_scene(
 void game_registry_handle_key_down(
     GameRegistry *registry,
     uint32_t scancode);
+bool game_registry_wants_mouse_capture(const GameRegistry *registry);
+void game_registry_set_focus(GameRegistry *registry, bool has_focus);
+
+void game_registry_set_render_alpha(GameRegistry *registry, float alpha);
 
 #endif

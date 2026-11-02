@@ -1,11 +1,13 @@
 #include "assets/test_loader_mesh_3d.h"
 #include <string.h>
+#include <math.h>
 #include "assets/loader_mesh_3d.h"
 #include "assets/test_loader_mesh_3d_defs.h"
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "memory/memory_defs.h"
 #include "memory/tracking_allocator.h"
+#include "memory/failing_allocator.h"
 
 static void test_loader_mesh_3d_nominal_and_leak(TestCaseContext *ctx)
 {
@@ -69,7 +71,50 @@ static void test_loader_mesh_3d_corrupt_and_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, loader_mesh_3d_create_vtable(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_alignment_ranges_oom(TestCaseContext *ctx)
+{
+    uint8_t storage[TEST_LOADER_MESH_3D_BYTES + INDEX_STEP] = {0};
+    uint8_t *bytes = storage + INDEX_STEP;
+    Mesh3DHeaderDisk header = {0};
+    memcpy(header.magic, MESH_3D_MAGIC, MESH_3D_MAGIC_LEN);
+    header.version = MESH_3D_FORMAT_VERSION;
+    header.vertex_count = TEST_LOADER_MESH_3D_V_COUNT;
+    header.index_count = TEST_LOADER_MESH_3D_I_COUNT;
+    header.submesh_count = TEST_LOADER_MESH_3D_SUBMESH_COUNT;
+    memcpy(bytes, &header, sizeof(header));
+    for (uint64_t index = INDEX_STEP; index < TEST_LOADER_MESH_3D_FAILURE_LIMIT; index += INDEX_STEP) {
+        TrackingAllocator tracker = {0};
+        Allocator *tracked = NULL;
+        FailingAllocator failing = {0};
+        Allocator *allocator = NULL;
+        TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &tracked));
+        TEST_CHECK_OK(ctx, failing_allocator_init(&failing, tracked, index, false, &allocator));
+        void *asset = NULL;
+        EngineResult status = loader_mesh_3d_load(allocator, bytes, TEST_LOADER_MESH_3D_BYTES, &asset);
+        if (status == ENGINE_RESULT_OK) { TEST_CHECK_OK(ctx, loader_mesh_3d_unload(allocator, asset)); }
+        else { TEST_CHECK_TRUE(ctx, asset == NULL); }
+        TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
+    }
+    void *asset = NULL;
+    size_t indices_offset = sizeof(header) + TEST_LOADER_MESH_3D_V_COUNT * sizeof(Vertex3D);
+    uint32_t invalid_index = TEST_LOADER_MESH_3D_V_COUNT;
+    memcpy(bytes + indices_offset, &invalid_index, sizeof(invalid_index));
+    TEST_CHECK_RESULT(ctx, loader_mesh_3d_load(ctx->allocator, bytes, TEST_LOADER_MESH_3D_BYTES, &asset), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+    invalid_index = U32_ZERO;
+    memcpy(bytes + indices_offset, &invalid_index, sizeof(invalid_index));
+    float invalid_position = NAN;
+    memcpy(bytes + sizeof(header), &invalid_position, sizeof(invalid_position));
+    TEST_CHECK_RESULT(ctx, loader_mesh_3d_load(ctx->allocator, bytes, TEST_LOADER_MESH_3D_BYTES, &asset), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+    invalid_position = MESH_3D_FLOAT_ZERO;
+    memcpy(bytes + sizeof(header), &invalid_position, sizeof(invalid_position));
+    Submesh3D submesh = {0};
+    submesh.index_count = TEST_LOADER_MESH_3D_I_COUNT + INDEX_STEP;
+    memcpy(bytes + indices_offset + TEST_LOADER_MESH_3D_I_COUNT * sizeof(uint32_t), &submesh, sizeof(submesh));
+    TEST_CHECK_RESULT(ctx, loader_mesh_3d_load(ctx->allocator, bytes, TEST_LOADER_MESH_3D_BYTES, &asset), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+}
+
 static const TestCaseDesc LOADER_MESH_3D_CASES[] = {
+    { TEST_LOADER_MESH_3D_CASE_ALIGNMENT, test_alignment_ranges_oom },
     { TEST_LOADER_MESH_3D_CASE_NOMINAL, test_loader_mesh_3d_nominal_and_leak },
     { TEST_LOADER_MESH_3D_CASE_GUARDS, test_loader_mesh_3d_corrupt_and_guards }
 };

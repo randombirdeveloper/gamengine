@@ -1,4 +1,10 @@
 target_sources(engine_test_runner PRIVATE
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ops_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ops.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_upload_ops.c
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_framebuffer_defs.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_framebuffer.h
+    tests/renderer/backend_sdl_gpu/test_sdl_gpu_framebuffer.c
     tests/renderer/rhi/test_rhi_types_defs.h
     tests/renderer/rhi/test_rhi_types.h
     tests/renderer/rhi/test_rhi_types.c

@@ -78,14 +78,12 @@ EngineResult fps_player_update_look(
     float delta_yaw,
     float delta_pitch)
 {
-    if (player == NULL) {
+    if (player == NULL || !isfinite(delta_yaw) || !isfinite(delta_pitch) ||
+        !isfinite(player->yaw_degrees + delta_yaw) || !isfinite(player->pitch_degrees + delta_pitch)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    player->yaw_degrees += delta_yaw;
-    while (player->yaw_degrees >= FPS_PLAYER_YAW_WRAP) {
-        player->yaw_degrees -= FPS_PLAYER_YAW_WRAP;
-    }
-    while (player->yaw_degrees < FPS_F32_ZERO) {
+    player->yaw_degrees = fmodf(player->yaw_degrees + delta_yaw, FPS_PLAYER_YAW_WRAP);
+    if (player->yaw_degrees < FPS_F32_ZERO) {
         player->yaw_degrees += FPS_PLAYER_YAW_WRAP;
     }
     player->pitch_degrees = math_clamp_f32(player->pitch_degrees + delta_pitch, FPS_PLAYER_PITCH_MIN, FPS_PLAYER_PITCH_MAX);
@@ -101,7 +99,8 @@ EngineResult fps_player_update_movement(
     float delta_time,
     uint32_t *out_audio_event)
 {
-    if (player == NULL || delta_time <= FPS_F32_ZERO) {
+    if (player == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO ||
+        !isfinite(move_forward) || !isfinite(move_strafe)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     uint32_t audio_event = FPS_AUDIO_EVENT_NONE;

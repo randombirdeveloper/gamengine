@@ -17,10 +17,13 @@ typedef struct FpsGame {
     FpsWeaponInventory weapons;
     FpsEquipment equipment;
     FpsHospital hospital;
+    FpsHospital level_hospital;
+    bool has_level_hospital;
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
     uint32_t kill_count;
     uint32_t score;
+    float elapsed_seconds;
     bool is_game_over;
     bool is_victory;
     bool is_paused;

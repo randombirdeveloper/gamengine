@@ -1,0 +1,7 @@
+#ifndef TEST_FPS_VIEW_BUFFERS_DEFS_H
+#define TEST_FPS_VIEW_BUFFERS_DEFS_H
+#define TEST_VIEW_BUFFERS_SUITE "fps_view_buffers"
+#define TEST_VIEW_BUFFERS_CASE "small_view_and_transactional_resize"
+#define TEST_VIEW_BUFFERS_OOM_CASE "resize_failure_cleanup"
+#define TEST_VIEW_BUFFERS_OOM_LIMIT 16U
+#endif

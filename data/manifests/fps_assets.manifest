@@ -1,0 +1,35 @@
+[asset.fps_zombie]
+type = "raw_binary"
+uri = "@assets://models/monster_zombie.obj"
+
+[asset.fps_ak47]
+type = "raw_binary"
+uri = "@assets://models/ak47.obj"
+
+[asset.fps_p90]
+type = "raw_binary"
+uri = "@assets://models/p90_smg.obj"
+
+[asset.fps_glock]
+type = "raw_binary"
+uri = "@assets://models/glock_pistol.obj"
+
+[asset.fps_knife]
+type = "raw_binary"
+uri = "@assets://models/combat_knife.obj"
+
+[asset.fps_shotgun]
+type = "raw_binary"
+uri = "@assets://models/spas12_shotgun.obj"
+
+[asset.fps_arms]
+type = "raw_binary"
+uri = "@assets://models/fps_arms_grip.obj"
+
+[asset.fps_gurney]
+type = "raw_binary"
+uri = "@assets://models/hospital_gurney.obj"
+
+[asset.fps_vending]
+type = "raw_binary"
+uri = "@assets://models/hospital_vending.obj"

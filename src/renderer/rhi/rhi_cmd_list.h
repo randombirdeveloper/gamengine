@@ -17,7 +17,8 @@ typedef enum RhiCommandType {
     RHI_CMD_BIND_TEXTURE = 9,
     RHI_CMD_BIND_SAMPLER = 10,
     RHI_CMD_DRAW = 11,
-    RHI_CMD_DRAW_INDEXED = 12
+    RHI_CMD_DRAW_INDEXED = 12,
+    RHI_CMD_PUSH_UNIFORMS = 13
 } RhiCommandType;
 
 typedef struct RhiCmdBindVertexBuffer {
@@ -78,6 +79,12 @@ typedef struct RhiCommand {
         RhiCmdBindSampler bind_sampler;
         RhiCmdDraw draw;
         RhiCmdDrawIndexed draw_indexed;
+        struct {
+            RhiShaderStage stage;
+            uint32_t slot;
+            uint32_t size_bytes;
+            uint8_t data[RHI_MAX_PUSH_UNIFORM_BYTES];
+        } push_uniforms;
     } as;
 } RhiCommand;
 

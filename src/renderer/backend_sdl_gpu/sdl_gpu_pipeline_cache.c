@@ -52,6 +52,8 @@ EngineResult sdl_gpu_pipeline_cache_create_shader(SdlGpuPipelineCache *cache, co
                 ci.code = desc->bytecode;
                 ci.code_size = desc->bytecode_size;
                 ci.entrypoint = desc->entrypoint;
+                ci.num_uniform_buffers = desc->uniform_buffer_count;
+                ci.num_samplers = desc->sampler_count;
                 ci.format = (desc->format == RHI_SHADER_FORMAT_SPIRV) ? SDL_GPU_SHADERFORMAT_SPIRV :
                             (desc->format == RHI_SHADER_FORMAT_DXIL) ? SDL_GPU_SHADERFORMAT_DXIL : SDL_GPU_SHADERFORMAT_MSL;
                 ci.stage = (desc->stage == RHI_SHADER_STAGE_VERTEX) ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
@@ -62,6 +64,7 @@ EngineResult sdl_gpu_pipeline_cache_create_shader(SdlGpuPipelineCache *cache, co
             }
             cache->shaders[i].shader = sh;
             cache->shaders[i].desc = *desc;
+            cache->shaders[i].desc.bytecode = NULL;
             cache->shaders[i].generation += SDL_GPU_COUNT_ONE;
             cache->shaders[i].is_active = true;
             cache->active_shader_count += SDL_GPU_COUNT_ONE;

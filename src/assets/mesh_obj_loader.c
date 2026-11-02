@@ -1,248 +1,202 @@
 #include "assets/mesh_obj_loader.h"
-#include <string.h>
-#include "assets/mesh_3d_defs.h"
+#include <math.h>
 #include "core/core_defs.h"
-#include "math/scalar_ops.h"
 
 static bool is_whitespace(char c)
 {
     return c == MESH_OBJ_CHAR_SPACE || c == MESH_OBJ_CHAR_TAB ||
-           c == MESH_OBJ_CHAR_CR || c == MESH_OBJ_CHAR_NEWLINE;
+        c == MESH_OBJ_CHAR_CR || c == MESH_OBJ_CHAR_NEWLINE;
 }
 
 static const char *skip_whitespace(const char *p, const char *end)
 {
-    while (p < end && is_whitespace(*p)) {
-        p++;
-    }
+    while (p < end && is_whitespace(*p)) { p++; }
     return p;
 }
 
-static const char *parse_float(const char *p, const char *end, float *out_val)
+static bool is_digit(char c)
 {
-    p = skip_whitespace(p, end);
-    if (p >= end) return p;
+    return c >= MESH_OBJ_CHAR_DIGIT_0 && c <= MESH_OBJ_CHAR_DIGIT_9;
+}
 
+static bool parse_float(const char **cursor, const char *end, float *out)
+{
+    const char *p = skip_whitespace(*cursor, end);
     float sign = MESH_OBJ_FLOAT_ONE;
-    if (*p == MESH_OBJ_CHAR_MINUS) {
-        sign = -MESH_OBJ_FLOAT_ONE;
+    if (p < end && (*p == MESH_OBJ_CHAR_MINUS || *p == MESH_OBJ_CHAR_PLUS)) {
+        if (*p == MESH_OBJ_CHAR_MINUS) { sign = -sign; }
         p++;
     }
-
-    float int_part = MESH_OBJ_FLOAT_ZERO;
-    while (p < end && *p >= MESH_OBJ_CHAR_DIGIT_0 && *p <= MESH_OBJ_CHAR_DIGIT_9) {
-        int_part = int_part * MESH_OBJ_FLOAT_TEN + (float)(*p - MESH_OBJ_CHAR_DIGIT_0);
-        p++;
+    double value = MESH_OBJ_DOUBLE_ZERO;
+    bool digit = false;
+    while (p < end && is_digit(*p)) {
+        value = value * MESH_OBJ_DOUBLE_TEN + (double)(*p++ - MESH_OBJ_CHAR_DIGIT_0);
+        digit = true;
     }
-
-    float frac_part = MESH_OBJ_FLOAT_ZERO;
-    float div = MESH_OBJ_FLOAT_ONE;
     if (p < end && *p == MESH_OBJ_CHAR_DOT) {
         p++;
-        while (p < end && *p >= MESH_OBJ_CHAR_DIGIT_0 && *p <= MESH_OBJ_CHAR_DIGIT_9) {
-            frac_part = frac_part * MESH_OBJ_FLOAT_TEN + (float)(*p - MESH_OBJ_CHAR_DIGIT_0);
-            div *= MESH_OBJ_FLOAT_TEN;
-            p++;
+        double place = MESH_OBJ_DOUBLE_ONE;
+        while (p < end && is_digit(*p)) {
+            place /= MESH_OBJ_DOUBLE_TEN;
+            value += (double)(*p++ - MESH_OBJ_CHAR_DIGIT_0) * place;
+            digit = true;
         }
     }
-
-    *out_val = sign * (int_part + (frac_part / div));
-    return p;
+    if (!digit) { return false; }
+    if (p < end && (*p == MESH_OBJ_CHAR_EXPONENT || *p == MESH_OBJ_CHAR_EXPONENT_UPPER)) {
+        p++;
+        int32_t exponent = MESH_OBJ_I32_ZERO;
+        int32_t direction = MESH_OBJ_I32_ONE;
+        if (p < end && (*p == MESH_OBJ_CHAR_MINUS || *p == MESH_OBJ_CHAR_PLUS)) {
+            if (*p == MESH_OBJ_CHAR_MINUS) { direction = MESH_OBJ_I32_NEG_ONE; }
+            p++;
+        }
+        if (p == end || !is_digit(*p)) { return false; }
+        while (p < end && is_digit(*p)) {
+            if (exponent > MESH_OBJ_EXPONENT_LIMIT) { return false; }
+            exponent = exponent * MESH_OBJ_I32_TEN + (int32_t)(*p++ - MESH_OBJ_CHAR_DIGIT_0);
+        }
+        value *= pow(MESH_OBJ_DOUBLE_TEN, (double)(direction * exponent));
+    }
+    if (p < end && !is_whitespace(*p) && *p != MESH_OBJ_CHAR_HASH) { return false; }
+    value *= (double)sign;
+    if (!isfinite(value) || fabs(value) > (double)FLT_MAX) { return false; }
+    *out = (float)value;
+    *cursor = p;
+    return true;
 }
 
-static const char *parse_int(const char *p, const char *end, int32_t *out_val)
+static bool parse_face_index(const char **cursor, const char *end, uint32_t vertex_count, uint32_t *out)
 {
-    p = skip_whitespace(p, end);
-    if (p >= end) return p;
-
-    int32_t sign = MESH_OBJ_I32_ONE;
-    if (*p == MESH_OBJ_CHAR_MINUS) {
-        sign = MESH_OBJ_I32_NEG_ONE;
-        p++;
+    const char *p = skip_whitespace(*cursor, end);
+    bool negative = p < end && *p == MESH_OBJ_CHAR_MINUS;
+    if (negative || (p < end && *p == MESH_OBJ_CHAR_PLUS)) { p++; }
+    if (p == end || !is_digit(*p)) { return false; }
+    uint32_t value = MESH_OBJ_U32_ZERO;
+    while (p < end && is_digit(*p)) {
+        uint32_t digit = (uint32_t)(*p++ - MESH_OBJ_CHAR_DIGIT_0);
+        if (value > (UINT32_MAX - digit) / MESH_OBJ_U32_TEN) { return false; }
+        value = value * MESH_OBJ_U32_TEN + digit;
     }
-
-    int32_t val = MESH_OBJ_I32_ZERO;
-    while (p < end && *p >= MESH_OBJ_CHAR_DIGIT_0 && *p <= MESH_OBJ_CHAR_DIGIT_9) {
-        val = val * MESH_OBJ_I32_TEN + (int32_t)(*p - MESH_OBJ_CHAR_DIGIT_0);
-        p++;
-    }
-
-    *out_val = sign * val;
-    return p;
-}
-
-static const char *parse_face_index(const char *p, const char *end, uint32_t *out_idx)
-{
-    int32_t raw_idx = MESH_OBJ_I32_ZERO;
-    p = parse_int(p, end, &raw_idx);
-    if (raw_idx > MESH_OBJ_I32_ZERO) {
-        *out_idx = (uint32_t)(raw_idx - MESH_OBJ_I32_ONE);
-    } else {
-        *out_idx = MESH_OBJ_U32_ZERO;
-    }
-
+    if (value == MESH_OBJ_U32_ZERO || value > vertex_count) { return false; }
+    *out = negative ? vertex_count - value : value - MESH_OBJ_U32_ONE;
     if (p < end && *p == MESH_OBJ_CHAR_SLASH) {
-        p++;
-        if (p < end && *p != MESH_OBJ_CHAR_SLASH) {
-            int32_t dummy = MESH_OBJ_I32_ZERO;
-            p = parse_int(p, end, &dummy);
-        }
-        if (p < end && *p == MESH_OBJ_CHAR_SLASH) {
+        while (p < end && !is_whitespace(*p) && *p != MESH_OBJ_CHAR_HASH) {
+            if (*p != MESH_OBJ_CHAR_SLASH && *p != MESH_OBJ_CHAR_MINUS && !is_digit(*p)) { return false; }
             p++;
-            int32_t dummy = MESH_OBJ_I32_ZERO;
-            p = parse_int(p, end, &dummy);
         }
     }
-    return p;
+    if (p < end && !is_whitespace(*p) && *p != MESH_OBJ_CHAR_HASH) { return false; }
+    *cursor = p;
+    return true;
 }
 
-ENGINE_NODISCARD EngineResult mesh_obj_load_from_bytes(
-    Allocator *allocator,
-    const uint8_t *bytes,
-    size_t byte_count,
-    AssetMesh3D **out_mesh)
+static EngineResult parse_lines(const char *bytes, const char *end, AssetMesh3D *mesh, MeshObjParseResult *result)
 {
-    if (allocator == NULL || bytes == NULL || out_mesh == NULL || byte_count == MESH_OBJ_SIZE_ZERO) {
+    *result = (MeshObjParseResult)MESH_OBJ_PARSE_EMPTY;
+    result->bounds.min = (Vec3){FLT_MAX, FLT_MAX, FLT_MAX};
+    result->bounds.max = (Vec3){-FLT_MAX, -FLT_MAX, -FLT_MAX};
+    while (bytes < end) {
+        const char *line_end = bytes;
+        while (line_end < end && *line_end != MESH_OBJ_CHAR_NEWLINE) { line_end++; }
+        const char *p = skip_whitespace(bytes, line_end);
+        if (p < line_end && line_end - p > (ptrdiff_t)MESH_OBJ_SIZE_ONE && is_whitespace(p[MESH_OBJ_SIZE_ONE])) {
+            char kind = *p++;
+            if (kind == MESH_OBJ_CHAR_V) {
+                if (result->vertex_count == UINT32_MAX) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+                if (mesh != NULL) {
+                    if (result->vertex_count >= mesh->vertex_count) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+                    Vertex3D *vertex = &mesh->vertices[result->vertex_count];
+                    if (!parse_float(&p, line_end, &vertex->position.x) ||
+                        !parse_float(&p, line_end, &vertex->position.y) ||
+                        !parse_float(&p, line_end, &vertex->position.z)) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+                    vertex->normal.y = MESH_OBJ_FLOAT_ONE;
+                    vertex->tangent.x = MESH_OBJ_FLOAT_ONE;
+                    vertex->tangent.w = MESH_OBJ_FLOAT_ONE;
+                    Vec3 v = vertex->position;
+                    result->bounds.min.x = fminf(result->bounds.min.x, v.x);
+                    result->bounds.min.y = fminf(result->bounds.min.y, v.y);
+                    result->bounds.min.z = fminf(result->bounds.min.z, v.z);
+                    result->bounds.max.x = fmaxf(result->bounds.max.x, v.x);
+                    result->bounds.max.y = fmaxf(result->bounds.max.y, v.y);
+                    result->bounds.max.z = fmaxf(result->bounds.max.z, v.z);
+                }
+                result->vertex_count++;
+            } else if (kind == MESH_OBJ_CHAR_F) {
+                uint32_t corners = MESH_OBJ_U32_ZERO;
+                uint32_t first = MESH_OBJ_U32_ZERO;
+                uint32_t previous = MESH_OBJ_U32_ZERO;
+                p = skip_whitespace(p, line_end);
+                while (p < line_end && *p != MESH_OBJ_CHAR_HASH) {
+                    uint32_t current = MESH_OBJ_U32_ZERO;
+                    if (mesh != NULL) {
+                        if (!parse_face_index(&p, line_end, result->vertex_count, &current)) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+                    } else {
+                        while (p < line_end && !is_whitespace(*p) && *p != MESH_OBJ_CHAR_HASH) { p++; }
+                    }
+                    if (corners >= MESH_OBJ_U32_TWO) {
+                        if (result->index_count > UINT32_MAX - MESH_OBJ_U32_THREE) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+                        if (mesh != NULL) {
+                            if (mesh->index_count - result->index_count < MESH_OBJ_U32_THREE) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+                            mesh->indices[result->index_count] = first;
+                            mesh->indices[result->index_count + MESH_OBJ_U32_ONE] = previous;
+                            mesh->indices[result->index_count + MESH_OBJ_U32_TWO] = current;
+                        }
+                        result->index_count += MESH_OBJ_U32_THREE;
+                    }
+                    if (corners == MESH_OBJ_U32_ZERO) { first = current; }
+                    previous = current;
+                    if (corners == UINT32_MAX) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+                    corners++;
+                    p = skip_whitespace(p, line_end);
+                }
+                if (corners < MESH_OBJ_U32_THREE) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+            }
+        }
+        bytes = line_end < end ? line_end + MESH_OBJ_SIZE_ONE : end;
+    }
+    return result->vertex_count != MESH_OBJ_U32_ZERO && result->index_count != MESH_OBJ_U32_ZERO ?
+        ENGINE_RESULT_OK : ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+}
+
+EngineResult mesh_obj_load_from_bytes(Allocator *allocator, const uint8_t *bytes, size_t byte_count, AssetMesh3D **out_mesh)
+{
+    if (out_mesh != NULL) { *out_mesh = NULL; }
+    if (allocator == NULL || bytes == NULL || out_mesh == NULL || byte_count == MESH_OBJ_SIZE_ZERO ||
+        byte_count > (size_t)PTRDIFF_MAX) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-
-    const char *p = (const char *)bytes;
-    const char *end = p + byte_count;
-
-    uint32_t v_capacity = MESH_OBJ_MAX_VERTICES;
-    uint32_t i_capacity = MESH_OBJ_MAX_INDICES;
-
-    Vertex3D *temp_vertices = NULL;
-    uint32_t *temp_indices = NULL;
-
-    EngineResult res = allocator_alloc(allocator, v_capacity * sizeof(Vertex3D), _Alignof(Vertex3D), (void **)&temp_vertices);
-    if (res != ENGINE_RESULT_OK) return res;
-
-    res = allocator_alloc(allocator, i_capacity * sizeof(uint32_t), _Alignof(uint32_t), (void **)&temp_indices);
-    if (res != ENGINE_RESULT_OK) {
-        engine_result_ignore(allocator_free(allocator, temp_vertices, v_capacity * sizeof(Vertex3D)));
-        return res;
+    const char *begin = (const char *)bytes;
+    const char *end = begin + byte_count;
+    MeshObjParseResult counts = {0};
+    EngineResult status = parse_lines(begin, end, NULL, &counts);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    size_t allocation_bytes = SIZE_ZERO;
+    status = memory_multiply_size_checked(counts.vertex_count, sizeof(Vertex3D), &allocation_bytes);
+    if (status == ENGINE_RESULT_OK) {
+        status = memory_multiply_size_checked(counts.index_count, sizeof(uint32_t), &allocation_bytes);
     }
-
-    uint32_t v_count = MESH_OBJ_U32_ZERO;
-    uint32_t i_count = MESH_OBJ_U32_ZERO;
-    Vec3 bounds_min = { MESH_OBJ_FLOAT_LARGE, MESH_OBJ_FLOAT_LARGE, MESH_OBJ_FLOAT_LARGE };
-    Vec3 bounds_max = { MESH_OBJ_FLOAT_NEG_LARGE, MESH_OBJ_FLOAT_NEG_LARGE, MESH_OBJ_FLOAT_NEG_LARGE };
-
-    while (p < end) {
-        p = skip_whitespace(p, end);
-        if (p >= end) break;
-
-        if (*p == MESH_OBJ_CHAR_HASH) {
-            while (p < end && *p != MESH_OBJ_CHAR_NEWLINE) p++;
-            continue;
-        }
-
-        if (*p == MESH_OBJ_CHAR_V && (p + MESH_OBJ_SIZE_ONE < end) && is_whitespace(*(p + MESH_OBJ_SIZE_ONE))) {
-            p += MESH_OBJ_U32_TWO;
-            float x = MESH_OBJ_FLOAT_ZERO;
-            float y = MESH_OBJ_FLOAT_ZERO;
-            float z = MESH_OBJ_FLOAT_ZERO;
-            p = parse_float(p, end, &x);
-            p = parse_float(p, end, &y);
-            p = parse_float(p, end, &z);
-
-            if (v_count < v_capacity) {
-                temp_vertices[v_count].position = (Vec3){ x, y, z };
-                temp_vertices[v_count].normal = (Vec3){ MESH_OBJ_FLOAT_ZERO, MESH_OBJ_FLOAT_ONE, MESH_OBJ_FLOAT_ZERO };
-                temp_vertices[v_count].tangent = (Vec4){ MESH_OBJ_FLOAT_ONE, MESH_OBJ_FLOAT_ZERO, MESH_OBJ_FLOAT_ZERO, MESH_OBJ_FLOAT_ONE };
-                temp_vertices[v_count].uv0 = (Vec2){ MESH_OBJ_FLOAT_ZERO, MESH_OBJ_FLOAT_ZERO };
-
-                if (x < bounds_min.x) bounds_min.x = x;
-                if (y < bounds_min.y) bounds_min.y = y;
-                if (z < bounds_min.z) bounds_min.z = z;
-
-                if (x > bounds_max.x) bounds_max.x = x;
-                if (y > bounds_max.y) bounds_max.y = y;
-                if (z > bounds_max.z) bounds_max.z = z;
-
-                v_count++;
-            }
-        } else if (*p == MESH_OBJ_CHAR_F && (p + MESH_OBJ_SIZE_ONE < end) && is_whitespace(*(p + MESH_OBJ_SIZE_ONE))) {
-            p += MESH_OBJ_U32_TWO;
-            uint32_t idx0 = MESH_OBJ_U32_ZERO;
-            uint32_t idx1 = MESH_OBJ_U32_ZERO;
-            uint32_t idx2 = MESH_OBJ_U32_ZERO;
-            p = parse_face_index(p, end, &idx0);
-            p = parse_face_index(p, end, &idx1);
-            p = parse_face_index(p, end, &idx2);
-
-            if (i_count + MESH_OBJ_U32_THREE <= i_capacity) {
-                temp_indices[i_count++] = idx0;
-                temp_indices[i_count++] = idx1;
-                temp_indices[i_count++] = idx2;
-            }
-
-            p = skip_whitespace(p, end);
-            if (p < end && *p != MESH_OBJ_CHAR_NEWLINE && *p != MESH_OBJ_CHAR_CR && *p != MESH_OBJ_CHAR_HASH) {
-                uint32_t idx3 = MESH_OBJ_U32_ZERO;
-                p = parse_face_index(p, end, &idx3);
-                if (i_count + MESH_OBJ_U32_THREE <= i_capacity) {
-                    temp_indices[i_count++] = idx0;
-                    temp_indices[i_count++] = idx2;
-                    temp_indices[i_count++] = idx3;
-                }
-            }
-        }
-
-        while (p < end && *p != MESH_OBJ_CHAR_NEWLINE) {
-            p++;
-        }
-    }
-
-    if (v_count == MESH_OBJ_U32_ZERO || i_count == MESH_OBJ_U32_ZERO) {
-        engine_result_ignore(allocator_free(allocator, temp_indices, i_capacity * sizeof(uint32_t)));
-        engine_result_ignore(allocator_free(allocator, temp_vertices, v_capacity * sizeof(Vertex3D)));
-        return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
-    }
-
+    if (status != ENGINE_RESULT_OK) { return status; }
     AssetMesh3D *mesh = NULL;
-    res = allocator_alloc(allocator, sizeof(AssetMesh3D), _Alignof(AssetMesh3D), (void **)&mesh);
-    if (res != ENGINE_RESULT_OK) {
-        engine_result_ignore(allocator_free(allocator, temp_indices, i_capacity * sizeof(uint32_t)));
-        engine_result_ignore(allocator_free(allocator, temp_vertices, v_capacity * sizeof(Vertex3D)));
-        return res;
+    status = allocator_alloc_zeroed(allocator, sizeof(*mesh), _Alignof(AssetMesh3D), (void **)&mesh);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    status = mesh_3d_init(mesh, allocator, counts.vertex_count, counts.index_count);
+    if (status == ENGINE_RESULT_OK) { status = parse_lines(begin, end, mesh, &counts); }
+    if (status != ENGINE_RESULT_OK) {
+        engine_result_ignore(mesh_obj_free(allocator, mesh));
+        return status;
     }
-
-    res = mesh_3d_init(mesh, allocator, v_count, i_count);
-    if (res != ENGINE_RESULT_OK) {
-        engine_result_ignore(allocator_free(allocator, mesh, sizeof(AssetMesh3D)));
-        engine_result_ignore(allocator_free(allocator, temp_indices, i_capacity * sizeof(uint32_t)));
-        engine_result_ignore(allocator_free(allocator, temp_vertices, v_capacity * sizeof(Vertex3D)));
-        return res;
-    }
-
-    memcpy(mesh->vertices, temp_vertices, v_count * sizeof(Vertex3D));
-    memcpy(mesh->indices, temp_indices, i_count * sizeof(uint32_t));
-
     mesh->submesh_count = MESH_OBJ_U32_ONE;
-    mesh->submeshes[MESH_OBJ_U32_ZERO].first_index = MESH_OBJ_U32_ZERO;
-    mesh->submeshes[MESH_OBJ_U32_ZERO].index_count = i_count;
-    mesh->submeshes[MESH_OBJ_U32_ZERO].material_slot = MESH_OBJ_U32_ZERO;
-    mesh->submeshes[MESH_OBJ_U32_ZERO].local_bounds.min = bounds_min;
-    mesh->submeshes[MESH_OBJ_U32_ZERO].local_bounds.max = bounds_max;
-    mesh->total_bounds.min = bounds_min;
-    mesh->total_bounds.max = bounds_max;
-
-    engine_result_ignore(allocator_free(allocator, temp_indices, i_capacity * sizeof(uint32_t)));
-    engine_result_ignore(allocator_free(allocator, temp_vertices, v_capacity * sizeof(Vertex3D)));
-
+    mesh->submeshes[MESH_OBJ_U32_ZERO].index_count = counts.index_count;
+    mesh->submeshes[MESH_OBJ_U32_ZERO].local_bounds = counts.bounds;
+    mesh->total_bounds = counts.bounds;
     *out_mesh = mesh;
     return ENGINE_RESULT_OK;
 }
 
-ENGINE_NODISCARD EngineResult mesh_obj_free(
-    Allocator *allocator,
-    AssetMesh3D *mesh)
+EngineResult mesh_obj_free(Allocator *allocator, AssetMesh3D *mesh)
 {
-    if (allocator == NULL || mesh == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (allocator == NULL || mesh == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     engine_result_ignore(mesh_3d_cleanup(mesh));
     return allocator_free(allocator, mesh, sizeof(AssetMesh3D));
 }

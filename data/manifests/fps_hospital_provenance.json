@@ -1,0 +1,32 @@
+{
+    "blender":  "2.79 (sub 0)",
+    "profile_sha256":  "5be39180e0549def52939b3db3388049d774e480304f6ddf9bb6fc0ae019f690",
+    "assets":  [
+                   {
+                       "vertices":  6219,
+                       "triangles":  12174,
+                       "object":  "Layer:3D_M",
+                       "file":  "hospital_gurney.obj",
+                       "dimensions":  [
+                                          1.110484743118286,
+                                          0.8747307300567627,
+                                          2.3411435812711714
+                                      ]
+                   },
+                   {
+                       "vertices":  2901,
+                       "triangles":  5096,
+                       "object":  "OrangesplosionMachine",
+                       "file":  "hospital_vending.obj",
+                       "dimensions":  [
+                                          1.0984024047851564,
+                                          2.1609345853328707,
+                                          1.1858165740966797
+                                      ]
+                   }
+               ],
+    "source_sha256":  "ee58609f29872d39c41d1f062b49c86036be3fcd7452e6caeecf1f1deb5a46f2",
+    "author":  "hakan2003",
+    "source":  "http://www.blendswap.com/blends/view/88096",
+    "license":  "CC-BY-SA-3.0, fan art; original bundled notice restricts commercial use"
+}

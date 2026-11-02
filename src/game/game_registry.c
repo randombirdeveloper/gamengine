@@ -1,4 +1,5 @@
 #include "game/game_registry.h"
+#include "game/fps_game_interpolation.h"
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/dungeon_game_module.h"
@@ -16,6 +17,21 @@ struct GameRegistry {
     FpsGameModule *fps_mod;
     bool is_dungeon_active;
 };
+
+bool game_registry_wants_mouse_capture(const GameRegistry *registry)
+{
+    if (registry == NULL || registry->is_dungeon_active || registry->fps_mod == NULL) { return false; }
+    const FpsGame *game = fps_game_module_get_game(registry->fps_mod);
+    return game != NULL && !game->is_paused && !game->is_game_over && !game->is_victory;
+}
+
+void game_registry_set_focus(GameRegistry *registry, bool has_focus)
+{
+    if (registry != NULL && !has_focus && !registry->is_dungeon_active && registry->fps_mod != NULL) {
+        FpsGame *game = fps_game_module_get_game(registry->fps_mod);
+        if (game != NULL) { game->is_paused = true; }
+    }
+}
 
 EngineResult game_registry_create(
     const GameRegistryContext *ctx,
@@ -130,4 +146,9 @@ void game_registry_handle_key_down(
     } else if (!registry->is_dungeon_active && registry->fps_mod != NULL) {
         fps_game_module_handle_key_down(registry->fps_mod, scancode);
     }
+}
+
+void game_registry_set_render_alpha(GameRegistry *registry, float alpha)
+{
+    if (registry != NULL && registry->fps_mod != NULL) { fps_game_module_set_render_alpha(registry->fps_mod, alpha); }
 }

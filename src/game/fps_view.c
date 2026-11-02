@@ -1,92 +1,14 @@
 #include "game/fps_view.h"
+#include "game/fps_view_types.h"
 #include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_view_hud.h"
 #include "game/fps_view_mesh.h"
+#include "game/fps_hospital_geometry.h"
 #include "game/fps_view_raster.h"
 #include "memory/memory_defs.h"
 #include "renderer/sw3d/sw3d_raster.h"
-
-struct FpsView {
-    Allocator *allocator;
-    uint32_t width;
-    uint32_t height;
-    uint32_t *pixels;
-    float *depth_buffer;
-    float elapsed_time;
-    float hit_flash_timer;
-    uint32_t prev_kills;
-    AssetMesh3D *zombie_mesh;
-    AssetMesh3D *ak47_mesh;
-    AssetMesh3D *door_mesh;
-    AssetMesh3D *char_mesh;
-};
-
-EngineResult fps_view_create(
-    Allocator *allocator,
-    uint32_t width,
-    uint32_t height,
-    FpsView **out_view)
-{
-    if (allocator == NULL || out_view == NULL || width == U32_ZERO || height == U32_ZERO) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    *out_view = NULL;
-    FpsView *view = NULL;
-    EngineResult res = allocator_alloc_zeroed(allocator, sizeof(FpsView), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&view);
-    if (res != ENGINE_RESULT_OK) {
-        return res;
-    }
-    view->allocator = allocator;
-    view->width = width;
-    view->height = height;
-
-    size_t pixel_bytes = (size_t)width * (size_t)height * sizeof(uint32_t);
-    res = allocator_alloc_zeroed(allocator, pixel_bytes, MEMORY_PTR_ALIGNMENT_BYTES, (void **)&view->pixels);
-    if (res != ENGINE_RESULT_OK) {
-        engine_result_ignore(allocator_free(allocator, view, sizeof(FpsView)));
-        return res;
-    }
-    size_t depth_bytes = (size_t)width * (size_t)height * sizeof(float);
-    res = allocator_alloc_zeroed(allocator, depth_bytes, MEMORY_PTR_ALIGNMENT_BYTES, (void **)&view->depth_buffer);
-    if (res != ENGINE_RESULT_OK) {
-        engine_result_ignore(allocator_free(allocator, view->pixels, pixel_bytes));
-        engine_result_ignore(allocator_free(allocator, view, sizeof(FpsView)));
-        return res;
-    }
-    *out_view = view;
-    return ENGINE_RESULT_OK;
-}
-
-EngineResult fps_view_destroy(FpsView *view)
-{
-    if (view == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    Allocator *allocator = view->allocator;
-    size_t pixel_bytes = (size_t)view->width * (size_t)view->height * sizeof(uint32_t);
-    size_t depth_bytes = (size_t)view->width * (size_t)view->height * sizeof(float);
-    if (view->pixels != NULL) {
-        engine_result_ignore(allocator_free(allocator, view->pixels, pixel_bytes));
-    }
-    if (view->depth_buffer != NULL) {
-        engine_result_ignore(allocator_free(allocator, view->depth_buffer, depth_bytes));
-    }
-    if (view->zombie_mesh != NULL) {
-        fps_view_mesh_free(allocator, view->zombie_mesh);
-    }
-    if (view->ak47_mesh != NULL) {
-        fps_view_mesh_free(allocator, view->ak47_mesh);
-    }
-    if (view->door_mesh != NULL) {
-        fps_view_mesh_free(allocator, view->door_mesh);
-    }
-    if (view->char_mesh != NULL) {
-        fps_view_mesh_free(allocator, view->char_mesh);
-    }
-    return allocator_free(allocator, view, sizeof(FpsView));
-}
 
 void fps_view_load_assets(FpsView *view, VfsContext *vfs)
 {
@@ -109,44 +31,20 @@ void fps_view_load_assets(FpsView *view, VfsContext *vfs)
 
 static void render_hospital_rooms(FpsView *v, const FpsViewCamera *cam, const FpsHospital *hosp)
 {
-    for (uint32_t r = U32_ZERO; r < FPS_HOSPITAL_ROOM_COUNT; r += U32_ONE) {
-        const FpsHospitalRoom *room = &hosp->rooms[r];
-        Vec3 flr_center = room->center;
-        flr_center.y = FPS_VIEW_F32_ZERO;
-        Vec3 flr_size = {room->extents.x * FPS_VIEW_F32_TWO, FPS_VIEW_ROOM_FLR_THICK, room->extents.z * FPS_VIEW_F32_TWO};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, flr_center, flr_size, FPS_VIEW_COLOR_FLOOR_A);
-
-        Vec3 ceil_center = room->center;
-        ceil_center.y = FPS_VIEW_ROOM_WALL_H;
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, ceil_center, flr_size, FPS_VIEW_COLOR_SKY_BOTTOM);
-
-        Vec3 s_ns = {room->extents.x * FPS_VIEW_F32_TWO, FPS_VIEW_ROOM_WALL_H, FPS_VIEW_ROOM_WALL_THICK};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z + room->extents.z}, s_ns, FPS_VIEW_COLOR_WALL_BASE);
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z - room->extents.z}, s_ns, FPS_VIEW_COLOR_WALL_BASE);
-
-        Vec3 s_ew = {FPS_VIEW_ROOM_WALL_THICK, FPS_VIEW_ROOM_WALL_H, room->extents.z * FPS_VIEW_F32_TWO};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x - room->extents.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z}, s_ew, FPS_VIEW_COLOR_WALL_ACCENT);
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, (Vec3){room->center.x + room->extents.x, FPS_VIEW_ROOM_WALL_HALF_H, room->center.z}, s_ew, FPS_VIEW_COLOR_WALL_ACCENT);
-    }
-    for (uint32_t d = U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += U32_ONE) {
-        const FpsHospitalDoor *door = &hosp->doors[d];
-        Vec3 door_pos = door->position;
-        door_pos.y = FPS_VIEW_DOOR_POS_Y;
-        if (v->door_mesh != NULL) {
-            Sw3dTarget target;
-            sw3d_target_init(&target, v->pixels, v->depth_buffer, cam->width, cam->height);
-            Sw3dCamera sc;
-            sw3d_camera_init(&sc, cam->position, cam->yaw_degrees, cam->pitch_degrees, cam->fov_degrees, cam->width, cam->height);
-            Vec3 light = vec3_normalize(vec3_create(FPS_VIEW_MESH_LIGHT_X, FPS_VIEW_MESH_LIGHT_Y, FPS_VIEW_MESH_LIGHT_Z));
-            Vec3 d_scale = {FPS_VIEW_MESH_SCALE_DOOR, FPS_VIEW_MESH_SCALE_DOOR, FPS_VIEW_MESH_SCALE_DOOR};
-            fps_view_mesh_draw(&target, &sc, v->door_mesh, door_pos, FPS_VIEW_F32_ZERO, FPS_VIEW_F32_ZERO, d_scale, FPS_VIEW_MESH_COLOR_DOOR, light);
-        } else {
-            Vec3 door_sz = {FPS_VIEW_DOOR_SZ_X, FPS_VIEW_DOOR_SZ_Y, FPS_VIEW_DOOR_SZ_Z};
-            fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, door_pos, door_sz, FPS_VIEW_COLOR_DOOR);
+    for (uint32_t room_index = U32_ZERO; room_index < FPS_HOSPITAL_ROOM_COUNT; room_index += U32_ONE) {
+        AABB3 solids[FPS_HOSPITAL_SOLID_CAPACITY] = {0};
+        size_t count = SIZE_ZERO;
+        if (fps_hospital_room_solids(hosp, room_index, solids, &count) != ENGINE_RESULT_OK) {
+            continue;
+        }
+        for (size_t solid_index = SIZE_ZERO; solid_index < count; solid_index += INDEX_STEP) {
+            uint32_t color = solid_index == FPS_HOSPITAL_FLOOR_SOLID ? FPS_VIEW_COLOR_FLOOR_A :
+                (solid_index == FPS_HOSPITAL_CEILING_SOLID ? FPS_VIEW_COLOR_SKY_BOTTOM : FPS_VIEW_COLOR_WALL_BASE);
+            fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam,
+                aabb3_center(solids[solid_index]), aabb3_extents(solids[solid_index]), color);
         }
     }
 }
-
 static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsGame *game)
 {
     Sw3dTarget target;
@@ -219,20 +117,18 @@ static void render_viewmodel(FpsView *v, const FpsViewCamera *cam, const FpsGame
     float bob = sinf(v->elapsed_time * FPS_VIEW_VM_BOB_FREQ) * (game->player.is_moving ? FPS_VIEW_VM_BOB_MOVE : FPS_VIEW_VM_BOB_IDLE);
     gy += (int32_t)bob;
     for (int32_t y = gy; y < gy + FPS_VIEW_VM_H && y < (int32_t)v->height; y++) {
+        if (y < I32_ZERO) { continue; }
         uint32_t row = (uint32_t)y * v->width;
         for (int32_t x = gx; x < gx + FPS_VIEW_VM_W && x < (int32_t)v->width; x++) {
+            if (x < I32_ZERO) { continue; }
             v->pixels[row + (uint32_t)x] = FPS_VIEW_COLOR_WALL_BASE;
         }
     }
 }
 
-EngineResult fps_view_render(
-    FpsView *view,
-    const FpsGame *game,
-    PlatformWindow *window,
-    float delta_seconds)
+EngineResult fps_view_update(FpsView *view, const FpsGame *game, float delta_seconds)
 {
-    if (view == NULL || game == NULL) {
+    if (view == NULL || game == NULL || !isfinite(delta_seconds) || delta_seconds < FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     view->elapsed_time += delta_seconds;
@@ -242,8 +138,14 @@ EngineResult fps_view_render(
     } else if (view->hit_flash_timer > FPS_VIEW_F32_ZERO) {
         view->hit_flash_timer -= delta_seconds;
     }
+    return ENGINE_RESULT_OK;
+}
 
-    float eye_h = (game->player.stance == FPS_STANCE_CROUCH) ? FPS_VIEW_EYE_CROUCH : ((game->player.stance == FPS_STANCE_PRONE) ? FPS_VIEW_EYE_PRONE : ((game->player.stance == FPS_STANCE_SNEAK) ? FPS_VIEW_EYE_SNEAK : FPS_VIEW_EYE_STAND));
+EngineResult fps_view_render(FpsView *view, const FpsGame *game, PlatformWindow *window, float delta_seconds)
+{
+    (void)delta_seconds;
+    if (view == NULL || game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    float eye_h = game->player.current_eye_height;
     FpsViewCamera cam = {0};
     cam.position = game->player.position;
     cam.position.y += eye_h;
@@ -284,8 +186,3 @@ EngineResult fps_view_render(
     }
     return ENGINE_RESULT_OK;
 }
-
-const uint32_t *fps_view_get_pixel_buffer(const FpsView *view) { return (view != NULL) ? view->pixels : NULL; }
-uint32_t *fps_view_get_pixels_mut(FpsView *view) { return (view != NULL) ? view->pixels : NULL; }
-uint32_t fps_view_get_width(const FpsView *view) { return (view != NULL) ? view->width : U32_ZERO; }
-uint32_t fps_view_get_height(const FpsView *view) { return (view != NULL) ? view->height : U32_ZERO; }

@@ -40,10 +40,11 @@ public static class NativeViewportService
         style |= (int)(WsChild | WsVisible);
         SetWindowLong32(childHwnd, GwlStyle, style);
 
-        SetParent(childHwnd, parentHwnd);
+        Marshal.SetLastPInvokeError(0);
+        IntPtr previousParent = SetParent(childHwnd, parentHwnd);
+        if (previousParent == IntPtr.Zero && Marshal.GetLastWin32Error() != 0) return false;
         ShowWindow(childHwnd, SwShow);
-        MoveWindow(childHwnd, 0, 0, width, height, true);
-        return true;
+        return MoveWindow(childHwnd, 0, 0, width, height, true);
     }
 
     public static bool ResizeEmbeddedWindow(IntPtr childHwnd, int width, int height)

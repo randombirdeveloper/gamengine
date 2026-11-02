@@ -6,6 +6,7 @@
 #include "math/vec3.h"
 #include "renderer/sw3d/sw3d_clip.h"
 #include "renderer/sw3d/sw3d_target.h"
+uint32_t sw3d_raster_shade_color(uint32_t base_color, float light_factor, float depth);
 
 void sw3d_raster_draw_triangle(
     Sw3dTarget *target,
