@@ -4,6 +4,9 @@
 #define TEST_RAY3_SUITE_NAME "math.ray3"
 #define TEST_CASE_RAY3_PLANE_SPHERE "ray3_plane_sphere"
 #define TEST_CASE_RAY3_AABB "ray3_aabb"
+#define TEST_CASE_RAY3_CONTACT "ray3_contact_normals_boundaries_and_long_range"
+#define TEST_RAY3_LONG_DISTANCE 2000000.0f
+#define TEST_RAY3_TINY_DIRECTION 0.00000001f
 
 #define TEST_RAY3_ORIGIN_Z (-10.0f)
 #define TEST_RAY3_PLANE_DIST (5.0f)

@@ -47,6 +47,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_hospital_geometry_defs.h
     tests/game/test_fps_hospital_geometry.h
     tests/game/test_fps_hospital_geometry.c
+    tests/game/test_fps_hospital_motion.h
+    tests/game/test_fps_hospital_motion.c
+    tests/game/test_fps_hospital_motion_defs.h
     tests/test_suites_game.h
     tests/test_suites_game.c
     tests/game/test_dungeon_tile_defs.h

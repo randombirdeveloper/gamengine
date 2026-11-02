@@ -5,6 +5,7 @@
 #include "game/fps_game_defs.h"
 #include "game/fps_combat.h"
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_hospital_motion.h"
 #include "game/fps_monster_world.h"
 #include "math/scalar_ops.h"
 #include "memory/memory_defs.h"
@@ -142,11 +143,12 @@ EngineResult fps_game_update(
     engine_result_ignore(fps_player_update_look(&game->player, look_yaw, look_pitch));
 
     uint32_t move_audio = FPS_AUDIO_EVENT_NONE;
+    Vec3 previous_position = game->player.position;
     engine_result_ignore(fps_player_update_movement(&game->player, move_fwd, move_str, sprint, jump, delta_time, &move_audio));
     queue_audio_event(game, move_audio);
 
     Vec3 corrected = {0};
-    EngineResult collision_status = fps_hospital_check_wall_collision(&game->hospital, game->player.position, FPS_F32_HALF, &corrected);
+    EngineResult collision_status = fps_hospital_resolve_movement(&game->hospital, previous_position, game->player.position, FPS_F32_HALF, &corrected);
     if (collision_status != ENGINE_RESULT_OK) { return collision_status; }
     game->player.position = corrected;
 

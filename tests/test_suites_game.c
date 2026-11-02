@@ -19,6 +19,7 @@
 #include "renderer/passes_3d/test_mesh_gpu.h"
 #include "renderer/passes_3d/test_mesh_pipeline.h"
 #include "game/test_fps_hospital_geometry.h"
+#include "game/test_fps_hospital_motion.h"
 #include "game/test_dungeon_enemy.h"
 #include "game/test_dungeon_font.h"
 #include "game/test_dungeon_game.h"
@@ -87,6 +88,7 @@ void test_suites_game_register(TestRunner *runner)
     test_mesh_gpu_register_suite(runner);
     test_mesh_pipeline_register_suite(runner);
     test_fps_hospital_geometry_register_suite(runner);
+    test_fps_hospital_motion_register_suite(runner);
     test_dungeon_tile_register_suite(runner);
     test_dungeon_matrix_register_suite(runner);
     test_dungeon_gen_register_suite(runner);

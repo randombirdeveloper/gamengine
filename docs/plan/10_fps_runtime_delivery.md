@@ -136,9 +136,18 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - Duruş metni aynı renkli gösterge alanından ayrılmıştır; görünürlüğü piksel tabanlı regresyonla doğrulanır.
 - `fps_game_spawn_monsters`: toplam kapasiteyi önceden denetler, oda içine sığan ızgara kurar ve her doğma noktasına çarpışma düzeltmesi uygular.
 - Hareket, bakış ve çarpışma girişlerinde NaN/sonsuz değerler reddedilir; hata çıktısı oyuncuyu sıfır koordinatına taşımaz.
-- 309 test paketi, 773 vaka, 593331 doğrulama Debug/Release/UBSan altında geçmiştir.
+- 310 test paketi, 777 vaka, 593377 doğrulama Debug/Release/UBSan altında geçmiştir.
 - Son arayüz sürümünde 25 gizli GPU görüntüsü EN/TR, beş silah, üç standart çözünürlük ve 641x361 satır hizalamasını kapsar.
 - Yukarıdaki performans raporu bu HUD değişikliğinden önce alınmıştır; yeni sürüm için tekrar ölçülmüş sonuç olarak sunulmaz.
+### Sürekli yatay hareket çarpışması
+
+- `src/game/fps_hospital_motion.c`: paylaşılan duvar, kapı ve mobilya AABB sınırlarını karakter yarıçapıyla genişletir; hareket parçasındaki en erken teması bulur.
+- `src/math/ray3.c`: kesişim aralığı ve yüzey normalini ortak 3B yordamda hesaplar; ışın sorgusu ve hareket çözücüsü bunu paylaşır. Bir milyon birimlik eski ışın kesme sınırı kaldırılmıştır.
+- Temas normalindeki kalan hareket sıfırlanır; serbest eksen korunur ve köşeler sınırlı sayıda kayma adımıyla çözülür.
+- Oyuncu ve düşman güncellemeleri önceki/hedef konumlarını aynı çözücüye geçirir; yalnızca son noktayı düzeltme yaklaşımının duvar atlama hatası giderilir.
+- Sabit boyutlu yığın verisi kullanılır; kare başına heap tahsisi yapılmaz. Başlangıçta iç içe geçen nesneler mevcut ayırma kuralıyla düzeltilir.
+- Yüksek hız, köşe, paralel kayma, ters yön, açık/kapalı kapı, mobilya, NaN ve hata çıktısının korunması test edilir.
+- Çözücü mevcut yatay ve korumacı AABB ayak izini korur; tam 3B kapsül, basamak, eğim ve tavan desteği olarak sunulmaz.
 ## Nihai kapsam için kalan teknik işler
 
 1. `src/assets` altında offline cook formatı: UV, normal, tangent, material bölümleri, rig ve klip verisini sınırları doğrulanmış dosyalara aktar.

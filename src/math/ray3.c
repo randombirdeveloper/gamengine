@@ -2,6 +2,7 @@
 #include "math/vec3.h"
 #include "core/core_defs.h"
 #include <math.h>
+#include <float.h>
 
 Ray3 ray3_create(Vec3 origin, Vec3 direction)
 {
@@ -34,39 +35,56 @@ bool ray3_intersect_plane(Ray3 ray, Plane3 plane, float *out_t)
 
 bool ray3_intersect_aabb(Ray3 ray, AABB3 box, float *out_t_min, float *out_t_max)
 {
-    float t_min = RAY3_T_MIN_INIT;
-    float t_max = RAY3_T_MAX_INIT;
-
-    float o[RAY3_AXIS_COUNT] = {ray.origin.x, ray.origin.y, ray.origin.z};
-    float d[RAY3_AXIS_COUNT] = {ray.direction.x, ray.direction.y, ray.direction.z};
-    float b_min[RAY3_AXIS_COUNT] = {box.min.x, box.min.y, box.min.z};
-    float b_max[RAY3_AXIS_COUNT] = {box.max.x, box.max.y, box.max.z};
-
-    for (size_t i = INDEX_FIRST; i < RAY3_AXIS_COUNT; i += INDEX_STEP) {
-        if (fabsf(d[i]) < MATH_EPSILON_F32) {
-            if (o[i] < b_min[i] || o[i] > b_max[i]) {
-                return false;
-            }
-        } else {
-            float inv_d = MATH_ONE_F32 / d[i];
-            float t1 = (b_min[i] - o[i]) * inv_d;
-            float t2 = (b_max[i] - o[i]) * inv_d;
-            float near_t = fminf(t1, t2);
-            float far_t = fmaxf(t1, t2);
-            t_min = fmaxf(t_min, near_t);
-            t_max = fminf(t_max, far_t);
-            if (t_min > t_max || t_max < MATH_ZERO_F32) {
-                return false;
-            }
-        }
-    }
-
+    Ray3AabbContact contact = {0};
+    if (!ray3_intersect_aabb_contact(ray, box, true, &contact)) { return false; }
     if (out_t_min != NULL) {
-        *out_t_min = (t_min < MATH_ZERO_F32) ? MATH_ZERO_F32 : t_min;
+        *out_t_min = (float)fmin(fmax(contact.entry, DOUBLE_ZERO), (double)FLT_MAX);
     }
     if (out_t_max != NULL) {
-        *out_t_max = t_max;
+        *out_t_max = (float)fmin(contact.exit, (double)FLT_MAX);
     }
+    return true;
+}
+
+bool ray3_intersect_aabb_contact(Ray3 ray, AABB3 box, bool include_boundary, Ray3AabbContact *out_contact)
+{
+    float origins[RAY3_AXIS_COUNT] = {ray.origin.x, ray.origin.y, ray.origin.z};
+    float directions[RAY3_AXIS_COUNT] = {ray.direction.x, ray.direction.y, ray.direction.z};
+    float minimums[RAY3_AXIS_COUNT] = {box.min.x, box.min.y, box.min.z};
+    float maximums[RAY3_AXIS_COUNT] = {box.max.x, box.max.y, box.max.z};
+    Ray3AabbContact contact = {0};
+    contact.entry = -DBL_MAX;
+    contact.exit = DBL_MAX;
+    float normals[RAY3_AXIS_COUNT] = {0};
+    bool moving = false;
+    for (size_t axis = INDEX_FIRST; axis < RAY3_AXIS_COUNT; axis += INDEX_STEP) {
+        if (!isfinite(origins[axis]) || !isfinite(directions[axis]) || !isfinite(minimums[axis]) ||
+            !isfinite(maximums[axis]) || minimums[axis] > maximums[axis]) { return false; }
+        double direction = directions[axis];
+        if (direction == DOUBLE_ZERO) {
+            if (include_boundary ? (origins[axis] < minimums[axis] || origins[axis] > maximums[axis]) :
+                (origins[axis] <= minimums[axis] || origins[axis] >= maximums[axis])) { return false; }
+            continue;
+        }
+        moving = true;
+        double first = ((double)minimums[axis] - (double)origins[axis]) / direction;
+        double last = ((double)maximums[axis] - (double)origins[axis]) / direction;
+        double near = fmin(first, last);
+        double far = fmax(first, last);
+        if (near > contact.entry) {
+            contact.entry = near;
+            for (size_t component = INDEX_FIRST; component < RAY3_AXIS_COUNT; component += INDEX_STEP) {
+                normals[component] = MATH_ZERO_F32;
+            }
+            normals[axis] = (first > last) ? MATH_ONE_F32 : -MATH_ONE_F32;
+        }
+        if (far < contact.exit) { contact.exit = far; }
+        if (contact.entry > contact.exit || contact.exit < DOUBLE_ZERO ||
+            (!include_boundary && contact.entry == contact.exit)) { return false; }
+    }
+    if (!moving) { return false; }
+    contact.normal = vec3_create(normals[U32_ZERO], normals[U32_ONE], normals[U32_TWO]);
+    if (out_contact != NULL) { *out_contact = contact; }
     return true;
 }
 

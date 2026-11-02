@@ -1,6 +1,7 @@
 #include "game/fps_monster_world.h"
 #include <math.h>
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_hospital_motion.h"
 
 EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hospital,
     const FpsPlayer *player, float delta_time, uint32_t *out_audio, uint32_t *out_damage)
@@ -21,10 +22,11 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
         EngineResult status = fps_hospital_raycast(hospital, ray3_create(eye, difference), distance, &obstruction, &blocked);
         if (status != ENGINE_RESULT_OK) { return status; }
     }
+    Vec3 previous_position = monster->position;
     EngineResult status = fps_monster_update_ai_visible(monster, player->position,
         player->noise_radius, delta_time, !blocked, out_audio, out_damage);
     if (status == ENGINE_RESULT_OK) {
-        status = fps_hospital_check_wall_collision(hospital, monster->position, FPS_F32_HALF, &monster->position);
+        status = fps_hospital_resolve_movement(hospital, previous_position, monster->position, FPS_F32_HALF, &monster->position);
     }
     return status;
 }

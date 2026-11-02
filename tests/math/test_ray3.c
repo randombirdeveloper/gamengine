@@ -1,4 +1,5 @@
 #include "math/test_ray3.h"
+#include <math.h>
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "math/ray3.h"
@@ -60,9 +61,50 @@ static void test_aabb_intersection(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, !ray3_intersect_aabb(missed_ray, box, &t_min, &t_max));
 }
 
+static void test_aabb_contact(TestCaseContext *ctx)
+{
+    AABB3 box = aabb3_create(vec3_create(TEST_RAY3_AABB_MIN, TEST_RAY3_AABB_MIN, TEST_RAY3_AABB_MIN),
+        vec3_create(TEST_RAY3_AABB_MAX, TEST_RAY3_AABB_MAX, TEST_RAY3_AABB_MAX));
+    Ray3 ray = ray3_create(vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, -TEST_RAY3_LONG_DISTANCE),
+        vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, MATH_ONE_F32));
+    Ray3AabbContact contact = {0};
+    TEST_CHECK_TRUE(ctx, ray3_intersect_aabb_contact(ray, box, true, &contact));
+    TEST_CHECK_TRUE(ctx, contact.normal.z == -MATH_ONE_F32);
+    float entry = MATH_ZERO_F32;
+    TEST_CHECK_TRUE(ctx, ray3_intersect_aabb(ray, box, &entry, NULL));
+    TEST_CHECK_TRUE(ctx, entry == TEST_RAY3_LONG_DISTANCE - MATH_ONE_F32);
+    ray.origin.x = TEST_RAY3_AABB_MAX;
+    TEST_CHECK_TRUE(ctx, ray3_intersect_aabb_contact(ray, box, true, NULL));
+    TEST_CHECK_TRUE(ctx, !ray3_intersect_aabb_contact(ray, box, false, NULL));
+    ray.origin = vec3_create(TEST_RAY3_AABB_MAX, MATH_ZERO_F32, MATH_ZERO_F32);
+    ray.direction = vec3_create(-MATH_ONE_F32, MATH_ZERO_F32, MATH_ZERO_F32);
+    TEST_CHECK_TRUE(ctx, ray3_intersect_aabb_contact(ray, box, false, &contact));
+    TEST_CHECK_TRUE(ctx, contact.entry == DOUBLE_ZERO && contact.normal.x == MATH_ONE_F32);
+    ray.origin = vec3_zero();
+    TEST_CHECK_TRUE(ctx, ray3_intersect_aabb_contact(ray, box, true, &contact));
+    TEST_CHECK_TRUE(ctx, contact.entry < DOUBLE_ZERO && contact.exit > DOUBLE_ZERO);
+    TEST_CHECK_TRUE(ctx, ray3_intersect_aabb(ray, box, &entry, NULL));
+    TEST_CHECK_TRUE(ctx, entry == MATH_ZERO_F32);
+    ray.origin = vec3_create(MATH_ZERO_F32, TEST_RAY3_ORIGIN_Z, MATH_ZERO_F32);
+    ray.direction = vec3_create(MATH_ZERO_F32, TEST_RAY3_TINY_DIRECTION, MATH_ZERO_F32);
+    TEST_CHECK_TRUE(ctx, ray3_intersect_aabb_contact(ray, box, false, &contact));
+    TEST_CHECK_TRUE(ctx, contact.normal.y == -MATH_ONE_F32 && contact.entry > (double)TEST_RAY3_LONG_DISTANCE);
+    ray.direction.y = NAN;
+    TEST_CHECK_TRUE(ctx, !ray3_intersect_aabb_contact(ray, box, true, &contact));
+    ray.direction = vec3_zero();
+    TEST_CHECK_TRUE(ctx, !ray3_intersect_aabb_contact(ray, box, true, &contact));
+    ray.direction.y = MATH_ONE_F32;
+    ray.origin.y = NAN;
+    TEST_CHECK_TRUE(ctx, !ray3_intersect_aabb_contact(ray, box, true, &contact));
+    ray.origin = vec3_zero();
+    box.max.y = TEST_RAY3_AABB_MIN - MATH_ONE_F32;
+    TEST_CHECK_TRUE(ctx, !ray3_intersect_aabb_contact(ray, box, true, &contact));
+}
+
 static const TestCaseDesc k_ray3_cases[] = {
     {TEST_CASE_RAY3_PLANE_SPHERE, test_plane_and_sphere_intersection},
-    {TEST_CASE_RAY3_AABB, test_aabb_intersection}};
+    {TEST_CASE_RAY3_AABB, test_aabb_intersection},
+    {TEST_CASE_RAY3_CONTACT, test_aabb_contact}};
 
 void test_ray3_register_suite(TestRunner *runner)
 {

@@ -41,6 +41,9 @@ add_library(engine_game STATIC
     src/game/fps_hospital_geometry_defs.h
     src/game/fps_hospital_geometry.h
     src/game/fps_hospital_geometry.c
+    src/game/fps_hospital_motion.h
+    src/game/fps_hospital_motion.c
+    src/game/fps_hospital_motion_defs.h
     src/game/fps_combat.h
     src/game/fps_combat.c
     src/game/dungeon_defs.h
