@@ -138,7 +138,7 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - Hareket, bakış ve çarpışma girişlerinde NaN/sonsuz değerler reddedilir; hata çıktısı oyuncuyu sıfır koordinatına taşımaz.
 - 310 test paketi, 777 vaka, 593377 doğrulama Debug/Release/UBSan altında geçmiştir.
 - Son arayüz sürümünde 25 gizli GPU görüntüsü EN/TR, beş silah, üç standart çözünürlük ve 641x361 satır hizalamasını kapsar.
-- Yukarıdaki performans raporu bu HUD değişikliğinden önce alınmıştır; yeni sürüm için tekrar ölçülmüş sonuç olarak sunulmaz.
+- Önceki rapor bu HUD değişikliğinden önce alınmıştır; son sürüm için aşağıda ayrı bir tekrar ölçümü kaydedilmiştir.
 ### Sürekli yatay hareket çarpışması
 
 - `src/game/fps_hospital_motion.c`: paylaşılan duvar, kapı ve mobilya AABB sınırlarını karakter yarıçapıyla genişletir; hareket parçasındaki en erken teması bulur.
@@ -148,6 +148,13 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 - Sabit boyutlu yığın verisi kullanılır; kare başına heap tahsisi yapılmaz. Başlangıçta iç içe geçen nesneler mevcut ayırma kuralıyla düzeltilir.
 - Yüksek hız, köşe, paralel kayma, ters yön, açık/kapalı kapı, mobilya, NaN ve hata çıktısının korunması test edilir.
 - Çözücü mevcut yatay ve korumacı AABB ayak izini korur; tam 3B kapsül, basamak, eğim ve tavan desteği olarak sunulmaz.
+### Son sürüm kabul kaydı
+
+- `514c585` sürümü, 1080p, 10 saniye ısınma ve üç ayrı 60 saniye: ortalama 143,15/143,52/143,47 FPS; p99 8,27/7,83/8,06 ms.
+- En kötü kare 25,59 ms; 50 ms üzeri kare sayısı sıfırdır. Her karenin 16,67 ms altında kaldığı veya tüm bölümün doğrulandığı iddia edilmez.
+- Ham sonuç: `docs/validation/fps_gpu_1080p_514c585_2026-11-03.json`; ölçüm sırasında yalnızca kullanıcıya ait kurtarma sahnesi çalışma ağacında değişikti.
+- Final Release görüntü matrisi: Türkçe 15, İngilizce 10; tüm silahlar, 641x361 dahil. Paket ve editörün 12 self-test paketi ile yerel FPS yaşam döngüsü geçmiştir.
+
 ## Nihai kapsam için kalan teknik işler
 
 1. `src/assets` altında offline cook formatı: UV, normal, tangent, material bölümleri, rig ve klip verisini sınırları doğrulanmış dosyalara aktar.
@@ -155,7 +162,7 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 3. `src/animation` ve GPU mesh pipeline'ında skinning, klip geçişi ve animasyon olaylarını bağla; her silahın ayrı tutuş/reload/ateş animasyonunu doğrula.
 4. `mesh_pipeline` ve shader'larda material dokuları, PBR, gamma dönüşümü, gölgeler, el feneri ve aliasing çözümünü uygula.
 5. Oda geometrisini sahne entity'leriyle bağla; editörde taşınan FPS nesneleri yerel çalışma sonucunu da değiştirmeli.
-6. Hareketi swept capsule ve adım/yamaç/tavan kurallarıyla tamamla; yüksek hızda tünelleme testlerini ekle.
+6. Tamamlanan sürekli yatay çarpışmayı 3B swept capsule ve adım/yamaç/tavan kurallarıyla genişlet; dikey hareket ve kapsül temas testlerini ekle.
 7. AI için kapı ve mobilyaları dikkate alan yol bulma, spawn noktalarının birbirinden uzaklık denetimi, hedef kaybı ve saldırı durum geçişleri ekle.
 8. 15–20 dakikalık görev sırasını, ipuçlarını, etkileşimleri, kazanma/yenilgi koşullarını ve geri dönüş yollarını bölüm verisinde tanımla.
 9. Kalıcı checkpoint ve ayarları sürümlü VFS dosyalarıyla uygula; bozuk kayıt ve eski bölüm sürümünde güvenli geri dönüşü test et.

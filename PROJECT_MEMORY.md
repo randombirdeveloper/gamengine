@@ -14,7 +14,7 @@
 - Source hashes, import profiles and attribution notices live in data/manifests and data/licenses. Hospital source notice restricts commercial use; runtime skeletal animations and PBR are still outstanding.
 - Test gates: Debug CTest and Windows UBSan-trap preset pass; this MinGW sanitizer configuration does not establish AddressSanitizer coverage.
 - Editor integration checks cover native FPS attach/resize/restart/scene isolation, valid Blender export and stale-output rejection, and launching a self-contained Windows package.
-- Final model build at 1080p, three 60-second spawn-rotation runs: 143.17/143.38/143.32 average FPS; p99 8.27/7.84/7.98 ms; zero frames over 50 ms. Evidence: docs/validation/fps_gpu_1080p_2026-11-03.json. This does not validate the complete level route.
+- Current 514c585 build at 1080p, three 60-second spawn-rotation runs: 143.15/143.52/143.47 average FPS; p99 8.27/7.83/8.06 ms; worst 25.59 ms; zero frames over 50 ms. Evidence: docs/validation/fps_gpu_1080p_514c585_2026-11-03.json. This does not validate the complete level route or guarantee every frame fits 16.67 ms.
 - Playable package output: build/fps-playable/HospitalFPS.exe. User telemetry and editor recovery scenes are excluded from packaging.
 - FPS localization: fps_hud_texts caches 25 EN/TR catalog values by locale generation; dungeon_font_unicode supplies Turkish bitmap glyphs. F10 swaps locale even while paused; --locale selects startup language.
 - HUD uses a validated fps.hud.reference_height logical texture (960x540 at 1080p); CPU fill/upload bytes drop 75%. Full-resolution snapshots use a separate checked readback allocation. Stance text no longer overlaps its same-color indicator.
