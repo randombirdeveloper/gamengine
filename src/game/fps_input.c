@@ -129,7 +129,8 @@ EngineResult fps_input_apply(FpsGameModule *module, const FpsGameInput *input)
     if (input->change_stance) {
         EngineResult status = fps_player_set_stance(&module->game->player, input->stance, &event);
         if (status != ENGINE_RESULT_OK) { return status; }
-        fps_audio_playback_queue(module, event);
+        status = fps_feedback_emit_audio(&module->feedback_writer, event, module->game->player.position);
+        if (status != ENGINE_RESULT_OK) { return status; }
     }
     if (!input->interact) { return ENGINE_RESULT_OK; }
     float closest = module->input_settings.interaction_distance * module->input_settings.interaction_distance;
@@ -141,6 +142,6 @@ EngineResult fps_input_apply(FpsGameModule *module, const FpsGameInput *input)
     }
     if (selected == FPS_HOSPITAL_DOOR_COUNT || module->game->hospital.doors[selected].is_locked) { return ENGINE_RESULT_OK; }
     EngineResult status = fps_hospital_toggle_door(&module->game->hospital, selected, &event);
-    if (status == ENGINE_RESULT_OK) { fps_audio_playback_queue(module, event); }
+    if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(&module->feedback_writer, event, module->game->player.position); }
     return status;
 }

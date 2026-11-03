@@ -6,6 +6,7 @@
 #include "game/fps_audio.h"
 #include "game/fps_defs.h"
 #include "game/fps_game_input_types.h"
+#include "game/fps_feedback_events.h"
 #include "game/fps_equipment.h"
 #include "game/fps_hospital.h"
 #include "game/fps_monster.h"
@@ -28,8 +29,8 @@ typedef struct FpsGame {
     bool is_game_over;
     bool is_victory;
     bool is_paused;
-    uint32_t queued_audio_events[FPS_AUDIO_EVENT_COUNT];
-    size_t queued_audio_count;
+    uint64_t tick;
+    uint32_t session_generation;
     Allocator *allocator;
 } FpsGame;
 
@@ -50,12 +51,7 @@ ENGINE_NODISCARD EngineResult fps_game_spawn_monsters(
 ENGINE_NODISCARD EngineResult fps_game_update(
     FpsGame *game,
     const FpsGameInput *input,
-    float delta_time);
-
-ENGINE_NODISCARD EngineResult fps_game_poll_audio_events(
-    FpsGame *game,
-    uint32_t *out_events,
-    size_t max_events,
-    size_t *out_count);
+    float delta_time,
+    FpsFeedbackWriter *feedback);
 
 #endif

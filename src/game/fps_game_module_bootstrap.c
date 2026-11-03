@@ -34,6 +34,13 @@ EngineResult fps_game_module_bootstrap(FpsGameModule *mod)
     if (mod == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult world_status = mod->game == NULL ? create_world(mod) : ENGINE_RESULT_OK;
     if (world_status != ENGINE_RESULT_OK) { return world_status; }
+    if (mod->feedback == NULL) {
+        EngineResult feedback_status = ENGINE_RESULT_OK;
+        if (mod->vfs != NULL) { feedback_status = fps_feedback_config_load(mod->allocator, mod->vfs, &mod->feedback_config); }
+        if (feedback_status == ENGINE_RESULT_OK) { feedback_status = fps_feedback_create(mod->allocator, &mod->feedback_config, &mod->feedback); }
+        if (feedback_status != ENGINE_RESULT_OK) { return feedback_status; }
+        mod->feedback_session = U32_ONE;
+    }
     EngineResult input_status = fps_input_initialize(mod);
     if (input_status != ENGINE_RESULT_OK) { return input_status; }
     if (mod->view == NULL && (mod->window == NULL || mod->window->render_device == NULL)) {

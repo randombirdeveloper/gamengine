@@ -7,4 +7,6 @@
 #define TEST_CASE_FPS_GAME_AUDIO_POLL "audio_polling"
 #define TEST_CASE_FPS_GAME_INVALID "invalid_guards"
 
+#define TEST_FPS_GAME_DELTA (0.016F)
+
 #endif

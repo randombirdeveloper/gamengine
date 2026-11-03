@@ -1,4 +1,6 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_feedback_events.h
+    tests/game/test_fps_feedback_events.c
     tests/input/test_input_binding_state.h
     tests/input/test_input_binding_state.c
     tests/input/test_input_binding_prompt.h

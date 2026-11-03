@@ -10,7 +10,8 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U02 | Kod/test doğrulandı | `b951eeb`: gerçek oyun atışı→voice→PCM regresyonu önce kırmızı, düzeltmeden sonra yeşil; shutdown voice temizliği var. İşitsel insan kabulü açık. |
 | U03 | Doğrulandı | `2afcfd7`: dış profiller, şema, manifest ses çözümü, 44.1→48 kHz dönüşümü ve OOM geri alımı; 316 suite/787 vaka geçti. |
 | U04 | Doğrulandı | Action girdileri, binding etiketi ve yeniden atama aynı kaynaktan; pause/restart/dil, tek-tık/basılı tutma, edge tüketimi ve ayar OOM testleri geçti. |
-| U05–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
+| U05 | Doğrulandı | Modül sahipli bounded RingBuffer; bağımsız Audio/VFX/HUD cursor'ları, tekil tick/session/sequence, kritik olay rezervasyonu, sarım ve stale-writer testleri. Eski ses poll kuyruğu kaldırıldı. |
+| U06–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
 
 ## Başlangıç gözlemleri
 

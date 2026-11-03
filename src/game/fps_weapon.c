@@ -88,6 +88,7 @@ EngineResult fps_weapon_reload(
     if (inventory == NULL || inventory->active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (out_audio_event != NULL) { *out_audio_event = FPS_AUDIO_EVENT_NONE; }
     FpsWeaponSlot *slot = &inventory->slots[inventory->active_slot];
     if (slot->weapon_type == FPS_WEAPON_KNIFE || slot->is_reloading || slot->reserve_ammo == FPS_U32_ZERO) {
         return ENGINE_RESULT_OK;

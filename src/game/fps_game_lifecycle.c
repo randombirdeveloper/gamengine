@@ -51,7 +51,8 @@ EngineResult fps_game_restart(FpsGame *game)
     game->is_game_over = false;
     game->is_victory = false;
     game->is_paused = false;
-    game->queued_audio_count = FPS_SZ_ZERO;
+    game->tick = U64_ZERO;
+    game->session_generation = game->session_generation == UINT32_MAX ? U32_ONE : game->session_generation + U32_ONE;
 
     if (game->has_level_hospital) { game->hospital = game->level_hospital; }
     else { engine_result_ignore(fps_hospital_init(&game->hospital)); }

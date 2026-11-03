@@ -23,6 +23,37 @@ static EngineResult fps_mod_init_cb(void *user_data)
     return status;
 }
 
+static EngineResult prepare_feedback(FpsGameModule *module)
+{
+    if (module->feedback_session != module->game->session_generation) {
+        EngineResult status = fps_feedback_reset(module->feedback, module->game->session_generation);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        module->feedback_session = module->game->session_generation;
+    }
+    if (module->game->tick == UINT64_MAX) { return ENGINE_RESULT_ERR_NUMERIC_OVERFLOW; }
+    FpsFeedbackBatch batch = {module->game->tick + U64_ONE, module->game->session_generation, module->feedback_config.per_tick};
+    return fps_feedback_begin(module->feedback, &batch, &module->feedback_writer);
+}
+
+static EngineResult dispatch_feedback(FpsGameModule *module)
+{
+    for (uint32_t consumer = U32_ZERO; consumer < FPS_FEEDBACK_CONSUMER_COUNT; consumer += U32_ONE) {
+        bool available = true;
+        while (available) {
+            FpsFeedbackEvent event = {0};
+            EngineResult status = fps_feedback_next(module->feedback, (FpsFeedbackConsumer)consumer, &event, &available);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            if (!available) { break; }
+            if (consumer == FPS_FEEDBACK_CONSUMER_AUDIO && event.kind == FPS_FEEDBACK_AUDIO) {
+                status = fps_game_module_play_audio(module, event.audio_event);
+                if (status != ENGINE_RESULT_OK) { return status; }
+            }
+            module->feedback_consumed[consumer] = event.sequence;
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
 static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
 {
     FpsGameModule *mod = (FpsGameModule *)user_data;
@@ -41,24 +72,17 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
     EngineResult application_status = fps_input_application(mod);
     if (application_status != ENGINE_RESULT_OK) { return application_status; }
     if (mod->game->is_paused || mod->game->is_game_over || mod->game->is_victory) { return ENGINE_RESULT_OK; }
+    EngineResult feedback_status = prepare_feedback(mod);
+    if (feedback_status != ENGINE_RESULT_OK) { return feedback_status; }
     FpsGameInput input = {0};
     EngineResult r = fps_input_read(mod, delta_time, &input);
     if (r != ENGINE_RESULT_OK) { return r; }
     mod->previous_game = *mod->game;
     mod->has_previous_state = true;
     r = fps_input_apply(mod, &input);
-    if (r == ENGINE_RESULT_OK) { r = fps_game_update(mod->game, &input, delta_time); }
+    if (r == ENGINE_RESULT_OK) { r = fps_game_update(mod->game, &input, delta_time, &mod->feedback_writer); }
     if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, mod->game, delta_time); }
-    if (mod->audio_engine != NULL) {
-        uint32_t audio_events[FPS_AUDIO_EVENT_COUNT];
-        size_t audio_count = SIZE_ZERO;
-        if (fps_game_poll_audio_events(mod->game, audio_events, FPS_AUDIO_EVENT_COUNT, &audio_count) == ENGINE_RESULT_OK) {
-            for (size_t a = SIZE_ZERO; a < audio_count; a += SIZE_ONE) {
-                EngineResult audio_status = fps_game_module_play_audio(mod, audio_events[a]);
-                if (r == ENGINE_RESULT_OK) { r = audio_status; }
-            }
-        }
-    }
+    if (r == ENGINE_RESULT_OK) { r = dispatch_feedback(mod); }
     return r;
 }
 
@@ -80,6 +104,10 @@ static void fps_mod_shutdown_cb(void *user_data)
         return;
     }
     fps_audio_playback_shutdown(mod);
+    if (mod->feedback != NULL) {
+        engine_result_ignore(fps_feedback_destroy(mod->feedback));
+        mod->feedback = NULL;
+    }
     if (mod->gpu_view != NULL) {
         engine_result_ignore(fps_gpu_view_destroy(mod->gpu_view));
         mod->gpu_view = NULL;

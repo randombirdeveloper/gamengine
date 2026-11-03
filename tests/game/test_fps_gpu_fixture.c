@@ -1,6 +1,7 @@
 #include "game/test_fps_gpu_fixture.h"
 #include "fixtures/fixture_fps_game_defs.h"
 #include "game/fps_weapon_settings_defs.h"
+#include "game/fps_feedback_events_defs.h"
 #include "game/fps_gpu_view_defs.h"
 #include "game/fps_level_settings_defs.h"
 #include "game/fps_view_mesh_defs.h"
@@ -63,6 +64,10 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
     if (status == ENGINE_RESULT_OK) {
         status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(FPS_WEAPON_SETTINGS_URI),
             (ByteSpan){(const uint8_t *)FIXTURE_FPS_WEAPON_CONFIG, sizeof(FIXTURE_FPS_WEAPON_CONFIG) - SIZE_ONE});
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(FPS_FEEDBACK_SETTINGS_URI),
+            (ByteSpan){(const uint8_t *)FIXTURE_FPS_EFFECT_CONFIG, sizeof(FIXTURE_FPS_EFFECT_CONFIG) - SIZE_ONE});
     }
     static const char *const manifest_paths[] = {TEST_GPU_MANIFEST_FILE};
     if (status == ENGINE_RESULT_OK) {

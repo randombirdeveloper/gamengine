@@ -1,4 +1,5 @@
 #include "test_suites_fps_runtime.h"
+#include "game/test_fps_feedback_events.h"
 #include "input/test_input_binding_state.h"
 #include "input/test_input_binding_prompt.h"
 #include "game/test_fps_input.h"
@@ -17,6 +18,7 @@
 
 void test_suites_fps_runtime_register(TestRunner *runner)
 {
+    test_fps_feedback_events_register_suite(runner);
     test_input_binding_state_register_suite(runner);
     test_input_binding_prompt_register_suite(runner);
     test_fps_input_register_suite(runner);

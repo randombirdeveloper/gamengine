@@ -17,6 +17,11 @@ struct FpsGameModule {
     FpsGame *game;
     FpsWeaponSettings weapon_settings;
     bool has_weapon_settings;
+    FpsFeedbackConfig feedback_config;
+    FpsFeedbackStream *feedback;
+    FpsFeedbackWriter feedback_writer;
+    uint32_t feedback_session;
+    uint64_t feedback_consumed[FPS_FEEDBACK_CONSUMER_COUNT];
     FpsInputSettings input_settings;
     StringId input_actions[FPS_INPUT_ACTION_COUNT];
     FpsGameInput pending_input;

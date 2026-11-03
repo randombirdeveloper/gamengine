@@ -31,8 +31,11 @@ static void test_game_shot(TestCaseContext *context)
     }
     module->audio_clips[FPS_AUDIO_EVENT_RIFLE_SHOT] = clip;
     module->audio_gains[FPS_AUDIO_EVENT_RIFLE_SHOT] = AUDIO_VOLUME_MAX;
-    TEST_CHECK_OK(context, fps_game_update(module->game, &(FpsGameInput){.move_forward = FLOAT_ZERO, .move_strafe = FLOAT_ZERO, .look_yaw_degrees = FLOAT_ZERO, .look_pitch_degrees = FLOAT_ZERO, .sprint = false, .jump = false, .fire = true, .reload = false, .switch_slot = FPS_WEAPON_AK47}, TEST_FPS_PLAYBACK_SECONDS));
+    module->pending_input.fire = true;
     TEST_CHECK_OK(context, desc.vtable.update(module, TEST_FPS_PLAYBACK_SECONDS));
+    TEST_CHECK_U64_EQ(context, audio_mixer_active_voice_count(audio_engine_mixer(engine)), U64_ONE);
+    TEST_CHECK_OK(context, desc.vtable.render(module));
+    TEST_CHECK_OK(context, desc.vtable.render(module));
     TEST_CHECK_U64_EQ(context, audio_mixer_active_voice_count(audio_engine_mixer(engine)), U64_ONE);
     audio_engine_update(engine);
     TEST_CHECK_TRUE(context, fabsf(mock_audio_backend_get_sample(backend, INDEX_FIRST)) > FLOAT_ZERO);
