@@ -8,4 +8,8 @@ ENGINE_NODISCARD EngineResult mesh_pipeline_create(
     RhiDevice *device, Allocator *allocator, VfsContext *vfs,
     StringView vertex_uri, StringView fragment_uri, bool overlay, RhiPipelineHandle *out_pipeline);
 
+ENGINE_NODISCARD EngineResult mesh_pipeline_create_effects(
+    RhiDevice *device, Allocator *allocator, VfsContext *vfs,
+    StringView vertex_uri, StringView fragment_uri, RhiPipelineHandle *out_pipeline);
+
 #endif

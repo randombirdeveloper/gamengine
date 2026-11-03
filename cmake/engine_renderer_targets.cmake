@@ -191,6 +191,9 @@ target_link_libraries(engine_ui
 )
 
 add_library(engine_passes_3d STATIC
+    src/renderer/passes_3d/tracer_pass_defs.h
+    src/renderer/passes_3d/tracer_pass.h
+    src/renderer/passes_3d/tracer_pass.c
     src/renderer/passes_3d/mesh_gpu.h
     src/renderer/passes_3d/mesh_gpu.c
     src/renderer/passes_3d/mesh_pipeline_defs.h

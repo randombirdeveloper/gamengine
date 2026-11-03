@@ -1,4 +1,7 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_muzzle_effects_defs.h
+    src/game/fps_muzzle_effects.h
+    src/game/fps_muzzle_effects.c
     src/game/fps_recoil_defs.h
     src/game/fps_recoil.h
     src/game/fps_recoil.c

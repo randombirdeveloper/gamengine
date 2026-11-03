@@ -4,7 +4,7 @@
 #include "game/fps_gpu_frame.h"
 #include "game/fps_view_hud.h"
 
-void fps_gpu_view_set_hud_texts(FpsGpuView *view, const FpsHudTexts *texts)
+void fps_gpu_view_set_hud_texts(FpsGpuView *view, const struct FpsHudTexts *texts)
 {
     if (view != NULL) { view->hud_texts = texts; }
 }
@@ -20,6 +20,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->allocator = allocator;
     view->device = device;
     view->pipeline = RHI_PIPELINE_HANDLE_INVALID;
+    view->effect_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->hud_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->depth = RHI_TEXTURE_HANDLE_INVALID;
     view->hud = RHI_TEXTURE_HANDLE_INVALID;
@@ -29,7 +30,8 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
         view->meshes[index].vertices = RHI_BUFFER_HANDLE_INVALID;
         view->meshes[index].indices = RHI_BUFFER_HANDLE_INVALID;
     }
-    status = rhi_cmd_list_init(&view->commands, allocator, RHI_MAX_RECORDED_COMMANDS);
+    status = fps_muzzle_effects_init(&view->effects, NULL);
+    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_list_init(&view->commands, allocator, RHI_MAX_RECORDED_COMMANDS); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_assets_init(view, vfs); }
     if (status == ENGINE_RESULT_OK) { status = rhi_device_wait_idle(view->device); }
     if (status != ENGINE_RESULT_OK) {
@@ -38,6 +40,18 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     }
     *out_view = view;
     return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeedbackEvent *event)
+{
+    if (view == NULL || event == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    return fps_muzzle_effects_consume_event(&view->effects, event);
+}
+
+EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time)
+{
+    if (view == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    return fps_muzzle_effects_update(&view->effects, delta_time);
 }
 
 EngineResult fps_gpu_view_render(FpsGpuView *view, const FpsRenderSnapshot *game)
@@ -68,6 +82,7 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
         if (rhi_texture_handle_is_valid(view->albedos[index])) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->albedos[index])); }
     }
     if (rhi_pipeline_handle_is_valid(view->pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->pipeline)); }
+    if (rhi_pipeline_handle_is_valid(view->effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->effect_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->hud_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->hud_pipeline)); }
     if (rhi_texture_handle_is_valid(view->depth)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->depth)); }
     if (rhi_texture_handle_is_valid(view->hud)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->hud)); }

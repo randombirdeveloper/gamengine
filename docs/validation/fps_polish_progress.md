@@ -18,7 +18,8 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U10 | Dogrulandi | Muzzle-aware hit resolution, per-pellet spread and damage accumulation, cover ray blocking, monster backstab query; 325 test suite / 803 vaka gecti. |
 | U11 | Dogrulandi | Hasar antrenman hedefi (fps_training_target) zafer/oda temizligi disinda izole edildi; fps_hud_model ile kamera projeksiyonu, LOS, hit marker ve GPU can bari baglandi; 327 test suite / 812 vaka gecti. |
 | U12 | Dogrulandi | Silah-ozgu recoil ve spread profilleri (fps_recoil), AK/P90/Glock/Shotgun sekme/tirmanma desenleri, knife sifir recoil, stance/hareket carpanlari, deterministik pellet yayilimi ve dinamik crosshair gap hatti baglandi; 328 test suite / 820 vaka gecti. |
-| U13-U14 | Baslamadi | Onceki paketin dogrulama kapisindan sonra uygulanacak. |
+| U13 | Dogrulandi | Namlu parlamasi, tracer ribbon ve darbe parcaciklari (fps_muzzle_effects, tracer_pass), bagimsiz VFX feedback cursor tuketimi, additif efekt pipeline'i, dunya depth load ve viewmodel depth clear hatti baglandi; 330 test suite / 831 vaka gecti. |
+| U14 | Baslamadi | Onceki paketin dogrulama kapisindan sonra uygulanacak. |
 
 ## Başlangıç gözlemleri
 

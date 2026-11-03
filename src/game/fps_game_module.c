@@ -47,6 +47,9 @@ static EngineResult dispatch_feedback(FpsGameModule *module)
             if (consumer == FPS_FEEDBACK_CONSUMER_AUDIO && event.kind == FPS_FEEDBACK_AUDIO) {
                 status = fps_game_module_play_audio(module, event.audio_event);
                 if (status != ENGINE_RESULT_OK) { return status; }
+            } else if (consumer == FPS_FEEDBACK_CONSUMER_VFX && module->gpu_view != NULL) {
+                status = fps_gpu_view_consume_feedback_event(module->gpu_view, &event);
+                if (status != ENGINE_RESULT_OK) { return status; }
             }
             module->feedback_consumed[consumer] = event.sequence;
         }
@@ -84,6 +87,7 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
     if (r == ENGINE_RESULT_OK) { r = fps_game_update(mod->game, &input, delta_time, &mod->feedback_writer); }
     if (r == ENGINE_RESULT_OK) { r = fps_render_snapshot_capture(mod->game, &mod->current_snapshot); }
     if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, &mod->current_snapshot, delta_time); }
+    if (mod->gpu_view != NULL && r == ENGINE_RESULT_OK) { r = fps_gpu_view_update_effects(mod->gpu_view, delta_time); }
     if (r == ENGINE_RESULT_OK) { r = dispatch_feedback(mod); }
     return r;
 }

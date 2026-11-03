@@ -5,6 +5,7 @@
 #include "game/fps_gpu_view_defs.h"
 #include "game/fps_render_settings.h"
 #include "game/fps_hud_texts.h"
+#include "game/fps_muzzle_effects.h"
 #include "renderer/passes_3d/mesh_gpu.h"
 #include "math/mat4.h"
 
@@ -13,12 +14,14 @@ struct FpsGpuView {
     RhiDevice *device;
     RhiCmdList commands;
     RhiPipelineHandle pipeline;
+    RhiPipelineHandle effect_pipeline;
     RhiPipelineHandle hud_pipeline;
     RhiTextureHandle depth;
     RhiTextureHandle hud;
     RhiSamplerHandle sampler;
     RhiTextureHandle albedos[FPS_GPU_MESH_COUNT];
     MeshGpu meshes[FPS_GPU_MESH_COUNT];
+    FpsMuzzleEffects effects;
     uint32_t *hud_pixels;
     uint32_t width;
     uint32_t height;

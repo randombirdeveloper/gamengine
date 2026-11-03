@@ -12,6 +12,7 @@
 #include "renderer/rhi/test_rhi_uniforms.h"
 #include "renderer/passes_3d/test_mesh_gpu.h"
 #include "renderer/passes_3d/test_mesh_pipeline.h"
+#include "renderer/passes_3d/test_tracer_pass.h"
 #include "game/test_fps_view.h"
 #include "game/test_fps_view_mesh.h"
 #include "game/test_fps_view_hud.h"
@@ -32,6 +33,7 @@ void test_suites_fps_view_register(TestRunner *runner)
     test_rhi_uniforms_register_suite(runner);
     test_mesh_gpu_register_suite(runner);
     test_mesh_pipeline_register_suite(runner);
+    test_tracer_pass_register_suite(runner);
     test_fps_view_register_suite(runner);
     test_fps_view_mesh_register_suite(runner);
     test_fps_view_hud_register_suite(runner);
