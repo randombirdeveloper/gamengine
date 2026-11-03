@@ -39,7 +39,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     return ENGINE_RESULT_OK;
 }
 
-EngineResult fps_gpu_view_render(FpsGpuView *view, const FpsGame *game)
+EngineResult fps_gpu_view_render(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
     if (view == NULL || game == NULL || game->monster_count > FPS_MONSTER_MAX_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     RhiFrameInfo frame = {0};

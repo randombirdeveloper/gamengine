@@ -1,4 +1,5 @@
 #include "test_suites_fps_view.h"
+#include "game/test_fps_render_snapshot.h"
 #include "game/test_fps_hud_texts.h"
 #include "game/test_fps_gpu_frame.h"
 #include "game/test_fps_gpu_snapshot.h"
@@ -18,6 +19,7 @@
 
 void test_suites_fps_view_register(TestRunner *runner)
 {
+    test_fps_render_snapshot_register_suite(runner);
     test_fps_hud_texts_register_suite(runner);
     test_fps_gpu_frame_register_suite(runner);
     test_fps_gpu_snapshot_register_suite(runner);

@@ -20,9 +20,12 @@ static EngineResult resize_oom(Allocator *allocator, void *user_data)
 static void test_small_view(TestCaseContext *context)
 {
     FpsView *view = NULL;
-    FpsGame *game = NULL;
+    FpsGame *source = NULL;
+    FpsRenderSnapshot snapshot = {0};
+    FpsRenderSnapshot *game = &snapshot;
     TEST_CHECK_OK(context, fps_view_create(context->allocator, U32_ONE, U32_ONE, &view));
-    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &source));
+    TEST_CHECK_OK(context, fps_render_snapshot_capture(source, game));
     TEST_CHECK_OK(context, fps_view_update(view, game, FPS_F32_ONE));
     TEST_CHECK_OK(context, fps_view_render(view, game, NULL, FPS_F32_ZERO));
     TEST_CHECK_OK(context, fps_view_resize(view, U32_TWO, U32_TWO));
@@ -31,7 +34,7 @@ static void test_small_view(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_view_update(view, game, NAN), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_view_update(NULL, game, FPS_F32_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_view_destroy(view));
-    TEST_CHECK_OK(context, fps_game_destroy(game));
+    TEST_CHECK_OK(context, fps_game_destroy(source));
 }
 
 static void test_resize_oom(TestCaseContext *context)

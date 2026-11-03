@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
-#include "game/fps_game.h"
+#include "game/fps_render_snapshot.h"
 #include "game/fps_view_defs.h"
 #include "memory/allocator.h"
 #include "platform/platform_window.h"
@@ -13,7 +13,7 @@
 typedef struct FpsView FpsView;
 struct FpsHudTexts;
 void fps_view_set_hud_texts(FpsView *view, const struct FpsHudTexts *texts);
-ENGINE_NODISCARD EngineResult fps_view_update(FpsView *view, const FpsGame *game, float delta_seconds);
+ENGINE_NODISCARD EngineResult fps_view_update(FpsView *view, const FpsRenderSnapshot *game, float delta_seconds);
 
 void fps_view_load_assets(
     FpsView *view,
@@ -30,7 +30,7 @@ EngineResult fps_view_destroy(
 
 ENGINE_NODISCARD EngineResult fps_view_render(
     FpsView *view,
-    const FpsGame *game,
+    const FpsRenderSnapshot *game,
     PlatformWindow *window,
     float delta_seconds);
 

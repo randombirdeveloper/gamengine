@@ -46,7 +46,7 @@ static Mat4 camera_matrix(const FpsPlayer *player, float aspect, const FpsRender
     return mat4_mul(projection, camera);
 }
 
-EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsGame *game)
+EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
     if (view == NULL || game == NULL || view->height == U32_ZERO || view->width == U32_ZERO ||
         game->monster_count > FPS_MONSTER_MAX_COUNT) {
@@ -84,7 +84,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsGame *game)
         }
     }
     for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
-        const FpsMonster *monster = &game->monsters[index];
+        const FpsRenderMonster *monster = &game->monsters[index];
         if (!monster->is_active) { continue; }
         float scale = FPS_VIEW_MESH_SCALE_ZOMBIE;
         if (monster->monster_kind == FPS_MONSTER_CRAWLER) { scale = FPS_HEIGHT_CROUCH; }
@@ -99,7 +99,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsGame *game)
     return ENGINE_RESULT_OK;
 }
 
-EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsGame *game)
+EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -131,7 +131,7 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsGame *game)
     return draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, model, FPS_VIEW_MESH_COLOR_AK47);
 }
 
-EngineResult fps_gpu_draw_hud(FpsGpuView *view, const FpsGame *game)
+EngineResult fps_gpu_draw_hud(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
     if (view == NULL || game == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;

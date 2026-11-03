@@ -77,11 +77,13 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
     FpsGameInput input = {0};
     EngineResult r = fps_input_read(mod, delta_time, &input);
     if (r != ENGINE_RESULT_OK) { return r; }
-    mod->previous_game = *mod->game;
+    r = fps_render_snapshot_capture(mod->game, &mod->previous_snapshot);
+    if (r != ENGINE_RESULT_OK) { return r; }
     mod->has_previous_state = true;
     r = fps_input_apply(mod, &input);
     if (r == ENGINE_RESULT_OK) { r = fps_game_update(mod->game, &input, delta_time, &mod->feedback_writer); }
-    if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, mod->game, delta_time); }
+    if (r == ENGINE_RESULT_OK) { r = fps_render_snapshot_capture(mod->game, &mod->current_snapshot); }
+    if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, &mod->current_snapshot, delta_time); }
     if (r == ENGINE_RESULT_OK) { r = dispatch_feedback(mod); }
     return r;
 }
@@ -92,7 +94,7 @@ static EngineResult fps_mod_render_cb(void *user_data)
     if (mod == NULL || mod->game == NULL || (mod->view == NULL && mod->gpu_view == NULL)) {
         return ENGINE_RESULT_OK;
     }
-    const FpsGame *render_game = fps_game_module_render_state(mod);
+    const FpsRenderSnapshot *render_game = fps_game_module_render_state(mod);
     if (mod->gpu_view != NULL) { return fps_gpu_view_render(mod->gpu_view, render_game); }
     return fps_view_render(mod->view, render_game, mod->window, FPS_MOD_F32_ZERO);
 }

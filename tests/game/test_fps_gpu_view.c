@@ -24,8 +24,11 @@ static void test_gpu_render(TestCaseContext *context)
     TestFpsGpuFixture fixture = {0};
     TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
     FpsGpuView *view = NULL;
-    FpsGame *game = NULL;
-    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    FpsGame *source = NULL;
+    FpsRenderSnapshot snapshot = {0};
+    FpsRenderSnapshot *game = &snapshot;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &source));
+    TEST_CHECK_OK(context, fps_render_snapshot_capture(source, game));
     TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
     TEST_CHECK_OK(context, fps_gpu_view_render(view, game));
     TEST_CHECK_TRUE(context, fixture.backend.recorder.stats.draw_indexed_count > U32_ZERO);
@@ -34,7 +37,7 @@ static void test_gpu_render(TestCaseContext *context)
     fixture.backend.simulate_minimized = false;
     TEST_CHECK_OK(context, fps_gpu_view_render(view, game));
     TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
-    TEST_CHECK_OK(context, fps_game_destroy(game));
+    TEST_CHECK_OK(context, fps_game_destroy(source));
     test_fps_gpu_fixture_cleanup(&fixture);
 }
 

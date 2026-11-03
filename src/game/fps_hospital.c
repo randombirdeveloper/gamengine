@@ -11,15 +11,8 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
     if (hospital == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    hospital->structure_mesh_path = FPS_PATH_HOSPITAL_STRUCT;
     hospital->has_props = false;
     hospital->active_room_index = FPS_U32_ZERO;
-
-    const char *names[FPS_HOSPITAL_ROOM_COUNT] = {
-        FPS_ROOM_NAME_RECEPTION, FPS_ROOM_NAME_TRIAGE, FPS_ROOM_NAME_SURGERY,
-        FPS_ROOM_NAME_ICU, FPS_ROOM_NAME_MORGUE, FPS_ROOM_NAME_PHARMACY,
-        FPS_ROOM_NAME_SECURITY, FPS_ROOM_NAME_QUARANTINE
-    };
 
     float room_centers_x[FPS_HOSPITAL_ROOM_COUNT] = {
         FPS_ROOM_0_X, FPS_ROOM_1_X, FPS_ROOM_2_X, FPS_ROOM_3_X,
@@ -38,7 +31,6 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
 
     for (uint32_t i = FPS_U32_ZERO; i < FPS_HOSPITAL_ROOM_COUNT; i += FPS_U32_ONE) {
         FpsHospitalRoom *r = &hospital->rooms[i];
-        r->room_name = names[i];
         r->center.x = room_centers_x[i];
         r->center.y = FPS_F32_ZERO;
         r->center.z = room_centers_z[i];

@@ -9,14 +9,14 @@ static float interpolate_yaw(float previous, float current, float alpha)
     return previous + difference * alpha;
 }
 
-EngineResult fps_game_interpolate_state(const FpsGame *previous, const FpsGame *current, float alpha, FpsGame *out_render)
+EngineResult fps_game_interpolate_state(const FpsRenderSnapshot *previous, const FpsRenderSnapshot *current, float alpha, FpsRenderSnapshot *out_render)
 {
     if (previous == NULL || current == NULL || out_render == NULL || out_render == previous || out_render == current ||
         !isfinite(alpha) || alpha < FPS_F32_ZERO || alpha > FPS_F32_ONE || current->monster_count > FPS_MONSTER_MAX_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     *out_render = *current;
-    if (current->is_paused || current->is_game_over || current->is_victory) { return ENGINE_RESULT_OK; }
+    if (previous->session_generation != current->session_generation || current->is_paused || current->is_game_over || current->is_victory) { return ENGINE_RESULT_OK; }
     out_render->player.position = vec3_lerp(previous->player.position, current->player.position, alpha);
     out_render->player.yaw_degrees = interpolate_yaw(previous->player.yaw_degrees, current->player.yaw_degrees, alpha);
     out_render->player.pitch_degrees = math_lerp_f32(previous->player.pitch_degrees, current->player.pitch_degrees, alpha);
@@ -24,7 +24,7 @@ EngineResult fps_game_interpolate_state(const FpsGame *previous, const FpsGame *
     out_render->elapsed_seconds = math_lerp_f32(previous->elapsed_seconds, current->elapsed_seconds, alpha);
     if (previous->monster_count != current->monster_count) { return ENGINE_RESULT_OK; }
     for (uint32_t index = FPS_U32_ZERO; index < current->monster_count; index += FPS_U32_ONE) {
-        if (!previous->monsters[index].is_active || !current->monsters[index].is_active) { continue; }
+        if (previous->monsters[index].generation != current->monsters[index].generation || !previous->monsters[index].is_active || !current->monsters[index].is_active) { continue; }
         out_render->monsters[index].position = vec3_lerp(previous->monsters[index].position, current->monsters[index].position, alpha);
         out_render->monsters[index].yaw_degrees = interpolate_yaw(previous->monsters[index].yaw_degrees, current->monsters[index].yaw_degrees, alpha);
     }
@@ -36,10 +36,13 @@ void fps_game_module_set_render_alpha(FpsGameModule *module, float alpha)
     if (module != NULL && isfinite(alpha)) { module->render_alpha = math_clamp_f32(alpha, FPS_F32_ZERO, FPS_F32_ONE); }
 }
 
-const FpsGame *fps_game_module_render_state(FpsGameModule *module)
+const FpsRenderSnapshot *fps_game_module_render_state(FpsGameModule *module)
 {
     if (module == NULL || module->game == NULL) { return NULL; }
-    if (!module->has_previous_state) { return module->game; }
-    EngineResult status = fps_game_interpolate_state(&module->previous_game, module->game, module->render_alpha, &module->render_game);
-    return status == ENGINE_RESULT_OK ? &module->render_game : module->game;
+    EngineResult status = fps_render_snapshot_capture(module->game, &module->current_snapshot);
+    if (status != ENGINE_RESULT_OK) { return NULL; }
+    if (!module->has_previous_state) { return &module->current_snapshot; }
+    status = fps_game_interpolate_state(&module->previous_snapshot, &module->current_snapshot,
+        module->render_alpha, &module->render_snapshot);
+    return status == ENGINE_RESULT_OK ? &module->render_snapshot : &module->current_snapshot;
 }

@@ -1,4 +1,7 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_render_snapshot.h
+    tests/game/test_fps_render_snapshot.c
+    tests/game/test_fps_render_snapshot_defs.h
     tests/game/test_fps_hud_texts.h
     tests/game/test_fps_hud_texts.c
     tests/game/test_fps_gpu_frame.h

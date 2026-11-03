@@ -5,7 +5,7 @@
 #include "game/fps_game_module_types.h"
 #include "renderer/rhi/rhi_readback.h"
 
-EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsGame *game, VfsContext *vfs,
+EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsRenderSnapshot *game, VfsContext *vfs,
     StringView uri, uint32_t width, uint32_t height)
 {
     if (view == NULL || game == NULL || vfs == NULL || string_view_is_empty(uri) || width > INT32_MAX || height > INT32_MAX) {
@@ -43,8 +43,9 @@ EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri
 {
     if (module == NULL || module->gpu_view == NULL || module->game == NULL || module->window == NULL ||
         module->vfs == NULL || variant > FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    module->render_game = *module->game;
-    if (variant != U32_ZERO) { module->render_game.weapons.active_slot = variant - U32_ONE; }
-    return fps_gpu_snapshot_save(module->gpu_view, &module->render_game, module->vfs, uri,
+    EngineResult status = fps_render_snapshot_capture(module->game, &module->render_snapshot);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    if (variant != U32_ZERO) { module->render_snapshot.weapons.active_slot = variant - U32_ONE; }
+    return fps_gpu_snapshot_save(module->gpu_view, &module->render_snapshot, module->vfs, uri,
         module->window->config.width, module->window->config.height);
 }

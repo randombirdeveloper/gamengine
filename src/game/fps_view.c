@@ -45,7 +45,7 @@ static void render_hospital_rooms(FpsView *v, const FpsViewCamera *cam, const Fp
         }
     }
 }
-static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsGame *game)
+static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsRenderSnapshot *game)
 {
     Sw3dTarget target;
     sw3d_target_init(&target, v->pixels, v->depth_buffer, cam->width, cam->height);
@@ -54,7 +54,7 @@ static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsGame 
     Vec3 light = vec3_normalize(vec3_create(FPS_VIEW_MESH_LIGHT_X, FPS_VIEW_MESH_LIGHT_Y, FPS_VIEW_MESH_LIGHT_Z));
 
     for (uint32_t m = U32_ZERO; m < game->monster_count; m += U32_ONE) {
-        const FpsMonster *mon = &game->monsters[m];
+        const FpsRenderMonster *mon = &game->monsters[m];
         if (!mon->is_active) {
             continue;
         }
@@ -79,7 +79,7 @@ static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsGame 
     }
 }
 
-static void render_viewmodel(FpsView *v, const FpsViewCamera *cam, const FpsGame *game)
+static void render_viewmodel(FpsView *v, const FpsViewCamera *cam, const FpsRenderSnapshot *game)
 {
     if (game->player.camera_mode == FPS_CAMERA_THIRD_PERSON) {
         if (v->char_mesh != NULL) {
@@ -126,7 +126,7 @@ static void render_viewmodel(FpsView *v, const FpsViewCamera *cam, const FpsGame
     }
 }
 
-EngineResult fps_view_update(FpsView *view, const FpsGame *game, float delta_seconds)
+EngineResult fps_view_update(FpsView *view, const FpsRenderSnapshot *game, float delta_seconds)
 {
     if (view == NULL || game == NULL || !isfinite(delta_seconds) || delta_seconds < FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -141,7 +141,7 @@ EngineResult fps_view_update(FpsView *view, const FpsGame *game, float delta_sec
     return ENGINE_RESULT_OK;
 }
 
-EngineResult fps_view_render(FpsView *view, const FpsGame *game, PlatformWindow *window, float delta_seconds)
+EngineResult fps_view_render(FpsView *view, const FpsRenderSnapshot *game, PlatformWindow *window, float delta_seconds)
 {
     (void)delta_seconds;
     if (view == NULL || game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }

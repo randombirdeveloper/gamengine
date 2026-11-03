@@ -14,7 +14,6 @@ typedef struct FpsHospitalPropProfile {
 } FpsHospitalPropProfile;
 
 typedef struct FpsHospitalRoom {
-    const char *room_name;
     Vec3 center;
     Vec3 extents;
     uint32_t monster_spawn_count;
@@ -33,7 +32,6 @@ typedef struct FpsHospital {
     FpsHospitalPropProfile props[FPS_HOSPITAL_PROP_KIND_COUNT];
     bool has_props;
     uint32_t active_room_index;
-    const char *structure_mesh_path;
 } FpsHospital;
 
 ENGINE_NODISCARD EngineResult fps_hospital_init(

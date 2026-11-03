@@ -23,6 +23,7 @@ typedef struct FpsGame {
     bool has_level_hospital;
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
+    uint32_t next_monster_generation;
     uint32_t kill_count;
     uint32_t score;
     float elapsed_seconds;

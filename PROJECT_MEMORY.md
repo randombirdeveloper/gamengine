@@ -8,6 +8,7 @@
 - FpsGameInput and typed weapon fire request/result replace oversized positional APIs; action-driven input binding remains U04. Platform targets moved into engine_platform_targets.cmake.
 - U04 drives fixed-step gameplay and pause/locale/restart through configured actions, caches action IDs and resolves localized binding labels after rebinding. Axes now return Vec3; binding state evaluation is shared. Added schema/edge/rebind/locale/OOM tests. Gameplay key callbacks only enqueue simulation actions in isolated headless fixtures.
 - U05 replaces queued_audio_events/poll with a module-owned bounded RingBuffer stream. Game update takes a borrowed writer; Audio/VFX/HUD cursors independently acknowledge records. Explicit tick/session/sequence and preflight capacity checks reject stale writers before gameplay changes. Required fps_effects.cfg feedback budget; wrap, slow consumer, reset, no-double-render-audio and OOM tests pass.
+- U06: FpsRenderSnapshot replaces full previous/render game copies; hospital drops unused string pointers, NPC presentation strips AI state, generation/session guards prevent interpolation across respawn/restart. GPU/software/capture consume POD snapshots. Lifecycle/backend failure and snapshot isolation tests pass.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03

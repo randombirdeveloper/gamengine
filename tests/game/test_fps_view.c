@@ -23,7 +23,9 @@ static EngineResult view_oom_operation(Allocator *allocator, void *user_data)
 static void test_fps_view_lifecycle_and_render_case(TestCaseContext *ctx)
 {
     FpsView *view = NULL;
-    FpsGame *game = NULL;
+    FpsGame *source = NULL;
+    FpsRenderSnapshot snapshot = {0};
+    FpsRenderSnapshot *game = &snapshot;
 
     TEST_CHECK_OK(ctx, fps_view_create(ctx->allocator, TEST_FPS_VIEW_WIDTH, TEST_FPS_VIEW_HEIGHT, &view));
     TEST_CHECK_NOT_NULL(ctx, view);
@@ -32,13 +34,14 @@ static void test_fps_view_lifecycle_and_render_case(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, fps_view_get_pixel_buffer(view));
     TEST_CHECK_NOT_NULL(ctx, fps_view_get_pixels_mut(view));
 
-    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &source));
+    TEST_CHECK_OK(ctx, fps_render_snapshot_capture(source, game));
     TEST_CHECK_NOT_NULL(ctx, game);
 
     TEST_CHECK_OK(ctx, fps_view_render(view, game, NULL, TEST_FPS_VIEW_DELTA));
 
     TEST_CHECK_OK(ctx, fps_view_destroy(view));
-    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+    TEST_CHECK_OK(ctx, fps_game_destroy(source));
 }
 
 static void test_fps_view_guards_case(TestCaseContext *ctx)

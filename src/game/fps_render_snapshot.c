@@ -1,0 +1,26 @@
+#include "game/fps_render_snapshot.h"
+EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot *out_snapshot)
+{
+    if (game == NULL || out_snapshot == NULL || game->monster_count > FPS_MONSTER_MAX_COUNT ||
+        game->weapons.active_slot >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    FpsRenderSnapshot snapshot = {0};
+    snapshot.player = game->player;
+    snapshot.weapons = game->weapons;
+    snapshot.hospital = game->hospital;
+    for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
+        const FpsMonster *monster = &game->monsters[index];
+        snapshot.monsters[index] = (FpsRenderMonster){monster->generation, monster->monster_kind,
+            monster->position, monster->yaw_degrees, monster->health, monster->max_health, monster->is_active};
+    }
+    snapshot.monster_count = game->monster_count;
+    snapshot.kill_count = game->kill_count;
+    snapshot.score = game->score;
+    snapshot.elapsed_seconds = game->elapsed_seconds;
+    snapshot.is_game_over = game->is_game_over;
+    snapshot.is_victory = game->is_victory;
+    snapshot.is_paused = game->is_paused;
+    snapshot.tick = game->tick;
+    snapshot.session_generation = game->session_generation;
+    *out_snapshot = snapshot;
+    return ENGINE_RESULT_OK;
+}

@@ -8,10 +8,13 @@
 
 static void test_interpolation(TestCaseContext *context)
 {
-    FpsGame *current = NULL;
-    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &current));
-    FpsGame previous = *current;
-    FpsGame rendered = {0};
+    FpsGame *source = NULL;
+    FpsRenderSnapshot snapshot = {0};
+    FpsRenderSnapshot *current = &snapshot;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &source));
+    TEST_CHECK_OK(context, fps_render_snapshot_capture(source, current));
+    FpsRenderSnapshot previous = *current;
+    FpsRenderSnapshot rendered = {0};
     previous.player.yaw_degrees = TEST_FPS_INTERPOLATION_PREVIOUS_YAW;
     current->player.yaw_degrees = TEST_FPS_INTERPOLATION_CURRENT_YAW;
     current->player.position.x += FPS_F32_TWO;
@@ -25,7 +28,7 @@ static void test_interpolation(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_game_interpolate_state(&previous, current, NAN, &rendered), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_game_interpolate_state(&previous, current, FPS_F32_HALF, current), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_game_interpolate_state(NULL, current, FPS_F32_HALF, &rendered), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_OK(context, fps_game_destroy(current));
+    TEST_CHECK_OK(context, fps_game_destroy(source));
 }
 
 void test_fps_game_interpolation_register_suite(TestRunner *runner)

@@ -96,6 +96,8 @@ EngineResult fps_game_spawn_monsters(FpsGame *game)
                 FPS_MONSTER_TANK : ((m % FPS_U32_TWO == FPS_U32_ONE) ? FPS_MONSTER_CRAWLER : FPS_MONSTER_ZOMBIE);
             status = fps_monster_init(&game->monsters[idx], kind, pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT);
             if (status != ENGINE_RESULT_OK) { return status; }
+            game->next_monster_generation = game->next_monster_generation == UINT32_MAX ? FPS_U32_ONE : game->next_monster_generation + FPS_U32_ONE;
+            game->monsters[idx].generation = game->next_monster_generation;
             game->monster_count += FPS_U32_ONE;
         }
     }

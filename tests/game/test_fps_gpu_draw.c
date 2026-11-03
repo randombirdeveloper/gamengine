@@ -11,8 +11,11 @@ static void test_commands(TestCaseContext *context)
     TestFpsGpuFixture fixture = {0};
     TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
     FpsGpuView *view = NULL;
-    FpsGame *game = NULL;
-    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    FpsGame *source = NULL;
+    FpsRenderSnapshot snapshot = {0};
+    FpsRenderSnapshot *game = &snapshot;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &source));
+    TEST_CHECK_OK(context, fps_render_snapshot_capture(source, game));
     TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
     TEST_CHECK_OK(context, fps_gpu_assets_resize(view, TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION));
     RhiRenderPassDesc desc = {0};
@@ -36,7 +39,7 @@ static void test_commands(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_gpu_draw_weapon(view, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_gpu_draw_hud(NULL, game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
-    TEST_CHECK_OK(context, fps_game_destroy(game));
+    TEST_CHECK_OK(context, fps_game_destroy(source));
     test_fps_gpu_fixture_cleanup(&fixture);
 }
 

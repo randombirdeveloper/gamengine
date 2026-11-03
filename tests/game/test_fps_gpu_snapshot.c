@@ -14,13 +14,16 @@ static void test_snapshot(TestCaseContext *context)
 {
     TestFpsGpuFixture fixture = {0};
     FpsGpuView *view = NULL;
-    FpsGame *game = NULL;
+    FpsGame *source = NULL;
+    FpsRenderSnapshot snapshot = {0};
+    FpsRenderSnapshot *game = &snapshot;
     VfsBackendMock *backend = NULL;
     TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
     TEST_CHECK_OK(context, vfs_backend_mock_create(context->allocator, false, &backend));
     TEST_CHECK_OK(context, vfs_context_mount(&fixture.vfs, string_view_from_cstr(TEST_FRAME_SNAPSHOT_SCHEME), I32_ZERO,
         vfs_backend_mock_as_backend(backend), true));
-    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &source));
+    TEST_CHECK_OK(context, fps_render_snapshot_capture(source, game));
     TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
     StringView uri = string_view_from_cstr(TEST_FRAME_SNAPSHOT_URI);
     TEST_CHECK_OK(context, fps_gpu_snapshot_save(view, game, &fixture.vfs, uri, TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION));
@@ -50,7 +53,7 @@ static void test_snapshot(TestCaseContext *context)
         TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION), ENGINE_RESULT_ERR_CORRUPT_STATE);
     fixture.backend.is_frame_active = false;
     TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
-    TEST_CHECK_OK(context, fps_game_destroy(game));
+    TEST_CHECK_OK(context, fps_game_destroy(source));
     test_fps_gpu_fixture_cleanup(&fixture);
 }
 

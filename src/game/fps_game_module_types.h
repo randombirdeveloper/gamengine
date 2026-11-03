@@ -26,8 +26,9 @@ struct FpsGameModule {
     StringId input_actions[FPS_INPUT_ACTION_COUNT];
     FpsGameInput pending_input;
     bool input_initialized;
-    FpsGame previous_game;
-    FpsGame render_game;
+    FpsRenderSnapshot previous_snapshot;
+    FpsRenderSnapshot current_snapshot;
+    FpsRenderSnapshot render_snapshot;
     float render_alpha;
     bool has_previous_state;
     FpsView *view;

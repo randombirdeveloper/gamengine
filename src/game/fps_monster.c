@@ -14,6 +14,7 @@ EngineResult fps_monster_init(
     if (monster == NULL || kind >= FPS_MONSTER_KIND_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    monster->generation = FPS_U32_ONE;
     monster->monster_kind = kind;
     monster->position = spawn_position;
     monster->patrol_origin = spawn_position;

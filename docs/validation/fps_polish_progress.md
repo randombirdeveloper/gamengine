@@ -11,7 +11,8 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U03 | Doğrulandı | `2afcfd7`: dış profiller, şema, manifest ses çözümü, 44.1→48 kHz dönüşümü ve OOM geri alımı; 316 suite/787 vaka geçti. |
 | U04 | Doğrulandı | Action girdileri, binding etiketi ve yeniden atama aynı kaynaktan; pause/restart/dil, tek-tık/basılı tutma, edge tüketimi ve ayar OOM testleri geçti. |
 | U05 | Doğrulandı | Modül sahipli bounded RingBuffer; bağımsız Audio/VFX/HUD cursor'ları, tekil tick/session/sequence, kritik olay rezervasyonu, sarım ve stale-writer testleri. Eski ses poll kuyruğu kaldırıldı. |
-| U06–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
+| U06 | Verified | Pointer-free snapshots; generation/session interpolation guards; render and capture use snapshot APIs. Full Debug tests pass. |
+| U07–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
 
 ## Başlangıç gözlemleri
 

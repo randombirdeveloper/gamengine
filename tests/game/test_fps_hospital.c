@@ -10,7 +10,6 @@ static void test_fps_hospital_init_case(TestCaseContext *ctx)
 {
     FpsHospital hospital;
     TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
-    TEST_CHECK_NOT_NULL(ctx, hospital.structure_mesh_path);
 
     Vec3 spawn = {0};
     TEST_CHECK_OK(ctx, fps_hospital_get_spawn_position(&hospital, &spawn));

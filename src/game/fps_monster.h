@@ -7,6 +7,7 @@
 #include "math/vec3.h"
 
 typedef struct FpsMonster {
+    uint32_t generation;
     uint32_t monster_kind;
     Vec3 position;
     float yaw_degrees;

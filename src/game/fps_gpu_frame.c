@@ -21,7 +21,7 @@ static EngineResult begin_pass(FpsGpuView *view, RhiTextureHandle target, bool c
     return status;
 }
 
-EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsGame *game, RhiTextureHandle target)
+EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *game, RhiTextureHandle target)
 {
     if (view == NULL || game == NULL || !rhi_texture_handle_is_valid(target)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     rhi_cmd_list_reset(&view->commands);
@@ -37,7 +37,7 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsGame *game, RhiText
     return status;
 }
 
-EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsGame *game)
+EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT ||
         view->hud_pixels == NULL || view->hud_width == U32_ZERO || view->hud_height == U32_ZERO) {

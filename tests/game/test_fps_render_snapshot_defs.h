@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_RENDER_SNAPSHOT_DEFS_H
+#define TEST_GAME_FPS_RENDER_SNAPSHOT_DEFS_H
+#define TEST_FPS_RENDER_SNAPSHOT_SUITE "fps_render_snapshot"
+#define TEST_FPS_RENDER_SNAPSHOT_CASE "isolated_pod_capture_and_generation_lifetime"
+#endif

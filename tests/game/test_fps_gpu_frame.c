@@ -11,9 +11,12 @@ static void test_frame(TestCaseContext *context)
 {
     TestFpsGpuFixture fixture = {0};
     FpsGpuView *view = NULL;
-    FpsGame *game = NULL;
+    FpsGame *source = NULL;
+    FpsRenderSnapshot snapshot = {0};
+    FpsRenderSnapshot *game = &snapshot;
     TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
-    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &source));
+    TEST_CHECK_OK(context, fps_render_snapshot_capture(source, game));
     TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
     TEST_CHECK_OK(context, fps_gpu_assets_resize(view, TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION));
     TEST_CHECK_OK(context, fps_gpu_frame_prepare_hud(view, game));
@@ -23,7 +26,7 @@ static void test_frame(TestCaseContext *context)
     game->weapons.active_slot = FPS_WEAPON_COUNT;
     TEST_CHECK_RESULT(context, fps_gpu_frame_prepare_hud(view, game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
-    TEST_CHECK_OK(context, fps_game_destroy(game));
+    TEST_CHECK_OK(context, fps_game_destroy(source));
     test_fps_gpu_fixture_cleanup(&fixture);
 }
 
