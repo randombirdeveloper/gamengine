@@ -8,6 +8,7 @@
 #include "game/fps_impact_pool.h"
 #include "game/fps_muzzle_effects.h"
 #include "renderer/passes_3d/mesh_gpu.h"
+#include "renderer/passes_3d/skinned_mesh_pass_defs.h"
 #include "math/mat4.h"
 
 struct FpsGpuView {
@@ -18,11 +19,19 @@ struct FpsGpuView {
     RhiPipelineHandle decal_pipeline;
     RhiPipelineHandle effect_pipeline;
     RhiPipelineHandle hud_pipeline;
+    RhiPipelineHandle skinned_pipeline;
     RhiTextureHandle depth;
     RhiTextureHandle hud;
     RhiSamplerHandle sampler;
     RhiTextureHandle albedos[FPS_GPU_MESH_COUNT];
     MeshGpu meshes[FPS_GPU_MESH_COUNT];
+    MeshGpu skinned_meshes[FPS_SKINNED_MESH_COUNT];
+    Mat4 arms_palette[SKINNED_MESH_MAX_JOINTS];
+    Mat4 zombie_palette[SKINNED_MESH_MAX_JOINTS];
+    uint32_t arms_joint_count;
+    uint32_t zombie_joint_count;
+    bool has_arms_skinned;
+    bool has_zombie_skinned;
     FpsMuzzleEffects effects;
     FpsImpactPool impact_pool;
     uint32_t *hud_pixels;

@@ -40,6 +40,9 @@ static void test_sdl_gpu_map_texture_and_vertex_formats(TestCaseContext *ctx)
 
     TEST_CHECK_OK(ctx, sdl_gpu_map_vertex_format(RHI_VERTEX_FORMAT_UBYTE4_NORM, &vf));
     TEST_CHECK_U32_EQ(ctx, (uint32_t)vf, (uint32_t)SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM);
+
+    TEST_CHECK_OK(ctx, sdl_gpu_map_vertex_format(RHI_VERTEX_FORMAT_UBYTE4, &vf));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)vf, (uint32_t)SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4);
 }
 
 static void test_sdl_gpu_map_pipeline_states_and_modes(TestCaseContext *ctx)

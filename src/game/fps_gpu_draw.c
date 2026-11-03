@@ -8,6 +8,7 @@
 #include "math/quat.h"
 #include "math/frustum.h"
 #include "math/scalar_ops.h"
+#include "renderer/passes_3d/skinned_mesh_pass.h"
 #include "renderer/rhi/rhi_uniforms.h"
 
 static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
@@ -31,6 +32,32 @@ static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint3
     }
     if (status == ENGINE_RESULT_OK) {
         status = rhi_cmd_draw_indexed(&view->commands, mesh->index_count, U32_ONE, U32_ZERO, I32_ZERO, U32_ZERO);
+    }
+    return status;
+}
+
+static EngineResult draw_skinned_mesh(
+    FpsGpuView *view, uint32_t skinned_slot, uint32_t albedo_slot, Mat4 model, uint32_t color,
+    const Mat4 *palette, uint32_t joint_count)
+{
+    const MeshGpu *mesh = &view->skinned_meshes[skinned_slot];
+    if (!rhi_buffer_handle_is_valid(mesh->vertices) || !rhi_buffer_handle_is_valid(mesh->indices) ||
+        !rhi_pipeline_handle_is_valid(view->skinned_pipeline)) {
+        return ENGINE_RESULT_OK;
+    }
+    Vec4 tint = (Vec4){
+        (float)((color >> FPS_VIEW_BYTE_SHIFT_RED) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
+        (float)((color >> FPS_VIEW_BYTE_SHIFT_GREEN) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
+        (float)(color & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32, FPS_F32_ONE};
+    SkinnedMeshPassContext pass_ctx = {
+        &view->commands, view->skinned_pipeline, view->albedos[albedo_slot], view->sampler, view->view_projection
+    };
+    SkinnedMeshDrawItem item = {
+        mesh->vertices, mesh->indices, mesh->index_count, model, tint, palette, joint_count
+    };
+    EngineResult status = skinned_mesh_pass_draw(&pass_ctx, &item);
+    if (status == ENGINE_RESULT_OK) {
+        status = rhi_cmd_bind_pipeline(&view->commands, view->pipeline);
     }
     return status;
 }
@@ -99,7 +126,13 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
             math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(scale, scale, scale));
         AABB3 bounds = aabb3_transform(view->meshes[FPS_GPU_ZOMBIE_SLOT].bounds, model);
         if (!frustum_contains_aabb(&frustum, bounds)) { continue; }
-        EngineResult status = draw_mesh(view, FPS_GPU_ZOMBIE_SLOT, model, FPS_VIEW_MESH_COLOR_ZOMBIE);
+        EngineResult status = ENGINE_RESULT_OK;
+        if (view->has_zombie_skinned) {
+            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ZOMBIE, FPS_GPU_ZOMBIE_SLOT, model,
+                FPS_VIEW_MESH_COLOR_ZOMBIE, view->zombie_palette, view->zombie_joint_count);
+        } else {
+            status = draw_mesh(view, FPS_GPU_ZOMBIE_SLOT, model, FPS_VIEW_MESH_COLOR_ZOMBIE);
+        }
         if (status != ENGINE_RESULT_OK) { return status; }
     }
     return ENGINE_RESULT_OK;
@@ -113,8 +146,17 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     FpsWeaponPoseRequest request = {&game->player, &game->weapons, game->elapsed_seconds};
     FpsWeaponPose pose = {0};
     EngineResult status = fps_weapon_pose_resolve(&request, &pose);
-    if (status == ENGINE_RESULT_OK) { status = draw_mesh(view, FPS_GPU_ARMS_SLOT + game->weapons.active_slot, pose.arms, FPS_GPU_ARMS_COLOR); }
-    if (status == ENGINE_RESULT_OK) { status = draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47); }
+    if (status == ENGINE_RESULT_OK) {
+        if (view->has_arms_skinned) {
+            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ARMS, FPS_GPU_ARMS_SLOT + game->weapons.active_slot,
+                pose.arms, FPS_GPU_ARMS_COLOR, view->arms_palette, view->arms_joint_count);
+        } else {
+            status = draw_mesh(view, FPS_GPU_ARMS_SLOT + game->weapons.active_slot, pose.arms, FPS_GPU_ARMS_COLOR);
+        }
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47);
+    }
     return status;
 }
 

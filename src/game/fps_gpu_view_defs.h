@@ -22,4 +22,17 @@
 #define FPS_GPU_FULLSCREEN_VERTICES 3U
 
 #define FPS_GPU_WHITE_PIXEL 0xFFFFFFFFU
+
+#define FPS_SKINNED_SLOT_ARMS 0U
+#define FPS_SKINNED_SLOT_ZOMBIE 1U
+#define FPS_SKINNED_MESH_COUNT 2U
+#define FPS_GPU_SKINNED_VERTEX_SHADER "@shaders://spirv/fps_skinned.vert.spv"
+#define FPS_GPU_SKINNED_FRAGMENT_SHADER "@shaders://spirv/fps_skinned.frag.spv"
+#define FPS_GPU_ASSET_ARMS_SMESH "fps_arms_smesh"
+#define FPS_GPU_ASSET_ZOMBIE_SMESH "fps_zombie_smesh"
+#define FPS_GPU_ASSET_ARMS_SKEL "fps_arms_skel"
+#define FPS_GPU_ASSET_ZOMBIE_SKEL "fps_zombie_skel"
+#define FPS_GPU_ASSET_ARMS_IDLE "fps_arms_idle"
+#define FPS_GPU_ASSET_ZOMBIE_IDLE "fps_zombie_idle"
+
 #endif

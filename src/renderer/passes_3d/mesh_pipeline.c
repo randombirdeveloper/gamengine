@@ -1,5 +1,6 @@
 #include "renderer/passes_3d/mesh_pipeline.h"
 #include "assets/mesh_3d_types.h"
+#include "assets/skeletal_types.h"
 #include "core/core_defs.h"
 #include "renderer/passes_3d/mesh_pipeline_defs.h"
 
@@ -152,6 +153,56 @@ EngineResult mesh_pipeline_create_decals(
         desc.attachment_count = U32_ONE;
         desc.blend_attachments[INDEX_FIRST].color_write_mask = RHI_COLOR_WRITE_MASK_ALL;
         desc.blend_attachments[INDEX_FIRST].blend_enable = true;
+        desc.blend_attachments[INDEX_FIRST].src_color_factor = RHI_BLEND_FACTOR_SRC_ALPHA;
+        desc.blend_attachments[INDEX_FIRST].dst_color_factor = RHI_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        desc.blend_attachments[INDEX_FIRST].src_alpha_factor = RHI_BLEND_FACTOR_ONE;
+        desc.blend_attachments[INDEX_FIRST].dst_alpha_factor = RHI_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        status = rhi_device_create_pipeline(device, &desc, out_pipeline);
+    }
+    if (rhi_shader_handle_is_valid(desc.shader_vertex)) {
+        engine_result_ignore(rhi_device_destroy_shader(device, desc.shader_vertex));
+    }
+    if (rhi_shader_handle_is_valid(desc.shader_fragment)) {
+        engine_result_ignore(rhi_device_destroy_shader(device, desc.shader_fragment));
+    }
+    return status;
+}
+
+
+EngineResult mesh_pipeline_create_skinned(
+    RhiDevice *device, Allocator *allocator, VfsContext *vfs,
+    StringView vertex_uri, StringView fragment_uri, bool overlay, RhiPipelineHandle *out_pipeline)
+{
+    if (device == NULL || allocator == NULL || vfs == NULL || out_pipeline == NULL ||
+        string_view_is_empty(vertex_uri) || string_view_is_empty(fragment_uri)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_pipeline = RHI_PIPELINE_HANDLE_INVALID;
+    RhiGraphicsPipelineDesc desc = {0};
+    desc.shader_vertex = RHI_SHADER_HANDLE_INVALID;
+    desc.shader_fragment = RHI_SHADER_HANDLE_INVALID;
+    EngineResult status = load_shader(device, allocator, vfs, vertex_uri, RHI_SHADER_STAGE_VERTEX, false, &desc.shader_vertex);
+    if (status == ENGINE_RESULT_OK) {
+        status = load_shader(device, allocator, vfs, fragment_uri, RHI_SHADER_STAGE_FRAGMENT, false, &desc.shader_fragment);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        desc.topology = RHI_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+        desc.vertex_layout.attribute_count = MESH_PIPELINE_SKINNED_ATTRIBUTES;
+        desc.vertex_layout.binding_count = U32_ONE;
+        desc.vertex_layout.attributes[MESH_PIPELINE_ATTR_POS] = (RhiVertexAttribute){MESH_PIPELINE_ATTR_POS, U32_ZERO, RHI_VERTEX_FORMAT_FLOAT3, offsetof(SkinnedVertex, position)};
+        desc.vertex_layout.attributes[MESH_PIPELINE_ATTR_NORM] = (RhiVertexAttribute){MESH_PIPELINE_ATTR_NORM, U32_ZERO, RHI_VERTEX_FORMAT_FLOAT3, offsetof(SkinnedVertex, normal)};
+        desc.vertex_layout.attributes[MESH_PIPELINE_ATTR_UV] = (RhiVertexAttribute){MESH_PIPELINE_ATTR_UV, U32_ZERO, RHI_VERTEX_FORMAT_FLOAT2, offsetof(SkinnedVertex, uv)};
+        desc.vertex_layout.attributes[MESH_PIPELINE_ATTR_JOINTS] = (RhiVertexAttribute){MESH_PIPELINE_ATTR_JOINTS, U32_ZERO, RHI_VERTEX_FORMAT_UBYTE4, offsetof(SkinnedVertex, joint_indices)};
+        desc.vertex_layout.attributes[MESH_PIPELINE_ATTR_WEIGHTS] = (RhiVertexAttribute){MESH_PIPELINE_ATTR_WEIGHTS, U32_ZERO, RHI_VERTEX_FORMAT_FLOAT4, offsetof(SkinnedVertex, joint_weights)};
+        desc.vertex_layout.bindings[INDEX_FIRST] = (RhiVertexBufferLayout){U32_ZERO, sizeof(SkinnedVertex), RHI_VERTEX_STEP_PER_VERTEX};
+        desc.rasterizer.cull_mode = RHI_CULL_MODE_NONE;
+        desc.rasterizer.fill_mode = RHI_FILL_MODE_SOLID;
+        desc.depth_stencil.depth_test_enable = true;
+        desc.depth_stencil.depth_write_enable = !overlay;
+        desc.depth_stencil.depth_compare_op = RHI_COMPARE_OP_LESS_OR_EQUAL;
+        desc.attachment_count = U32_ONE;
+        desc.blend_attachments[INDEX_FIRST].color_write_mask = RHI_COLOR_WRITE_MASK_ALL;
+        desc.blend_attachments[INDEX_FIRST].blend_enable = overlay;
         desc.blend_attachments[INDEX_FIRST].src_color_factor = RHI_BLEND_FACTOR_SRC_ALPHA;
         desc.blend_attachments[INDEX_FIRST].dst_color_factor = RHI_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
         desc.blend_attachments[INDEX_FIRST].src_alpha_factor = RHI_BLEND_FACTOR_ONE;

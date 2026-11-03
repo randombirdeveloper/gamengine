@@ -46,6 +46,10 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
             string_view_from_cstr(FPS_GPU_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_FRAGMENT_SHADER), &view->effect_pipeline);
     }
     if (status == ENGINE_RESULT_OK) {
+        status = mesh_pipeline_create_skinned(view->device, view->allocator, vfs,
+            string_view_from_cstr(FPS_GPU_SKINNED_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_SKINNED_FRAGMENT_SHADER), false, &view->skinned_pipeline);
+    }
+    if (status == ENGINE_RESULT_OK) {
         status = mesh_pipeline_create(view->device, view->allocator, vfs,
             string_view_from_cstr(FPS_GPU_HUD_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_HUD_FRAGMENT_SHADER), true, &view->hud_pipeline);
     }

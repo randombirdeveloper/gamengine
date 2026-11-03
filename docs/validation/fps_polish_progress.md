@@ -22,6 +22,7 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U14 | Dogrulandi | Malzemeye bagli oyuk izleri (fps_impact_pool, decal_pass), tangent basis olusumu, receiver-local saklama ve generation takibi, FIFO geri donusum, derinlik bias offseti ve opak dunya->decal->saydam efekt->viewmodel->UI pass sirasi baglandi; 332 test suite / 841 vaka gecti. |
 | U15 | Dogrulandi | Skeletal mesh, skeleton ve clip loader'lari (loader_skeleton, loader_skinned_mesh, loader_skeletal_clip); offline skeletal cooker (cook_fps_skeletal.py); arms ve zombie .skel/.smesh/.sclip varliklari ve manifest kayitlari baglandi; 335 test suite / 850 vaka gecti. |
 | U16 | Dogrulandi | CPU pose orneklemesi, lerp/slerp, parent global transform, inverse-bind palet hesabi, fixed-step marker saati ve crossfade gecisleri (skeleton_pose, clip_sampler, clip_events, animation_player); 339 test suite / 860 vaka gecti. |
+| U17 | Dogrulandi | GPU skinning baglantisi (skinned_mesh_pass, fps_skinned vert/frag shader, UBYTE4 vertex formati, 2304 byte push uniforms, skinned_mesh_gpu_upload); CPU skinning referans dogrulamasi; arms ve zombie render baglantisi; 340 test suite / 864 vaka gecti. |
 
 ## Başlangıç gözlemleri
 

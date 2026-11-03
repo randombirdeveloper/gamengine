@@ -37,6 +37,9 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/passes_3d/test_tracer_pass_defs.h
     tests/renderer/passes_3d/test_tracer_pass.h
     tests/renderer/passes_3d/test_tracer_pass.c
+    tests/renderer/passes_3d/test_skinned_mesh_pass_defs.h
+    tests/renderer/passes_3d/test_skinned_mesh_pass.h
+    tests/renderer/passes_3d/test_skinned_mesh_pass.c
     tests/game/test_fps_view_defs.h
     tests/game/test_fps_view.h
     tests/game/test_fps_view.c

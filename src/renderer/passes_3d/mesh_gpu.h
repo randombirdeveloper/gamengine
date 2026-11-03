@@ -4,6 +4,8 @@
 #include "assets/mesh_3d_types.h"
 #include "renderer/rhi/rhi_device.h"
 
+struct AssetSkinnedMesh;
+
 typedef struct MeshGpu {
     RhiBufferHandle vertices;
     RhiBufferHandle indices;
@@ -14,6 +16,7 @@ typedef struct MeshGpu {
 } MeshGpu;
 
 ENGINE_NODISCARD EngineResult mesh_gpu_upload(RhiDevice *device, const AssetMesh3D *source, MeshGpu *out_mesh);
+ENGINE_NODISCARD EngineResult skinned_mesh_gpu_upload(RhiDevice *device, const struct AssetSkinnedMesh *source, MeshGpu *out_mesh);
 EngineResult mesh_gpu_release(RhiDevice *device, MeshGpu *mesh);
 
 #endif

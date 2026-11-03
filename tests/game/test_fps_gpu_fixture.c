@@ -36,7 +36,8 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
         status = vfs_context_create(allocator, &fixture->vfs);
     }
     static const char *const shader_paths[] = {
-        TEST_GPU_SHADER_MESH_VERTEX, TEST_GPU_SHADER_MESH_FRAGMENT, TEST_GPU_SHADER_HUD_VERTEX, TEST_GPU_SHADER_HUD_FRAGMENT
+        TEST_GPU_SHADER_MESH_VERTEX, TEST_GPU_SHADER_MESH_FRAGMENT, TEST_GPU_SHADER_HUD_VERTEX, TEST_GPU_SHADER_HUD_FRAGMENT,
+        TEST_GPU_SHADER_SKINNED_VERTEX, TEST_GPU_SHADER_SKINNED_FRAGMENT
     };
     static const uint8_t shader[] = TEST_GPU_SHADER_BYTES;
     if (status == ENGINE_RESULT_OK) {

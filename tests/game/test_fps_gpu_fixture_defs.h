@@ -33,6 +33,8 @@
 #define TEST_GPU_SHADER_MESH_FRAGMENT "spirv/fps_mesh.frag.spv"
 #define TEST_GPU_SHADER_HUD_VERTEX "spirv/fps_hud.vert.spv"
 #define TEST_GPU_SHADER_HUD_FRAGMENT "spirv/fps_hud.frag.spv"
+#define TEST_GPU_SHADER_SKINNED_VERTEX "spirv/fps_skinned.vert.spv"
+#define TEST_GPU_SHADER_SKINNED_FRAGMENT "spirv/fps_skinned.frag.spv"
 #define TEST_GPU_SHADER_SCHEME "shaders"
 #define TEST_GPU_MODEL_ZOMBIE "models/monster_zombie.mesh3d"
 #define TEST_GPU_MODEL_AK47 "models/fps_ak47.mesh3d"

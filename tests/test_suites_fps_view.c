@@ -14,6 +14,7 @@
 #include "renderer/passes_3d/test_mesh_pipeline.h"
 #include "renderer/passes_3d/test_decal_pass.h"
 #include "renderer/passes_3d/test_tracer_pass.h"
+#include "renderer/passes_3d/test_skinned_mesh_pass.h"
 #include "game/test_fps_view.h"
 #include "game/test_fps_view_mesh.h"
 #include "game/test_fps_view_hud.h"
@@ -36,6 +37,7 @@ void test_suites_fps_view_register(TestRunner *runner)
     test_mesh_pipeline_register_suite(runner);
     test_decal_pass_register_suite(runner);
     test_tracer_pass_register_suite(runner);
+    test_skinned_mesh_pass_register_suite(runner);
     test_fps_view_register_suite(runner);
     test_fps_view_mesh_register_suite(runner);
     test_fps_view_hud_register_suite(runner);

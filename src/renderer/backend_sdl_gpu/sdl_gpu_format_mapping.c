@@ -63,6 +63,9 @@ EngineResult sdl_gpu_map_vertex_format(RhiVertexFormat format, SDL_GPUVertexElem
     case RHI_VERTEX_FORMAT_UBYTE4_NORM:
         *out_format = SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM;
         return ENGINE_RESULT_OK;
+    case RHI_VERTEX_FORMAT_UBYTE4:
+        *out_format = SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4;
+        return ENGINE_RESULT_OK;
     case RHI_VERTEX_FORMAT_SHORT2:
         *out_format = SDL_GPU_VERTEXELEMENTFORMAT_SHORT2;
         return ENGINE_RESULT_OK;
