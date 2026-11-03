@@ -1,4 +1,11 @@
 # Game Engine Project Memory Bank
+## FPS Feedback and Interaction Plan — 2026-11-03
+- User requested a comprehensive plan before implementation; runtime code and assets are unchanged. Plan-only verification: compliance 0 violations, Ninja Debug and full Debug CTest pass.
+- Main plan: [docs/plan/11_fps_feedback_interaction_polish.md](docs/plan/11_fps_feedback_interaction_polish.md); companion plans 11a combat/audio, 11b animation/NPC/interactions, 11c typography/UI, 11d validation/delivery.
+- Verified silent one-shot cause: fps_game_module_play_audio passes NULL out_voice through audio_engine_play_2d; audio_mixer_play rejects it and the result is ignored. All 15 WAVs exist as non-silent 44.1 kHz mono; configured output is 48 kHz.
+- GPU HUD omits enemy health rendering and passes false for hit marker. Doors disappear from shared solids when open; no hinge pose exists. Reload uses whole-viewmodel roll and static arms; skeletal animation loader/runtime is not yet present.
+- Planned work includes material impact decals with apparent recess, muzzle/tracer effects, weapon recoil/spread, pellet traces, training target, proper NPC visuals/health, skeletal knife/reload, hinged door/fridge hand contact, gurney interaction and Noto Sans GPU UI. These are planned, not delivered.
+- Existing data/scenes/editor_autosave.scene modification remains user-owned and must not be included in the plan commit.
 ## FPS Native Runtime Delivery — 2026-11-03
 - Implementation ledger and remaining acceptance work: [docs/plan/10_fps_runtime_delivery.md](docs/plan/10_fps_runtime_delivery.md). This milestone does not complete the full horror-game content plan.
 - FPS Game mode and standalone now use the same C17 module and SDL_GPU mesh renderer; the editor embeds a separately owned native process.
