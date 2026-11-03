@@ -18,6 +18,7 @@
 - U13: Muzzle flash, bullet tracer, and impact particle feedback (fps_muzzle_effects, tracer_pass), additive effects mesh pipeline, world-depth-tested non-writing rendering, and feedback event consumption pass. 330 suites, 831 cases, 607402 assertions.
 - U14: Material-aware persistent impact decals (fps_impact_pool, decal_pass), tangent basis generation, receiver-local storage, generation tracking, deterministic FIFO recycling, depth bias offset, and opaque world->decal->transparent effect->viewmodel->UI pass sequence pass. 332 suites, 841 cases, 607539 assertions.
 - U15: Skeletal mesh, skeleton, and clip asset loaders (loader_skeleton, loader_skinned_mesh, loader_skeletal_clip), offline skeletal cooker (cook_fps_skeletal.py), cooked fps_arms and fps_zombie .skel/.smesh/.sclip assets, and manifest registration pass. 335 suites, 850 cases, 607668 assertions.
+- U16: CPU pose sampling, lerp/slerp interpolation, parent hierarchy global transforms, inverse-bind palette computation, fixed-step marker collection, crossfading and animation player (skeleton_pose, clip_sampler, clip_events, animation_player) pass. 339 suites, 860 cases, 607796 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -51,7 +52,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 335 suites, 850 cases, 607,668 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 339 suites, 860 cases, 607,796 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

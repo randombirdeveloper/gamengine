@@ -1,0 +1,13 @@
+#ifndef TESTS_ANIMATION_TEST_SKELETON_POSE_DEFS_H
+#define TESTS_ANIMATION_TEST_SKELETON_POSE_DEFS_H
+
+#define TEST_SKELETON_POSE_SUITE "animation.skeleton_pose"
+#define TEST_SKELETON_POSE_CASE_NOMINAL "nominal_eval_and_leak"
+#define TEST_SKELETON_POSE_CASE_BLEND "blend_and_guards"
+#define TEST_SKELETON_POSE_CASE_SKINNING "skinning_triangle_reference"
+
+#define TEST_SKELETON_POSE_JOINTS 2U
+#define TEST_SKELETON_POSE_SOCKETS 1U
+#define TEST_SKELETON_POSE_TOLERANCE 0.001f
+
+#endif

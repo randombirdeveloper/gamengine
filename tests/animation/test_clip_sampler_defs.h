@@ -1,0 +1,11 @@
+#ifndef TESTS_ANIMATION_TEST_CLIP_SAMPLER_DEFS_H
+#define TESTS_ANIMATION_TEST_CLIP_SAMPLER_DEFS_H
+
+#define TEST_CLIP_SAMPLER_SUITE "animation.clip_sampler"
+#define TEST_CLIP_SAMPLER_CASE_INTERPOLATION "sample_track_interpolation"
+#define TEST_CLIP_SAMPLER_CASE_BOUNDS "clamp_bounds_and_guards"
+
+#define TEST_CLIP_SAMPLER_KEYFRAMES 2U
+#define TEST_CLIP_SAMPLER_TOLERANCE 0.001f
+
+#endif

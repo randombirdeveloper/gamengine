@@ -1,0 +1,12 @@
+#ifndef TESTS_ANIMATION_TEST_ANIMATION_PLAYER_DEFS_H
+#define TESTS_ANIMATION_TEST_ANIMATION_PLAYER_DEFS_H
+
+#define TEST_ANIMATION_PLAYER_SUITE "animation.animation_player"
+#define TEST_ANIMATION_PLAYER_CASE_PLAY "play_update_and_markers"
+#define TEST_ANIMATION_PLAYER_CASE_CROSSFADE "crossfade_transition"
+#define TEST_ANIMATION_PLAYER_CASE_SEEK "seek_without_events_and_guards"
+
+#define TEST_ANIMATION_PLAYER_JOINTS 1U
+#define TEST_ANIMATION_PLAYER_TOLERANCE 0.001f
+
+#endif

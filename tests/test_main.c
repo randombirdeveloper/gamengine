@@ -4,6 +4,7 @@
 #include "test_suites_foundation.h"
 #include "test_suites_game.h"
 #include "test_suites_gameplay.h"
+#include "test_suites_animation.h"
 #include "test_suites_host.h"
 #include "test_suites_project.h"
 #include "test_suites_script.h"
@@ -19,6 +20,7 @@ int main(int argc, char **argv)
     test_suites_foundation_register(&runner);
     test_suites_system_register(&runner);
     test_suites_world_render_register(&runner);
+    test_suites_animation_register(&runner);
     test_suites_game_register(&runner);
     test_suites_editor_register(&runner);
     test_suites_blueprint_register(&runner);
