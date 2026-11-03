@@ -25,6 +25,7 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U17 | Dogrulandi | GPU skinning baglantisi (skinned_mesh_pass, fps_skinned vert/frag shader, UBYTE4 vertex formati, 2304 byte push uniforms, skinned_mesh_gpu_upload); CPU skinning referans dogrulamasi; arms ve zombie render baglantisi; 340 test suite / 864 vaka gecti. |
 | U18 | Dogrulandi | NPC gorsel profilleri (zombie/crawler/tank body bounds, eye height, head anchor), animasyon state machine (idle/chase/attack/hit/death, tek-hasar penceresi, tek-skor olum korumasi) ve oda graph kapi waypoint/engelli takip nav hatti (fps_monster_visuals, fps_monster_animation, fps_monster_navigation); 343 test suite / 875 vaka gecti. |
 | U19 | Dogrulandi | Bicak tutusu ve temas tabanli yakin dovus hatti (fps_melee, fps_viewmodel_anim), idle/windup/active/recovery durum makinesi, supurulen bicak uc/kok temas sorgusu, AttackId ve bounded hit kumesi, temas aninda backstab ve LOS denetimi, pause/olum/slot degisiminde iptal; 345 test suite / 886 vaka gecti. |
+| U20 | Dogrulandi | Silah-ozgu reload durum makinesi ve cikarilabilir sarjor fizik havuzu (fps_reload_state, fps_magazine_props), bos sarjor/taktik reload/shotgun tup asamali dolumu, sarjorsuz ates engeli, sarjor dusurme fizik havuzu ve zemin carpisma tepkisi; 347 test suite / 896 vaka gecti. |
 
 ## Başlangıç gözlemleri
 

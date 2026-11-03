@@ -31,6 +31,12 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_viewmodel_anim_defs.h
     tests/game/test_fps_viewmodel_anim.h
     tests/game/test_fps_viewmodel_anim.c
+    tests/game/test_fps_magazine_props_defs.h
+    tests/game/test_fps_magazine_props.h
+    tests/game/test_fps_magazine_props.c
+    tests/game/test_fps_reload_state_defs.h
+    tests/game/test_fps_reload_state.h
+    tests/game/test_fps_reload_state.c
     tests/game/test_fps_weapon_defs.h
     tests/game/test_fps_weapon.h
     tests/game/test_fps_weapon.c

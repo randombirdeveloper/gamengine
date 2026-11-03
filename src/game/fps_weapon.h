@@ -4,8 +4,10 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
+#include "game/fps_magazine_props.h"
 #include "game/fps_melee.h"
 #include "game/fps_recoil.h"
+#include "game/fps_reload_state.h"
 #include "game/fps_viewmodel_anim.h"
 #include "game/fps_weapon_settings.h"
 #include "math/vec3.h"
@@ -18,6 +20,7 @@ typedef struct FpsWeaponSlot {
     float reload_timer;
     bool is_reloading;
     bool is_unlocked;
+    FpsReloadState reload;
 } FpsWeaponSlot;
 
 typedef struct FpsWeaponInventory {
@@ -28,6 +31,7 @@ typedef struct FpsWeaponInventory {
     FpsRecoilState recoil;
     FpsMeleeState melee;
     FpsViewmodelAnimState vm_anim;
+    FpsMagazinePool dropped_magazines;
 } FpsWeaponInventory;
 
 typedef struct FpsWeaponFireRequest {

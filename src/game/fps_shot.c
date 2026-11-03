@@ -148,7 +148,7 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     const FpsWeaponProfile *profile = &request->weapons->settings.weapons[request->weapons->active_slot];
     if (slot->is_reloading || slot->fire_timer > FPS_F32_ZERO) { return ENGINE_RESULT_OK; }
     bool knife = request->weapons->active_slot == FPS_WEAPON_KNIFE;
-    if (!knife && slot->current_mag == FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
+    if (!knife && (!slot->reload.has_magazine || slot->current_mag == FPS_U32_ZERO)) { return ENGINE_RESULT_OK; }
     if (out_result->pellet_capacity < profile->pellet_count || out_result->damage_capacity < request->monster_count) {
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }

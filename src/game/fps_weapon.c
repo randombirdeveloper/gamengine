@@ -20,10 +20,12 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
         slot->current_mag = settings->weapons[index].magazine_capacity;
         slot->reserve_ammo = settings->weapons[index].reserve_ammo;
         slot->is_unlocked = true;
+        engine_result_ignore(fps_reload_state_init(&slot->reload, index));
     }
     engine_result_ignore(fps_recoil_init(&initialized.recoil));
     engine_result_ignore(fps_melee_init(&initialized.melee));
     engine_result_ignore(fps_viewmodel_anim_init(&initialized.vm_anim));
+    engine_result_ignore(fps_magazine_pool_init(&initialized.dropped_magazines));
     *inventory = initialized;
     return ENGINE_RESULT_OK;
 }
@@ -44,6 +46,7 @@ EngineResult fps_weapon_switch_slot(
         return ENGINE_RESULT_OK;
     }
     engine_result_ignore(fps_melee_cancel(&inventory->melee));
+    engine_result_ignore(fps_reload_state_cancel(&inventory->slots[inventory->active_slot].reload));
     inventory->slots[inventory->active_slot].is_reloading = false;
     inventory->slots[inventory->active_slot].reload_timer = FPS_F32_ZERO;
     engine_result_ignore(fps_recoil_reset(&inventory->recoil));
@@ -68,7 +71,7 @@ EngineResult fps_weapon_fire(FpsWeaponInventory *inventory, const FpsWeaponFireR
     const FpsWeaponProfile *profile = &inventory->settings.weapons[inventory->active_slot];
     if (slot->is_reloading || slot->fire_timer > FPS_F32_ZERO) { return ENGINE_RESULT_OK; }
     bool knife = inventory->active_slot == FPS_WEAPON_KNIFE;
-    if (!knife && slot->current_mag == FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
+    if (!knife && (!slot->reload.has_magazine || slot->current_mag == FPS_U32_ZERO)) { return ENGINE_RESULT_OK; }
     slot->fire_timer = profile->fire_interval_seconds;
     out_result->fired = true;
     if (knife) {
@@ -112,14 +115,14 @@ EngineResult fps_weapon_reload(
         return ENGINE_RESULT_OK;
     }
 
-    slot->is_reloading = true;
-    slot->reload_timer = inventory->settings.weapons[inventory->active_slot].reload_seconds;
+    EngineResult status = fps_reload_state_start(&slot->reload, inventory->active_slot,
+        slot->current_mag, max_mag, slot->reserve_ammo, out_audio_event);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    slot->is_reloading = slot->reload.is_reloading;
+    slot->reload_timer = slot->reload.stage_duration;
     engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_RELOAD,
         inventory->active_slot, slot->reload_timer));
 
-    if (out_audio_event != NULL) {
-        *out_audio_event = FPS_AUDIO_EVENT_RELOAD;
-    }
     return ENGINE_RESULT_OK;
 }
 
@@ -131,6 +134,10 @@ EngineResult fps_weapon_cancel_attacks(
     }
     engine_result_ignore(fps_melee_cancel(&inventory->melee));
     engine_result_ignore(fps_viewmodel_anim_cancel(&inventory->vm_anim));
+    FpsWeaponSlot *slot = &inventory->slots[inventory->active_slot];
+    engine_result_ignore(fps_reload_state_cancel(&slot->reload));
+    slot->is_reloading = false;
+    slot->reload_timer = FPS_F32_ZERO;
     return ENGINE_RESULT_OK;
 }
 
@@ -142,6 +149,7 @@ EngineResult fps_weapon_update(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     engine_result_ignore(fps_viewmodel_anim_update(&inventory->vm_anim, delta_time));
+    engine_result_ignore(fps_magazine_pool_update(&inventory->dropped_magazines, delta_time, NULL));
     const FpsWeaponProfile *profile = &inventory->settings.weapons[inventory->active_slot];
     engine_result_ignore(fps_recoil_update(&inventory->recoil, profile, delta_time));
     inventory->recoil_kick = inventory->recoil.pitch_degrees;
@@ -151,17 +159,18 @@ EngineResult fps_weapon_update(
         if (slot->fire_timer > FPS_F32_ZERO) {
             slot->fire_timer = math_max_f32(FPS_F32_ZERO, slot->fire_timer - delta_time);
         }
-        if (slot->is_reloading) {
-            slot->reload_timer -= delta_time;
-            if (slot->reload_timer <= FPS_F32_ZERO) {
-                slot->is_reloading = false;
-                slot->reload_timer = FPS_F32_ZERO;
-                uint32_t max_mag = inventory->settings.weapons[idx].magazine_capacity;
-                if (slot->current_mag > max_mag) { return ENGINE_RESULT_ERR_CORRUPT_STATE; }
-                uint32_t needed = max_mag - slot->current_mag;
-                uint32_t added = (slot->reserve_ammo < needed) ? slot->reserve_ammo : needed;
-                slot->current_mag += added;
-                slot->reserve_ammo -= added;
+        if (slot->reload.is_reloading) {
+            uint32_t reload_audio = FPS_AUDIO_EVENT_NONE;
+            bool spawn_dropped_mag = false;
+            uint32_t max_mag = inventory->settings.weapons[idx].magazine_capacity;
+            engine_result_ignore(fps_reload_state_step(&slot->reload, delta_time,
+                &slot->current_mag, &slot->reserve_ammo, max_mag, &reload_audio, &spawn_dropped_mag));
+            slot->is_reloading = slot->reload.is_reloading;
+            slot->reload_timer = slot->reload.stage_duration;
+            if (spawn_dropped_mag) {
+                Vec3 spawn_pos = vec3_create(FPS_F32_ZERO, FPS_MAGAZINE_FLOOR_Y + FPS_F32_ONE, FPS_F32_ZERO);
+                Vec3 vel = vec3_create(FPS_F32_ZERO, -FPS_MAGAZINE_EJECT_SPEED, FPS_F32_ZERO);
+                engine_result_ignore(fps_magazine_pool_spawn(&inventory->dropped_magazines, idx, spawn_pos, vel));
             }
         }
     }
