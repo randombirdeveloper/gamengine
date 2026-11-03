@@ -30,3 +30,5 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 - Kaynak/lisans: `data/licenses` ve `data/manifests/fps_*_provenance.json`; özgün Blender dosyaları değiştirilmez.
 
 Performans baseline: [?? native GPU ko?usu](fps_polish_baseline_performance.json). Bu yaln?z spawn-rotation ?l??m?d?r.
+
+U03: B?y?k game lifecycle/bootstrap ve platform CMake kay?tlar? odakl? dosyalara ayr?ld?. Oynan?? input POD kontrat?, uzun API imzas?n? b?y?tmemek i?in bu yap?sal ad?mda haz?rland?; action/rebind ba?lamas? U04'te yap?lacak.

@@ -1,4 +1,5 @@
 #include "game/test_fps_hud_texts.h"
+#include "fixtures/fixture_fps_game.h"
 #include <string.h>
 #include "framework/test_assertions.h"
 #include "game/fps_hud_texts.h"
@@ -40,7 +41,7 @@ static void test_locales(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_hud_texts_refresh(i18n, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     FpsGameModule *module = NULL;
     GameModuleDesc desc = {0};
-    TEST_CHECK_OK(context, fps_game_module_create(context->allocator, NULL, NULL, &module));
+    TEST_CHECK_OK(context, fixture_fps_module_create(context->allocator, NULL, NULL, &module));
     fps_game_module_set_i18n(module, i18n);
     TEST_CHECK_OK(context, fps_game_module_get_desc(module, &desc));
     TEST_CHECK_OK(context, desc.vtable.init(desc.user_data));

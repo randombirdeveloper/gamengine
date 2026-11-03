@@ -1,9 +1,11 @@
 #include "test_suites_fps_combat.h"
+#include "game/test_fps_weapon_settings.h"
 #include "game/test_fps_combat.h"
 #include "game/test_fps_weapon.h"
 
 void test_suites_fps_combat_register(TestRunner *runner)
 {
+    test_fps_weapon_settings_register_suite(runner);
     test_fps_combat_register_suite(runner);
     test_fps_weapon_register_suite(runner);
 }

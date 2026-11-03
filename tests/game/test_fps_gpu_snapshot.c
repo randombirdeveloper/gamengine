@@ -1,4 +1,5 @@
 #include "game/test_fps_gpu_snapshot.h"
+#include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
 #include "debug/test_frame_snapshot_defs.h"
 #include "game/fps_gpu_snapshot.h"
@@ -19,7 +20,7 @@ static void test_snapshot(TestCaseContext *context)
     TEST_CHECK_OK(context, vfs_backend_mock_create(context->allocator, false, &backend));
     TEST_CHECK_OK(context, vfs_context_mount(&fixture.vfs, string_view_from_cstr(TEST_FRAME_SNAPSHOT_SCHEME), I32_ZERO,
         vfs_backend_mock_as_backend(backend), true));
-    TEST_CHECK_OK(context, fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
     TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
     StringView uri = string_view_from_cstr(TEST_FRAME_SNAPSHOT_URI);
     TEST_CHECK_OK(context, fps_gpu_snapshot_save(view, game, &fixture.vfs, uri, TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION));

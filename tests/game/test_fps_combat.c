@@ -1,4 +1,5 @@
 #include "game/test_fps_combat.h"
+#include "fixtures/fixture_fps_game.h"
 #include <math.h>
 #include "framework/test_assertions.h"
 #include "game/fps_combat.h"
@@ -7,7 +8,7 @@
 static void test_aim_occlusion(TestCaseContext *context)
 {
     FpsGame *game = NULL;
-    TEST_CHECK_OK(context, fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
     game->monster_count = FPS_U32_TWO;
     Vec3 target = game->player.position;
     target.z += TEST_COMBAT_TARGET_DISTANCE;
@@ -40,7 +41,7 @@ static void test_invalid_trace(TestCaseContext *context)
 {
     FpsCombatHit hit = {0};
     FpsGame *game = NULL;
-    TEST_CHECK_OK(context, fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
     TEST_CHECK_RESULT(context, fps_combat_trace(NULL, &hit), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_combat_trace(game, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     game->player.pitch_degrees = NAN;

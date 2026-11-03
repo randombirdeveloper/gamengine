@@ -1,4 +1,5 @@
 #include "game/test_fps_level_settings.h"
+#include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
 #include "game/fps_game.h"
 #include "game/fps_hospital_geometry.h"
@@ -29,7 +30,7 @@ static void test_layout(TestCaseContext *context)
         hospital.doors[door].is_open = true;
     }
     FpsGame *game = NULL;
-    TEST_CHECK_OK(context, fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
     game->level_hospital = hospital;
     game->has_level_hospital = true;
     TEST_CHECK_OK(context, fps_game_restart(game));
@@ -51,8 +52,7 @@ static void test_layout(TestCaseContext *context)
         TEST_CHECK_OK(context, fps_hospital_get_room_by_position(&hospital, game->monsters[index].patrol_origin, &room));
         if (room != FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE) { game->monsters[index].is_active = false; }
     }
-    TEST_CHECK_OK(context, fps_game_update(game, FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO,
-        false, false, false, false, FPS_WEAPON_AK47, MATH_EPSILON_F32));
+    TEST_CHECK_OK(context, fps_game_update(game, &(FpsGameInput){.move_forward = FPS_F32_ZERO, .move_strafe = FPS_F32_ZERO, .look_yaw_degrees = FPS_F32_ZERO, .look_pitch_degrees = FPS_F32_ZERO, .sprint = false, .jump = false, .fire = false, .reload = false, .switch_slot = FPS_WEAPON_AK47}, MATH_EPSILON_F32));
     TEST_CHECK_FALSE(context, game->hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked);
     TEST_CHECK_OK(context, fps_game_destroy(game));
     test_fps_gpu_fixture_cleanup(&fixture);

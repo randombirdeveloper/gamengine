@@ -1,0 +1,66 @@
+#include "game/fps_game_module_bootstrap.h"
+#include "game/fps_audio_playback.h"
+#include "game/fps_game_module_types.h"
+#include "game/fps_level_settings.h"
+
+static EngineResult create_world(FpsGameModule *mod)
+{
+    EngineResult r = ENGINE_RESULT_OK;
+    if (mod->vfs != NULL) {
+        r = fps_weapon_settings_load(mod->allocator, mod->vfs, &mod->weapon_settings);
+        if (r != ENGINE_RESULT_OK) { return r; }
+        mod->has_weapon_settings = true;
+    }
+    if (!mod->has_weapon_settings) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
+    r = fps_game_create(mod->allocator, &mod->weapon_settings, &mod->game);
+    if (r != ENGINE_RESULT_OK) {
+        engine_result_ignore(fps_game_destroy(mod->game));
+        mod->game = NULL;
+        return r;
+    }
+    if (mod->vfs != NULL) {
+        r = fps_level_settings_load(mod->allocator, mod->vfs, &mod->game->level_hospital);
+        if (r != ENGINE_RESULT_OK) { return r; }
+        mod->game->has_level_hospital = true;
+        r = fps_game_restart(mod->game);
+        if (r != ENGINE_RESULT_OK) { return r; }
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_game_module_bootstrap(FpsGameModule *mod)
+{
+    if (mod == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    EngineResult world_status = mod->game == NULL ? create_world(mod) : ENGINE_RESULT_OK;
+    if (world_status != ENGINE_RESULT_OK) { return world_status; }
+    if (mod->view == NULL && (mod->window == NULL || mod->window->render_device == NULL)) {
+        uint32_t w = (mod->window != NULL && mod->window->config.width > U32_ZERO) ? mod->window->config.width : FPS_VIEW_DEFAULT_WIDTH;
+        uint32_t h = (mod->window != NULL && mod->window->config.height > U32_ZERO) ? mod->window->config.height : FPS_VIEW_DEFAULT_HEIGHT;
+        EngineResult r = fps_view_create(mod->allocator, w, h, &mod->view);
+        if (r != ENGINE_RESULT_OK) {
+            engine_result_ignore(fps_game_destroy(mod->game));
+            mod->game = NULL;
+            return r;
+        }
+    }
+    if (mod->i18n != NULL) {
+        EngineResult status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    } else if (mod->window != NULL && mod->window->render_device != NULL) {
+        return ENGINE_RESULT_ERR_I18N_LOCALE_NOT_LOADED;
+    }
+    if (mod->window != NULL && mod->window->render_device != NULL && mod->vfs != NULL) {
+        EngineResult status = fps_gpu_view_create(mod->allocator, mod->window->render_device, mod->vfs, &mod->gpu_view);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    } else if (mod->view != NULL && mod->vfs != NULL) {
+        fps_view_load_assets(mod->view, mod->vfs);
+    }
+    fps_gpu_view_set_hud_texts(mod->gpu_view, &mod->hud_texts);
+    fps_view_set_hud_texts(mod->view, &mod->hud_texts);
+    EngineResult audio_status = fps_audio_playback_load(mod);
+    if (audio_status != ENGINE_RESULT_OK) { return audio_status; }
+    mod->is_initialized = true;
+    mod->render_alpha = FPS_F32_ONE;
+    mod->has_previous_state = false;
+    return ENGINE_RESULT_OK;
+}

@@ -5,6 +5,7 @@
 #include "core/engine_result.h"
 #include "game/fps_audio.h"
 #include "game/fps_defs.h"
+#include "game/fps_game_input_types.h"
 #include "game/fps_equipment.h"
 #include "game/fps_hospital.h"
 #include "game/fps_monster.h"
@@ -34,6 +35,7 @@ typedef struct FpsGame {
 
 ENGINE_NODISCARD EngineResult fps_game_create(
     Allocator *allocator,
+    const FpsWeaponSettings *settings,
     FpsGame **out_game);
 
 ENGINE_NODISCARD EngineResult fps_game_destroy(
@@ -47,15 +49,7 @@ ENGINE_NODISCARD EngineResult fps_game_spawn_monsters(
 
 ENGINE_NODISCARD EngineResult fps_game_update(
     FpsGame *game,
-    float move_fwd,
-    float move_str,
-    float look_yaw,
-    float look_pitch,
-    bool sprint,
-    bool jump,
-    bool fire,
-    bool reload,
-    uint32_t switch_slot,
+    const FpsGameInput *input,
     float delta_time);
 
 ENGINE_NODISCARD EngineResult fps_game_poll_audio_events(

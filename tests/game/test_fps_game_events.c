@@ -1,4 +1,5 @@
 #include "game/test_fps_game_events.h"
+#include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
 #include "game/fps_game_events.h"
 #include "game/test_fps_gpu_fixture_defs.h"
@@ -8,7 +9,7 @@ static void test_events(TestCaseContext *context)
 {
     FpsGameModule *module = NULL;
     GameModuleDesc desc = {0};
-    TEST_CHECK_OK(context, fps_game_module_create(context->allocator, NULL, NULL, &module));
+    TEST_CHECK_OK(context, fixture_fps_module_create(context->allocator, NULL, NULL, &module));
     TEST_CHECK_OK(context, fps_game_module_get_desc(module, &desc));
     TEST_CHECK_OK(context, desc.vtable.init(desc.user_data));
     FpsGame *game = fps_game_module_get_game(module);

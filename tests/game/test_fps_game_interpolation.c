@@ -1,4 +1,5 @@
 #include "game/test_fps_game_interpolation.h"
+#include "fixtures/fixture_fps_game.h"
 #include <math.h>
 #include "framework/test_assertions.h"
 #include "game/fps_game_interpolation.h"
@@ -8,7 +9,7 @@
 static void test_interpolation(TestCaseContext *context)
 {
     FpsGame *current = NULL;
-    TEST_CHECK_OK(context, fps_game_create(context->allocator, &current));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &current));
     FpsGame previous = *current;
     FpsGame rendered = {0};
     previous.player.yaw_degrees = TEST_FPS_INTERPOLATION_PREVIOUS_YAW;

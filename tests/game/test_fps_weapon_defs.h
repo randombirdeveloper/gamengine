@@ -8,4 +8,7 @@
 #define TEST_CASE_FPS_WEAPON_RELOAD "reload_cycle"
 #define TEST_CASE_FPS_WEAPON_INVALID "invalid_guards"
 
+#define TEST_FPS_WEAPON_DISTANCE (10.0F)
+#define TEST_FPS_KNIFE_DISTANCE (1.5F)
+
 #endif

@@ -1,4 +1,5 @@
 #include "game/test_fps_game_module.h"
+#include "fixtures/fixture_fps_game.h"
 #include "core/core_defs.h"
 #include "fixtures/fixture_memory.h"
 #include "framework/test_assertions.h"
@@ -10,7 +11,7 @@ static EngineResult mod_oom_operation(Allocator *allocator, void *user_data)
 {
     (void)user_data;
     FpsGameModule *mod = NULL;
-    EngineResult status = fps_game_module_create(allocator, NULL, NULL, &mod);
+    EngineResult status = fixture_fps_module_create(allocator, NULL, NULL, &mod);
     if (status == ENGINE_RESULT_OK) {
         status = fps_game_module_destroy(mod);
     }
@@ -20,7 +21,7 @@ static EngineResult mod_oom_operation(Allocator *allocator, void *user_data)
 static void test_fps_mod_lifecycle_case(TestCaseContext *ctx)
 {
     FpsGameModule *mod = NULL;
-    TEST_CHECK_OK(ctx, fps_game_module_create(ctx->allocator, NULL, NULL, &mod));
+    TEST_CHECK_OK(ctx, fixture_fps_module_create(ctx->allocator, NULL, NULL, &mod));
     TEST_CHECK_NOT_NULL(ctx, mod);
 
     GameModuleDesc desc = {0};
@@ -62,8 +63,8 @@ static void test_fps_mod_guards_case(TestCaseContext *ctx)
 {
     FpsGameModule *mod = NULL;
     GameModuleDesc desc = {0};
-    TEST_CHECK_RESULT(ctx, fps_game_module_create(NULL, NULL, NULL, &mod), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_game_module_create(ctx->allocator, NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fixture_fps_module_create(NULL, NULL, NULL, &mod), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fixture_fps_module_create(ctx->allocator, NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_module_destroy(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_module_get_desc(NULL, &desc), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_module_get_desc(mod, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

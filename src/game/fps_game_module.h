@@ -16,6 +16,7 @@
 typedef struct FpsGameModule FpsGameModule;
 typedef struct I18nContext I18nContext;
 void fps_game_module_set_i18n(FpsGameModule *mod, I18nContext *i18n);
+ENGINE_NODISCARD EngineResult fps_game_module_set_weapon_settings(FpsGameModule *module, const FpsWeaponSettings *settings);
 
 ENGINE_NODISCARD EngineResult fps_game_module_set_audio(
     FpsGameModule *mod,

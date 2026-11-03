@@ -1,0 +1,9 @@
+#ifndef TESTS_GAME_TEST_FPS_GAME_LIFECYCLE_DEFS_H
+#define TESTS_GAME_TEST_FPS_GAME_LIFECYCLE_DEFS_H
+
+#define TEST_FPS_LIFECYCLE_SUITE "fps_game_lifecycle"
+#define TEST_FPS_LIFECYCLE_CASE "explicit_settings_and_restart_preservation"
+#define TEST_FPS_BOOTSTRAP_SUITE "fps_game_module_bootstrap"
+#define TEST_FPS_BOOTSTRAP_CASE "explicit_headless_settings_and_init_failure"
+
+#endif

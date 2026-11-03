@@ -24,4 +24,8 @@
 #define FPS_VOL_QUIET ((float)0.35f)
 #define FPS_VOL_SUBTLE ((float)0.18f)
 
+#define FPS_AUDIO_MANIFEST_URI "@manifests://fps_audio.manifest"
+#define FPS_AUDIO_ASSET_KEYS {"fps_audio_ambience", "fps_audio_rifle", "fps_audio_pistol", "fps_audio_smg", "fps_audio_slash", "fps_audio_knife_hit", "fps_audio_step_walk", "fps_audio_step_sneak", "fps_audio_crouch", "fps_audio_prone", "fps_audio_growl", "fps_audio_attack", "fps_audio_hurt", "fps_audio_reload", "fps_audio_equip"}
+#define FPS_AUDIO_GAIN_KEYS {"asset.fps_audio_ambience.gain", "asset.fps_audio_rifle.gain", "asset.fps_audio_pistol.gain", "asset.fps_audio_smg.gain", "asset.fps_audio_slash.gain", "asset.fps_audio_knife_hit.gain", "asset.fps_audio_step_walk.gain", "asset.fps_audio_step_sneak.gain", "asset.fps_audio_crouch.gain", "asset.fps_audio_prone.gain", "asset.fps_audio_growl.gain", "asset.fps_audio_attack.gain", "asset.fps_audio_hurt.gain", "asset.fps_audio_reload.gain", "asset.fps_audio_equip.gain"}
+
 #endif

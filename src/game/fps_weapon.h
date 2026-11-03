@@ -5,6 +5,7 @@
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
 #include "math/vec3.h"
+#include "game/fps_weapon_settings.h"
 
 typedef struct FpsWeaponSlot {
     uint32_t weapon_type;
@@ -17,13 +18,26 @@ typedef struct FpsWeaponSlot {
 } FpsWeaponSlot;
 
 typedef struct FpsWeaponInventory {
+    FpsWeaponSettings settings;
     FpsWeaponSlot slots[FPS_WEAPON_COUNT];
     uint32_t active_slot;
     float recoil_kick;
 } FpsWeaponInventory;
 
+typedef struct FpsWeaponFireRequest {
+    float target_distance;
+    bool is_behind_target;
+} FpsWeaponFireRequest;
+
+typedef struct FpsWeaponFireResult {
+    uint32_t damage;
+    uint32_t audio_event;
+    bool is_backstab;
+    bool fired;
+} FpsWeaponFireResult;
+
 ENGINE_NODISCARD EngineResult fps_weapon_inventory_init(
-    FpsWeaponInventory *inventory);
+    FpsWeaponInventory *inventory, const FpsWeaponSettings *settings);
 
 ENGINE_NODISCARD EngineResult fps_weapon_switch_slot(
     FpsWeaponInventory *inventory,
@@ -32,11 +46,8 @@ ENGINE_NODISCARD EngineResult fps_weapon_switch_slot(
 
 ENGINE_NODISCARD EngineResult fps_weapon_fire(
     FpsWeaponInventory *inventory,
-    float target_distance,
-    bool is_behind_target,
-    uint32_t *out_damage,
-    uint32_t *out_audio_event,
-    bool *out_is_backstab);
+    const FpsWeaponFireRequest *request,
+    FpsWeaponFireResult *out_result);
 
 ENGINE_NODISCARD EngineResult fps_weapon_reload(
     FpsWeaponInventory *inventory,

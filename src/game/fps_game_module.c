@@ -1,4 +1,5 @@
 #include "game/fps_game_module.h"
+#include "game/fps_game_module_bootstrap.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_game_events.h"
 #include "game/fps_level_settings.h"
@@ -13,57 +14,13 @@ void fps_game_module_set_i18n(FpsGameModule *mod, I18nContext *i18n)
     if (mod != NULL) { mod->i18n = i18n; }
 }
 
+static void fps_mod_shutdown_cb(void *user_data);
+
 static EngineResult fps_mod_init_cb(void *user_data)
 {
-    FpsGameModule *mod = (FpsGameModule *)user_data;
-    if (mod == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    if (mod->game == NULL) {
-        EngineResult r = fps_game_create(mod->allocator, &mod->game);
-        if (r != ENGINE_RESULT_OK) {
-            engine_result_ignore(fps_game_destroy(mod->game));
-            mod->game = NULL;
-            return r;
-        }
-        if (mod->vfs != NULL) {
-            r = fps_level_settings_load(mod->allocator, mod->vfs, &mod->game->level_hospital);
-            if (r != ENGINE_RESULT_OK) { return r; }
-            mod->game->has_level_hospital = true;
-            r = fps_game_restart(mod->game);
-            if (r != ENGINE_RESULT_OK) { return r; }
-        }
-    }
-    if (mod->view == NULL && (mod->window == NULL || mod->window->render_device == NULL)) {
-        uint32_t w = (mod->window != NULL && mod->window->config.width > U32_ZERO) ? mod->window->config.width : FPS_VIEW_DEFAULT_WIDTH;
-        uint32_t h = (mod->window != NULL && mod->window->config.height > U32_ZERO) ? mod->window->config.height : FPS_VIEW_DEFAULT_HEIGHT;
-        EngineResult r = fps_view_create(mod->allocator, w, h, &mod->view);
-        if (r != ENGINE_RESULT_OK) {
-            engine_result_ignore(fps_game_destroy(mod->game));
-            mod->game = NULL;
-            return r;
-        }
-    }
-    if (mod->i18n != NULL) {
-        EngineResult status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts);
-        if (status != ENGINE_RESULT_OK) { return status; }
-    } else if (mod->window != NULL && mod->window->render_device != NULL) {
-        return ENGINE_RESULT_ERR_I18N_LOCALE_NOT_LOADED;
-    }
-    if (mod->window != NULL && mod->window->render_device != NULL && mod->vfs != NULL) {
-        EngineResult status = fps_gpu_view_create(mod->allocator, mod->window->render_device, mod->vfs, &mod->gpu_view);
-        if (status != ENGINE_RESULT_OK) { return status; }
-    } else if (mod->view != NULL && mod->vfs != NULL) {
-        fps_view_load_assets(mod->view, mod->vfs);
-    }
-    fps_gpu_view_set_hud_texts(mod->gpu_view, &mod->hud_texts);
-    fps_view_set_hud_texts(mod->view, &mod->hud_texts);
-    EngineResult audio_status = fps_audio_playback_load(mod);
-    if (audio_status != ENGINE_RESULT_OK) { return audio_status; }
-    mod->is_initialized = true;
-    mod->render_alpha = FPS_F32_ONE;
-    mod->has_previous_state = false;
-    return ENGINE_RESULT_OK;
+    EngineResult status = fps_game_module_bootstrap(user_data);
+    if (status != ENGINE_RESULT_OK) { fps_mod_shutdown_cb(user_data); }
+    return status;
 }
 
 static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
@@ -114,7 +71,7 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
 
     mod->previous_game = *mod->game;
     mod->has_previous_state = true;
-    EngineResult r = fps_game_update(mod->game, fwd, str, yaw_delta, pitch_delta, sprint, jump, fire, reload, switch_slot, delta_time);
+    EngineResult r = fps_game_update(mod->game, &(FpsGameInput){.move_forward = fwd, .move_strafe = str, .look_yaw_degrees = yaw_delta, .look_pitch_degrees = pitch_delta, .sprint = sprint, .jump = jump, .fire = fire, .reload = reload, .switch_slot = switch_slot}, delta_time);
     if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, mod->game, delta_time); }
     if (mod->audio_engine != NULL) {
         uint32_t audio_events[FPS_AUDIO_EVENT_COUNT];
@@ -227,3 +184,14 @@ EngineResult fps_game_module_get_desc(
 
 FpsGame *fps_game_module_get_game(FpsGameModule *mod) { return (mod != NULL) ? mod->game : NULL; }
 FpsView *fps_game_module_get_view(FpsGameModule *mod) { return (mod != NULL) ? mod->view : NULL; }
+
+EngineResult fps_game_module_set_weapon_settings(FpsGameModule *module, const FpsWeaponSettings *settings)
+{
+    if (module == NULL || module->game != NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    EngineResult status = fps_weapon_settings_validate(settings);
+    if (status == ENGINE_RESULT_OK) {
+        module->weapon_settings = *settings;
+        module->has_weapon_settings = true;
+    }
+    return status;
+}

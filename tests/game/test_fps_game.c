@@ -1,4 +1,5 @@
 #include "game/test_fps_game.h"
+#include "fixtures/fixture_fps_game.h"
 #include <stddef.h>
 #include <math.h>
 #include "framework/test_assertions.h"
@@ -13,7 +14,7 @@ static void test_fps_game_lifecycle_case(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &allocator));
 
     FpsGame *game = NULL;
-    TEST_CHECK_OK(ctx, fps_game_create(allocator, &game));
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(allocator, &game));
     TEST_CHECK_NOT_NULL(ctx, game);
     TEST_CHECK_TRUE(ctx, game->monster_count > 0U);
     TEST_CHECK_FALSE(ctx, game->is_game_over);
@@ -26,12 +27,12 @@ static void test_fps_game_lifecycle_case(TestCaseContext *ctx)
 static void test_fps_game_loop_case(TestCaseContext *ctx)
 {
     FpsGame *game = NULL;
-    TEST_CHECK_OK(ctx, fps_game_create(ctx->allocator, &game));
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
 
-    TEST_CHECK_OK(ctx, fps_game_update(game, 1.0f, 0.0f, 0.0f, 0.0f, false, false, false, false, 0U, 0.016f));
+    TEST_CHECK_OK(ctx, fps_game_update(game, &(FpsGameInput){.move_forward = FPS_F32_ONE, .move_strafe = FPS_F32_ZERO, .look_yaw_degrees = FPS_F32_ZERO, .look_pitch_degrees = FPS_F32_ZERO, .sprint = false, .jump = false, .fire = false, .reload = false, .switch_slot = FPS_WEAPON_AK47}, 0.016f));
     TEST_CHECK_TRUE(ctx, game->player.is_moving);
 
-    TEST_CHECK_OK(ctx, fps_game_update(game, 0.0f, 0.0f, 0.0f, 0.0f, false, false, true, false, 0U, 0.016f));
+    TEST_CHECK_OK(ctx, fps_game_update(game, &(FpsGameInput){.move_forward = FPS_F32_ZERO, .move_strafe = FPS_F32_ZERO, .look_yaw_degrees = FPS_F32_ZERO, .look_pitch_degrees = FPS_F32_ZERO, .sprint = false, .jump = false, .fire = true, .reload = false, .switch_slot = FPS_WEAPON_AK47}, 0.016f));
     TEST_CHECK_TRUE(ctx, game->weapons.slots[FPS_WEAPON_AK47].current_mag < FPS_AK47_MAG_CAP);
 
     TEST_CHECK_OK(ctx, fps_game_restart(game));
@@ -44,9 +45,9 @@ static void test_fps_game_loop_case(TestCaseContext *ctx)
 static void test_fps_game_audio_poll_case(TestCaseContext *ctx)
 {
     FpsGame *game = NULL;
-    TEST_CHECK_OK(ctx, fps_game_create(ctx->allocator, &game));
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
 
-    TEST_CHECK_OK(ctx, fps_game_update(game, 0.0f, 0.0f, 0.0f, 0.0f, false, false, true, false, 0U, 0.016f));
+    TEST_CHECK_OK(ctx, fps_game_update(game, &(FpsGameInput){.move_forward = FPS_F32_ZERO, .move_strafe = FPS_F32_ZERO, .look_yaw_degrees = FPS_F32_ZERO, .look_pitch_degrees = FPS_F32_ZERO, .sprint = false, .jump = false, .fire = true, .reload = false, .switch_slot = FPS_WEAPON_AK47}, 0.016f));
 
     uint32_t events[FPS_AUDIO_EVENT_COUNT] = {0};
     size_t count = 0U;
@@ -61,15 +62,14 @@ static void test_fps_game_invalid_case(TestCaseContext *ctx)
     FpsGame *game = NULL;
     uint32_t events[4] = {0};
     size_t count = 0U;
-    TEST_CHECK_RESULT(ctx, fps_game_create(NULL, &game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_game_create(ctx->allocator, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fixture_fps_game_create(NULL, &game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fixture_fps_game_create(ctx->allocator, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_destroy(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_restart(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_game_update(NULL, 0.0f, 0.0f, 0.0f, 0.0f, false, false, false, false, 0U, 0.016f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_game_update(NULL, &(FpsGameInput){.move_forward = FPS_F32_ZERO, .move_strafe = FPS_F32_ZERO, .look_yaw_degrees = FPS_F32_ZERO, .look_pitch_degrees = FPS_F32_ZERO, .sprint = false, .jump = false, .fire = false, .reload = false, .switch_slot = FPS_WEAPON_AK47}, 0.016f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_game_poll_audio_events(NULL, events, 4U, &count), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_OK(ctx, fps_game_create(ctx->allocator, &game));
-    TEST_CHECK_RESULT(ctx, fps_game_update(game, NAN, FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO,
-        false, false, false, false, FPS_WEAPON_AK47, FPS_F32_HALF), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
+    TEST_CHECK_RESULT(ctx, fps_game_update(game, &(FpsGameInput){.move_forward = NAN, .move_strafe = FPS_F32_ZERO, .look_yaw_degrees = FPS_F32_ZERO, .look_pitch_degrees = FPS_F32_ZERO, .sprint = false, .jump = false, .fire = false, .reload = false, .switch_slot = FPS_WEAPON_AK47}, FPS_F32_HALF), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     uint32_t previous_count = game->monster_count;
     game->hospital.rooms[FPS_U32_ONE].monster_spawn_count = FPS_MONSTER_MAX_COUNT;
     TEST_CHECK_RESULT(ctx, fps_game_spawn_monsters(game), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);

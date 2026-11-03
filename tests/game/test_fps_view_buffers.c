@@ -1,4 +1,5 @@
 #include "game/test_fps_view_buffers.h"
+#include "fixtures/fixture_fps_game.h"
 #include <math.h>
 #include "core/core_defs.h"
 #include "fixtures/fixture_memory.h"
@@ -21,7 +22,7 @@ static void test_small_view(TestCaseContext *context)
     FpsView *view = NULL;
     FpsGame *game = NULL;
     TEST_CHECK_OK(context, fps_view_create(context->allocator, U32_ONE, U32_ONE, &view));
-    TEST_CHECK_OK(context, fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
     TEST_CHECK_OK(context, fps_view_update(view, game, FPS_F32_ONE));
     TEST_CHECK_OK(context, fps_view_render(view, game, NULL, FPS_F32_ZERO));
     TEST_CHECK_OK(context, fps_view_resize(view, U32_TWO, U32_TWO));

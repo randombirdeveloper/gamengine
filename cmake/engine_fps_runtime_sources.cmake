@@ -1,4 +1,8 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_game_lifecycle.h
+    src/game/fps_game_lifecycle.c
+    src/game/fps_game_module_bootstrap.h
+    src/game/fps_game_module_bootstrap.c
     src/game/fps_audio_playback.h
     src/game/fps_audio_playback.c
     src/game/fps_game_interpolation.h

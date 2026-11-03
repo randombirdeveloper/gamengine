@@ -1,0 +1,102 @@
+#include "game/fps_game_lifecycle.h"
+#include <math.h>
+#include "core/core_defs.h"
+#include "game/fps_game_defs.h"
+#include "game/fps_hospital_geometry.h"
+#include "math/scalar_ops.h"
+#include "memory/memory_defs.h"
+
+EngineResult fps_game_create(Allocator *allocator, const FpsWeaponSettings *settings, FpsGame **out_game)
+{
+    if (allocator == NULL || out_game == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_game = NULL;
+    EngineResult validation = fps_weapon_settings_validate(settings);
+    if (validation != ENGINE_RESULT_OK) { return validation; }
+    FpsGame *game = NULL;
+    EngineResult res = allocator_alloc_zeroed(allocator, sizeof(FpsGame), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&game);
+    if (res != ENGINE_RESULT_OK) {
+        return res;
+    }
+    game->allocator = allocator;
+    game->weapons.settings = *settings;
+    res = fps_game_restart(game);
+    if (res != ENGINE_RESULT_OK) {
+        engine_result_ignore(fps_game_destroy(game));
+        return res;
+    }
+    *out_game = game;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_game_destroy(FpsGame *game)
+{
+    if (game == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    Allocator *allocator = game->allocator;
+    return allocator_free(allocator, game, sizeof(FpsGame));
+}
+
+EngineResult fps_game_restart(FpsGame *game)
+{
+    if (game == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    game->monster_count = FPS_U32_ZERO;
+    game->kill_count = FPS_U32_ZERO;
+    game->score = FPS_U32_ZERO;
+    game->elapsed_seconds = FPS_F32_ZERO;
+    game->is_game_over = false;
+    game->is_victory = false;
+    game->is_paused = false;
+    game->queued_audio_count = FPS_SZ_ZERO;
+
+    if (game->has_level_hospital) { game->hospital = game->level_hospital; }
+    else { engine_result_ignore(fps_hospital_init(&game->hospital)); }
+    Vec3 spawn_pos = {0};
+    engine_result_ignore(fps_hospital_get_spawn_position(&game->hospital, &spawn_pos));
+    engine_result_ignore(fps_player_init(&game->player, spawn_pos));
+    engine_result_ignore(fps_weapon_inventory_init(&game->weapons, &game->weapons.settings));
+    engine_result_ignore(fps_equipment_init(&game->equipment));
+    return fps_game_spawn_monsters(game);
+}
+
+EngineResult fps_game_spawn_monsters(FpsGame *game)
+{
+    if (game == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    uint32_t total = FPS_U32_ZERO;
+    for (uint32_t room = FPS_U32_ONE; room < FPS_HOSPITAL_ROOM_COUNT; room += FPS_U32_ONE) {
+        if (game->hospital.rooms[room].monster_spawn_count > FPS_MONSTER_MAX_COUNT - total) {
+            return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+        }
+        total += game->hospital.rooms[room].monster_spawn_count;
+    }
+    game->monster_count = FPS_U32_ZERO;
+    for (uint32_t r = FPS_U32_ONE; r < FPS_HOSPITAL_ROOM_COUNT; r += FPS_U32_ONE) {
+        const FpsHospitalRoom *room = &game->hospital.rooms[r];
+        uint32_t to_spawn = room->monster_spawn_count;
+        if (to_spawn == FPS_U32_ZERO) { continue; }
+        uint32_t columns = (uint32_t)ceilf(sqrtf((float)to_spawn));
+        uint32_t rows = (to_spawn + columns - FPS_U32_ONE) / columns;
+        float spacing_x = math_min_f32(FPS_SPAWN_OFFSET_X, room->extents.x * FPS_F32_TWO / (float)(columns + FPS_U32_ONE));
+        float spacing_z = math_min_f32(FPS_SPAWN_OFFSET_Z * FPS_F32_TWO, room->extents.z * FPS_F32_TWO / (float)(rows + FPS_U32_ONE));
+        for (uint32_t m = FPS_U32_ZERO; m < to_spawn && game->monster_count < FPS_MONSTER_MAX_COUNT; m += FPS_U32_ONE) {
+            uint32_t idx = game->monster_count;
+            Vec3 pos = room->center;
+            pos.x += ((float)(m % columns) - (float)(columns - FPS_U32_ONE) * FPS_F32_HALF) * spacing_x;
+            pos.z += ((float)(m / columns) - (float)(rows - FPS_U32_ONE) * FPS_F32_HALF) * spacing_z;
+            EngineResult status = fps_hospital_check_wall_collision(&game->hospital, pos, FPS_F32_HALF, &pos);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            uint32_t kind = (r == FPS_U32_FOUR || r == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE)) ?
+                FPS_MONSTER_TANK : ((m % FPS_U32_TWO == FPS_U32_ONE) ? FPS_MONSTER_CRAWLER : FPS_MONSTER_ZOMBIE);
+            status = fps_monster_init(&game->monsters[idx], kind, pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            game->monster_count += FPS_U32_ONE;
+        }
+    }
+    return ENGINE_RESULT_OK;
+}

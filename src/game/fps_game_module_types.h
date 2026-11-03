@@ -3,6 +3,7 @@
 #include "game/fps_game_module.h"
 #include "game/fps_gpu_view.h"
 #include "assets/loader_audio_wav.h"
+#include "audio/audio_clip_convert.h"
 #include "game/fps_hud_texts.h"
 struct FpsGameModule {
     Allocator *allocator;
@@ -13,14 +14,16 @@ struct FpsGameModule {
     I18nContext *i18n;
     FpsHudTexts hud_texts;
     FpsGame *game;
+    FpsWeaponSettings weapon_settings;
+    bool has_weapon_settings;
     FpsGame previous_game;
     FpsGame render_game;
     float render_alpha;
     bool has_previous_state;
     FpsView *view;
     FpsGpuView *gpu_view;
-    AssetAudioWav *wav_assets[FPS_AUDIO_EVENT_COUNT];
-    AssetAudioWav *ambience_wav;
+    AudioMonoClip audio_clips[FPS_AUDIO_EVENT_COUNT];
+    float audio_gains[FPS_AUDIO_EVENT_COUNT];
     Handle ambience_voice;
     Handle oneshot_voices[AUDIO_MAX_VOICES];
     size_t voice_cursor;

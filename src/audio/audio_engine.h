@@ -11,6 +11,7 @@
 #include "memory/allocator.h"
 
 typedef struct AudioEngine AudioEngine;
+const AudioSpec *audio_engine_spec(const AudioEngine *engine);
 
 ENGINE_NODISCARD EngineResult audio_engine_create(
     Allocator *allocator,

@@ -1,4 +1,5 @@
 #include "game/test_fps_view.h"
+#include "fixtures/fixture_fps_game.h"
 #include "core/core_defs.h"
 #include "fixtures/fixture_memory.h"
 #include "framework/test_assertions.h"
@@ -31,7 +32,7 @@ static void test_fps_view_lifecycle_and_render_case(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, fps_view_get_pixel_buffer(view));
     TEST_CHECK_NOT_NULL(ctx, fps_view_get_pixels_mut(view));
 
-    TEST_CHECK_OK(ctx, fps_game_create(ctx->allocator, &game));
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
     TEST_CHECK_NOT_NULL(ctx, game);
 
     TEST_CHECK_OK(ctx, fps_view_render(view, game, NULL, TEST_FPS_VIEW_DELTA));

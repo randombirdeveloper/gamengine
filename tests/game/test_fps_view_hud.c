@@ -1,4 +1,5 @@
 #include "game/test_fps_view_hud.h"
+#include "fixtures/fixture_fps_game.h"
 #include <string.h>
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
@@ -20,7 +21,7 @@ static void test_fps_view_hud_draw_case(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_player_init(&player, spawn));
 
     FpsWeaponInventory weapons;
-    TEST_CHECK_OK(ctx, fps_weapon_inventory_init(&weapons));
+    TEST_CHECK_OK(ctx, fixture_fps_weapon_init(&weapons));
 
     fps_view_hud_draw_status(pixels, TEST_HUD_TEST_DIM, TEST_HUD_TEST_DIM, &player, &weapons, TEST_HUD_SCORE_SAMPLE, TEST_HUD_KILLS_SAMPLE, NULL);
     fps_view_hud_draw_banner(pixels, TEST_HUD_TEST_DIM, TEST_HUD_TEST_DIM, true, false, NULL);

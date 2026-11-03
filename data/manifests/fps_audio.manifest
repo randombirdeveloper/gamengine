@@ -1,0 +1,74 @@
+[asset.fps_audio_ambience]
+type = "audio_wav"
+uri = "@assets://audio/sfx_hospital_ambience.wav"
+gain = 0.35
+
+[asset.fps_audio_rifle]
+type = "audio_wav"
+uri = "@assets://audio/sfx_rifle_shot.wav"
+gain = 1.0
+
+[asset.fps_audio_pistol]
+type = "audio_wav"
+uri = "@assets://audio/sfx_pistol_shot.wav"
+gain = 0.75
+
+[asset.fps_audio_smg]
+type = "audio_wav"
+uri = "@assets://audio/sfx_smg_shot.wav"
+gain = 0.75
+
+[asset.fps_audio_slash]
+type = "audio_wav"
+uri = "@assets://audio/sfx_knife_slash.wav"
+gain = 0.75
+
+[asset.fps_audio_knife_hit]
+type = "audio_wav"
+uri = "@assets://audio/sfx_knife_hit.wav"
+gain = 0.75
+
+[asset.fps_audio_step_walk]
+type = "audio_wav"
+uri = "@assets://audio/sfx_step_walk.wav"
+gain = 0.35
+
+[asset.fps_audio_step_sneak]
+type = "audio_wav"
+uri = "@assets://audio/sfx_step_sneak.wav"
+gain = 0.18
+
+[asset.fps_audio_crouch]
+type = "audio_wav"
+uri = "@assets://audio/sfx_crouch.wav"
+gain = 0.35
+
+[asset.fps_audio_prone]
+type = "audio_wav"
+uri = "@assets://audio/sfx_prone.wav"
+gain = 0.18
+
+[asset.fps_audio_growl]
+type = "audio_wav"
+uri = "@assets://audio/sfx_creature_growl.wav"
+gain = 0.75
+
+[asset.fps_audio_attack]
+type = "audio_wav"
+uri = "@assets://audio/sfx_creature_attack.wav"
+gain = 1.0
+
+[asset.fps_audio_hurt]
+type = "audio_wav"
+uri = "@assets://audio/sfx_creature_hit.wav"
+gain = 0.75
+
+[asset.fps_audio_reload]
+type = "audio_wav"
+uri = "@assets://audio/sfx_reload.wav"
+gain = 0.75
+
+[asset.fps_audio_equip]
+type = "audio_wav"
+uri = "@assets://audio/sfx_equip.wav"
+gain = 0.75

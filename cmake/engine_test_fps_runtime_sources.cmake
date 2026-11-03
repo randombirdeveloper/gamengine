@@ -1,4 +1,14 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_audio_load.h
+    tests/game/test_fps_audio_load.c
+    tests/game/test_fps_game_lifecycle.h
+    tests/game/test_fps_game_lifecycle.c
+    tests/game/test_fps_game_module_bootstrap.h
+    tests/game/test_fps_game_module_bootstrap.c
+    tests/audio/test_audio_clip_convert.h
+    tests/audio/test_audio_clip_convert.c
+    tests/fixtures/fixture_fps_game.h
+    tests/fixtures/fixture_fps_game.c
     tests/game/test_fps_audio_playback.h
     tests/game/test_fps_audio_playback.c
     tests/game/test_fps_game_interpolation.h

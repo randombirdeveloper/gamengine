@@ -11,6 +11,11 @@ struct AudioEngine {
     float mix_scratch[AUDIO_BUFFER_FRAMES_DEFAULT * AUDIO_CHANNELS_DEFAULT];
 };
 
+const AudioSpec *audio_engine_spec(const AudioEngine *engine)
+{
+    return engine != NULL ? &engine->backend.spec : NULL;
+}
+
 EngineResult audio_engine_create(
     Allocator *allocator,
     const AudioBackendVTable *backend_vtable,
