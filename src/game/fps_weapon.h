@@ -4,7 +4,9 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
+#include "game/fps_melee.h"
 #include "game/fps_recoil.h"
+#include "game/fps_viewmodel_anim.h"
 #include "game/fps_weapon_settings.h"
 #include "math/vec3.h"
 
@@ -24,6 +26,8 @@ typedef struct FpsWeaponInventory {
     uint32_t active_slot;
     float recoil_kick;
     FpsRecoilState recoil;
+    FpsMeleeState melee;
+    FpsViewmodelAnimState vm_anim;
 } FpsWeaponInventory;
 
 typedef struct FpsWeaponFireRequest {
@@ -54,6 +58,9 @@ ENGINE_NODISCARD EngineResult fps_weapon_fire(
 ENGINE_NODISCARD EngineResult fps_weapon_reload(
     FpsWeaponInventory *inventory,
     uint32_t *out_audio_event);
+
+ENGINE_NODISCARD EngineResult fps_weapon_cancel_attacks(
+    FpsWeaponInventory *inventory);
 
 ENGINE_NODISCARD EngineResult fps_weapon_update(
     FpsWeaponInventory *inventory,

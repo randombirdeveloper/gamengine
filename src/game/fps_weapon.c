@@ -22,6 +22,8 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
         slot->is_unlocked = true;
     }
     engine_result_ignore(fps_recoil_init(&initialized.recoil));
+    engine_result_ignore(fps_melee_init(&initialized.melee));
+    engine_result_ignore(fps_viewmodel_anim_init(&initialized.vm_anim));
     *inventory = initialized;
     return ENGINE_RESULT_OK;
 }
@@ -41,11 +43,13 @@ EngineResult fps_weapon_switch_slot(
         if (out_audio_event != NULL) { *out_audio_event = FPS_AUDIO_EVENT_NONE; }
         return ENGINE_RESULT_OK;
     }
+    engine_result_ignore(fps_melee_cancel(&inventory->melee));
     inventory->slots[inventory->active_slot].is_reloading = false;
     inventory->slots[inventory->active_slot].reload_timer = FPS_F32_ZERO;
     engine_result_ignore(fps_recoil_reset(&inventory->recoil));
     inventory->recoil_kick = FPS_F32_ZERO;
     inventory->active_slot = target_slot;
+    engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_EQUIP, target_slot, FPS_VM_EQUIP_DURATION_DEFAULT));
 
     if (out_audio_event != NULL) {
         *out_audio_event = FPS_AUDIO_EVENT_EQUIP;
@@ -68,7 +72,9 @@ EngineResult fps_weapon_fire(FpsWeaponInventory *inventory, const FpsWeaponFireR
     slot->fire_timer = profile->fire_interval_seconds;
     out_result->fired = true;
     if (knife) {
-        out_result->audio_event = FPS_AUDIO_EVENT_KNIFE_SLASH;
+        engine_result_ignore(fps_melee_start_attack(&inventory->melee, &out_result->audio_event));
+        engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_SWING,
+            FPS_WEAPON_KNIFE, profile->fire_interval_seconds));
         if (request->target_distance <= profile->range) {
             out_result->damage = request->is_behind_target ? profile->backstab_damage : profile->damage;
             out_result->is_backstab = request->is_behind_target;
@@ -76,6 +82,8 @@ EngineResult fps_weapon_fire(FpsWeaponInventory *inventory, const FpsWeaponFireR
         }
         return ENGINE_RESULT_OK;
     }
+    engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_FIRE,
+        inventory->active_slot, FPS_VM_FIRE_DURATION_DEFAULT));
     slot->current_mag -= FPS_U32_ONE;
     inventory->recoil_kick += profile->recoil_pitch_degrees;
     out_result->damage = profile->damage * profile->pellet_count;
@@ -106,10 +114,23 @@ EngineResult fps_weapon_reload(
 
     slot->is_reloading = true;
     slot->reload_timer = inventory->settings.weapons[inventory->active_slot].reload_seconds;
+    engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_RELOAD,
+        inventory->active_slot, slot->reload_timer));
 
     if (out_audio_event != NULL) {
         *out_audio_event = FPS_AUDIO_EVENT_RELOAD;
     }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_weapon_cancel_attacks(
+    FpsWeaponInventory *inventory)
+{
+    if (inventory == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    engine_result_ignore(fps_melee_cancel(&inventory->melee));
+    engine_result_ignore(fps_viewmodel_anim_cancel(&inventory->vm_anim));
     return ENGINE_RESULT_OK;
 }
 
@@ -120,6 +141,7 @@ EngineResult fps_weapon_update(
     if (inventory == NULL || inventory->active_slot >= FPS_WEAPON_COUNT || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    engine_result_ignore(fps_viewmodel_anim_update(&inventory->vm_anim, delta_time));
     const FpsWeaponProfile *profile = &inventory->settings.weapons[inventory->active_slot];
     engine_result_ignore(fps_recoil_update(&inventory->recoil, profile, delta_time));
     inventory->recoil_kick = inventory->recoil.pitch_degrees;

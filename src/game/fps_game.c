@@ -10,6 +10,7 @@
 #include "game/fps_monster_defs.h"
 #include "game/fps_monster_world.h"
 #include "game/fps_shot.h"
+#include "game/fps_weapon_pose.h"
 #include "math/scalar_ops.h"
 #include "memory/memory_defs.h"
 
@@ -58,6 +59,51 @@ static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float 
     return status;
 }
 
+static void apply_melee_hits(FpsGame *game, const FpsMeleeHit *hits, size_t hit_count)
+{
+    for (size_t h = SIZE_ZERO; h < hit_count; h += SIZE_ONE) {
+        uint32_t t_idx = hits[h].monster_index;
+        if (t_idx >= game->monster_count) { continue; }
+        FpsMonster *t_m = &game->monsters[t_idx];
+        if (!t_m->is_active || t_m->ai_state == FPS_AI_STATE_DEAD) { continue; }
+        if (t_m->health <= hits[h].damage) {
+            t_m->health = FPS_U32_ZERO;
+            t_m->ai_state = FPS_AI_STATE_DEAD;
+            t_m->is_active = false;
+            if (t_m->role == FPS_MONSTER_ROLE_MISSION) {
+                game->kill_count += FPS_U32_ONE;
+                game->score += hits[h].is_backstab ? FPS_SCORE_KILL_BACKSTAB : FPS_SCORE_KILL_NORMAL;
+            }
+        } else {
+            t_m->health -= hits[h].damage;
+            t_m->ai_state = FPS_AI_STATE_HURT;
+        }
+    }
+}
+
+static void step_melee(FpsGame *game, float delta_time, FpsFeedbackWriter *feedback)
+{
+    if (game->weapons.active_slot != FPS_WEAPON_KNIFE || game->weapons.melee.phase == FPS_MELEE_PHASE_IDLE) {
+        return;
+    }
+    FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds};
+    FpsWeaponPose pose = {0};
+    if (fps_weapon_pose_resolve(&pose_req, &pose) != ENGINE_RESULT_OK) { return; }
+    uint32_t melee_audio = FPS_AUDIO_EVENT_NONE;
+    FpsMeleeHit hits[FPS_MELEE_MAX_TARGETS] = {0};
+    size_t hit_count = SIZE_ZERO;
+    const FpsWeaponProfile *kprof = &game->weapons.settings.weapons[FPS_WEAPON_KNIFE];
+    EngineResult m_res = fps_melee_step(&game->weapons.melee, delta_time, &game->hospital,
+        pose.grip, pose.muzzle, &game->player, game->monsters, game->monster_count,
+        kprof->backstab_damage, kprof->damage, &melee_audio, hits, &hit_count);
+    if (m_res == ENGINE_RESULT_OK) {
+        if (melee_audio != FPS_AUDIO_EVENT_NONE) {
+            engine_result_ignore(fps_feedback_emit_audio(feedback, melee_audio, pose.muzzle));
+        }
+        apply_melee_hits(game, hits, hit_count);
+    }
+}
+
 static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
 {
     uint32_t event = FPS_AUDIO_EVENT_NONE;
@@ -72,6 +118,7 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
     }
     if (status == ENGINE_RESULT_OK && input->fire) { status = step_fire(game, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_weapon_update(&game->weapons, delta_time); }
+    if (status == ENGINE_RESULT_OK) { step_melee(game, delta_time, feedback); }
     return status;
 }
 
@@ -95,7 +142,10 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     if (damage > FPS_U32_ZERO) {
         uint32_t taken = FPS_U32_ZERO;
         status = fps_player_apply_damage(&game->player, damage, step->defense, &taken);
-        if (game->player.health == FPS_U32_ZERO) { game->is_game_over = true; }
+        if (game->player.health == FPS_U32_ZERO) {
+            game->is_game_over = true;
+            engine_result_ignore(fps_weapon_cancel_attacks(&game->weapons));
+        }
     }
     return status;
 }
@@ -139,7 +189,10 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
         !isfinite(input->look_pitch_degrees) || game->monster_count > FPS_MONSTER_MAX_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (game->is_game_over || game->is_victory || game->is_paused) { return ENGINE_RESULT_OK; }
+    if (game->is_game_over || game->is_victory || game->is_paused) {
+        engine_result_ignore(fps_weapon_cancel_attacks(&game->weapons));
+        return ENGINE_RESULT_OK;
+    }
     if (game->tick == UINT64_MAX) { return ENGINE_RESULT_ERR_NUMERIC_OVERFLOW; }
     EngineResult validation = fps_feedback_writer_validate(feedback, game->session_generation, game->tick + U64_ONE, FPS_FEEDBACK_MIN_TICK_EVENTS);
     if (validation != ENGINE_RESULT_OK) { return validation; }

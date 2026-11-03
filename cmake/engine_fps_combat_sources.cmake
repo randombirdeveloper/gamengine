@@ -23,6 +23,12 @@ target_sources(engine_game PRIVATE
     src/game/fps_weapon_settings.c
     src/game/fps_combat.h
     src/game/fps_combat.c
+    src/game/fps_melee_defs.h
+    src/game/fps_melee.h
+    src/game/fps_melee.c
+    src/game/fps_viewmodel_anim_defs.h
+    src/game/fps_viewmodel_anim.h
+    src/game/fps_viewmodel_anim.c
     src/game/fps_weapon.h
     src/game/fps_weapon.c
 )

@@ -8,6 +8,8 @@
 #include "game/test_fps_weapon_pose.h"
 #include "game/test_fps_weapon_settings.h"
 #include "game/test_fps_combat.h"
+#include "game/test_fps_melee.h"
+#include "game/test_fps_viewmodel_anim.h"
 #include "game/test_fps_weapon.h"
 
 void test_suites_fps_combat_register(TestRunner *runner)
@@ -21,5 +23,7 @@ void test_suites_fps_combat_register(TestRunner *runner)
     test_fps_weapon_pose_register_suite(runner);
     test_fps_weapon_settings_register_suite(runner);
     test_fps_combat_register_suite(runner);
+    test_fps_melee_register_suite(runner);
+    test_fps_viewmodel_anim_register_suite(runner);
     test_fps_weapon_register_suite(runner);
 }

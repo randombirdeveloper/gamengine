@@ -22,10 +22,9 @@ static void accumulate_damage(FpsShotResult *out_result, int32_t monster_index, 
     }
     if (out_result->damage_count < out_result->damage_capacity) {
         size_t index = out_result->damage_count;
-        out_result->monster_damages[index].monster_index = monster_index;
-        out_result->monster_damages[index].total_damage = damage;
-        out_result->monster_damages[index].hit_count = U32_ONE;
-        out_result->monster_damages[index].is_backstab = is_backstab;
+        out_result->monster_damages[index] = (FpsDamageAccum){
+            .monster_index = monster_index, .total_damage = damage,
+            .hit_count = U32_ONE, .is_backstab = is_backstab};
         out_result->damage_count += SIZE_ONE;
     }
 }
@@ -161,9 +160,17 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     out_result->shot_id = request->shot_id;
     out_result->weapon = request->weapons->active_slot;
     out_result->range = profile->range;
-    static const uint32_t sounds[] = {FPS_AUDIO_EVENT_RIFLE_SHOT, FPS_AUDIO_EVENT_SMG_SHOT,
-        FPS_AUDIO_EVENT_PISTOL_SHOT, FPS_AUDIO_EVENT_KNIFE_SLASH, FPS_AUDIO_EVENT_RIFLE_SHOT};
-    out_result->audio_event = sounds[request->weapons->active_slot];
+    if (knife) {
+        engine_result_ignore(fps_melee_start_attack(&request->weapons->melee, &out_result->audio_event));
+        engine_result_ignore(fps_viewmodel_anim_play(&request->weapons->vm_anim, FPS_VM_ANIM_STATE_SWING,
+            FPS_WEAPON_KNIFE, profile->fire_interval_seconds));
+    } else {
+        engine_result_ignore(fps_viewmodel_anim_play(&request->weapons->vm_anim, FPS_VM_ANIM_STATE_FIRE,
+            request->weapons->active_slot, FPS_VM_FIRE_DURATION_DEFAULT));
+        static const uint32_t sounds[] = {FPS_AUDIO_EVENT_RIFLE_SHOT, FPS_AUDIO_EVENT_SMG_SHOT,
+            FPS_AUDIO_EVENT_PISTOL_SHOT, FPS_AUDIO_EVENT_KNIFE_SLASH, FPS_AUDIO_EVENT_RIFLE_SHOT};
+        out_result->audio_event = sounds[request->weapons->active_slot];
+    }
     float yaw = math_deg_to_rad_f32(request->player->yaw_degrees + request->weapons->recoil.yaw_degrees);
     float pitch = math_deg_to_rad_f32(request->player->pitch_degrees + request->weapons->recoil.pitch_degrees);
     Vec3 cam_origin = request->player->position;

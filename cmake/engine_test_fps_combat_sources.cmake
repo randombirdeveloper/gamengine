@@ -25,6 +25,12 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_combat_defs.h
     tests/game/test_fps_combat.h
     tests/game/test_fps_combat.c
+    tests/game/test_fps_melee_defs.h
+    tests/game/test_fps_melee.h
+    tests/game/test_fps_melee.c
+    tests/game/test_fps_viewmodel_anim_defs.h
+    tests/game/test_fps_viewmodel_anim.h
+    tests/game/test_fps_viewmodel_anim.c
     tests/game/test_fps_weapon_defs.h
     tests/game/test_fps_weapon.h
     tests/game/test_fps_weapon.c

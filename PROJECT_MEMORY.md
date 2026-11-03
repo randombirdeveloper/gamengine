@@ -21,6 +21,7 @@
 - U16: CPU pose sampling, lerp/slerp interpolation, parent hierarchy global transforms, inverse-bind palette computation, fixed-step marker collection, crossfading and animation player (skeleton_pose, clip_sampler, clip_events, animation_player) pass. 339 suites, 860 cases, 607796 assertions.
 - U17: GPU skinning integration (skinned_mesh_pass, fps_skinned shaders, RHI UBYTE4 vertex format, 2304B push uniforms, skinned_mesh_gpu_upload, CPU reference skinning verification, arms and zombie rendering pass integration) pass. 340 suites, 864 cases, 607872 assertions.
 - U18: NPC visuals, animation state machine, and navigation integration (fps_monster_visuals with zombie/crawler/tank body bounds, eye height, and head anchor; fps_monster_animation with idle/chase/attack/hit/death, single-hit attack window, and single-score death guard; fps_monster_navigation with door waypoints, line-of-sight checks, stuck detection, and lateral avoidance) pass. 343 suites, 875 cases, 607962 assertions.
+- U19: Knife grip swings and contact-timed melee (fps_melee with swept blade tip/root queries, AttackId bounded hit set deduplication, contact-frame backstab and obstruction verification; fps_viewmodel_anim with windup/active/recovery diagonal slash curves replacing whole-group roll; cancel on pause/death/slot-switch) pass. 345 suites, 886 cases, 608068 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -54,7 +55,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 343 suites, 875 cases, 607,962 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 345 suites, 886 cases, 608,068 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.
