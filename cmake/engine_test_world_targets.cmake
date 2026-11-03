@@ -134,6 +134,15 @@ target_sources(engine_test_runner PRIVATE
     tests/assets/test_asset_cooker_defs.h
     tests/assets/test_asset_cooker.h
     tests/assets/test_asset_cooker.c
+    tests/assets/test_loader_skeleton_defs.h
+    tests/assets/test_loader_skeleton.h
+    tests/assets/test_loader_skeleton.c
+    tests/assets/test_loader_skinned_mesh_defs.h
+    tests/assets/test_loader_skinned_mesh.h
+    tests/assets/test_loader_skinned_mesh.c
+    tests/assets/test_loader_skeletal_clip_defs.h
+    tests/assets/test_loader_skeletal_clip.h
+    tests/assets/test_loader_skeletal_clip.c
     tests/integration/test_ecs_scene_asset_roundtrip_defs.h
     tests/integration/test_ecs_scene_asset_roundtrip.h
     tests/integration/test_ecs_scene_asset_roundtrip.c

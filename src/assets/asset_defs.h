@@ -9,7 +9,7 @@
 #include "memory/allocator.h"
 
 #define ASSET_MAX_ENTRIES (256U)
-#define ASSET_MAX_LOADERS (16U)
+#define ASSET_MAX_LOADERS (24U)
 #define ASSET_MAX_NAME_BYTES (64U)
 #define ASSET_MAX_URI_BYTES (128U)
 #define ASSET_MAX_DEPENDENCIES (8U)
@@ -66,6 +66,9 @@
 #define ASSET_TYPE_MESH_3D ((AssetTypeId)9U)
 #define ASSET_TYPE_MATERIAL_3D ((AssetTypeId)10U)
 #define ASSET_TYPE_CUBEMAP ((AssetTypeId)11U)
+#define ASSET_TYPE_SKELETON ((AssetTypeId)12U)
+#define ASSET_TYPE_SKINNED_MESH ((AssetTypeId)13U)
+#define ASSET_TYPE_SKELETAL_CLIP ((AssetTypeId)14U)
 
 #define ASSET_TYPE_NAME_RAW "raw_binary"
 #define ASSET_TYPE_NAME_AUDIO_WAV "audio_wav"
@@ -79,6 +82,9 @@
 #define ASSET_TYPE_NAME_MESH_3D "mesh_3d"
 #define ASSET_TYPE_NAME_MATERIAL_3D "material_3d"
 #define ASSET_TYPE_NAME_CUBEMAP "cubemap"
+#define ASSET_TYPE_NAME_SKELETON "skeleton"
+#define ASSET_TYPE_NAME_SKINNED_MESH "skinned_mesh"
+#define ASSET_TYPE_NAME_SKELETAL_CLIP "skeletal_clip"
 #define ASSET_MANIFEST_SECTION_PREFIX "asset."
 #define ASSET_FIELD_TYPE "type"
 #define ASSET_FIELD_URI "uri"

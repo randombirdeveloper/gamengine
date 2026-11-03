@@ -101,3 +101,36 @@ uri = "@assets://models/hospital_vending.mesh3d"
 [asset.fps_vending_albedo]
 type = "texture"
 uri = "@assets://models/hospital_vending.tex"
+
+
+[asset.fps_arms_skel]
+type = "skeleton"
+uri = "@assets://models/fps_arms.skel"
+
+[asset.fps_arms_smesh]
+type = "skinned_mesh"
+uri = "@assets://models/fps_arms.smesh"
+
+[asset.fps_arms_clip_idle]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_idle.sclip"
+
+[asset.fps_arms_clip_fire]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_fire.sclip"
+
+[asset.fps_zombie_skel]
+type = "skeleton"
+uri = "@assets://models/fps_zombie.skel"
+
+[asset.fps_zombie_smesh]
+type = "skinned_mesh"
+uri = "@assets://models/fps_zombie.smesh"
+
+[asset.fps_zombie_clip_idle]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_zombie_idle.sclip"
+
+[asset.fps_zombie_clip_walk]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_zombie_walk.sclip"

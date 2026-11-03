@@ -20,6 +20,7 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U12 | Dogrulandi | Silah-ozgu recoil ve spread profilleri (fps_recoil), AK/P90/Glock/Shotgun sekme/tirmanma desenleri, knife sifir recoil, stance/hareket carpanlari, deterministik pellet yayilimi ve dinamik crosshair gap hatti baglandi; 328 test suite / 820 vaka gecti. |
 | U13 | Dogrulandi | Namlu parlamasi, tracer ribbon ve darbe parcaciklari (fps_muzzle_effects, tracer_pass), bagimsiz VFX feedback cursor tuketimi, additif efekt pipeline'i, dunya depth load ve viewmodel depth clear hatti baglandi; 330 test suite / 831 vaka gecti. |
 | U14 | Dogrulandi | Malzemeye bagli oyuk izleri (fps_impact_pool, decal_pass), tangent basis olusumu, receiver-local saklama ve generation takibi, FIFO geri donusum, derinlik bias offseti ve opak dunya->decal->saydam efekt->viewmodel->UI pass sirasi baglandi; 332 test suite / 841 vaka gecti. |
+| U15 | Dogrulandi | Skeletal mesh, skeleton ve clip loader'lari (loader_skeleton, loader_skinned_mesh, loader_skeletal_clip); offline skeletal cooker (cook_fps_skeletal.py); arms ve zombie .skel/.smesh/.sclip varliklari ve manifest kayitlari baglandi; 335 test suite / 850 vaka gecti. |
 
 ## Başlangıç gözlemleri
 

@@ -20,6 +20,9 @@
 #include "assets/test_loader_cubemap.h"
 #include "assets/test_mesh_obj_loader.h"
 #include "assets/test_asset_cooker.h"
+#include "assets/test_loader_skeleton.h"
+#include "assets/test_loader_skinned_mesh.h"
+#include "assets/test_loader_skeletal_clip.h"
 #include "debug/test_profiler_overlay.h"
 #include "debug/test_replay_player.h"
 #include "debug/test_replay_recorder.h"
@@ -150,6 +153,9 @@ void test_suites_world_render_register(TestRunner *runner)
     test_loader_cubemap_register_suite(runner);
     test_mesh_obj_loader_register_suite(runner);
     test_asset_cooker_register_suite(runner);
+    test_loader_skeleton_register_suite(runner);
+    test_loader_skinned_mesh_register_suite(runner);
+    test_loader_skeletal_clip_register_suite(runner);
     test_asset_registry_register_suite(runner);
     test_asset_hot_reload_watcher_register_suite(runner);
 

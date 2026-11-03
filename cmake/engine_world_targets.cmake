@@ -152,12 +152,24 @@ add_library(engine_assets STATIC
     src/assets/asset_cooker_defs.h
     src/assets/asset_cooker.h
     src/assets/asset_cooker.c
+    src/assets/skeletal_types.h
+    src/assets/loader_skeleton_defs.h
+    src/assets/loader_skeleton.h
+    src/assets/loader_skeleton.c
+    src/assets/loader_skinned_mesh_defs.h
+    src/assets/loader_skinned_mesh.h
+    src/assets/loader_skinned_mesh.c
+    src/assets/loader_skeletal_clip_defs.h
+    src/assets/loader_skeletal_clip.h
+    src/assets/loader_skeletal_clip.c
 )
 
 add_dependencies(engine_assets compliance_audit)
 
 target_link_libraries(engine_assets
     PUBLIC
+        engine_math
+        engine_rhi
         engine_data
         engine_foundation
     PRIVATE
