@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_SURFACE_QUERY_DEFS_H
+#define TEST_GAME_FPS_SURFACE_QUERY_DEFS_H
+#define TEST_SURFACE_SUITE "fps_surface_query"
+#define TEST_SURFACE_CASE "typed_identity_material_and_receiver_guards"
+#endif

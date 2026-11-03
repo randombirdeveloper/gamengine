@@ -1,4 +1,7 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_surface_query.h
+    tests/game/test_fps_surface_query.c
+    tests/game/test_fps_surface_query_defs.h
     tests/game/test_fps_hospital_props.h
     tests/game/test_fps_hospital_props.c
     tests/game/test_fps_level_settings.h

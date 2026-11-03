@@ -1,6 +1,6 @@
 #include "game/fps_gpu_draw.h"
 #include <math.h>
-#include "game/fps_hospital_geometry.h"
+#include "game/fps_surface_query.h"
 #include "game/fps_hospital_props.h"
 #include "game/fps_view_hud.h"
 #include "game/fps_view_mesh_defs.h"
@@ -54,33 +54,29 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
     }
     view->view_projection = camera_matrix(&game->player, (float)view->width / (float)view->height, &view->settings);
     Frustum frustum = frustum_from_view_proj(view->view_projection);
+    bool drawn_doors[FPS_HOSPITAL_DOOR_COUNT] = {0};
     for (uint32_t room_index = U32_ZERO; room_index < FPS_HOSPITAL_ROOM_COUNT; room_index += U32_ONE) {
-        AABB3 solids[FPS_HOSPITAL_SOLID_CAPACITY] = {0};
-        size_t count = SIZE_ZERO;
-        EngineResult status = fps_hospital_room_solids(&game->hospital, room_index, solids, &count);
+        FpsSurfaceList list = {0};
+        EngineResult status = fps_surface_query_room(&game->hospital, room_index, &list);
         if (status != ENGINE_RESULT_OK) { return status; }
-        size_t wall_count = game->hospital.has_props ? count - FPS_HOSPITAL_PROP_KIND_COUNT : count;
-        for (size_t solid_index = INDEX_FIRST; solid_index < wall_count; solid_index += INDEX_STEP) {
-            if (!frustum_contains_aabb(&frustum, solids[solid_index])) { continue; }
-            Mat4 model = mat4_from_trs(aabb3_center(solids[solid_index]), quat_identity(), aabb3_extents(solids[solid_index]));
-            uint32_t color = solid_index < FPS_HOSPITAL_WALL_START ? FPS_VIEW_COLOR_FLOOR_A : FPS_VIEW_COLOR_WALL_BASE;
-            uint32_t door = fps_hospital_solid_door_index(&game->hospital, solids[solid_index]);
-            if (door < FPS_HOSPITAL_DOOR_COUNT) {
+        for (size_t index = INDEX_FIRST; index < list.count; index += INDEX_STEP) {
+            const FpsWorldSurface *surface = &list.entries[index];
+            if (!frustum_contains_aabb(&frustum, surface->bounds)) { continue; }
+            uint32_t color = surface->kind == FPS_SURFACE_FLOOR ? FPS_VIEW_COLOR_FLOOR_A : FPS_VIEW_COLOR_WALL_BASE;
+            uint32_t slot = FPS_GPU_CUBE_SLOT;
+            Mat4 model = mat4_from_trs(aabb3_center(surface->bounds), quat_identity(), aabb3_extents(surface->bounds));
+            if (surface->kind == FPS_SURFACE_DOOR) {
+                uint32_t door = surface->receiver.index;
+                if (drawn_doors[door]) { continue; }
+                drawn_doors[door] = true;
                 color = game->hospital.doors[door].is_locked ? FPS_GPU_LOCKED_DOOR_COLOR : FPS_GPU_DOOR_COLOR;
+            } else if (surface->kind == FPS_SURFACE_PROP) {
+                slot = FPS_GPU_PROP_START + surface->model_kind;
+                model = surface->transform;
+                color = FPS_GPU_PROP_COLOR;
             }
-            status = draw_mesh(view, FPS_GPU_CUBE_SLOT, model, color);
+            status = draw_mesh(view, slot, model, color);
             if (status != ENGINE_RESULT_OK) { return status; }
-        }
-        if (game->hospital.has_props) {
-            for (uint32_t kind = U32_ZERO; kind < FPS_HOSPITAL_PROP_KIND_COUNT; kind += U32_ONE) {
-                Mat4 model = {0};
-                AABB3 bounds = {0};
-                status = fps_hospital_prop_geometry(&game->hospital, room_index, kind, &model, &bounds);
-                if (status != ENGINE_RESULT_OK) { return status; }
-                if (!frustum_contains_aabb(&frustum, bounds)) { continue; }
-                status = draw_mesh(view, FPS_GPU_PROP_START + kind, model, FPS_GPU_PROP_COLOR);
-                if (status != ENGINE_RESULT_OK) { return status; }
-            }
         }
     }
     for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {

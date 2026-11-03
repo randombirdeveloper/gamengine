@@ -12,6 +12,5 @@ ENGINE_NODISCARD EngineResult fps_hospital_room_solids(
 ENGINE_NODISCARD EngineResult fps_hospital_raycast(
     const FpsHospital *hospital, Ray3 ray, float maximum_distance, float *out_distance, bool *out_hit);
 
-uint32_t fps_hospital_solid_door_index(const FpsHospital *hospital, AABB3 solid);
 
 #endif

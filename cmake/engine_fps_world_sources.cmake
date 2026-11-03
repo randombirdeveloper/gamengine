@@ -1,4 +1,7 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_surface_query.h
+    src/game/fps_surface_query.c
+    src/game/fps_surface_query_defs.h
     src/game/fps_hospital_props.h
     src/game/fps_hospital_props.c
     src/game/fps_level_settings.h
