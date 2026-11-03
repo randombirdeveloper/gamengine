@@ -93,6 +93,7 @@ EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot
     fps_view_hud_draw_crosshair_gap(view->hud_pixels, view->hud_width, view->hud_height,
         hud_model.crosshair_hit_marker, gap);
     fps_view_hud_draw_enemy_bars(view->hud_pixels, view->hud_width, view->hud_height, hud_model.enemy_bars, hud_model.enemy_bar_count);
+    fps_view_hud_draw_tooltip(view->hud_pixels, view->hud_width, view->hud_height, &hud_model.tooltip);
     fps_view_hud_draw_status(view->hud_pixels, view->hud_width, view->hud_height,
         &game->player, &game->weapons, game->score, game->kill_count, view->hud_texts);
     fps_view_hud_draw_banner(view->hud_pixels, view->hud_width, view->hud_height, game->is_victory, game->is_game_over, view->hud_texts);

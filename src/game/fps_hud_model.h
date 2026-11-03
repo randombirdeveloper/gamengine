@@ -27,6 +27,7 @@ typedef struct FpsHudModel {
     uint32_t recent_damage_number;
     uint32_t enemy_bar_count;
     FpsHudEnemyBar enemy_bars[FPS_HUD_MODEL_MAX_BARS];
+    FpsInteractionTooltip tooltip;
 } FpsHudModel;
 
 typedef struct FpsHudModelRequest {

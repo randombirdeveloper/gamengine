@@ -6,12 +6,21 @@ EngineResult fps_game_module_apply_application_action(FpsGameModule *mod, FpsApp
     if (mod == NULL || mod->game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (action == FPS_APPLICATION_PAUSE) {
         mod->game->is_paused = !mod->game->is_paused;
+        if (mod->game->is_paused) { fps_action_arbiter_cancel_all(&mod->game->interaction, &mod->game->weapons, false); }
         return ENGINE_RESULT_OK;
     }
     if (action == FPS_APPLICATION_LOCALE && mod->i18n != NULL) {
         bool turkish = string_view_equals(i18n_active_locale_tag(mod->i18n), string_view_from_cstr(FPS_HUD_LOCALE_TR));
         EngineResult status = i18n_set_active_locale(mod->i18n, string_view_from_cstr(turkish ? FPS_HUD_LOCALE_EN : FPS_HUD_LOCALE_TR));
         if (status == ENGINE_RESULT_OK) { status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts); }
+        if (status == ENGINE_RESULT_OK) {
+            const InputActionMap *map = mod->input_mgr != NULL ? input_manager_action_map(mod->input_mgr) : NULL;
+            status = fps_interaction_tooltip_format(&mod->game->interaction.current_focus, map, mod->i18n, &mod->game->interaction.tooltip);
+            if (status == ENGINE_RESULT_OK) {
+                mod->current_snapshot.tooltip = mod->game->interaction.tooltip;
+                mod->previous_snapshot.tooltip = mod->game->interaction.tooltip;
+            }
+        }
         return status;
     }
     if (action == FPS_APPLICATION_RESTART && (mod->game->is_game_over || mod->game->is_paused || mod->game->is_victory)) {

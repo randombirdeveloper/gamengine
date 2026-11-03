@@ -175,6 +175,7 @@ EngineResult fps_view_render(FpsView *view, const FpsRenderSnapshot *game, Platf
     render_viewmodel(view, &cam, game);
 
     fps_view_hud_draw_crosshair(view->pixels, view->width, view->height, view->hit_flash_timer > FPS_VIEW_F32_ZERO);
+    fps_view_hud_draw_tooltip(view->pixels, view->width, view->height, &game->tooltip);
     fps_view_hud_draw_status(view->pixels, view->width, view->height, &game->player, &game->weapons, game->score, game->kill_count, view->hud_texts);
     fps_view_hud_draw_banner(view->pixels, view->width, view->height, game->is_victory, game->is_game_over, view->hud_texts);
     if (game->is_paused) {

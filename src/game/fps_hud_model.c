@@ -88,6 +88,7 @@ EngineResult fps_hud_model_build(const FpsHudModelRequest *request, FpsHudModel 
     if (status != ENGINE_RESULT_OK) { return status; }
     engine_result_ignore(fps_hud_model_update_timers(out_model, request->delta_time));
     out_model->enemy_bar_count = FPS_U32_ZERO;
+    out_model->tooltip = request->snapshot->tooltip;
     Vec3 eye = request->snapshot->player.position;
     eye.y += request->snapshot->player.current_eye_height;
     for (uint32_t i = FPS_U32_ZERO; i < request->snapshot->monster_count; i += FPS_U32_ONE) {

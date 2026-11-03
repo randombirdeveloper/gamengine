@@ -15,6 +15,8 @@ typedef struct FpsRenderSnapshot {
     FpsPlayer player;
     FpsWeaponInventory weapons;
     FpsHospital hospital;
+    FpsInteractionFocus focus;
+    FpsInteractionTooltip tooltip;
     FpsRenderMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
     uint32_t kill_count;

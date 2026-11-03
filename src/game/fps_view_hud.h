@@ -59,4 +59,10 @@ void fps_view_hud_draw_pause_menu(
     uint32_t width,
     uint32_t height, const FpsHudTexts *texts);
 
+void fps_view_hud_draw_tooltip(
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height,
+    const FpsInteractionTooltip *tooltip);
+
 #endif

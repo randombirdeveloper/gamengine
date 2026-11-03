@@ -231,6 +231,8 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             if (d_idx >= FPS_HOSPITAL_DOOR_COUNT) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
             FpsHospitalDoor *door = &hospital->doors[d_idx];
             door->entity_id = id.index;
+            door->generation = id.generation > FPS_U32_ZERO ? id.generation : FPS_U32_ONE;
+            door->is_despawned = !ic->is_enabled;
             door->profile_id = ic->profile_id;
             door->asset_id = ic->asset_id;
             door->socket_id = ic->primary_socket_id;
@@ -244,6 +246,10 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
                 ((ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) ? FPS_HOSPITAL_PROP_FRIDGE : FPS_HOSPITAL_PROP_VENDING);
             FpsHospitalPropInstance *inst = &hospital->prop_instances[hospital->prop_instance_count++];
             inst->entity_id = id.index;
+            inst->generation = id.generation > FPS_U32_ZERO ? id.generation : FPS_U32_ONE;
+            inst->is_despawned = !ic->is_enabled;
+            inst->is_open = false;
+            inst->is_occupied = false;
             inst->room_index = room_idx;
             inst->model_kind = mkind;
             inst->role_id = ic->role;

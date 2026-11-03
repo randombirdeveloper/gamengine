@@ -109,6 +109,18 @@ pause_resume = "[ESC] RESUME"
 pause_restart = "[R] RESTART MISSION"
 pause_slots = "[1-5] WEAPONS"
 
+[fps.interact]
+prompt_template = "[{key}] {action}"
+locked_template = "[{key}] {action}"
+door_open = "OPEN DOOR"
+door_close = "CLOSE DOOR"
+door_locked = "LOCKED"
+fridge_open = "OPEN FRIDGE DOOR"
+fridge_close = "CLOSE FRIDGE DOOR"
+gurney_lie = "LIE DOWN"
+gurney_stand = "GET UP"
+target_reset = "RESET TARGET"
+
 [input.keys]
 unknown = "Unbound"
 key_a = "A"

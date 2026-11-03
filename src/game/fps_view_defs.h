@@ -237,6 +237,10 @@
 #define FPS_VIEW_BANNER_VIC_SUB_X        90
 #define FPS_VIEW_BANNER_OVER_TITLE_X     120
 #define FPS_VIEW_BANNER_OVER_SUB_X       100
+#define FPS_VIEW_TOOLTIP_Y_OFF           36
+#define FPS_VIEW_TOOLTIP_PAD_X           8
+#define FPS_VIEW_TOOLTIP_PAD_Y           4
+#define FPS_VIEW_TOOLTIP_H               16
 
 
 #endif

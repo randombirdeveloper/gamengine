@@ -33,4 +33,10 @@ target_sources(engine_game PRIVATE
     src/game/fps_scene_bindings.c
     src/game/fps_scene_json.h
     src/game/fps_scene_json.c
+    src/game/fps_interaction_focus_defs.h
+    src/game/fps_interaction_focus.h
+    src/game/fps_interaction_focus.c
+    src/game/fps_interaction_state_defs.h
+    src/game/fps_interaction_state.h
+    src/game/fps_interaction_state.c
 )

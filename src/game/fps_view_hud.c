@@ -21,14 +21,8 @@ static const char *hud_stance_name(uint32_t stance, const FpsHudTexts *texts)
 }
 
 static void hud_fill_rect(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    int32_t rx,
-    int32_t ry,
-    int32_t rw,
-    int32_t rh,
-    uint32_t color)
+    uint32_t *pixels, uint32_t width, uint32_t height,
+    int32_t rx, int32_t ry, int32_t rw, int32_t rh, uint32_t color)
 {
     int32_t x0 = (rx < I32_ZERO) ? I32_ZERO : rx;
     int32_t y0 = (ry < I32_ZERO) ? I32_ZERO : ry;
@@ -43,14 +37,8 @@ static void hud_fill_rect(
 }
 
 static void hud_stroke_rect(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    int32_t rx,
-    int32_t ry,
-    int32_t rw,
-    int32_t rh,
-    uint32_t color)
+    uint32_t *pixels, uint32_t width, uint32_t height,
+    int32_t rx, int32_t ry, int32_t rw, int32_t rh, uint32_t color)
 {
     hud_fill_rect(pixels, width, height, rx, ry, rw, (int32_t)COUNT_ONE, color);
     hud_fill_rect(pixels, width, height, rx, ry + rh - (int32_t)COUNT_ONE, rw, (int32_t)COUNT_ONE, color);
@@ -58,25 +46,14 @@ static void hud_stroke_rect(
     hud_fill_rect(pixels, width, height, rx + rw - (int32_t)COUNT_ONE, ry, (int32_t)COUNT_ONE, rh, color);
 }
 
-void fps_view_hud_draw_crosshair(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    bool hit_marker)
+void fps_view_hud_draw_crosshair(uint32_t *pixels, uint32_t width, uint32_t height, bool hit_marker)
 {
     fps_view_hud_draw_crosshair_gap(pixels, width, height, hit_marker, FPS_VIEW_CROSSHAIR_GAP);
 }
 
-void fps_view_hud_draw_crosshair_gap(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    bool hit_marker,
-    int32_t gap)
+void fps_view_hud_draw_crosshair_gap(uint32_t *pixels, uint32_t width, uint32_t height, bool hit_marker, int32_t gap)
 {
-    if (pixels == NULL || width == U32_ZERO || height == U32_ZERO) {
-        return;
-    }
+    if (pixels == NULL || width == U32_ZERO || height == U32_ZERO) { return; }
     int32_t cx = (int32_t)(width / U32_TWO);
     int32_t cy = (int32_t)(height / U32_TWO);
     uint32_t col = hit_marker ? FPS_VIEW_COLOR_HITMARKER : FPS_VIEW_COLOR_CROSSHAIR;
@@ -97,13 +74,9 @@ void fps_view_hud_draw_crosshair_gap(
 }
 
 void fps_view_hud_draw_status(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    const FpsPlayer *player,
-    const FpsWeaponInventory *weapons,
-    uint32_t score,
-    uint32_t kills, const FpsHudTexts *texts)
+    uint32_t *pixels, uint32_t width, uint32_t height,
+    const FpsPlayer *player, const FpsWeaponInventory *weapons,
+    uint32_t score, uint32_t kills, const FpsHudTexts *texts)
 {
     if (pixels == NULL || player == NULL || weapons == NULL || weapons->active_slot >= FPS_WEAPON_COUNT ||
         width < FPS_VIEW_MIN_HUD_W || height < FPS_VIEW_MIN_HUD_H) {
@@ -183,28 +156,18 @@ void fps_view_hud_draw_status(
 }
 
 void fps_view_hud_draw_enemy_health(
-    uint32_t *pixels,
-    float *depth_buffer,
-    const FpsViewCamera *cam,
-    Vec3 pos,
-    uint32_t hp,
-    uint32_t max_hp)
+    uint32_t *pixels, float *depth_buffer, const FpsViewCamera *cam, Vec3 pos, uint32_t hp, uint32_t max_hp)
 {
-    if (pixels == NULL || depth_buffer == NULL || cam == NULL || max_hp == U32_ZERO) {
-        return;
-    }
+    if (pixels == NULL || depth_buffer == NULL || cam == NULL || max_hp == U32_ZERO) { return; }
     Vec3 head_pos = pos;
     head_pos.y += FPS_VIEW_ENEMY_BAR_HEAD_OFF;
     FpsViewProjVertex v = fps_view_raster_project(cam, head_pos);
-    if (!v.valid || v.sz <= FPS_VIEW_DEPTH_NEAR_PLANE || v.sz > FPS_VIEW_ENEMY_BAR_MAX_DIST) {
-        return;
-    }
+    if (!v.valid || v.sz <= FPS_VIEW_DEPTH_NEAR_PLANE || v.sz > FPS_VIEW_ENEMY_BAR_MAX_DIST) { return; }
 
     int32_t bar_w = (int32_t)(FPS_VIEW_ENEMY_BAR_DIST_SCALE / (v.sz * FPS_VIEW_ENEMY_BAR_DIST_COEFF + FPS_VIEW_ENEMY_BAR_DIST_BASE));
     bar_w = (bar_w < FPS_VIEW_ENEMY_BAR_MIN_W) ? FPS_VIEW_ENEMY_BAR_MIN_W : ((bar_w > FPS_VIEW_ENEMY_BAR_MAX_W) ? FPS_VIEW_ENEMY_BAR_MAX_W : bar_w);
     int32_t bx = (int32_t)v.sx - bar_w / (int32_t)COUNT_TWO;
     int32_t by = (int32_t)v.sy - FPS_VIEW_ENEMY_BAR_H - (int32_t)COUNT_TWO;
-
     int32_t fill_w = (int32_t)((float)bar_w * ((float)hp / (float)max_hp));
     hud_fill_rect(pixels, cam->width, cam->height, bx - (int32_t)COUNT_ONE, by - (int32_t)COUNT_ONE, bar_w + (int32_t)COUNT_TWO, FPS_VIEW_ENEMY_BAR_H + (int32_t)COUNT_TWO, FPS_VIEW_COLOR_ENEMY_BAR_BORDER);
     hud_fill_rect(pixels, cam->width, cam->height, bx, by, bar_w, FPS_VIEW_ENEMY_BAR_H, FPS_VIEW_COLOR_ENEMY_BAR_BG);
@@ -212,15 +175,9 @@ void fps_view_hud_draw_enemy_health(
 }
 
 void fps_view_hud_draw_enemy_bars(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    const FpsHudEnemyBar *bars,
-    uint32_t bar_count)
+    uint32_t *pixels, uint32_t width, uint32_t height, const FpsHudEnemyBar *bars, uint32_t bar_count)
 {
-    if (pixels == NULL || bars == NULL || width == U32_ZERO || height == U32_ZERO) {
-        return;
-    }
+    if (pixels == NULL || bars == NULL || width == U32_ZERO || height == U32_ZERO) { return; }
     for (uint32_t i = U32_ZERO; i < bar_count; i += U32_ONE) {
         const FpsHudEnemyBar *bar = &bars[i];
         if (!bar->is_visible) { continue; }
@@ -236,18 +193,11 @@ void fps_view_hud_draw_enemy_bars(
 }
 
 void fps_view_hud_draw_banner(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    bool is_victory,
-    bool is_game_over, const FpsHudTexts *texts)
+    uint32_t *pixels, uint32_t width, uint32_t height, bool is_victory, bool is_game_over, const FpsHudTexts *texts)
 {
-    if (pixels == NULL || (!is_victory && !is_game_over)) {
-        return;
-    }
+    if (pixels == NULL || (!is_victory && !is_game_over)) { return; }
     int32_t bx = (int32_t)(width / U32_TWO) - FPS_VIEW_BANNER_W / (int32_t)COUNT_TWO;
     int32_t by = (int32_t)(height / U32_TWO) - FPS_VIEW_BANNER_H / (int32_t)COUNT_TWO;
-
     hud_fill_rect(pixels, width, height, bx, by, FPS_VIEW_BANNER_W, FPS_VIEW_BANNER_H, FPS_VIEW_COLOR_BANNER_BG);
     uint32_t border_col = is_victory ? FPS_VIEW_COLOR_HP_BAR : FPS_VIEW_COLOR_HITMARKER;
     hud_stroke_rect(pixels, width, height, bx, by, FPS_VIEW_BANNER_W, FPS_VIEW_BANNER_H, border_col);
@@ -255,7 +205,6 @@ void fps_view_hud_draw_banner(
 
     int32_t stripe_w = is_victory ? (FPS_VIEW_BANNER_W - FPS_VIEW_BANNER_VICTORY_PAD) : (FPS_VIEW_BANNER_W - FPS_VIEW_BANNER_OVER_PAD);
     hud_fill_rect(pixels, width, height, bx + (int32_t)FPS_VIEW_HUD_HP_Y, by + FPS_VIEW_BANNER_STRIPE_Y, stripe_w, FPS_VIEW_BANNER_STRIPE_H, border_col);
-
     if (is_victory) {
         dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_VICTORY_TITLE), bx + FPS_VIEW_BANNER_VIC_TITLE_X, by + FPS_VIEW_BANNER_TEXT_TITLE_Y, FPS_VIEW_COLOR_TEXT_GREEN, DUNGEON_FONT_SCALE_TWO);
         dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_VICTORY_SUB), bx + FPS_VIEW_BANNER_VIC_SUB_X, by + FPS_VIEW_BANNER_TEXT_SUB_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
@@ -265,17 +214,11 @@ void fps_view_hud_draw_banner(
     }
 }
 
-void fps_view_hud_draw_pause_menu(
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height, const FpsHudTexts *texts)
+void fps_view_hud_draw_pause_menu(uint32_t *pixels, uint32_t width, uint32_t height, const FpsHudTexts *texts)
 {
-    if (pixels == NULL || width < FPS_VIEW_MIN_HUD_W || height < FPS_VIEW_MIN_HUD_H) {
-        return;
-    }
+    if (pixels == NULL || width < FPS_VIEW_MIN_HUD_W || height < FPS_VIEW_MIN_HUD_H) { return; }
     int32_t px = (int32_t)(width / U32_TWO) - FPS_VIEW_PAUSE_MENU_W / (int32_t)COUNT_TWO;
     int32_t py = (int32_t)(height / U32_TWO) - FPS_VIEW_PAUSE_MENU_H / (int32_t)COUNT_TWO;
-
     hud_fill_rect(pixels, width, height, px, py, FPS_VIEW_PAUSE_MENU_W, FPS_VIEW_PAUSE_MENU_H, FPS_VIEW_COLOR_PAUSE_BG);
     hud_stroke_rect(pixels, width, height, px, py, FPS_VIEW_PAUSE_MENU_W, FPS_VIEW_PAUSE_MENU_H, FPS_VIEW_COLOR_CARD_BORDER);
 
@@ -287,4 +230,21 @@ void fps_view_hud_draw_pause_menu(
     dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_PAUSE_RESTART), opt_x, py + FPS_VIEW_PAUSE_RESTART_Y, FPS_VIEW_COLOR_TEXT_WHITE, DUNGEON_FONT_SCALE_ONE);
     dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_PAUSE_SLOTS), opt_x, py + FPS_VIEW_PAUSE_SLOTS_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
     dungeon_font_draw_string(pixels, width, height, fps_hud_text(texts, FPS_HUD_CONTROLS_HINT), px + FPS_VIEW_PAUSE_HINT_X_OFF, py + FPS_VIEW_PAUSE_HINT_Y, FPS_VIEW_COLOR_TEXT_MUTED, DUNGEON_FONT_SCALE_ONE);
+}
+
+void fps_view_hud_draw_tooltip(
+    uint32_t *pixels, uint32_t width, uint32_t height, const FpsInteractionTooltip *tooltip)
+{
+    if (pixels == NULL || tooltip == NULL || !tooltip->is_visible || width < FPS_VIEW_MIN_HUD_W || height < FPS_VIEW_MIN_HUD_H) {
+        return;
+    }
+    int32_t tw = dungeon_font_string_width(tooltip->text, DUNGEON_FONT_SCALE_ONE);
+    if (tw <= I32_ZERO) { return; }
+    int32_t box_w = tw + FPS_VIEW_TOOLTIP_PAD_X * (int32_t)COUNT_TWO;
+    int32_t bx = (int32_t)(width / U32_TWO) - box_w / (int32_t)COUNT_TWO;
+    int32_t by = (int32_t)(height / U32_TWO) + FPS_VIEW_TOOLTIP_Y_OFF;
+    uint32_t text_col = tooltip->is_available ? FPS_VIEW_COLOR_TEXT_YELLOW : FPS_VIEW_COLOR_TEXT_RED;
+    hud_fill_rect(pixels, width, height, bx, by, box_w, FPS_VIEW_TOOLTIP_H, FPS_VIEW_COLOR_CARD_BG);
+    hud_stroke_rect(pixels, width, height, bx, by, box_w, FPS_VIEW_TOOLTIP_H, FPS_VIEW_COLOR_CARD_BORDER);
+    dungeon_font_draw_string(pixels, width, height, tooltip->text, bx + FPS_VIEW_TOOLTIP_PAD_X, by + FPS_VIEW_TOOLTIP_PAD_Y, text_col, DUNGEON_FONT_SCALE_ONE);
 }

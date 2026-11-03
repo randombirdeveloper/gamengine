@@ -36,6 +36,12 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_scene_json_defs.h
     tests/game/test_fps_scene_json.h
     tests/game/test_fps_scene_json.c
+    tests/game/test_fps_interaction_focus_defs.h
+    tests/game/test_fps_interaction_focus.h
+    tests/game/test_fps_interaction_focus.c
+    tests/game/test_fps_interaction_state_defs.h
+    tests/game/test_fps_interaction_state.h
+    tests/game/test_fps_interaction_state.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

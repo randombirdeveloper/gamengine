@@ -68,6 +68,7 @@ static void add_room_wall(
         float next_center = end;
         for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_DOOR_COUNT; index += FPS_U32_ONE) {
             const FpsHospitalDoor *door = &hospital->doors[index];
+            if (door->is_despawned) { continue; }
             float door_plane = along_x ? door->position.z : door->position.x;
             float door_center = along_x ? door->position.x : door->position.z;
             if (fabsf(door_plane - plane) <= MATH_EPSILON_F32 &&
@@ -97,7 +98,7 @@ static void add_interior_doors(const FpsHospital *hospital, const FpsHospitalRoo
     for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_DOOR_COUNT; index += FPS_U32_ONE) {
         if (builder->door_placed[index]) { continue; }
         const FpsHospitalDoor *door = &hospital->doors[index];
-        if (door->is_open) { continue; }
+        if (door->is_open || door->is_despawned) { continue; }
         float dx = fabsf(door->position.x - room->center.x);
         float dz = fabsf(door->position.z - room->center.z);
         if (dx < room->extents.x - MATH_EPSILON_F32 && dz < room->extents.z - MATH_EPSILON_F32) {
@@ -118,7 +119,7 @@ static EngineResult add_room_props(const FpsHospital *hospital, uint32_t room_in
         }
         for (uint32_t idx = FPS_U32_ZERO; idx < hospital->prop_instance_count; idx += FPS_U32_ONE) {
             const FpsHospitalPropInstance *inst = &hospital->prop_instances[idx];
-            if (inst->room_index != room_index) { continue; }
+            if (inst->room_index != room_index || inst->is_despawned) { continue; }
             Mat4 model = {0};
             AABB3 bounds = {0};
             EngineResult status = fps_hospital_prop_instance_geometry(inst, &model, &bounds);

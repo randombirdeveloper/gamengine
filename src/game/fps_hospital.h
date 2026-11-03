@@ -25,6 +25,10 @@ typedef struct FpsHospitalPropInstance {
     float yaw_degrees;
     Vec3 scale;
     Vec3 dimensions;
+    uint32_t generation;
+    bool is_open;
+    bool is_occupied;
+    bool is_despawned;
 } FpsHospitalPropInstance;
 
 typedef struct FpsHospitalRoom {
@@ -43,6 +47,8 @@ typedef struct FpsHospitalDoor {
     float yaw_degrees;
     bool is_locked;
     bool is_open;
+    uint32_t generation;
+    bool is_despawned;
 } FpsHospitalDoor;
 
 typedef struct FpsHospital {

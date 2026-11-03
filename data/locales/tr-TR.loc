@@ -109,6 +109,18 @@ pause_resume = "[ESC] DEVAM"
 pause_restart = "[R] GÖREVİ YENİDEN BAŞLAT"
 pause_slots = "[1-5] SİLAHLAR"
 
+[fps.interact]
+prompt_template = "[{key}] {action}"
+locked_template = "[{key}] {action}"
+door_open = "KAPIYI AÇ"
+door_close = "KAPIYI KAPAT"
+door_locked = "KİLİTLİ"
+fridge_open = "KAPAĞI AÇ"
+fridge_close = "KAPAĞI KAPAT"
+gurney_lie = "UZAN"
+gurney_stand = "KALK"
+target_reset = "HEDEFİ SIFIRLA"
+
 [input.keys]
 unknown = "Atanmamış"
 key_a = "A"

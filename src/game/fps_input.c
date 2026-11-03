@@ -27,8 +27,28 @@ static EngineResult read_settings(FpsGameModule *module)
     if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_INPUT_SENSITIVITY_KEY), &sensitivity); }
     if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_INPUT_TURN_KEY), &turn); }
     if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_INPUT_DISTANCE_KEY), &distance); }
+    if (status == ENGINE_RESULT_OK) {
+        module->input_settings = (FpsInputSettings){(float)sensitivity, (float)turn, (float)distance};
+        if (module->game != NULL) {
+            module->game->interaction.config.reach_distance = (float)distance;
+            double cone = DOUBLE_ZERO;
+            if (config_store_get_float64(store, string_view_from_cstr(FPS_INTERACT_CFG_CONE_KEY), &cone) == ENGINE_RESULT_OK &&
+                cone >= FPS_INTERACT_MIN_CONE_DEG && cone <= FPS_INTERACT_MAX_CONE_DEG) {
+                module->game->interaction.config.cone_half_angle_degrees = (float)cone;
+            }
+            double hyst = DOUBLE_ZERO;
+            if (config_store_get_float64(store, string_view_from_cstr(FPS_INTERACT_CFG_HYST_KEY), &hyst) == ENGINE_RESULT_OK &&
+                hyst >= DOUBLE_ZERO && hyst <= FPS_INTERACT_MAX_HYSTERESIS) {
+                module->game->interaction.config.hysteresis_margin = (float)hyst;
+            }
+            double linger = DOUBLE_ZERO;
+            if (config_store_get_float64(store, string_view_from_cstr(FPS_INTERACT_CFG_LINGER_KEY), &linger) == ENGINE_RESULT_OK &&
+                linger >= DOUBLE_ZERO && linger <= FPS_INTERACT_MAX_LINGER) {
+                module->game->interaction.config.linger_seconds = (float)linger;
+            }
+        }
+    }
     engine_result_ignore(config_store_destroy(store));
-    if (status == ENGINE_RESULT_OK) { module->input_settings = (FpsInputSettings){(float)sensitivity, (float)turn, (float)distance}; }
     return status;
 }
 
@@ -89,7 +109,7 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
     input->sprint = down(module, FPS_INPUT_SPRINT) || down(module, FPS_INPUT_SPRINT_RIGHT);
     input->jump = pressed(module, FPS_INPUT_JUMP);
     input->reload = pressed(module, FPS_INPUT_RELOAD);
-    input->interact = pressed(module, FPS_INPUT_INTERACT);
+    input->interact = down(module, FPS_INPUT_INTERACT);
     for (uint32_t index = U32_ZERO; index < FPS_WEAPON_COUNT; index += U32_ONE) {
         if (pressed(module, (FpsInputAction)((uint32_t)FPS_INPUT_SLOT1 + index))) { input->switch_slot = index; }
     }
@@ -132,16 +152,5 @@ EngineResult fps_input_apply(FpsGameModule *module, const FpsGameInput *input)
         status = fps_feedback_emit_audio(&module->feedback_writer, event, module->game->player.position);
         if (status != ENGINE_RESULT_OK) { return status; }
     }
-    if (!input->interact) { return ENGINE_RESULT_OK; }
-    float closest = module->input_settings.interaction_distance * module->input_settings.interaction_distance;
-    uint32_t selected = FPS_HOSPITAL_DOOR_COUNT;
-    for (uint32_t index = U32_ZERO; index < FPS_HOSPITAL_DOOR_COUNT; index += U32_ONE) {
-        Vec3 difference = vec3_sub(module->game->player.position, module->game->hospital.doors[index].position);
-        float distance = difference.x * difference.x + difference.z * difference.z;
-        if (distance < closest) { closest = distance; selected = index; }
-    }
-    if (selected == FPS_HOSPITAL_DOOR_COUNT || module->game->hospital.doors[selected].is_locked) { return ENGINE_RESULT_OK; }
-    EngineResult status = fps_hospital_toggle_door(&module->game->hospital, selected, &event);
-    if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(&module->feedback_writer, event, module->game->player.position); }
-    return status;
+    return ENGINE_RESULT_OK;
 }

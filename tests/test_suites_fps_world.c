@@ -12,6 +12,8 @@
 #include "game/test_fps_hospital.h"
 #include "game/test_fps_scene_bindings.h"
 #include "game/test_fps_scene_json.h"
+#include "game/test_fps_interaction_focus.h"
+#include "game/test_fps_interaction_state.h"
 
 void test_suites_fps_world_register(TestRunner *runner)
 {
@@ -28,4 +30,6 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_hospital_register_suite(runner);
     test_fps_scene_bindings_register_suite(runner);
     test_fps_scene_json_register_suite(runner);
+    test_fps_interaction_focus_register_suite(runner);
+    test_fps_interaction_state_register_suite(runner);
 }

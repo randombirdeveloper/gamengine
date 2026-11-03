@@ -115,6 +115,10 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
     mod->has_previous_state = true;
     r = fps_input_apply(mod, &input);
     if (r == ENGINE_RESULT_OK) { r = fps_game_update(mod->game, &input, delta_time, &mod->feedback_writer); }
+    if (r == ENGINE_RESULT_OK) {
+        const InputActionMap *map = mod->input_mgr != NULL ? input_manager_action_map(mod->input_mgr) : NULL;
+        r = fps_interaction_tooltip_format(&mod->game->interaction.current_focus, map, mod->i18n, &mod->game->interaction.tooltip);
+    }
     if (r == ENGINE_RESULT_OK) { r = fps_render_snapshot_capture(mod->game, &mod->current_snapshot); }
     if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, &mod->current_snapshot, delta_time); }
     if (mod->gpu_view != NULL && r == ENGINE_RESULT_OK) { r = fps_gpu_view_update_effects(mod->gpu_view, delta_time, &mod->game->hospital); }

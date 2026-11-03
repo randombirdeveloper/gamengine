@@ -7,6 +7,8 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.player = game->player;
     snapshot.weapons = game->weapons;
     snapshot.hospital = game->hospital;
+    snapshot.focus = game->interaction.current_focus;
+    snapshot.tooltip = game->interaction.tooltip;
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         const FpsMonster *monster = &game->monsters[index];
         snapshot.monsters[index] = (FpsRenderMonster){monster->generation, monster->monster_kind,

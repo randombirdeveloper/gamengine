@@ -60,6 +60,8 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
         door->position.z = door_zs[d];
         door->is_locked = (d == (FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE));
         door->is_open = false;
+        door->generation = FPS_U32_ONE;
+        door->is_despawned = false;
     }
 
     return ENGINE_RESULT_OK;

@@ -47,6 +47,7 @@ static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
 static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
 {
     EngineResult status = fps_player_update_look(&game->player, input->look_yaw_degrees, input->look_pitch_degrees);
+    if (game->interaction.is_lying_on_gurney) { return status; }
     uint32_t event = FPS_AUDIO_EVENT_NONE;
     Vec3 previous = game->player.position;
     if (status == ENGINE_RESULT_OK) {
@@ -108,17 +109,19 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
 {
     uint32_t event = FPS_AUDIO_EVENT_NONE;
     EngineResult status = ENGINE_RESULT_OK;
-    if (input->switch_slot < FPS_WEAPON_COUNT && input->switch_slot != game->weapons.active_slot) {
+    bool hand_busy = (game->interaction.active_hand_action == FPS_HAND_ACTION_INTERACT || game->interaction.is_lying_on_gurney);
+    if (!hand_busy && input->switch_slot < FPS_WEAPON_COUNT && input->switch_slot != game->weapons.active_slot) {
         status = fps_weapon_switch_slot(&game->weapons, input->switch_slot, &event);
         if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
     }
-    if (status == ENGINE_RESULT_OK && input->reload) {
+    if (status == ENGINE_RESULT_OK && !hand_busy && input->reload &&
+        fps_action_arbiter_can_start(&game->interaction, &game->weapons, FPS_HAND_ACTION_RELOAD)) {
         status = fps_weapon_reload(&game->weapons, &event);
         if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
     }
-    if (status == ENGINE_RESULT_OK && input->fire) { status = step_fire(game, feedback); }
+    if (status == ENGINE_RESULT_OK && !hand_busy && input->fire) { status = step_fire(game, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_weapon_update(&game->weapons, delta_time); }
-    if (status == ENGINE_RESULT_OK) { step_melee(game, delta_time, feedback); }
+    if (status == ENGINE_RESULT_OK && !hand_busy) { step_melee(game, delta_time, feedback); }
     return status;
 }
 
@@ -190,7 +193,7 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (game->is_game_over || game->is_victory || game->is_paused) {
-        engine_result_ignore(fps_weapon_cancel_attacks(&game->weapons));
+        fps_action_arbiter_cancel_all(&game->interaction, &game->weapons, game->is_game_over);
         return ENGINE_RESULT_OK;
     }
     if (game->tick == UINT64_MAX) { return ENGINE_RESULT_ERR_NUMERIC_OVERFLOW; }
@@ -201,5 +204,8 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
     EngineResult status = step_player(game, input, delta_time, feedback);
     if (status == ENGINE_RESULT_OK) { status = step_weapons(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = step_monsters(game, delta_time, feedback); }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_interaction_state_step(&game->interaction, game, input->interact, delta_time, feedback);
+    }
     return status;
 }

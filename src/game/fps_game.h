@@ -9,6 +9,7 @@
 #include "game/fps_feedback_events.h"
 #include "game/fps_equipment.h"
 #include "game/fps_hospital.h"
+#include "game/fps_interaction_state.h"
 #include "game/fps_monster.h"
 #include "game/fps_player.h"
 #include "game/fps_weapon.h"
@@ -21,6 +22,7 @@ typedef struct FpsGame {
     FpsHospital hospital;
     FpsHospital level_hospital;
     bool has_level_hospital;
+    FpsInteractionState interaction;
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
     uint32_t next_monster_generation;
