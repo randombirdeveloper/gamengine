@@ -27,8 +27,9 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
     EngineResult status = fps_monster_update_ai_visible(monster, player->position,
         player->noise_radius, delta_time, !blocked, out_audio, out_damage);
     if (status == ENGINE_RESULT_OK && blocked && monster->ai_state == FPS_AI_STATE_CHASE) {
+        uint32_t rev = hospital->nav_revision > FPS_U32_ZERO ? hospital->nav_revision : FPS_MONSTER_NAV_REVISION_INIT;
         status = fps_monster_nav_update_path(&monster->nav_path, hospital, previous_position,
-            player->position, FPS_MONSTER_NAV_REVISION_INIT);
+            player->position, rev);
         if (status == ENGINE_RESULT_OK) {
             Vec3 nav_dir = vec3_zero();
             bool arrived = false;

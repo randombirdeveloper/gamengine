@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stddef.h>
 #include "core/core_defs.h"
+#include "game/fps_hinged_object.h"
 #include "game/fps_hospital_geometry.h"
 #include "math/ray3.h"
 
@@ -35,17 +36,25 @@ static uint32_t find_closest_passable_door(const FpsHospital *hospital, Vec3 fro
 {
     uint32_t best_door = U32_ZERO;
     float best_cost = FPS_MONSTER_NAV_MAX_COST;
+    bool found_passable = false;
     for (uint32_t d = U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += U32_ONE) {
         const FpsHospitalDoor *door = &hospital->doors[d];
-        if (door->is_locked) {
+        if (door->is_locked || door->is_despawned) {
+            continue;
+        }
+        bool passable = fps_hinged_object_door_is_passable(door);
+        if (found_passable && !passable) {
             continue;
         }
         float d1 = vec3_distance(from, door->position);
         float d2 = vec3_distance(door->position, to);
         float cost = d1 + d2;
-        if (cost < best_cost) {
+        if ((passable && !found_passable) || cost < best_cost) {
             best_cost = cost;
             best_door = d;
+            if (passable) {
+                found_passable = true;
+            }
         }
     }
     return best_door;

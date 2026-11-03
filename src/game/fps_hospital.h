@@ -25,10 +25,23 @@ typedef struct FpsHospitalPropInstance {
     float yaw_degrees;
     Vec3 scale;
     Vec3 dimensions;
+    Vec3 hinge_offset;
+    Vec3 handle_offset;
+    Vec3 leaf_dimensions;
+    float closed_angle_deg;
+    float open_angle_deg;
+    float current_angle_deg;
+    float target_angle_deg;
+    int32_t open_direction;
+    uint32_t obstruction_policy;
     uint32_t generation;
     bool is_open;
     bool is_occupied;
     bool is_despawned;
+    bool has_hinge_state;
+    bool has_explicit_angle;
+    bool is_moving;
+    bool obstructed;
 } FpsHospitalPropInstance;
 
 typedef struct FpsHospitalRoom {
@@ -45,10 +58,23 @@ typedef struct FpsHospitalDoor {
     uint32_t socket_id;
     Vec3 position;
     float yaw_degrees;
+    Vec3 hinge_offset;
+    Vec3 handle_offset;
+    Vec3 leaf_dimensions;
+    float closed_angle_deg;
+    float open_angle_deg;
+    float current_angle_deg;
+    float target_angle_deg;
+    int32_t open_direction;
+    uint32_t obstruction_policy;
+    uint32_t generation;
     bool is_locked;
     bool is_open;
-    uint32_t generation;
     bool is_despawned;
+    bool has_hinge_state;
+    bool has_explicit_angle;
+    bool is_moving;
+    bool obstructed;
 } FpsHospitalDoor;
 
 typedef struct FpsHospital {
@@ -59,6 +85,7 @@ typedef struct FpsHospital {
     uint32_t prop_instance_count;
     bool has_props;
     uint32_t active_room_index;
+    uint32_t nav_revision;
 } FpsHospital;
 
 ENGINE_NODISCARD EngineResult fps_hospital_init(

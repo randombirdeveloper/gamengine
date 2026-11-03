@@ -1,0 +1,37 @@
+#ifndef TEST_GAME_FPS_HINGED_OBJECT_DEFS_H
+#define TEST_GAME_FPS_HINGED_OBJECT_DEFS_H
+
+#include "game/fps_defs.h"
+
+#define TEST_FPS_HINGE_SUITE_NAME "fps_hinged_object"
+#define TEST_CASE_HINGE_ANGLES_AND_DIRS "angles_and_directions"
+#define TEST_CASE_HINGE_OBSTRUCTION_FAST_CLOSE "obstruction_and_fast_close"
+#define TEST_CASE_HINGE_NAV_NORMAL_DECAL_PARENT "nav_normal_decal_and_parent_rot"
+#define TEST_CASE_HINGE_INVALID_ARGS "invalid_arguments"
+
+#define TEST_HINGE_HALF_ANGLE_DEG 45.0f
+#define TEST_HINGE_PASS_ANGLE_DEG 60.0f
+#define TEST_HINGE_FULL_ANGLE_DEG 90.0f
+#define TEST_HINGE_SUB_PASSABLE_DEG 20.0f
+#define TEST_HINGE_RAY_ORIGIN_Z (-13.0f)
+#define TEST_HINGE_EYE_Y 1.5f
+#define TEST_HINGE_RAY_MAX 30.0f
+#define TEST_HINGE_OPEN_GAP_X 1.1f
+#define TEST_HINGE_MOVE_GAP_X 0.9f
+#define TEST_HINGE_ANGLED_LEAF_X (-0.6f)
+#define TEST_HINGE_SWUNG_LEAF_X (-1.3f)
+#define TEST_HINGE_SWUNG_LEAF_Z (-11.5f)
+#define TEST_HINGE_DOOR_Z (-10.0f)
+#define TEST_HINGE_FAST_CLOSE_DT 2.0f
+#define TEST_HINGE_STEP_DT 0.25f
+#define TEST_HINGE_OBSTACLE_RADIUS 0.5f
+#define TEST_HINGE_EPSILON 0.01f
+#define TEST_HINGE_NORMAL_COS_45 0.70710678f
+#define TEST_HINGE_DECAL_CAP 16U
+#define TEST_HINGE_DECAL_TTL 10.0f
+#define TEST_HINGE_MONSTER_X 0.0f
+#define TEST_HINGE_MONSTER_Z (-18.0f)
+#define TEST_HINGE_TARGET_X 0.0f
+#define TEST_HINGE_TARGET_Z (-6.0f)
+
+#endif

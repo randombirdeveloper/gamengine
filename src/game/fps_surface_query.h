@@ -14,6 +14,7 @@ typedef struct FpsWorldSurface {
     FpsSurfaceMaterial material;
     Mat4 transform;
     AABB3 bounds;
+    AABB3 local_bounds;
     uint32_t collision_mask;
     uint32_t model_kind;
 } FpsWorldSurface;

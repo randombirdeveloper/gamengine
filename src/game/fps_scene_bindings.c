@@ -240,6 +240,17 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             door->yaw_degrees = yaw_deg;
             door->is_open = (hc != NULL) ? hc->is_open : door->is_open;
             door->is_locked = (d_idx == (FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE)) ? true : ((hc != NULL) ? hc->is_locked : door->is_locked);
+            if (hc != NULL) {
+                door->hinge_offset = hc->hinge_offset;
+                door->handle_offset = hc->handle_offset;
+                door->leaf_dimensions = hc->leaf_dimensions;
+                door->closed_angle_deg = hc->closed_angle_deg;
+                door->open_angle_deg = hc->open_angle_deg;
+                door->current_angle_deg = hc->current_angle_deg;
+                door->open_direction = hc->open_direction;
+                door->target_angle_deg = hc->is_open ? ((float)hc->open_direction * hc->open_angle_deg) : hc->closed_angle_deg;
+                door->has_hinge_state = true;
+            }
         } else if (ic->role == FPS_INTERACTABLE_ROLE_GURNEY || ic->role == FPS_INTERACTABLE_ROLE_FRIDGE || ic->role == FPS_INTERACTABLE_ROLE_VENDING) {
             if (hospital->prop_instance_count >= FPS_HOSPITAL_PROP_INSTANCE_CAPACITY) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
             uint32_t mkind = (ic->role == FPS_INTERACTABLE_ROLE_GURNEY) ? FPS_HOSPITAL_PROP_GURNEY :

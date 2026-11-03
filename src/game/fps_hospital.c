@@ -1,9 +1,12 @@
 #include "game/fps_hospital.h"
-#include <stddef.h>
 #include <math.h>
+#include <stddef.h>
 #include "core/core_defs.h"
+#include "game/fps_hinged_object.h"
 #include "game/fps_hospital_defs.h"
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_scene_bindings_defs.h"
+#include "game/fps_surface_query.h"
 #include "math/scalar_ops.h"
 
 EngineResult fps_hospital_init(FpsHospital *hospital)
@@ -15,6 +18,7 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
     *hospital = zero_hospital;
     hospital->has_props = false;
     hospital->active_room_index = FPS_U32_ZERO;
+    hospital->nav_revision = FPS_U32_ONE;
 
     float room_centers_x[FPS_HOSPITAL_ROOM_COUNT] = {
         FPS_ROOM_0_X, FPS_ROOM_1_X, FPS_ROOM_2_X, FPS_ROOM_3_X,
@@ -58,6 +62,8 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
         door->position.x = door_xs[d];
         door->position.y = FPS_F32_ZERO;
         door->position.z = door_zs[d];
+        door->open_angle_deg = FPS_HINGE_DEFAULT_OPEN_DEG;
+        door->open_direction = (int32_t)FPS_U32_ONE;
         door->is_locked = (d == (FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE));
         door->is_open = false;
         door->generation = FPS_U32_ONE;
@@ -110,16 +116,27 @@ static EngineResult collide_room_walls(
     float r,
     uint32_t room_idx)
 {
-    AABB3 solids[FPS_HOSPITAL_SOLID_CAPACITY] = {0};
-    size_t count = FPS_SZ_ZERO;
-    EngineResult status = fps_hospital_room_solids(hospital, room_idx, solids, &count);
+    FpsSurfaceList list = {0};
+    EngineResult status = fps_surface_query_room(hospital, room_idx, &list);
     if (status != ENGINE_RESULT_OK) { return status; }
-    for (size_t solid_index = FPS_HOSPITAL_WALL_START; solid_index < count; solid_index += FPS_SZ_ONE) {
-        AABB3 solid = solids[solid_index];
-        test_wall_segment(pos, r, solid.min.x, solid.max.x, solid.min.z, solid.max.z);
+    for (size_t solid_index = FPS_HOSPITAL_WALL_START; solid_index < list.count; solid_index += FPS_SZ_ONE) {
+        const FpsWorldSurface *surface = &list.entries[solid_index];
+        if ((surface->collision_mask & FPS_SURFACE_BLOCK_MOVE) == FPS_U32_ZERO) {
+            continue;
+        }
+        AABB3 b = surface->bounds;
+        if (pos->x <= b.min.x - r || pos->x >= b.max.x + r || pos->z <= b.min.z - r || pos->z >= b.max.z + r) {
+            continue;
+        }
+        if (surface->kind == FPS_SURFACE_WALL) {
+            test_wall_segment(pos, r, b.min.x, b.max.x, b.min.z, b.max.z);
+        } else {
+            fps_hinged_object_resolve_circle_obb(pos, r, surface->transform, surface->local_bounds);
+        }
     }
     return ENGINE_RESULT_OK;
 }
+
 EngineResult fps_hospital_get_spawn_position(
     const FpsHospital *hospital,
     Vec3 *out_spawn_position)
@@ -174,7 +191,20 @@ EngineResult fps_hospital_toggle_door(
     if (door->is_locked) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    int32_t open_dir = (door->open_direction != I32_ZERO) ? door->open_direction : (int32_t)FPS_U32_ONE;
+    float open_deg = (door->open_angle_deg > FPS_F32_ZERO) ? door->open_angle_deg : FPS_HINGE_DEFAULT_OPEN_DEG;
+    if (!door->has_explicit_angle) {
+        door->current_angle_deg = door->is_open ? ((float)open_dir * open_deg) : door->closed_angle_deg;
+    }
     door->is_open = !door->is_open;
+    door->open_direction = open_dir;
+    door->open_angle_deg = open_deg;
+    door->target_angle_deg = door->is_open ? ((float)open_dir * open_deg) : door->closed_angle_deg;
+    door->has_hinge_state = true;
+    door->has_explicit_angle = true;
+    door->is_moving = true;
+    door->obstructed = false;
+    hospital->nav_revision += FPS_U32_ONE;
     if (out_audio_event != NULL) {
         *out_audio_event = FPS_AUDIO_EVENT_EQUIP;
     }

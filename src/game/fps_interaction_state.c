@@ -3,6 +3,8 @@
 #include "core/core_defs.h"
 #include "game/fps_audio_defs.h"
 #include "game/fps_game.h"
+#include "game/fps_hinged_object.h"
+#include "game/fps_scene_bindings_defs.h"
 #include "game/fps_training_target.h"
 
 EngineResult fps_interaction_state_init(
@@ -111,7 +113,20 @@ static EngineResult execute_focused_action(
         status = fps_hospital_toggle_door(&game->hospital, focus->target_index, &audio_event);
     } else if (focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_OPEN || focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_CLOSE) {
         if (focus->target_index >= game->hospital.prop_instance_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-        game->hospital.prop_instances[focus->target_index].is_open = !game->hospital.prop_instances[focus->target_index].is_open;
+        FpsHospitalPropInstance *inst = &game->hospital.prop_instances[focus->target_index];
+        int32_t open_dir = (inst->open_direction != I32_ZERO) ? inst->open_direction : FPS_HINGE_DIR_POSITIVE;
+        float open_deg = (inst->open_angle_deg > FPS_F32_ZERO) ? inst->open_angle_deg : FPS_HINGE_DEFAULT_OPEN_DEG;
+        if (!inst->has_explicit_angle) {
+            inst->current_angle_deg = inst->is_open ? ((float)open_dir * open_deg) : inst->closed_angle_deg;
+        }
+        inst->is_open = !inst->is_open;
+        inst->open_direction = open_dir;
+        inst->open_angle_deg = open_deg;
+        inst->target_angle_deg = inst->is_open ? ((float)open_dir * open_deg) : inst->closed_angle_deg;
+        inst->has_hinge_state = true;
+        inst->has_explicit_angle = true;
+        inst->is_moving = true;
+        inst->obstructed = false;
         audio_event = FPS_AUDIO_EVENT_EQUIP;
     } else if (focus->action_kind == FPS_INTERACT_ACTION_GURNEY_LIE) {
         if (focus->target_index >= game->hospital.prop_instance_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -217,6 +232,17 @@ EngineResult fps_interaction_state_step(
                 }
             }
         }
+    }
+    if (status == ENGINE_RESULT_OK) {
+        FpsHingeObstacle obstacles[FPS_HINGE_OBSTACLE_CAPACITY] = {0};
+        size_t obs_count = SIZE_ZERO;
+        obstacles[obs_count++] = (FpsHingeObstacle){game->player.position, FPS_F32_HALF};
+        for (uint32_t m = FPS_U32_ZERO; m < game->monster_count && obs_count < FPS_HINGE_OBSTACLE_CAPACITY; m += FPS_U32_ONE) {
+            if (game->monsters[m].is_active && game->monsters[m].ai_state != FPS_AI_STATE_DEAD) {
+                obstacles[obs_count++] = (FpsHingeObstacle){game->monsters[m].position, FPS_F32_HALF};
+            }
+        }
+        status = fps_hinged_object_step_hospital(&game->hospital, delta_time, obstacles, obs_count);
     }
     if (status == ENGINE_RESULT_OK) {
         status = fps_interaction_tooltip_format(&state->current_focus, NULL, NULL, &state->tooltip);

@@ -21,7 +21,7 @@ static void test_door_geometry(TestCaseContext *context)
     hospital.doors[FPS_U32_ZERO].is_open = true;
     size_t open_count = FPS_SZ_ZERO;
     TEST_CHECK_OK(context, fps_hospital_room_solids(&hospital, FPS_U32_ZERO, solids, &open_count));
-    TEST_CHECK_SIZE_EQ(context, open_count + FPS_SZ_ONE, closed_count);
+    TEST_CHECK_SIZE_EQ(context, open_count, closed_count);
     float open_distance = FPS_F32_ZERO;
     TEST_CHECK_OK(context, fps_hospital_raycast(&hospital, ray, TEST_HOSPITAL_RAY_LENGTH, &open_distance, &hit));
     TEST_CHECK_TRUE(context, open_distance > closed_distance);

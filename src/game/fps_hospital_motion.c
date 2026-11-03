@@ -2,24 +2,25 @@
 #include <float.h>
 #include <math.h>
 #include "core/core_defs.h"
+#include "game/fps_hinged_object.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion_defs.h"
+#include "game/fps_surface_query.h"
 
 typedef struct FpsMotionContact {
     double fraction;
     Vec3 normal;
 } FpsMotionContact;
 
-static bool intersect_solid(Vec3 start, Vec3 delta, AABB3 solid, float radius, FpsMotionContact *contact)
+static bool intersect_broadphase(Vec3 start, Vec3 delta, AABB3 solid, float radius, double max_fraction, Ray3AabbContact *out_hit)
 {
     solid.min = vec3_create(solid.min.x - radius, -FLT_MAX, solid.min.z - radius);
     solid.max = vec3_create(solid.max.x + radius, FLT_MAX, solid.max.z + radius);
     Ray3 ray = {start, delta};
-    Ray3AabbContact hit = {0};
-    if (!ray3_intersect_aabb_contact(ray, solid, false, &hit) || hit.entry < DOUBLE_ZERO ||
-        hit.exit <= DOUBLE_ZERO || hit.entry > contact->fraction) { return false; }
-    contact->fraction = hit.entry;
-    contact->normal = hit.normal;
+    if (!ray3_intersect_aabb_contact(ray, solid, false, out_hit) || out_hit->entry < DOUBLE_ZERO ||
+        out_hit->exit <= DOUBLE_ZERO || out_hit->entry > max_fraction) {
+        return false;
+    }
     return true;
 }
 
@@ -27,12 +28,26 @@ static EngineResult find_contact(const FpsHospital *hospital, Vec3 start, Vec3 d
     float radius, FpsMotionContact *contact)
 {
     for (uint32_t room = U32_ZERO; room < FPS_HOSPITAL_ROOM_COUNT; room += U32_ONE) {
-        AABB3 solids[FPS_HOSPITAL_SOLID_CAPACITY] = {0};
-        size_t count = SIZE_ZERO;
-        EngineResult status = fps_hospital_room_solids(hospital, room, solids, &count);
+        FpsSurfaceList list = {0};
+        EngineResult status = fps_surface_query_room(hospital, room, &list);
         if (status != ENGINE_RESULT_OK) { return status; }
-        for (size_t index = FPS_HOSPITAL_WALL_START; index < count; index += SIZE_ONE) {
-            (void)intersect_solid(start, delta, solids[index], radius, contact);
+        for (size_t index = FPS_HOSPITAL_WALL_START; index < list.count; index += SIZE_ONE) {
+            const FpsWorldSurface *surface = &list.entries[index];
+            if ((surface->collision_mask & FPS_SURFACE_BLOCK_MOVE) == U32_ZERO) {
+                continue;
+            }
+            Ray3AabbContact broad = {0};
+            if (!intersect_broadphase(start, delta, surface->bounds, radius, contact->fraction, &broad)) {
+                continue;
+            }
+            if (surface->kind == FPS_SURFACE_WALL) {
+                contact->fraction = broad.entry;
+                contact->normal = broad.normal;
+            } else {
+                (void)fps_hinged_object_sweep_obb(
+                    start, delta, radius, surface->transform, surface->local_bounds,
+                    &contact->fraction, &contact->normal);
+            }
         }
     }
     return ENGINE_RESULT_OK;
@@ -68,8 +83,16 @@ EngineResult fps_hospital_resolve_movement(const FpsHospital *hospital,
         float fraction = (float)contact.fraction;
         position = vec3_add(position, vec3_scale(remaining, fraction));
         remaining = vec3_scale(remaining, FPS_F32_ONE - fraction);
-        if (contact.normal.x != FPS_F32_ZERO) { remaining.x = FPS_F32_ZERO; }
-        if (contact.normal.z != FPS_F32_ZERO) { remaining.z = FPS_F32_ZERO; }
+        if (fabsf(contact.normal.z) <= MATH_EPSILON_F32 && contact.normal.x != FPS_F32_ZERO) {
+            remaining.x = FPS_F32_ZERO;
+        } else if (fabsf(contact.normal.x) <= MATH_EPSILON_F32 && contact.normal.z != FPS_F32_ZERO) {
+            remaining.z = FPS_F32_ZERO;
+        } else {
+            float into = vec3_dot(remaining, contact.normal);
+            if (into < FPS_F32_ZERO) {
+                remaining = vec3_sub(remaining, vec3_scale(contact.normal, into));
+            }
+        }
     }
     position.y = desired.y;
     return fps_hospital_check_wall_collision(hospital, position, effective_radius, out_position);

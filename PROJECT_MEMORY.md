@@ -25,6 +25,7 @@
 - U20: Detachable magazine and weapon-specific reload state machine (fps_reload_state with empty mag, tactical reload, shotgun tube step states, magazine absence fire guard; fps_magazine_props with bounded dropped magazine physics pool, gravity, drag, ground bounce and expiration recycling) pass. 347 suites, 896 cases, 608157 assertions.
 - U21: Independent interactable scene bindings (fps_scene_bindings, fps_scene_json with FpsInteractableComponent, FpsHingeComponent, FpsGurneyComponent reflection registration, multi-instance prop support per room, C# editor EntityDtoConverter/FpsInteractionComponents split, and scene round-trip sync across rendering, raycast, and collision) pass. 349 suites, 901 cases, 608284 assertions.
 - U22: Focused interaction selection and binding-aware localized tooltip pipeline (fps_interaction_focus, fps_interaction_state with ray/reach/cone/LOS/hysteresis/linger evaluation, hand action arbiter, rising-edge interact latching, and EN/TR rebind-aware tooltip formatting across HUD/snapshot) pass. 351 suites, 908 cases, 608450 assertions.
+- U23: Hinged object pose and collision synchronization (fps_hinged_object with Parent*Hinge*Angle*InverseHinge*Leaf transforms, continuous leaf emission in fps_surface_query, broadphase world AABB + narrowphase local OBB ray/circle/sweep queries, angular-substepped closing obstruction stop/reopen policies, nav_revision updates on partial opening, and receiver-local decal rotation) pass. 352 suites, 912 cases, 608529 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -58,7 +59,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 351 suites, 908 cases, 608,450 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 352 suites, 912 cases, 608,529 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

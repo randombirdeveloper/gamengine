@@ -22,6 +22,13 @@ EngineResult fps_game_interpolate_state(const FpsRenderSnapshot *previous, const
     out_render->player.pitch_degrees = math_lerp_f32(previous->player.pitch_degrees, current->player.pitch_degrees, alpha);
     out_render->player.current_eye_height = math_lerp_f32(previous->player.current_eye_height, current->player.current_eye_height, alpha);
     out_render->elapsed_seconds = math_lerp_f32(previous->elapsed_seconds, current->elapsed_seconds, alpha);
+    for (uint32_t d = FPS_U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += FPS_U32_ONE) {
+        if (previous->hospital.doors[d].generation == current->hospital.doors[d].generation &&
+            (previous->hospital.doors[d].is_moving || current->hospital.doors[d].is_moving)) {
+            out_render->hospital.doors[d].current_angle_deg = math_lerp_f32(
+                previous->hospital.doors[d].current_angle_deg, current->hospital.doors[d].current_angle_deg, alpha);
+        }
+    }
     if (previous->monster_count != current->monster_count) { return ENGINE_RESULT_OK; }
     for (uint32_t index = FPS_U32_ZERO; index < current->monster_count; index += FPS_U32_ONE) {
         if (previous->monsters[index].generation != current->monsters[index].generation || !previous->monsters[index].is_active || !current->monsters[index].is_active) { continue; }
