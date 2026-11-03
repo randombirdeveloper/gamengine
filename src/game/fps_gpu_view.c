@@ -20,6 +20,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->allocator = allocator;
     view->device = device;
     view->pipeline = RHI_PIPELINE_HANDLE_INVALID;
+    view->decal_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->effect_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->hud_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->depth = RHI_TEXTURE_HANDLE_INVALID;
@@ -31,6 +32,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
         view->meshes[index].indices = RHI_BUFFER_HANDLE_INVALID;
     }
     status = fps_muzzle_effects_init(&view->effects, NULL);
+    if (status == ENGINE_RESULT_OK) { status = fps_impact_pool_init(&view->impact_pool, allocator, NULL); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_list_init(&view->commands, allocator, RHI_MAX_RECORDED_COMMANDS); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_assets_init(view, vfs); }
     if (status == ENGINE_RESULT_OK) { status = rhi_device_wait_idle(view->device); }
@@ -42,16 +44,24 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     return ENGINE_RESULT_OK;
 }
 
-EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeedbackEvent *event)
+EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeedbackEvent *event, const FpsHospital *hospital)
 {
     if (view == NULL || event == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    return fps_muzzle_effects_consume_event(&view->effects, event);
+    EngineResult status = fps_muzzle_effects_consume_event(&view->effects, event);
+    if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_IMPACT) {
+        status = fps_impact_pool_add(&view->impact_pool, event, hospital);
+    }
+    return status;
 }
 
-EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time)
+EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time, const FpsHospital *hospital)
 {
     if (view == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    return fps_muzzle_effects_update(&view->effects, delta_time);
+    EngineResult status = fps_muzzle_effects_update(&view->effects, delta_time);
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_impact_pool_update(&view->impact_pool, delta_time, hospital);
+    }
+    return status;
 }
 
 EngineResult fps_gpu_view_render(FpsGpuView *view, const FpsRenderSnapshot *game)
@@ -82,11 +92,13 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
         if (rhi_texture_handle_is_valid(view->albedos[index])) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->albedos[index])); }
     }
     if (rhi_pipeline_handle_is_valid(view->pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->pipeline)); }
+    if (rhi_pipeline_handle_is_valid(view->decal_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->decal_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->effect_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->hud_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->hud_pipeline)); }
     if (rhi_texture_handle_is_valid(view->depth)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->depth)); }
     if (rhi_texture_handle_is_valid(view->hud)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->hud)); }
     if (rhi_sampler_handle_is_valid(view->sampler)) { engine_result_ignore(rhi_device_destroy_sampler(view->device, view->sampler)); }
+    engine_result_ignore(fps_impact_pool_destroy(&view->impact_pool));
     engine_result_ignore(rhi_cmd_list_cleanup(&view->commands));
     if (view->hud_pixels != NULL) {
         engine_result_ignore(allocator_free(view->allocator, view->hud_pixels, (size_t)view->hud_width * view->hud_height * sizeof(uint32_t)));

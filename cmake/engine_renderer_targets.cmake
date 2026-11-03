@@ -191,6 +191,9 @@ target_link_libraries(engine_ui
 )
 
 add_library(engine_passes_3d STATIC
+    src/renderer/passes_3d/decal_pass_defs.h
+    src/renderer/passes_3d/decal_pass.h
+    src/renderer/passes_3d/decal_pass.c
     src/renderer/passes_3d/tracer_pass_defs.h
     src/renderer/passes_3d/tracer_pass.h
     src/renderer/passes_3d/tracer_pass.c

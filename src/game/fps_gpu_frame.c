@@ -4,6 +4,7 @@
 #include "game/fps_hud_model.h"
 #include "game/fps_recoil.h"
 #include "game/fps_view_hud.h"
+#include "renderer/passes_3d/decal_pass.h"
 #include "renderer/passes_3d/tracer_pass.h"
 
 static EngineResult begin_pass(
@@ -35,6 +36,19 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
     EngineResult status = begin_pass(view, target, true, true, true, view->pipeline);
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_world(view, game); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
+    if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->decal_pipeline)) {
+        status = begin_pass(view, target, false, true, false, view->decal_pipeline);
+        if (status == ENGINE_RESULT_OK) {
+            DecalPassContext decal_ctx = {
+                view->device, &view->commands, view->decal_pipeline,
+                view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
+                view->albedos[FPS_GPU_CUBE_SLOT], view->sampler, view->view_projection,
+                view->meshes[FPS_GPU_CUBE_SLOT].index_count, view->impact_pool.normal_offset
+            };
+            status = decal_pass_record(&decal_ctx, &view->impact_pool);
+        }
+        if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
+    }
     if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->effect_pipeline)) {
         status = begin_pass(view, target, false, true, false, view->effect_pipeline);
         if (status == ENGINE_RESULT_OK) {

@@ -1,4 +1,7 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_impact_pool_defs.h
+    src/game/fps_impact_pool.h
+    src/game/fps_impact_pool.c
     src/game/fps_muzzle_effects_defs.h
     src/game/fps_muzzle_effects.h
     src/game/fps_muzzle_effects.c

@@ -1,4 +1,7 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_impact_pool_defs.h
+    tests/game/test_fps_impact_pool.h
+    tests/game/test_fps_impact_pool.c
     tests/game/test_fps_muzzle_effects_defs.h
     tests/game/test_fps_muzzle_effects.h
     tests/game/test_fps_muzzle_effects.c
