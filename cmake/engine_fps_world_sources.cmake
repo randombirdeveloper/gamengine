@@ -28,4 +28,9 @@ target_sources(engine_game PRIVATE
     src/game/fps_monster_navigation.c
     src/game/fps_hospital.h
     src/game/fps_hospital.c
+    src/game/fps_scene_bindings_defs.h
+    src/game/fps_scene_bindings.h
+    src/game/fps_scene_bindings.c
+    src/game/fps_scene_json.h
+    src/game/fps_scene_json.c
 )

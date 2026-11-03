@@ -13,6 +13,20 @@ typedef struct FpsHospitalPropProfile {
     Vec3 dimensions;
 } FpsHospitalPropProfile;
 
+typedef struct FpsHospitalPropInstance {
+    uint32_t entity_id;
+    uint32_t room_index;
+    uint32_t model_kind;
+    uint32_t role_id;
+    uint32_t profile_id;
+    uint32_t asset_id;
+    uint32_t socket_id;
+    Vec3 position;
+    float yaw_degrees;
+    Vec3 scale;
+    Vec3 dimensions;
+} FpsHospitalPropInstance;
+
 typedef struct FpsHospitalRoom {
     Vec3 center;
     Vec3 extents;
@@ -21,7 +35,12 @@ typedef struct FpsHospitalRoom {
 } FpsHospitalRoom;
 
 typedef struct FpsHospitalDoor {
+    uint32_t entity_id;
+    uint32_t profile_id;
+    uint32_t asset_id;
+    uint32_t socket_id;
     Vec3 position;
+    float yaw_degrees;
     bool is_locked;
     bool is_open;
 } FpsHospitalDoor;
@@ -30,6 +49,8 @@ typedef struct FpsHospital {
     FpsHospitalRoom rooms[FPS_HOSPITAL_ROOM_COUNT];
     FpsHospitalDoor doors[FPS_HOSPITAL_DOOR_COUNT];
     FpsHospitalPropProfile props[FPS_HOSPITAL_PROP_KIND_COUNT];
+    FpsHospitalPropInstance prop_instances[FPS_HOSPITAL_PROP_INSTANCE_CAPACITY];
+    uint32_t prop_instance_count;
     bool has_props;
     uint32_t active_room_index;
 } FpsHospital;

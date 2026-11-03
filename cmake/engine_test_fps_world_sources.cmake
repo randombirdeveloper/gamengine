@@ -30,6 +30,12 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_hospital_defs.h
     tests/game/test_fps_hospital.h
     tests/game/test_fps_hospital.c
+    tests/game/test_fps_scene_bindings_defs.h
+    tests/game/test_fps_scene_bindings.h
+    tests/game/test_fps_scene_bindings.c
+    tests/game/test_fps_scene_json_defs.h
+    tests/game/test_fps_scene_json.h
+    tests/game/test_fps_scene_json.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

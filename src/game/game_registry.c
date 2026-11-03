@@ -72,6 +72,7 @@ EngineResult game_registry_create(
     }
     if (reg->fps_mod != NULL) {
         fps_game_module_set_i18n(reg->fps_mod, ctx->i18n);
+        fps_game_module_set_ecs(reg->fps_mod, ctx->ecs);
         engine_result_ignore(fps_game_module_set_audio(reg->fps_mod, ctx->audio_engine, ctx->vfs));
     }
     GameModuleDesc f_desc = {0};
@@ -129,6 +130,14 @@ EngineResult game_registry_load_scene(
             engine_result_ignore(game_module_set_active(registry->module_reg, DUNGEON_MODULE_NAME));
         }
         res = game_module_init_active(registry->module_reg);
+        if (res == ENGINE_RESULT_OK && !registry->is_dungeon_active && registry->fps_mod != NULL && registry->ctx.ecs != NULL) {
+            uint8_t *buf = NULL;
+            size_t sz = SIZE_ZERO;
+            if (vfs_context_read_entire_file(registry->ctx.vfs, scene_uri, registry->ctx.allocator, &buf, &sz) == ENGINE_RESULT_OK && buf != NULL) {
+                res = fps_game_module_bind_scene_json(registry->fps_mod, (const char *)buf, sz);
+                engine_result_ignore(allocator_free(registry->ctx.allocator, buf, sz));
+            }
+        }
     }
     if (out_is_dungeon != NULL) {
         *out_is_dungeon = registry->is_dungeon_active;

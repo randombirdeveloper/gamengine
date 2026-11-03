@@ -5,6 +5,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "core/game_module.h"
+#include "ecs/ecs_world.h"
 #include "game/fps_game.h"
 #include "game/fps_game_module_defs.h"
 #include "game/fps_view.h"
@@ -16,6 +17,11 @@
 typedef struct FpsGameModule FpsGameModule;
 typedef struct I18nContext I18nContext;
 void fps_game_module_set_i18n(FpsGameModule *mod, I18nContext *i18n);
+void fps_game_module_set_ecs(FpsGameModule *mod, EcsWorld *ecs);
+ENGINE_NODISCARD EngineResult fps_game_module_bind_scene_json(
+    FpsGameModule *mod,
+    const char *json_text,
+    size_t text_length);
 ENGINE_NODISCARD EngineResult fps_game_module_set_weapon_settings(FpsGameModule *module, const FpsWeaponSettings *settings);
 
 ENGINE_NODISCARD EngineResult fps_game_module_set_audio(

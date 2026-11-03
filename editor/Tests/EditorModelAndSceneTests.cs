@@ -49,12 +49,24 @@ public static class EditorModelAndSceneTests
     private static void TestFpsSceneSerialization(string tempWorkspace)
     {
         var fpsScene = FpsShooterBuilder.BuildFpsScene();
+        var gurney1 = fpsScene.CreateEntity("HospitalGurney_Room0_A");
+        gurney1.Transform.PositionX = -3.0f; gurney1.Transform.PositionZ = -18.0f;
+        gurney1.Components.Add(new InteractableComponent { PersistentId = 200u, Role = "Gurney", ProfileId = "HospitalGurney", AssetId = "@assets://models/hospital_gurney.obj", PrimarySocketId = "gurney_lying", SecondarySocketId = "gurney_exit", RoomIndex = 0u, ReachDistance = 2.5f });
+        gurney1.Components.Add(new GurneyComponent { LyingOffsetY = 1.05f, ExitPrimaryX = -1.2f, ExitSecondaryX = 1.2f });
+        var gurney2 = fpsScene.CreateEntity("HospitalGurney_Room0_B");
+        gurney2.Transform.PositionX = 3.0f; gurney2.Transform.PositionZ = -18.0f;
+        gurney2.Components.Add(new InteractableComponent { PersistentId = 201u, Role = "Gurney", ProfileId = "HospitalGurney", AssetId = "@assets://models/hospital_gurney.obj", PrimarySocketId = "gurney_lying", SecondarySocketId = "gurney_exit", RoomIndex = 0u, ReachDistance = 2.5f });
+        gurney2.Components.Add(new GurneyComponent { LyingOffsetY = 1.05f, ExitPrimaryX = -1.2f, ExitSecondaryX = 1.2f });
         string fpsScenePath = Path.Combine(tempWorkspace, "scenes", "fps_shooter_polygon.scene");
         Directory.CreateDirectory(Path.GetDirectoryName(fpsScenePath)!);
         SceneSerializer.SaveScene(fpsScene, fpsScenePath);
         var loadedFps = SceneSerializer.LoadScene(fpsScenePath);
         if (loadedFps == null || loadedFps.RootEntities.Count != fpsScene.RootEntities.Count)
             throw new InvalidOperationException("FPS scene roundtrip serialization mismatch.");
+        int gurneyCount = loadedFps.RootEntities.Count(e => e.GetComponent<InteractableComponent>()?.Role == "Gurney" && e.GetComponent<GurneyComponent>() != null);
+        int doorCount = loadedFps.RootEntities.Count(e => e.GetComponent<InteractableComponent>()?.Role == "Door" && e.GetComponent<HingeComponent>() != null);
+        if (gurneyCount != 2 || doorCount != 3)
+            throw new InvalidOperationException($"Expected 2 gurneys and 3 doors after roundtrip, got {gurneyCount} gurneys and {doorCount} doors.");
         Console.WriteLine($"[PASS] 4. 3D FPS Shooter & Polygon Scene serialized & verified ({loadedFps.RootEntities.Count} entities).");
     }
 }

@@ -23,6 +23,18 @@ static EngineResult create_world(FpsGameModule *mod)
         r = fps_level_settings_load(mod->allocator, mod->vfs, &mod->game->level_hospital);
         if (r != ENGINE_RESULT_OK) { return r; }
         mod->game->has_level_hospital = true;
+        if (mod->ecs != NULL) {
+            if (!mod->scene_types.is_registered) {
+                r = fps_scene_bindings_register(mod->ecs, NULL, &mod->scene_types);
+                if (r != ENGINE_RESULT_OK) { return r; }
+            }
+            if (mod->ecs->sparse_sets[mod->scene_types.interactable_type].dense_count == SIZE_ZERO) {
+                r = fps_scene_bindings_populate_defaults(mod->ecs, &mod->scene_types, &mod->game->level_hospital);
+                if (r != ENGINE_RESULT_OK) { return r; }
+            }
+            r = fps_scene_bindings_apply_to_hospital(mod->ecs, &mod->scene_types, &mod->game->level_hospital);
+            if (r != ENGINE_RESULT_OK) { return r; }
+        }
         r = fps_game_restart(mod->game);
         if (r != ENGINE_RESULT_OK) { return r; }
     }

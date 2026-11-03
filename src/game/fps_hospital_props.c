@@ -28,3 +28,27 @@ EngineResult fps_hospital_prop_geometry(
     *out_bounds = aabb3_transform(local, *out_model);
     return ENGINE_RESULT_OK;
 }
+
+EngineResult fps_hospital_prop_instance_geometry(
+    const FpsHospitalPropInstance *instance, Mat4 *out_model, AABB3 *out_bounds)
+{
+    if (instance == NULL || out_model == NULL || out_bounds == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    Vec3 pos = instance->position;
+    Vec3 scale = instance->scale;
+    Vec3 size = instance->dimensions;
+    if (!isfinite(pos.x) || !isfinite(pos.y) || !isfinite(pos.z) || !isfinite(instance->yaw_degrees) ||
+        !isfinite(scale.x) || !isfinite(scale.y) || !isfinite(scale.z) ||
+        !isfinite(size.x) || !isfinite(size.y) || !isfinite(size.z) ||
+        scale.x <= FPS_F32_ZERO || scale.y <= FPS_F32_ZERO || scale.z <= FPS_F32_ZERO ||
+        size.x <= FPS_F32_ZERO || size.y <= FPS_F32_ZERO || size.z <= FPS_F32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_model = mat4_from_trs(
+        pos, quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(instance->yaw_degrees), FPS_F32_ZERO), scale);
+    AABB3 local = aabb3_create(vec3_create(-size.x * FPS_F32_HALF, FPS_F32_ZERO, -size.z * FPS_F32_HALF),
+        vec3_create(size.x * FPS_F32_HALF, size.y, size.z * FPS_F32_HALF));
+    *out_bounds = aabb3_transform(local, *out_model);
+    return ENGINE_RESULT_OK;
+}

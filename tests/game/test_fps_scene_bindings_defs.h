@@ -1,0 +1,30 @@
+#ifndef TEST_GAME_FPS_SCENE_BINDINGS_DEFS_H
+#define TEST_GAME_FPS_SCENE_BINDINGS_DEFS_H
+
+#define TEST_FPS_SCENE_BINDINGS_SUITE "fps_scene_bindings"
+#define TEST_FPS_SCENE_CASE_MIGRATE "legacy_migration_and_two_instances"
+#define TEST_FPS_SCENE_CASE_ROUNDTRIP "save_load_roundtrip_and_editor_move"
+#define TEST_FPS_SCENE_CASE_GUARDS "validation_errors_and_oom"
+
+#define TEST_SCENE_ECS_CAPACITY 64U
+#define TEST_SCENE_DEFAULT_PROP_OFFSET_X (-3.5f)
+#define TEST_SCENE_DEFAULT_PROP_OFFSET_Z (-2.0f)
+#define TEST_SCENE_SECOND_GURNEY_X 3.5f
+#define TEST_SCENE_SECOND_GURNEY_Z (-16.0f)
+#define TEST_SCENE_MOVED_GURNEY_X 4.0f
+#define TEST_SCENE_MOVED_GURNEY_Z (-14.0f)
+#define TEST_SCENE_MOVED_DOOR_X 2.0f
+#define TEST_SCENE_MOVED_DOOR_Z (-10.0f)
+#define TEST_SCENE_RAY_MAX 40.0f
+#define TEST_SCENE_RAY_ORIGIN_Z (-22.0f)
+#define TEST_SCENE_RAY_Y 0.5f
+#define TEST_SCENE_PLAYER_RADIUS 0.5f
+#define TEST_SCENE_EPSILON 0.01f
+#define TEST_SCENE_SCHEMA_VER 1U
+#define TEST_SCENE_NAME "fps_hospital_test"
+#define TEST_SCENE_FIELD_POSITION "position"
+#define TEST_SCENE_FIELD_ROTATION "rotation"
+#define TEST_SCENE_FIELD_SCALE "scale"
+#define TEST_SCENE_OOM_MAX_ITER 32U
+
+#endif

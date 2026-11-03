@@ -109,6 +109,8 @@ target_include_directories(engine_game
 target_link_libraries(engine_game
     PUBLIC
         engine_debug
+        engine_scene
+        engine_ecs
         engine_passes_3d
         engine_sw3d
         engine_passes_2d

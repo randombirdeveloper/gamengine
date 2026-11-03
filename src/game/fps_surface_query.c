@@ -5,11 +5,14 @@
 #include "game/fps_hospital_props.h"
 #include "game/fps_surface_query_defs.h"
 #include "math/quat.h"
+
 typedef struct FpsSurfaceBuilder {
     FpsSurfaceList *list;
     uint32_t room;
     EngineResult status;
+    bool door_placed[FPS_HOSPITAL_DOOR_COUNT];
 } FpsSurfaceBuilder;
+
 typedef struct FpsWallSpan {
     bool along_x;
     float plane;
@@ -17,6 +20,7 @@ typedef struct FpsWallSpan {
     float maximum;
     float height;
 } FpsWallSpan;
+
 static void append_surface(FpsSurfaceBuilder *builder, FpsSurfaceKind kind, uint32_t index, AABB3 bounds)
 {
     if (builder->list->count >= FPS_HOSPITAL_SOLID_CAPACITY) {
@@ -34,6 +38,7 @@ static void append_surface(FpsSurfaceBuilder *builder, FpsSurfaceKind kind, uint
     builder->list->entries[builder->list->count] = surface;
     builder->list->count += FPS_SZ_ONE;
 }
+
 static void add_wall(FpsSurfaceBuilder *builder, FpsWallSpan span, FpsSurfaceKind kind, uint32_t index)
 {
     if (span.maximum <= span.minimum) {
@@ -74,6 +79,7 @@ static void add_room_wall(
         }
         if (next == NULL) { break; }
         uint32_t door_index = (uint32_t)(next - hospital->doors);
+        builder->door_placed[door_index] = true;
         uint32_t wall_index = builder->room * FPS_SURFACE_ROOM_STRIDE + side * FPS_SURFACE_SEGMENT_STRIDE + door_index;
         add_wall(builder, (FpsWallSpan){along_x, plane, cursor, next_center - FPS_DOORWAY_HALF_WIDTH, room->extents.y}, FPS_SURFACE_WALL, wall_index);
         if (!next->is_open) {
@@ -85,13 +91,74 @@ static void add_room_wall(
     uint32_t final_index = builder->room * FPS_SURFACE_ROOM_STRIDE + side * FPS_SURFACE_SEGMENT_STRIDE + FPS_HOSPITAL_DOOR_COUNT;
     add_wall(builder, (FpsWallSpan){along_x, plane, cursor, end, room->extents.y}, FPS_SURFACE_WALL, final_index);
 }
+
+static void add_interior_doors(const FpsHospital *hospital, const FpsHospitalRoom *room, FpsSurfaceBuilder *builder)
+{
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_DOOR_COUNT; index += FPS_U32_ONE) {
+        if (builder->door_placed[index]) { continue; }
+        const FpsHospitalDoor *door = &hospital->doors[index];
+        if (door->is_open) { continue; }
+        float dx = fabsf(door->position.x - room->center.x);
+        float dz = fabsf(door->position.z - room->center.z);
+        if (dx < room->extents.x - MATH_EPSILON_F32 && dz < room->extents.z - MATH_EPSILON_F32) {
+            bool along_x = fabsf(fmodf(door->yaw_degrees, FPS_HALF_TURN_DEG)) < FPS_QUARTER_TURN_DEG;
+            float plane = along_x ? door->position.z : door->position.x;
+            float center = along_x ? door->position.x : door->position.z;
+            add_wall(builder, (FpsWallSpan){along_x, plane, center - FPS_DOORWAY_HALF_WIDTH,
+                center + FPS_DOORWAY_HALF_WIDTH, room->extents.y}, FPS_SURFACE_DOOR, index);
+        }
+    }
+}
+
+static EngineResult add_room_props(const FpsHospital *hospital, uint32_t room_index, FpsSurfaceBuilder *builder)
+{
+    if (hospital->prop_instance_count > FPS_U32_ZERO) {
+        if (hospital->prop_instance_count > FPS_HOSPITAL_PROP_INSTANCE_CAPACITY) {
+            return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+        }
+        for (uint32_t idx = FPS_U32_ZERO; idx < hospital->prop_instance_count; idx += FPS_U32_ONE) {
+            const FpsHospitalPropInstance *inst = &hospital->prop_instances[idx];
+            if (inst->room_index != room_index) { continue; }
+            Mat4 model = {0};
+            AABB3 bounds = {0};
+            EngineResult status = fps_hospital_prop_instance_geometry(inst, &model, &bounds);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            append_surface(builder, FPS_SURFACE_PROP, idx, bounds);
+            if (builder->status != ENGINE_RESULT_OK) { return builder->status; }
+            FpsWorldSurface *surface = &builder->list->entries[builder->list->count - FPS_SZ_ONE];
+            surface->transform = model;
+            surface->material = FPS_MATERIAL_METAL;
+            surface->model_kind = inst->model_kind;
+        }
+        return ENGINE_RESULT_OK;
+    }
+    if (hospital->has_props) {
+        for (uint32_t kind = FPS_U32_ZERO; kind < FPS_HOSPITAL_PROP_KIND_COUNT; kind += FPS_U32_ONE) {
+            Mat4 model = {0};
+            AABB3 bounds = {0};
+            EngineResult status = fps_hospital_prop_geometry(hospital, room_index, kind, &model, &bounds);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            append_surface(builder, FPS_SURFACE_PROP, room_index * FPS_HOSPITAL_PROP_KIND_COUNT + kind, bounds);
+            if (builder->status != ENGINE_RESULT_OK) { return builder->status; }
+            FpsWorldSurface *surface = &builder->list->entries[builder->list->count - FPS_SZ_ONE];
+            surface->transform = model;
+            surface->material = FPS_MATERIAL_METAL;
+            surface->model_kind = kind;
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
 EngineResult fps_surface_query_room(const FpsHospital *hospital, uint32_t room_index, FpsSurfaceList *out_surfaces)
 {
     if (hospital == NULL || out_surfaces == NULL || room_index >= FPS_HOSPITAL_ROOM_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     FpsSurfaceList list = {0};
-    FpsSurfaceBuilder builder = {&list, room_index, ENGINE_RESULT_OK};
+    FpsSurfaceBuilder builder = {0};
+    builder.list = &list;
+    builder.room = room_index;
+    builder.status = ENGINE_RESULT_OK;
     const FpsHospitalRoom *room = &hospital->rooms[room_index];
     if (!isfinite(room->center.x) || !isfinite(room->center.y) || !isfinite(room->center.z) ||
         !isfinite(room->extents.x) || !isfinite(room->extents.y) || !isfinite(room->extents.z) ||
@@ -107,20 +174,9 @@ EngineResult fps_surface_query_room(const FpsHospital *hospital, uint32_t room_i
     for (uint32_t side = FPS_U32_ZERO; side < FPS_HOSPITAL_SIDE_COUNT; side += FPS_U32_ONE) {
         add_room_wall(hospital, room, side, &builder);
     }
-    if (hospital->has_props) {
-        for (uint32_t kind = FPS_U32_ZERO; kind < FPS_HOSPITAL_PROP_KIND_COUNT; kind += FPS_U32_ONE) {
-            Mat4 model = {0};
-            AABB3 bounds = {0};
-            EngineResult status = fps_hospital_prop_geometry(hospital, room_index, kind, &model, &bounds);
-            if (status != ENGINE_RESULT_OK) { return status; }
-            append_surface(&builder, FPS_SURFACE_PROP, room_index * FPS_HOSPITAL_PROP_KIND_COUNT + kind, bounds);
-            if (builder.status != ENGINE_RESULT_OK) { return builder.status; }
-            FpsWorldSurface *surface = &list.entries[list.count - FPS_SZ_ONE];
-            surface->transform = model;
-            surface->material = FPS_MATERIAL_METAL;
-            surface->model_kind = kind;
-        }
-    }
+    add_interior_doors(hospital, room, &builder);
+    EngineResult prop_status = add_room_props(hospital, room_index, &builder);
+    if (prop_status != ENGINE_RESULT_OK) { return prop_status; }
     if (builder.status != ENGINE_RESULT_OK) { return builder.status; }
     *out_surfaces = list;
     return ENGINE_RESULT_OK;
@@ -133,7 +189,9 @@ static bool intersect_surface(const FpsHospital *hospital, const FpsWorldSurface
     Ray3 local = {mat4_transform_vec3(inverse, ray.origin), mat4_transform_vec3_dir(inverse, ray.direction)};
     AABB3 bounds = aabb3_transform(surface->bounds, inverse);
     if (surface->kind == FPS_SURFACE_PROP) {
-        Vec3 size = hospital->props[surface->model_kind].dimensions;
+        Vec3 size = (hospital->prop_instance_count > FPS_U32_ZERO && surface->receiver.index < hospital->prop_instance_count)
+            ? hospital->prop_instances[surface->receiver.index].dimensions
+            : hospital->props[surface->model_kind % FPS_HOSPITAL_PROP_KIND_COUNT].dimensions;
         bounds = aabb3_create(vec3_create(-size.x * FPS_F32_HALF, FPS_F32_ZERO, -size.z * FPS_F32_HALF),
             vec3_create(size.x * FPS_F32_HALF, size.y, size.z * FPS_F32_HALF));
     }
@@ -150,6 +208,7 @@ static bool intersect_surface(const FpsHospital *hospital, const FpsWorldSurface
         vec3_normalize(mat4_transform_vec3_dir(mat4_transpose(inverse), contact.normal));
     return true;
 }
+
 EngineResult fps_surface_query_ray(const FpsHospital *hospital, Ray3 ray, float maximum, FpsSurfaceHit *out_hit)
 {
     if (hospital == NULL || out_hit == NULL || !isfinite(maximum) || maximum <= FPS_F32_ZERO ||
@@ -175,6 +234,7 @@ EngineResult fps_surface_query_ray(const FpsHospital *hospital, Ray3 ray, float 
     *out_hit = hit;
     return ENGINE_RESULT_OK;
 }
+
 EngineResult fps_surface_query_receiver(const FpsHospital *hospital, FpsObjectRef receiver, FpsWorldSurface *out_surface)
 {
     if (hospital == NULL || out_surface == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }

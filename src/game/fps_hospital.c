@@ -11,6 +11,8 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
     if (hospital == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    FpsHospital zero_hospital = {0};
+    *hospital = zero_hospital;
     hospital->has_props = false;
     hospital->active_room_index = FPS_U32_ZERO;
 

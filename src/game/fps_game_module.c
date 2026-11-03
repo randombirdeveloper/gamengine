@@ -14,6 +14,36 @@ void fps_game_module_set_i18n(FpsGameModule *mod, I18nContext *i18n)
     if (mod != NULL) { mod->i18n = i18n; }
 }
 
+void fps_game_module_set_ecs(FpsGameModule *mod, EcsWorld *ecs)
+{
+    if (mod != NULL) {
+        mod->ecs = ecs;
+        mod->scene_types.is_registered = false;
+    }
+}
+
+EngineResult fps_game_module_bind_scene_json(
+    FpsGameModule *mod,
+    const char *json_text,
+    size_t text_length)
+{
+    if (mod == NULL || mod->ecs == NULL || mod->game == NULL || json_text == NULL || text_length == SIZE_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (!mod->scene_types.is_registered) {
+        EngineResult r = fps_scene_bindings_register(mod->ecs, NULL, &mod->scene_types);
+        if (r != ENGINE_RESULT_OK) { return r; }
+    }
+    EngineResult res = fps_scene_bindings_load_json(mod->ecs, &mod->scene_types, &mod->game->level_hospital, json_text, text_length);
+    if (res == ENGINE_RESULT_OK) {
+        res = fps_scene_bindings_apply_to_hospital(mod->ecs, &mod->scene_types, &mod->game->level_hospital);
+    }
+    if (res == ENGINE_RESULT_OK) {
+        mod->game->hospital = mod->game->level_hospital;
+    }
+    return res;
+}
+
 static void fps_mod_shutdown_cb(void *user_data);
 
 static EngineResult fps_mod_init_cb(void *user_data)

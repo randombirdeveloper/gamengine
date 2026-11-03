@@ -6,6 +6,7 @@
 #include "audio/audio_clip_convert.h"
 #include "game/fps_hud_texts.h"
 #include "game/fps_input.h"
+#include "game/fps_scene_bindings.h"
 struct FpsGameModule {
     Allocator *allocator;
     PlatformWindow *window;
@@ -13,6 +14,8 @@ struct FpsGameModule {
     AudioEngine *audio_engine;
     VfsContext *vfs;
     I18nContext *i18n;
+    EcsWorld *ecs;
+    FpsSceneComponentTypes scene_types;
     FpsHudTexts hud_texts;
     FpsGame *game;
     FpsWeaponSettings weapon_settings;

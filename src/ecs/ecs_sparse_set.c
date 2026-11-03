@@ -125,37 +125,30 @@ static EngineResult ensure_sparse_page(EcsSparseSet *set, size_t page_index)
 
 static EngineResult grow_dense_capacity(EcsSparseSet *set)
 {
-    size_t new_cap = set->dense_capacity * ECS_GROWTH_FACTOR;
-
+    size_t old_cap = set->dense_capacity;
+    size_t new_cap = old_cap * ECS_GROWTH_FACTOR;
     void *new_entities = NULL;
-    EngineResult res = allocator_realloc(
-        set->allocator,
-        set->dense_entities,
-        set->dense_capacity * sizeof(EntityId),
-        new_cap * sizeof(EntityId),
-        ECS_ALIGN_ENTITY,
-        &new_entities);
-    if (res != ENGINE_RESULT_OK) {
-        return res;
-    }
-    set->dense_entities = (EntityId *)new_entities;
-
+    EngineResult res = allocator_alloc_array_zeroed(set->allocator, new_cap, sizeof(EntityId), ECS_ALIGN_ENTITY, &new_entities);
+    if (res != ENGINE_RESULT_OK) { return res; }
+    void *new_data = NULL;
     if (set->component_size > ECS_COUNT_ZERO) {
         size_t align = (set->component_alignment > ECS_COUNT_ZERO) ? set->component_alignment : ECS_ALIGN_U8;
-        void *new_data = NULL;
-        res = allocator_realloc(
-            set->allocator,
-            set->dense_data,
-            set->dense_capacity * set->component_size,
-            new_cap * set->component_size,
-            align,
-            &new_data);
+        res = allocator_alloc_array_zeroed(set->allocator, new_cap, set->component_size, align, &new_data);
         if (res != ENGINE_RESULT_OK) {
+            engine_result_ignore(allocator_free(set->allocator, new_entities, new_cap * sizeof(EntityId)));
             return res;
         }
+        if (set->dense_data != NULL && set->dense_count > ECS_COUNT_ZERO) {
+            memcpy(new_data, set->dense_data, set->dense_count * set->component_size);
+        }
+        if (set->dense_data != NULL) { engine_result_ignore(allocator_free(set->allocator, set->dense_data, old_cap * set->component_size)); }
         set->dense_data = (uint8_t *)new_data;
     }
-
+    if (set->dense_entities != NULL && set->dense_count > ECS_COUNT_ZERO) {
+        memcpy(new_entities, set->dense_entities, set->dense_count * sizeof(EntityId));
+    }
+    if (set->dense_entities != NULL) { engine_result_ignore(allocator_free(set->allocator, set->dense_entities, old_cap * sizeof(EntityId))); }
+    set->dense_entities = (EntityId *)new_entities;
     set->dense_capacity = new_cap;
     return ENGINE_RESULT_OK;
 }

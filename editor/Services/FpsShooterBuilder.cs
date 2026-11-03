@@ -35,9 +35,9 @@ public static class FpsShooterBuilder
         AddHospitalFloor(scene, "HospitalFloor_ICU", -12.0f, 14.0f, 2.2f, 1.0f, 2.2f, "#1E293B");
         AddHospitalFloor(scene, "HospitalFloor_Morgue", 12.0f, 14.0f, 2.2f, 1.0f, 2.2f, "#331E2A");
 
-        AddHospitalDoor(scene, "HospitalDoor_Reception_ICU", -5.5f, 0.0f, 6.0f);
-        AddHospitalDoor(scene, "HospitalDoor_Reception_Morgue", 5.5f, 0.0f, 6.0f);
-        AddHospitalDoor(scene, "HospitalDoor_QuarantineGate", 0.0f, 0.0f, 26.0f);
+        AddHospitalDoor(scene, "HospitalDoor_Reception_ICU", 0.0f, 0.0f, -10.0f, 0u, false);
+        AddHospitalDoor(scene, "HospitalDoor_Reception_Morgue", -6.0f, 0.0f, -8.0f, 1u, false);
+        AddHospitalDoor(scene, "HospitalDoor_QuarantineGate", 0.0f, 0.0f, 20.0f, 7u, true);
 
         AddMedicalDesk(scene, "ReceptionDesk_West", -3.8f, 0.45f, -1.0f, 2.8f, 0.9f, 0.8f, "#475569");
         AddMedicalDesk(scene, "MedicalCabinet_East", 3.8f, 0.65f, -1.0f, 2.6f, 1.3f, 0.8f, "#475569");
@@ -82,13 +82,15 @@ public static class FpsShooterBuilder
         floor.Components.Add(new Material3DComponent { ShaderName = "PBR_Standard", AlbedoColorHex = colorHex, Roughness = 0.85f });
     }
 
-    private static void AddHospitalDoor(Scene scene, string name, float x, float y, float z)
+    private static void AddHospitalDoor(Scene scene, string name, float x, float y, float z, uint doorIndex, bool isLocked)
     {
         var door = scene.CreateEntity(name);
         door.Tag = "HospitalDoor";
         door.Transform.PositionX = x; door.Transform.PositionY = y; door.Transform.PositionZ = z;
         door.Components.Add(new Mesh3DComponent { PrimitiveType = "Custom", MeshPath = "@assets://models/hospital_door.obj", TintColorHex = "#64748B" });
         door.Components.Add(new Material3DComponent { ShaderName = "PBR_Standard", AlbedoColorHex = "#64748B", Metallic = 0.5f, Roughness = 0.4f });
+        door.Components.Add(new InteractableComponent { PersistentId = 100u + doorIndex, Role = "Door", ProfileId = isLocked ? "QuarantineDoor" : "HospitalDoor", AssetId = "@assets://models/hospital_door.obj", PrimarySocketId = "door_handle", ReachDistance = 2.5f, IsEnabled = true });
+        door.Components.Add(new HingeComponent { DoorIndex = doorIndex, IsLocked = isLocked, IsOpen = false, OpenAngleDeg = 90.0f });
     }
 
     private static void AddMedicalDesk(Scene scene, string name, float x, float y, float z, float sx, float sy, float sz, string colorHex)
