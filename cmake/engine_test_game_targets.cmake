@@ -1,55 +1,6 @@
 target_sources(engine_test_runner PRIVATE
-    tests/game/test_fps_hud_texts.h
-    tests/game/test_fps_hud_texts.c
     tests/game/test_dungeon_font_unicode.h
     tests/game/test_dungeon_font_unicode.c
-    tests/game/test_fps_gpu_frame.h
-    tests/game/test_fps_gpu_frame.c
-    tests/game/test_fps_gpu_snapshot.h
-    tests/game/test_fps_gpu_snapshot.c
-    tests/game/test_fps_game_interpolation.h
-    tests/game/test_fps_game_interpolation.c
-    tests/game/test_fps_hospital_props.h
-    tests/game/test_fps_hospital_props.c
-    tests/game/test_fps_gpu_mesh_assets.h
-    tests/game/test_fps_gpu_mesh_assets.c
-    tests/game/test_fps_level_settings.h
-    tests/game/test_fps_level_settings.c
-    tests/game/test_fps_view_buffers_defs.h
-    tests/game/test_fps_view_buffers.h
-    tests/game/test_fps_view_buffers.c
-    tests/game/test_fps_monster_world_defs.h
-    tests/game/test_fps_monster_world.h
-    tests/game/test_fps_monster_world.c
-    tests/game/test_fps_render_settings_defs.h
-    tests/game/test_fps_render_settings.h
-    tests/game/test_fps_render_settings.c
-    tests/game/test_fps_gpu_fixture_defs.h
-    tests/game/test_fps_gpu_fixture.h
-    tests/game/test_fps_gpu_fixture.c
-    tests/game/test_fps_gpu_view.h
-    tests/game/test_fps_gpu_view.c
-    tests/game/test_fps_gpu_assets.h
-    tests/game/test_fps_gpu_assets.c
-    tests/game/test_fps_gpu_draw.h
-    tests/game/test_fps_gpu_draw.c
-    tests/game/test_fps_game_events.h
-    tests/game/test_fps_game_events.c
-    tests/renderer/rhi/test_rhi_uniforms.h
-    tests/renderer/rhi/test_rhi_uniforms.c
-    tests/renderer/passes_3d/test_mesh_gpu.h
-    tests/renderer/passes_3d/test_mesh_gpu.c
-    tests/renderer/passes_3d/test_mesh_pipeline.h
-    tests/renderer/passes_3d/test_mesh_pipeline.c
-    tests/game/test_fps_combat_defs.h
-    tests/game/test_fps_combat.h
-    tests/game/test_fps_combat.c
-    tests/game/test_fps_hospital_geometry_defs.h
-    tests/game/test_fps_hospital_geometry.h
-    tests/game/test_fps_hospital_geometry.c
-    tests/game/test_fps_hospital_motion.h
-    tests/game/test_fps_hospital_motion.c
-    tests/game/test_fps_hospital_motion_defs.h
     tests/test_suites_game.h
     tests/test_suites_game.c
     tests/game/test_dungeon_tile_defs.h
@@ -145,42 +96,6 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_dungeon_scene_bridge_defs.h
     tests/game/test_dungeon_scene_bridge.h
     tests/game/test_dungeon_scene_bridge.c
-    tests/game/test_fps_player_defs.h
-    tests/game/test_fps_player.h
-    tests/game/test_fps_player.c
-    tests/game/test_fps_weapon_defs.h
-    tests/game/test_fps_weapon.h
-    tests/game/test_fps_weapon.c
-    tests/game/test_fps_equipment_defs.h
-    tests/game/test_fps_equipment.h
-    tests/game/test_fps_equipment.c
-    tests/game/test_fps_monster_defs.h
-    tests/game/test_fps_monster.h
-    tests/game/test_fps_monster.c
-    tests/game/test_fps_hospital_defs.h
-    tests/game/test_fps_hospital.h
-    tests/game/test_fps_hospital.c
-    tests/game/test_fps_audio_defs.h
-    tests/game/test_fps_audio.h
-    tests/game/test_fps_audio.c
-    tests/game/test_fps_game_defs.h
-    tests/game/test_fps_game.h
-    tests/game/test_fps_game.c
-    tests/game/test_fps_view_defs.h
-    tests/game/test_fps_view.h
-    tests/game/test_fps_view.c
-    tests/game/test_fps_view_mesh_defs.h
-    tests/game/test_fps_view_mesh.h
-    tests/game/test_fps_view_mesh.c
-    tests/game/test_fps_view_hud_defs.h
-    tests/game/test_fps_view_hud.h
-    tests/game/test_fps_view_hud.c
-    tests/game/test_fps_view_raster_defs.h
-    tests/game/test_fps_view_raster.h
-    tests/game/test_fps_view_raster.c
-    tests/game/test_fps_game_module_defs.h
-    tests/game/test_fps_game_module.h
-    tests/game/test_fps_game_module.c
     tests/game/test_dungeon_game_module_defs.h
     tests/game/test_dungeon_game_module.h
     tests/game/test_dungeon_game_module.c
@@ -193,3 +108,8 @@ target_link_libraries(engine_test_runner PRIVATE
     engine_game
     engine_backend_mock_rhi
 )
+
+include("${CMAKE_CURRENT_LIST_DIR}/engine_test_fps_runtime_sources.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/engine_test_fps_combat_sources.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/engine_test_fps_world_sources.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/engine_test_fps_view_sources.cmake")

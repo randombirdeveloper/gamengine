@@ -1,0 +1,6 @@
+target_sources(engine_game PRIVATE
+    src/game/fps_combat.h
+    src/game/fps_combat.c
+    src/game/fps_weapon.h
+    src/game/fps_weapon.c
+)

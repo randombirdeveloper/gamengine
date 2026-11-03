@@ -1,51 +1,7 @@
 add_library(engine_game STATIC
-    src/game/fps_hud_texts.h
-    src/game/fps_hud_texts.c
-    src/game/fps_hud_texts_defs.h
     src/game/dungeon_font_unicode.h
     src/game/dungeon_font_unicode.c
     src/game/dungeon_font_unicode_defs.h
-    src/game/fps_gpu_frame.h
-    src/game/fps_gpu_frame.c
-    src/game/fps_gpu_snapshot.h
-    src/game/fps_gpu_snapshot.c
-    src/game/fps_game_interpolation.h
-    src/game/fps_game_interpolation.c
-    src/game/fps_hospital_props.h
-    src/game/fps_hospital_props.c
-    src/game/fps_gpu_mesh_assets.h
-    src/game/fps_gpu_mesh_assets.c
-    src/game/fps_gpu_mesh_assets_defs.h
-    src/game/fps_level_settings.h
-    src/game/fps_level_settings.c
-    src/game/fps_level_settings_defs.h
-    src/game/fps_view_types.h
-    src/game/fps_view_buffers.h
-    src/game/fps_view_buffers.c
-    src/game/fps_monster_world.h
-    src/game/fps_monster_world.c
-    src/game/fps_render_settings_defs.h
-    src/game/fps_render_settings.h
-    src/game/fps_render_settings.c
-    src/game/fps_gpu_view_defs.h
-    src/game/fps_gpu_view_types.h
-    src/game/fps_gpu_view.h
-    src/game/fps_gpu_view.c
-    src/game/fps_gpu_draw.h
-    src/game/fps_gpu_draw.c
-    src/game/fps_gpu_assets.h
-    src/game/fps_gpu_assets.c
-    src/game/fps_game_module_types.h
-    src/game/fps_game_events.h
-    src/game/fps_game_events.c
-    src/game/fps_hospital_geometry_defs.h
-    src/game/fps_hospital_geometry.h
-    src/game/fps_hospital_geometry.c
-    src/game/fps_hospital_motion.h
-    src/game/fps_hospital_motion.c
-    src/game/fps_hospital_motion_defs.h
-    src/game/fps_combat.h
-    src/game/fps_combat.c
     src/game/dungeon_defs.h
     src/game/dungeon_tile.h
     src/game/dungeon_tile.c
@@ -130,34 +86,6 @@ add_library(engine_game STATIC
     src/game/dungeon_scene_bridge_defs.h
     src/game/dungeon_scene_bridge.h
     src/game/dungeon_scene_bridge.c
-    src/game/fps_defs.h
-    src/game/fps_player.h
-    src/game/fps_player.c
-    src/game/fps_weapon.h
-    src/game/fps_weapon.c
-    src/game/fps_equipment.h
-    src/game/fps_equipment.c
-    src/game/fps_monster.h
-    src/game/fps_monster.c
-    src/game/fps_hospital.h
-    src/game/fps_hospital.c
-    src/game/fps_audio.h
-    src/game/fps_audio.c
-    src/game/fps_game.h
-    src/game/fps_game.c
-    src/game/fps_view_defs.h
-    src/game/fps_view_raster.h
-    src/game/fps_view_raster.c
-    src/game/fps_view_hud.h
-    src/game/fps_view_hud.c
-    src/game/fps_view.h
-    src/game/fps_view.c
-    src/game/fps_view_mesh_defs.h
-    src/game/fps_view_mesh.h
-    src/game/fps_view_mesh.c
-    src/game/fps_game_module_defs.h
-    src/game/fps_game_module.h
-    src/game/fps_game_module.c
     src/game/dungeon_game_module_defs.h
     src/game/dungeon_game_module.h
     src/game/dungeon_game_module.c
@@ -165,6 +93,11 @@ add_library(engine_game STATIC
     src/game/game_registry.h
     src/game/game_registry.c
 )
+
+include("${CMAKE_CURRENT_LIST_DIR}/engine_fps_runtime_sources.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/engine_fps_combat_sources.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/engine_fps_world_sources.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/engine_fps_view_sources.cmake")
 
 add_dependencies(engine_game compliance_audit)
 

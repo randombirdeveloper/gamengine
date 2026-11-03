@@ -1,0 +1,19 @@
+target_sources(engine_game PRIVATE
+    src/game/fps_hospital_props.h
+    src/game/fps_hospital_props.c
+    src/game/fps_level_settings.h
+    src/game/fps_level_settings.c
+    src/game/fps_level_settings_defs.h
+    src/game/fps_monster_world.h
+    src/game/fps_monster_world.c
+    src/game/fps_hospital_geometry_defs.h
+    src/game/fps_hospital_geometry.h
+    src/game/fps_hospital_geometry.c
+    src/game/fps_hospital_motion.h
+    src/game/fps_hospital_motion.c
+    src/game/fps_hospital_motion_defs.h
+    src/game/fps_monster.h
+    src/game/fps_monster.c
+    src/game/fps_hospital.h
+    src/game/fps_hospital.c
+)

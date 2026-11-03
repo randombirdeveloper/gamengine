@@ -1,0 +1,23 @@
+target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_hospital_props.h
+    tests/game/test_fps_hospital_props.c
+    tests/game/test_fps_level_settings.h
+    tests/game/test_fps_level_settings.c
+    tests/game/test_fps_monster_world_defs.h
+    tests/game/test_fps_monster_world.h
+    tests/game/test_fps_monster_world.c
+    tests/game/test_fps_hospital_geometry_defs.h
+    tests/game/test_fps_hospital_geometry.h
+    tests/game/test_fps_hospital_geometry.c
+    tests/game/test_fps_hospital_motion.h
+    tests/game/test_fps_hospital_motion.c
+    tests/game/test_fps_hospital_motion_defs.h
+    tests/game/test_fps_monster_defs.h
+    tests/game/test_fps_monster.h
+    tests/game/test_fps_monster.c
+    tests/game/test_fps_hospital_defs.h
+    tests/game/test_fps_hospital.h
+    tests/game/test_fps_hospital.c
+    tests/test_suites_fps_world.h
+    tests/test_suites_fps_world.c
+)

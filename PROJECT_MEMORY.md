@@ -2,6 +2,7 @@
 ## FPS U00?U14 Implementation ? 2026-11-03
 - Active request: implement U00?U14 in order. Runbook: [docs/plan/12_fps_implementation_guide.md](docs/plan/12_fps_implementation_guide.md); progress/evidence: [docs/validation/fps_polish_progress.md](docs/validation/fps_polish_progress.md).
 - U00 baseline recorded at 2a08a89: Debug/Release 310 suites, 777 cases, 593377 assertions; native GPU snapshot, asset/audio/config hashes and three 60-second spawn-rotation performance runs. This does not establish full-route or animation/audio listening acceptance.
+- U01 partitions FPS source/test registration into runtime/combat/world/view source lists and paired suite aggregators; engine_game/engine_test_runner targets are preserved.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03

@@ -1,0 +1,23 @@
+target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_game_interpolation.h
+    tests/game/test_fps_game_interpolation.c
+    tests/game/test_fps_game_events.h
+    tests/game/test_fps_game_events.c
+    tests/game/test_fps_player_defs.h
+    tests/game/test_fps_player.h
+    tests/game/test_fps_player.c
+    tests/game/test_fps_equipment_defs.h
+    tests/game/test_fps_equipment.h
+    tests/game/test_fps_equipment.c
+    tests/game/test_fps_audio_defs.h
+    tests/game/test_fps_audio.h
+    tests/game/test_fps_audio.c
+    tests/game/test_fps_game_defs.h
+    tests/game/test_fps_game.h
+    tests/game/test_fps_game.c
+    tests/game/test_fps_game_module_defs.h
+    tests/game/test_fps_game_module.h
+    tests/game/test_fps_game_module.c
+    tests/test_suites_fps_runtime.h
+    tests/test_suites_fps_runtime.c
+)
