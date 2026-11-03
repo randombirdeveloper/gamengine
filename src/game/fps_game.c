@@ -7,6 +7,7 @@
 #include "game/fps_combat.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
+#include "game/fps_monster_defs.h"
 #include "game/fps_monster_world.h"
 #include "game/fps_shot.h"
 #include "math/scalar_ops.h"
@@ -105,12 +106,15 @@ static EngineResult step_monsters(FpsGame *game, float delta_time, FpsFeedbackWr
     EngineResult status = fps_equipment_get_total_defense(&game->equipment, &defense);
     if (status != ENGINE_RESULT_OK) { return status; }
     uint32_t active_count = FPS_U32_ZERO;
+    uint32_t mission_monster_count = FPS_U32_ZERO;
     bool outer_cleared = true;
     for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_ROOM_COUNT; index += FPS_U32_ONE) {
         game->hospital.rooms[index].is_cleared = true;
     }
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         FpsMonster *monster = &game->monsters[index];
+        if (monster->role == FPS_MONSTER_ROLE_TRAINING) { continue; }
+        mission_monster_count += FPS_U32_ONE;
         if (!monster->is_active) { continue; }
         active_count += FPS_U32_ONE;
         uint32_t room = FPS_U32_ZERO;
@@ -124,7 +128,7 @@ static EngineResult step_monsters(FpsGame *game, float delta_time, FpsFeedbackWr
     }
     if (outer_cleared) { game->hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked = false; }
     status = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &game->hospital.active_room_index);
-    if (active_count == FPS_U32_ZERO && game->monster_count > FPS_U32_ZERO) { game->is_victory = true; }
+    if (active_count == FPS_U32_ZERO && mission_monster_count > FPS_U32_ZERO) { game->is_victory = true; }
     return status;
 }
 

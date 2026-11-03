@@ -201,6 +201,30 @@ void fps_view_hud_draw_enemy_health(
     hud_fill_rect(pixels, cam->width, cam->height, bx, by, fill_w, FPS_VIEW_ENEMY_BAR_H, FPS_VIEW_COLOR_HITMARKER);
 }
 
+void fps_view_hud_draw_enemy_bars(
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height,
+    const FpsHudEnemyBar *bars,
+    uint32_t bar_count)
+{
+    if (pixels == NULL || bars == NULL || width == U32_ZERO || height == U32_ZERO) {
+        return;
+    }
+    for (uint32_t i = U32_ZERO; i < bar_count; i += U32_ONE) {
+        const FpsHudEnemyBar *bar = &bars[i];
+        if (!bar->is_visible) { continue; }
+        int32_t bx = (int32_t)bar->screen_x;
+        int32_t by = (int32_t)bar->screen_y;
+        int32_t bw = (int32_t)bar->bar_width;
+        int32_t bh = (int32_t)bar->bar_height;
+        int32_t fw = (int32_t)bar->fill_width;
+        hud_fill_rect(pixels, width, height, bx - (int32_t)COUNT_ONE, by - (int32_t)COUNT_ONE, bw + (int32_t)COUNT_TWO, bh + (int32_t)COUNT_TWO, FPS_HUD_COLOR_BAR_BORDER);
+        hud_fill_rect(pixels, width, height, bx, by, bw, bh, FPS_HUD_COLOR_BAR_BG);
+        hud_fill_rect(pixels, width, height, bx, by, fw, bh, bar->fill_color);
+    }
+}
+
 void fps_view_hud_draw_banner(
     uint32_t *pixels,
     uint32_t width,

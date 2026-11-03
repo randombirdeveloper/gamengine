@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "game/fps_hud_model.h"
 #include "game/fps_player.h"
 #include "game/fps_view_defs.h"
 #include "game/fps_view_raster.h"
@@ -31,6 +32,13 @@ void fps_view_hud_draw_enemy_health(
     Vec3 pos,
     uint32_t hp,
     uint32_t max_hp);
+
+void fps_view_hud_draw_enemy_bars(
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height,
+    const FpsHudEnemyBar *bars,
+    uint32_t bar_count);
 
 void fps_view_hud_draw_banner(
     uint32_t *pixels,

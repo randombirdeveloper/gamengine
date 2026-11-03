@@ -1,4 +1,10 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_hud_model_defs.h
+    src/game/fps_hud_model.h
+    src/game/fps_hud_model.c
+    src/game/fps_training_target_defs.h
+    src/game/fps_training_target.h
+    src/game/fps_training_target.c
     src/game/fps_shot_defs.h
     src/game/fps_shot.h
     src/game/fps_shot.c

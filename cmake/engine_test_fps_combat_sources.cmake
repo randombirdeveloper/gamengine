@@ -1,4 +1,10 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_hud_model_defs.h
+    tests/game/test_fps_hud_model.h
+    tests/game/test_fps_hud_model.c
+    tests/game/test_fps_training_target_defs.h
+    tests/game/test_fps_training_target.h
+    tests/game/test_fps_training_target.c
     tests/game/test_fps_shot_defs.h
     tests/game/test_fps_shot.h
     tests/game/test_fps_shot.c

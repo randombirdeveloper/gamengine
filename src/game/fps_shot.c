@@ -3,6 +3,7 @@
 #include "core/core_defs.h"
 #include "game/fps_combat.h"
 #include "game/fps_game_defs.h"
+#include "game/fps_monster_defs.h"
 #include "game/fps_shot_defs.h"
 #include "game/fps_weapon_defs.h"
 #include "game/fps_weapon_pose.h"
@@ -272,7 +273,7 @@ EngineResult fps_shot_apply_to_game(FpsGame *game, const FpsShotResult *shot_res
             };
             engine_result_ignore(fps_feedback_emit(feedback, &dmg_ev));
         }
-        if (!target->is_active) {
+        if (!target->is_active && target->role != FPS_MONSTER_ROLE_TRAINING) {
             game->kill_count += FPS_U32_ONE;
             game->score += (target->monster_kind == FPS_MONSTER_TANK) ? FPS_SCORE_KILL_TANK :
                 (accum->is_backstab ? FPS_SCORE_KILL_BACKSTAB : FPS_SCORE_KILL_NORMAL);

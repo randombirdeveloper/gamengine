@@ -10,7 +10,7 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         const FpsMonster *monster = &game->monsters[index];
         snapshot.monsters[index] = (FpsRenderMonster){monster->generation, monster->monster_kind,
-            monster->position, monster->yaw_degrees, monster->health, monster->max_health, monster->is_active};
+            monster->role, monster->position, monster->yaw_degrees, monster->health, monster->max_health, monster->is_active};
     }
     snapshot.monster_count = game->monster_count;
     snapshot.kill_count = game->kill_count;

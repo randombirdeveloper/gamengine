@@ -5,6 +5,10 @@
 
 #define FPS_PATH_ZOMBIE "@assets://models/monster_zombie.obj"
 
+#define FPS_MONSTER_ROLE_MISSION ((uint32_t)0U)
+#define FPS_MONSTER_ROLE_TRAINING ((uint32_t)1U)
+#define FPS_MONSTER_ROLE_COUNT ((uint32_t)2U)
+
 #define FPS_ZOMBIE_HP ((uint32_t)120U)
 #define FPS_ZOMBIE_SPEED ((float)3.2f)
 #define FPS_ZOMBIE_DMG ((uint32_t)18U)

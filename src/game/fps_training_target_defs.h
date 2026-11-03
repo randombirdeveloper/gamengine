@@ -1,0 +1,9 @@
+#ifndef GAME_FPS_TRAINING_TARGET_DEFS_H
+#define GAME_FPS_TRAINING_TARGET_DEFS_H
+
+#include "game/fps_defs.h"
+
+#define FPS_TRAINING_TARGET_DEFAULT_HEALTH ((uint32_t)500U)
+#define FPS_TRAINING_TARGET_HEAD_OFFSET ((float)1.8f)
+
+#endif

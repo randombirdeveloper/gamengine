@@ -4,6 +4,7 @@
 typedef struct FpsRenderMonster {
     uint32_t generation;
     uint32_t monster_kind;
+    uint32_t role;
     Vec3 position;
     float yaw_degrees;
     uint32_t health;

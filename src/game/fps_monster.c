@@ -16,6 +16,7 @@ EngineResult fps_monster_init(
     }
     monster->generation = FPS_U32_ONE;
     monster->monster_kind = kind;
+    monster->role = FPS_MONSTER_ROLE_MISSION;
     monster->position = spawn_position;
     monster->patrol_origin = spawn_position;
     monster->patrol_radius = patrol_radius;

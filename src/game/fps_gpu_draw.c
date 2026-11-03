@@ -35,7 +35,7 @@ static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint3
     return status;
 }
 
-static Mat4 camera_matrix(const FpsPlayer *player, float aspect, const FpsRenderSettings *settings)
+Mat4 fps_gpu_camera_matrix(const FpsPlayer *player, float aspect, const FpsRenderSettings *settings)
 {
     float yaw = math_deg_to_rad_f32(player->yaw_degrees);
     float pitch = math_deg_to_rad_f32(player->pitch_degrees);
@@ -55,7 +55,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         game->monster_count > FPS_MONSTER_MAX_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    view->view_projection = camera_matrix(&game->player, (float)view->width / (float)view->height, &view->settings);
+    view->view_projection = fps_gpu_camera_matrix(&game->player, (float)view->width / (float)view->height, &view->settings);
     Frustum frustum = frustum_from_view_proj(view->view_projection);
     bool drawn_doors[FPS_HOSPITAL_DOOR_COUNT] = {0};
     for (uint32_t room_index = U32_ZERO; room_index < FPS_HOSPITAL_ROOM_COUNT; room_index += U32_ONE) {

@@ -1,8 +1,9 @@
 #ifndef GAME_FPS_GPU_DRAW_H
 #define GAME_FPS_GPU_DRAW_H
 #include "game/fps_render_snapshot.h"
-
 #include "game/fps_gpu_view_types.h"
+
+Mat4 fps_gpu_camera_matrix(const FpsPlayer *player, float aspect, const FpsRenderSettings *settings);
 ENGINE_NODISCARD EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game);
 ENGINE_NODISCARD EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game);
 ENGINE_NODISCARD EngineResult fps_gpu_draw_hud(FpsGpuView *view, const FpsRenderSnapshot *game);
