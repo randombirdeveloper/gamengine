@@ -18,9 +18,9 @@ static EngineResult read_tuple(ConfigStore *store, const char *key, uint32_t cou
 
 static EngineResult read_profile(ConfigStore *store, const char *const *keys, FpsWeaponProfile *profile)
 {
-    double values[FPS_WEAPON_COUNT][FPS_U32_FOUR] = {0};
-    for (uint32_t field = U32_ZERO; field < FPS_WEAPON_COUNT; field += U32_ONE) {
-        uint32_t count = field == FPS_U32_FOUR ? FPS_U32_THREE : FPS_U32_FOUR;
+    double values[FPS_WEAPON_SETTING_FIELD_COUNT][FPS_U32_FOUR] = {0};
+    for (uint32_t field = U32_ZERO; field < FPS_WEAPON_SETTING_FIELD_COUNT; field += U32_ONE) {
+        uint32_t count = field >= FPS_U32_FOUR ? FPS_U32_THREE : FPS_U32_FOUR;
         EngineResult status = read_tuple(store, keys[field], count, values[field]);
         if (status != ENGINE_RESULT_OK) { return status; }
     }
@@ -50,6 +50,10 @@ static EngineResult read_profile(ConfigStore *store, const char *const *keys, Fp
     profile->spread_recovery = (float)values[FPS_U32_THREE][FPS_U32_THREE];
     profile->muzzle_offset = vec3_create((float)values[FPS_U32_FOUR][U32_ZERO],
         (float)values[FPS_U32_FOUR][U32_ONE], (float)values[FPS_U32_FOUR][U32_TWO]);
+    profile->grip_socket = vec3_create((float)values[FPS_WEAPON_SOCKET_GRIP_FIELD][U32_ZERO],
+        (float)values[FPS_WEAPON_SOCKET_GRIP_FIELD][U32_ONE], (float)values[FPS_WEAPON_SOCKET_GRIP_FIELD][U32_TWO]);
+    profile->magwell_socket = vec3_create((float)values[FPS_WEAPON_SOCKET_MAGWELL_FIELD][U32_ZERO],
+        (float)values[FPS_WEAPON_SOCKET_MAGWELL_FIELD][U32_ONE], (float)values[FPS_WEAPON_SOCKET_MAGWELL_FIELD][U32_TWO]);
     return ENGINE_RESULT_OK;
 }
 
@@ -88,12 +92,13 @@ EngineResult fps_weapon_settings_load(Allocator *allocator, VfsContext *vfs, Fps
     EngineResult status = config_store_create(allocator, &store);
     if (status != ENGINE_RESULT_OK) { return status; }
     status = config_parser_load_vfs(store, vfs, string_view_from_cstr(FPS_WEAPON_SETTINGS_URI), allocator);
-    static const char *const keys[FPS_WEAPON_COUNT][FPS_WEAPON_COUNT] = FPS_WEAPON_SETTING_KEYS;
+    static const char *const keys[FPS_WEAPON_COUNT][FPS_WEAPON_SETTING_FIELD_COUNT] = FPS_WEAPON_SETTING_KEYS;
     FpsWeaponSettings settings = {0};
     for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < FPS_WEAPON_COUNT; index += U32_ONE) {
         status = read_profile(store, keys[index], &settings.weapons[index]);
     }
     if (status == ENGINE_RESULT_OK) { status = fps_weapon_settings_validate(&settings); }
+    if (status == ENGINE_RESULT_OK) { status = fps_render_settings_load(allocator, vfs, &settings.presentation); }
     engine_result_ignore(config_store_destroy(store));
     if (status == ENGINE_RESULT_OK) { *out_settings = settings; }
     return status;

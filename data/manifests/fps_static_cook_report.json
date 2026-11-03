@@ -1,0 +1,162 @@
+[
+  {
+    "source": "monster_zombie.obj",
+    "source_sha256": "b8a39f00ad4e73b16593df8615559085ae216ad7a78230cc674fe0b8da9b649d",
+    "file": "monster_zombie.mesh3d",
+    "sha256": "b7bdec276d888d4771dd16704e16dffea711d28b60e04706649f0396f17ed9f2",
+    "vertices": 23826,
+    "materials": [
+      "default",
+      "Zombie_Policeman_body",
+      "Zombie_Policeman_head",
+      "ZombiePolicemanEye"
+    ],
+    "generated_normals": false,
+    "generated_uv": false
+  },
+  {
+    "source": "fps_ak47.obj",
+    "source_sha256": "0121e1fc230285a27a45b40ea9cf18dd0e393f7d348ffbacd80e7f9819b7f7b8",
+    "file": "fps_ak47.mesh3d",
+    "sha256": "48183a254d23fe91241bd0807ca900a5409ee297c0d6b674a2eaa1680f409c8e",
+    "vertices": 14898,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_p90.obj",
+    "source_sha256": "7a424c726795561a590080b831ee979bd348bdb399c5fd0333dc755317c9f663",
+    "file": "fps_p90.mesh3d",
+    "sha256": "85c88038dc9b0d54b4ad7dc63218a5e06eab46aa051e74444f5d5de2f73f02f1",
+    "vertices": 38055,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_glock.obj",
+    "source_sha256": "6a3aaa1ae9513c7784699151f2a05a653f02bef9752ab4cd64b0af5c069f5d69",
+    "file": "fps_glock.mesh3d",
+    "sha256": "45ca07cbea2c210cf843a05d0e72b099a26e2923fb0b2e167a45460fd72afb77",
+    "vertices": 17457,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_knife.obj",
+    "source_sha256": "b8add8c85f032f4557b6fb5804fa1a3b175d0dc32c5704e3da0bff17f78fb9e9",
+    "file": "fps_knife.mesh3d",
+    "sha256": "20be6f2bd079090fe5476fcc3a6d140d3b0c189cee21f7e368101bca30a1531d",
+    "vertices": 7422,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "spas12_shotgun.obj",
+    "source_sha256": "b22eb9af1aee7a036e552228a69fa9e1e50d99bb4bbe890830a273f8a4727dc8",
+    "file": "spas12_shotgun.mesh3d",
+    "sha256": "b8f1b674390dbae6cac9298f4232a41293aa69592ca52c90fd8ba8df2671403b",
+    "vertices": 1329,
+    "materials": [
+      "default",
+      "Spas-12.002"
+    ],
+    "generated_normals": false,
+    "generated_uv": false
+  },
+  {
+    "source": "fps_arms_ak47.obj",
+    "source_sha256": "b73054a95be1cb8c6bde13e9727b2e31b09cfc4a1341c55a20ae7782fbb35e91",
+    "file": "fps_arms_ak47.mesh3d",
+    "sha256": "643f2889ed99fec378fb9afb40e6c1b6ab38823548d89a4483267de1a7b1e643",
+    "vertices": 17328,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_arms_p90.obj",
+    "source_sha256": "b9f409ff201c374a2324628efeece3bd1f64dfcd2799a5a67b02ebddfeb4b697",
+    "file": "fps_arms_p90.mesh3d",
+    "sha256": "c757e8fe61f6b57e4abcda046cb73367ee7eaeebc645edaaafafe5a292646664",
+    "vertices": 17328,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_arms_glock.obj",
+    "source_sha256": "db947e32409093357e900a2b776e916c9cf06d27f94667e6accff16584b73466",
+    "file": "fps_arms_glock.mesh3d",
+    "sha256": "50cc56b51ddc3bc6338b8e5181a9328aeba7d043a1b51aec70c9ed022be9fbbc",
+    "vertices": 17328,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_arms_knife.obj",
+    "source_sha256": "53f9dfc7e386e6f89f7f7c775c3f641b13e07978a9738c8f7afb1d207a8cd16e",
+    "file": "fps_arms_knife.mesh3d",
+    "sha256": "35109fbe6ba70fcae7fcf173f148af5565cd8b09157277b9a71f179eb5cb276f",
+    "vertices": 17328,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_arms_shotgun.obj",
+    "source_sha256": "2eb8400cc4ac95ac43d72f7f1d1d96bd62bdee7fd51a1daa57482029aa9df7b1",
+    "file": "fps_arms_shotgun.mesh3d",
+    "sha256": "163a6118ab74fb5d5d8bf1024eab3ba84a12e59d7eb044475cd50e7d5555807d",
+    "vertices": 17328,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "hospital_gurney.obj",
+    "source_sha256": "0b97c0a839deaa81510527c4e6d1527581d54f94fd6450b6e2a2c7f2cac8e462",
+    "file": "hospital_gurney.mesh3d",
+    "sha256": "ab217ec8190e462dc5154ae0699e278294264498dc2c179fbd7e55e35608ba2c",
+    "vertices": 36522,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "hospital_vending.obj",
+    "source_sha256": "f94af8ecb8b88739e73c975a399663ac148692dd0fb70306f726c32a821c6f15",
+    "file": "hospital_vending.mesh3d",
+    "sha256": "f1a61f2f7ffc2df872c6583f494af4efbc19c4d8a0609e310f57c1fc074a6a48",
+    "vertices": 15288,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  }
+]

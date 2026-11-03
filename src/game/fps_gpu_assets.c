@@ -18,7 +18,14 @@ static EngineResult upload_cube(FpsGpuView *view)
     source.indices = indices;
     source.vertex_count = FPS_GPU_CUBE_VERTEX_COUNT;
     source.index_count = FPS_GPU_CUBE_INDEX_COUNT;
-    return mesh_gpu_upload(view->device, &source, &view->meshes[FPS_GPU_CUBE_SLOT]);
+    EngineResult status = mesh_gpu_upload(view->device, &source, &view->meshes[FPS_GPU_CUBE_SLOT]);
+    const uint32_t white = FPS_GPU_WHITE_PIXEL;
+    RhiTextureDesc desc = {RHI_TEXTURE_DIMENSION_2D, RHI_TEXTURE_FORMAT_RGBA8_UNORM, U32_ONE, U32_ONE,
+        U32_ONE, U32_ONE, U32_ONE, RHI_TEXTURE_USAGE_SAMPLING};
+    if (status == ENGINE_RESULT_OK) { status = rhi_device_create_texture(view->device, &desc, &view->albedos[FPS_GPU_CUBE_SLOT]); }
+    if (status == ENGINE_RESULT_OK) { status = rhi_device_update_texture(view->device, view->albedos[FPS_GPU_CUBE_SLOT],
+        U32_ZERO, U32_ZERO, U32_ZERO, U32_ZERO, U32_ONE, U32_ONE, &white, sizeof(white)); }
+    return status;
 }
 
 EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)

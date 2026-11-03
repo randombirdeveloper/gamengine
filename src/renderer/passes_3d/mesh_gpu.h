@@ -9,6 +9,8 @@ typedef struct MeshGpu {
     RhiBufferHandle indices;
     uint32_t index_count;
     AABB3 bounds;
+    Submesh3D submeshes[MESH_3D_MAX_SUBMESHES];
+    uint32_t submesh_count;
 } MeshGpu;
 
 ENGINE_NODISCARD EngineResult mesh_gpu_upload(RhiDevice *device, const AssetMesh3D *source, MeshGpu *out_mesh);

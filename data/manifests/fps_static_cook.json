@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "source": "monster_zombie.obj",
+      "output": "monster_zombie.mesh3d",
+      "palette": {
+        "default": [
+          85,
+          105,
+          118
+        ],
+        "Zombie_Policeman_body__Zombie_Policeman_body_d_tga": [
+          70,
+          94,
+          116
+        ],
+        "Zombie_Policeman_head__Zombie_Policeman_head_d_tga": [
+          158,
+          174,
+          135
+        ],
+        "Zombie_Policeman_eye__Zombie_Policeman_eye_d_tga": [
+          45,
+          35,
+          30
+        ]
+      },
+      "normalize": true,
+      "textures": {
+        "Zombie_Policeman_body": "zombie_body_source.tex",
+        "Zombie_Policeman_head": "zombie_head_source.tex",
+        "ZombiePolicemanEye": "zombie_eye_source.tex"
+      }
+    },
+    {
+      "source": "fps_ak47.obj",
+      "output": "fps_ak47.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": true
+    },
+    {
+      "source": "fps_p90.obj",
+      "output": "fps_p90.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": true
+    },
+    {
+      "source": "fps_glock.obj",
+      "output": "fps_glock.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": true
+    },
+    {
+      "source": "fps_knife.obj",
+      "output": "fps_knife.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": true
+    },
+    {
+      "source": "spas12_shotgun.obj",
+      "output": "spas12_shotgun.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": true
+    },
+    {
+      "source": "fps_arms_ak47.obj",
+      "output": "fps_arms_ak47.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": false
+    },
+    {
+      "source": "fps_arms_p90.obj",
+      "output": "fps_arms_p90.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": false
+    },
+    {
+      "source": "fps_arms_glock.obj",
+      "output": "fps_arms_glock.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": false
+    },
+    {
+      "source": "fps_arms_knife.obj",
+      "output": "fps_arms_knife.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": false
+    },
+    {
+      "source": "fps_arms_shotgun.obj",
+      "output": "fps_arms_shotgun.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": false
+    },
+    {
+      "source": "hospital_gurney.obj",
+      "output": "hospital_gurney.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": false
+    },
+    {
+      "source": "hospital_vending.obj",
+      "output": "hospital_vending.mesh3d",
+      "palette": {
+        "default": [
+          210,
+          210,
+          210
+        ]
+      },
+      "normalize": false
+    }
+  ]
+}

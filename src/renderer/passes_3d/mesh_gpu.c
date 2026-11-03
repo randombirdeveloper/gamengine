@@ -1,11 +1,12 @@
 #include "renderer/passes_3d/mesh_gpu.h"
 #include <math.h>
+#include <string.h>
 #include "core/core_defs.h"
 
 EngineResult mesh_gpu_upload(RhiDevice *device, const AssetMesh3D *source, MeshGpu *out_mesh)
 {
     if (device == NULL || source == NULL || out_mesh == NULL || source->vertices == NULL || source->indices == NULL ||
-        source->vertex_count == U32_ZERO || source->index_count == U32_ZERO) {
+        source->vertex_count == U32_ZERO || source->index_count == U32_ZERO || source->submesh_count > MESH_3D_MAX_SUBMESHES) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     for (uint32_t index = U32_ZERO; index < source->index_count; index += U32_ONE) {
@@ -49,6 +50,8 @@ EngineResult mesh_gpu_upload(RhiDevice *device, const AssetMesh3D *source, MeshG
     }
     mesh.index_count = source->index_count;
     mesh.bounds = source->total_bounds;
+    mesh.submesh_count = source->submesh_count;
+    memcpy(mesh.submeshes, source->submeshes, (size_t)source->submesh_count * sizeof(Submesh3D));
     *out_mesh = mesh;
     return ENGINE_RESULT_OK;
 }

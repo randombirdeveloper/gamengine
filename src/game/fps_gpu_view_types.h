@@ -17,6 +17,7 @@ struct FpsGpuView {
     RhiTextureHandle depth;
     RhiTextureHandle hud;
     RhiSamplerHandle sampler;
+    RhiTextureHandle albedos[FPS_GPU_MESH_COUNT];
     MeshGpu meshes[FPS_GPU_MESH_COUNT];
     uint32_t *hud_pixels;
     uint32_t width;

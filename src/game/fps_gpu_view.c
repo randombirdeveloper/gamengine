@@ -25,6 +25,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->hud = RHI_TEXTURE_HANDLE_INVALID;
     view->sampler = RHI_SAMPLER_HANDLE_INVALID;
     for (uint32_t index = U32_ZERO; index < FPS_GPU_MESH_COUNT; index += U32_ONE) {
+        view->albedos[index] = RHI_TEXTURE_HANDLE_INVALID;
         view->meshes[index].vertices = RHI_BUFFER_HANDLE_INVALID;
         view->meshes[index].indices = RHI_BUFFER_HANDLE_INVALID;
     }
@@ -64,6 +65,7 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
     engine_result_ignore(rhi_device_wait_idle(view->device));
     for (uint32_t index = U32_ZERO; index < FPS_GPU_MESH_COUNT; index += U32_ONE) {
         engine_result_ignore(mesh_gpu_release(view->device, &view->meshes[index]));
+        if (rhi_texture_handle_is_valid(view->albedos[index])) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->albedos[index])); }
     }
     if (rhi_pipeline_handle_is_valid(view->pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->hud_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->hud_pipeline)); }

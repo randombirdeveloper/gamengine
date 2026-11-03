@@ -20,7 +20,7 @@ static EngineResult load_shader(
     desc.bytecode_size = count;
     desc.entrypoint = MESH_PIPELINE_ENTRYPOINT;
     desc.uniform_buffer_count = stage == RHI_SHADER_STAGE_VERTEX && !overlay ? U32_ONE : U32_ZERO;
-    desc.sampler_count = stage == RHI_SHADER_STAGE_FRAGMENT && overlay ? U32_ONE : U32_ZERO;
+    desc.sampler_count = stage == RHI_SHADER_STAGE_FRAGMENT ? U32_ONE : U32_ZERO;
     status = rhi_device_create_shader(device, &desc, out_shader);
     engine_result_ignore(allocator_free(allocator, bytes, count));
     return status;
@@ -44,9 +44,11 @@ EngineResult mesh_pipeline_create(
     }
     if (status == ENGINE_RESULT_OK) {
         desc.topology = RHI_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-        desc.vertex_layout.attribute_count = overlay ? U32_ZERO : U32_ONE;
+        desc.vertex_layout.attribute_count = overlay ? U32_ZERO : MESH_PIPELINE_MESH_ATTRIBUTES;
         desc.vertex_layout.binding_count = overlay ? U32_ZERO : U32_ONE;
         desc.vertex_layout.attributes[INDEX_FIRST] = (RhiVertexAttribute){U32_ZERO, U32_ZERO, RHI_VERTEX_FORMAT_FLOAT3, offsetof(Vertex3D, position)};
+        desc.vertex_layout.attributes[U32_ONE] = (RhiVertexAttribute){U32_ONE, U32_ZERO, RHI_VERTEX_FORMAT_FLOAT3, offsetof(Vertex3D, normal)};
+        desc.vertex_layout.attributes[U32_TWO] = (RhiVertexAttribute){U32_TWO, U32_ZERO, RHI_VERTEX_FORMAT_FLOAT2, offsetof(Vertex3D, uv0)};
         desc.vertex_layout.bindings[INDEX_FIRST] = (RhiVertexBufferLayout){U32_ZERO, sizeof(Vertex3D), RHI_VERTEX_STEP_PER_VERTEX};
         desc.rasterizer.cull_mode = RHI_CULL_MODE_NONE;
         desc.rasterizer.fill_mode = RHI_FILL_MODE_SOLID;

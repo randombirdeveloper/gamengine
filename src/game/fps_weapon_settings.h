@@ -3,6 +3,7 @@
 
 #include "game/fps_defs.h"
 #include "math/vec3.h"
+#include "game/fps_render_settings.h"
 #include "vfs/vfs_context.h"
 
 typedef struct FpsWeaponProfile {
@@ -23,10 +24,13 @@ typedef struct FpsWeaponProfile {
     float spread_limit_degrees;
     float spread_recovery;
     Vec3 muzzle_offset;
+    Vec3 grip_socket;
+    Vec3 magwell_socket;
 } FpsWeaponProfile;
 
 typedef struct FpsWeaponSettings {
     FpsWeaponProfile weapons[FPS_WEAPON_COUNT];
+    FpsRenderSettings presentation;
 } FpsWeaponSettings;
 
 ENGINE_NODISCARD EngineResult fps_weapon_settings_load(Allocator *allocator, VfsContext *vfs, FpsWeaponSettings *out_settings);

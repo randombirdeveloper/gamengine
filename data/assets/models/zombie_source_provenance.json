@@ -1,0 +1,46 @@
+{
+  "textures": [
+    {
+      "sha256": "46a469673188232b1e2c1e439876b0915ffb6c299d668c216a231d785241cea8",
+      "image": "Zombie_Policeman_body_d.tga",
+      "file": "zombie_body_source.tex"
+    },
+    {
+      "sha256": "b0036567d51f9e9fb052b69b67ffb37d16cf1a5d7f4a139e1d6f387e6ce99922",
+      "image": "Zombie_Policeman_head_d.tga",
+      "file": "zombie_head_source.tex"
+    },
+    {
+      "sha256": "c39ebb93097490c293f46114a2e1a83c67141ea1f86b20858bd9342950be21d4",
+      "image": "Zombie_Policeman_eye_d.tga",
+      "file": "zombie_eye_source.tex"
+    }
+  ],
+  "objects": [
+    {
+      "vertices": 3305,
+      "modifiers_bypassed": [
+        "Armature",
+        "Armature.001"
+      ],
+      "object": "Zombie_Policeman_body"
+    },
+    {
+      "vertices": 1451,
+      "modifiers_bypassed": [
+        "Armature",
+        "Armature.001"
+      ],
+      "object": "Zombie_Policeman_head"
+    },
+    {
+      "vertices": 82,
+      "modifiers_bypassed": [
+        "Armature",
+        "Armature.001"
+      ],
+      "object": "ZombiePolicemanEye"
+    }
+  ],
+  "source_sha256": "ee58609f29872d39c41d1f062b49c86036be3fcd7452e6caeecf1f1deb5a46f2"
+}

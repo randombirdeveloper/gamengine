@@ -20,6 +20,8 @@ static void test_assets(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_mesh_assets_upload(&view, &fixture.vfs));
     for (uint32_t index = U32_ONE; index < FPS_GPU_MESH_COUNT; index += U32_ONE) {
         TEST_CHECK_TRUE(context, view.meshes[index].index_count > U32_ZERO);
+        TEST_CHECK_TRUE(context, rhi_texture_handle_is_valid(view.albedos[index]));
+        TEST_CHECK_OK(context, rhi_device_destroy_texture(&fixture.device, view.albedos[index]));
         TEST_CHECK_OK(context, mesh_gpu_release(&fixture.device, &view.meshes[index]));
     }
     test_fps_gpu_fixture_cleanup(&fixture);

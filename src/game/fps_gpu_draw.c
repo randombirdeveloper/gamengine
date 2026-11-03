@@ -1,4 +1,5 @@
 #include "game/fps_gpu_draw.h"
+#include "game/fps_weapon_pose.h"
 #include <math.h>
 #include "game/fps_surface_query.h"
 #include "game/fps_hospital_props.h"
@@ -20,6 +21,8 @@ static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint3
         (float)((color >> FPS_VIEW_BYTE_SHIFT_GREEN) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
         (float)(color & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32, FPS_F32_ONE};
     EngineResult status = rhi_cmd_push_uniforms(&view->commands, RHI_SHADER_STAGE_VERTEX, U32_ZERO, &uniforms, sizeof(uniforms));
+    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_texture(&view->commands, U32_ZERO, view->albedos[slot]); }
+    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_sampler(&view->commands, U32_ZERO, view->sampler); }
     if (status == ENGINE_RESULT_OK) {
         status = rhi_cmd_bind_vertex_buffer(&view->commands, U32_ZERO, mesh->vertices, SIZE_ZERO);
     }
@@ -100,31 +103,12 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    float yaw = math_deg_to_rad_f32(game->player.yaw_degrees);
-    float pitch = math_deg_to_rad_f32(game->player.pitch_degrees);
-    const FpsViewmodelProfile *profile = &view->settings.weapons[game->weapons.active_slot];
-    Quat camera_rotation = quat_from_euler(pitch, yaw, FPS_F32_ZERO);
-    Vec4 motion = view->settings.viewmodel_motion;
-    float recoil = math_clamp_f32(game->weapons.recoil_kick * motion.z, FPS_F32_ZERO, FPS_F32_HALF);
-    float reload_roll = game->weapons.slots[game->weapons.active_slot].is_reloading ? math_deg_to_rad_f32(motion.w) : FPS_F32_ZERO;
-    Quat weapon_rotation = quat_mul(camera_rotation, quat_from_euler(-recoil, FPS_F32_ZERO, reload_roll));
-    Vec3 eye = game->player.position;
-    eye.y += game->player.current_eye_height;
-    Vec3 movement = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, -recoil);
-    if (game->player.is_moving) {
-        movement.x = sinf(game->elapsed_seconds * motion.x) * motion.y;
-        movement.y = fabsf(cosf(game->elapsed_seconds * motion.x)) * motion.y;
-    }
-    eye = vec3_add(eye, quat_rotate_vec3(camera_rotation, movement));
-    EngineResult status = draw_mesh(view, FPS_GPU_ARMS_SLOT + game->weapons.active_slot,
-        mat4_from_trs(eye, weapon_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE)), FPS_GPU_ARMS_COLOR);
-    if (status != ENGINE_RESULT_OK) { return status; }
-    Vec3 position = vec3_add(eye, quat_rotate_vec3(weapon_rotation, profile->offset));
-    Quat asset_rotation = quat_from_euler(math_deg_to_rad_f32(profile->rotation_degrees.x),
-        math_deg_to_rad_f32(profile->rotation_degrees.y), math_deg_to_rad_f32(profile->rotation_degrees.z));
-    Mat4 model = mat4_from_trs(position, quat_mul(weapon_rotation, asset_rotation),
-        vec3_create(profile->scale, profile->scale, profile->scale));
-    return draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, model, FPS_VIEW_MESH_COLOR_AK47);
+    FpsWeaponPoseRequest request = {&game->player, &game->weapons, game->elapsed_seconds};
+    FpsWeaponPose pose = {0};
+    EngineResult status = fps_weapon_pose_resolve(&request, &pose);
+    if (status == ENGINE_RESULT_OK) { status = draw_mesh(view, FPS_GPU_ARMS_SLOT + game->weapons.active_slot, pose.arms, FPS_GPU_ARMS_COLOR); }
+    if (status == ENGINE_RESULT_OK) { status = draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47); }
+    return status;
 }
 
 EngineResult fps_gpu_draw_hud(FpsGpuView *view, const FpsRenderSnapshot *game)

@@ -1,4 +1,7 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_weapon_pose.h
+    tests/game/test_fps_weapon_pose.c
+    tests/game/test_fps_weapon_pose_defs.h
     tests/game/test_fps_weapon_settings.h
     tests/game/test_fps_weapon_settings.c
     tests/game/test_fps_combat_defs.h

@@ -1,0 +1,43 @@
+#include "game/fps_weapon_pose.h"
+#include <math.h>
+#include "math/quat.h"
+#include "math/scalar_ops.h"
+EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWeaponPose *out_pose)
+{
+    if (request == NULL || request->player == NULL || request->weapons == NULL || out_pose == NULL ||
+        request->weapons->active_slot >= FPS_WEAPON_COUNT || !isfinite(request->elapsed_seconds)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    const FpsWeaponInventory *weapons = request->weapons;
+    const FpsPlayer *player = request->player;
+    const FpsRenderSettings *settings = &weapons->settings.presentation;
+    const FpsViewmodelProfile *profile = &settings->weapons[weapons->active_slot];
+    if (!isfinite(profile->scale) || profile->scale <= FPS_F32_ZERO || !isfinite(player->yaw_degrees) ||
+        !isfinite(player->pitch_degrees) || !isfinite(weapons->recoil_kick)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    float yaw = math_deg_to_rad_f32(player->yaw_degrees);
+    float pitch = math_deg_to_rad_f32(player->pitch_degrees);
+    Quat camera_rotation = quat_from_euler(pitch, yaw, FPS_F32_ZERO);
+    Vec4 motion = settings->viewmodel_motion;
+    float recoil = math_clamp_f32(weapons->recoil_kick * motion.z, FPS_F32_ZERO, FPS_F32_HALF);
+    float roll = weapons->slots[weapons->active_slot].is_reloading ? math_deg_to_rad_f32(motion.w) : FPS_F32_ZERO;
+    Quat weapon_rotation = quat_mul(camera_rotation, quat_from_euler(-recoil, FPS_F32_ZERO, roll));
+    Vec3 eye = player->position;
+    eye.y += player->current_eye_height;
+    Vec3 movement = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, -recoil);
+    if (player->is_moving) {
+        movement.x = sinf(request->elapsed_seconds * motion.x) * motion.y;
+        movement.y = fabsf(cosf(request->elapsed_seconds * motion.x)) * motion.y;
+    }
+    eye = vec3_add(eye, quat_rotate_vec3(camera_rotation, movement));
+    FpsWeaponPose pose = {0};
+    pose.arms = mat4_from_trs(eye, weapon_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
+    Vec3 position = vec3_add(eye, quat_rotate_vec3(weapon_rotation, profile->offset));
+    Quat asset_rotation = quat_from_euler(math_deg_to_rad_f32(profile->rotation_degrees.x),
+        math_deg_to_rad_f32(profile->rotation_degrees.y), math_deg_to_rad_f32(profile->rotation_degrees.z));
+    pose.model = mat4_from_trs(position, quat_mul(weapon_rotation, asset_rotation),
+        vec3_create(profile->scale, profile->scale, profile->scale));
+    const FpsWeaponProfile *weapon = &weapons->settings.weapons[weapons->active_slot];
+    pose.muzzle = mat4_transform_vec3(pose.model, weapon->muzzle_offset);
+    pose.grip = mat4_transform_vec3(pose.model, weapon->grip_socket);
+    pose.magwell = mat4_transform_vec3(pose.model, weapon->magwell_socket);
+    *out_pose = pose;
+    return ENGINE_RESULT_OK;
+}

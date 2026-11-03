@@ -1,51 +1,103 @@
 [asset.fps_zombie]
-type = "raw_binary"
-uri = "@assets://models/monster_zombie.obj"
+type = "mesh_3d"
+uri = "@assets://models/monster_zombie.mesh3d"
+
+[asset.fps_zombie_albedo]
+type = "texture"
+uri = "@assets://models/monster_zombie.tex"
 
 [asset.fps_ak47]
-type = "raw_binary"
-uri = "@assets://models/fps_ak47.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_ak47.mesh3d"
+
+[asset.fps_ak47_albedo]
+type = "texture"
+uri = "@assets://models/fps_ak47.tex"
 
 [asset.fps_p90]
-type = "raw_binary"
-uri = "@assets://models/fps_p90.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_p90.mesh3d"
+
+[asset.fps_p90_albedo]
+type = "texture"
+uri = "@assets://models/fps_p90.tex"
 
 [asset.fps_glock]
-type = "raw_binary"
-uri = "@assets://models/fps_glock.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_glock.mesh3d"
+
+[asset.fps_glock_albedo]
+type = "texture"
+uri = "@assets://models/fps_glock.tex"
 
 [asset.fps_knife]
-type = "raw_binary"
-uri = "@assets://models/fps_knife.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_knife.mesh3d"
+
+[asset.fps_knife_albedo]
+type = "texture"
+uri = "@assets://models/fps_knife.tex"
 
 [asset.fps_shotgun]
-type = "raw_binary"
-uri = "@assets://models/spas12_shotgun.obj"
+type = "mesh_3d"
+uri = "@assets://models/spas12_shotgun.mesh3d"
+
+[asset.fps_shotgun_albedo]
+type = "texture"
+uri = "@assets://models/spas12_shotgun.tex"
 
 [asset.fps_arms_ak47]
-type = "raw_binary"
-uri = "@assets://models/fps_arms_ak47.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_arms_ak47.mesh3d"
+
+[asset.fps_arms_ak47_albedo]
+type = "texture"
+uri = "@assets://models/fps_arms_ak47.tex"
 
 [asset.fps_arms_p90]
-type = "raw_binary"
-uri = "@assets://models/fps_arms_p90.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_arms_p90.mesh3d"
+
+[asset.fps_arms_p90_albedo]
+type = "texture"
+uri = "@assets://models/fps_arms_p90.tex"
 
 [asset.fps_arms_glock]
-type = "raw_binary"
-uri = "@assets://models/fps_arms_glock.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_arms_glock.mesh3d"
+
+[asset.fps_arms_glock_albedo]
+type = "texture"
+uri = "@assets://models/fps_arms_glock.tex"
 
 [asset.fps_arms_knife]
-type = "raw_binary"
-uri = "@assets://models/fps_arms_knife.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_arms_knife.mesh3d"
+
+[asset.fps_arms_knife_albedo]
+type = "texture"
+uri = "@assets://models/fps_arms_knife.tex"
 
 [asset.fps_arms_shotgun]
-type = "raw_binary"
-uri = "@assets://models/fps_arms_shotgun.obj"
+type = "mesh_3d"
+uri = "@assets://models/fps_arms_shotgun.mesh3d"
+
+[asset.fps_arms_shotgun_albedo]
+type = "texture"
+uri = "@assets://models/fps_arms_shotgun.tex"
 
 [asset.fps_gurney]
-type = "raw_binary"
-uri = "@assets://models/hospital_gurney.obj"
+type = "mesh_3d"
+uri = "@assets://models/hospital_gurney.mesh3d"
+
+[asset.fps_gurney_albedo]
+type = "texture"
+uri = "@assets://models/hospital_gurney.tex"
 
 [asset.fps_vending]
-type = "raw_binary"
-uri = "@assets://models/hospital_vending.obj"
+type = "mesh_3d"
+uri = "@assets://models/hospital_vending.mesh3d"
+
+[asset.fps_vending_albedo]
+type = "texture"
+uri = "@assets://models/hospital_vending.tex"

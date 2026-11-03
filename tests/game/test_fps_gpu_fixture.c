@@ -43,6 +43,9 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
         status = mount_fixture_files(fixture, allocator, TEST_GPU_SHADER_SCHEME, shader_paths,
             sizeof(shader_paths) / sizeof(shader_paths[INDEX_FIRST]), (ByteSpan){shader, sizeof(shader)});
     }
+    static const uint8_t cooked[] = TEST_GPU_COOKED_MESH;
+    static const uint8_t texture[] = TEST_GPU_ALBEDO_TEXTURE;
+    static const char *const texture_paths[] = TEST_GPU_ALBEDO_PATHS;
     static const char *const mesh_paths[] = {
         TEST_GPU_MODEL_ZOMBIE, TEST_GPU_MODEL_AK47, TEST_GPU_MODEL_P90, TEST_GPU_MODEL_GLOCK,
         TEST_GPU_MODEL_KNIFE, TEST_GPU_MODEL_SHOTGUN, TEST_GPU_MODEL_ARMS, TEST_GPU_MODEL_ARMS_P90,
@@ -50,7 +53,10 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
     };
     if (status == ENGINE_RESULT_OK) {
         status = mount_fixture_files(fixture, allocator, TEST_GPU_ASSET_SCHEME, mesh_paths,
-            sizeof(mesh_paths) / sizeof(mesh_paths[INDEX_FIRST]), (ByteSpan){(const uint8_t *)TEST_GPU_OBJ, sizeof(TEST_GPU_OBJ) - INDEX_STEP});
+            sizeof(mesh_paths) / sizeof(mesh_paths[INDEX_FIRST]), (ByteSpan){cooked, sizeof(cooked)});
+    }
+    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(texture_paths) / sizeof(texture_paths[INDEX_FIRST]); index += INDEX_STEP) {
+        status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(texture_paths[index]), (ByteSpan){texture, sizeof(texture)});
     }
     static const char *const config_paths[] = {TEST_GPU_RENDER_CONFIG_FILE};
     if (status == ENGINE_RESULT_OK) {
