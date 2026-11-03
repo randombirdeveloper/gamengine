@@ -1,0 +1,75 @@
+{
+  "timestampUtc": "2026-11-03T15:13:12.3153258+00:00",
+  "commit": "2a08a89",
+  "workingTreeDirty": true,
+  "preset": "ninja-release",
+  "scene": "fps_shooter_polygon.scene",
+  "scenario": "spawn_rotation",
+  "renderPath": "SDL_GPU mesh rendering with real window presentation",
+  "resolution": "1920x1080",
+  "warmupSeconds": 10,
+  "measureSeconds": 60,
+  "adapters": [
+    {
+      "Name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "DriverVersion": "32.0.16.2101"
+    },
+    {
+      "Name": "Intel(R) UHD Graphics",
+      "DriverVersion": "31.0.101.4255"
+    }
+  ],
+  "runs": [
+    {
+      "iteration": 1,
+      "sampleFile": "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_edda0369c35a4605b4c6841812dc0aa0_1.csv",
+      "measuredFrames": 7912,
+      "measuredSeconds": 59.998579700000064,
+      "averageFps": 131.86978824433723,
+      "averageFrameMs": 7.583238081395358,
+      "p50FrameMs": 6.9517,
+      "p95FrameMs": 13.402,
+      "p99FrameMs": 18.8567,
+      "worstFrameMs": 34.4989,
+      "framesOver50Ms": 0,
+      "averageWorkIncludingPresentMs": 7.58291611476237,
+      "gpuTimeMs": null,
+      "drawCalls": null,
+      "osHeapAllocations": null
+    },
+    {
+      "iteration": 2,
+      "sampleFile": "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_edda0369c35a4605b4c6841812dc0aa0_2.csv",
+      "measuredFrames": 7869,
+      "measuredSeconds": 59.99215289999995,
+      "averageFps": 131.1671546963271,
+      "averageFrameMs": 7.623859817003424,
+      "p50FrameMs": 6.9539,
+      "p95FrameMs": 13.6558,
+      "p99FrameMs": 18.7263,
+      "worstFrameMs": 34.468,
+      "framesOver50Ms": 0,
+      "averageWorkIncludingPresentMs": 7.624641186936053,
+      "gpuTimeMs": null,
+      "drawCalls": null,
+      "osHeapAllocations": null
+    },
+    {
+      "iteration": 3,
+      "sampleFile": "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_edda0369c35a4605b4c6841812dc0aa0_3.csv",
+      "measuredFrames": 7845,
+      "measuredSeconds": 60.00544320000018,
+      "averageFps": 130.73813943598998,
+      "averageFrameMs": 7.648877399617613,
+      "p50FrameMs": 6.9544,
+      "p95FrameMs": 13.4555,
+      "p99FrameMs": 18.7101,
+      "worstFrameMs": 25.5905,
+      "framesOver50Ms": 0,
+      "averageWorkIncludingPresentMs": 7.648520433397052,
+      "gpuTimeMs": null,
+      "drawCalls": null,
+      "osHeapAllocations": null
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "baseline_commit": "2a08a89dee21414a24023a42fda687240c800f8b",
+  "captured_utc": "2026-11-03T15:10:53.053663+00:00",
+  "presets": [
+    "ninja-debug",
+    "ninja-release"
+  ],
+  "tests": {
+    "suites": 310,
+    "cases": 777,
+    "assertions": 593377,
+    "debug": "passed",
+    "release": "passed"
+  },
+  "snapshot": "@user://polish_baseline.bmp",
+  "snapshot_sha256": "abc8a5e1df563ce63479abdcc8fc67e7f3addb11d42a7c1d77def7d0cd2dfa46",
+  "adapters": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.16.2101"
+    },
+    {
+      "name": "Intel UHD Graphics",
+      "driver": "31.0.101.4255"
+    }
+  ],
+  "initial_user_changes": [
+    "data/scenes/editor_autosave.scene"
+  ],
+  "autosave_sha256": "9c9a290db0dc9a6ae3233da45a8307eb10e100d45d670415dd1b32947e64674b",
+  "config_sha256": {
+    "audio.cfg": "65b93d79dda82bb8163978b828d3e17c39fe14ae0e9ca91027766ff2c6789293",
+    "engine.cfg": "f80f7829d4bd8111368b64cee0b466b8749396a2d1688c69c237a2f7f273a5c1",
+    "fps_level.cfg": "97322e745b9390d25e9d900b013355982c48e30fd5b2f46a18347565348aaa52",
+    "fps_renderer.cfg": "0616d3607d9ab949420d96fb4dab5ecebf7f6e321804533e98baf20739e33938",
+    "input_bindings.cfg": "7b98706d97d9119ecd68ab86bbb846a363cce64737bc8774e4ddd502181caf00",
+    "memory.cfg": "dfce2d6997c77dff11fc73e3249cfe1901ce301603670b823456cfc90075def2",
+    "physics.cfg": "9bd2a3be467241d24e75b31b3d71ab4fea6d9bb4ee8a3985152c90be48d90e9e",
+    "renderer.cfg": "8553431115383cce43baffbfc596cdf31b81fb0896585d08066a7154352179d4",
+    "user.cfg": "e57a22f8dc24068729bc8b63f771afc04e5b3273432f23dcb67645cd09b957a2"
+  },
+  "provenance_sha256": {
+    "fps_arms_provenance.json": "6b1d8fd47b932c69392edddb353486ecdff0e27b185b3777f764d4bb3c3b8da4",
+    "fps_hospital_provenance.json": "88c61ab866ae0900a3aed70b8d42dc9b557483505b43e510e4d1e91e15b32f8c",
+    "fps_weapons_provenance.json": "c0d9a6081b2791f988f261e172291277f625caaf1edf3d2c77b06188f0546c2e"
+  },
+  "performance": "docs/validation/fps_polish_baseline_performance.json",
+  "audio": [
+    {
+      "asset": "sfx_creature_attack.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 26460,
+      "sha256": "b8671ac7091d34caba8d298c679dbe2e7be7fc6d7a171c3da8f9dbd353a7a6db"
+    },
+    {
+      "asset": "sfx_creature_growl.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 39690,
+      "sha256": "eed960c1bea63097e9831e967d83ac03376cca933e896b24ea8e396a6782e7f2"
+    },
+    {
+      "asset": "sfx_creature_hit.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 17640,
+      "sha256": "287d2f0b877d522283bb5e7daa282435513fd3f8548632cd3c4c01fc1e613e09"
+    },
+    {
+      "asset": "sfx_crouch.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 12348,
+      "sha256": "613e48c1ca76002e96b11c5bae840822da3beed916b8cdcd7c3252dce1f0492a"
+    },
+    {
+      "asset": "sfx_equip.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 11025,
+      "sha256": "7e29884f6dcc96eca95859366fd723ea7946cb5fd4818027537d26658c39cae6"
+    },
+    {
+      "asset": "sfx_hospital_ambience.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 110250,
+      "sha256": "53b943e744ca76c724ede648354381ccfc487a7790989b222e8079616be6771f"
+    },
+    {
+      "asset": "sfx_knife_hit.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 11025,
+      "sha256": "80e85fe8161a42f2b66e8e4367c3510553157a436cbff6bb99faa8895a66706c"
+    },
+    {
+      "asset": "sfx_knife_slash.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 12348,
+      "sha256": "5447938e21b91f1553aea0318b96f30299a37f98bd68e2823847614d5b1bb7d5"
+    },
+    {
+      "asset": "sfx_pistol_shot.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 15434,
+      "sha256": "4ca1d2ad3ba6eb582ee8a1fce6968e5228cda357851ca643ca70d162d267ddbb"
+    },
+    {
+      "asset": "sfx_prone.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 17640,
+      "sha256": "4d24559ef13e1e76fe3172173714d2c2bd4908b8f06de841db36766265ee2675"
+    },
+    {
+      "asset": "sfx_reload.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 37485,
+      "sha256": "5748424410b92303af010356e0208e4502f413f36d0dfce5f29468b97dbd5e5d"
+    },
+    {
+      "asset": "sfx_rifle_shot.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 24255,
+      "sha256": "9eb5991cf2eb76efc9794161db3a34780e813a83d02b8cb894940c99c2c4705e"
+    },
+    {
+      "asset": "sfx_smg_shot.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 9702,
+      "sha256": "55ebb7612e3459c2ef850908b182980ea9d70f9d3c195fed2f1630e514613fd6"
+    },
+    {
+      "asset": "sfx_step_sneak.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 7938,
+      "sha256": "1c0dabed0a2965236c64254fbb9afa602b7dadd6cd21c83c859c9150292c40d1"
+    },
+    {
+      "asset": "sfx_step_walk.wav",
+      "rate_hz": 44100,
+      "channels": 1,
+      "frames": 7938,
+      "sha256": "4102647b6cd3433d4b933caffc624a2908f1d2a736650d362c60ef320f2a766e"
+    }
+  ]
+}
