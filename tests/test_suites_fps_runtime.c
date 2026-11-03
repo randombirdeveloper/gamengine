@@ -1,4 +1,5 @@
 #include "test_suites_fps_runtime.h"
+#include "game/test_fps_audio_playback.h"
 #include "game/test_fps_game_interpolation.h"
 #include "game/test_fps_game_events.h"
 #include "game/test_fps_player.h"
@@ -9,6 +10,7 @@
 
 void test_suites_fps_runtime_register(TestRunner *runner)
 {
+    test_fps_audio_playback_register_suite(runner);
     test_fps_game_interpolation_register_suite(runner);
     test_fps_game_events_register_suite(runner);
     test_fps_player_register_suite(runner);

@@ -1,4 +1,6 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_audio_playback.h
+    tests/game/test_fps_audio_playback.c
     tests/game/test_fps_game_interpolation.h
     tests/game/test_fps_game_interpolation.c
     tests/game/test_fps_game_events.h

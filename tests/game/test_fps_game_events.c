@@ -25,7 +25,7 @@ static void test_events(TestCaseContext *context)
     game->is_victory = true;
     fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_R);
     TEST_CHECK_FALSE(context, game->is_victory);
-    fps_game_module_play_audio(NULL, FPS_AUDIO_EVENT_EQUIP);
+    TEST_CHECK_RESULT(context, fps_game_module_play_audio(NULL, FPS_AUDIO_EVENT_EQUIP), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_game_module_destroy(module));
 }
 

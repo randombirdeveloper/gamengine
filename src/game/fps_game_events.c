@@ -26,7 +26,7 @@ void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
         uint32_t s = (scancode == PLATFORM_SCANCODE_C) ? ((mod->game->player.stance == FPS_STANCE_CROUCH) ? FPS_STANCE_STAND : FPS_STANCE_CROUCH) : ((mod->game->player.stance == FPS_STANCE_PRONE) ? FPS_STANCE_STAND : FPS_STANCE_PRONE);
         uint32_t ev = FPS_AUDIO_EVENT_NONE;
         if (fps_player_set_stance(&mod->game->player, s, &ev) == ENGINE_RESULT_OK) {
-            fps_game_module_play_audio(mod, ev);
+            fps_audio_playback_queue(mod, ev);
         }
         return;
     }
@@ -34,7 +34,7 @@ void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
         uint32_t slot = (uint32_t)(scancode - PLATFORM_SCANCODE_1);
         uint32_t ev = FPS_AUDIO_EVENT_NONE;
         if (fps_weapon_switch_slot(&mod->game->weapons, slot, &ev) == ENGINE_RESULT_OK) {
-            fps_game_module_play_audio(mod, ev);
+            fps_audio_playback_queue(mod, ev);
         }
         return;
     }
@@ -53,7 +53,7 @@ void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
         if (best_door != FPS_TARGET_INDEX_NONE) {
             uint32_t ev = FPS_AUDIO_EVENT_NONE;
             if (fps_hospital_toggle_door(&mod->game->hospital, (uint32_t)best_door, &ev) == ENGINE_RESULT_OK) {
-                fps_game_module_play_audio(mod, ev);
+                fps_audio_playback_queue(mod, ev);
             }
         }
     }

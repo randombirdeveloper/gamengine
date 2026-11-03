@@ -13,30 +13,6 @@ void fps_game_module_set_i18n(FpsGameModule *mod, I18nContext *i18n)
     if (mod != NULL) { mod->i18n = i18n; }
 }
 
-void fps_game_module_play_audio(FpsGameModule *mod, uint32_t ev)
-{
-    if (mod == NULL || mod->audio_engine == NULL || ev == FPS_AUDIO_EVENT_NONE || ev >= FPS_AUDIO_EVENT_COUNT || mod->wav_assets[ev] == NULL) {
-        return;
-    }
-    AssetAudioWav *w = mod->wav_assets[ev];
-    float vol = FPS_VOL_NORMAL;
-    engine_result_ignore(fps_audio_get_event_volume(ev, &vol));
-    engine_result_ignore(audio_engine_play_2d(mod->audio_engine, w->samples_interleaved_f32, w->total_samples, AUDIO_BUS_SFX, vol, FPS_MOD_F32_ZERO, false, NULL));
-}
-
-static void load_wav_file(VfsContext *vfs, Allocator *alloc, const char *path, AssetAudioWav **out_wav)
-{
-    if (vfs == NULL || alloc == NULL || path == NULL || out_wav == NULL || *out_wav != NULL) {
-        return;
-    }
-    uint8_t *bytes = NULL;
-    size_t size = SIZE_ZERO;
-    if (vfs_context_read_entire_file(vfs, string_view_from_cstr(path), alloc, &bytes, &size) == ENGINE_RESULT_OK) {
-        engine_result_ignore(loader_audio_wav_load(alloc, bytes, size, (void **)out_wav));
-        engine_result_ignore(allocator_free(alloc, bytes, size));
-    }
-}
-
 static EngineResult fps_mod_init_cb(void *user_data)
 {
     FpsGameModule *mod = (FpsGameModule *)user_data;
@@ -82,18 +58,8 @@ static EngineResult fps_mod_init_cb(void *user_data)
     }
     fps_gpu_view_set_hud_texts(mod->gpu_view, &mod->hud_texts);
     fps_view_set_hud_texts(mod->view, &mod->hud_texts);
-    if (mod->vfs != NULL && mod->allocator != NULL) {
-        for (uint32_t e = U32_ONE; e < FPS_AUDIO_EVENT_COUNT; e += U32_ONE) {
-            const char *path = NULL;
-            if (fps_audio_get_event_asset_path(e, &path) == ENGINE_RESULT_OK && path != NULL) {
-                load_wav_file(mod->vfs, mod->allocator, path, &mod->wav_assets[e]);
-            }
-        }
-        load_wav_file(mod->vfs, mod->allocator, FPS_WAV_AMBIENCE, &mod->ambience_wav);
-    }
-    if (mod->audio_engine != NULL && mod->ambience_wav != NULL && !resource_handle_is_valid(mod->ambience_voice, AUDIO_VOICE_RESOURCE_TYPE_ID)) {
-        engine_result_ignore(audio_engine_play_2d(mod->audio_engine, mod->ambience_wav->samples_interleaved_f32, mod->ambience_wav->total_samples, AUDIO_BUS_SFX, FPS_VOL_QUIET, FPS_MOD_F32_ZERO, true, &mod->ambience_voice));
-    }
+    EngineResult audio_status = fps_audio_playback_load(mod);
+    if (audio_status != ENGINE_RESULT_OK) { return audio_status; }
     mod->is_initialized = true;
     mod->render_alpha = FPS_F32_ONE;
     mod->has_previous_state = false;
@@ -109,6 +75,11 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
     if (mod->i18n != NULL) {
         EngineResult status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts);
         if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    if (mod->pending_error != ENGINE_RESULT_OK) {
+        EngineResult status = mod->pending_error;
+        mod->pending_error = ENGINE_RESULT_OK;
+        return status;
     }
     if (mod->game->is_paused) { return ENGINE_RESULT_OK; }
     const InputDeviceState *inp = (mod->input_mgr != NULL) ? input_manager_device_state(mod->input_mgr) : NULL;
@@ -150,7 +121,8 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
         size_t audio_count = SIZE_ZERO;
         if (fps_game_poll_audio_events(mod->game, audio_events, FPS_AUDIO_EVENT_COUNT, &audio_count) == ENGINE_RESULT_OK) {
             for (size_t a = SIZE_ZERO; a < audio_count; a += SIZE_ONE) {
-                fps_game_module_play_audio(mod, audio_events[a]);
+                EngineResult audio_status = fps_game_module_play_audio(mod, audio_events[a]);
+                if (r == ENGINE_RESULT_OK) { r = audio_status; }
             }
         }
     }
@@ -174,22 +146,7 @@ static void fps_mod_shutdown_cb(void *user_data)
     if (mod == NULL) {
         return;
     }
-    if (mod->audio_engine != NULL && resource_handle_is_valid(mod->ambience_voice, AUDIO_VOICE_RESOURCE_TYPE_ID)) {
-        audio_engine_stop(mod->audio_engine, mod->ambience_voice);
-        memset(&mod->ambience_voice, BYTE_ZERO, sizeof(Handle));
-    }
-    if (mod->allocator != NULL) {
-        for (uint32_t a = U32_ZERO; a < FPS_AUDIO_EVENT_COUNT; a += U32_ONE) {
-            if (mod->wav_assets[a] != NULL) {
-                engine_result_ignore(loader_audio_wav_unload(mod->allocator, mod->wav_assets[a]));
-                mod->wav_assets[a] = NULL;
-            }
-        }
-        if (mod->ambience_wav != NULL) {
-            engine_result_ignore(loader_audio_wav_unload(mod->allocator, mod->ambience_wav));
-            mod->ambience_wav = NULL;
-        }
-    }
+    fps_audio_playback_shutdown(mod);
     if (mod->gpu_view != NULL) {
         engine_result_ignore(fps_gpu_view_destroy(mod->gpu_view));
         mod->gpu_view = NULL;

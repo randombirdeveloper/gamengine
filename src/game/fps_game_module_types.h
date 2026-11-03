@@ -22,6 +22,9 @@ struct FpsGameModule {
     AssetAudioWav *wav_assets[FPS_AUDIO_EVENT_COUNT];
     AssetAudioWav *ambience_wav;
     Handle ambience_voice;
+    Handle oneshot_voices[AUDIO_MAX_VOICES];
+    size_t voice_cursor;
+    EngineResult pending_error;
     bool is_initialized;
 };
 

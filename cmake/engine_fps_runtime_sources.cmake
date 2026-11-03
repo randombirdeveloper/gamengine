@@ -1,4 +1,6 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_audio_playback.h
+    src/game/fps_audio_playback.c
     src/game/fps_game_interpolation.h
     src/game/fps_game_interpolation.c
     src/game/fps_game_module_types.h
