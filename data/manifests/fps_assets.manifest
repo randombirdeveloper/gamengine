@@ -134,3 +134,19 @@ uri = "@assets://animations/fps_zombie_idle.sclip"
 [asset.fps_zombie_clip_walk]
 type = "skeletal_clip"
 uri = "@assets://animations/fps_zombie_walk.sclip"
+
+[asset.fps_fridge]
+type = "mesh_3d"
+uri = "@assets://models/hospital_fridge.mesh3d"
+
+[asset.fps_fridge_albedo]
+type = "texture"
+uri = "@assets://models/hospital_fridge.tex"
+
+[asset.fps_fridge_door]
+type = "mesh_3d"
+uri = "@assets://models/hospital_fridge_door.mesh3d"
+
+[asset.fps_fridge_door_albedo]
+type = "texture"
+uri = "@assets://models/hospital_fridge_door.tex"

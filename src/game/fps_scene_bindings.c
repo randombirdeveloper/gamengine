@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/fps_hospital_props.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
 #include "math/transform3d.h"
@@ -256,6 +257,9 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             uint32_t mkind = (ic->role == FPS_INTERACTABLE_ROLE_GURNEY) ? FPS_HOSPITAL_PROP_GURNEY :
                 ((ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) ? FPS_HOSPITAL_PROP_FRIDGE : FPS_HOSPITAL_PROP_VENDING);
             FpsHospitalPropInstance *inst = &hospital->prop_instances[hospital->prop_instance_count++];
+            if (ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) {
+                engine_result_ignore(fps_hospital_prop_init_fridge(inst, room_idx, tf->position, yaw_deg));
+            }
             inst->entity_id = id.index;
             inst->generation = id.generation > FPS_U32_ZERO ? id.generation : FPS_U32_ONE;
             inst->is_despawned = !ic->is_enabled;
@@ -271,6 +275,21 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             inst->yaw_degrees = yaw_deg;
             inst->scale = tf->scale;
             inst->dimensions = ic->local_bounds_size;
+            const FpsHingeComponent *hc = (const FpsHingeComponent *)ecs_world_get(ecs, id, types->hinge_type);
+            if (hc != NULL) {
+                if (vec3_length_sq(hc->hinge_offset) > MATH_EPSILON_F32) { inst->hinge_offset = hc->hinge_offset; }
+                if (vec3_length_sq(hc->handle_offset) > MATH_EPSILON_F32) { inst->handle_offset = hc->handle_offset; }
+                if (hc->leaf_dimensions.x > FPS_F32_ZERO) { inst->leaf_dimensions = hc->leaf_dimensions; }
+                inst->closed_angle_deg = hc->closed_angle_deg;
+                if (hc->open_angle_deg > FPS_F32_ZERO) { inst->open_angle_deg = hc->open_angle_deg; }
+                if (hc->open_direction != I32_ZERO) { inst->open_direction = hc->open_direction; }
+                inst->is_open = hc->is_open;
+                inst->current_angle_deg = (fabsf(hc->current_angle_deg) > MATH_EPSILON_F32 || !hc->is_open) ?
+                    hc->current_angle_deg : ((float)inst->open_direction * inst->open_angle_deg);
+                inst->target_angle_deg = inst->current_angle_deg;
+                inst->has_hinge_state = true;
+                inst->has_explicit_angle = true;
+            }
         }
     }
     hospital->has_props = (hospital->prop_instance_count > FPS_U32_ZERO) || hospital->has_props;

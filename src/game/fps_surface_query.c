@@ -3,6 +3,7 @@
 #include "core/core_defs.h"
 #include "game/fps_hinged_object.h"
 #include "game/fps_hospital_props.h"
+#include "game/fps_scene_bindings.h"
 #include "game/fps_surface_query_defs.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
@@ -136,61 +137,63 @@ static void add_interior_doors(const FpsHospital *hospital, const FpsHospitalRoo
     }
 }
 
+static void append_prop_surface(
+    FpsSurfaceBuilder *b, uint32_t idx, uint32_t gen, uint32_t sub, uint32_t mkind, Mat4 model, AABB3 local, AABB3 bounds)
+{
+    append_surface(b, FPS_SURFACE_PROP, idx, bounds);
+    if (b->status != ENGINE_RESULT_OK) { return; }
+    FpsWorldSurface *surface = &b->list->entries[b->list->count - FPS_SZ_ONE];
+    surface->receiver.generation = gen > FPS_U32_ZERO ? gen : FPS_U32_ONE;
+    surface->receiver.session = sub;
+    surface->transform = model;
+    surface->local_bounds = local;
+    surface->material = FPS_MATERIAL_METAL;
+    surface->model_kind = mkind;
+}
+
 static EngineResult add_room_props(const FpsHospital *hospital, uint32_t room_index, FpsSurfaceBuilder *builder)
 {
     if (hospital->prop_instance_count > FPS_U32_ZERO) {
-        if (hospital->prop_instance_count > FPS_HOSPITAL_PROP_INSTANCE_CAPACITY) {
-            return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-        }
+        if (hospital->prop_instance_count > FPS_HOSPITAL_PROP_INSTANCE_CAPACITY) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
         for (uint32_t idx = FPS_U32_ZERO; idx < hospital->prop_instance_count; idx += FPS_U32_ONE) {
             const FpsHospitalPropInstance *inst = &hospital->prop_instances[idx];
             if (inst->room_index != room_index || inst->is_despawned) { continue; }
-            Mat4 model = {0};
-            AABB3 bounds = {0};
-            AABB3 local = {0};
-            if (inst->has_hinge_state) {
-                FpsHingedObjectState hinged = {0};
-                FpsHingedPose pose = {0};
+            bool is_f = (inst->model_kind == FPS_HOSPITAL_PROP_FRIDGE || inst->role_id == FPS_INTERACTABLE_ROLE_FRIDGE);
+            Mat4 model = {0}; AABB3 bounds = {0}; AABB3 local = {0};
+            if (is_f) {
+                EngineResult st = fps_hospital_prop_fridge_body_geometry(inst, &model, &local, &bounds);
+                if (st != ENGINE_RESULT_OK) { return st; }
+                append_prop_surface(builder, idx, inst->generation, FPS_U32_ONE, FPS_HOSPITAL_PROP_FRIDGE, model, local, bounds);
+                if (builder->status != ENGINE_RESULT_OK) { return builder->status; }
+            }
+            if (is_f || inst->has_hinge_state) {
+                FpsHingedObjectState hinged = {0}; FpsHingedPose pose = {0};
                 EngineResult h_res = fps_hinged_object_from_prop(inst, &hinged);
                 if (h_res == ENGINE_RESULT_OK) { h_res = fps_hinged_object_compute_pose(&hinged, &pose); }
                 if (h_res != ENGINE_RESULT_OK) { return h_res; }
-                model = pose.world_transform;
-                bounds = pose.world_bounds;
-                local = pose.local_bounds;
+                uint32_t mkind = is_f ? FPS_HOSPITAL_PROP_FRIDGE_DOOR : inst->model_kind;
+                append_prop_surface(builder, idx, inst->generation, FPS_U32_ZERO, mkind, pose.world_transform, pose.local_bounds, pose.world_bounds);
             } else {
                 EngineResult status = fps_hospital_prop_instance_geometry(inst, &model, &bounds);
                 if (status != ENGINE_RESULT_OK) { return status; }
-                local = aabb3_create(
-                    vec3_create(-inst->dimensions.x * FPS_F32_HALF, FPS_F32_ZERO, -inst->dimensions.z * FPS_F32_HALF),
+                local = aabb3_create(vec3_create(-inst->dimensions.x * FPS_F32_HALF, FPS_F32_ZERO, -inst->dimensions.z * FPS_F32_HALF),
                     vec3_create(inst->dimensions.x * FPS_F32_HALF, inst->dimensions.y, inst->dimensions.z * FPS_F32_HALF));
+                append_prop_surface(builder, idx, inst->generation, FPS_U32_ZERO, inst->model_kind, model, local, bounds);
             }
-            append_surface(builder, FPS_SURFACE_PROP, idx, bounds);
             if (builder->status != ENGINE_RESULT_OK) { return builder->status; }
-            FpsWorldSurface *surface = &builder->list->entries[builder->list->count - FPS_SZ_ONE];
-            surface->receiver.generation = inst->generation > FPS_U32_ZERO ? inst->generation : FPS_U32_ONE;
-            surface->transform = model;
-            surface->local_bounds = local;
-            surface->material = FPS_MATERIAL_METAL;
-            surface->model_kind = inst->model_kind;
         }
         return ENGINE_RESULT_OK;
     }
     if (hospital->has_props) {
         for (uint32_t kind = FPS_U32_ZERO; kind < FPS_HOSPITAL_PROP_KIND_COUNT; kind += FPS_U32_ONE) {
-            Mat4 model = {0};
-            AABB3 bounds = {0};
+            Mat4 model = {0}; AABB3 bounds = {0};
             EngineResult status = fps_hospital_prop_geometry(hospital, room_index, kind, &model, &bounds);
             if (status != ENGINE_RESULT_OK) { return status; }
-            append_surface(builder, FPS_SURFACE_PROP, room_index * FPS_HOSPITAL_PROP_KIND_COUNT + kind, bounds);
-            if (builder->status != ENGINE_RESULT_OK) { return builder->status; }
             Vec3 size = hospital->props[kind].dimensions;
-            FpsWorldSurface *surface = &builder->list->entries[builder->list->count - FPS_SZ_ONE];
-            surface->transform = model;
-            surface->local_bounds = aabb3_create(
-                vec3_create(-size.x * FPS_F32_HALF, FPS_F32_ZERO, -size.z * FPS_F32_HALF),
+            AABB3 local = aabb3_create(vec3_create(-size.x * FPS_F32_HALF, FPS_F32_ZERO, -size.z * FPS_F32_HALF),
                 vec3_create(size.x * FPS_F32_HALF, size.y, size.z * FPS_F32_HALF));
-            surface->material = FPS_MATERIAL_METAL;
-            surface->model_kind = kind;
+            append_prop_surface(builder, room_index * FPS_HOSPITAL_PROP_KIND_COUNT + kind, FPS_U32_ONE, FPS_U32_ZERO, kind, model, local, bounds);
+            if (builder->status != ENGINE_RESULT_OK) { return builder->status; }
         }
     }
     return ENGINE_RESULT_OK;
@@ -286,7 +289,9 @@ EngineResult fps_surface_query_receiver(const FpsHospital *hospital, FpsObjectRe
         for (size_t index = FPS_SZ_ZERO; index < list.count; index += FPS_SZ_ONE) {
             const FpsWorldSurface *surface = &list.entries[index];
             if (surface->receiver.kind == receiver.kind && surface->receiver.index == receiver.index &&
-                surface->receiver.generation == receiver.generation) { *out_surface = *surface; return ENGINE_RESULT_OK; }
+                surface->receiver.generation == receiver.generation && surface->receiver.session == receiver.session) {
+                *out_surface = *surface; return ENGINE_RESULT_OK;
+            }
         }
     }
     return ENGINE_RESULT_ERR_NOT_FOUND;

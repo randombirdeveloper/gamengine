@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/fps_hinged_object.h"
 #include "game/fps_hospital_props.h"
 #include "game/fps_hud_texts_defs.h"
 #include "game/fps_monster_defs.h"
@@ -142,11 +143,15 @@ EngineResult fps_interaction_focus_evaluate(
         bool is_fridge = (inst->role_id == FPS_INTERACTABLE_ROLE_FRIDGE || inst->model_kind == FPS_HOSPITAL_PROP_FRIDGE);
         bool is_gurney = (inst->role_id == FPS_INTERACTABLE_ROLE_GURNEY || inst->model_kind == FPS_HOSPITAL_PROP_GURNEY);
         if (!is_fridge && !is_gurney) { continue; }
-        Mat4 model = {0};
-        AABB3 bounds = {0};
+        Mat4 model = {0}; AABB3 bounds = {0};
         if (fps_hospital_prop_instance_geometry(inst, &model, &bounds) != ENGINE_RESULT_OK) { continue; }
-        Vec3 pt = {0};
-        float dist = FPS_F32_ZERO, score = FPS_F32_ZERO;
+        if (is_fridge) {
+            FpsHingedObjectState hst = {0}; FpsHingedPose hp = {0};
+            if (fps_hinged_object_from_prop(inst, &hst) == ENGINE_RESULT_OK && fps_hinged_object_compute_pose(&hst, &hp) == ENGINE_RESULT_OK) {
+                bounds = aabb3_merge(bounds, hp.world_bounds);
+            }
+        }
+        Vec3 pt = {0}; float dist = FPS_F32_ZERO, score = FPS_F32_ZERO;
         if (probe_bounds(eye, fwd, bounds, config->reach_distance, cos_cone, hospital, (uint32_t)FPS_SURFACE_PROP, i, &pt, &dist, &score)) {
             FpsInteractionFocus cand = {
                 true, is_fridge ? FPS_FOCUS_TARGET_FRIDGE : FPS_FOCUS_TARGET_GURNEY, i,
@@ -162,11 +167,9 @@ EngineResult fps_interaction_focus_evaluate(
     for (uint32_t m = FPS_U32_ZERO; m < monster_count; m += FPS_U32_ONE) {
         const FpsMonster *mon = &monsters[m];
         if (mon->role != FPS_MONSTER_ROLE_TRAINING || mon->generation == FPS_U32_ZERO) { continue; }
-        AABB3 bounds = aabb3_create(
-            vec3_create(mon->position.x - FPS_INTERACT_TARGET_HALF_W, mon->position.y, mon->position.z - FPS_INTERACT_TARGET_HALF_W),
+        AABB3 bounds = aabb3_create(vec3_create(mon->position.x - FPS_INTERACT_TARGET_HALF_W, mon->position.y, mon->position.z - FPS_INTERACT_TARGET_HALF_W),
             vec3_create(mon->position.x + FPS_INTERACT_TARGET_HALF_W, mon->position.y + FPS_INTERACT_TARGET_HEIGHT, mon->position.z + FPS_INTERACT_TARGET_HALF_W));
-        Vec3 pt = {0};
-        float dist = FPS_F32_ZERO, score = FPS_F32_ZERO;
+        Vec3 pt = {0}; float dist = FPS_F32_ZERO, score = FPS_F32_ZERO;
         if (probe_bounds(eye, fwd, bounds, config->reach_distance, cos_cone, hospital, UINT32_MAX, m, &pt, &dist, &score)) {
             FpsInteractionFocus cand = {
                 true, FPS_FOCUS_TARGET_TRAINING_TARGET, m, mon->generation,
@@ -177,14 +180,8 @@ EngineResult fps_interaction_focus_evaluate(
             consider_candidate(&cand, previous_focus, &best, &matched_prev);
         }
     }
-    if (matched_prev.has_focus && best.has_focus && matched_prev.score <= best.score + config->hysteresis_margin) {
-        *out_focus = matched_prev;
-        return ENGINE_RESULT_OK;
-    }
-    if (best.has_focus) {
-        *out_focus = best;
-        return ENGINE_RESULT_OK;
-    }
+    if (matched_prev.has_focus && best.has_focus && matched_prev.score <= best.score + config->hysteresis_margin) { *out_focus = matched_prev; return ENGINE_RESULT_OK; }
+    if (best.has_focus) { *out_focus = best; return ENGINE_RESULT_OK; }
     if (previous_focus != NULL && previous_focus->has_focus && previous_focus->linger_timer > delta_time) {
         bool valid = false;
         if (fps_interaction_focus_revalidate(config, player, hospital, monsters, monster_count, is_lying_on_gurney, occupied_gurney_index, previous_focus, &valid) == ENGINE_RESULT_OK && valid) {

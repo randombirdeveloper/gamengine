@@ -2,7 +2,7 @@
 #include <float.h>
 #include <math.h>
 #include "core/core_defs.h"
-#include "game/fps_scene_bindings_defs.h"
+#include "game/fps_scene_bindings.h"
 #include "math/quat.h"
 #include "math/ray3.h"
 #include "math/scalar_ops.h"
@@ -18,22 +18,18 @@ EngineResult fps_hinged_object_init_default_door(FpsHingedObjectState *out_state
     if (out_state == NULL || !isfinite(door_position.x) || !isfinite(door_position.y) || !isfinite(door_position.z) || !isfinite(parent_yaw_deg)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    FpsHingedObjectState st = {0};
-    st.leaf_dimensions = vec3_create(FPS_DOOR_DEFAULT_WIDTH, FPS_ROOM_EXTENTS_Y, FPS_HOSPITAL_WALL_THICK);
-    st.parent_position = vec3_create(door_position.x, door_position.y + st.leaf_dimensions.y * FPS_F32_HALF, door_position.z);
-    st.parent_yaw_deg = parent_yaw_deg;
-    st.hinge_offset = vec3_create(-st.leaf_dimensions.x * FPS_F32_HALF + st.leaf_dimensions.z * FPS_F32_HALF, FPS_F32_ZERO, FPS_F32_ZERO);
-    st.handle_offset = vec3_create(FPS_HINGE_HANDLE_OFFSET_X, FPS_F32_ZERO, FPS_F32_ZERO);
-    st.open_angle_deg = FPS_HINGE_DEFAULT_OPEN_DEG;
-    st.open_direction = FPS_HINGE_DIR_POSITIVE;
-    st.current_angle_deg = is_open ? st.open_angle_deg : FPS_F32_ZERO;
-    st.target_angle_deg = st.current_angle_deg;
-    st.angular_speed_deg_per_sec = FPS_HINGE_DEFAULT_SPEED_DEG;
-    st.max_substep_deg = FPS_HINGE_DEFAULT_MAX_SUBSTEP_DEG;
-    st.passable_angle_deg = FPS_HINGE_DEFAULT_PASSABLE_DEG;
-    st.obstruction_policy = FPS_HINGE_OBSTRUCT_STOP;
-    st.is_open = is_open;
-    *out_state = st;
+    Vec3 dims = vec3_create(FPS_DOOR_DEFAULT_WIDTH, FPS_ROOM_EXTENTS_Y, FPS_HOSPITAL_WALL_THICK);
+    float ang = is_open ? FPS_HINGE_DEFAULT_OPEN_DEG : FPS_F32_ZERO;
+    *out_state = (FpsHingedObjectState){
+        .parent_position = vec3_create(door_position.x, door_position.y + dims.y * FPS_F32_HALF, door_position.z),
+        .parent_yaw_deg = parent_yaw_deg,
+        .hinge_offset = vec3_create(-dims.x * FPS_F32_HALF + dims.z * FPS_F32_HALF, FPS_F32_ZERO, FPS_F32_ZERO),
+        .handle_offset = vec3_create(FPS_HINGE_HANDLE_OFFSET_X, FPS_F32_ZERO, FPS_F32_ZERO),
+        .leaf_dimensions = dims, .open_angle_deg = FPS_HINGE_DEFAULT_OPEN_DEG, .current_angle_deg = ang, .target_angle_deg = ang,
+        .angular_speed_deg_per_sec = FPS_HINGE_DEFAULT_SPEED_DEG, .max_substep_deg = FPS_HINGE_DEFAULT_MAX_SUBSTEP_DEG,
+        .passable_angle_deg = FPS_HINGE_DEFAULT_PASSABLE_DEG, .open_direction = FPS_HINGE_DIR_POSITIVE,
+        .obstruction_policy = FPS_HINGE_OBSTRUCT_STOP, .is_open = is_open
+    };
     return ENGINE_RESULT_OK;
 }
 
@@ -87,18 +83,22 @@ EngineResult fps_hinged_object_apply_to_door(const FpsHingedObjectState *state, 
 EngineResult fps_hinged_object_from_prop(const FpsHospitalPropInstance *prop, FpsHingedObjectState *out_state)
 {
     if (prop == NULL || out_state == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    Vec3 dims = (prop->has_hinge_state && prop->leaf_dimensions.x > FPS_F32_ZERO) ? prop->leaf_dimensions : prop->dimensions;
+    bool is_f = (prop->model_kind == FPS_HOSPITAL_PROP_FRIDGE || prop->role_id == FPS_INTERACTABLE_ROLE_FRIDGE);
+    Vec3 dims = (prop->has_hinge_state && prop->leaf_dimensions.x > FPS_F32_ZERO) ? prop->leaf_dimensions :
+        (is_f ? vec3_create(FPS_FRIDGE_LEAF_DIM_X, FPS_FRIDGE_LEAF_DIM_Y, FPS_FRIDGE_LEAF_DIM_Z) : prop->dimensions);
     if (dims.x <= FPS_F32_ZERO || dims.y <= FPS_F32_ZERO || dims.z <= FPS_F32_ZERO) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult res = fps_hinged_object_init_default_door(out_state, prop->position, prop->yaw_degrees, prop->is_open);
     if (res != ENGINE_RESULT_OK) { return res; }
     out_state->leaf_dimensions = dims;
-    out_state->parent_position = vec3_create(prop->position.x, prop->position.y + dims.y * FPS_F32_HALF, prop->position.z);
+    float fz = is_f ? ((prop->dimensions.z - dims.z) * FPS_F32_HALF) : FPS_F32_ZERO, yr = math_deg_to_rad_f32(prop->yaw_degrees);
+    out_state->parent_position = vec3_create(prop->position.x + sinf(yr) * fz, prop->position.y + dims.y * FPS_F32_HALF, prop->position.z + cosf(yr) * fz);
     out_state->hinge_offset = (prop->has_hinge_state && vec3_length_sq(prop->hinge_offset) > MATH_EPSILON_F32) ?
-        prop->hinge_offset : vec3_create(-dims.x * FPS_F32_HALF + dims.z * FPS_F32_HALF, FPS_F32_ZERO, FPS_F32_ZERO);
-    out_state->handle_offset = prop->handle_offset;
+        prop->hinge_offset : vec3_create(is_f ? FPS_FRIDGE_HINGE_OFFSET_X : (-dims.x * FPS_F32_HALF + dims.z * FPS_F32_HALF), FPS_F32_ZERO, FPS_F32_ZERO);
+    out_state->handle_offset = (vec3_length_sq(prop->handle_offset) > MATH_EPSILON_F32) ? prop->handle_offset :
+        (is_f ? vec3_create(FPS_FRIDGE_HANDLE_OFFSET_X, FPS_F32_ZERO, FPS_FRIDGE_HANDLE_OFFSET_Z) : prop->handle_offset);
     out_state->closed_angle_deg = prop->closed_angle_deg;
-    out_state->open_angle_deg = (prop->open_angle_deg > FPS_F32_ZERO) ? prop->open_angle_deg : FPS_HINGE_DEFAULT_OPEN_DEG;
-    out_state->open_direction = (prop->open_direction != I32_ZERO) ? prop->open_direction : FPS_HINGE_DIR_POSITIVE;
+    out_state->open_angle_deg = (prop->open_angle_deg > FPS_F32_ZERO) ? prop->open_angle_deg : (is_f ? FPS_FRIDGE_OPEN_ANGLE_DEG : FPS_HINGE_DEFAULT_OPEN_DEG);
+    out_state->open_direction = (prop->open_direction != I32_ZERO) ? prop->open_direction : (is_f ? FPS_HINGE_DIR_NEGATIVE : FPS_HINGE_DIR_POSITIVE);
     out_state->obstruction_policy = (prop->obstruction_policy == (uint32_t)FPS_HINGE_OBSTRUCT_REOPEN) ? FPS_HINGE_OBSTRUCT_REOPEN : FPS_HINGE_OBSTRUCT_STOP;
     out_state->current_angle_deg = (prop->is_moving || prop->has_explicit_angle) ? prop->current_angle_deg :
         (prop->is_open ? ((float)out_state->open_direction * out_state->open_angle_deg) : out_state->closed_angle_deg);
@@ -137,15 +137,12 @@ EngineResult fps_hinged_object_compute_pose(const FpsHingedObjectState *state, F
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     FpsHingedPose p = {0};
-    p.parent_transform = mat4_from_trs(state->parent_position,
-        quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(state->parent_yaw_deg), FPS_F32_ZERO),
-        vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
+    p.parent_transform = mat4_from_trs(state->parent_position, quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(state->parent_yaw_deg), FPS_F32_ZERO), vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
     p.hinge_transform = mat4_from_translation(state->hinge_offset);
     p.angle_transform = mat4_from_quat(quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(state->current_angle_deg), FPS_F32_ZERO));
     p.inverse_hinge_transform = mat4_from_translation(vec3_scale(state->hinge_offset, -FPS_F32_ONE));
     p.leaf_transform = mat4_from_translation(state->leaf_offset);
-    p.world_transform = mat4_mul(p.parent_transform,
-        mat4_mul(p.hinge_transform, mat4_mul(p.angle_transform, mat4_mul(p.inverse_hinge_transform, p.leaf_transform))));
+    p.world_transform = mat4_mul(p.parent_transform, mat4_mul(p.hinge_transform, mat4_mul(p.angle_transform, mat4_mul(p.inverse_hinge_transform, p.leaf_transform))));
     Vec3 half_ext = vec3_scale(state->leaf_dimensions, FPS_F32_HALF);
     p.model_matrix = mat4_mul(p.world_transform, mat4_from_scale(half_ext));
     p.local_bounds = aabb3_create(vec3_scale(half_ext, -FPS_F32_ONE), half_ext);
@@ -234,10 +231,11 @@ EngineResult fps_hinged_object_step(
     float speed = (state->angular_speed_deg_per_sec > FPS_F32_ZERO) ? state->angular_speed_deg_per_sec : FPS_HINGE_DEFAULT_SPEED_DEG;
     float total_delta = math_clamp_f32(diff, -speed * delta_time, speed * delta_time);
     float sub_max = (state->max_substep_deg > FPS_F32_ZERO) ? state->max_substep_deg : FPS_HINGE_DEFAULT_MAX_SUBSTEP_DEG;
-    uint32_t steps = (uint32_t)ceilf(fabsf(total_delta) / sub_max);
-    if (steps < FPS_U32_ONE) { steps = FPS_U32_ONE; }
-    if (steps > FPS_HINGE_MAX_SUBSTEPS) { steps = FPS_HINGE_MAX_SUBSTEPS; }
+    uint32_t steps = (uint32_t)math_clamp_f32(ceilf(fabsf(total_delta) / sub_max), (float)FPS_U32_ONE, (float)FPS_HINGE_MAX_SUBSTEPS);
     float step_deg = total_delta / (float)steps;
+    FpsHingedPose cur_pose = {0};
+    if (fps_hinged_object_compute_pose(state, &cur_pose) != ENGINE_RESULT_OK) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    bool closing = fabsf(state->target_angle_deg - state->closed_angle_deg) < fabsf(state->current_angle_deg - state->closed_angle_deg);
     for (uint32_t s = FPS_U32_ZERO; s < steps; s += FPS_U32_ONE) {
         FpsHingedObjectState cand = *state;
         cand.current_angle_deg = state->current_angle_deg + step_deg;
@@ -245,22 +243,24 @@ EngineResult fps_hinged_object_step(
         if (fps_hinged_object_compute_pose(&cand, &pose) != ENGINE_RESULT_OK) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
         bool blocked = false;
         for (size_t i = SIZE_ZERO; i < obstacle_count; i += SIZE_ONE) {
-            if (fps_hinged_object_circle_overlaps_obb(obstacles[i].position, obstacles[i].radius, pose.world_transform, pose.local_bounds)) { blocked = true; break; }
+            if (fps_hinged_object_circle_overlaps_obb(obstacles[i].position, obstacles[i].radius, pose.world_transform, pose.local_bounds) &&
+                (closing || !fps_hinged_object_circle_overlaps_obb(obstacles[i].position, obstacles[i].radius, cur_pose.world_transform, cur_pose.local_bounds))) {
+                blocked = true; break;
+            }
         }
         if (blocked) {
             state->obstructed = true;
-            if (state->obstruction_policy == FPS_HINGE_OBSTRUCT_REOPEN && fabsf(state->target_angle_deg - state->closed_angle_deg) <= MATH_EPSILON_F32) {
+            if (state->obstruction_policy == FPS_HINGE_OBSTRUCT_REOPEN && closing) {
                 int32_t dir = (state->open_direction != I32_ZERO) ? state->open_direction : FPS_HINGE_DIR_POSITIVE;
                 state->target_angle_deg = (float)dir * state->open_angle_deg;
-                state->is_open = true;
-                state->is_moving = true;
+                state->is_open = true; state->is_moving = true;
             } else {
-                state->target_angle_deg = state->current_angle_deg;
-                state->is_moving = false;
+                state->target_angle_deg = state->current_angle_deg; state->is_moving = false;
             }
             break;
         }
         state->current_angle_deg = cand.current_angle_deg;
+        cur_pose = pose;
     }
     if (!state->obstructed && fabsf(state->target_angle_deg - state->current_angle_deg) <= MATH_EPSILON_F32) {
         state->current_angle_deg = state->target_angle_deg;

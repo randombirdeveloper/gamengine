@@ -158,5 +158,36 @@
     ],
     "generated_normals": true,
     "generated_uv": true
+  },
+  {
+    "source": "hospital_fridge.obj",
+    "source_sha256": "28f03e90308b076c13c3ef5b54c4c30fed517ca0d9092260854c3af4cebf4b41",
+    "file": "hospital_fridge.mesh3d",
+    "sha256": "163c88d657d6ec2d535eef6a16b0a2af1ec03719cdb703546c2fcca38641a3e3",
+    "vertices": 468,
+    "materials": [
+      "default",
+      "fridge_body",
+      "fridge_interior",
+      "fridge_shelf",
+      "fridge_gasket"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "hospital_fridge_door.obj",
+    "source_sha256": "4e4cb87419d702327557084a0fc57f59195e226998361b8b66ac461c6a893ad9",
+    "file": "hospital_fridge_door.mesh3d",
+    "sha256": "5913acda05adb1ffdaf29cc76eaa711a982b1f0c0e3d29fb939fe2bdeb682723",
+    "vertices": 216,
+    "materials": [
+      "default",
+      "fridge_body",
+      "fridge_gasket",
+      "fridge_handle"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
   }
 ]

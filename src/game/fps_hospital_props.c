@@ -1,5 +1,8 @@
 #include "game/fps_hospital_props.h"
 #include <math.h>
+#include "core/core_defs.h"
+#include "game/fps_hinged_object_defs.h"
+#include "game/fps_scene_bindings.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
 
@@ -50,5 +53,56 @@ EngineResult fps_hospital_prop_instance_geometry(
     AABB3 local = aabb3_create(vec3_create(-size.x * FPS_F32_HALF, FPS_F32_ZERO, -size.z * FPS_F32_HALF),
         vec3_create(size.x * FPS_F32_HALF, size.y, size.z * FPS_F32_HALF));
     *out_bounds = aabb3_transform(local, *out_model);
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_hospital_prop_init_fridge(
+    FpsHospitalPropInstance *out_instance, uint32_t room_index, Vec3 position, float yaw_degrees)
+{
+    if (out_instance == NULL || room_index >= FPS_HOSPITAL_ROOM_COUNT ||
+        !isfinite(position.x) || !isfinite(position.y) || !isfinite(position.z) || !isfinite(yaw_degrees)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsHospitalPropInstance inst = {0};
+    inst.generation = FPS_U32_ONE;
+    inst.room_index = room_index;
+    inst.model_kind = FPS_HOSPITAL_PROP_FRIDGE;
+    inst.role_id = FPS_INTERACTABLE_ROLE_FRIDGE;
+    inst.profile_id = FPS_INTERACT_PROFILE_MEDICAL_FRIDGE;
+    inst.asset_id = FPS_INTERACT_ASSET_FRIDGE;
+    inst.socket_id = FPS_INTERACT_SOCKET_FRIDGE_HANDLE;
+    inst.position = position;
+    inst.yaw_degrees = yaw_degrees;
+    inst.scale = vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE);
+    inst.dimensions = vec3_create(FPS_FRIDGE_DEFAULT_DIM_X, FPS_FRIDGE_DEFAULT_DIM_Y, FPS_FRIDGE_DEFAULT_DIM_Z);
+    inst.hinge_offset = vec3_create(FPS_FRIDGE_HINGE_OFFSET_X, FPS_F32_ZERO, FPS_F32_ZERO);
+    inst.handle_offset = vec3_create(FPS_FRIDGE_HANDLE_OFFSET_X, FPS_F32_ZERO, FPS_FRIDGE_HANDLE_OFFSET_Z);
+    inst.leaf_dimensions = vec3_create(FPS_FRIDGE_LEAF_DIM_X, FPS_FRIDGE_LEAF_DIM_Y, FPS_FRIDGE_LEAF_DIM_Z);
+    inst.open_angle_deg = FPS_FRIDGE_OPEN_ANGLE_DEG;
+    inst.open_direction = FPS_HINGE_DIR_NEGATIVE;
+    inst.obstruction_policy = (uint32_t)FPS_HINGE_OBSTRUCT_STOP;
+    inst.has_hinge_state = true;
+    inst.has_explicit_angle = true;
+    *out_instance = inst;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_hospital_prop_fridge_body_geometry(
+    const FpsHospitalPropInstance *instance, Mat4 *out_model, AABB3 *out_local_bounds, AABB3 *out_world_bounds)
+{
+    if (instance == NULL || out_model == NULL || out_local_bounds == NULL || out_world_bounds == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    AABB3 full_bounds = {0};
+    EngineResult status = fps_hospital_prop_instance_geometry(instance, out_model, &full_bounds);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    float leaf_z = (instance->has_hinge_state && instance->leaf_dimensions.z > FPS_F32_ZERO) ?
+        instance->leaf_dimensions.z : FPS_FRIDGE_LEAF_DIM_Z;
+    Vec3 size = instance->dimensions;
+    float max_z = math_max_f32(-size.z * FPS_F32_HALF + MATH_EPSILON_F32, size.z * FPS_F32_HALF - leaf_z);
+    *out_local_bounds = aabb3_create(
+        vec3_create(-size.x * FPS_F32_HALF, FPS_F32_ZERO, -size.z * FPS_F32_HALF),
+        vec3_create(size.x * FPS_F32_HALF, size.y, max_z));
+    *out_world_bounds = aabb3_transform(*out_local_bounds, *out_model);
     return ENGINE_RESULT_OK;
 }

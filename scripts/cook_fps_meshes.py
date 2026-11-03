@@ -99,11 +99,72 @@ def cook(source, destination, palette, normalize, texture_files):
                 materials=materials, generated_normals=not bool(normals), generated_uv=not bool(coordinates))
 
 
+def box_faces(v0, v1, mat, invert=False):
+    x0, y0, z0 = v0
+    x1, y1, z1 = v1
+    pts = [
+        (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1),
+        (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+    ]
+    quads = [
+        (0, 1, 2, 3), (5, 4, 7, 6), (4, 0, 3, 7),
+        (1, 5, 6, 2), (3, 2, 6, 7), (4, 5, 1, 0),
+    ]
+    if invert:
+        quads = [(a, d, c, b) for a, b, c, d in quads]
+    return pts, mat, quads
+
+
+def write_procedural_obj(path, boxes):
+    lines = []
+    v_offset = 1
+    current_mat = None
+    for pts, mat, quads in boxes:
+        if mat != current_mat:
+            lines.append("usemtl " + mat)
+            current_mat = mat
+        for x, y, z in pts:
+            lines.append("v {:.6f} {:.6f} {:.6f}".format(x, y, z))
+        for a, b, c, d in quads:
+            lines.append("f {} {} {} {}".format(v_offset + a, v_offset + b, v_offset + c, v_offset + d))
+        v_offset += len(pts)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def ensure_fridge_sources(models_dir):
+    body_boxes = [
+        box_faces((-0.50, 0.00, -0.425), (-0.44, 2.00, 0.305), "fridge_body"),
+        box_faces((0.44, 0.00, -0.425), (0.50, 2.00, 0.305), "fridge_body"),
+        box_faces((-0.44, 0.00, -0.425), (0.44, 2.00, -0.365), "fridge_body"),
+        box_faces((-0.44, 0.00, -0.365), (0.44, 0.08, 0.305), "fridge_body"),
+        box_faces((-0.44, 1.92, -0.365), (0.44, 2.00, 0.305), "fridge_body"),
+        box_faces((-0.438, 0.082, -0.363), (0.438, 1.918, 0.300), "fridge_interior", invert=True),
+        box_faces((-0.435, 0.54, -0.35), (0.435, 0.565, 0.28), "fridge_shelf"),
+        box_faces((-0.435, 1.04, -0.35), (0.435, 1.065, 0.28), "fridge_shelf"),
+        box_faces((-0.435, 1.52, -0.35), (0.435, 1.545, 0.28), "fridge_shelf"),
+        box_faces((-0.49, 0.04, 0.305), (-0.44, 1.96, 0.325), "fridge_gasket"),
+        box_faces((0.44, 0.04, 0.305), (0.49, 1.96, 0.325), "fridge_gasket"),
+        box_faces((-0.44, 0.04, 0.305), (0.44, 0.08, 0.325), "fridge_gasket"),
+        box_faces((-0.44, 1.92, 0.305), (0.44, 1.96, 0.325), "fridge_gasket"),
+    ]
+    door_boxes = [
+        box_faces((-0.50, -0.95, -0.03), (0.50, 0.95, 0.05), "fridge_body"),
+        box_faces((-0.48, -0.93, -0.05), (-0.43, 0.93, -0.03), "fridge_gasket"),
+        box_faces((0.43, -0.93, -0.05), (0.48, 0.93, -0.03), "fridge_gasket"),
+        box_faces((-0.43, -0.93, -0.05), (0.43, -0.88, -0.03), "fridge_gasket"),
+        box_faces((-0.43, 0.88, -0.05), (0.43, 0.93, -0.03), "fridge_gasket"),
+        box_faces((0.35, -0.22, 0.05), (0.41, 0.22, 0.10), "fridge_handle"),
+    ]
+    write_procedural_obj(models_dir / "hospital_fridge.obj", body_boxes)
+    write_procedural_obj(models_dir / "hospital_fridge_door.obj", door_boxes)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
     options = parser.parse_args()
     root = options.root
+    ensure_fridge_sources(root / "data/assets/models")
     profile = json.loads((root / "data/manifests/fps_static_cook.json").read_text())
     reports = []
     for asset in profile["assets"]:

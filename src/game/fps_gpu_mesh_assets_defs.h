@@ -1,6 +1,6 @@
 #ifndef GAME_FPS_GPU_MESH_ASSETS_DEFS_H
 #define GAME_FPS_GPU_MESH_ASSETS_DEFS_H
 #define FPS_GPU_ASSET_MANIFEST "@manifests://fps_assets.manifest"
-#define FPS_GPU_ASSET_KEYS {"fps_zombie","fps_ak47","fps_p90","fps_glock","fps_knife","fps_shotgun","fps_arms_ak47","fps_arms_p90","fps_arms_glock","fps_arms_knife","fps_arms_shotgun","fps_gurney","fps_vending"}
-#define FPS_GPU_ALBEDO_KEYS {"fps_zombie_albedo","fps_ak47_albedo","fps_p90_albedo","fps_glock_albedo","fps_knife_albedo","fps_shotgun_albedo","fps_arms_ak47_albedo","fps_arms_p90_albedo","fps_arms_glock_albedo","fps_arms_knife_albedo","fps_arms_shotgun_albedo","fps_gurney_albedo","fps_vending_albedo"}
+#define FPS_GPU_ASSET_KEYS {"fps_zombie","fps_ak47","fps_p90","fps_glock","fps_knife","fps_shotgun","fps_arms_ak47","fps_arms_p90","fps_arms_glock","fps_arms_knife","fps_arms_shotgun","fps_gurney","fps_vending","fps_fridge","fps_fridge_door"}
+#define FPS_GPU_ALBEDO_KEYS {"fps_zombie_albedo","fps_ak47_albedo","fps_p90_albedo","fps_glock_albedo","fps_knife_albedo","fps_shotgun_albedo","fps_arms_ak47_albedo","fps_arms_p90_albedo","fps_arms_glock_albedo","fps_arms_knife_albedo","fps_arms_shotgun_albedo","fps_gurney_albedo","fps_vending_albedo","fps_fridge_albedo","fps_fridge_door_albedo"}
 #endif
