@@ -19,7 +19,7 @@ foreach ($resolution in $Resolutions) {
     $width = [int]$Matches[1]
     $height = [int]$Matches[2]
     $hashes = [Collections.Generic.HashSet[string]]::new()
-    foreach ($variant in 1..5) {
+    foreach ($variant in 1..8) {
         $name = "weapon_${variant}_${resolution}.bmp"
         $uri = "@user://$relativeRoot/$name"
         $start = [Diagnostics.ProcessStartInfo]::new()
@@ -55,6 +55,8 @@ $report = [PSCustomObject]@{
     timestampUtc = [DateTimeOffset]::UtcNow.ToString("o")
     preset = $Preset
     locale = $Locale
+    buildCommit = (& git -C $workspaceRoot rev-parse HEAD)
+    configHashes = @(Get-ChildItem -LiteralPath (Join-Path $workspaceRoot "data/configs") -Filter "fps_*.cfg" | Get-FileHash -Algorithm SHA256 | Select-Object Path, Hash)
     method = "Hidden-window SDL_GPU offscreen rendering, synchronized GPU readback, and VFS BMP export"
     images = $images
 }

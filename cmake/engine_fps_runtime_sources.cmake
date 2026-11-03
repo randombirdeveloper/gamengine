@@ -1,4 +1,7 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_scenario.h
+    src/game/fps_scenario.c
+    src/game/fps_scenario_defs.h
     src/game/fps_feedback_events.h
     src/game/fps_feedback_events.c
     src/game/fps_input.h

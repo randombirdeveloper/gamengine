@@ -1,4 +1,5 @@
 #include "game/fps_gpu_snapshot.h"
+#include "game/fps_scenario.h"
 #include "debug/frame_snapshot.h"
 #include "game/fps_gpu_assets.h"
 #include "game/fps_gpu_frame.h"
@@ -42,10 +43,17 @@ EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsRenderSnapshot *ga
 EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri, uint32_t variant)
 {
     if (module == NULL || module->gpu_view == NULL || module->game == NULL || module->window == NULL ||
-        module->vfs == NULL || variant > FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+        module->vfs == NULL || variant > FPS_SCENARIO_LAST_VARIANT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult status = fps_render_snapshot_capture(module->game, &module->render_snapshot);
     if (status != ENGINE_RESULT_OK) { return status; }
-    if (variant != U32_ZERO) { module->render_snapshot.weapons.active_slot = variant - U32_ONE; }
+    if (variant >= FPS_SCENARIO_FIRST_VARIANT) {
+        FpsScenario scenario = {0};
+        FpsScenarioResult result = {0};
+        status = fps_scenario_load(module->allocator, module->vfs, variant, &scenario);
+        if (status == ENGINE_RESULT_OK) { status = fps_scenario_run(module->game, module->feedback, &scenario, &result); }
+        if (status != ENGINE_RESULT_OK) { return status; }
+        module->render_snapshot = result.snapshot;
+    } else if (variant != U32_ZERO) { module->render_snapshot.weapons.active_slot = variant - U32_ONE; }
     return fps_gpu_snapshot_save(module->gpu_view, &module->render_snapshot, module->vfs, uri,
         module->window->config.width, module->window->config.height);
 }

@@ -12,7 +12,8 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U04 | Doğrulandı | Action girdileri, binding etiketi ve yeniden atama aynı kaynaktan; pause/restart/dil, tek-tık/basılı tutma, edge tüketimi ve ayar OOM testleri geçti. |
 | U05 | Doğrulandı | Modül sahipli bounded RingBuffer; bağımsız Audio/VFX/HUD cursor'ları, tekil tick/session/sequence, kritik olay rezervasyonu, sarım ve stale-writer testleri. Eski ses poll kuyruğu kaldırıldı. |
 | U06 | Verified | Pointer-free snapshots; generation/session interpolation guards; render and capture use snapshot APIs. Full Debug tests pass. |
-| U07–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
+| U07 | Verified | External deterministic shot/cover/interrupted reload scenarios; repeat event digests/state match. Capture variants 6-8 share simulation; native variant 6 BMP succeeds. |
+| U08–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
 
 ## Başlangıç gözlemleri
 
