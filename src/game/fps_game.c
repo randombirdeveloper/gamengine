@@ -8,48 +8,38 @@
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
 #include "game/fps_monster_world.h"
+#include "game/fps_shot.h"
 #include "math/scalar_ops.h"
 #include "memory/memory_defs.h"
 
 static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
 {
-    FpsCombatHit hit = {0};
-    EngineResult trace_status = fps_combat_trace(game, &hit);
-    if (trace_status != ENGINE_RESULT_OK) {
-        return trace_status;
-    }
-    float best_dist = hit.distance;
-    int32_t target_idx = hit.monster_index;
-    bool is_backstab = hit.is_backstab;
-    FpsWeaponFireRequest request = {best_dist, is_backstab};
-    FpsWeaponFireResult fired = {0};
-    EngineResult fire_status = fps_weapon_fire(&game->weapons, &request, &fired);
-    if (fire_status != ENGINE_RESULT_OK) { return fire_status; }
-    uint32_t dmg = fired.damage;
-    uint32_t fire_audio = fired.audio_event;
-    bool did_backstab = fired.is_backstab;
-    EngineResult audio_status = fps_feedback_emit_audio(feedback, fire_audio, game->player.position);
-    if (audio_status != ENGINE_RESULT_OK) { return audio_status; }
+    FpsShotRequest request = {0};
+    request.player = &game->player;
+    request.weapons = &game->weapons;
+    request.hospital = &game->hospital;
+    request.monsters = game->monsters;
+    request.monster_count = game->monster_count;
+    request.shot_id = game->next_shot_id;
+    request.elapsed_seconds = game->elapsed_seconds;
+    request.session_generation = game->session_generation;
+    request.tick = game->tick;
 
-    if (target_idx >= FPS_I32_ZERO && dmg > FPS_U32_ZERO) {
-        FpsMonster *target = &game->monsters[(uint32_t)target_idx];
-        uint32_t hurt_audio = FPS_AUDIO_EVENT_NONE;
-        engine_result_ignore(fps_monster_apply_damage(target, dmg, &hurt_audio));
-        audio_status = fps_feedback_emit_audio(feedback, hurt_audio, target->position);
-        if (audio_status != ENGINE_RESULT_OK) { return audio_status; }
+    FpsPelletHit pellets[FPS_WEAPON_MAX_PELLETS];
+    FpsDamageAccum damages[FPS_MONSTER_MAX_COUNT];
+    FpsShotResult result = {0};
+    result.pellet_hits = pellets;
+    result.pellet_capacity = FPS_WEAPON_MAX_PELLETS;
+    result.monster_damages = damages;
+    result.damage_capacity = FPS_MONSTER_MAX_COUNT;
 
-        if (!target->is_active) {
-            game->kill_count += FPS_U32_ONE;
-            if (target->monster_kind == FPS_MONSTER_TANK) {
-                game->score += FPS_SCORE_KILL_TANK;
-            } else if (did_backstab) {
-                game->score += FPS_SCORE_KILL_BACKSTAB;
-            } else {
-                game->score += FPS_SCORE_KILL_NORMAL;
-            }
-        }
+    EngineResult status = fps_shot_execute(&request, &result);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    if (result.accepted) {
+        game->next_shot_id += U64_ONE;
+        status = fps_shot_apply_to_game(game, &result, feedback);
     }
-    return ENGINE_RESULT_OK;
+    return status;
 }
 
 static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
@@ -91,12 +81,12 @@ typedef struct FpsMonsterStep {
     FpsFeedbackWriter *feedback;
 } FpsMonsterStep;
 
-static EngineResult step_monster(FpsMonsterStep *step, FpsMonster *monster)
+static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster)
 {
-    FpsGame *game = step->game;
-    FpsFeedbackWriter *feedback = step->feedback;
     uint32_t event = FPS_AUDIO_EVENT_NONE;
     uint32_t damage = FPS_U32_ZERO;
+    FpsGame *game = step->game;
+    FpsFeedbackWriter *feedback = step->feedback;
     EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
     if (status != ENGINE_RESULT_OK) { return status; }
     status = fps_feedback_emit_audio(feedback, event, monster->position);

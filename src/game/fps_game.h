@@ -32,6 +32,7 @@ typedef struct FpsGame {
     bool is_paused;
     uint64_t tick;
     uint32_t session_generation;
+    uint64_t next_shot_id;
     Allocator *allocator;
 } FpsGame;
 

@@ -13,4 +13,7 @@ typedef struct FpsCombatHit {
 
 ENGINE_NODISCARD EngineResult fps_combat_trace(const FpsGame *game, FpsCombatHit *out_hit);
 
+AABB3 fps_combat_monster_bounds(const FpsMonster *monster);
+bool fps_combat_monster_back_exposed(const FpsMonster *monster, Vec3 player_position);
+
 #endif

@@ -4,7 +4,7 @@
 #include "game/fps_hospital_geometry.h"
 #include "math/scalar_ops.h"
 
-static AABB3 monster_bounds(const FpsMonster *monster)
+AABB3 fps_combat_monster_bounds(const FpsMonster *monster)
 {
     float height = monster->monster_kind == FPS_MONSTER_CRAWLER ? FPS_HEIGHT_CROUCH : FPS_HEIGHT_STAND;
     float radius = monster->monster_kind == FPS_MONSTER_TANK ? FPS_F32_ONE : FPS_F32_HALF;
@@ -13,7 +13,7 @@ static AABB3 monster_bounds(const FpsMonster *monster)
     return aabb3_from_center_extents(center, vec3_create(radius, height * FPS_F32_HALF, radius));
 }
 
-static bool monster_back_is_exposed(const FpsMonster *monster, Vec3 player_position)
+bool fps_combat_monster_back_exposed(const FpsMonster *monster, Vec3 player_position)
 {
     Vec3 to_player = vec3_sub(player_position, monster->position);
     to_player.y = FPS_F32_ZERO;
@@ -44,10 +44,10 @@ EngineResult fps_combat_trace(const FpsGame *game, FpsCombatHit *out_hit)
     for (uint32_t monster_index = FPS_U32_ZERO; monster_index < game->monster_count; monster_index += FPS_U32_ONE) {
         const FpsMonster *monster = &game->monsters[monster_index];
         float distance = FPS_F32_ZERO;
-        if (monster->is_active && ray3_intersect_aabb(ray, monster_bounds(monster), &distance, NULL) && distance < hit.distance) {
+        if (monster->is_active && ray3_intersect_aabb(ray, fps_combat_monster_bounds(monster), &distance, NULL) && distance < hit.distance) {
             hit.monster_index = (int32_t)monster_index;
             hit.distance = distance;
-            hit.is_backstab = monster_back_is_exposed(monster, game->player.position);
+            hit.is_backstab = fps_combat_monster_back_exposed(monster, game->player.position);
             hit.blocked_by_world = false;
         }
     }
