@@ -18,6 +18,15 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_monster_defs.h
     tests/game/test_fps_monster.h
     tests/game/test_fps_monster.c
+    tests/game/test_fps_monster_visuals_defs.h
+    tests/game/test_fps_monster_visuals.h
+    tests/game/test_fps_monster_visuals.c
+    tests/game/test_fps_monster_animation_defs.h
+    tests/game/test_fps_monster_animation.h
+    tests/game/test_fps_monster_animation.c
+    tests/game/test_fps_monster_navigation_defs.h
+    tests/game/test_fps_monster_navigation.h
+    tests/game/test_fps_monster_navigation.c
     tests/game/test_fps_hospital_defs.h
     tests/game/test_fps_hospital.h
     tests/game/test_fps_hospital.c

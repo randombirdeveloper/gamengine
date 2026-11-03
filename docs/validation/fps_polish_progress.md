@@ -23,6 +23,7 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U15 | Dogrulandi | Skeletal mesh, skeleton ve clip loader'lari (loader_skeleton, loader_skinned_mesh, loader_skeletal_clip); offline skeletal cooker (cook_fps_skeletal.py); arms ve zombie .skel/.smesh/.sclip varliklari ve manifest kayitlari baglandi; 335 test suite / 850 vaka gecti. |
 | U16 | Dogrulandi | CPU pose orneklemesi, lerp/slerp, parent global transform, inverse-bind palet hesabi, fixed-step marker saati ve crossfade gecisleri (skeleton_pose, clip_sampler, clip_events, animation_player); 339 test suite / 860 vaka gecti. |
 | U17 | Dogrulandi | GPU skinning baglantisi (skinned_mesh_pass, fps_skinned vert/frag shader, UBYTE4 vertex formati, 2304 byte push uniforms, skinned_mesh_gpu_upload); CPU skinning referans dogrulamasi; arms ve zombie render baglantisi; 340 test suite / 864 vaka gecti. |
+| U18 | Dogrulandi | NPC gorsel profilleri (zombie/crawler/tank body bounds, eye height, head anchor), animasyon state machine (idle/chase/attack/hit/death, tek-hasar penceresi, tek-skor olum korumasi) ve oda graph kapi waypoint/engelli takip nav hatti (fps_monster_visuals, fps_monster_animation, fps_monster_navigation); 343 test suite / 875 vaka gecti. |
 
 ## Başlangıç gözlemleri
 

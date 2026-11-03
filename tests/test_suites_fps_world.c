@@ -6,6 +6,9 @@
 #include "game/test_fps_hospital_geometry.h"
 #include "game/test_fps_hospital_motion.h"
 #include "game/test_fps_monster.h"
+#include "game/test_fps_monster_visuals.h"
+#include "game/test_fps_monster_animation.h"
+#include "game/test_fps_monster_navigation.h"
 #include "game/test_fps_hospital.h"
 
 void test_suites_fps_world_register(TestRunner *runner)
@@ -17,5 +20,8 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_hospital_geometry_register_suite(runner);
     test_fps_hospital_motion_register_suite(runner);
     test_fps_monster_register_suite(runner);
+    test_fps_monster_visuals_register_suite(runner);
+    test_fps_monster_animation_register_suite(runner);
+    test_fps_monster_navigation_register_suite(runner);
     test_fps_hospital_register_suite(runner);
 }

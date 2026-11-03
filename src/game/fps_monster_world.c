@@ -2,6 +2,7 @@
 #include <math.h>
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
+#include "math/scalar_ops.h"
 
 EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hospital,
     const FpsPlayer *player, float delta_time, uint32_t *out_audio, uint32_t *out_damage)
@@ -25,6 +26,20 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
     Vec3 previous_position = monster->position;
     EngineResult status = fps_monster_update_ai_visible(monster, player->position,
         player->noise_radius, delta_time, !blocked, out_audio, out_damage);
+    if (status == ENGINE_RESULT_OK && blocked && monster->ai_state == FPS_AI_STATE_CHASE) {
+        status = fps_monster_nav_update_path(&monster->nav_path, hospital, previous_position,
+            player->position, FPS_MONSTER_NAV_REVISION_INIT);
+        if (status == ENGINE_RESULT_OK) {
+            Vec3 nav_dir = vec3_zero();
+            bool arrived = false;
+            status = fps_monster_nav_get_direction(&monster->nav_path, previous_position, delta_time, &nav_dir, &arrived);
+            if (status == ENGINE_RESULT_OK && !arrived) {
+                float step = monster->move_speed * delta_time;
+                monster->position = vec3_add(previous_position, vec3_scale(nav_dir, step));
+                monster->yaw_degrees = math_rad_to_deg_f32(atan2f(nav_dir.x, nav_dir.z));
+            }
+        }
+    }
     if (status == ENGINE_RESULT_OK) {
         status = fps_hospital_resolve_movement(hospital, previous_position, monster->position, FPS_F32_HALF, &monster->position);
     }

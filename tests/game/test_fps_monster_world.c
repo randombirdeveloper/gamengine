@@ -17,12 +17,17 @@ static void test_occluded_attack(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_player_init(&player, player_position));
     TEST_CHECK_OK(context, fps_monster_init(&monster, FPS_MONSTER_ZOMBIE, monster_position, FPS_F32_ZERO));
     monster.ai_state = FPS_AI_STATE_ATTACK;
+    monster.anim_ctrl.anim_state = FPS_MONSTER_ANIM_STATE_ATTACK;
+    monster.anim_ctrl.anim_time = monster.anim_ctrl.attack_marker_time;
     uint32_t audio = FPS_AUDIO_EVENT_NONE;
     uint32_t damage = FPS_U32_ZERO;
     TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage));
     TEST_CHECK_U32_EQ(context, damage, FPS_U32_ZERO);
     hospital.doors[FPS_U32_ZERO].is_open = true;
     monster.ai_state = FPS_AI_STATE_ATTACK;
+    monster.anim_ctrl.anim_state = FPS_MONSTER_ANIM_STATE_ATTACK;
+    monster.anim_ctrl.anim_time = monster.anim_ctrl.attack_marker_time;
+    monster.anim_ctrl.attack_dealt_damage = false;
     TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage));
     TEST_CHECK_TRUE(context, damage > FPS_U32_ZERO);
     TEST_CHECK_RESULT(context, fps_monster_step_world(NULL, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

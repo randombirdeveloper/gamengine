@@ -28,6 +28,19 @@ EngineResult fps_monster_init(
     monster->ai_state = (patrol_radius > FPS_F32_ZERO) ? FPS_AI_STATE_PATROL : FPS_AI_STATE_IDLE;
     monster->is_active = true;
 
+    EngineResult status = fps_monster_anim_init(&monster->anim_ctrl);
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_monster_nav_init(&monster->nav_path);
+    }
+    if (status != ENGINE_RESULT_OK) {
+        return status;
+    }
+
+    FpsMonsterVisualProfile profile = {0};
+    if (fps_monster_visuals_get_profile(kind, &profile) == ENGINE_RESULT_OK) {
+        monster->attack_range = profile.body_radius + FPS_ATTACK_DIST_DEFAULT;
+    }
+
     if (kind == FPS_MONSTER_CRAWLER) {
         monster->health = FPS_CRAWLER_HP;
         monster->max_health = FPS_CRAWLER_HP;
@@ -129,13 +142,20 @@ EngineResult fps_monster_update_ai_visible(
             *out_audio_event = FPS_AUDIO_EVENT_MONSTER_GROWL;
         }
     } else if (monster->ai_state == FPS_AI_STATE_ATTACK) {
-        if (has_line_of_sight && dist <= monster->attack_range) {
-            if (monster->attack_timer <= FPS_F32_ZERO) {
-                monster->attack_timer = monster->attack_cooldown;
-                *out_attack_damage = monster->damage;
-                *out_audio_event = FPS_AUDIO_EVENT_MONSTER_ATTACK;
-            }
-        } else {
+        bool in_range = has_line_of_sight && dist <= monster->attack_range;
+        bool deal_dmg = false;
+        bool score_dead = false;
+        EngineResult anim_status = fps_monster_anim_update(
+            &monster->anim_ctrl, monster->ai_state, delta_time, in_range, &deal_dmg, &score_dead);
+        if (anim_status != ENGINE_RESULT_OK) {
+            return anim_status;
+        }
+        if (deal_dmg && monster->attack_timer <= FPS_F32_ZERO) {
+            monster->attack_timer = monster->attack_cooldown;
+            *out_attack_damage = monster->damage;
+            *out_audio_event = FPS_AUDIO_EVENT_MONSTER_ATTACK;
+        }
+        if (!in_range) {
             monster->ai_state = FPS_AI_STATE_CHASE;
         }
     } else if (monster->ai_state == FPS_AI_STATE_PATROL && monster->patrol_radius > FPS_F32_ZERO) {
@@ -169,6 +189,10 @@ EngineResult fps_monster_apply_damage(
         monster->health = FPS_U32_ZERO;
         monster->ai_state = FPS_AI_STATE_DEAD;
         monster->is_active = false;
+        bool deal_dmg = false;
+        bool score_dead = false;
+        engine_result_ignore(fps_monster_anim_update(
+            &monster->anim_ctrl, FPS_AI_STATE_DEAD, FPS_F32_ZERO, false, &deal_dmg, &score_dead));
     }
     return ENGINE_RESULT_OK;
 }
@@ -179,6 +203,12 @@ EngineResult fps_monster_get_mesh_path(
 {
     if (monster == NULL || out_mesh_path == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsMonsterVisualProfile profile = {0};
+    EngineResult status = fps_monster_visuals_get_profile(monster->monster_kind, &profile);
+    if (status == ENGINE_RESULT_OK) {
+        *out_mesh_path = profile.mesh_key;
+        return ENGINE_RESULT_OK;
     }
     *out_mesh_path = FPS_PATH_ZOMBIE;
     return ENGINE_RESULT_OK;
