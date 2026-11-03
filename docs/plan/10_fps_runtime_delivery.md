@@ -10,6 +10,7 @@ Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösteri
 
 3 Kasım 2026 tarihli kullanıcı geri bildiriminin ayrıntılı uygulama planı: [FPS çatışma, animasyon, etkileşim ve UI iyileştirmeleri](11_fps_feedback_interaction_polish.md).
 Bu yeni plan henüz uygulanmış veya kabul edilmiş özellik kaydı değildir.
+Uygulamada izlenecek dosya, test ve commit sırası: [U00–U35 uygulama rehberi](12_fps_implementation_guide.md).
 
 ## Tamamlanan uygulamalar
 

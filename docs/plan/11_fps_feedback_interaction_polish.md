@@ -3,6 +3,7 @@
 Tarih: 3 Kasım 2026. Durum: planlandı; uygulama ve özellik kabulü başlamadı.
 Bu çalışma kullanıcının önce ayrıntılı plan talebidir; çalışma zamanı kodu bu adımda değişmez.
 Önceki teslim kaydı: [10_fps_runtime_delivery.md](10_fps_runtime_delivery.md).
+Adım adım dosya/işlem/test/commit sırası: [U00–U35 uygulama rehberi](12_fps_implementation_guide.md).
 
 ## 1. Beklenen oyun deneyimi
 

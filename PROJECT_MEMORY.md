@@ -1,5 +1,7 @@
 # Game Engine Project Memory Bank
 ## FPS Feedback and Interaction Plan — 2026-11-03
+- Implementation runbook: [docs/plan/12_fps_implementation_guide.md](docs/plan/12_fps_implementation_guide.md) and 12a–12f companions define 36 sequential work packages U00–U35 with file edits, integration order, tests, exit conditions and commit subjects. No implementation package has started; guide-only compliance, Ninja Debug and full Debug CTest pass.
+- Additional verified dependency: input_manager_get_action_prompt currently performs i18n lookup only; U04 must add binding-derived prompt resolution before interaction tooltips. U06 replaces full-game render copies with POD snapshots before adding owned presentation pools.
 - User requested a comprehensive plan before implementation; runtime code and assets are unchanged. Plan-only verification: compliance 0 violations, Ninja Debug and full Debug CTest pass.
 - Main plan: [docs/plan/11_fps_feedback_interaction_polish.md](docs/plan/11_fps_feedback_interaction_polish.md); companion plans 11a combat/audio, 11b animation/NPC/interactions, 11c typography/UI, 11d validation/delivery.
 - Verified silent one-shot cause: fps_game_module_play_audio passes NULL out_voice through audio_engine_play_2d; audio_mixer_play rejects it and the result is ignored. All 15 WAVs exist as non-silent 44.1 kHz mono; configured output is 48 kHz.
