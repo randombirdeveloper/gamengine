@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/fps_gpu_draw.h"
 #include "game/fps_hud_model.h"
+#include "game/fps_recoil.h"
 #include "game/fps_view_hud.h"
 
 static EngineResult begin_pass(FpsGpuView *view, RhiTextureHandle target, bool clear_color, bool depth)
@@ -47,14 +48,19 @@ EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot
     }
     memset(view->hud_pixels, BYTE_ZERO, (size_t)view->hud_width * view->hud_height * sizeof(uint32_t));
     Mat4 vp = (view->width > U32_ZERO && view->height > U32_ZERO) ?
-        fps_gpu_camera_matrix(&game->player, (float)view->width / (float)view->height, &view->settings) : view->view_projection;
+        fps_gpu_camera_matrix_recoil(&game->player, (float)view->width / (float)view->height,
+            &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees) : view->view_projection;
     FpsHudModel hud_model = {0};
     FpsHudModelRequest hud_req = {
         .snapshot = game, .view_projection = vp, .screen_width = view->hud_width,
         .screen_height = view->hud_height, .delta_time = FPS_F32_ZERO
     };
     engine_result_ignore(fps_hud_model_build(&hud_req, &hud_model));
-    fps_view_hud_draw_crosshair(view->hud_pixels, view->hud_width, view->hud_height, hud_model.crosshair_hit_marker);
+    float eff_spread = fps_recoil_compute_effective_spread(
+        &game->weapons.recoil, &game->weapons.settings.weapons[game->weapons.active_slot], &game->player);
+    int32_t gap = fps_recoil_crosshair_gap(eff_spread);
+    fps_view_hud_draw_crosshair_gap(view->hud_pixels, view->hud_width, view->hud_height,
+        hud_model.crosshair_hit_marker, gap);
     fps_view_hud_draw_enemy_bars(view->hud_pixels, view->hud_width, view->hud_height, hud_model.enemy_bars, hud_model.enemy_bar_count);
     fps_view_hud_draw_status(view->hud_pixels, view->hud_width, view->hud_height,
         &game->player, &game->weapons, game->score, game->kill_count, view->hud_texts);

@@ -4,6 +4,7 @@
 #include "game/fps_combat.h"
 #include "game/fps_game_defs.h"
 #include "game/fps_monster_defs.h"
+#include "game/fps_recoil.h"
 #include "game/fps_shot_defs.h"
 #include "game/fps_weapon_defs.h"
 #include "game/fps_weapon_pose.h"
@@ -62,14 +63,16 @@ static EngineResult resolve_aim_point(
     return ENGINE_RESULT_OK;
 }
 
-static Vec3 compute_pellet_direction(Vec3 muzzle_dir, Vec3 right, Vec3 up, float spread_rad, uint32_t index, uint32_t count)
+static Vec3 compute_pellet_direction(
+    Vec3 muzzle_dir, Vec3 right, Vec3 up, uint64_t shot_id, uint32_t weapon,
+    uint32_t index, uint32_t count, float eff_spread_rad)
 {
-    if (index == FPS_U32_ZERO || count <= FPS_U32_ONE) { return muzzle_dir; }
-    float angle = (MATH_PI_F32 * FPS_F32_TWO * (float)(index - FPS_SHOT_PELLET_BASE_INDEX)) / (float)(count - FPS_SHOT_PELLET_BASE_INDEX);
-    float offset_x = cosf(angle) * spread_rad;
-    float offset_y = sinf(angle) * spread_rad;
-    Vec3 offset = vec3_add(vec3_scale(right, offset_x), vec3_scale(up, offset_y));
-    return vec3_normalize(vec3_add(muzzle_dir, offset));
+    Vec2 offset = fps_recoil_compute_pellet_spread_offset(shot_id, weapon, index, count, eff_spread_rad);
+    if (fabsf(offset.x) <= MATH_EPSILON_F32 && fabsf(offset.y) <= MATH_EPSILON_F32) {
+        return muzzle_dir;
+    }
+    Vec3 delta = vec3_add(vec3_scale(right, offset.x), vec3_scale(up, offset.y));
+    return vec3_normalize(vec3_add(muzzle_dir, delta));
 }
 
 static void trace_single_pellet(
@@ -152,7 +155,8 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     }
     slot->fire_timer = profile->fire_interval_seconds;
     if (!knife) { slot->current_mag -= FPS_U32_ONE; }
-    request->weapons->recoil_kick += profile->recoil_pitch_degrees;
+    engine_result_ignore(fps_recoil_on_shot(&request->weapons->recoil, profile, request->weapons->active_slot, request->player));
+    request->weapons->recoil_kick = request->weapons->recoil.pitch_degrees;
     out_result->accepted = true;
     out_result->shot_id = request->shot_id;
     out_result->weapon = request->weapons->active_slot;
@@ -160,8 +164,8 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     static const uint32_t sounds[] = {FPS_AUDIO_EVENT_RIFLE_SHOT, FPS_AUDIO_EVENT_SMG_SHOT,
         FPS_AUDIO_EVENT_PISTOL_SHOT, FPS_AUDIO_EVENT_KNIFE_SLASH, FPS_AUDIO_EVENT_RIFLE_SHOT};
     out_result->audio_event = sounds[request->weapons->active_slot];
-    float yaw = math_deg_to_rad_f32(request->player->yaw_degrees);
-    float pitch = math_deg_to_rad_f32(request->player->pitch_degrees);
+    float yaw = math_deg_to_rad_f32(request->player->yaw_degrees + request->weapons->recoil.yaw_degrees);
+    float pitch = math_deg_to_rad_f32(request->player->pitch_degrees + request->weapons->recoil.pitch_degrees);
     Vec3 cam_origin = request->player->position;
     cam_origin.y += request->player->current_eye_height;
     Vec3 cam_dir = vec3_create(sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch));
@@ -198,31 +202,37 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
         }
         return ENGINE_RESULT_OK;
     }
-    if (aim_monster >= FPS_I32_ZERO) {
-        const FpsMonster *m = &request->monsters[(uint32_t)aim_monster];
-        uint32_t dmg = knife && aim_backstab ? profile->backstab_damage : profile->damage;
-        FpsPelletHit *pellet = &out_result->pellet_hits[out_result->pellet_count++];
-        *pellet = (FpsPelletHit){
-            .pellet_index = FPS_U32_ZERO, .ray = muzzle_ray, .is_monster = true,
-            .monster_index = aim_monster, .is_backstab = aim_backstab, .damage = dmg,
-            .surface_hit = {
-                .hit = true, .distance = to_aim_len, .position = aim_point,
-                .normal = aim_contact.normal, .surface = {
-                    .kind = FPS_SURFACE_NPC, .material = FPS_MATERIAL_FLESH,
-                    .receiver = {FPS_SURFACE_NPC, (uint32_t)aim_monster, m->generation, request->session_generation}
-                }
-            }
-        };
-        accumulate_damage(out_result, aim_monster, dmg, aim_backstab);
-    } else {
-        trace_single_pellet(request, profile, muzzle_ray, FPS_U32_ZERO, out_result);
-    }
     Vec3 up_ref = fabsf(muzzle_dir.y) > FPS_SHOT_UP_REF_THRESHOLD ? vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE) : vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO);
     Vec3 right = vec3_normalize(vec3_cross(muzzle_dir, up_ref));
     Vec3 up = vec3_cross(right, muzzle_dir);
-    float spread_rad = math_deg_to_rad_f32(profile->spread_base_degrees);
+    float eff_spread_deg = fps_recoil_compute_effective_spread(&request->weapons->recoil, profile, request->player);
+    float eff_spread_rad = math_deg_to_rad_f32(eff_spread_deg);
+    Vec2 p0_off = fps_recoil_compute_pellet_spread_offset(request->shot_id, request->weapons->active_slot,
+        FPS_U32_ZERO, profile->pellet_count, eff_spread_rad);
+    if (profile->pellet_count > FPS_U32_ONE || (fabsf(p0_off.x) <= MATH_EPSILON_F32 && fabsf(p0_off.y) <= MATH_EPSILON_F32)) {
+        if (aim_monster >= FPS_I32_ZERO) {
+            const FpsMonster *m = &request->monsters[(uint32_t)aim_monster];
+            uint32_t dmg = knife && aim_backstab ? profile->backstab_damage : profile->damage;
+            FpsPelletHit *pellet = &out_result->pellet_hits[out_result->pellet_count++];
+            *pellet = (FpsPelletHit){
+                .pellet_index = FPS_U32_ZERO, .ray = muzzle_ray, .is_monster = true,
+                .monster_index = aim_monster, .is_backstab = aim_backstab, .damage = dmg,
+                .surface_hit = {.hit = true, .distance = to_aim_len, .position = aim_point,
+                    .normal = aim_contact.normal, .surface = {.kind = FPS_SURFACE_NPC,
+                        .material = FPS_MATERIAL_FLESH, .receiver = {FPS_SURFACE_NPC,
+                            (uint32_t)aim_monster, m->generation, request->session_generation}}}};
+            accumulate_damage(out_result, aim_monster, dmg, aim_backstab);
+        } else {
+            trace_single_pellet(request, profile, muzzle_ray, FPS_U32_ZERO, out_result);
+        }
+    } else {
+        Vec3 p0_dir = compute_pellet_direction(muzzle_dir, right, up, request->shot_id, request->weapons->active_slot,
+            FPS_U32_ZERO, profile->pellet_count, eff_spread_rad);
+        trace_single_pellet(request, profile, ray3_create(muzzle, p0_dir), FPS_U32_ZERO, out_result);
+    }
     for (uint32_t p = FPS_U32_ONE; p < profile->pellet_count; p += FPS_U32_ONE) {
-        Vec3 pdir = compute_pellet_direction(muzzle_dir, right, up, spread_rad, p, profile->pellet_count);
+        Vec3 pdir = compute_pellet_direction(muzzle_dir, right, up, request->shot_id, request->weapons->active_slot,
+            p, profile->pellet_count, eff_spread_rad);
         trace_single_pellet(request, profile, ray3_create(muzzle, pdir), p, out_result);
     }
     if (knife && out_result->damage_count > SIZE_ZERO) {
@@ -240,8 +250,7 @@ EngineResult fps_shot_apply_to_game(FpsGame *game, const FpsShotResult *shot_res
         FpsFeedbackEvent shot_ev = {
             .kind = FPS_FEEDBACK_SHOT, .shot_id = shot_result->shot_id, .weapon = shot_result->weapon,
             .origin = shot_result->muzzle_position,
-            .position = vec3_add(shot_result->muzzle_position, vec3_scale(shot_result->aim_direction, shot_result->range))
-        };
+            .position = vec3_add(shot_result->muzzle_position, vec3_scale(shot_result->aim_direction, shot_result->range))};
         engine_result_ignore(fps_feedback_emit(feedback, &shot_ev));
         for (size_t p = INDEX_FIRST; p < shot_result->pellet_count; p += INDEX_STEP) {
             const FpsPelletHit *hit = &shot_result->pellet_hits[p];
@@ -249,8 +258,7 @@ EngineResult fps_shot_apply_to_game(FpsGame *game, const FpsShotResult *shot_res
             FpsFeedbackEvent impact = {
                 .kind = FPS_FEEDBACK_IMPACT, .shot_id = shot_result->shot_id, .weapon = shot_result->weapon,
                 .position = hit->surface_hit.position, .normal = hit->surface_hit.normal,
-                .material = (uint32_t)hit->surface_hit.surface.material, .target = hit->surface_hit.surface.receiver
-            };
+                .material = (uint32_t)hit->surface_hit.surface.material, .target = hit->surface_hit.surface.receiver};
             engine_result_ignore(fps_feedback_emit(feedback, &impact));
         }
     }
@@ -269,8 +277,7 @@ EngineResult fps_shot_apply_to_game(FpsGame *game, const FpsShotResult *shot_res
                 .kind = FPS_FEEDBACK_DAMAGE, .shot_id = shot_result->shot_id, .weapon = shot_result->weapon,
                 .target = (FpsObjectRef){FPS_SURFACE_NPC, (uint32_t)accum->monster_index, target->generation, game->session_generation},
                 .position = target->position, .damage = accum->total_damage, .health = target->health,
-                .killed = !target->is_active
-            };
+                .killed = !target->is_active};
             engine_result_ignore(fps_feedback_emit(feedback, &dmg_ev));
         }
         if (!target->is_active && target->role != FPS_MONSTER_ROLE_TRAINING) {

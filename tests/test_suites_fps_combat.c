@@ -1,4 +1,5 @@
 #include "test_suites_fps_combat.h"
+#include "game/test_fps_recoil.h"
 #include "game/test_fps_hud_model.h"
 #include "game/test_fps_training_target.h"
 #include "game/test_fps_shot.h"
@@ -9,6 +10,7 @@
 
 void test_suites_fps_combat_register(TestRunner *runner)
 {
+    test_fps_recoil_register_suite(runner);
     test_fps_hud_model_register_suite(runner);
     test_fps_training_target_register_suite(runner);
     test_fps_shot_register_suite(runner);

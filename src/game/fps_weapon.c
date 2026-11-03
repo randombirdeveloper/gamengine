@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <math.h>
 #include "core/core_defs.h"
+#include "game/fps_recoil.h"
 #include "game/fps_weapon_defs.h"
 #include "math/scalar_ops.h"
 
@@ -20,6 +21,7 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
         slot->reserve_ammo = settings->weapons[index].reserve_ammo;
         slot->is_unlocked = true;
     }
+    engine_result_ignore(fps_recoil_init(&initialized.recoil));
     *inventory = initialized;
     return ENGINE_RESULT_OK;
 }
@@ -41,6 +43,8 @@ EngineResult fps_weapon_switch_slot(
     }
     inventory->slots[inventory->active_slot].is_reloading = false;
     inventory->slots[inventory->active_slot].reload_timer = FPS_F32_ZERO;
+    engine_result_ignore(fps_recoil_reset(&inventory->recoil));
+    inventory->recoil_kick = FPS_F32_ZERO;
     inventory->active_slot = target_slot;
 
     if (out_audio_event != NULL) {
@@ -116,7 +120,9 @@ EngineResult fps_weapon_update(
     if (inventory == NULL || inventory->active_slot >= FPS_WEAPON_COUNT || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    inventory->recoil_kick = math_max_f32(FPS_F32_ZERO, inventory->recoil_kick - delta_time * inventory->settings.weapons[inventory->active_slot].recoil_recovery);
+    const FpsWeaponProfile *profile = &inventory->settings.weapons[inventory->active_slot];
+    engine_result_ignore(fps_recoil_update(&inventory->recoil, profile, delta_time));
+    inventory->recoil_kick = inventory->recoil.pitch_degrees;
 
     for (uint32_t idx = FPS_U32_ZERO; idx < FPS_WEAPON_COUNT; idx += FPS_U32_ONE) {
         FpsWeaponSlot *slot = &inventory->slots[idx];

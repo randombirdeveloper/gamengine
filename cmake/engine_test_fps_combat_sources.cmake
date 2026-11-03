@@ -1,4 +1,7 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_recoil_defs.h
+    tests/game/test_fps_recoil.h
+    tests/game/test_fps_recoil.c
     tests/game/test_fps_hud_model_defs.h
     tests/game/test_fps_hud_model.h
     tests/game/test_fps_hud_model.c

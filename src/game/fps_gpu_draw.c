@@ -37,8 +37,14 @@ static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint3
 
 Mat4 fps_gpu_camera_matrix(const FpsPlayer *player, float aspect, const FpsRenderSettings *settings)
 {
-    float yaw = math_deg_to_rad_f32(player->yaw_degrees);
-    float pitch = math_deg_to_rad_f32(player->pitch_degrees);
+    return fps_gpu_camera_matrix_recoil(player, aspect, settings, FPS_F32_ZERO, FPS_F32_ZERO);
+}
+
+Mat4 fps_gpu_camera_matrix_recoil(
+    const FpsPlayer *player, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
+{
+    float yaw = math_deg_to_rad_f32(player->yaw_degrees + recoil_yaw);
+    float pitch = math_deg_to_rad_f32(player->pitch_degrees + recoil_pitch);
     Vec3 eye = player->position;
     eye.y += player->current_eye_height;
     Vec3 forward = vec3_create(sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch));
@@ -55,7 +61,8 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         game->monster_count > FPS_MONSTER_MAX_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    view->view_projection = fps_gpu_camera_matrix(&game->player, (float)view->width / (float)view->height, &view->settings);
+    view->view_projection = fps_gpu_camera_matrix_recoil(&game->player, (float)view->width / (float)view->height,
+        &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees);
     Frustum frustum = frustum_from_view_proj(view->view_projection);
     bool drawn_doors[FPS_HOSPITAL_DOOR_COUNT] = {0};
     for (uint32_t room_index = U32_ZERO; room_index < FPS_HOSPITAL_ROOM_COUNT; room_index += U32_ONE) {

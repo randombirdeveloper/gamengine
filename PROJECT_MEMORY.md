@@ -14,6 +14,7 @@
 - U09: Textured static materials (mesh3d + tex), authored weapon sockets (muzzle, grip, magwell) via fps_weapon_pose, shader vertex layout with normal and UV, and MockRHI asset upload tests pass. Native GPU visual validation passed across 24 variants/resolutions. 324 suites, 798 cases, 606943 assertions.
 - U10: Muzzle-aware hit resolution, per-pellet spread and damage accumulation, cover ray blocking, monster backstab query, and fps_shot module pass. 325 suites, 803 cases, 606982 assertions.
 - U11: Training target role separation (fps_training_target) with independent health/reset, victory/room-clear isolation, head anchor projection and LOS-aware HUD enemy bar presentation (fps_hud_model), and GPU HUD integration pass. 327 suites, 812 cases, 607064 assertions.
+- U12: Weapon-specific recoil and spread profiles (fps_recoil), AK/P90/Glock/Shotgun climbing/oscillation patterns, knife zero-recoil guard, stance/movement multipliers, deterministic pellet spread hashing, slot-switch cooldown preservation, and dynamic crosshair gap pass. 328 suites, 820 cases, 607160 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -47,7 +48,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 327 suites, 812 cases, 607,064 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 328 suites, 820 cases, 607,160 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

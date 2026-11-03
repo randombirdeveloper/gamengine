@@ -4,8 +4,9 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
-#include "math/vec3.h"
+#include "game/fps_recoil.h"
 #include "game/fps_weapon_settings.h"
+#include "math/vec3.h"
 
 typedef struct FpsWeaponSlot {
     uint32_t weapon_type;
@@ -22,6 +23,7 @@ typedef struct FpsWeaponInventory {
     FpsWeaponSlot slots[FPS_WEAPON_COUNT];
     uint32_t active_slot;
     float recoil_kick;
+    FpsRecoilState recoil;
 } FpsWeaponInventory;
 
 typedef struct FpsWeaponFireRequest {

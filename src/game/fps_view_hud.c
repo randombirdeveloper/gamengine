@@ -64,6 +64,16 @@ void fps_view_hud_draw_crosshair(
     uint32_t height,
     bool hit_marker)
 {
+    fps_view_hud_draw_crosshair_gap(pixels, width, height, hit_marker, FPS_VIEW_CROSSHAIR_GAP);
+}
+
+void fps_view_hud_draw_crosshair_gap(
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height,
+    bool hit_marker,
+    int32_t gap)
+{
     if (pixels == NULL || width == U32_ZERO || height == U32_ZERO) {
         return;
     }
@@ -71,10 +81,10 @@ void fps_view_hud_draw_crosshair(
     int32_t cy = (int32_t)(height / U32_TWO);
     uint32_t col = hit_marker ? FPS_VIEW_COLOR_HITMARKER : FPS_VIEW_COLOR_CROSSHAIR;
 
-    hud_fill_rect(pixels, width, height, cx - FPS_VIEW_CROSSHAIR_GAP - FPS_VIEW_CROSSHAIR_SIZE, cy - (int32_t)COUNT_ONE, FPS_VIEW_CROSSHAIR_SIZE, (int32_t)COUNT_TWO, col);
-    hud_fill_rect(pixels, width, height, cx + FPS_VIEW_CROSSHAIR_GAP, cy - (int32_t)COUNT_ONE, FPS_VIEW_CROSSHAIR_SIZE, (int32_t)COUNT_TWO, col);
-    hud_fill_rect(pixels, width, height, cx - (int32_t)COUNT_ONE, cy - FPS_VIEW_CROSSHAIR_GAP - FPS_VIEW_CROSSHAIR_SIZE, (int32_t)COUNT_TWO, FPS_VIEW_CROSSHAIR_SIZE, col);
-    hud_fill_rect(pixels, width, height, cx - (int32_t)COUNT_ONE, cy + FPS_VIEW_CROSSHAIR_GAP, (int32_t)COUNT_TWO, FPS_VIEW_CROSSHAIR_SIZE, col);
+    hud_fill_rect(pixels, width, height, cx - gap - FPS_VIEW_CROSSHAIR_SIZE, cy - (int32_t)COUNT_ONE, FPS_VIEW_CROSSHAIR_SIZE, (int32_t)COUNT_TWO, col);
+    hud_fill_rect(pixels, width, height, cx + gap, cy - (int32_t)COUNT_ONE, FPS_VIEW_CROSSHAIR_SIZE, (int32_t)COUNT_TWO, col);
+    hud_fill_rect(pixels, width, height, cx - (int32_t)COUNT_ONE, cy - gap - FPS_VIEW_CROSSHAIR_SIZE, (int32_t)COUNT_TWO, FPS_VIEW_CROSSHAIR_SIZE, col);
+    hud_fill_rect(pixels, width, height, cx - (int32_t)COUNT_ONE, cy + gap, (int32_t)COUNT_TWO, FPS_VIEW_CROSSHAIR_SIZE, col);
 
     if (hit_marker) {
         for (int32_t i = FPS_VIEW_CROSSHAIR_HIT_MIN; i <= FPS_VIEW_CROSSHAIR_HIT_MAX; i++) {

@@ -16,6 +16,13 @@ void fps_view_hud_draw_crosshair(
     uint32_t height,
     bool hit_marker);
 
+void fps_view_hud_draw_crosshair_gap(
+    uint32_t *pixels,
+    uint32_t width,
+    uint32_t height,
+    bool hit_marker,
+    int32_t gap);
+
 void fps_view_hud_draw_status(
     uint32_t *pixels,
     uint32_t width,
