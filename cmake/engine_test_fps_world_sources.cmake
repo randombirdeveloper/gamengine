@@ -45,6 +45,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_hinged_object_defs.h
     tests/game/test_fps_hinged_object.h
     tests/game/test_fps_hinged_object.c
+    tests/game/test_fps_hand_interaction_defs.h
+    tests/game/test_fps_hand_interaction.h
+    tests/game/test_fps_hand_interaction.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

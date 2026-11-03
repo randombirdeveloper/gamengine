@@ -111,6 +111,7 @@ target_link_libraries(engine_game
         engine_debug
         engine_scene
         engine_ecs
+        engine_animation
         engine_passes_3d
         engine_sw3d
         engine_passes_2d

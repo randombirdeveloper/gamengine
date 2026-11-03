@@ -12,6 +12,9 @@ add_library(engine_animation STATIC
     src/animation/animation_player_defs.h
     src/animation/animation_player.h
     src/animation/animation_player.c
+    src/animation/two_bone_ik_defs.h
+    src/animation/two_bone_ik.h
+    src/animation/two_bone_ik.c
 )
 
 add_dependencies(engine_animation compliance_audit)

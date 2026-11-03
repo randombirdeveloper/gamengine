@@ -14,6 +14,7 @@ EngineResult fps_interaction_state_init(
     if (state == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     FpsInteractionState zero_state = {0};
     *state = zero_state;
+    engine_result_ignore(fps_hand_interaction_init(&state->hand));
     if (optional_config != NULL) {
         if (!isfinite(optional_config->reach_distance) || optional_config->reach_distance <= FPS_F32_ZERO ||
             !isfinite(optional_config->cone_half_angle_degrees) || optional_config->cone_half_angle_degrees <= FPS_F32_ZERO) {
@@ -90,6 +91,7 @@ void fps_action_arbiter_cancel_all(
         engine_result_ignore(fps_weapon_cancel_attacks(weapons));
     }
     if (state == NULL) { return; }
+    fps_hand_interaction_cancel(&state->hand);
     state->hand_action_timer = FPS_F32_ZERO;
     state->hand_action_duration = FPS_F32_ZERO;
     state->interact_key_held = false;
@@ -110,24 +112,17 @@ static EngineResult execute_focused_action(
     uint32_t audio_event = FPS_AUDIO_EVENT_NONE;
     EngineResult status = ENGINE_RESULT_OK;
     if (focus->action_kind == FPS_INTERACT_ACTION_DOOR_OPEN || focus->action_kind == FPS_INTERACT_ACTION_DOOR_CLOSE) {
-        status = fps_hospital_toggle_door(&game->hospital, focus->target_index, &audio_event);
-    } else if (focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_OPEN || focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_CLOSE) {
-        if (focus->target_index >= game->hospital.prop_instance_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-        FpsHospitalPropInstance *inst = &game->hospital.prop_instances[focus->target_index];
-        int32_t open_dir = (inst->open_direction != I32_ZERO) ? inst->open_direction : FPS_HINGE_DIR_POSITIVE;
-        float open_deg = (inst->open_angle_deg > FPS_F32_ZERO) ? inst->open_angle_deg : FPS_HINGE_DEFAULT_OPEN_DEG;
-        if (!inst->has_explicit_angle) {
-            inst->current_angle_deg = inst->is_open ? ((float)open_dir * open_deg) : inst->closed_angle_deg;
+        bool accepted = false;
+        status = fps_hand_interaction_start_door(&state->hand, &game->player, &game->hospital, focus->target_index, &accepted);
+        if (status == ENGINE_RESULT_OK && accepted) {
+            audio_event = FPS_AUDIO_EVENT_EQUIP;
         }
-        inst->is_open = !inst->is_open;
-        inst->open_direction = open_dir;
-        inst->open_angle_deg = open_deg;
-        inst->target_angle_deg = inst->is_open ? ((float)open_dir * open_deg) : inst->closed_angle_deg;
-        inst->has_hinge_state = true;
-        inst->has_explicit_angle = true;
-        inst->is_moving = true;
-        inst->obstructed = false;
-        audio_event = FPS_AUDIO_EVENT_EQUIP;
+    } else if (focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_OPEN || focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_CLOSE) {
+        bool accepted = false;
+        status = fps_hand_interaction_start_prop(&state->hand, &game->player, &game->hospital, focus->target_index, &accepted);
+        if (status == ENGINE_RESULT_OK && accepted) {
+            audio_event = FPS_AUDIO_EVENT_EQUIP;
+        }
     } else if (focus->action_kind == FPS_INTERACT_ACTION_GURNEY_LIE) {
         if (focus->target_index >= game->hospital.prop_instance_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
         FpsHospitalPropInstance *inst = &game->hospital.prop_instances[focus->target_index];
@@ -216,8 +211,12 @@ EngineResult fps_interaction_state_step(
                 state->last_executed_action = state->current_focus.action_kind;
                 state->last_executed_target_kind = state->current_focus.target_kind;
                 state->last_executed_target_index = state->current_focus.target_index;
-                if (state->current_focus.action_kind == FPS_INTERACT_ACTION_DOOR_LOCKED && optional_feedback != NULL) {
-                    status = fps_feedback_emit_audio(optional_feedback, FPS_AUDIO_EVENT_EQUIP, game->player.position);
+                if (state->current_focus.action_kind == FPS_INTERACT_ACTION_DOOR_LOCKED) {
+                    bool accepted = false;
+                    engine_result_ignore(fps_hand_interaction_start_door(&state->hand, &game->player, &game->hospital, state->current_focus.target_index, &accepted));
+                    if (optional_feedback != NULL) {
+                        status = fps_feedback_emit_audio(optional_feedback, FPS_AUDIO_EVENT_EQUIP, game->player.position);
+                    }
                 }
             } else {
                 bool granted = false;
@@ -243,6 +242,15 @@ EngineResult fps_interaction_state_step(
             }
         }
         status = fps_hinged_object_step_hospital(&game->hospital, delta_time, obstacles, obs_count);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        bool still_focused = (state->current_focus.has_focus && state->current_focus.target_index == state->hand.target_index);
+        uint32_t hand_audio = FPS_AUDIO_EVENT_NONE;
+        status = fps_hand_interaction_step(&state->hand, &game->player, &game->hospital,
+            still_focused, game->is_paused, game->is_game_over, delta_time, &hand_audio);
+        if (status == ENGINE_RESULT_OK && optional_feedback != NULL && hand_audio != FPS_AUDIO_EVENT_NONE) {
+            status = fps_feedback_emit_audio(optional_feedback, hand_audio, game->player.position);
+        }
     }
     if (status == ENGINE_RESULT_OK) {
         status = fps_interaction_tooltip_format(&state->current_focus, NULL, NULL, &state->tooltip);

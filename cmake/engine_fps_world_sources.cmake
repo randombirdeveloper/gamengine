@@ -42,4 +42,7 @@ target_sources(engine_game PRIVATE
     src/game/fps_hinged_object_defs.h
     src/game/fps_hinged_object.h
     src/game/fps_hinged_object.c
+    src/game/fps_hand_interaction_defs.h
+    src/game/fps_hand_interaction.h
+    src/game/fps_hand_interaction.c
 )
