@@ -6,6 +6,7 @@
 - U02 restores one-shot playback with checked Handle outputs, first-error propagation, mandatory WAV loading and tracked voice teardown in fps_audio_playback. Regression test first failed on zero voices/PCM, then passed. Actual device listening remains unverified.
 - U03: fps_weapons.cfg contains required validated profiles; game/weapon creation requires explicit settings. Tests share fixture_fps_game. Audio acquires fps_audio.manifest clips, reads validated gains, resamples/downmixes once to the actual output rate and releases decoded assets. Added audio_clip_convert, fps_weapon_settings and lifecycle/bootstrap module tests with OOM sweeps. Debug: 316 suites, 787 cases, 594858 assertions. Native GPU snapshot passes.
 - FpsGameInput and typed weapon fire request/result replace oversized positional APIs; action-driven input binding remains U04. Platform targets moved into engine_platform_targets.cmake.
+- U04 drives fixed-step gameplay and pause/locale/restart through configured actions, caches action IDs and resolves localized binding labels after rebinding. Axes now return Vec3; binding state evaluation is shared. Added schema/edge/rebind/locale/OOM tests. Gameplay key callbacks only enqueue simulation actions in isolated headless fixtures.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03

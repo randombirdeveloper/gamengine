@@ -5,8 +5,12 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 
 | Paket | Durum | Kanıt / açık kabul |
 | :--- | :--- | :--- |
-| U00 | Devam ediyor | Debug/Release 310 suite, 777 vaka, 593377 assertion; native GPU başlangıç görüntüsü ve hash envanteri alındı; performans ölçümü sürüyor. |
-| U01–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
+| U00 | Başlangıç kaydı alındı | `c32e209`: Debug/Release 310 suite, 777 vaka; native GPU görüntüsü, hash envanteri ve üç 60 saniyelik spawn-rotation ölçümü. Hareket videosu/gerçek cihaz dinlemesi açık kabul kalemidir. |
+| U01 | Doğrulandı | `2315fb1`: runtime/combat/world/view kaynak ve suite kayıtları ayrıldı; test sayısı değişmedi. |
+| U02 | Kod/test doğrulandı | `b951eeb`: gerçek oyun atışı→voice→PCM regresyonu önce kırmızı, düzeltmeden sonra yeşil; shutdown voice temizliği var. İşitsel insan kabulü açık. |
+| U03 | Doğrulandı | `2afcfd7`: dış profiller, şema, manifest ses çözümü, 44.1→48 kHz dönüşümü ve OOM geri alımı; 316 suite/787 vaka geçti. |
+| U04 | Doğrulandı | Action girdileri, binding etiketi ve yeniden atama aynı kaynaktan; pause/restart/dil, tek-tık/basılı tutma, edge tüketimi ve ayar OOM testleri geçti. |
+| U05–U14 | Başlamadı | Önceki paketin doğrulama kapısından sonra uygulanacak. |
 
 ## Başlangıç gözlemleri
 
@@ -28,7 +32,3 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 - Buzdolabı: bağımsız gövde/kapak kaynak kaydı yok; U25'te üretilecek.
 - Ses: 15 WAV, 44.1 kHz mono; mix çıkışı 48 kHz. Başlık/frame/hash kayıtları baseline JSON'da.
 - Kaynak/lisans: `data/licenses` ve `data/manifests/fps_*_provenance.json`; özgün Blender dosyaları değiştirilmez.
-
-Performans baseline: [?? native GPU ko?usu](fps_polish_baseline_performance.json). Bu yaln?z spawn-rotation ?l??m?d?r.
-
-U03: B?y?k game lifecycle/bootstrap ve platform CMake kay?tlar? odakl? dosyalara ayr?ld?. Oynan?? input POD kontrat?, uzun API imzas?n? b?y?tmemek i?in bu yap?sal ad?mda haz?rland?; action/rebind ba?lamas? U04'te yap?lacak.

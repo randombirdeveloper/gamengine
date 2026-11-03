@@ -51,12 +51,7 @@ void input_manager_get_axis_2d(
     float *out_x,
     float *out_y);
 
-void input_manager_get_axis_3d(
-    const InputManager *manager,
-    StringId axis_id,
-    float *out_x,
-    float *out_y,
-    float *out_z);
+void input_manager_get_axis_3d(InputManager *manager, StringId axis_id, Vec3 *out_value);
 
 ENGINE_NODISCARD EngineResult input_manager_get_action_prompt(
     const InputManager *manager,

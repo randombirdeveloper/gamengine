@@ -1,0 +1,146 @@
+#include "game/fps_input.h"
+#include <math.h>
+#include "config/config_parser.h"
+#include "config/config_schema.h"
+#include "core/core_defs.h"
+#include "game/fps_audio_playback.h"
+#include "game/fps_game_events.h"
+#include "game/fps_game_module_types.h"
+#include "input/input_binding_loader.h"
+
+static EngineResult read_settings(FpsGameModule *module)
+{
+    if (module->vfs == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    ConfigStore *store = NULL;
+    EngineResult status = config_store_create(module->allocator, &store);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    status = config_parser_load_vfs(store, module->vfs, string_view_from_cstr(FPS_INPUT_SETTINGS_URI), module->allocator);
+    static const ConfigFieldSchema schema[] = {
+        {FPS_INPUT_SENSITIVITY_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_INPUT_MIN_SENSITIVITY, FPS_INPUT_MAX_SENSITIVITY},
+        {FPS_INPUT_TURN_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, DOUBLE_ZERO, FPS_INPUT_MAX_TURN},
+        {FPS_INPUT_DISTANCE_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_INPUT_MIN_SENSITIVITY, FPS_INPUT_MAX_DISTANCE}
+    };
+    if (status == ENGINE_RESULT_OK) { status = config_schema_validate_section(store, schema, sizeof(schema) / sizeof(schema[INDEX_FIRST])); }
+    double sensitivity = DOUBLE_ZERO;
+    double turn = DOUBLE_ZERO;
+    double distance = DOUBLE_ZERO;
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_INPUT_SENSITIVITY_KEY), &sensitivity); }
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_INPUT_TURN_KEY), &turn); }
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_INPUT_DISTANCE_KEY), &distance); }
+    engine_result_ignore(config_store_destroy(store));
+    if (status == ENGINE_RESULT_OK) { module->input_settings = (FpsInputSettings){(float)sensitivity, (float)turn, (float)distance}; }
+    return status;
+}
+
+EngineResult fps_input_initialize(FpsGameModule *module)
+{
+    if (module == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    module->input_initialized = false;
+    module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
+    module->pending_input.switch_slot = FPS_WEAPON_COUNT;
+    if (module->input_mgr == NULL) { return ENGINE_RESULT_OK; }
+    EngineResult status = read_settings(module);
+    static const char *const names[] = FPS_INPUT_ACTION_NAMES;
+    InputActionDesc existing = {0};
+    if (status == ENGINE_RESULT_OK && input_action_map_find_action(input_manager_action_map(module->input_mgr),
+        string_view_from_cstr(names[INDEX_FIRST]), &existing) == ENGINE_RESULT_ERR_NOT_FOUND) {
+        status = input_binding_loader_load_vfs(input_manager_action_map(module->input_mgr), module->vfs,
+            string_view_from_cstr(FPS_INPUT_BINDINGS_URI), module->allocator);
+    }
+    for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < FPS_INPUT_ACTION_COUNT; index += U32_ONE) {
+        InputActionDesc action = {0};
+        status = input_action_map_find_action(input_manager_action_map(module->input_mgr), string_view_from_cstr(names[index]), &action);
+        if (status == ENGINE_RESULT_OK) { module->input_actions[index] = action.action_id; }
+    }
+    module->input_initialized = status == ENGINE_RESULT_OK;
+    return status;
+}
+
+static bool down(FpsGameModule *module, FpsInputAction action)
+{
+    return input_manager_is_action_down(module->input_mgr, module->input_actions[action]);
+}
+
+static bool pressed(FpsGameModule *module, FpsInputAction action)
+{
+    return input_manager_is_action_pressed(module->input_mgr, module->input_actions[action]);
+}
+
+EngineResult fps_input_application(FpsGameModule *module)
+{
+    if (module == NULL || module->game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (!module->input_initialized) { return ENGINE_RESULT_OK; }
+    static const FpsInputAction inputs[] = {FPS_INPUT_PAUSE, FPS_INPUT_LOCALE, FPS_INPUT_RESTART};
+    static const FpsApplicationAction actions[] = {FPS_APPLICATION_PAUSE, FPS_APPLICATION_LOCALE, FPS_APPLICATION_RESTART};
+    for (size_t index = INDEX_FIRST; index < sizeof(inputs) / sizeof(inputs[INDEX_FIRST]); index += INDEX_STEP) {
+        if (!pressed(module, inputs[index])) { continue; }
+        EngineResult status = fps_game_module_apply_application_action(module, actions[index]);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    return ENGINE_RESULT_OK;
+}
+
+static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *input)
+{
+    input->move_forward = (down(module, FPS_INPUT_FORWARD) ? FPS_F32_ONE : FPS_F32_ZERO) -
+        (down(module, FPS_INPUT_BACK) ? FPS_F32_ONE : FPS_F32_ZERO);
+    input->move_strafe = (down(module, FPS_INPUT_RIGHT) ? FPS_F32_ONE : FPS_F32_ZERO) -
+        (down(module, FPS_INPUT_LEFT) ? FPS_F32_ONE : FPS_F32_ZERO);
+    input->sprint = down(module, FPS_INPUT_SPRINT) || down(module, FPS_INPUT_SPRINT_RIGHT);
+    input->jump = pressed(module, FPS_INPUT_JUMP);
+    input->reload = pressed(module, FPS_INPUT_RELOAD);
+    input->interact = pressed(module, FPS_INPUT_INTERACT);
+    for (uint32_t index = U32_ZERO; index < FPS_WEAPON_COUNT; index += U32_ONE) {
+        if (pressed(module, (FpsInputAction)((uint32_t)FPS_INPUT_SLOT1 + index))) { input->switch_slot = index; }
+    }
+    input->fire = input->switch_slot == FPS_WEAPON_GLOCK ? pressed(module, FPS_INPUT_FIRE) : down(module, FPS_INPUT_FIRE);
+    bool crouch = pressed(module, FPS_INPUT_CROUCH);
+    bool prone = pressed(module, FPS_INPUT_PRONE);
+    if (crouch || prone) {
+        input->change_stance = true;
+        uint32_t requested = prone ? FPS_STANCE_PRONE : FPS_STANCE_CROUCH;
+        input->stance = module->game->player.stance == requested ? FPS_STANCE_STAND : requested;
+    }
+    const InputDeviceState *device = input_manager_device_state(module->input_mgr);
+    float turn = module->input_settings.turn_speed_degrees * delta_time;
+    input->look_yaw_degrees = device->mouse_dx * module->input_settings.mouse_sensitivity +
+        (down(module, FPS_INPUT_LOOK_RIGHT) ? turn : FPS_F32_ZERO) - (down(module, FPS_INPUT_LOOK_LEFT) ? turn : FPS_F32_ZERO);
+    input->look_pitch_degrees = device->mouse_dy * module->input_settings.mouse_sensitivity +
+        (down(module, FPS_INPUT_LOOK_DOWN) ? turn : FPS_F32_ZERO) - (down(module, FPS_INPUT_LOOK_UP) ? turn : FPS_F32_ZERO);
+}
+
+EngineResult fps_input_read(FpsGameModule *module, float delta_time, FpsGameInput *out_input)
+{
+    if (module == NULL || module->game == NULL || out_input == NULL || !isfinite(delta_time) || delta_time <= FLOAT_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_input = module->pending_input;
+    if (out_input->switch_slot >= FPS_WEAPON_COUNT) { out_input->switch_slot = module->game->weapons.active_slot; }
+    module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
+    module->pending_input.switch_slot = FPS_WEAPON_COUNT;
+    if (module->input_initialized) { read_actions(module, delta_time, out_input); }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_input_apply(FpsGameModule *module, const FpsGameInput *input)
+{
+    if (module == NULL || module->game == NULL || input == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    uint32_t event = FPS_AUDIO_EVENT_NONE;
+    if (input->change_stance) {
+        EngineResult status = fps_player_set_stance(&module->game->player, input->stance, &event);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        fps_audio_playback_queue(module, event);
+    }
+    if (!input->interact) { return ENGINE_RESULT_OK; }
+    float closest = module->input_settings.interaction_distance * module->input_settings.interaction_distance;
+    uint32_t selected = FPS_HOSPITAL_DOOR_COUNT;
+    for (uint32_t index = U32_ZERO; index < FPS_HOSPITAL_DOOR_COUNT; index += U32_ONE) {
+        Vec3 difference = vec3_sub(module->game->player.position, module->game->hospital.doors[index].position);
+        float distance = difference.x * difference.x + difference.z * difference.z;
+        if (distance < closest) { closest = distance; selected = index; }
+    }
+    if (selected == FPS_HOSPITAL_DOOR_COUNT || module->game->hospital.doors[selected].is_locked) { return ENGINE_RESULT_OK; }
+    EngineResult status = fps_hospital_toggle_door(&module->game->hospital, selected, &event);
+    if (status == ENGINE_RESULT_OK) { fps_audio_playback_queue(module, event); }
+    return status;
+}

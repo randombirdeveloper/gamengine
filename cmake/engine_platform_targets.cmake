@@ -16,6 +16,10 @@ add_library(engine_platform_input_audio STATIC
     src/input/input_binding_loader.c
     src/input/input_manager.h
     src/input/input_manager.c
+    src/input/input_binding_state.h
+    src/input/input_binding_state.c
+    src/input/input_binding_prompt.h
+    src/input/input_binding_prompt.c
     src/audio/audio_defs.h
     src/audio/audio_backend.h
     src/audio/audio_backend.c

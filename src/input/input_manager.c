@@ -2,6 +2,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "input/input_binding_loader.h"
+#include "input/input_binding_prompt.h"
 #include "memory/memory_defs.h"
 
 struct InputManager {
@@ -103,23 +104,20 @@ void input_manager_get_axis_2d(
     const InputManager *manager, StringId axis_id, float *out_x, float *out_y)
 {
     if (manager != NULL) {
-        input_action_map_evaluate_axis_2d(manager->action_map, &manager->device_state, axis_id, out_x, out_y);
+        Vec3 value = {0};
+        input_action_map_evaluate_axis_2d(manager->action_map, &manager->device_state, axis_id, &value);
+        if (out_x != NULL) { *out_x = value.x; }
+        if (out_y != NULL) { *out_y = value.y; }
     } else {
         if (out_x != NULL) { *out_x = INPUT_AXIS_ZERO; }
         if (out_y != NULL) { *out_y = INPUT_AXIS_ZERO; }
     }
 }
 
-void input_manager_get_axis_3d(
-    const InputManager *manager, StringId axis_id, float *out_x, float *out_y, float *out_z)
+void input_manager_get_axis_3d(InputManager *manager, StringId axis_id, Vec3 *out_value)
 {
-    if (manager != NULL) {
-        input_action_map_evaluate_axis_3d(manager->action_map, &manager->device_state, axis_id, out_x, out_y, out_z);
-    } else {
-        if (out_x != NULL) { *out_x = INPUT_AXIS_ZERO; }
-        if (out_y != NULL) { *out_y = INPUT_AXIS_ZERO; }
-        if (out_z != NULL) { *out_z = INPUT_AXIS_ZERO; }
-    }
+    input_action_map_evaluate_axis_3d(manager != NULL ? manager->action_map : NULL,
+        manager != NULL ? &manager->device_state : NULL, axis_id, out_value);
 }
 
 EngineResult input_manager_get_action_prompt(
@@ -128,7 +126,8 @@ EngineResult input_manager_get_action_prompt(
     if (manager == NULL || i18n == NULL || string_view_is_empty(prompt_key) || out_prompt == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return i18n_get_text_by_key(i18n, prompt_key, out_prompt);
+    EngineResult status = input_binding_prompt_get(manager->action_map, i18n, prompt_key, out_prompt);
+    return status == ENGINE_RESULT_ERR_NOT_FOUND ? i18n_get_text_by_key(i18n, prompt_key, out_prompt) : status;
 }
 
 InputActionMap *input_manager_action_map(InputManager *manager)

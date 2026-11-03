@@ -1,5 +1,6 @@
 #include "game/fps_game_module_bootstrap.h"
 #include "game/fps_audio_playback.h"
+#include "game/fps_input.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_level_settings.h"
 
@@ -33,6 +34,8 @@ EngineResult fps_game_module_bootstrap(FpsGameModule *mod)
     if (mod == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult world_status = mod->game == NULL ? create_world(mod) : ENGINE_RESULT_OK;
     if (world_status != ENGINE_RESULT_OK) { return world_status; }
+    EngineResult input_status = fps_input_initialize(mod);
+    if (input_status != ENGINE_RESULT_OK) { return input_status; }
     if (mod->view == NULL && (mod->window == NULL || mod->window->render_device == NULL)) {
         uint32_t w = (mod->window != NULL && mod->window->config.width > U32_ZERO) ? mod->window->config.width : FPS_VIEW_DEFAULT_WIDTH;
         uint32_t h = (mod->window != NULL && mod->window->config.height > U32_ZERO) ? mod->window->config.height : FPS_VIEW_DEFAULT_HEIGHT;

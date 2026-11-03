@@ -82,7 +82,8 @@
     "coins_collected.one = \"{count} coin collected\"\n" \
     "coins_collected.other = \"{count} coins collected\"\n" \
     "[input.bindings]\n" \
-    "key_space = \"Space\"\n"
+    "key_space = \"Space\"\n" \
+    "[input.keys]\nkey_e = \"E\"\nkey_f = \"F\"\nkey_space = \"Space\"\nunknown = \"Unbound\"\n"
 
 #define FIXTURE_MOCK_TR_LOC_TEXT \
     "[app.window]\n" \
@@ -93,6 +94,8 @@
     "coins_collected.one = \"{count} altın toplandı\"\n" \
     "coins_collected.other = \"{count} altın toplandı\"\n" \
     "[input.bindings]\n" \
-    "key_space = \"Bo\xC5\x9Fluk\"\n"
+    "key_space = \"Bo\xC5\x9Fluk\"\n" \
+    "[input.keys]\nkey_e = \"E\"\nkey_f = \"F\"\nkey_space = \"Bo\xC5\x9Fluk\"\nunknown = \"Atanmam??\"\n"
+
 
 #endif

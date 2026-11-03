@@ -10,6 +10,7 @@
 #include "core/string_view.h"
 #include "input/input_defs.h"
 #include "input/input_device_state.h"
+#include "math/math_defs.h"
 
 typedef enum InputBindingType {
     INPUT_BINDING_KEY = 0,
@@ -50,6 +51,15 @@ typedef struct Axis3DDesc {
 } Axis3DDesc;
 
 typedef struct InputActionMap InputActionMap;
+
+typedef struct InputActionDesc {
+    StringId action_id;
+    InputBinding bindings[INPUT_MAX_BINDINGS_PER_ACTION];
+    size_t binding_count;
+} InputActionDesc;
+
+ENGINE_NODISCARD EngineResult input_action_map_find_action(const InputActionMap *map, StringView name, InputActionDesc *out_action);
+ENGINE_NODISCARD EngineResult input_action_map_rebind_action(InputActionMap *map, StringView name, const InputBinding *binding);
 
 ENGINE_NODISCARD EngineResult input_action_map_create(
     Allocator *allocator,
@@ -106,18 +116,9 @@ float input_action_map_evaluate_axis_1d(
     StringId axis_id);
 
 void input_action_map_evaluate_axis_2d(
-    const InputActionMap *map,
-    const InputDeviceState *state,
-    StringId axis_id,
-    float *out_x,
-    float *out_y);
+    const InputActionMap *map, const InputDeviceState *state, StringId axis_id, Vec3 *out_value);
 
 void input_action_map_evaluate_axis_3d(
-    const InputActionMap *map,
-    const InputDeviceState *state,
-    StringId axis_id,
-    float *out_x,
-    float *out_y,
-    float *out_z);
+    const InputActionMap *map, const InputDeviceState *state, StringId axis_id, Vec3 *out_value);
 
 #endif

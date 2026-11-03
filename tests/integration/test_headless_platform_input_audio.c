@@ -83,8 +83,6 @@ static void test_events_to_actions_and_spatial_sound(TestCaseContext *ctx)
     StringId jump_id = U32_ZERO;
     StringId move_2d_id = U32_ZERO;
     StringId move_3d_id = U32_ZERO;
-    float ax = FLOAT_ZERO;
-    float ay = FLOAT_ZERO;
     float az = FLOAT_ZERO;
     float pcm[TEST_INT_PLAT_SAMPLE_COUNT] = {0};
     AudioSpatialEmitter emitter = audio_spatial_emitter_default();
@@ -160,7 +158,9 @@ static void test_events_to_actions_and_spatial_sound(TestCaseContext *ctx)
     }
 
     TEST_CHECK_TRUE(ctx, input_manager_is_action_down(input, jump_id));
-    input_manager_get_axis_3d(input, move_3d_id, &ax, &ay, &az);
+    Vec3 spatial_axis = {0};
+    input_manager_get_axis_3d(input, move_3d_id, &spatial_axis);
+    az = spatial_axis.z;
     TEST_CHECK_TRUE(ctx, az > INPUT_AXIS_ZERO);
 
     TEST_CHECK_OK(

@@ -38,40 +38,16 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
         mod->pending_error = ENGINE_RESULT_OK;
         return status;
     }
-    if (mod->game->is_paused) { return ENGINE_RESULT_OK; }
-    const InputDeviceState *inp = (mod->input_mgr != NULL) ? input_manager_device_state(mod->input_mgr) : NULL;
-
-    float fwd = FPS_MOD_F32_ZERO;
-    float str = FPS_MOD_F32_ZERO;
-    float yaw_delta = FPS_MOD_F32_ZERO;
-    float pitch_delta = FPS_MOD_F32_ZERO;
-    bool sprint = false;
-    bool jump = false;
-    bool fire = false;
-    bool reload = false;
-    uint32_t switch_slot = mod->game->weapons.active_slot;
-
-    if (inp != NULL) {
-        fwd = (inp->current_keys[PLATFORM_SCANCODE_W] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO) - (inp->current_keys[PLATFORM_SCANCODE_S] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO);
-        str = (inp->current_keys[PLATFORM_SCANCODE_D] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO) - (inp->current_keys[PLATFORM_SCANCODE_A] ? FPS_MOD_F32_ONE : FPS_MOD_F32_ZERO);
-        sprint = inp->current_keys[PLATFORM_SCANCODE_LSHIFT] || inp->current_keys[PLATFORM_SCANCODE_RSHIFT];
-        jump = input_device_is_key_pressed(inp, PLATFORM_SCANCODE_SPACE);
-        fire = mod->game->weapons.active_slot == FPS_WEAPON_GLOCK ?
-            input_device_is_mouse_pressed(inp, PLATFORM_MOUSE_BUTTON_LEFT) : input_device_is_mouse_down(inp, PLATFORM_MOUSE_BUTTON_LEFT);
-        reload = input_device_is_key_pressed(inp, PLATFORM_SCANCODE_R);
-
-        if (inp->current_keys[PLATFORM_SCANCODE_LEFT]) { yaw_delta -= FPS_MODULE_KEY_TURN_SPEED * delta_time; }
-        if (inp->current_keys[PLATFORM_SCANCODE_RIGHT]) { yaw_delta += FPS_MODULE_KEY_TURN_SPEED * delta_time; }
-        if (inp->current_keys[PLATFORM_SCANCODE_UP]) { pitch_delta -= FPS_MODULE_KEY_TURN_SPEED * delta_time; }
-        if (inp->current_keys[PLATFORM_SCANCODE_DOWN]) { pitch_delta += FPS_MODULE_KEY_TURN_SPEED * delta_time; }
-
-        yaw_delta += inp->mouse_dx * FPS_MODULE_MOUSE_SENSITIVITY;
-        pitch_delta += inp->mouse_dy * FPS_MODULE_MOUSE_SENSITIVITY;
-    }
-
+    EngineResult application_status = fps_input_application(mod);
+    if (application_status != ENGINE_RESULT_OK) { return application_status; }
+    if (mod->game->is_paused || mod->game->is_game_over || mod->game->is_victory) { return ENGINE_RESULT_OK; }
+    FpsGameInput input = {0};
+    EngineResult r = fps_input_read(mod, delta_time, &input);
+    if (r != ENGINE_RESULT_OK) { return r; }
     mod->previous_game = *mod->game;
     mod->has_previous_state = true;
-    EngineResult r = fps_game_update(mod->game, &(FpsGameInput){.move_forward = fwd, .move_strafe = str, .look_yaw_degrees = yaw_delta, .look_pitch_degrees = pitch_delta, .sprint = sprint, .jump = jump, .fire = fire, .reload = reload, .switch_slot = switch_slot}, delta_time);
+    r = fps_input_apply(mod, &input);
+    if (r == ENGINE_RESULT_OK) { r = fps_game_update(mod->game, &input, delta_time); }
     if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, mod->game, delta_time); }
     if (mod->audio_engine != NULL) {
         uint32_t audio_events[FPS_AUDIO_EVENT_COUNT];

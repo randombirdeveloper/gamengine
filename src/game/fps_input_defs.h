@@ -1,0 +1,43 @@
+#ifndef GAME_FPS_INPUT_DEFS_H
+#define GAME_FPS_INPUT_DEFS_H
+
+typedef enum FpsInputAction {
+    FPS_INPUT_FORWARD,
+    FPS_INPUT_BACK,
+    FPS_INPUT_LEFT,
+    FPS_INPUT_RIGHT,
+    FPS_INPUT_SPRINT,
+    FPS_INPUT_SPRINT_RIGHT,
+    FPS_INPUT_JUMP,
+    FPS_INPUT_FIRE,
+    FPS_INPUT_RELOAD,
+    FPS_INPUT_INTERACT,
+    FPS_INPUT_CROUCH,
+    FPS_INPUT_PRONE,
+    FPS_INPUT_SLOT1,
+    FPS_INPUT_SLOT2,
+    FPS_INPUT_SLOT3,
+    FPS_INPUT_SLOT4,
+    FPS_INPUT_SLOT5,
+    FPS_INPUT_LOOK_LEFT,
+    FPS_INPUT_LOOK_RIGHT,
+    FPS_INPUT_LOOK_UP,
+    FPS_INPUT_LOOK_DOWN,
+    FPS_INPUT_PAUSE,
+    FPS_INPUT_LOCALE,
+    FPS_INPUT_RESTART,
+    FPS_INPUT_ACTION_COUNT
+} FpsInputAction;
+
+#define FPS_INPUT_ACTION_NAMES {"fps_forward", "fps_back", "fps_left", "fps_right", "fps_sprint", "fps_sprint_right", "jump", "fire", "reload", "interact", "fps_crouch", "fps_prone", "fps_slot1", "fps_slot2", "fps_slot3", "fps_slot4", "fps_slot5", "fps_look_left", "fps_look_right", "fps_look_up", "fps_look_down", "pause", "fps_locale", "fps_restart"}
+#define FPS_INPUT_SETTINGS_URI "@config://fps_interactions.cfg"
+#define FPS_INPUT_BINDINGS_URI "@config://input_bindings.cfg"
+#define FPS_INPUT_SENSITIVITY_KEY "fps.input.mouse_sensitivity"
+#define FPS_INPUT_TURN_KEY "fps.input.turn_speed_degrees"
+#define FPS_INPUT_DISTANCE_KEY "fps.interaction.distance"
+#define FPS_INPUT_MIN_SENSITIVITY (0.001)
+#define FPS_INPUT_MAX_SENSITIVITY (10.0)
+#define FPS_INPUT_MAX_TURN (360.0)
+#define FPS_INPUT_MAX_DISTANCE (10.0)
+
+#endif

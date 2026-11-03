@@ -74,9 +74,7 @@ static void test_axes_1d_2d_3d_evaluation(TestCaseContext *ctx)
         {INPUT_BINDING_KEY, U32_ZERO, (uint32_t)PLATFORM_SCANCODE_Q, INPUT_AXIS_MAX}};
     PlatformEvent ev = {0};
     float val_1d = 0.0f;
-    float ax = 0.0f;
-    float ay = 0.0f;
-    float az = 0.0f;
+    Vec3 value = {0};
 
     TEST_CHECK_OK(ctx, input_action_map_create(ctx->allocator, &map));
     TEST_CHECK_OK(ctx, input_device_state_init(&state, INPUT_DEADZONE_RADIAL_DEFAULT, INPUT_TRIGGER_THRESHOLD_DEFAULT));
@@ -92,20 +90,20 @@ static void test_axes_1d_2d_3d_evaluation(TestCaseContext *ctx)
     val_1d = input_action_map_evaluate_axis_1d(map, &state, id_1d);
     TEST_CHECK_TRUE(ctx, val_1d == INPUT_AXIS_MAX);
 
-    input_action_map_evaluate_axis_2d(map, &state, id_2d, &ax, &ay);
-    TEST_CHECK_TRUE(ctx, ax == INPUT_AXIS_ZERO);
-    TEST_CHECK_TRUE(ctx, ay == INPUT_AXIS_MAX);
+    input_action_map_evaluate_axis_2d(map, &state, id_2d, &value);
+    TEST_CHECK_TRUE(ctx, value.x == INPUT_AXIS_ZERO);
+    TEST_CHECK_TRUE(ctx, value.y == INPUT_AXIS_MAX);
 
     ev.data.key.scancode = PLATFORM_SCANCODE_D;
     input_device_state_process_event(&state, &ev);
-    input_action_map_evaluate_axis_2d(map, &state, id_2d, &ax, &ay);
-    TEST_CHECK_TRUE(ctx, ax >= (TEST_INPUT_MAP_DIAG_NORM - TEST_INPUT_MAP_TOLERANCE));
-    TEST_CHECK_TRUE(ctx, ay >= (TEST_INPUT_MAP_DIAG_NORM - TEST_INPUT_MAP_TOLERANCE));
+    input_action_map_evaluate_axis_2d(map, &state, id_2d, &value);
+    TEST_CHECK_TRUE(ctx, value.x >= (TEST_INPUT_MAP_DIAG_NORM - TEST_INPUT_MAP_TOLERANCE));
+    TEST_CHECK_TRUE(ctx, value.y >= (TEST_INPUT_MAP_DIAG_NORM - TEST_INPUT_MAP_TOLERANCE));
 
     ev.data.key.scancode = PLATFORM_SCANCODE_E;
     input_device_state_process_event(&state, &ev);
-    input_action_map_evaluate_axis_3d(map, &state, id_3d, &ax, &ay, &az);
-    TEST_CHECK_TRUE(ctx, az > INPUT_AXIS_ZERO);
+    input_action_map_evaluate_axis_3d(map, &state, id_3d, &value);
+    TEST_CHECK_TRUE(ctx, value.z > INPUT_AXIS_ZERO);
 
     TEST_CHECK_OK(ctx, input_action_map_destroy(map));
 }

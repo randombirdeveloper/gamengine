@@ -1,4 +1,10 @@
 target_sources(engine_test_runner PRIVATE
+    tests/input/test_input_binding_state.h
+    tests/input/test_input_binding_state.c
+    tests/input/test_input_binding_prompt.h
+    tests/input/test_input_binding_prompt.c
+    tests/game/test_fps_input.h
+    tests/game/test_fps_input.c
     tests/game/test_fps_audio_load.h
     tests/game/test_fps_audio_load.c
     tests/game/test_fps_game_lifecycle.h

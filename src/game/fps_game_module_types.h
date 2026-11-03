@@ -5,6 +5,7 @@
 #include "assets/loader_audio_wav.h"
 #include "audio/audio_clip_convert.h"
 #include "game/fps_hud_texts.h"
+#include "game/fps_input.h"
 struct FpsGameModule {
     Allocator *allocator;
     PlatformWindow *window;
@@ -16,6 +17,10 @@ struct FpsGameModule {
     FpsGame *game;
     FpsWeaponSettings weapon_settings;
     bool has_weapon_settings;
+    FpsInputSettings input_settings;
+    StringId input_actions[FPS_INPUT_ACTION_COUNT];
+    FpsGameInput pending_input;
+    bool input_initialized;
     FpsGame previous_game;
     FpsGame render_game;
     float render_alpha;
