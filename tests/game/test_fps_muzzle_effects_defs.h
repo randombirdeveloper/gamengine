@@ -8,7 +8,11 @@
 #define TEST_FPS_MUZZLE_CASE_OVERFLOW "pool_overflow_wraps_safely"
 #define TEST_FPS_MUZZLE_CASE_UPDATE "update_advances_and_expires"
 #define TEST_FPS_MUZZLE_CASE_SESSION "session_mismatch_resets_pools"
+#define TEST_FPS_MUZZLE_CASE_CONFIG "effects_config_load_and_validation"
+#define TEST_FPS_MUZZLE_CASE_EXTRACT "extract_instances_to_render_buffers"
 #define TEST_FPS_MUZZLE_CASE_INVALID "invalid_arguments"
+
+#define TEST_FPS_EFFECTS_CONFIG_SAMPLE "[fps.effects]\ntracer_speed = 200.0\ntracer_lifetime = 0.2\ntracer_thickness = 0.03\nflash_duration = 0.05\nflash_scale = 0.15\nparticle_lifetime = 0.4\nparticle_gravity = 9.8\n"
 
 #define TEST_FPS_EFFECTS_SHOT_ID_A (101ULL)
 #define TEST_FPS_EFFECTS_SHOT_ID_B (102ULL)

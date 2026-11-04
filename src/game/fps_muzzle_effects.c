@@ -2,6 +2,8 @@
 #include <math.h>
 #include <string.h>
 #include "config/config_parser.h"
+#include "config/config_schema.h"
+#include "config/config_store.h"
 #include "core/core_defs.h"
 #include "game/fps_defs.h"
 #include "game/fps_surface_query.h"
@@ -191,10 +193,82 @@ EngineResult fps_muzzle_effects_update(FpsMuzzleEffects *effects, float delta_ti
 EngineResult fps_muzzle_effects_config_load(Allocator *allocator, VfsContext *vfs, FpsMuzzleEffectsConfig *out_config)
 {
     if (allocator == NULL || vfs == NULL || out_config == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    *out_config = (FpsMuzzleEffectsConfig){
+    ConfigStore *store = NULL;
+    EngineResult status = config_store_create(allocator, &store);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    status = config_parser_load_vfs(store, vfs, string_view_from_cstr(FPS_EFFECTS_CONFIG_URI), allocator);
+    static const ConfigFieldSchema schema[] = {
+        {FPS_EFFECTS_KEY_TRACER_SPEED, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_EFFECTS_SPEED_MIN, FPS_EFFECTS_SPEED_MAX},
+        {FPS_EFFECTS_KEY_TRACER_LIFETIME, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_EFFECTS_TIME_MIN, FPS_EFFECTS_TIME_MAX},
+        {FPS_EFFECTS_KEY_TRACER_THICKNESS, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_EFFECTS_THICKNESS_MIN, FPS_EFFECTS_THICKNESS_MAX},
+        {FPS_EFFECTS_KEY_FLASH_DURATION, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_EFFECTS_TIME_MIN, FPS_EFFECTS_TIME_MAX},
+        {FPS_EFFECTS_KEY_FLASH_SCALE, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_EFFECTS_SCALE_MIN, FPS_EFFECTS_SCALE_MAX},
+        {FPS_EFFECTS_KEY_PARTICLE_LIFETIME, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_EFFECTS_TIME_MIN, FPS_EFFECTS_TIME_MAX},
+        {FPS_EFFECTS_KEY_PARTICLE_GRAVITY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_EFFECTS_GRAVITY_MIN, FPS_EFFECTS_GRAVITY_MAX}
+    };
+    if (status == ENGINE_RESULT_OK) { status = config_schema_validate_section(store, schema, FPS_EFFECTS_SCHEMA_COUNT); }
+    FpsMuzzleEffectsConfig cfg = {
         FPS_EFFECTS_TRACER_SPEED_DEFAULT, FPS_EFFECTS_TRACER_LIFETIME_DEFAULT,
         FPS_EFFECTS_TRACER_THICKNESS_DEFAULT, FPS_EFFECTS_FLASH_DURATION_DEFAULT,
         FPS_EFFECTS_FLASH_SCALE_DEFAULT, FPS_EFFECTS_PARTICLE_LIFETIME_DEFAULT, FPS_EFFECTS_GRAVITY
+    };
+    double dbl = DOUBLE_ZERO;
+    if (status == ENGINE_RESULT_OK) {
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_EFFECTS_KEY_TRACER_SPEED), &dbl) == ENGINE_RESULT_OK) { cfg.tracer_speed = (float)dbl; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_EFFECTS_KEY_TRACER_LIFETIME), &dbl) == ENGINE_RESULT_OK) { cfg.tracer_lifetime = (float)dbl; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_EFFECTS_KEY_TRACER_THICKNESS), &dbl) == ENGINE_RESULT_OK) { cfg.tracer_thickness = (float)dbl; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_EFFECTS_KEY_FLASH_DURATION), &dbl) == ENGINE_RESULT_OK) { cfg.flash_duration = (float)dbl; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_EFFECTS_KEY_FLASH_SCALE), &dbl) == ENGINE_RESULT_OK) { cfg.flash_scale = (float)dbl; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_EFFECTS_KEY_PARTICLE_LIFETIME), &dbl) == ENGINE_RESULT_OK) { cfg.particle_lifetime = (float)dbl; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_EFFECTS_KEY_PARTICLE_GRAVITY), &dbl) == ENGINE_RESULT_OK) { cfg.particle_gravity = (float)dbl; }
+    }
+    engine_result_ignore(config_store_destroy(store));
+    if (status == ENGINE_RESULT_OK) { *out_config = cfg; }
+    return status;
+}
+
+EngineResult fps_muzzle_effects_extract_instances(
+    const FpsMuzzleEffects *effects,
+    TracerPassInstances *out_instances,
+    const FpsMuzzleEffectsExtractParam *param)
+{
+    if (effects == NULL || out_instances == NULL || param == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    size_t t_count = SIZE_ZERO;
+    if (param->tracers != NULL) {
+        for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_TRACERS && t_count < param->tracer_capacity; i += U32_ONE) {
+            const FpsTracer *t = &effects->tracers[i];
+            if (!t->is_active) { continue; }
+            float alpha = t->max_lifetime > FPS_EFFECTS_EPSILON ? (FPS_F32_ONE - (t->lifetime / t->max_lifetime)) : FPS_F32_ONE;
+            param->tracers[t_count] = (TracerLineInstance){t->origin, t->end_point, t->thickness, alpha, t->color};
+            t_count += SIZE_ONE;
+        }
+    }
+    size_t f_count = SIZE_ZERO;
+    if (param->flashes != NULL) {
+        for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_FLASHES && f_count < param->flash_capacity; i += U32_ONE) {
+            const FpsMuzzleFlash *f = &effects->flashes[i];
+            if (!f->is_active) { continue; }
+            float factor = f->max_lifetime > FPS_EFFECTS_EPSILON ? (FPS_F32_ONE - (f->lifetime / f->max_lifetime)) : FPS_F32_ONE;
+            param->flashes[f_count] = (BillboardCubeInstance){f->position, f->scale * factor, factor, f->color};
+            f_count += SIZE_ONE;
+        }
+    }
+    size_t p_count = SIZE_ZERO;
+    if (param->particles != NULL) {
+        for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_PARTICLES && p_count < param->particle_capacity; i += U32_ONE) {
+            const FpsImpactParticle *p = &effects->particles[i];
+            if (!p->is_active) { continue; }
+            float factor = p->max_lifetime > FPS_EFFECTS_EPSILON ? (FPS_F32_ONE - (p->lifetime / p->max_lifetime)) : FPS_F32_ONE;
+            param->particles[p_count] = (BillboardCubeInstance){p->position, p->scale * factor, factor, p->color};
+            p_count += SIZE_ONE;
+        }
+    }
+    *out_instances = (TracerPassInstances){
+        .tracers = param->tracers, .tracer_count = t_count,
+        .flashes = param->flashes, .flash_count = f_count,
+        .particles = param->particles, .particle_count = p_count
     };
     return ENGINE_RESULT_OK;
 }

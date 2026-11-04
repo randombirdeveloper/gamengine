@@ -226,3 +226,31 @@ EngineResult fps_impact_pool_purge_receiver(FpsImpactPool *pool, FpsObjectRef re
     }
     return ENGINE_RESULT_OK;
 }
+
+EngineResult fps_impact_pool_extract_instances(
+    const FpsImpactPool *pool,
+    DecalPassInstance *out_instances,
+    size_t capacity,
+    size_t *out_count)
+{
+    if (pool == NULL || pool->entries == NULL || out_instances == NULL || out_count == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    size_t count = SIZE_ZERO;
+    for (size_t i = SIZE_ZERO; i < pool->capacity; i += SIZE_ONE) {
+        const FpsDecalEntry *entry = &pool->entries[i];
+        if (!entry->is_active || entry->alpha < DECAL_PASS_MIN_ALPHA) { continue; }
+        if (count >= capacity) { break; }
+        DecalPassInstance *inst = &out_instances[count];
+        inst->world_position = entry->world_position;
+        inst->world_normal = entry->world_normal;
+        inst->tangent = entry->tangent;
+        inst->bitangent = entry->bitangent;
+        inst->size = entry->size;
+        inst->alpha = entry->alpha;
+        inst->color = entry->color;
+        count += SIZE_ONE;
+    }
+    *out_count = count;
+    return ENGINE_RESULT_OK;
+}

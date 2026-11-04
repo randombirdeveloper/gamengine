@@ -153,6 +153,28 @@ static void test_oom_sweep(TestCaseContext *ctx)
     TEST_CHECK_U64_EQ(ctx, (uint64_t)tracking_allocator_active_bytes(&tracker), U64_ZERO);
 }
 
+static void test_extract(TestCaseContext *ctx)
+{
+    TrackingAllocator tracker = {0};
+    Allocator *alloc = NULL;
+    TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &alloc));
+    FpsImpactPool pool = {0};
+    TEST_CHECK_OK(ctx, fps_impact_pool_init(&pool, alloc, NULL));
+    FpsFeedbackEvent ev = {
+        .kind = FPS_FEEDBACK_IMPACT, .shot_id = U32_ONE, .material = FPS_MATERIAL_CONCRETE,
+        .position = vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE),
+        .normal = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE)
+    };
+    TEST_CHECK_OK(ctx, fps_impact_pool_add(&pool, &ev, NULL));
+    DecalPassInstance instances[U32_TWO];
+    size_t count = SIZE_ZERO;
+    TEST_CHECK_OK(ctx, fps_impact_pool_extract_instances(&pool, instances, U32_TWO, &count));
+    TEST_CHECK_U64_EQ(ctx, (uint64_t)count, (uint64_t)U32_ONE);
+    TEST_CHECK_FLOAT_NEAR(ctx, instances[INDEX_FIRST].world_position.x, FPS_F32_ONE, MATH_EPSILON_F32);
+    TEST_CHECK_OK(ctx, fps_impact_pool_destroy(&pool));
+    TEST_CHECK_U64_EQ(ctx, (uint64_t)tracking_allocator_active_bytes(&tracker), U64_ZERO);
+}
+
 void test_fps_impact_pool_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
@@ -161,6 +183,7 @@ void test_fps_impact_pool_register_suite(TestRunner *runner)
         {TEST_FPS_IMPACT_CASE_RECYCLING, test_deterministic_recycling},
         {TEST_FPS_IMPACT_CASE_LIFETIME, test_lifetime_and_fade},
         {TEST_FPS_IMPACT_CASE_PURGE, test_purge_receiver},
+        {TEST_FPS_IMPACT_CASE_EXTRACT, test_extract},
         {TEST_FPS_IMPACT_CASE_OOM, test_oom_sweep}
     };
     TestSuiteDesc suite = {TEST_FPS_IMPACT_POOL_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};

@@ -4,7 +4,6 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
-#include "game/fps_magazine_props.h"
 #include "game/fps_melee.h"
 #include "game/fps_recoil.h"
 #include "game/fps_reload_state.h"
@@ -31,7 +30,6 @@ typedef struct FpsWeaponInventory {
     FpsRecoilState recoil;
     FpsMeleeState melee;
     FpsViewmodelAnimState vm_anim;
-    FpsMagazinePool dropped_magazines;
 } FpsWeaponInventory;
 
 typedef struct FpsWeaponFireRequest {

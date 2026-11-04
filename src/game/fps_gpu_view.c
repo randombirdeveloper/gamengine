@@ -47,8 +47,13 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     }
     view->arms_joint_count = SKINNED_MESH_MAX_JOINTS;
     view->zombie_joint_count = SKINNED_MESH_MAX_JOINTS;
-    status = fps_muzzle_effects_init(&view->effects, NULL);
-    if (status == ENGINE_RESULT_OK) { status = fps_impact_pool_init(&view->impact_pool, allocator, NULL); }
+    FpsMuzzleEffectsConfig effects_cfg = {0};
+    FpsDecalConfig decal_cfg = {0};
+    status = fps_muzzle_effects_config_load(allocator, vfs, &effects_cfg);
+    if (status == ENGINE_RESULT_OK) { status = fps_decal_config_load(allocator, vfs, &decal_cfg); }
+    if (status == ENGINE_RESULT_OK) { status = fps_muzzle_effects_init(&view->effects, &effects_cfg); }
+    if (status == ENGINE_RESULT_OK) { status = fps_impact_pool_init(&view->impact_pool, allocator, &decal_cfg); }
+    if (status == ENGINE_RESULT_OK) { status = fps_magazine_pool_init(&view->magazine_pool); }
     if (status == ENGINE_RESULT_OK) { status = fps_hud_model_init(&view->hud_model); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_list_init(&view->commands, allocator, RHI_MAX_RECORDED_COMMANDS); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_assets_init(view, vfs); }
@@ -67,6 +72,9 @@ EngineResult fps_gpu_view_reset(FpsGpuView *view)
     EngineResult status = fps_muzzle_effects_reset(&view->effects, U32_ONE);
     if (status == ENGINE_RESULT_OK) {
         status = fps_impact_pool_reset(&view->impact_pool);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_magazine_pool_clear(&view->magazine_pool);
     }
     if (status == ENGINE_RESULT_OK) {
         status = fps_hud_model_init(&view->hud_model);

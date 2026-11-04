@@ -2,9 +2,6 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
-#include "game/fps_defs.h"
-#include "game/fps_muzzle_effects.h"
-#include "game/fps_muzzle_effects_defs.h"
 #include "memory/tracking_allocator.h"
 #include "renderer/backend_mock_rhi/mock_rhi_device.h"
 #include "renderer/passes_3d/test_tracer_pass_defs.h"
@@ -58,32 +55,35 @@ static void test_record(TestCaseContext *ctx)
 {
     TestTracerFixture fix = {0};
     TEST_CHECK_OK(ctx, fixture_setup(ctx, &fix));
-    FpsMuzzleEffects effects = {0};
-    TEST_CHECK_OK(ctx, fps_muzzle_effects_init(&effects, NULL));
-    effects.tracers[INDEX_FIRST].origin = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, TEST_TRACER_PASS_ORIGIN_Z);
-    effects.tracers[INDEX_FIRST].end_point = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, TEST_TRACER_PASS_TARGET_Z);
-    effects.tracers[INDEX_FIRST].thickness = FPS_EFFECTS_TRACER_THICKNESS_DEFAULT;
-    effects.tracers[INDEX_FIRST].lifetime = FPS_F32_ZERO;
-    effects.tracers[INDEX_FIRST].max_lifetime = FPS_EFFECTS_TRACER_LIFETIME_DEFAULT;
-    effects.tracers[INDEX_FIRST].color = FPS_EFFECTS_COLOR_TRACER;
-    effects.tracers[INDEX_FIRST].is_active = true;
-    effects.flashes[INDEX_FIRST].position = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO);
-    effects.flashes[INDEX_FIRST].scale = TEST_TRACER_PASS_FLASH_SCALE;
-    effects.flashes[INDEX_FIRST].lifetime = FPS_F32_ZERO;
-    effects.flashes[INDEX_FIRST].max_lifetime = FPS_EFFECTS_FLASH_DURATION_DEFAULT;
-    effects.flashes[INDEX_FIRST].color = FPS_EFFECTS_COLOR_FLASH;
-    effects.flashes[INDEX_FIRST].is_active = true;
-    effects.particles[INDEX_FIRST].position = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO);
-    effects.particles[INDEX_FIRST].scale = TEST_TRACER_PASS_PARTICLE_SCALE;
-    effects.particles[INDEX_FIRST].lifetime = FPS_F32_ZERO;
-    effects.particles[INDEX_FIRST].max_lifetime = FPS_EFFECTS_PARTICLE_LIFETIME_DEFAULT;
-    effects.particles[INDEX_FIRST].color = FPS_EFFECTS_COLOR_SPARK;
-    effects.particles[INDEX_FIRST].is_active = true;
+    TracerLineInstance tracer = {
+        .origin = vec3_create(0.0f, 0.0f, TEST_TRACER_PASS_ORIGIN_Z),
+        .end_point = vec3_create(0.0f, 0.0f, TEST_TRACER_PASS_TARGET_Z),
+        .thickness = 0.025f,
+        .alpha = 1.0f,
+        .color = 0xFFFFD24DU
+    };
+    BillboardCubeInstance flash = {
+        .position = vec3_create(0.0f, 0.0f, 0.0f),
+        .size = TEST_TRACER_PASS_FLASH_SCALE,
+        .alpha = 1.0f,
+        .color = 0xFFFFEA75U
+    };
+    BillboardCubeInstance particle = {
+        .position = vec3_create(0.0f, 0.0f, 0.0f),
+        .size = TEST_TRACER_PASS_PARTICLE_SCALE,
+        .alpha = 1.0f,
+        .color = 0xFFFF9933U
+    };
+    TracerPassInstances insts = {
+        .tracers = &tracer, .tracer_count = U32_ONE,
+        .flashes = &flash, .flash_count = U32_ONE,
+        .particles = &particle, .particle_count = U32_ONE
+    };
     TracerPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
         fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT
     };
-    TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &effects));
+    TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &insts));
     fixture_teardown(&fix);
     TEST_CHECK_U64_EQ(ctx, (uint64_t)tracking_allocator_active_bytes(&fix.tracker), U64_ZERO);
 }
@@ -92,13 +92,12 @@ static void test_empty(TestCaseContext *ctx)
 {
     TestTracerFixture fix = {0};
     TEST_CHECK_OK(ctx, fixture_setup(ctx, &fix));
-    FpsMuzzleEffects effects = {0};
-    TEST_CHECK_OK(ctx, fps_muzzle_effects_init(&effects, NULL));
+    TracerPassInstances insts = {0};
     TracerPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
         fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT
     };
-    TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &effects));
+    TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &insts));
     fixture_teardown(&fix);
     TEST_CHECK_U64_EQ(ctx, (uint64_t)tracking_allocator_active_bytes(&fix.tracker), U64_ZERO);
 }
@@ -107,25 +106,28 @@ static void test_zero_length(TestCaseContext *ctx)
 {
     TestTracerFixture fix = {0};
     TEST_CHECK_OK(ctx, fixture_setup(ctx, &fix));
-    FpsMuzzleEffects effects = {0};
-    TEST_CHECK_OK(ctx, fps_muzzle_effects_init(&effects, NULL));
-    effects.tracers[INDEX_FIRST].origin = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO);
-    effects.tracers[INDEX_FIRST].end_point = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO);
-    effects.tracers[INDEX_FIRST].is_active = true;
+    TracerLineInstance tracer = {
+        .origin = vec3_create(0.0f, 0.0f, 0.0f),
+        .end_point = vec3_create(0.0f, 0.0f, 0.0f),
+        .thickness = 0.025f,
+        .alpha = 1.0f,
+        .color = 0xFFFFD24DU
+    };
+    TracerPassInstances insts = {.tracers = &tracer, .tracer_count = U32_ONE};
     TracerPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
         fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT
     };
-    TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &effects));
+    TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &insts));
     fixture_teardown(&fix);
     TEST_CHECK_U64_EQ(ctx, (uint64_t)tracking_allocator_active_bytes(&fix.tracker), U64_ZERO);
 }
 
 static void test_invalid(TestCaseContext *ctx)
 {
-    FpsMuzzleEffects effects = {0};
+    TracerPassInstances insts = {0};
     TracerPassContext pass_ctx = {0};
-    TEST_CHECK_RESULT(ctx, tracer_pass_record(NULL, &effects), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, tracer_pass_record(NULL, &insts), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, tracer_pass_record(&pass_ctx, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 

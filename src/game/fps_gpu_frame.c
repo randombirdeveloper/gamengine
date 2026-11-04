@@ -40,26 +40,40 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
     if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->decal_pipeline)) {
         status = begin_pass(view, target, false, true, false, view->decal_pipeline);
         if (status == ENGINE_RESULT_OK) {
-            DecalPassContext decal_ctx = {
-                view->device, &view->commands, view->decal_pipeline,
-                view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
-                view->albedos[FPS_GPU_CUBE_SLOT], view->sampler, view->view_projection,
-                view->meshes[FPS_GPU_CUBE_SLOT].index_count, view->impact_pool.normal_offset
-            };
-            status = decal_pass_record(&decal_ctx, &view->impact_pool);
+            size_t decal_count = SIZE_ZERO;
+            status = fps_impact_pool_extract_instances(
+                &view->impact_pool, view->decal_instances, FPS_DECAL_DEFAULT_CAPACITY, &decal_count);
+            if (status == ENGINE_RESULT_OK) {
+                DecalPassContext decal_ctx = {
+                    view->device, &view->commands, view->decal_pipeline,
+                    view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
+                    view->albedos[FPS_GPU_CUBE_SLOT], view->sampler, view->view_projection,
+                    view->meshes[FPS_GPU_CUBE_SLOT].index_count, view->impact_pool.normal_offset
+                };
+                status = decal_pass_record(&decal_ctx, view->decal_instances, decal_count);
+            }
         }
         if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
     }
     if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->effect_pipeline)) {
         status = begin_pass(view, target, false, true, false, view->effect_pipeline);
         if (status == ENGINE_RESULT_OK) {
-            TracerPassContext tracer_ctx = {
-                view->device, &view->commands, view->effect_pipeline,
-                view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
-                view->albedos[FPS_GPU_CUBE_SLOT], view->sampler, view->view_projection,
-                view->meshes[FPS_GPU_CUBE_SLOT].index_count
+            TracerPassInstances pass_instances = {0};
+            FpsMuzzleEffectsExtractParam extract_param = {
+                view->tracer_instances, FPS_EFFECTS_MAX_TRACERS,
+                view->flash_instances, FPS_EFFECTS_MAX_FLASHES,
+                view->particle_instances, FPS_EFFECTS_MAX_PARTICLES
             };
-            status = tracer_pass_record(&tracer_ctx, &view->effects);
+            status = fps_muzzle_effects_extract_instances(&view->effects, &pass_instances, &extract_param);
+            if (status == ENGINE_RESULT_OK) {
+                TracerPassContext tracer_ctx = {
+                    view->device, &view->commands, view->effect_pipeline,
+                    view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
+                    view->albedos[FPS_GPU_CUBE_SLOT], view->sampler, view->view_projection,
+                    view->meshes[FPS_GPU_CUBE_SLOT].index_count
+                };
+                status = tracer_pass_record(&tracer_ctx, &pass_instances);
+            }
         }
         if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
     }

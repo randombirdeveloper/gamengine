@@ -32,5 +32,20 @@
 #define FPS_EFFECTS_SPEED_MAX (1000.0f)
 #define FPS_EFFECTS_TIME_MIN (0.001f)
 #define FPS_EFFECTS_TIME_MAX (10.0f)
+#define FPS_EFFECTS_THICKNESS_MIN (0.001f)
+#define FPS_EFFECTS_THICKNESS_MAX (1.0f)
+#define FPS_EFFECTS_SCALE_MIN (0.01f)
+#define FPS_EFFECTS_SCALE_MAX (10.0f)
+#define FPS_EFFECTS_GRAVITY_MIN (0.0f)
+#define FPS_EFFECTS_GRAVITY_MAX (100.0f)
+
+#define FPS_EFFECTS_KEY_TRACER_SPEED "fps.effects.tracer_speed"
+#define FPS_EFFECTS_KEY_TRACER_LIFETIME "fps.effects.tracer_lifetime"
+#define FPS_EFFECTS_KEY_TRACER_THICKNESS "fps.effects.tracer_thickness"
+#define FPS_EFFECTS_KEY_FLASH_DURATION "fps.effects.flash_duration"
+#define FPS_EFFECTS_KEY_FLASH_SCALE "fps.effects.flash_scale"
+#define FPS_EFFECTS_KEY_PARTICLE_LIFETIME "fps.effects.particle_lifetime"
+#define FPS_EFFECTS_KEY_PARTICLE_GRAVITY "fps.effects.particle_gravity"
+#define FPS_EFFECTS_SCHEMA_COUNT 7U
 
 #endif

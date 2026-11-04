@@ -1,7 +1,6 @@
 #include "renderer/passes_3d/tracer_pass.h"
 #include <math.h>
 #include "core/core_defs.h"
-#include "game/fps_gpu_view_types.h"
 #include "math/scalar_ops.h"
 #include "renderer/passes_3d/passes_3d_defs.h"
 #include "renderer/rhi/rhi_uniforms.h"
@@ -57,7 +56,7 @@ static Mat4 make_billboard_cube(Vec3 center, float size)
 static EngineResult draw_element(
     const TracerPassContext *ctx, Mat4 model, Vec4 tint)
 {
-    FpsGpuObjectUniforms uniforms = {0};
+    GpuObjectUniforms3D uniforms = {0};
     uniforms.view_projection = ctx->view_projection;
     uniforms.model = model;
     uniforms.tint = tint;
@@ -68,12 +67,15 @@ static EngineResult draw_element(
     return status;
 }
 
-EngineResult tracer_pass_record(const TracerPassContext *context, const FpsMuzzleEffects *effects)
+EngineResult tracer_pass_record(const TracerPassContext *context, const TracerPassInstances *instances)
 {
-    if (context == NULL || context->commands == NULL || effects == NULL ||
+    if (context == NULL || context->commands == NULL || instances == NULL ||
         !rhi_pipeline_handle_is_valid(context->pipeline) || !rhi_buffer_handle_is_valid(context->vertex_buffer) ||
         !rhi_buffer_handle_is_valid(context->index_buffer) || context->index_count == U32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (instances->tracer_count == SIZE_ZERO && instances->flash_count == SIZE_ZERO && instances->particle_count == SIZE_ZERO) {
+        return ENGINE_RESULT_OK;
     }
     EngineResult status = rhi_cmd_bind_pipeline(context->commands, context->pipeline);
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_texture(context->commands, U32_ZERO, context->albedo); }
@@ -85,28 +87,22 @@ EngineResult tracer_pass_record(const TracerPassContext *context, const FpsMuzzl
         status = rhi_cmd_bind_index_buffer(context->commands, context->index_buffer, SIZE_ZERO, RHI_INDEX_32BIT);
     }
     if (status != ENGINE_RESULT_OK) { return status; }
-    for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_TRACERS; i += U32_ONE) {
-        const FpsTracer *t = &effects->tracers[i];
-        if (!t->is_active) { continue; }
+    for (size_t i = SIZE_ZERO; i < instances->tracer_count; i += SIZE_ONE) {
+        const TracerLineInstance *t = &instances->tracers[i];
         Mat4 model = make_oriented_box(t->origin, t->end_point, t->thickness);
-        float alpha = PASSES_3D_FLOAT_ONE - (t->lifetime / t->max_lifetime);
-        status = draw_element(context, model, unpack_color(t->color, alpha));
+        status = draw_element(context, model, unpack_color(t->color, t->alpha));
         if (status != ENGINE_RESULT_OK) { return status; }
     }
-    for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_FLASHES; i += U32_ONE) {
-        const FpsMuzzleFlash *f = &effects->flashes[i];
-        if (!f->is_active) { continue; }
-        float factor = PASSES_3D_FLOAT_ONE - (f->lifetime / f->max_lifetime);
-        Mat4 model = make_billboard_cube(f->position, f->scale * factor);
-        status = draw_element(context, model, unpack_color(f->color, factor));
+    for (size_t i = SIZE_ZERO; i < instances->flash_count; i += SIZE_ONE) {
+        const BillboardCubeInstance *f = &instances->flashes[i];
+        Mat4 model = make_billboard_cube(f->position, f->size);
+        status = draw_element(context, model, unpack_color(f->color, f->alpha));
         if (status != ENGINE_RESULT_OK) { return status; }
     }
-    for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_PARTICLES; i += U32_ONE) {
-        const FpsImpactParticle *p = &effects->particles[i];
-        if (!p->is_active) { continue; }
-        float factor = PASSES_3D_FLOAT_ONE - (p->lifetime / p->max_lifetime);
-        Mat4 model = make_billboard_cube(p->position, p->scale * factor);
-        status = draw_element(context, model, unpack_color(p->color, factor));
+    for (size_t i = SIZE_ZERO; i < instances->particle_count; i += SIZE_ONE) {
+        const BillboardCubeInstance *p = &instances->particles[i];
+        Mat4 model = make_billboard_cube(p->position, p->size);
+        status = draw_element(context, model, unpack_color(p->color, p->alpha));
         if (status != ENGINE_RESULT_OK) { return status; }
     }
     return ENGINE_RESULT_OK;

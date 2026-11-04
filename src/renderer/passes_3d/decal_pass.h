@@ -1,13 +1,25 @@
 #ifndef RENDERER_PASSES_3D_DECAL_PASS_H
 #define RENDERER_PASSES_3D_DECAL_PASS_H
 
+#include <stddef.h>
+#include <stdint.h>
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
-#include "game/fps_impact_pool.h"
 #include "math/mat4.h"
+#include "math/vec3.h"
 #include "renderer/passes_3d/decal_pass_defs.h"
 #include "renderer/rhi/rhi_cmd_list.h"
 #include "renderer/rhi/rhi_device.h"
+
+typedef struct DecalPassInstance {
+    Vec3 world_position;
+    Vec3 world_normal;
+    Vec3 tangent;
+    Vec3 bitangent;
+    float size;
+    float alpha;
+    uint32_t color;
+} DecalPassInstance;
 
 typedef struct DecalPassContext {
     RhiDevice *device;
@@ -23,6 +35,8 @@ typedef struct DecalPassContext {
 } DecalPassContext;
 
 ENGINE_NODISCARD EngineResult decal_pass_record(
-    const DecalPassContext *context, const FpsImpactPool *pool);
+    const DecalPassContext *context,
+    const DecalPassInstance *instances,
+    size_t instance_count);
 
 #endif

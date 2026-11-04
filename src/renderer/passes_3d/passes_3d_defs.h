@@ -120,4 +120,10 @@ typedef struct DebugVertex3D {
     Vec4 color;
 } DebugVertex3D;
 
+typedef struct GpuObjectUniforms3D {
+    Mat4 view_projection;
+    Mat4 model;
+    Vec4 tint;
+} GpuObjectUniforms3D;
+
 #endif

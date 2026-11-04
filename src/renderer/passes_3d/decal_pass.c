@@ -1,7 +1,6 @@
 #include "renderer/passes_3d/decal_pass.h"
 #include <math.h>
 #include "core/core_defs.h"
-#include "game/fps_gpu_view_types.h"
 #include "renderer/passes_3d/passes_3d_defs.h"
 #include "renderer/rhi/rhi_uniforms.h"
 
@@ -17,7 +16,7 @@ static Mat4 make_decal_box(Vec3 center, Vec3 tangent, Vec3 bitangent, Vec3 norma
 {
     Vec3 x_axis = vec3_scale(tangent, size);
     Vec3 y_axis = vec3_scale(bitangent, size);
-    Vec3 z_axis = vec3_scale(normal, FPS_DECAL_THICKNESS);
+    Vec3 z_axis = vec3_scale(normal, DECAL_PASS_THICKNESS);
     Mat4 m = mat4_identity();
     m.m[MAT4_IDX_0] = x_axis.x;
     m.m[MAT4_IDX_1] = x_axis.y;
@@ -36,7 +35,7 @@ static Mat4 make_decal_box(Vec3 center, Vec3 tangent, Vec3 bitangent, Vec3 norma
 
 static EngineResult draw_element(const DecalPassContext *ctx, Mat4 model, Vec4 tint)
 {
-    FpsGpuObjectUniforms uniforms = {0};
+    GpuObjectUniforms3D uniforms = {0};
     uniforms.view_projection = ctx->view_projection;
     uniforms.model = model;
     uniforms.tint = tint;
@@ -47,14 +46,17 @@ static EngineResult draw_element(const DecalPassContext *ctx, Mat4 model, Vec4 t
     return status;
 }
 
-EngineResult decal_pass_record(const DecalPassContext *context, const FpsImpactPool *pool)
+EngineResult decal_pass_record(
+    const DecalPassContext *context,
+    const DecalPassInstance *instances,
+    size_t instance_count)
 {
-    if (context == NULL || context->commands == NULL || pool == NULL ||
+    if (context == NULL || context->commands == NULL || (instances == NULL && instance_count > SIZE_ZERO) ||
         !rhi_pipeline_handle_is_valid(context->pipeline) || !rhi_buffer_handle_is_valid(context->vertex_buffer) ||
         !rhi_buffer_handle_is_valid(context->index_buffer) || context->index_count == U32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (pool->active_count == SIZE_ZERO) {
+    if (instance_count == SIZE_ZERO || instances == NULL) {
         return ENGINE_RESULT_OK;
     }
     EngineResult status = rhi_cmd_bind_pipeline(context->commands, context->pipeline);
@@ -67,9 +69,9 @@ EngineResult decal_pass_record(const DecalPassContext *context, const FpsImpactP
         status = rhi_cmd_bind_index_buffer(context->commands, context->index_buffer, SIZE_ZERO, RHI_INDEX_32BIT);
     }
     if (status != ENGINE_RESULT_OK) { return status; }
-    for (size_t i = SIZE_ZERO; i < pool->capacity; i += SIZE_ONE) {
-        const FpsDecalEntry *entry = &pool->entries[i];
-        if (!entry->is_active || entry->alpha < DECAL_PASS_MIN_ALPHA) { continue; }
+    for (size_t i = SIZE_ZERO; i < instance_count; i += SIZE_ONE) {
+        const DecalPassInstance *entry = &instances[i];
+        if (entry->alpha < DECAL_PASS_MIN_ALPHA) { continue; }
         Vec3 draw_pos = vec3_add(entry->world_position, vec3_scale(entry->world_normal, context->normal_offset));
         Mat4 model = make_decal_box(draw_pos, entry->tangent, entry->bitangent, entry->world_normal, entry->size);
         status = draw_element(context, model, unpack_color(entry->color, entry->alpha));

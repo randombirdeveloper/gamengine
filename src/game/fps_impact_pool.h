@@ -12,6 +12,7 @@
 #include "math/mat4.h"
 #include "math/vec3.h"
 #include "memory/allocator.h"
+#include "renderer/passes_3d/decal_pass.h"
 #include "vfs/vfs_context.h"
 
 typedef struct FpsDecalConfig {
@@ -70,5 +71,11 @@ ENGINE_NODISCARD EngineResult fps_impact_pool_update(
 
 ENGINE_NODISCARD EngineResult fps_impact_pool_purge_receiver(
     FpsImpactPool *pool, FpsObjectRef receiver);
+
+ENGINE_NODISCARD EngineResult fps_impact_pool_extract_instances(
+    const FpsImpactPool *pool,
+    DecalPassInstance *out_instances,
+    size_t capacity,
+    size_t *out_count);
 
 #endif

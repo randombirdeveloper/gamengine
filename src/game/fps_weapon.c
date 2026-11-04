@@ -25,7 +25,6 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
     engine_result_ignore(fps_recoil_init(&initialized.recoil));
     engine_result_ignore(fps_melee_init(&initialized.melee));
     engine_result_ignore(fps_viewmodel_anim_init(&initialized.vm_anim));
-    engine_result_ignore(fps_magazine_pool_init(&initialized.dropped_magazines));
     *inventory = initialized;
     return ENGINE_RESULT_OK;
 }
@@ -149,7 +148,6 @@ EngineResult fps_weapon_update(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     engine_result_ignore(fps_viewmodel_anim_update(&inventory->vm_anim, delta_time));
-    engine_result_ignore(fps_magazine_pool_update(&inventory->dropped_magazines, delta_time, NULL));
     const FpsWeaponProfile *profile = &inventory->settings.weapons[inventory->active_slot];
     engine_result_ignore(fps_recoil_update(&inventory->recoil, profile, delta_time));
     inventory->recoil_kick = inventory->recoil.pitch_degrees;
@@ -167,11 +165,6 @@ EngineResult fps_weapon_update(
                 &slot->current_mag, &slot->reserve_ammo, max_mag, &reload_audio, &spawn_dropped_mag));
             slot->is_reloading = slot->reload.is_reloading;
             slot->reload_timer = slot->reload.stage_duration;
-            if (spawn_dropped_mag) {
-                Vec3 spawn_pos = vec3_create(FPS_F32_ZERO, FPS_MAGAZINE_FLOOR_Y + FPS_F32_ONE, FPS_F32_ZERO);
-                Vec3 vel = vec3_create(FPS_F32_ZERO, -FPS_MAGAZINE_EJECT_SPEED, FPS_F32_ZERO);
-                engine_result_ignore(fps_magazine_pool_spawn(&inventory->dropped_magazines, idx, spawn_pos, vel));
-            }
         }
     }
     return ENGINE_RESULT_OK;

@@ -7,6 +7,7 @@
 #define TEST_FPS_IMPACT_CASE_RECYCLING "deterministic_recycling"
 #define TEST_FPS_IMPACT_CASE_LIFETIME "lifetime_and_fade"
 #define TEST_FPS_IMPACT_CASE_PURGE "purge_receiver"
+#define TEST_FPS_IMPACT_CASE_EXTRACT "extract_instances"
 #define TEST_FPS_IMPACT_CASE_OOM "oom_sweep"
 
 #define TEST_FPS_IMPACT_POOL_CAPACITY 4U

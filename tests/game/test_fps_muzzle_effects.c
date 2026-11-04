@@ -8,6 +8,7 @@
 #include "game/fps_muzzle_effects_defs.h"
 #include "game/fps_surface_query.h"
 #include "game/fps_weapon_defs.h"
+#include "game/test_fps_gpu_fixture.h"
 #include "game/test_fps_muzzle_effects_defs.h"
 
 static void test_shot(TestCaseContext *ctx)
@@ -136,6 +137,56 @@ static void test_session(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, effects.active_particle_count, FPS_EFFECTS_PARTICLES_PER_IMPACT);
 }
 
+static void test_config_load(TestCaseContext *ctx)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(ctx, test_fps_gpu_fixture_init(&fixture, ctx->allocator));
+    StringView cfg_content = string_view_from_cstr(TEST_FPS_EFFECTS_CONFIG_SAMPLE);
+    TEST_CHECK_OK(ctx, vfs_context_write_atomic(&fixture.vfs, string_view_from_cstr(FPS_EFFECTS_CONFIG_URI),
+        (ByteSpan){(const uint8_t *)cfg_content.bytes, cfg_content.length_bytes}));
+
+    FpsMuzzleEffectsConfig cfg = {0};
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_config_load(ctx->allocator, &fixture.vfs, &cfg));
+    TEST_CHECK_FLOAT_NEAR(ctx, cfg.tracer_speed, 200.0f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, cfg.tracer_lifetime, 0.2f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, cfg.tracer_thickness, 0.03f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, cfg.flash_duration, 0.05f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, cfg.flash_scale, 0.15f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, cfg.particle_lifetime, 0.4f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, cfg.particle_gravity, 9.8f, MATH_EPSILON_F32);
+
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
+
+static void test_extract(TestCaseContext *ctx)
+{
+    FpsMuzzleEffects effects = {0};
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_init(&effects, NULL));
+    FpsFeedbackEvent event = {0};
+    event.sequence = TEST_FPS_EFFECTS_SEQ_ONE;
+    event.session = TEST_FPS_EFFECTS_SESSION_ONE;
+    event.shot_id = TEST_FPS_EFFECTS_SHOT_ID_A;
+    event.kind = FPS_FEEDBACK_SHOT;
+    event.weapon = FPS_WEAPON_AK47;
+    event.origin = vec3_create(TEST_FPS_EFFECTS_ORIGIN_X, TEST_FPS_EFFECTS_ORIGIN_Y, TEST_FPS_EFFECTS_ORIGIN_Z);
+    event.position = vec3_create(TEST_FPS_EFFECTS_ORIGIN_X, TEST_FPS_EFFECTS_ORIGIN_Y, TEST_FPS_EFFECTS_END_Z);
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_consume_event(&effects, &event));
+
+    TracerLineInstance tracers[U32_TWO];
+    BillboardCubeInstance flashes[U32_TWO];
+    BillboardCubeInstance particles[U32_TWO];
+    TracerPassInstances insts = {0};
+    FpsMuzzleEffectsExtractParam param = {
+        tracers, U32_TWO,
+        flashes, U32_TWO,
+        particles, U32_TWO
+    };
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_extract_instances(&effects, &insts, &param));
+    TEST_CHECK_U64_EQ(ctx, (uint64_t)insts.tracer_count, (uint64_t)U32_ONE);
+    TEST_CHECK_U64_EQ(ctx, (uint64_t)insts.flash_count, (uint64_t)U32_ONE);
+    TEST_CHECK_U64_EQ(ctx, (uint64_t)insts.particle_count, (uint64_t)U32_ZERO);
+}
+
 static void test_invalid(TestCaseContext *ctx)
 {
     FpsMuzzleEffects effects = {0};
@@ -145,6 +196,7 @@ static void test_invalid(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_consume_event(&effects, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_update(NULL, FPS_F32_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_config_load(NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_muzzle_effects_extract_instances(NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 void test_fps_muzzle_effects_register_suite(TestRunner *runner)
@@ -156,6 +208,8 @@ void test_fps_muzzle_effects_register_suite(TestRunner *runner)
         {TEST_FPS_MUZZLE_CASE_OVERFLOW, test_overflow},
         {TEST_FPS_MUZZLE_CASE_UPDATE, test_update},
         {TEST_FPS_MUZZLE_CASE_SESSION, test_session},
+        {TEST_FPS_MUZZLE_CASE_CONFIG, test_config_load},
+        {TEST_FPS_MUZZLE_CASE_EXTRACT, test_extract},
         {TEST_FPS_MUZZLE_CASE_INVALID, test_invalid}
     };
     TestSuiteDesc suite = {TEST_FPS_MUZZLE_EFFECTS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};

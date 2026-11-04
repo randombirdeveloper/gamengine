@@ -9,6 +9,7 @@
 #include "game/fps_muzzle_effects_defs.h"
 #include "math/vec3.h"
 #include "memory/allocator.h"
+#include "renderer/passes_3d/tracer_pass.h"
 #include "vfs/vfs_context.h"
 
 typedef struct FpsTracer {
@@ -87,5 +88,19 @@ ENGINE_NODISCARD EngineResult fps_muzzle_effects_config_load(
     Allocator *allocator,
     VfsContext *vfs,
     FpsMuzzleEffectsConfig *out_config);
+
+typedef struct FpsMuzzleEffectsExtractParam {
+    TracerLineInstance *tracers;
+    size_t tracer_capacity;
+    BillboardCubeInstance *flashes;
+    size_t flash_capacity;
+    BillboardCubeInstance *particles;
+    size_t particle_capacity;
+} FpsMuzzleEffectsExtractParam;
+
+ENGINE_NODISCARD EngineResult fps_muzzle_effects_extract_instances(
+    const FpsMuzzleEffects *effects,
+    TracerPassInstances *out_instances,
+    const FpsMuzzleEffectsExtractParam *param);
 
 #endif

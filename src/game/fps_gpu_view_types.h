@@ -7,9 +7,13 @@
 #include "game/fps_hud_model.h"
 #include "game/fps_hud_texts.h"
 #include "game/fps_impact_pool.h"
+#include "game/fps_magazine_props.h"
 #include "game/fps_muzzle_effects.h"
+#include "renderer/passes_3d/decal_pass.h"
 #include "renderer/passes_3d/mesh_gpu.h"
+#include "renderer/passes_3d/passes_3d_defs.h"
 #include "renderer/passes_3d/skinned_mesh_pass_defs.h"
+#include "renderer/passes_3d/tracer_pass.h"
 #include "math/mat4.h"
 
 typedef struct AssetFontAtlas AssetFontAtlas;
@@ -44,7 +48,12 @@ struct FpsGpuView {
     bool has_zombie_skinned;
     FpsMuzzleEffects effects;
     FpsImpactPool impact_pool;
+    FpsMagazinePool magazine_pool;
     FpsHudModel hud_model;
+    DecalPassInstance decal_instances[FPS_DECAL_DEFAULT_CAPACITY];
+    TracerLineInstance tracer_instances[FPS_EFFECTS_MAX_TRACERS];
+    BillboardCubeInstance flash_instances[FPS_EFFECTS_MAX_FLASHES];
+    BillboardCubeInstance particle_instances[FPS_EFFECTS_MAX_PARTICLES];
     uint32_t *hud_pixels;
     uint32_t width;
     uint32_t height;
@@ -55,10 +64,6 @@ struct FpsGpuView {
     const FpsHudTexts *hud_texts;
 };
 
-typedef struct FpsGpuObjectUniforms {
-    Mat4 view_projection;
-    Mat4 model;
-    Vec4 tint;
-} FpsGpuObjectUniforms;
+typedef GpuObjectUniforms3D FpsGpuObjectUniforms;
 
 #endif
