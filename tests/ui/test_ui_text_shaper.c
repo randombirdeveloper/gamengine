@@ -81,13 +81,15 @@ static void test_ui_text_shaper_wrapping_and_alignment(TestCaseContext *ctx)
 
     StringView text_wrap = string_view_from_parts("ABC DEF", 7U);
     TEST_CHECK_OK(ctx, ui_text_shaper_shape(tracked, &font, text_wrap, TEST_WRAP_MAX_W, UI_TEXT_ALIGN_CENTER, color, &shaped));
-    TEST_CHECK_U32_EQ(ctx, shaped.line_count, 3U);
+    TEST_CHECK_U32_EQ(ctx, shaped.line_count, 2U);
 
     float mw = UI_FLOAT_ZERO;
     float mh = UI_FLOAT_ZERO;
     TEST_CHECK_OK(ctx, ui_text_shaper_measure(&font, text_wrap, TEST_WRAP_MAX_W, &mw, &mh));
     TEST_CHECK_TRUE(ctx, mw > UI_FLOAT_ZERO);
-    TEST_CHECK_FLOAT_NEAR(ctx, mh, TEST_FONT_SIZE * 3.0f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, mh, TEST_FONT_SIZE * 2.0f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, shaped.bounds_width, mw, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, shaped.bounds_height, mh, MATH_EPSILON_F32);
 
     TEST_CHECK_OK(ctx, ui_text_shaper_free(tracked, &shaped));
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
@@ -98,9 +100,40 @@ static void test_ui_text_shaper_wrapping_and_alignment(TestCaseContext *ctx)
                       ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_ui_text_shaper_buffer_and_long_tokens(TestCaseContext *ctx)
+{
+    AssetFontAtlas font = {0};
+    GlyphMetric metrics[TEST_GLYPH_COUNT];
+    init_mock_font(&font, metrics);
+
+    Vec4 color = vec4_create(UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE);
+    UiTextQuad quads[16];
+    memset(quads, 0, sizeof(quads));
+    UiShapedText shaped = {0};
+
+    StringView long_token = string_view_from_parts("ABCDEF", 6U);
+    TEST_CHECK_OK(ctx, ui_text_shaper_shape_into_buffer(
+        &font, long_token, TEST_LONG_TOKEN_MAX_W, UI_TEXT_ALIGN_LEFT, color, quads, 16U, &shaped));
+    TEST_CHECK_U32_EQ(ctx, shaped.quad_count, 6U);
+    TEST_CHECK_U32_EQ(ctx, shaped.line_count, 3U);
+
+    StringView empty_text = string_view_from_parts("", 0U);
+    TEST_CHECK_OK(ctx, ui_text_shaper_shape_into_buffer(
+        &font, empty_text, UI_FLOAT_ZERO, UI_TEXT_ALIGN_LEFT, color, quads, 16U, &shaped));
+    TEST_CHECK_U32_EQ(ctx, shaped.quad_count, 0U);
+
+    TEST_CHECK_RESULT(ctx, ui_text_shaper_shape_into_buffer(
+        NULL, long_token, UI_FLOAT_ZERO, UI_TEXT_ALIGN_LEFT, color, quads, 16U, &shaped),
+        ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, ui_text_shaper_shape_into_buffer(
+        &font, long_token, UI_FLOAT_ZERO, UI_TEXT_ALIGN_LEFT, color, quads, 16U, NULL),
+        ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
 static const TestCaseDesc UI_SHAPER_CASES[] = {
     { TEST_UI_SHAPER_CASE_NOMINAL, test_ui_text_shaper_nominal_and_turkish },
-    { TEST_UI_SHAPER_CASE_WRAPPING, test_ui_text_shaper_wrapping_and_alignment }
+    { TEST_UI_SHAPER_CASE_WRAPPING, test_ui_text_shaper_wrapping_and_alignment },
+    { TEST_UI_SHAPER_CASE_BUFFER, test_ui_text_shaper_buffer_and_long_tokens }
 };
 
 void test_ui_text_shaper_register_suite(TestRunner *runner)

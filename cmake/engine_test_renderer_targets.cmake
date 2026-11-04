@@ -120,6 +120,9 @@ target_sources(engine_test_runner PRIVATE
     tests/integration/test_headless_rhi_render_graph_defs.h
     tests/integration/test_headless_rhi_render_graph.h
     tests/integration/test_headless_rhi_render_graph.c
+    tests/ui/test_ui_font_cache_defs.h
+    tests/ui/test_ui_font_cache.h
+    tests/ui/test_ui_font_cache.c
     tests/ui/test_ui_text_shaper_defs.h
     tests/ui/test_ui_text_shaper.h
     tests/ui/test_ui_text_shaper.c

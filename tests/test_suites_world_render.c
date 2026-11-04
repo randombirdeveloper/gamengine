@@ -112,6 +112,7 @@
 #include "scene/test_scene_serializer.h"
 #include "ui/test_ui_layout.h"
 #include "ui/test_ui_render_pass.h"
+#include "ui/test_ui_font_cache.h"
 #include "ui/test_ui_text_shaper.h"
 #include "ui/test_ui_widget_tree.h"
 
@@ -232,6 +233,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_solver_3d_register_suite(runner);
     test_world_3d_register_suite(runner);
 
+    test_ui_font_cache_register_suite(runner);
     test_ui_text_shaper_register_suite(runner);
     test_ui_layout_register_suite(runner);
     test_ui_widget_tree_register_suite(runner);

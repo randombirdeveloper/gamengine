@@ -165,6 +165,9 @@ target_link_libraries(engine_passes_2d
 
 add_library(engine_ui STATIC
     src/ui/ui_defs.h
+    src/ui/ui_font_cache_defs.h
+    src/ui/ui_font_cache.h
+    src/ui/ui_font_cache.c
     src/ui/ui_text_shaper.h
     src/ui/ui_text_shaper.c
     src/ui/ui_layout.h

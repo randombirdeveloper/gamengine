@@ -32,6 +32,7 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U24 | Dogrulandi | `1715f7d`: El temas animasyonu ve kapi acma hatti (two_bone_ik, fps_hand_interaction), omuz-dirsek-bilek 2-bone IK cozucusu, REACHING->GRASPING->MOVING_LEAF->RELEASING ve LOCKED_JIGGLE asamasi, oyuncu-tarafi acilma yonu secimi, duvar/uzaklik engeli ve odak/olum iptali; 354 test suite / 920 vaka gecti. |
 | U25 | Dogrulandi | Ic bosluklu/rafli hastane buzdolabi govde ve menteseli kapak varliklari (hospital_fridge.mesh3d/.tex, hospital_fridge_door.mesh3d/.tex), ayrik govde ve donen kapak raycast/collision yuzeyleri, el temasli acma/kapama, coklu bagimsiz buzdolabi instance destegi ve kapak decal takibi; 354 test suite / 922 vaka gecti. |
 | U26 | Dogrulandi | Sedyeye yatma ve guvenli kalkis hatti (fps_gurney_interaction), model uzayi entry/lying/exit soketleri, yaw/pitch bakis acisi sinirlari, STANDING->APPROACH->LOWERING->LYING->RISING durum makinesi, cift cikis soketi collision ve engel denetimi (exit blocked uyarisi), olum/restart aninda guvenli reset ve viewmodel_lower_weight hatti; 355 test suite / 927 vaka gecti. |
+| U27 | Dogrulandi | Noto Sans Regular ve Bold font cook hatti (cook_fps_fonts.py, noto_sans_regular.fnt, noto_sans_bold.fnt), SIL OFL lisansi ve provenance manifesti, font atlas loader NaN/UV/tekillik denetimleri, kelime siniri kirmali ve caller-owned buffer destekli metin bicimlendirici (ui_text_shaper), nesil kontrollu hizli font cache (ui_font_cache); 356 test suite / 932 vaka gecti. |
 
 ## Başlangıç gözlemleri
 

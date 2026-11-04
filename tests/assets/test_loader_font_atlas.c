@@ -98,9 +98,58 @@ static void test_loader_font_atlas_corrupt_and_guards(TestCaseContext *ctx)
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 
+static void test_loader_font_atlas_validation(TestCaseContext *ctx)
+{
+    TrackingAllocator tracker = {0};
+    Allocator *tracked = NULL;
+    TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &tracked));
+
+    size_t glyph_bytes = (size_t)TEST_FONT_GLYPH_COUNT * sizeof(GlyphMetric);
+    size_t total_bytes = FONT_HEADER_SIZE + glyph_bytes + (size_t)TEST_FONT_PIXEL_BYTES;
+
+    uint8_t buffer[256];
+    memset(buffer, (int)FONT_INDEX_ZERO, sizeof(buffer));
+
+    uint32_t magic = FONT_HEADER_MAGIC;
+    uint32_t w = TEST_FONT_ATLAS_W;
+    uint32_t h = TEST_FONT_ATLAS_H;
+    float font_size = TEST_FONT_SIZE;
+    uint32_t glyph_count = TEST_FONT_GLYPH_COUNT;
+
+    memcpy(&buffer[FONT_OFFSET_MAGIC], &magic, sizeof(uint32_t));
+    memcpy(&buffer[FONT_OFFSET_WIDTH], &w, sizeof(uint32_t));
+    memcpy(&buffer[FONT_OFFSET_HEIGHT], &h, sizeof(uint32_t));
+    memcpy(&buffer[FONT_OFFSET_SIZE], &font_size, sizeof(float));
+    memcpy(&buffer[FONT_OFFSET_COUNT], &glyph_count, sizeof(uint32_t));
+
+    GlyphMetric glyph_dup1 = {0};
+    glyph_dup1.codepoint = TEST_GLYPH_A_CODE;
+    GlyphMetric glyph_dup2 = {0};
+    glyph_dup2.codepoint = TEST_GLYPH_A_CODE;
+
+    memcpy(&buffer[FONT_HEADER_SIZE], &glyph_dup1, sizeof(GlyphMetric));
+    memcpy(&buffer[FONT_HEADER_SIZE + sizeof(GlyphMetric)], &glyph_dup2, sizeof(GlyphMetric));
+
+    void *dummy = NULL;
+    TEST_CHECK_RESULT(ctx, loader_font_atlas_load(tracked, buffer, total_bytes, &dummy), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+
+    glyph_dup2.codepoint = TEST_GLYPH_B_CODE;
+    glyph_dup2.uv_max_x = 2.0f;
+    memcpy(&buffer[FONT_HEADER_SIZE + sizeof(GlyphMetric)], &glyph_dup2, sizeof(GlyphMetric));
+    TEST_CHECK_RESULT(ctx, loader_font_atlas_load(tracked, buffer, total_bytes, &dummy), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+
+    glyph_dup2.uv_max_x = 0.5f;
+    glyph_dup2.width = -1.0f;
+    memcpy(&buffer[FONT_HEADER_SIZE + sizeof(GlyphMetric)], &glyph_dup2, sizeof(GlyphMetric));
+    TEST_CHECK_RESULT(ctx, loader_font_atlas_load(tracked, buffer, total_bytes, &dummy), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+
+    TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
+}
+
 static const TestCaseDesc LOADER_FONT_CASES[] = {
     { TEST_LOADER_FONT_CASE_NOMINAL, test_loader_font_atlas_nominal_and_leak },
-    { TEST_LOADER_FONT_CASE_GUARDS, test_loader_font_atlas_corrupt_and_guards }
+    { TEST_LOADER_FONT_CASE_GUARDS, test_loader_font_atlas_corrupt_and_guards },
+    { TEST_LOADER_FONT_CASE_VALIDATION, test_loader_font_atlas_validation }
 };
 
 void test_loader_font_atlas_register_suite(TestRunner *runner)

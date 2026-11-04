@@ -150,3 +150,11 @@ uri = "@assets://models/hospital_fridge_door.mesh3d"
 [asset.fps_fridge_door_albedo]
 type = "texture"
 uri = "@assets://models/hospital_fridge_door.tex"
+
+[asset.font_noto_sans_regular]
+type = "font_atlas"
+uri = "@assets://fonts/noto_sans_regular.fnt"
+
+[asset.font_noto_sans_bold]
+type = "font_atlas"
+uri = "@assets://fonts/noto_sans_bold.fnt"

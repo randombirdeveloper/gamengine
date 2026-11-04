@@ -31,6 +31,16 @@ ENGINE_NODISCARD EngineResult ui_text_shaper_shape(
     Vec4 color,
     UiShapedText *out_shaped);
 
+ENGINE_NODISCARD EngineResult ui_text_shaper_shape_into_buffer(
+    const AssetFontAtlas *font,
+    StringView text,
+    float max_width,
+    UiTextAlign align,
+    Vec4 color,
+    UiTextQuad *out_quads,
+    uint32_t capacity_quads,
+    UiShapedText *out_shaped);
+
 EngineResult ui_text_shaper_free(
     Allocator *allocator,
     UiShapedText *shaped);

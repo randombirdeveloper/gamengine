@@ -1,4 +1,5 @@
 #include "assets/loader_font_atlas.h"
+#include <math.h>
 #include <string.h>
 
 ENGINE_NODISCARD EngineResult loader_font_atlas_create_vtable(
@@ -53,7 +54,9 @@ ENGINE_NODISCARD EngineResult loader_font_atlas_load(
     float font_size = loader_font_read_f32(&bytes[FONT_OFFSET_SIZE]);
     uint32_t glyph_count = loader_font_read_u32(&bytes[FONT_OFFSET_COUNT]);
 
-    if (width > FONT_MAX_DIMENSION || height > FONT_MAX_DIMENSION || glyph_count > FONT_MAX_GLYPHS) {
+    if (width < FONT_MIN_DIMENSION || height < FONT_MIN_DIMENSION ||
+        width > FONT_MAX_DIMENSION || height > FONT_MAX_DIMENSION ||
+        glyph_count > FONT_MAX_GLYPHS || !isfinite(font_size) || font_size <= FONT_FLOAT_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
@@ -84,6 +87,25 @@ ENGINE_NODISCARD EngineResult loader_font_atlas_load(
         font->glyphs = (GlyphMetric *)payload;
         memcpy(font->glyphs, &bytes[FONT_HEADER_SIZE], glyphs_bytes);
         payload += glyphs_bytes;
+
+        for (uint32_t i = FONT_INDEX_ZERO; i < glyph_count; ++i) {
+            const GlyphMetric *g = &font->glyphs[i];
+            if (!isfinite(g->uv_min_x) || !isfinite(g->uv_min_y) || !isfinite(g->uv_max_x) || !isfinite(g->uv_max_y) ||
+                !isfinite(g->width) || !isfinite(g->height) || !isfinite(g->bearing_x) || !isfinite(g->bearing_y) || !isfinite(g->advance_x) ||
+                g->uv_min_x < FONT_UV_MIN || g->uv_min_y < FONT_UV_MIN ||
+                g->uv_max_x > FONT_UV_MAX || g->uv_max_y > FONT_UV_MAX ||
+                g->uv_max_x < g->uv_min_x || g->uv_max_y < g->uv_min_y ||
+                g->width < FONT_FLOAT_ZERO || g->height < FONT_FLOAT_ZERO) {
+                engine_result_ignore(allocator_free(allocator, mem, total_alloc));
+                return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+            }
+            for (uint32_t j = i + FONT_SIZE_ONE; j < glyph_count; ++j) {
+                if (font->glyphs[j].codepoint == g->codepoint) {
+                    engine_result_ignore(allocator_free(allocator, mem, total_alloc));
+                    return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+                }
+            }
+        }
     } else {
         font->glyphs = NULL;
     }

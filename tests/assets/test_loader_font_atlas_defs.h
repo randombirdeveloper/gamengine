@@ -4,6 +4,7 @@
 #define TEST_LOADER_FONT_SUITE_NAME "assets.loader_font_atlas"
 #define TEST_LOADER_FONT_CASE_NOMINAL "font_load_nominal_and_leak"
 #define TEST_LOADER_FONT_CASE_GUARDS "font_corrupt_and_guards"
+#define TEST_LOADER_FONT_CASE_VALIDATION "font_validation_checks"
 
 #define TEST_FONT_ATLAS_W (4U)
 #define TEST_FONT_ATLAS_H (4U)

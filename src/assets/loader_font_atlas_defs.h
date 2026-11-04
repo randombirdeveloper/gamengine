@@ -16,6 +16,9 @@
 
 #define FONT_MAX_GLYPHS (2048U)
 #define FONT_MAX_DIMENSION (8192U)
+#define FONT_MIN_DIMENSION (1U)
+#define FONT_UV_MIN (0.0f)
+#define FONT_UV_MAX (1.0f)
 
 #define FONT_ALIGN_DEFAULT (_Alignof(AssetFontAtlas))
 #define FONT_INDEX_ZERO (0U)
