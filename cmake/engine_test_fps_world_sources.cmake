@@ -48,6 +48,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_scene_identity_defs.h
     tests/game/test_fps_scene_identity.h
     tests/game/test_fps_scene_identity.c
+    tests/game/test_fps_scene_entity_codec_defs.h
+    tests/game/test_fps_scene_entity_codec.h
+    tests/game/test_fps_scene_entity_codec.c
     tests/game/test_fps_scene_json_defs.h
     tests/game/test_fps_scene_json.h
     tests/game/test_fps_scene_json.c

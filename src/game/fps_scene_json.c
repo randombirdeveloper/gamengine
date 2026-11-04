@@ -3,66 +3,12 @@
 #include "core/core_defs.h"
 #include "game/fps_scene_json_scanner.h"
 #include "game/fps_scene_identity.h"
+#include "game/fps_scene_entity_codec.h"
 #include "scene/scene_json_reader.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
 #include "math/transform3d.h"
 
-static uint32_t resolve_role(const char *s, size_t l)
-{
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_ROLE_DOOR)) { return FPS_INTERACTABLE_ROLE_DOOR; }
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_ROLE_FRIDGE)) { return FPS_INTERACTABLE_ROLE_FRIDGE; }
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_ROLE_GURNEY)) { return FPS_INTERACTABLE_ROLE_GURNEY; }
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_ROLE_VENDING)) { return FPS_INTERACTABLE_ROLE_VENDING; }
-    return fps_scene_json_slice_equals(s, l, FPS_JSON_STR_ROLE_TARGET) ? FPS_INTERACTABLE_ROLE_TRAINING_TARGET : FPS_INTERACTABLE_ROLE_NONE;
-}
-
-static uint32_t resolve_profile(const char *s, size_t l)
-{
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_PROF_DOOR)) { return FPS_INTERACT_PROFILE_HOSPITAL_DOOR; }
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_PROF_QUARANTINE)) { return FPS_INTERACT_PROFILE_QUARANTINE_DOOR; }
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_PROF_FRIDGE)) { return FPS_INTERACT_PROFILE_MEDICAL_FRIDGE; }
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_PROF_GURNEY)) { return FPS_INTERACT_PROFILE_HOSPITAL_GURNEY; }
-    if (fps_scene_json_slice_equals(s, l, FPS_JSON_STR_PROF_VENDING)) { return FPS_INTERACT_PROFILE_VENDING_MACHINE; }
-    return fps_scene_json_slice_equals(s, l, FPS_JSON_STR_PROF_TARGET) ? FPS_INTERACT_PROFILE_TRAINING_TARGET : FPS_INTERACT_PROFILE_NONE;
-}
-
-static uint32_t resolve_asset(const char *s, size_t l)
-{
-    if (fps_scene_json_slice_contains(s, l, FPS_JSON_STR_ASSET_DOOR)) { return FPS_INTERACT_ASSET_DOOR; }
-    if (fps_scene_json_slice_contains(s, l, FPS_JSON_STR_ASSET_GURNEY)) { return FPS_INTERACT_ASSET_GURNEY; }
-    if (fps_scene_json_slice_contains(s, l, FPS_JSON_STR_ASSET_VENDING)) { return FPS_INTERACT_ASSET_VENDING; }
-    if (fps_scene_json_slice_contains(s, l, FPS_JSON_STR_ASSET_FRIDGE)) { return FPS_INTERACT_ASSET_FRIDGE; }
-    return fps_scene_json_slice_contains(s, l, FPS_JSON_STR_ASSET_TARGET) ? FPS_INTERACT_ASSET_TARGET : FPS_INTERACT_ASSET_NONE;
-}
-
-static uint32_t default_prof(uint32_t role)
-{
-    static const uint32_t LUT[] = {
-        FPS_INTERACT_PROFILE_NONE, FPS_INTERACT_PROFILE_HOSPITAL_DOOR,
-        FPS_INTERACT_PROFILE_MEDICAL_FRIDGE, FPS_INTERACT_PROFILE_HOSPITAL_GURNEY,
-        FPS_INTERACT_PROFILE_VENDING_MACHINE, FPS_INTERACT_PROFILE_TRAINING_TARGET
-    };
-    return (role < sizeof(LUT) / sizeof(LUT[INDEX_FIRST])) ? LUT[role] : FPS_INTERACT_PROFILE_NONE;
-}
-
-static uint32_t default_asset(uint32_t role)
-{
-    static const uint32_t LUT[] = {
-        FPS_INTERACT_ASSET_NONE, FPS_INTERACT_ASSET_DOOR,
-        FPS_INTERACT_ASSET_FRIDGE, FPS_INTERACT_ASSET_GURNEY,
-        FPS_INTERACT_ASSET_VENDING, FPS_INTERACT_ASSET_TARGET
-    };
-    return (role < sizeof(LUT) / sizeof(LUT[INDEX_FIRST])) ? LUT[role] : FPS_INTERACT_ASSET_NONE;
-}
-
-static Vec3 default_dims(uint32_t role)
-{
-    if (role == FPS_INTERACTABLE_ROLE_GURNEY) { return vec3_create(FPS_GURNEY_DEFAULT_DIM_X, FPS_GURNEY_DEFAULT_DIM_Y, FPS_GURNEY_DEFAULT_DIM_Z); }
-    if (role == FPS_INTERACTABLE_ROLE_FRIDGE) { return vec3_create(FPS_FRIDGE_DEFAULT_DIM_X, FPS_FRIDGE_DEFAULT_DIM_Y, FPS_FRIDGE_DEFAULT_DIM_Z); }
-    if (role == FPS_INTERACTABLE_ROLE_TRAINING_TARGET) { return vec3_create(FPS_F32_ONE, FPS_F32_TWO, FPS_F32_ONE); }
-    return vec3_create(FPS_VENDING_DEFAULT_DIM_X, FPS_VENDING_DEFAULT_DIM_Y, FPS_VENDING_DEFAULT_DIM_Z);
-}
 
 static void update_door_in_ecs(EcsWorld *ecs, const FpsSceneComponentTypes *types, uint32_t door_idx, Vec3 pos, float yaw_deg, bool has_lock, bool locked, bool has_open, bool is_open)
 {
@@ -102,14 +48,14 @@ static EngineResult parse_explicit_block(EcsWorld *ecs, const FpsSceneComponentT
     bool has_role = fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_INTERACT_ROLE, &rs, &rl);
     bool has_prof = fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_INTERACT_PROFILE, &ps, &pl);
     bool has_asset = fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_INTERACT_ASSET, &as, &al) || fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_MESH_PATH, &as, &al);
-    uint32_t role = has_role ? resolve_role(b + rs, rl) : FPS_INTERACTABLE_ROLE_NONE;
+    uint32_t role = has_role ? fps_scene_entity_resolve_role(b + rs, rl) : FPS_INTERACTABLE_ROLE_NONE;
     if (role == FPS_INTERACTABLE_ROLE_NONE && fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_TAG, &ts, &tl) && fps_scene_json_slice_equals(b + ts, tl, FPS_JSON_STR_TAG_TARGET)) {
         role = FPS_INTERACTABLE_ROLE_TRAINING_TARGET;
     }
     if (role == FPS_INTERACTABLE_ROLE_NONE) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
-    uint32_t prof = has_prof ? resolve_profile(b + ps, pl) : default_prof(role);
+    uint32_t prof = has_prof ? fps_scene_entity_resolve_profile(b + ps, pl) : fps_scene_entity_default_profile(role);
     if (prof == FPS_INTERACT_PROFILE_NONE) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
-    uint32_t asset = has_asset ? resolve_asset(b + as, al) : default_asset(role);
+    uint32_t asset = has_asset ? fps_scene_entity_resolve_asset(b + as, al) : fps_scene_entity_default_asset(role);
     if (asset == FPS_INTERACT_ASSET_NONE) { return ENGINE_RESULT_ERR_NOT_FOUND; }
     Vec3 pos = fps_scene_json_find_v3(b, own_len, FPS_JSON_KEY_POS_X, FPS_JSON_KEY_POS_Y, FPS_JSON_KEY_POS_Z, vec3_zero());
     float yaw = fps_scene_json_find_f32(b, own_len, FPS_JSON_KEY_ROT_Y, FPS_F32_ZERO);
@@ -150,7 +96,7 @@ static EngineResult parse_explicit_block(EcsWorld *ecs, const FpsSceneComponentT
     FpsInteractableComponent ic = {
         pid, role, prof, asset, sock,
         (role == FPS_INTERACTABLE_ROLE_GURNEY) ? FPS_INTERACT_SOCKET_GURNEY_EXIT_LEFT : FPS_INTERACT_SOCKET_NONE,
-        room_idx, fps_scene_json_find_f32(b, own_len, FPS_JSON_KEY_INTERACT_REACH, FPS_INTERACT_DEFAULT_REACH), default_dims(role), is_act
+        room_idx, fps_scene_json_find_f32(b, own_len, FPS_JSON_KEY_INTERACT_REACH, FPS_INTERACT_DEFAULT_REACH), fps_scene_entity_default_bounds(role), is_act
     };
     res = ecs_world_attach(ecs, id, types->transform_type, &tf);
     if (res == ENGINE_RESULT_OK) { res = ecs_world_attach(ecs, id, types->interactable_type, &ic); }
@@ -223,7 +169,7 @@ EngineResult fps_scene_bindings_load_json(EcsWorld *ecs, const FpsSceneComponent
             EngineResult res = parse_explicit_block(ecs, types, default_hospital, b, blen, &cleared_props, &next_pid);
             if (res != ENGINE_RESULT_OK) { return res; }
         } else if (fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_TAG, &s, &l) && fps_scene_json_slice_equals(b + s, l, FPS_JSON_STR_TAG_DOOR)) {
-            if (fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_MESH_PATH, &s, &l) && resolve_asset(b + s, l) != FPS_INTERACT_ASSET_DOOR) {
+            if (fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_MESH_PATH, &s, &l) && fps_scene_entity_resolve_asset(b + s, l) != FPS_INTERACT_ASSET_DOOR) {
                 return ENGINE_RESULT_ERR_NOT_FOUND;
             }
             bool has_door_idx = fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_HINGE_DOOR_INDEX, &s, &l);

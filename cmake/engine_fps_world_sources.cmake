@@ -45,6 +45,9 @@ target_sources(engine_game PRIVATE
     src/game/fps_scene_identity_defs.h
     src/game/fps_scene_identity.h
     src/game/fps_scene_identity.c
+    src/game/fps_scene_entity_codec_defs.h
+    src/game/fps_scene_entity_codec.h
+    src/game/fps_scene_entity_codec.c
     src/game/fps_scene_json.h
     src/game/fps_scene_json.c
     src/game/fps_interaction_focus_defs.h

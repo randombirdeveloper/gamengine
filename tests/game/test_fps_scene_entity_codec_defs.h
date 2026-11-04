@@ -1,0 +1,9 @@
+#ifndef TESTS_GAME_TEST_FPS_SCENE_ENTITY_CODEC_DEFS_H
+#define TESTS_GAME_TEST_FPS_SCENE_ENTITY_CODEC_DEFS_H
+
+#define TEST_FPS_SCENE_ENTITY_CODEC_SUITE "fps_scene_entity_codec"
+#define TEST_FPS_SCENE_ENTITY_CODEC_VALUES "fps_scene_entity_codec_values"
+#define TEST_FPS_SCENE_ENTITY_CODEC_DEFAULTS "fps_scene_entity_codec_defaults"
+#define TEST_FPS_SCENE_ENTITY_CODEC_EPSILON 0.001f
+
+#endif
