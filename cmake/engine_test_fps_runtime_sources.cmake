@@ -41,6 +41,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_game_module_defs.h
     tests/game/test_fps_game_module.h
     tests/game/test_fps_game_module.c
+    tests/integration/test_fps_combined_safety_defs.h
+    tests/integration/test_fps_combined_safety.h
+    tests/integration/test_fps_combined_safety.c
     tests/test_suites_fps_runtime.h
     tests/test_suites_fps_runtime.c
 )

@@ -16,6 +16,7 @@
 #include "game/test_fps_audio.h"
 #include "game/test_fps_game.h"
 #include "game/test_fps_game_module.h"
+#include "integration/test_fps_combined_safety.h"
 
 void test_suites_fps_runtime_register(TestRunner *runner)
 {
@@ -36,4 +37,5 @@ void test_suites_fps_runtime_register(TestRunner *runner)
     test_fps_audio_register_suite(runner);
     test_fps_game_register_suite(runner);
     test_fps_game_module_register_suite(runner);
+    test_fps_combined_safety_register_suite(runner);
 }

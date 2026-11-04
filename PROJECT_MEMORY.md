@@ -33,7 +33,8 @@
 - U28: Native FPS HUD rendering with GPU font and panel batches (fps_ui_renderer, ui_render_pass, ui_widget_tree, ui_batch vert/frag shaders, mesh_pipeline_create_ui, dynamic crosshair/hit-marker/health-armor bars/weapon card/tooltip/enemy bars/victory-gameover banners, batch texture splitting and coalescing, 16k quad safety limits, eliminating 540p CPU bitmap clear/draw/upload in GPU frame loop) pass. 357 suites, 939 cases, 610116 assertions.
 - U29: Responsive FPS HUD typography, safe areas, and layout tokens (fps_hud_layout, fps_ui_theme, fps_ui.cfg, 640x360 compact/720p/1080p/1440p profiles, fixed ammo columns for mag/reserve, true noise semantics, knife melee status, and verified non-overlapping cards across all target resolutions) pass. 359 suites, 952 cases, 610317 assertions.
 - U30: Enemy health prompts, reload presentation, and FPS menu screens (fps_ui_menu, fps_hud_model, fps_ui_renderer; enemy bar trail_width and vertical overlap stacking; reload progress bar and magazine-absence warning; unavailable/locked tooltip styling; GPU font/layout Pause, Help, Game Over, and Victory menu screens; keyboard and mouse navigation/clicks; persisted preferences to @user://ui_preferences.cfg) pass.
-- U31: FPS feedback transitions, drop shadows, and accessibility (fps_ui_feedback, fps_ui_renderer; smooth tooltip fade in/out, hit/kill marker transitions, damage vignette flash, weapon slot switch fade, drop shadow text contrast, low ammo warning helper, reduced motion support, independent UI clock) pass. 360 suites, 962 cases, 610397 assertions.
+- U31: FPS feedback transitions, drop shadows, and accessibility (fps_ui_feedback, fps_ui_renderer; smooth tooltip fade in/out, hit/kill marker transitions, damage vignette flash, weapon slot switch fade, drop shadow text contrast, low ammo warning helper, reduced motion support, independent UI clock) pass.
+- U32: Combined gameplay cancellation and resource safety integration (test_fps_combined_safety; reload/knife cancellation on pause/death/slot-switch, hand door contact & gurney exit clearance verification, multi-consumer event stream drain, ring wrap invariants, single-score death guards, session restart teardown and zero memory leak verification) pass. 360 suites, 962 cases, 610397 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -67,7 +68,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 361 suites, 968 cases, 610,464 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 362 suites, 973 cases, 610,726 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.
