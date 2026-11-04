@@ -10,6 +10,11 @@ ENGINE_NODISCARD EngineResult fps_training_target_init(
     Vec3 spawn_position,
     uint32_t health);
 
+ENGINE_NODISCARD EngineResult fps_training_target_configure(
+    FpsMonster *monster,
+    uint32_t persistent_id,
+    uint32_t health);
+
 ENGINE_NODISCARD EngineResult fps_training_target_reset(
     FpsMonster *monster);
 ENGINE_NODISCARD EngineResult fps_training_target_step(FpsMonster *monster, float delta_time);

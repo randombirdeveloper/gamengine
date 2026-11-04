@@ -6,6 +6,7 @@
 #define TEST_FPS_TRAINING_TARGET_SUITE "game.fps_training_target"
 #define TEST_FPS_TARGET_CASE_LIFECYCLE "training_target_lifecycle"
 #define TEST_FPS_TARGET_CASE_VICTORY "training_kill_does_not_affect_victory"
+#define TEST_FPS_TARGET_CASE_SCENE_SPAWN "training_target_scene_spawn_is_atomic"
 #define TEST_FPS_TARGET_CASE_INVALID "training_target_invalid_args"
 
 #define TEST_FPS_TARGET_SPAWN_X ((float)5.0f)
@@ -17,5 +18,8 @@
 #define TEST_FPS_TARGET_DELTA_TIME ((float)0.016f)
 #define TEST_FPS_TARGET_LOW_HP ((uint32_t)10U)
 #define TEST_FPS_TARGET_OVERKILL ((uint32_t)1000U)
+#define TEST_FPS_TARGET_PERSISTENT_ID ((uint32_t)16777217U)
+#define TEST_FPS_TARGET_SENTINEL_COUNT ((uint32_t)1U)
+#define TEST_FPS_TARGET_SENTINEL_GENERATION ((uint32_t)77U)
 
 #endif

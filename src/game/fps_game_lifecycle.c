@@ -92,7 +92,15 @@ EngineResult fps_game_spawn_monsters(FpsGame *game)
         }
         total += game->hospital.rooms[room].monster_spawn_count;
     }
-    game->monster_count = FPS_U32_ZERO;
+    for (uint32_t prop = FPS_U32_ZERO; prop < game->hospital.prop_instance_count; prop += FPS_U32_ONE) {
+        const FpsHospitalPropInstance *instance = &game->hospital.prop_instances[prop];
+        if (instance->role_id != FPS_INTERACTABLE_ROLE_TRAINING_TARGET || instance->is_despawned) { continue; }
+        if (total == FPS_MONSTER_MAX_COUNT) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+        total += FPS_U32_ONE;
+    }
+    FpsMonster spawned[FPS_MONSTER_MAX_COUNT] = {0};
+    uint32_t spawned_count = FPS_U32_ZERO;
+    uint32_t previous_generation = game->next_monster_generation;
     for (uint32_t r = FPS_U32_ONE; r < FPS_HOSPITAL_ROOM_COUNT; r += FPS_U32_ONE) {
         const FpsHospitalRoom *room = &game->hospital.rooms[r];
         uint32_t to_spawn = room->monster_spawn_count;
@@ -101,30 +109,33 @@ EngineResult fps_game_spawn_monsters(FpsGame *game)
         uint32_t rows = (to_spawn + columns - FPS_U32_ONE) / columns;
         float spacing_x = math_min_f32(FPS_SPAWN_OFFSET_X, room->extents.x * FPS_F32_TWO / (float)(columns + FPS_U32_ONE));
         float spacing_z = math_min_f32(FPS_SPAWN_OFFSET_Z * FPS_F32_TWO, room->extents.z * FPS_F32_TWO / (float)(rows + FPS_U32_ONE));
-        for (uint32_t m = FPS_U32_ZERO; m < to_spawn && game->monster_count < FPS_MONSTER_MAX_COUNT; m += FPS_U32_ONE) {
-            uint32_t idx = game->monster_count;
+        for (uint32_t m = FPS_U32_ZERO; m < to_spawn; m += FPS_U32_ONE) {
             Vec3 pos = room->center;
             pos.x += ((float)(m % columns) - (float)(columns - FPS_U32_ONE) * FPS_F32_HALF) * spacing_x;
             pos.z += ((float)(m / columns) - (float)(rows - FPS_U32_ONE) * FPS_F32_HALF) * spacing_z;
             EngineResult status = fps_hospital_check_wall_collision(&game->hospital, pos, FPS_F32_HALF, &pos);
-            if (status != ENGINE_RESULT_OK) { return status; }
+            if (status != ENGINE_RESULT_OK) { game->next_monster_generation = previous_generation; return status; }
             uint32_t kind = (r == FPS_U32_FOUR || r == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE)) ?
                 FPS_MONSTER_TANK : ((m % FPS_U32_TWO == FPS_U32_ONE) ? FPS_MONSTER_CRAWLER : FPS_MONSTER_ZOMBIE);
             FpsMonsterSpawnRequest request = {kind, pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT};
-            status = fps_monster_spawn(game, &game->monsters[idx], &request);
-            if (status != ENGINE_RESULT_OK) { return status; }
-            game->monster_count += FPS_U32_ONE;
+            status = fps_monster_spawn(game, &spawned[spawned_count], &request);
+            if (status != ENGINE_RESULT_OK) { game->next_monster_generation = previous_generation; return status; }
+            spawned_count += FPS_U32_ONE;
         }
     }
     for (uint32_t p = FPS_U32_ZERO; p < game->hospital.prop_instance_count; p += FPS_U32_ONE) {
         const FpsHospitalPropInstance *inst = &game->hospital.prop_instances[p];
-        if (inst->role_id == FPS_INTERACTABLE_ROLE_TRAINING_TARGET && game->monster_count < FPS_MONSTER_MAX_COUNT) {
-            uint32_t tidx = game->monster_count;
-            EngineResult tstatus = fps_training_target_init(&game->monsters[tidx], inst->position, FPS_TRAINING_TARGET_DEFAULT_HEALTH);
-            if (tstatus == ENGINE_RESULT_OK) {
-                game->monster_count += FPS_U32_ONE;
-            }
-        }
+        if (inst->role_id != FPS_INTERACTABLE_ROLE_TRAINING_TARGET || inst->is_despawned) { continue; }
+        FpsMonster target = {0};
+        FpsMonsterSpawnRequest request = {FPS_MONSTER_ZOMBIE, inst->position, FPS_F32_ZERO};
+        EngineResult status = fps_monster_spawn(game, &target, &request);
+        if (status == ENGINE_RESULT_OK) { status = fps_training_target_configure(&target, inst->persistent_id, FPS_TRAINING_TARGET_DEFAULT_HEALTH); }
+        if (status != ENGINE_RESULT_OK) { game->next_monster_generation = previous_generation; return status; }
+        spawned[spawned_count++] = target;
     }
+    for (uint32_t index = FPS_U32_ZERO; index < spawned_count; index += FPS_U32_ONE) {
+        game->monsters[index] = spawned[index];
+    }
+    game->monster_count = spawned_count;
     return ENGINE_RESULT_OK;
 }

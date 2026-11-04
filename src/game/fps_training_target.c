@@ -14,13 +14,20 @@ EngineResult fps_training_target_init(
     }
     EngineResult status = fps_monster_init(out_monster, FPS_MONSTER_ZOMBIE, spawn_position, FPS_F32_ZERO);
     if (status != ENGINE_RESULT_OK) { return status; }
-    out_monster->role = FPS_MONSTER_ROLE_TRAINING;
-    out_monster->health = health;
-    out_monster->max_health = health;
-    out_monster->is_active = true;
-    out_monster->ai_state = FPS_AI_STATE_IDLE;
-    out_monster->move_speed = FPS_F32_ZERO;
-    out_monster->damage = FPS_U32_ZERO;
+    return fps_training_target_configure(out_monster, FPS_U32_ZERO, health);
+}
+
+EngineResult fps_training_target_configure(FpsMonster *monster, uint32_t persistent_id, uint32_t health)
+{
+    if (monster == NULL || monster->generation == FPS_U32_ZERO || health == FPS_U32_ZERO) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    monster->persistent_id = persistent_id;
+    monster->role = FPS_MONSTER_ROLE_TRAINING;
+    monster->health = health;
+    monster->max_health = health;
+    monster->is_active = true;
+    monster->ai_state = FPS_AI_STATE_IDLE;
+    monster->move_speed = FPS_F32_ZERO;
+    monster->damage = FPS_U32_ZERO;
     return ENGINE_RESULT_OK;
 }
 

@@ -260,6 +260,7 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             FpsHospitalPropInstance *inst = &hospital->prop_instances[hospital->prop_instance_count++];
             if (ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) { engine_result_ignore(fps_hospital_prop_init_fridge(inst, room_idx, tf->position, yaw_deg)); }
             inst->entity_id = id.index;
+            inst->persistent_id = ic->persistent_id;
             inst->generation = id.generation > FPS_U32_ZERO ? id.generation : FPS_U32_ONE;
             inst->is_despawned = !ic->is_enabled;
             inst->is_open = false; inst->is_occupied = false; inst->occupant_generation = FPS_U32_ZERO;

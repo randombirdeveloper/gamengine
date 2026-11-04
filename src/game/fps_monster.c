@@ -15,6 +15,7 @@ EngineResult fps_monster_init(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     monster->generation = FPS_U32_ONE;
+    monster->persistent_id = FPS_U32_ZERO;
     monster->monster_kind = kind;
     monster->role = FPS_MONSTER_ROLE_MISSION;
     monster->position = spawn_position;

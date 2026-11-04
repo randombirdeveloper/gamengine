@@ -16,6 +16,7 @@ typedef struct FpsHospitalPropProfile {
 
 typedef struct FpsHospitalPropInstance {
     uint32_t entity_id;
+    uint32_t persistent_id;
     uint32_t room_index;
     uint32_t model_kind;
     uint32_t role_id;

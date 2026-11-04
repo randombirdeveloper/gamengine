@@ -13,6 +13,7 @@ struct FpsHospital;
 
 typedef struct FpsMonster {
     uint32_t generation;
+    uint32_t persistent_id;
     uint32_t monster_kind;
     uint32_t role;
     Vec3 position;
