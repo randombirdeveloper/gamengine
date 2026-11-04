@@ -66,6 +66,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_ui_renderer_defs.h
     tests/game/test_fps_ui_renderer.h
     tests/game/test_fps_ui_renderer.c
+    tests/game/test_fps_ui_hud_widgets_defs.h
+    tests/game/test_fps_ui_hud_widgets.h
+    tests/game/test_fps_ui_hud_widgets.c
     tests/game/test_fps_ui_theme_defs.h
     tests/game/test_fps_ui_theme.h
     tests/game/test_fps_ui_theme.c

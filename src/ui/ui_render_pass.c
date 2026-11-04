@@ -162,13 +162,14 @@ static uint32_t ui_emit_widget_quads(
     if (w->type == UI_WIDGET_TYPE_TEXT) {
         uint32_t to_emit = w->shaped.quad_count;
         if (quad_offset + to_emit > pass->max_quads) to_emit = pass->max_quads - quad_offset;
+        float sc = (w->text_scale > UI_FLOAT_ZERO) ? w->text_scale : UI_FLOAT_ONE;
         for (uint32_t q = UI_U32_ZERO; q < to_emit; ++q) {
             SpriteVertex2D *dst = &pass->vertex_staging[(quad_offset + q) * UI_VERTICES_PER_QUAD];
             const UiTextQuad *tq = &w->shaped.quads[q];
             for (uint32_t v = UI_U32_ZERO; v < UI_VERTICES_PER_QUAD; ++v) {
                 dst[v] = (SpriteVertex2D){
-                    .position = vec3_create(w->computed_rect.x + tq->vertices[v].position.x,
-                                            w->computed_rect.y + tq->vertices[v].position.y,
+                    .position = vec3_create(w->computed_rect.x + (tq->vertices[v].position.x * sc),
+                                            w->computed_rect.y + (tq->vertices[v].position.y * sc),
                                             UI_FLOAT_ZERO),
                     .uv = tq->vertices[v].uv,
                     .color = tq->vertices[v].color

@@ -4,7 +4,20 @@
 #define FPS_HUD_TEXT_CAPACITY 256U
 #define FPS_HUD_LOCALE_EN "en-US"
 #define FPS_HUD_LOCALE_TR "tr-TR"
-#define FPS_HUD_LOCALE_KEYS {"fps.ui.hp","fps.ui.stand","fps.ui.crouch","fps.ui.prone","fps.ui.sneak","fps.ui.kills","fps.ui.score","fps.ui.ammo","fps.ui.slash","fps.ui.reloading","fps.ui.melee","fps.ui.ak47","fps.ui.p90","fps.ui.glock","fps.ui.knife","fps.ui.shotgun","fps.ui.controls_hint","fps.ui.victory_title","fps.ui.victory_sub","fps.ui.gameover_title","fps.ui.gameover_sub","fps.ui.pause_title","fps.ui.pause_resume","fps.ui.pause_restart","fps.ui.pause_slots"}
+#define FPS_HUD_LOCALE_KEYS {\
+    "fps.ui.hp","fps.ui.stand","fps.ui.crouch","fps.ui.prone","fps.ui.sneak",\
+    "fps.ui.kills","fps.ui.score","fps.ui.ammo","fps.ui.slash","fps.ui.reloading",\
+    "fps.ui.melee","fps.ui.ak47","fps.ui.p90","fps.ui.glock","fps.ui.knife",\
+    "fps.ui.shotgun","fps.ui.controls_hint","fps.ui.victory_title","fps.ui.victory_sub",\
+    "fps.ui.gameover_title","fps.ui.gameover_sub","fps.ui.pause_title","fps.ui.pause_resume",\
+    "fps.ui.pause_restart","fps.ui.pause_slots",\
+    "fps.ui.no_mag","fps.ui.noise",\
+    "fps.ui.menu_resume","fps.ui.menu_restart","fps.ui.menu_help","fps.ui.menu_back",\
+    "fps.ui.menu_lang_en","fps.ui.menu_lang_tr",\
+    "fps.ui.menu_scale_100","fps.ui.menu_scale_125","fps.ui.menu_scale_150",\
+    "fps.ui.act_move","fps.ui.act_fire","fps.ui.act_reload","fps.ui.act_interact",\
+    "fps.ui.act_pause","fps.ui.act_lang"\
+}
 
 typedef enum FpsHudTextId {
     FPS_HUD_HP,
@@ -32,6 +45,23 @@ typedef enum FpsHudTextId {
     FPS_HUD_PAUSE_RESUME,
     FPS_HUD_PAUSE_RESTART,
     FPS_HUD_PAUSE_SLOTS,
+    FPS_HUD_NO_MAG,
+    FPS_HUD_NOISE,
+    FPS_HUD_MENU_RESUME,
+    FPS_HUD_MENU_RESTART,
+    FPS_HUD_MENU_HELP,
+    FPS_HUD_MENU_BACK,
+    FPS_HUD_MENU_LANG_EN,
+    FPS_HUD_MENU_LANG_TR,
+    FPS_HUD_MENU_SCALE_100,
+    FPS_HUD_MENU_SCALE_125,
+    FPS_HUD_MENU_SCALE_150,
+    FPS_HUD_ACT_MOVE,
+    FPS_HUD_ACT_FIRE,
+    FPS_HUD_ACT_RELOAD,
+    FPS_HUD_ACT_INTERACT,
+    FPS_HUD_ACT_PAUSE,
+    FPS_HUD_ACT_LANG,
     FPS_HUD_TEXT_COUNT
 } FpsHudTextId;
 

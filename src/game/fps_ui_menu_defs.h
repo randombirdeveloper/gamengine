@@ -65,6 +65,13 @@
 #define FPS_MENU_CTRL_KEY_LANG "F10"
 #define FPS_MENU_CTRL_ACT_LANG "LANGUAGE"
 
+#define FPS_MENU_ACT_NAME_MOVE "move"
+#define FPS_MENU_ACT_NAME_FIRE "fire"
+#define FPS_MENU_ACT_NAME_RELOAD "reload"
+#define FPS_MENU_ACT_NAME_INTERACT "interact"
+#define FPS_MENU_ACT_NAME_PAUSE "pause"
+#define FPS_MENU_ACT_NAME_LANG "fps_locale"
+
 #define FPS_MENU_CARD_W 420.0f
 #define FPS_MENU_CARD_H 340.0f
 #define FPS_MENU_BTN_W 340.0f

@@ -81,9 +81,35 @@ static void test_ui_widget_tree_layout_and_hit_test(TestCaseContext *ctx)
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 
+static void test_ui_widget_tree_text_scale(TestCaseContext *ctx)
+{
+    TrackingAllocator tracker = {0};
+    Allocator *tracked = NULL;
+    TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &tracked));
+    UiWidgetTree tree = {0};
+    TEST_CHECK_OK(ctx, ui_widget_tree_init(&tree, tracked, NULL));
+
+    UiTransform tf = {0};
+    uint32_t tidx = 0U;
+    TEST_CHECK_RESULT(ctx, ui_widget_tree_set_text_scale(NULL, 0U, TEST_TREE_SCALE_VAL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, ui_widget_tree_set_text_scale(&tree, 0U, TEST_TREE_SCALE_VAL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_panel(&tree, UI_WIDGET_INVALID_INDEX, &tf, vec4_create(1.0f, 1.0f, 1.0f, 1.0f), &tidx));
+    TEST_CHECK_RESULT(ctx, ui_widget_tree_set_text_scale(&tree, tidx, TEST_TREE_SCALE_VAL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, ui_widget_tree_set_text_scale(&tree, tidx, TEST_TREE_INVALID_SCALE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    tree.widgets[tidx].type = UI_WIDGET_TYPE_TEXT;
+    TEST_CHECK_OK(ctx, ui_widget_tree_set_text_scale(&tree, tidx, TEST_TREE_SCALE_VAL));
+    TEST_CHECK_TRUE(ctx, tree.widgets[tidx].text_scale == TEST_TREE_SCALE_VAL);
+
+    TEST_CHECK_OK(ctx, ui_widget_tree_cleanup(&tree));
+    TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
+}
+
 static const TestCaseDesc UI_TREE_CASES[] = {
     { TEST_UI_TREE_CASE_HIERARCHY, test_ui_widget_tree_creation_and_hierarchy },
-    { TEST_UI_TREE_CASE_LAYOUT, test_ui_widget_tree_layout_and_hit_test }
+    { TEST_UI_TREE_CASE_LAYOUT, test_ui_widget_tree_layout_and_hit_test },
+    { TEST_UI_TREE_CASE_SCALE, test_ui_widget_tree_text_scale }
 };
 
 void test_ui_widget_tree_register_suite(TestRunner *runner)

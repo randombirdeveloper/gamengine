@@ -12,6 +12,7 @@ void fps_gpu_view_set_hud_texts(FpsGpuView *view, const struct FpsHudTexts *text
 ENGINE_NODISCARD EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsContext *vfs, FpsGpuView **out_view);
 ENGINE_NODISCARD EngineResult fps_gpu_view_render(FpsGpuView *view, const FpsRenderSnapshot *game);
 ENGINE_NODISCARD EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeedbackEvent *event, const FpsHospital *hospital);
+ENGINE_NODISCARD EngineResult fps_gpu_view_consume_hud_event(FpsGpuView *view, const FpsFeedbackEvent *event);
 ENGINE_NODISCARD EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time, const FpsHospital *hospital);
 ENGINE_NODISCARD EngineResult fps_gpu_view_reset(FpsGpuView *view);
 EngineResult fps_gpu_view_destroy(FpsGpuView *view);

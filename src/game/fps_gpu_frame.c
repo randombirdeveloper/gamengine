@@ -108,14 +108,16 @@ EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot
             &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees) : view->view_projection;
     uint32_t sw = (view->ui_renderer != NULL) ? view->width : view->hud_width;
     uint32_t sh = (view->ui_renderer != NULL) ? view->height : view->hud_height;
+    float dt = view->last_delta_time > FPS_F32_ZERO ? view->last_delta_time : FPS_F32_ZERO;
     FpsHudModelRequest hud_req = {
         .snapshot = game, .view_projection = vp, .screen_width = sw,
-        .screen_height = sh, .delta_time = FPS_F32_ZERO
+        .screen_height = sh, .delta_time = dt
     };
     EngineResult hud_status = fps_hud_model_build(&hud_req, &view->hud_model);
     if (hud_status != ENGINE_RESULT_OK) { return hud_status; }
     if (view->ui_renderer != NULL) {
-        return fps_ui_renderer_prepare(view->ui_renderer, game, &view->hud_model);
+        fps_ui_renderer_set_hud_texts(view->ui_renderer, view->hud_texts);
+        return fps_ui_renderer_prepare(view->ui_renderer, game, &view->hud_model, dt);
     }
     if (view->hud_pixels == NULL || view->hud_width == U32_ZERO || view->hud_height == U32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;

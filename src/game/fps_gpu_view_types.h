@@ -68,6 +68,7 @@ struct FpsGpuView {
     Mat4 view_projection;
     FpsRenderSettings settings;
     const FpsHudTexts *hud_texts;
+    float last_delta_time;
 };
 
 typedef GpuObjectUniforms3D FpsGpuObjectUniforms;

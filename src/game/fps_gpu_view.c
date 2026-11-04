@@ -95,18 +95,30 @@ EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeed
     if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_IMPACT) {
         status = fps_impact_pool_add(&view->impact_pool, event, hospital);
     }
-    if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_DAMAGE) {
-        status = fps_hud_model_feed_damage(&view->hud_model, event->damage);
-    }
     if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_MAGAZINE_DROP) {
         status = fps_magazine_pool_spawn(&view->magazine_pool, event->weapon, event->origin, event->position);
     }
     return status;
 }
 
+EngineResult fps_gpu_view_consume_hud_event(FpsGpuView *view, const FpsFeedbackEvent *event)
+{
+    if (view == NULL || event == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (event->kind == FPS_FEEDBACK_DAMAGE) {
+        EngineResult status = fps_hud_model_feed_damage(&view->hud_model, event->damage);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        if (view->ui_renderer != NULL) {
+            status = fps_ui_feedback_on_damage(&view->ui_renderer->feedback, event->damage);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
 EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time, const FpsHospital *hospital)
 {
     if (view == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    view->last_delta_time = delta_time;
     EngineResult status = fps_muzzle_effects_update(&view->effects, delta_time);
     if (status == ENGINE_RESULT_OK) {
         status = fps_impact_pool_update(&view->impact_pool, delta_time, hospital);

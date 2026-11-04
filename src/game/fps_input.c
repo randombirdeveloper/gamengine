@@ -6,7 +6,11 @@
 #include "game/fps_audio_playback.h"
 #include "game/fps_game_events.h"
 #include "game/fps_game_module_types.h"
+#include "game/fps_gpu_view_types.h"
+#include "game/fps_ui_renderer.h"
 #include "input/input_binding_loader.h"
+#include "input/input_device_state.h"
+#include "platform/platform_defs.h"
 
 static EngineResult read_settings(FpsGameModule *module)
 {
@@ -86,10 +90,55 @@ static bool pressed(FpsGameModule *module, FpsInputAction action)
     return input_manager_is_action_pressed(module->input_mgr, module->input_actions[action]);
 }
 
+static void handle_menu_input(FpsGameModule *module)
+{
+    if (module->gpu_view == NULL || module->gpu_view->ui_renderer == NULL || module->input_mgr == NULL) return;
+    FpsUiRenderer *uir = module->gpu_view->ui_renderer;
+    const InputDeviceState *dev = input_manager_device_state(module->input_mgr);
+    if (dev == NULL) return;
+
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_UP)) {
+        engine_result_ignore(fps_ui_renderer_menu_nav_up(uir));
+    }
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_DOWN)) {
+        engine_result_ignore(fps_ui_renderer_menu_nav_down(uir));
+    }
+    engine_result_ignore(fps_ui_renderer_menu_mouse_move(uir, dev->mouse_x, dev->mouse_y));
+
+    FpsMenuAction act = FPS_MENU_ACTION_NONE;
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RETURN) ||
+        input_device_is_key_pressed(dev, PLATFORM_SCANCODE_SPACE)) {
+        engine_result_ignore(fps_ui_renderer_menu_activate(uir, &act));
+    } else if (input_device_is_mouse_pressed(dev, PLATFORM_MOUSE_BUTTON_LEFT)) {
+        engine_result_ignore(fps_ui_renderer_menu_mouse_click(uir, dev->mouse_x, dev->mouse_y, &act));
+    }
+
+    if (act == FPS_MENU_ACTION_RESUME) {
+        engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_PAUSE));
+    } else if (act == FPS_MENU_ACTION_RESTART) {
+        engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_RESTART));
+    } else if (act == FPS_MENU_ACTION_TOGGLE_LANGUAGE) {
+        engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_LOCALE));
+        if (module->vfs != NULL) {
+            engine_result_ignore(fps_ui_menu_prefs_save(&uir->menu.prefs, module->vfs, FPS_MENU_PREFS_URI));
+        }
+    } else if (act == FPS_MENU_ACTION_CYCLE_TEXT_SCALE) {
+        uir->theme.text_scale = uir->menu.prefs.text_scale;
+        engine_result_ignore(fps_hud_layout_compute(&uir->theme, uir->canvas_width, uir->canvas_height, &uir->layout));
+        engine_result_ignore(fps_ui_menu_layout(&uir->menu, uir->canvas_width, uir->canvas_height));
+        if (module->vfs != NULL) {
+            engine_result_ignore(fps_ui_menu_prefs_save(&uir->menu.prefs, module->vfs, FPS_MENU_PREFS_URI));
+        }
+    }
+}
+
 EngineResult fps_input_application(FpsGameModule *module)
 {
     if (module == NULL || module->game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (!module->input_initialized) { return ENGINE_RESULT_OK; }
+    if (module->game->is_paused || module->game->is_game_over || module->game->is_victory) {
+        handle_menu_input(module);
+    }
     static const FpsInputAction inputs[] = {FPS_INPUT_PAUSE, FPS_INPUT_LOCALE, FPS_INPUT_RESTART};
     static const FpsApplicationAction actions[] = {FPS_APPLICATION_PAUSE, FPS_APPLICATION_LOCALE, FPS_APPLICATION_RESTART};
     for (size_t index = INDEX_FIRST; index < sizeof(inputs) / sizeof(inputs[INDEX_FIRST]); index += INDEX_STEP) {

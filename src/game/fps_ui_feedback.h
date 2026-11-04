@@ -29,6 +29,10 @@ ENGINE_NODISCARD EngineResult fps_ui_feedback_set_reduced_motion(
     FpsUiFeedbackState *state,
     bool reduced);
 
+ENGINE_NODISCARD EngineResult fps_ui_feedback_on_damage(
+    FpsUiFeedbackState *state,
+    uint32_t damage);
+
 ENGINE_NODISCARD EngineResult fps_ui_feedback_update(
     FpsUiFeedbackState *state,
     const FpsRenderSnapshot *snapshot,

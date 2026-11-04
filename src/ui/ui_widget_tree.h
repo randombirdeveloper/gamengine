@@ -34,6 +34,7 @@ typedef struct UiWidget {
     uint32_t param_count;
     const AssetFontAtlas *font;
     UiTextAlign align;
+    float text_scale;
     UiShapedText shaped;
 } UiWidget;
 
@@ -95,6 +96,11 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_set_text_params(
     uint32_t widget_idx,
     const I18nFormatParam *params,
     uint32_t count);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_set_text_scale(
+    UiWidgetTree *tree,
+    uint32_t widget_idx,
+    float scale);
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_update_layout(
     UiWidgetTree *tree,

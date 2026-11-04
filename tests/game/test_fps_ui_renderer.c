@@ -148,7 +148,7 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
     hud_model.enemy_bars[0].fill_width = 32.0f;
     hud_model.enemy_bars[0].trail_width = 48.0f;
 
-    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model));
+    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.0f));
 
     uint32_t text_widget_count = 0U;
     for (uint32_t i = 0U; i < r.tree.widget_count; ++i) {
@@ -213,8 +213,8 @@ static void test_fps_ui_null_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_ui_renderer_init(NULL, NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_renderer_cleanup(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_renderer_resize(NULL, 100.0f, 100.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_ui_renderer_prepare(NULL, &s, &m), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_ui_renderer_prepare(&r, NULL, &m), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_ui_renderer_prepare(NULL, &s, &m, 0.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_ui_renderer_prepare(&r, NULL, &m, 0.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_renderer_record(NULL, &cmd, target), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_renderer_record(&r, NULL, target), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_U32_EQ(ctx, fps_ui_renderer_get_draw_call_count(NULL), 0U);

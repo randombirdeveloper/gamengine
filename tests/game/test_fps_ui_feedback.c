@@ -81,6 +81,12 @@ static void test_feedback_kill_hit_transitions(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_ui_feedback_update(&state, &s, FPS_UI_FEEDBACK_KILL_TIME, false));
     TEST_CHECK_OK(ctx, fps_ui_feedback_get_hit_marker(&state, &active, &col));
     TEST_CHECK_TRUE(ctx, !active);
+
+    TEST_CHECK_RESULT(ctx, fps_ui_feedback_on_damage(NULL, TEST_FPS_UI_FEEDBACK_KILL_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(ctx, fps_ui_feedback_on_damage(&state, TEST_FPS_UI_FEEDBACK_KILL_ONE));
+    TEST_CHECK_OK(ctx, fps_ui_feedback_get_hit_marker(&state, &active, &col));
+    TEST_CHECK_TRUE(ctx, active);
+    TEST_CHECK_TRUE(ctx, col.x == FPS_UI_FEEDBACK_COLOR_HIT.x);
 }
 
 static void test_feedback_damage_and_slot(TestCaseContext *ctx)

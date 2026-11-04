@@ -3,8 +3,10 @@
 #include "assets/loader_font_atlas.h"
 #include "core/core_defs.h"
 #include "game/fps_gpu_mesh_assets.h"
+#include "game/fps_ui_menu.h"
 #include "game/fps_ui_renderer.h"
 #include "game/fps_ui_renderer_defs.h"
+#include "game/fps_ui_theme.h"
 #include "game/fps_weapon_defs.h"
 #include "renderer/passes_3d/mesh_pipeline.h"
 
@@ -143,6 +145,12 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
             status = fps_ui_renderer_init(uir, view->allocator, view->device, &udesc);
             if (status == ENGINE_RESULT_OK) {
                 view->ui_renderer = uir;
+                engine_result_ignore(fps_ui_theme_load(vfs, view->allocator, &uir->theme));
+                engine_result_ignore(fps_ui_menu_prefs_load(&uir->menu.prefs, vfs, FPS_MENU_PREFS_URI, view->allocator));
+                uir->theme.text_scale = uir->menu.prefs.text_scale;
+                uir->feedback.reduced_motion = uir->menu.prefs.reduced_motion;
+                engine_result_ignore(fps_hud_layout_compute(&uir->theme, uir->canvas_width, uir->canvas_height, &uir->layout));
+                engine_result_ignore(fps_ui_menu_layout(&uir->menu, uir->canvas_width, uir->canvas_height));
             } else {
                 engine_result_ignore(allocator_free(view->allocator, uir, sizeof(*uir)));
             }

@@ -6,12 +6,14 @@
 #include "core/engine_result.h"
 #include "game/fps_hud_layout.h"
 #include "game/fps_hud_model.h"
+#include "game/fps_hud_texts.h"
 #include "game/fps_render_snapshot.h"
 #include "game/fps_ui_feedback.h"
 #include "game/fps_ui_menu.h"
 #include "game/fps_ui_renderer_defs.h"
 #include "game/fps_ui_theme.h"
 #include "i18n/i18n_context.h"
+#include "input/input_action_map.h"
 #include "memory/allocator.h"
 #include "renderer/core/render_graph.h"
 #include "renderer/rhi/rhi_device.h"
@@ -48,6 +50,9 @@ typedef struct FpsUiRenderer {
     const AssetFontAtlas *font_bold;
     UiFontCache font_cache;
     I18nContext *i18n;
+    const FpsHudTexts *hud_texts;
+    const InputActionMap *action_map;
+    uint32_t last_locale_gen;
     float canvas_width;
     float canvas_height;
     FpsUiTheme theme;
@@ -74,12 +79,29 @@ ENGINE_NODISCARD EngineResult fps_ui_renderer_resize(
 ENGINE_NODISCARD EngineResult fps_ui_renderer_prepare(
     FpsUiRenderer *renderer,
     const FpsRenderSnapshot *snapshot,
-    const FpsHudModel *hud_model);
+    const FpsHudModel *hud_model,
+    float delta_time);
 
 ENGINE_NODISCARD EngineResult fps_ui_renderer_record(
     FpsUiRenderer *renderer,
     RhiCmdList *cmd_list,
     RhiTextureHandle color_target);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_add_panel(
+    FpsUiRenderer *r, float x, float y, float w, float h, Vec4 col, uint32_t *out_idx);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_add_text(
+    FpsUiRenderer *r, float x, float y, StringView text, const AssetFontAtlas *font,
+    RhiTextureHandle font_tex, Vec4 color, UiTextAlign align, bool shadow, uint32_t *out_idx);
+
+void fps_ui_renderer_resolve_font(
+    const FpsUiRenderer *r, const AssetFontAtlas **out_font, RhiTextureHandle *out_tex);
+
+void fps_ui_renderer_set_hud_texts(
+    FpsUiRenderer *renderer, const FpsHudTexts *texts);
+
+void fps_ui_renderer_set_action_map(
+    FpsUiRenderer *renderer, const InputActionMap *action_map);
 
 ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_nav_up(
     FpsUiRenderer *renderer);

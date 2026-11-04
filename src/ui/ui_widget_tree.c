@@ -52,6 +52,7 @@ static EngineResult ui_widget_tree_alloc_slot(
     w->active = true;
     w->dirty = true;
     w->texture = RHI_TEXTURE_HANDLE_INVALID;
+    w->text_scale = UI_FLOAT_ONE;
 
     if (parent_idx != UI_WIDGET_INVALID_INDEX && parent_idx < tree->widget_count - UI_U32_ONE) {
         UiWidget *p = &tree->widgets[parent_idx];
@@ -148,6 +149,21 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_set_text_params(
     return ENGINE_RESULT_OK;
 }
 
+ENGINE_NODISCARD EngineResult ui_widget_tree_set_text_scale(
+    UiWidgetTree *tree, uint32_t widget_idx, float scale)
+{
+    if (tree == NULL || widget_idx >= tree->widget_count || scale <= UI_FLOAT_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    UiWidget *w = &tree->widgets[widget_idx];
+    if (w->type != UI_WIDGET_TYPE_TEXT) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    w->text_scale = scale;
+    w->dirty = true;
+    return ENGINE_RESULT_OK;
+}
+
 static void ui_widget_tree_reshape_text(UiWidgetTree *tree, UiWidget *w)
 {
     if (w->type != UI_WIDGET_TYPE_TEXT || w->font == NULL) return;
@@ -174,11 +190,12 @@ static void ui_widget_tree_reshape_text(UiWidgetTree *tree, UiWidget *w)
     if (fmt_str != NULL) {
         engine_result_ignore(allocator_free(tree->allocator, fmt_str, fmt_len));
     }
+    float sc = (w->text_scale > UI_FLOAT_ZERO) ? w->text_scale : UI_FLOAT_ONE;
     if (w->transform.rect.width <= UI_FLOAT_ZERO) {
-        w->transform.rect.width = w->shaped.bounds_width;
+        w->transform.rect.width = w->shaped.bounds_width * sc;
     }
     if (w->transform.rect.height <= UI_FLOAT_ZERO) {
-        w->transform.rect.height = w->shaped.bounds_height;
+        w->transform.rect.height = w->shaped.bounds_height * sc;
     }
     w->dirty = false;
 }

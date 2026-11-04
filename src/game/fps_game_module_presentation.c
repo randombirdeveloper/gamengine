@@ -2,6 +2,7 @@
 #include <math.h>
 #include "game/fps_game_module_types.h"
 #include "game/fps_audio_playback.h"
+
 EngineResult fps_game_module_dispatch_feedback(FpsGameModule *module)
 {
     if (module == NULL || module->game == NULL || module->feedback == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -17,6 +18,9 @@ EngineResult fps_game_module_dispatch_feedback(FpsGameModule *module)
                 if (status != ENGINE_RESULT_OK) { return status; }
             } else if (consumer == FPS_FEEDBACK_CONSUMER_VFX && module->gpu_view != NULL) {
                 status = fps_gpu_view_consume_feedback_event(module->gpu_view, &event, &module->game->hospital);
+                if (status != ENGINE_RESULT_OK) { return status; }
+            } else if (consumer == FPS_FEEDBACK_CONSUMER_HUD && module->gpu_view != NULL) {
+                status = fps_gpu_view_consume_hud_event(module->gpu_view, &event);
                 if (status != ENGINE_RESULT_OK) { return status; }
             }
             module->feedback_consumed[consumer] = event.sequence;
@@ -40,4 +44,3 @@ EngineResult fps_game_module_update_terminal(FpsGameModule *module, float delta_
     if (status == ENGINE_RESULT_OK) { module->has_previous_state = true; }
     return status;
 }
-

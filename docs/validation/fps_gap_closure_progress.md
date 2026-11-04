@@ -21,7 +21,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R10 | F08 / U26 | 5561c57 | Geçti | Geçti | Kısmi (R15/R16 açık) | Authoritative camera orientation in snapshot/GPU draw, scaled/rotated gurney transforms, mid-rise blockage safe revert, 371 suites / 1019 cases pass | R11–R18 paketleri |
 | R11 | F12, F22 / U13 | f295574 | Geçti | Geçti | Kısmi (R15/R16 açık) | Hit-accurate pellet tracer endpoints, shotgun multi-pellet tracers with 1 flash, camera-facing ribbon/quad billboards, authored muzzle flash sprite atlas | R12–R18 paketleri |
 | R12 | F13, F22 / U14, U23 | HEAD | Geçti | Geçti | Kısmi (R15/R16 açık) | Concrete/metal/wood/flesh albedo ve normal/height decal texture'ları yüklendi; footprint face polygon clipping ve nonuniform scale inverse-transpose normal adaptörü bağlandı; 372 suite / 1026 vaka geçti | R13–R18 paketleri |
-| R13 | F14, F15 / U29–U31 | - | Açık | Açık | Açık | - | F14 menü/input/i18n, F15 UI render saati |
+| R13 | F14, F15 / U29–U31 | HEAD | Geçti | Geçti | Kısmi (R14–R18 açık) | Localized menu titles/keys, action map prompts, dynamic text scale, feedback damage trigger and delta_time clock; 373 suite / 1029 vaka geçti | R14–R18 paketleri |
 | R14 | F16, F22 / U27, U28, U34 | - | Açık | Açık | Açık | - | F16 sıcak döngü heap tahsisleri ve bounded shaping |
 | R15 | F05, F21 / U32 | - | Açık | Açık | Açık | - | F21 30 dk stres, sanitizer ve kaynak ömrü kanıtı |
 | R16 | F18, F19 / U33 | - | Açık | Açık | Açık | - | F19 semantik görüntü, hareket videosu ve gerçek ses kabulü |
@@ -66,8 +66,8 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 11. F11: NPC Oda Gezinimi — Kapalı yolda A* bağlantı zinciri yerine sabit hedef veya door0 seçilebiliyor.
 12. F12: Muzzle/Tracer Gerçek Bitiş — Tracer tam menzile yöneliyor, namlu alevi için billboard sprite yok.
 13. F13: Normal/Height Decal Oyukları — Çözüldü (R12). Malzeme bazlı albedo-alpha ve normal-height texture'ları, face boundary footprint clipping, nonuniform inverse-transpose dönüşümü tamamlandı.
-14. F14: UI Menü ve i18n Bağlantısı — Menü metinleri C header'larında sabit İngilizce, dil değişimi etiketleri yenilemiyor.
-15. F15: UI Saati ve Damage Tüketimi — UI saati 0 kalıyor, feedback geçişleri ve trailing health ilerlemiyor.
+14. F14: UI Menü ve i18n Bağlantısı — Çözüldü (R13). EN/TR 17 yeni locale anahtarı eklendi, InputActionMap dinamik prompt'ları bağlandı, text_scale ayarı bağlandı.
+15. F15: UI Saati ve Damage Tüketimi — Çözüldü (R13). Delta_time UI renderer ve feedback state'e aktarıldı, hit/kill ve damage flash animasyonları saat ile ilerliyor.
 16. F16: UI Sıcak Döngü Tahsisleri — Metin çizimi her kare shaper heap tahsisi tetikleme riski taşıyor.
 17. F17: Yapılandırma Enjeksiyonu — Bazı modüller null config ile header fallback'ine dönüyor.
 18. F18: Senaryo ve Presentation Birleşimi — Senaryo capture olayları simülasyondan boşaltıp çizimden ayırıyor.

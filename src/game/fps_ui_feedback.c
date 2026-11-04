@@ -18,6 +18,16 @@ EngineResult fps_ui_feedback_set_reduced_motion(FpsUiFeedbackState *state, bool 
     return ENGINE_RESULT_OK;
 }
 
+EngineResult fps_ui_feedback_on_damage(FpsUiFeedbackState *state, uint32_t damage)
+{
+    if (state == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (damage > FPS_UI_FEEDBACK_U32_ZERO) {
+        state->hit_marker_timer = FPS_UI_FEEDBACK_HIT_TIME;
+        state->is_hit_active = true;
+    }
+    return ENGINE_RESULT_OK;
+}
+
 EngineResult fps_ui_feedback_update(
     FpsUiFeedbackState *state, const FpsRenderSnapshot *s, float dt, bool is_paused)
 {

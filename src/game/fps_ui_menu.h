@@ -11,6 +11,10 @@
 #include "ui/ui_widget_tree.h"
 #include "vfs/vfs_context.h"
 
+struct FpsHudTexts;
+struct InputActionMap;
+struct I18nContext;
+
 typedef enum FpsMenuScreen {
     FPS_MENU_SCREEN_NONE,
     FPS_MENU_SCREEN_PAUSE,
@@ -76,6 +80,9 @@ typedef struct FpsUiMenuDrawContext {
     const AssetFontAtlas *font_regular;
     const AssetFontAtlas *font_bold;
     const FpsRenderSnapshot *snapshot;
+    const struct FpsHudTexts *texts;
+    const struct InputActionMap *action_map;
+    struct I18nContext *i18n;
 } FpsUiMenuDrawContext;
 
 ENGINE_NODISCARD EngineResult fps_ui_menu_prefs_default(
@@ -98,6 +105,11 @@ ENGINE_NODISCARD EngineResult fps_ui_menu_init(
 ENGINE_NODISCARD EngineResult fps_ui_menu_set_screen(
     FpsUiMenu *menu,
     FpsMenuScreen screen);
+
+ENGINE_NODISCARD EngineResult fps_ui_menu_set_screen_localized(
+    FpsUiMenu *menu,
+    FpsMenuScreen screen,
+    const struct FpsHudTexts *texts);
 
 ENGINE_NODISCARD EngineResult fps_ui_menu_layout(
     FpsUiMenu *menu,

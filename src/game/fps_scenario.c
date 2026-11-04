@@ -109,7 +109,7 @@ static EngineResult dispatch_scenario_feedback(
                 if (status != ENGINE_RESULT_OK) { return status; }
             } else if (consumer == FPS_FEEDBACK_CONSUMER_HUD && gpu_view != NULL) {
                 if (event.kind == FPS_FEEDBACK_DAMAGE) {
-                    status = fps_hud_model_feed_damage(&gpu_view->hud_model, event.damage);
+                    status = fps_gpu_view_consume_hud_event(gpu_view, &event);
                     if (status != ENGINE_RESULT_OK) { return status; }
                 }
             }
