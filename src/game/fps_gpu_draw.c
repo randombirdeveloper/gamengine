@@ -69,19 +69,43 @@ Mat4 fps_gpu_camera_matrix(const FpsPlayer *player, float aspect, const FpsRende
     return fps_gpu_camera_matrix_recoil(player, aspect, settings, FPS_F32_ZERO, FPS_F32_ZERO);
 }
 
-Mat4 fps_gpu_camera_matrix_recoil(
-    const FpsPlayer *player, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
+Mat4 fps_gpu_camera_matrix_from_pose(
+    Vec3 eye, Quat orientation, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
 {
-    float yaw = math_deg_to_rad_f32(player->yaw_degrees + recoil_yaw);
-    float pitch = math_deg_to_rad_f32(player->pitch_degrees + recoil_pitch);
-    Vec3 eye = player->position;
-    eye.y += player->current_eye_height;
-    Vec3 forward = vec3_create(sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch));
-    Mat4 camera = mat4_look_at_rh(eye, vec3_add(eye, forward), vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO));
+    Quat recoil_q = quat_from_euler(math_deg_to_rad_f32(recoil_pitch), math_deg_to_rad_f32(recoil_yaw), FPS_F32_ZERO);
+    Quat final_orientation = quat_normalize(quat_mul(orientation, recoil_q));
+    Vec3 forward = quat_rotate_vec3(final_orientation, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE));
+    Vec3 up = quat_rotate_vec3(final_orientation, vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO));
+    Mat4 camera = mat4_look_at_rh(eye, vec3_add(eye, forward), up);
     Mat4 projection = mat4_perspective_rh_zo(math_deg_to_rad_f32(settings->fov_degrees), aspect,
         settings->near_plane, settings->far_plane);
     projection.m[MAT4_IDX_0] = -projection.m[MAT4_IDX_0];
     return mat4_mul(projection, camera);
+}
+
+Mat4 fps_gpu_camera_matrix_snapshot(
+    const FpsRenderSnapshot *game, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
+{
+    Vec3 eye = game->player.position;
+    eye.y += game->player.current_eye_height;
+    Quat ori = game->camera_orientation;
+    if (quat_length_sq(ori) < FPS_F32_HALF) {
+        float yr = math_deg_to_rad_f32(game->player.yaw_degrees);
+        float pr = math_deg_to_rad_f32(game->player.pitch_degrees);
+        ori = quat_from_euler(pr, yr, FPS_F32_ZERO);
+    }
+    return fps_gpu_camera_matrix_from_pose(eye, ori, aspect, settings, recoil_pitch, recoil_yaw);
+}
+
+Mat4 fps_gpu_camera_matrix_recoil(
+    const FpsPlayer *player, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
+{
+    Vec3 eye = player->position;
+    eye.y += player->current_eye_height;
+    float yr = math_deg_to_rad_f32(player->yaw_degrees);
+    float pr = math_deg_to_rad_f32(player->pitch_degrees);
+    Quat ori = quat_from_euler(pr, yr, FPS_F32_ZERO);
+    return fps_gpu_camera_matrix_from_pose(eye, ori, aspect, settings, recoil_pitch, recoil_yaw);
 }
 
 EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
@@ -90,7 +114,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         game->monster_count > FPS_MONSTER_MAX_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    view->view_projection = fps_gpu_camera_matrix_recoil(&game->player, (float)view->width / (float)view->height,
+    view->view_projection = fps_gpu_camera_matrix_snapshot(game, (float)view->width / (float)view->height,
         &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees);
     Frustum frustum = frustum_from_view_proj(view->view_projection);
     bool drawn_doors[FPS_HOSPITAL_DOOR_COUNT] = {0};

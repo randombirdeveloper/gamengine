@@ -1,4 +1,5 @@
 #include "game/fps_render_snapshot.h"
+#include "math/scalar_ops.h"
 
 EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot *out_snapshot)
 {
@@ -10,7 +11,13 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.hospital = game->hospital;
     snapshot.focus = game->interaction.current_focus;
     snapshot.tooltip = game->interaction.tooltip;
-    snapshot.camera_orientation = game->interaction.gurney.camera_orientation;
+    if (game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING) {
+        snapshot.camera_orientation = game->interaction.gurney.camera_orientation;
+    } else {
+        float yaw_rad = math_deg_to_rad_f32(game->player.yaw_degrees);
+        float pitch_rad = math_deg_to_rad_f32(game->player.pitch_degrees);
+        snapshot.camera_orientation = quat_from_euler(pitch_rad, yaw_rad, FPS_F32_ZERO);
+    }
     float hand_lower = game->interaction.hand.weapon_lower_weight;
     float gurney_lower = game->interaction.gurney.viewmodel_lower_weight;
     snapshot.viewmodel_lower_weight = (hand_lower > gurney_lower) ? hand_lower : gurney_lower;

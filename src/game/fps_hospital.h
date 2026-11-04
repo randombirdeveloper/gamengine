@@ -29,10 +29,17 @@ typedef struct FpsHospitalPropInstance {
     Vec3 hinge_offset;
     Vec3 handle_offset;
     Vec3 leaf_dimensions;
+    Vec3 entry_offset;
+    Vec3 lying_offset;
+    Vec3 exit_offset_primary;
+    Vec3 exit_offset_secondary;
     float closed_angle_deg;
     float open_angle_deg;
     float current_angle_deg;
     float target_angle_deg;
+    float look_yaw_deg;
+    float max_yaw_delta_deg;
+    float max_pitch_delta_deg;
     int32_t open_direction;
     uint32_t obstruction_policy;
     uint32_t generation;
@@ -42,6 +49,7 @@ typedef struct FpsHospitalPropInstance {
     bool is_despawned;
     bool has_hinge_state;
     bool has_explicit_angle;
+    bool has_gurney_profile;
     bool is_moving;
     bool obstructed;
 } FpsHospitalPropInstance;

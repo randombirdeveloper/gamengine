@@ -99,6 +99,8 @@ ENGINE_NODISCARD EngineResult fps_gurney_interaction_step(
     FpsGurneyInteraction *state,
     FpsPlayer *player,
     FpsHospital *hospital,
+    const FpsMonster *monsters,
+    uint32_t monster_count,
     bool is_paused,
     bool is_dead,
     float delta_time,

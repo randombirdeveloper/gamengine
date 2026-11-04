@@ -98,7 +98,7 @@ EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     Mat4 vp = (view->width > U32_ZERO && view->height > U32_ZERO) ?
-        fps_gpu_camera_matrix_recoil(&game->player, (float)view->width / (float)view->height,
+        fps_gpu_camera_matrix_snapshot(game, (float)view->width / (float)view->height,
             &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees) : view->view_projection;
     uint32_t sw = (view->ui_renderer != NULL) ? view->width : view->hud_width;
     uint32_t sh = (view->ui_renderer != NULL) ? view->height : view->hud_height;

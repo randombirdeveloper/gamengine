@@ -267,7 +267,13 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             inst->profile_id = ic->profile_id; inst->asset_id = ic->asset_id; inst->socket_id = ic->primary_socket_id;
             inst->position = tf->position; inst->yaw_degrees = yaw_deg; inst->scale = tf->scale; inst->dimensions = ic->local_bounds_size;
             const FpsGurneyComponent *gc = (const FpsGurneyComponent *)ecs_world_get(ecs, id, types->gurney_type);
-            if (gc != NULL) { inst->is_occupied = gc->is_occupied; inst->occupant_generation = gc->occupant_generation; }
+            if (gc != NULL) {
+                inst->is_occupied = gc->is_occupied; inst->occupant_generation = gc->occupant_generation;
+                inst->entry_offset = gc->entry_offset; inst->lying_offset = gc->lying_offset;
+                inst->exit_offset_primary = gc->exit_offset_primary; inst->exit_offset_secondary = gc->exit_offset_secondary;
+                inst->look_yaw_deg = gc->look_yaw_deg; inst->max_yaw_delta_deg = gc->max_yaw_delta_deg;
+                inst->max_pitch_delta_deg = gc->max_pitch_delta_deg; inst->has_gurney_profile = true;
+            }
             const FpsHingeComponent *hc = (const FpsHingeComponent *)ecs_world_get(ecs, id, types->hinge_type);
             if (hc != NULL) {
                 if (vec3_length_sq(hc->hinge_offset) > MATH_EPSILON_F32) { inst->hinge_offset = hc->hinge_offset; }

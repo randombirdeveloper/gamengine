@@ -255,7 +255,7 @@ EngineResult fps_interaction_state_step(
     if (status == ENGINE_RESULT_OK) {
         uint32_t gurney_audio = FPS_AUDIO_EVENT_NONE;
         status = fps_gurney_interaction_step(&state->gurney, &game->player, &game->hospital,
-            game->is_paused, game->is_game_over, delta_time, &gurney_audio);
+            game->monsters, game->monster_count, game->is_paused, game->is_game_over, delta_time, &gurney_audio);
         state->is_lying_on_gurney = fps_gurney_interaction_is_active(&state->gurney);
         if (!state->is_lying_on_gurney && state->active_hand_action == FPS_HAND_ACTION_GURNEY) {
             state->active_hand_action = FPS_HAND_ACTION_NONE;
