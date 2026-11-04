@@ -47,6 +47,15 @@ target_sources(engine_test_runner PRIVATE
     tests/integration/test_fps_combined_safety_defs.h
     tests/integration/test_fps_combined_safety.h
     tests/integration/test_fps_combined_safety.c
+    tests/integration/test_fps_scenarios_combat_defs.h
+    tests/integration/test_fps_scenarios_combat.h
+    tests/integration/test_fps_scenarios_combat.c
+    tests/integration/test_fps_scenarios_interact_defs.h
+    tests/integration/test_fps_scenarios_interact.h
+    tests/integration/test_fps_scenarios_interact.c
+    tests/integration/test_fps_scenarios_system_defs.h
+    tests/integration/test_fps_scenarios_system.h
+    tests/integration/test_fps_scenarios_system.c
     tests/test_suites_fps_runtime.h
     tests/test_suites_fps_runtime.c
 )

@@ -1,23 +1,26 @@
 #include "test_suites_fps_runtime.h"
-#include "game/test_fps_scenario.h"
-#include "game/test_fps_feedback_events.h"
-#include "input/test_input_binding_state.h"
-#include "input/test_input_binding_prompt.h"
-#include "game/test_fps_input.h"
+#include "audio/test_audio_clip_convert.h"
+#include "game/test_fps_audio.h"
 #include "game/test_fps_audio_load.h"
+#include "game/test_fps_audio_playback.h"
+#include "game/test_fps_equipment.h"
+#include "game/test_fps_feedback_events.h"
+#include "game/test_fps_game.h"
+#include "game/test_fps_game_events.h"
+#include "game/test_fps_game_interpolation.h"
 #include "game/test_fps_game_lifecycle.h"
+#include "game/test_fps_game_module.h"
 #include "game/test_fps_game_module_bootstrap.h"
 #include "game/test_fps_game_module_presentation.h"
-#include "audio/test_audio_clip_convert.h"
-#include "game/test_fps_audio_playback.h"
-#include "game/test_fps_game_interpolation.h"
-#include "game/test_fps_game_events.h"
+#include "game/test_fps_input.h"
 #include "game/test_fps_player.h"
-#include "game/test_fps_equipment.h"
-#include "game/test_fps_audio.h"
-#include "game/test_fps_game.h"
-#include "game/test_fps_game_module.h"
+#include "game/test_fps_scenario.h"
+#include "input/test_input_binding_prompt.h"
+#include "input/test_input_binding_state.h"
 #include "integration/test_fps_combined_safety.h"
+#include "integration/test_fps_scenarios_combat.h"
+#include "integration/test_fps_scenarios_interact.h"
+#include "integration/test_fps_scenarios_system.h"
 
 void test_suites_fps_runtime_register(TestRunner *runner)
 {
@@ -40,4 +43,7 @@ void test_suites_fps_runtime_register(TestRunner *runner)
     test_fps_game_register_suite(runner);
     test_fps_game_module_register_suite(runner);
     test_fps_combined_safety_register_suite(runner);
+    test_fps_scenarios_combat_register_suite(runner);
+    test_fps_scenarios_interact_register_suite(runner);
+    test_fps_scenarios_system_register_suite(runner);
 }

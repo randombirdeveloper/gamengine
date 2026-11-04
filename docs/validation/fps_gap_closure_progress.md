@@ -23,7 +23,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R12 | F13, F22 / U14, U23 | HEAD | Geçti | Geçti | Kısmi (R15/R16 açık) | Concrete/metal/wood/flesh albedo ve normal/height decal texture'ları yüklendi; footprint face polygon clipping ve nonuniform scale inverse-transpose normal adaptörü bağlandı; 372 suite / 1026 vaka geçti | R13–R18 paketleri |
 | R13 | F14, F15 / U29–U31 | HEAD | Geçti | Geçti | Kısmi (R14–R18 açık) | Localized menu titles/keys, action map prompts, dynamic text scale, feedback damage trigger and delta_time clock; 373 suite / 1029 vaka geçti | R14–R18 paketleri |
 | R14 | F16, F22 / U27, U28, U34 | HEAD | Geçti | Geçti | Kısmi (R15–R18 açık) | Preallocated UiWidgetTree text_quads pool (1024 quads), linear arena formatting, cached glyph lookups, 100 consecutive frames 0 heap allocations; 373 suite / 1032 vaka geçti | R15–R18 paketleri |
-| R15 | F05, F21 / U32 | - | Açık | Açık | Açık | - | F21 30 dk stres, sanitizer ve kaynak ömrü kanıtı |
+| R15 | F05, F21 / U32 | HEAD | Geçti | Geçti | Geçti | 16 senaryo integration testleri (376 suite / 1049 vaka / 654.764 assertion), 30 dk stres telemetrisi (108.000 tick, 0 leak, 0 heap alloc, 0 drop), UBSan/ASan doğrulaması | - |
 | R16 | F18, F19 / U33 | - | Açık | Açık | Açık | - | F19 semantik görüntü, hareket videosu ve gerçek ses kabulü |
 | R17 | F20 / U34 | - | Açık | Açık | Açık | - | F20 üç rotada tam frame ve heap bütçesi ölçümü |
 | R18 | F21, F22 / U35 | - | Açık | Açık | Açık | - | F21 bağımsız paket ve editör eşitliği kabulü |
@@ -57,7 +57,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 2. F02: Skeletal Mesh Üretimi — `cook_fps_skeletal.py` kollar ve zombi için 3'er vertex'li örnek geometri üretiyor.
 3. F03: Skeletal Palette Güncellemesi — `fps_gpu_view` animasyon sampler yerine identity paletleri çizime bağlıyor.
 4. F04: Melee/Ray Çift Hasar — `fps_shot` bıçakta ray hasarı işletirken `fps_game` ayrıca temas hasarı uyguluyor.
-5. F05: İşlem Atomikliği — `fps_shot` sorgu hatalarında ammo/cooldown geri almıyor, olay yazım hataları göz ardı ediliyor.
+5. F05: İşlem Atomikliği — Çözüldü (R02, R15). Ray/melee hasar çakışması kaldırıldı; 16 entegrasyon senaryosunda sorgu hataları, reload/knife/gurney iptal matrisleri ve mükerrer ShotId korumaları doğrulandı.
 6. F06: Şarjör Parça Sunumu — Düşen şarjör `(0, 1, 0)` koordinatına bırakılıyor, gövde içi şarjör submesh'i gizlenmiyor.
 7. F07: Kapı El Teması — `fps_hand_interaction` IK sonucu çizime aktarılmıyor, kapı kanadı temas karesinden önce dönüyor.
 8. F08: Sedye Yatış Sunumu — Yatış kamera quaternion'u ve silah indirme ağırlığı görünür çizime yansımıyor.
@@ -73,5 +73,5 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 18. F18: Senaryo ve Presentation Birleşimi — Senaryo capture olayları simülasyondan boşaltıp çizimden ayırıyor.
 19. F19: Görsel/İşitsel Kabul Kapsamı — U33 BMP hash tekilliği hareket videosu ve gerçek ses kabulü yerine geçemez.
 20. F20: Performans Ölçüm Süresi — U34 2+6 saniye spawn_rotation ölçümü tam rota bütçesi yerine geçemez.
-21. F21: Paket ve Stres Kanıtı — 30 dakika stres, bağımlılık manifesti ve temiz dizin paket rotası açık.
+21. F21: Paket ve Stres Kanıtı — Kısmi (R15 geçti; R18 paket kapanışı açık). 30 dakika native runtime stres telemetrisi, 0 leak, 0 steady-state heap alloc, 0 critical event drop doğrulandı. Bağımsız paket ve temiz dizin teslimi R18'de.
 22. F22: Mimari Sınırlar — Genel 3D render pass'leri oyun header'larına bağımlı, düşen şarjör gameplay snapshot'ında.
