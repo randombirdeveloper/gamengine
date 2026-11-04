@@ -4,6 +4,7 @@
 #include "game/test_fps_gpu_frame.h"
 #include "game/test_fps_gpu_snapshot.h"
 #include "game/test_fps_gpu_mesh_assets.h"
+#include "game/test_fps_skeletal_assets.h"
 #include "game/test_fps_view_buffers.h"
 #include "game/test_fps_render_settings.h"
 #include "game/test_fps_gpu_view.h"
@@ -27,6 +28,7 @@ void test_suites_fps_view_register(TestRunner *runner)
     test_fps_gpu_frame_register_suite(runner);
     test_fps_gpu_snapshot_register_suite(runner);
     test_fps_gpu_mesh_assets_register_suite(runner);
+    test_fps_skeletal_assets_register_suite(runner);
     test_fps_view_buffers_register_suite(runner);
     test_fps_render_settings_register_suite(runner);
     test_fps_gpu_view_register_suite(runner);

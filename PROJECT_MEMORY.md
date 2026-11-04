@@ -7,7 +7,8 @@
 - R02 completed: knife fire decoupled from firearm raycasts (0 pellets/damage produced on fire frame, starts melee windup); shot commit made atomic (ammo/fire timer/recoil committed only after all queries succeed); unified damage application in fps_combat_apply_damage routing melee and firearm hits through single authority; duplicate shot result replay protection (last_applied_shot_id / last_applied_attack_id) and target/session generation validation; seeded spread uniformly applied to all pellets including index 0. Test metrics: 362 suites, 976 cases, 610,783 assertions.
 - R03 completed: unified scenario feedback dispatch across audio, VFX (muzzle effects, impact pool), and HUD damage models; fps_gpu_view_reset added to clear effects/decals/hud on restart without heap leaks; fps_scenario_run accepts FpsScenarioContext to feed presentation during replay; test_scenario_presentation verifies event digestion and clean reset across frames. Test metrics: 362 suites, 977 cases, 610,806 assertions.
 - R04 completed: decal_pass and tracer_pass decoupled from game domain into pure POD instance lists (GpuObjectUniforms3D, DecalPassInstance, TracerPassInstances); real config loading and schema validation enforced for fps_effects.cfg without NULL fallbacks; dropped_magazines pool migrated from FpsWeaponInventory gameplay state to FpsGpuView presentation ownership. Test metrics: 362 suites, 980 cases, 610,980 assertions.
-- Next active package: R05 (`fix(assets): cook production FPS rigs meshes and authored clips`) resolving F02.
+- R05 completed: cooked production skeletal meshes replacing 3-vertex dummies (fps_arms.smesh with 2,892 vertices and 17,328 indices; fps_zombie.smesh with 4,838 vertices and 23,826 indices); authored full set of 13 skeletal clips (idle, fire, equip, knife, reload, reach, grasp for arms; idle, walk, chase, attack, hit, death for zombie) with joint-level keyframe tracks and markers; added game.fps_skeletal_assets regression test proving vertex/index counts, bounds, skeleton sockets, bind identity, and clip markers; generated repeatable fps_skeletal_provenance.json with SHA256 hashes. Test metrics: 363 suites, 984 cases, 611,054 assertions.
+- Next active package: R06 (`fix(fps): animate independent characters and navigate connected rooms`) resolving F03/F11.
 ## FPS Implementation Audit — 2026-11-04
 - Active request: audit the implemented FPS plan and create a corrective implementation plan; gameplay fixes are not part of this turn.
 - Reviewed commit 747e620; initial worktree clean. Compliance and Debug Ninja/CTest pass: 362 suites, 973 cases, 610726 assertions.
@@ -88,7 +89,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 362 suites, 976 cases, 610,783 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 363 suites, 984 cases, 611,054 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

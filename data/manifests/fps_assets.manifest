@@ -119,6 +119,26 @@ uri = "@assets://animations/fps_arms_idle.sclip"
 type = "skeletal_clip"
 uri = "@assets://animations/fps_arms_fire.sclip"
 
+[asset.fps_arms_clip_equip]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_equip.sclip"
+
+[asset.fps_arms_clip_knife]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_knife.sclip"
+
+[asset.fps_arms_clip_reload]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_reload.sclip"
+
+[asset.fps_arms_clip_reach]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_reach.sclip"
+
+[asset.fps_arms_clip_grasp]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_grasp.sclip"
+
 [asset.fps_zombie_skel]
 type = "skeleton"
 uri = "@assets://models/fps_zombie.skel"
@@ -134,6 +154,22 @@ uri = "@assets://animations/fps_zombie_idle.sclip"
 [asset.fps_zombie_clip_walk]
 type = "skeletal_clip"
 uri = "@assets://animations/fps_zombie_walk.sclip"
+
+[asset.fps_zombie_clip_chase]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_zombie_chase.sclip"
+
+[asset.fps_zombie_clip_attack]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_zombie_attack.sclip"
+
+[asset.fps_zombie_clip_hit]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_zombie_hit.sclip"
+
+[asset.fps_zombie_clip_death]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_zombie_death.sclip"
 
 [asset.fps_fridge]
 type = "mesh_3d"

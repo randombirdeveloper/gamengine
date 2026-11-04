@@ -64,10 +64,10 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
     AssetRegistry registry = {0};
     static const char *const keys[] = FPS_GPU_ASSET_KEYS;
     size_t count = sizeof(keys) / sizeof(keys[INDEX_FIRST]);
-    EngineResult status = asset_manifest_create(view->allocator, count * U32_TWO, &manifest);
+    EngineResult status = asset_manifest_create(view->allocator, FPS_GPU_MANIFEST_CAPACITY, &manifest);
     if (status != ENGINE_RESULT_OK) { return status; }
     status = asset_manifest_load_vfs(view->allocator, vfs, string_view_from_cstr(FPS_GPU_ASSET_MANIFEST), &manifest);
-    if (status == ENGINE_RESULT_OK) { status = asset_registry_create(view->allocator, vfs, &manifest, count * U32_TWO, &registry); }
+    if (status == ENGINE_RESULT_OK) { status = asset_registry_create(view->allocator, vfs, &manifest, FPS_GPU_MANIFEST_CAPACITY, &registry); }
     AssetLoaderVTable loader = {0};
     if (status == ENGINE_RESULT_OK) { status = loader_mesh_3d_create_vtable(&loader); }
     if (status == ENGINE_RESULT_OK) { status = asset_registry_register_loader(&registry, &loader); }

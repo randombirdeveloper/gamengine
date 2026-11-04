@@ -10,6 +10,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_gpu_snapshot.c
     tests/game/test_fps_gpu_mesh_assets.h
     tests/game/test_fps_gpu_mesh_assets.c
+    tests/game/test_fps_skeletal_assets_defs.h
+    tests/game/test_fps_skeletal_assets.h
+    tests/game/test_fps_skeletal_assets.c
     tests/game/test_fps_view_buffers_defs.h
     tests/game/test_fps_view_buffers.h
     tests/game/test_fps_view_buffers.c
