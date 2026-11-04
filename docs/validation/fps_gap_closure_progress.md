@@ -10,7 +10,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | R00 | F19–F21 / U00, U33–U35 | 52b82e5 | Geçti | Geçti | Açık | Executable: c931944..., Audit BMP: 3f66c03... | R01–R18 uygulama ve kanıt kapıları açık |
 | R01 | F01 / U27–U30 | 4abb5f3 | Geçti | Geçti | Kısmi (R13/R14 açık) | PNG: fps_plan_audit_r01.png, BMP SHA256: 9D5D858... | F01 HUD metin kaybı giderildi; localization, ölçek ve sıcak döngü kabulü R13/R14'te |
-| R02 | F04, F05 / U05, U10, U19, U32 | pending | Geçti | Geçti | Kısmi (R15/R16 açık) | 8/8 game.fps_shot, 7/7 game.fps_melee, 5/5 fps_combined_safety pass | F04/F05 kapatıldı; R03 senaryo adaptörü ve R05-R10 animasyon/içerik kapıları açık |
+| R02 | F04, F05 / U05, U10, U19, U32 | 3ce8b13 | Geçti | Geçti | Kısmi (R15/R16 açık) | 8/8 game.fps_shot, 7/7 game.fps_melee, 5/5 fps_combined_safety pass | F04/F05 kapatıldı; R03 senaryo adaptörü ve R05-R10 animasyon/içerik kapıları açık |
 | R03 | F15, F18 / U07, U13, U33 | - | Açık | Açık | Açık | - | F15/F18 capture senaryosu ve olay tüketim adaptörü |
 | R04 | F17, F22 / U03, U06 | - | Açık | Açık | Açık | - | F17/F22 dış config ve sunum sahipliği |
 | R05 | F02 / U15, U18 | - | Açık | Açık | Açık | - | F02 üçgen skeletal varlıklar |
