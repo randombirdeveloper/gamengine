@@ -45,14 +45,17 @@ EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMo
 }
 EngineResult fps_character_animation_arms(FpsGpuView *view, const FpsRenderSnapshot *snapshot)
 {
-    if (view == NULL || snapshot == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (view == NULL || snapshot == NULL || snapshot->weapons.active_slot >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     const FpsViewmodelAnimState *state = &snapshot->weapons.vm_anim;
+    const FpsReloadState *reload = &snapshot->weapons.slots[snapshot->weapons.active_slot].reload;
     FpsAnimationClip clip = FPS_CLIP_ARMS_IDLE;
     switch (state->state) {
         case FPS_VM_ANIM_STATE_FIRE: clip = FPS_CLIP_ARMS_FIRE; break;
         case FPS_VM_ANIM_STATE_EQUIP: clip = FPS_CLIP_ARMS_EQUIP; break;
         case FPS_VM_ANIM_STATE_SWING: clip = FPS_CLIP_ARMS_KNIFE; break;
-        case FPS_VM_ANIM_STATE_RELOAD: clip = FPS_CLIP_ARMS_RELOAD; break;
+        case FPS_VM_ANIM_STATE_RELOAD:
+            clip = reload->reload_type == FPS_RELOAD_TYPE_SHOTGUN_TUBE ? FPS_CLIP_ARMS_RELOAD_TUBE : FPS_CLIP_ARMS_RELOAD;
+            break;
         default: break;
     }
     const AssetSkeletalClip *asset = NULL;
@@ -60,6 +63,14 @@ EngineResult fps_character_animation_arms(FpsGpuView *view, const FpsRenderSnaps
     if (status != ENGINE_RESULT_OK) { return status; }
     float time = state->duration > FPS_F32_ZERO && clip != FPS_CLIP_ARMS_IDLE ?
         state->anim_time / state->duration * asset->duration_seconds : snapshot->elapsed_seconds;
+    if (state->state == FPS_VM_ANIM_STATE_RELOAD) {
+        time = reload->elapsed;
+        if (reload->reload_type == FPS_RELOAD_TYPE_SHOTGUN_TUBE) {
+            time = reload->timer;
+            if (reload->stage != FPS_RELOAD_STAGE_LOWER) { time += reload->timeline.stages[FPS_RELOAD_STAGE_LOWER]; }
+            if (reload->stage == FPS_RELOAD_STAGE_READY) { time += reload->timeline.stages[FPS_RELOAD_STAGE_INSERT]; }
+        }
+    }
     FpsAnimationSample sample = {clip, FPS_CLIP_ARMS_IDLE, time, snapshot->elapsed_seconds, clip == FPS_CLIP_ARMS_IDLE};
     const SkeletonPose *pose = NULL;
     status = fps_animation_presentation_sample(view->animation, &sample, &pose);

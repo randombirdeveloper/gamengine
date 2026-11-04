@@ -6,6 +6,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_reload_state_defs.h"
+#include "game/fps_reload_timeline.h"
 
 typedef struct FpsReloadState {
     uint32_t stage;
@@ -13,6 +14,8 @@ typedef struct FpsReloadState {
     uint32_t weapon_type;
     float timer;
     float stage_duration;
+    float elapsed;
+    FpsReloadTimeline timeline;
     bool is_reloading;
     bool has_magazine;
     bool mag_in_hand;
@@ -23,7 +26,7 @@ typedef struct FpsReloadState {
 
 ENGINE_NODISCARD EngineResult fps_reload_state_init(
     FpsReloadState *state,
-    uint32_t weapon_type);
+    uint32_t weapon_type, const FpsReloadTimeline *timeline);
 
 ENGINE_NODISCARD EngineResult fps_reload_state_start(
     FpsReloadState *state,

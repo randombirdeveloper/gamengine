@@ -11,6 +11,7 @@
 #include "game/test_fps_magazine_props.h"
 #include "game/test_fps_melee.h"
 #include "game/test_fps_reload_state.h"
+#include "game/test_fps_reload_timeline.h"
 #include "game/test_fps_viewmodel_anim.h"
 #include "game/test_fps_weapon.h"
 
@@ -28,6 +29,7 @@ void test_suites_fps_combat_register(TestRunner *runner)
     test_fps_magazine_props_register_suite(runner);
     test_fps_melee_register_suite(runner);
     test_fps_reload_state_register_suite(runner);
+    test_fps_reload_timeline_register_suite(runner);
     test_fps_viewmodel_anim_register_suite(runner);
     test_fps_weapon_register_suite(runner);
 }

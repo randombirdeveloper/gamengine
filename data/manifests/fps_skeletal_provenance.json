@@ -8,7 +8,8 @@
     "fps_arms_idle.sclip": "5768f6c8e8e24e56d824f2f93201a2ed0f82c496326f399a48d2eba784ec0b7c",
     "fps_arms_knife.sclip": "b6e8986eb95f78812bfc0f117b855bfb12e2adbf81ca854c4af08a9c018cd46d",
     "fps_arms_reach.sclip": "1ec7e45200391f02efbbb0aea0a3f45710dabfbdc50f85d3d8dad8ca2f8ae799",
-    "fps_arms_reload.sclip": "011f0194f98f2a400833757ae3820fdf86a807ef11fc0e999df9c7f1940c3234",
+    "fps_arms_reload.sclip": "6be992e53ce4823475c1af617db711f50512dc22f38e74d903a80975abaf0167",
+    "fps_arms_reload_tube.sclip": "3f97db6368218e54ac75d4d926b36e82883513b1a937c9427176bc7c6621edd1",
     "fps_zombie.skel": "889928e116a77895f9e9dedff4336bb5b3ebf9815d7c8bd92359021b02ccbfe1",
     "fps_zombie.smesh": "064cec58d421d5a749ede0333c78f7e557aaa632489e99bd6f3edafe46db918e",
     "fps_zombie_attack.sclip": "3caaf931d201b9a6a3d93a6587d219e6ff373d8fabd396b993998c1b8617593a",
@@ -28,11 +29,12 @@
         "fps_arms_idle.json": "0bf9eaec668709344ec9a76d1f15bef130c41fa08d20f3afd1c272ab0d2b2a50",
         "fps_arms_knife.json": "f9d66b586f8a7a6fbe1e32838174504269453a28b76fd7ef9bc7103e5b33c97a",
         "fps_arms_reach.json": "e369fb39b9ba869e1a7908b7987d0c417b3f1c0e97028004ad656ae6185b8da7",
-        "fps_arms_reload.json": "365aad8344e3b7c4d146d96aafa19ecb398ce184c5fe284a55d709540a35026f"
+        "fps_arms_reload.json": "7ad7ec6b0934f2ecf30eab8285bec168308437730f42503ac2c0124198f32e96",
+        "fps_arms_reload_tube.json": "211a2f85b14fb93faa875858488d0f8a34389f80ac9686db6eab60eb40182c20"
       },
       "joints": 49,
       "name": "FPS_pack_free.blend",
-      "profile_sha256": "04a7262596f4d5baa09e1e52fe9a4c21c5f2f21d82a31468bd141c8f06eed2b0",
+      "profile_sha256": "f5aca68838519e1872b7036c3c05c03855ef3dec769afaa4b353d2f0925089fd",
       "sha256": "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db"
     },
     "npc": {

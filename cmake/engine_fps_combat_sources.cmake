@@ -35,6 +35,9 @@ target_sources(engine_game PRIVATE
     src/game/fps_reload_state_defs.h
     src/game/fps_reload_state.h
     src/game/fps_reload_state.c
+    src/game/fps_reload_timeline_defs.h
+    src/game/fps_reload_timeline.h
+    src/game/fps_reload_timeline.c
     src/game/fps_weapon.h
     src/game/fps_weapon.c
 )

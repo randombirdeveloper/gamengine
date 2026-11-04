@@ -3,4 +3,6 @@
 #define TEST_CHARACTER_ANIMATION_SUITE "fps_character_animation"
 #define TEST_CHARACTER_ANIMATION_CASE "independent_npc_palettes_and_retained_death_pose"
 #define TEST_CHARACTER_ANIMATION_DRAW "native_draw_model_matches_body_profile_height"
+#define TEST_CHARACTER_ANIMATION_RELOAD "reload_palette_uses_authoritative_marker_clock"
+#define TEST_CHARACTER_RELOAD_TIMER 0.25F
 #endif

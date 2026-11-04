@@ -37,6 +37,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_reload_state_defs.h
     tests/game/test_fps_reload_state.h
     tests/game/test_fps_reload_state.c
+    tests/game/test_fps_reload_timeline.h
+    tests/game/test_fps_reload_timeline_defs.h
+    tests/game/test_fps_reload_timeline.c
     tests/game/test_fps_weapon_defs.h
     tests/game/test_fps_weapon.h
     tests/game/test_fps_weapon.c

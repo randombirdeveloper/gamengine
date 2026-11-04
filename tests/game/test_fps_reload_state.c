@@ -1,5 +1,6 @@
 #include "game/test_fps_reload_state.h"
 #include <string.h>
+#include "fixtures/fixture_fps_game_defs.h"
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "game/fps_defs.h"
@@ -7,10 +8,13 @@
 #include "game/test_fps_reload_state_defs.h"
 #include "math/math_defs.h"
 
+static const FpsReloadTimeline k_magazine_timeline = FIXTURE_FPS_MAG_TIMELINE;
+static const FpsReloadTimeline k_tube_timeline = FIXTURE_FPS_TUBE_TIMELINE;
+
 static void test_cancel_before_remove(TestCaseContext *ctx)
 {
     FpsReloadState state = {0};
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47, &k_magazine_timeline));
     TEST_CHECK_TRUE(ctx, state.has_magazine);
     TEST_CHECK_FALSE(ctx, state.is_reloading);
 
@@ -29,7 +33,7 @@ static void test_cancel_before_remove(TestCaseContext *ctx)
 static void test_cancel_after_remove(TestCaseContext *ctx)
 {
     FpsReloadState state = {0};
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47, &k_magazine_timeline));
 
     uint32_t audio = FPS_AUDIO_EVENT_NONE;
     TEST_CHECK_OK(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, TEST_RELOAD_MAG_HALF,
@@ -39,7 +43,7 @@ static void test_cancel_after_remove(TestCaseContext *ctx)
     uint32_t reserve = TEST_RELOAD_RESERVE_PLENTY;
     bool spawn_mag = false;
 
-    float step_to_remove = FPS_RELOAD_LOWER_TIME + FPS_RELOAD_RELEASE_TIME + TEST_RELOAD_DT_STEP;
+    float step_to_remove = state.timeline.stages[FPS_RELOAD_STAGE_LOWER] + state.timeline.stages[FPS_RELOAD_STAGE_RELEASE] + TEST_RELOAD_DT_STEP;
     TEST_CHECK_OK(ctx, fps_reload_state_step(&state, step_to_remove, &current_mag, &reserve,
         TEST_RELOAD_MAG_CAP, &audio, &spawn_mag));
 
@@ -57,7 +61,7 @@ static void test_cancel_after_remove(TestCaseContext *ctx)
 static void test_shotgun_tube(TestCaseContext *ctx)
 {
     FpsReloadState state = {0};
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_SHOTGUN));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_SHOTGUN, &k_tube_timeline));
 
     uint32_t audio = FPS_AUDIO_EVENT_NONE;
     TEST_CHECK_OK(ctx, fps_reload_state_start(&state, FPS_WEAPON_SHOTGUN, TEST_RELOAD_SHOTGUN_CURRENT,
@@ -67,7 +71,7 @@ static void test_shotgun_tube(TestCaseContext *ctx)
     uint32_t reserve = TEST_RELOAD_RESERVE_LOW;
     bool spawn_mag = false;
 
-    float step_to_insert = FPS_RELOAD_LOWER_TIME + FPS_RELOAD_SHOTGUN_INSERT_TIME;
+    float step_to_insert = state.timeline.stages[FPS_RELOAD_STAGE_LOWER] + state.timeline.stages[FPS_RELOAD_STAGE_INSERT];
     TEST_CHECK_OK(ctx, fps_reload_state_step(&state, step_to_insert, &current_mag, &reserve,
         TEST_RELOAD_SHOTGUN_CAP, &audio, &spawn_mag));
 
@@ -82,7 +86,7 @@ static void test_shotgun_tube(TestCaseContext *ctx)
 static void test_empty_vs_tactical(TestCaseContext *ctx)
 {
     FpsReloadState tactical_state = {0};
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&tactical_state, FPS_WEAPON_AK47));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&tactical_state, FPS_WEAPON_AK47, &k_magazine_timeline));
 
     uint32_t audio = FPS_AUDIO_EVENT_NONE;
     TEST_CHECK_OK(ctx, fps_reload_state_start(&tactical_state, FPS_WEAPON_AK47, TEST_RELOAD_MAG_HALF,
@@ -90,7 +94,7 @@ static void test_empty_vs_tactical(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, tactical_state.reload_type, FPS_RELOAD_TYPE_MAG_TACTICAL);
 
     FpsReloadState empty_state = {0};
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&empty_state, FPS_WEAPON_AK47));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&empty_state, FPS_WEAPON_AK47, &k_magazine_timeline));
     TEST_CHECK_OK(ctx, fps_reload_state_start(&empty_state, FPS_WEAPON_AK47, U32_ZERO,
         TEST_RELOAD_MAG_CAP, TEST_RELOAD_RESERVE_PLENTY, &audio));
     TEST_CHECK_U32_EQ(ctx, empty_state.reload_type, FPS_RELOAD_TYPE_MAG_EMPTY);
@@ -99,7 +103,7 @@ static void test_empty_vs_tactical(TestCaseContext *ctx)
 static void test_reserve_guards(TestCaseContext *ctx)
 {
     FpsReloadState state = {0};
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47, &k_magazine_timeline));
 
     uint32_t audio = FPS_AUDIO_EVENT_NONE;
     TEST_CHECK_OK(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, TEST_RELOAD_MAG_HALF,
@@ -112,7 +116,7 @@ static void test_reserve_guards(TestCaseContext *ctx)
 
     TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_KNIFE, U32_ZERO,
         TEST_RELOAD_MAG_CAP, TEST_RELOAD_RESERVE_PLENTY, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_KNIFE));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_KNIFE, &k_magazine_timeline));
     TEST_CHECK_OK(ctx, fps_reload_state_start(&state, FPS_WEAPON_KNIFE, U32_ZERO,
         TEST_RELOAD_MAG_CAP, TEST_RELOAD_RESERVE_PLENTY, &audio));
     TEST_CHECK_FALSE(ctx, state.is_reloading);
@@ -126,8 +130,8 @@ static void test_invalid_guards(TestCaseContext *ctx)
     uint32_t reserve = TEST_RELOAD_RESERVE_PLENTY;
     bool spawn_mag = false;
 
-    TEST_CHECK_RESULT(ctx, fps_reload_state_init(NULL, FPS_WEAPON_AK47), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_reload_state_init(&state, FPS_WEAPON_COUNT), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_reload_state_init(NULL, FPS_WEAPON_AK47, &k_magazine_timeline), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_reload_state_init(&state, FPS_WEAPON_COUNT, &k_magazine_timeline), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_reload_state_start(NULL, FPS_WEAPON_AK47, mag, TEST_RELOAD_MAG_CAP, reserve, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_COUNT, mag, TEST_RELOAD_MAG_CAP, reserve, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, mag, TEST_RELOAD_MAG_CAP, reserve, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
@@ -140,7 +144,7 @@ static void test_invalid_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_reload_state_step(&state, TEST_RELOAD_DT_INVALID, &mag, &reserve, TEST_RELOAD_MAG_CAP, &audio, &spawn_mag), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, mag, U32_ZERO, reserve, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, TEST_RELOAD_MAG_CAP + U32_ONE, TEST_RELOAD_MAG_CAP, reserve, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47));
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47, &k_magazine_timeline));
     state.has_magazine = false;
     TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, mag, TEST_RELOAD_MAG_CAP, reserve, &audio), ENGINE_RESULT_ERR_CORRUPT_STATE);
     state.has_magazine = true;

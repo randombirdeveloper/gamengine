@@ -35,6 +35,9 @@ static void test_reload_seat_commit(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_weapon_reload(&inv, &audio));
     TEST_CHECK_OK(ctx, fps_weapon_update(&inv, TEST_FPS_RELOAD_BEFORE_SEAT));
     TEST_CHECK_U32_EQ(ctx, slot->reload.stage, FPS_RELOAD_STAGE_SEAT);
+    TEST_CHECK_U32_EQ(ctx, inv.vm_anim.state, FPS_VM_ANIM_STATE_RELOAD);
+    TEST_CHECK_TRUE(ctx, inv.vm_anim.anim_time == slot->reload.elapsed);
+    TEST_CHECK_TRUE(ctx, inv.vm_anim.duration == slot->reload.timeline.duration);
     TEST_CHECK_FALSE(ctx, slot->reload.has_magazine);
     TEST_CHECK_U32_EQ(ctx, slot->current_mag, U32_ZERO);
     TEST_CHECK_U32_EQ(ctx, slot->reserve_ammo, total);

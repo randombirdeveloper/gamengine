@@ -1,0 +1,22 @@
+{
+  "base_commit": "b7b5bd3d7d00079267e4b28c4838dd16389756cb",
+  "executable_sha256": "152cfe968c1c50f707dbaefbf4dbfa168318df004080fe9508c2493faacaa415",
+  "scenario_config": "[fps.scenario]\r\npose = (0.0, 0.0, -26.0, 0.0)\r\ntarget = (0.0, 0.0, -21.0, 500.0)\r\ntiming = (0.016666667, 60.0, 1.0, 2.0)\r\nactions = (2.0, 0.0, 0.0, 0.0)\r\nmonster_kind = 0\r\nlook_pitch_degrees = 0.0\r\ntraining_target = true\r\n",
+  "scenario_sha256": "02d1c6d9218a4c176ade0c0fc28a0fcdcbcff56d8cca1d19b21de4206b5f96b5",
+  "bmp_sha256": "e314c68b5b69db4d30d0439d5cf2b68ec449bc6ed29cebe21e2e73898a556550",
+  "normal_runtime_video": false,
+  "selected_adapter_reported": false,
+  "locale": "tr-TR",
+  "resolution": [
+    960,
+    540
+  ],
+  "source_dirty": true,
+  "diff_sha256": "f1d4fd3556470d1ec53a3b7967647539ebc25848566036382c5e8d6f165b1fcd",
+  "untracked_sources": {
+    "src/game/fps_reload_timeline.c": "632ad369ebef82a101b1890deb269d1e208666d2304e6221715b88d8d0603725",
+    "src/game/fps_reload_timeline.h": "fe67a45a7ef3eef149726e7f1f492684be675673d9196b691f98721734fcfc85",
+    "src/game/fps_reload_timeline_defs.h": "2db31c6f6f2b58b2306e2badf5e7b6567a8b8900cc90d7103f8483eef520af37"
+  },
+  "png_sha256": "59853e5fafffd5b9b92edea74209c17c94ac91292f17cf29d04c1b24988fa713"
+}

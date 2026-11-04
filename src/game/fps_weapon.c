@@ -20,7 +20,9 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
         slot->current_mag = settings->weapons[index].magazine_capacity;
         slot->reserve_ammo = settings->weapons[index].reserve_ammo;
         slot->is_unlocked = true;
-        engine_result_ignore(fps_reload_state_init(&slot->reload, index));
+        const FpsReloadTimeline *timeline = index == FPS_WEAPON_SHOTGUN ? &settings->tube_reload : &settings->magazine_reload;
+        EngineResult reload_status = fps_reload_state_init(&slot->reload, index, timeline);
+        if (reload_status != ENGINE_RESULT_OK) { return reload_status; }
     }
     engine_result_ignore(fps_recoil_init(&initialized.recoil));
     engine_result_ignore(fps_melee_init(&initialized.melee));
@@ -118,7 +120,12 @@ EngineResult fps_weapon_reload(
         slot->current_mag, max_mag, slot->reserve_ammo, out_audio_event);
     if (status != ENGINE_RESULT_OK) { return status; }
     slot->is_reloading = slot->reload.is_reloading;
-    slot->reload_timer = slot->reload.stage_duration;
+    slot->reload_timer = slot->reload.timeline.duration;
+    if (slot->reload.reload_type == FPS_RELOAD_TYPE_SHOTGUN_TUBE) {
+        slot->reload_timer = slot->reload.timeline.stages[FPS_RELOAD_STAGE_LOWER] +
+            (float)slot->reload.shells_to_insert * slot->reload.timeline.stages[FPS_RELOAD_STAGE_INSERT] +
+            slot->reload.timeline.stages[FPS_RELOAD_STAGE_READY];
+    }
     engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_RELOAD,
         inventory->active_slot, slot->reload_timer));
 
@@ -147,7 +154,10 @@ EngineResult fps_weapon_update(
     if (inventory == NULL || inventory->active_slot >= FPS_WEAPON_COUNT || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    engine_result_ignore(fps_viewmodel_anim_update(&inventory->vm_anim, delta_time));
+    if (inventory->vm_anim.state != FPS_VM_ANIM_STATE_RELOAD) {
+        EngineResult animation_status = fps_viewmodel_anim_update(&inventory->vm_anim, delta_time);
+        if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
+    }
     const FpsWeaponProfile *profile = &inventory->settings.weapons[inventory->active_slot];
     engine_result_ignore(fps_recoil_update(&inventory->recoil, profile, delta_time));
     inventory->recoil_kick = inventory->recoil.pitch_degrees;
@@ -165,7 +175,10 @@ EngineResult fps_weapon_update(
                 &slot->current_mag, &slot->reserve_ammo, max_mag, &reload_audio, &spawn_dropped_mag);
             if (status != ENGINE_RESULT_OK) { return status; }
             slot->is_reloading = slot->reload.is_reloading;
-            slot->reload_timer = slot->reload.stage_duration;
+            if (idx == inventory->active_slot) {
+                inventory->vm_anim.anim_time = slot->reload.elapsed;
+                if (!slot->is_reloading) { engine_result_ignore(fps_viewmodel_anim_cancel(&inventory->vm_anim)); }
+            }
         }
     }
     return ENGINE_RESULT_OK;

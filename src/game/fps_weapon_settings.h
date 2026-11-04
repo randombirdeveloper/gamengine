@@ -5,6 +5,7 @@
 #include "math/vec3.h"
 #include "game/fps_render_settings.h"
 #include "vfs/vfs_context.h"
+#include "game/fps_reload_timeline.h"
 
 typedef struct FpsWeaponProfile {
     uint32_t damage;
@@ -31,6 +32,8 @@ typedef struct FpsWeaponProfile {
 typedef struct FpsWeaponSettings {
     FpsWeaponProfile weapons[FPS_WEAPON_COUNT];
     FpsRenderSettings presentation;
+    FpsReloadTimeline magazine_reload;
+    FpsReloadTimeline tube_reload;
 } FpsWeaponSettings;
 
 ENGINE_NODISCARD EngineResult fps_weapon_settings_load(Allocator *allocator, VfsContext *vfs, FpsWeaponSettings *out_settings);

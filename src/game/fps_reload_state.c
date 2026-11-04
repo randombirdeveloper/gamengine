@@ -4,13 +4,18 @@
 #include "game/fps_defs.h"
 #include "math/math_defs.h"
 
-EngineResult fps_reload_state_init(FpsReloadState *state, uint32_t weapon_type)
+EngineResult fps_reload_state_init(FpsReloadState *state, uint32_t weapon_type, const FpsReloadTimeline *timeline)
 {
     if (state == NULL || weapon_type >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (weapon_type != FPS_WEAPON_KNIFE) {
+        EngineResult status = fps_reload_timeline_validate(timeline, weapon_type == FPS_WEAPON_SHOTGUN);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
     FpsReloadState zero = {0};
     *state = zero;
+    if (timeline != NULL) { state->timeline = *timeline; }
     state->weapon_type = weapon_type;
     state->has_magazine = (weapon_type != FPS_WEAPON_KNIFE);
     return ENGINE_RESULT_OK;
@@ -34,8 +39,11 @@ EngineResult fps_reload_state_start(
     if (weapon_type == FPS_WEAPON_KNIFE || reserve_ammo == U32_ZERO || current_mag >= mag_capacity) {
         return ENGINE_RESULT_OK;
     }
+    EngineResult validation = fps_reload_timeline_validate(&state->timeline, weapon_type == FPS_WEAPON_SHOTGUN);
+    if (validation != ENGINE_RESULT_OK) { return validation; }
     state->weapon_type = weapon_type;
     state->timer = MATH_ZERO_F32;
+    state->elapsed = MATH_ZERO_F32;
     state->is_reloading = true;
     state->mag_in_hand = false;
     state->shells_inserted = U32_ZERO;
@@ -45,12 +53,12 @@ EngineResult fps_reload_state_start(
         uint32_t needed = mag_capacity - current_mag;
         state->shells_to_insert = (reserve_ammo < needed) ? reserve_ammo : needed;
         state->stage = FPS_RELOAD_STAGE_LOWER;
-        state->stage_duration = FPS_RELOAD_LOWER_TIME;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_LOWER];
     } else {
         state->reload_type = (current_mag == U32_ZERO || !state->has_magazine) ?
             FPS_RELOAD_TYPE_MAG_EMPTY : FPS_RELOAD_TYPE_MAG_TACTICAL;
         state->stage = FPS_RELOAD_STAGE_LOWER;
-        state->stage_duration = FPS_RELOAD_LOWER_TIME;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_LOWER];
     }
     *out_audio_event = FPS_AUDIO_EVENT_RELOAD;
     return ENGINE_RESULT_OK;
@@ -78,7 +86,7 @@ static void advance_shotgun_stage(
 {
     if (state->stage == FPS_RELOAD_STAGE_LOWER) {
         state->stage = FPS_RELOAD_STAGE_INSERT;
-        state->stage_duration = FPS_RELOAD_SHOTGUN_INSERT_TIME;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_INSERT];
     } else if (state->stage == FPS_RELOAD_STAGE_INSERT) {
         if (*inout_reserve_ammo > U32_ZERO && *inout_current_mag < mag_capacity) {
             *inout_reserve_ammo -= U32_ONE;
@@ -88,10 +96,10 @@ static void advance_shotgun_stage(
         }
         if (state->shells_inserted < state->shells_to_insert &&
             *inout_reserve_ammo > U32_ZERO && *inout_current_mag < mag_capacity) {
-            state->stage_duration = FPS_RELOAD_SHOTGUN_INSERT_TIME;
+            state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_INSERT];
         } else {
             state->stage = FPS_RELOAD_STAGE_READY;
-            state->stage_duration = FPS_RELOAD_SHOTGUN_FINISH_TIME;
+            state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_READY];
         }
     } else if (state->stage == FPS_RELOAD_STAGE_READY) {
         state->is_reloading = false;
@@ -109,12 +117,12 @@ static EngineResult advance_mag_stage(
 {
     if (state->stage == FPS_RELOAD_STAGE_LOWER) {
         state->stage = FPS_RELOAD_STAGE_RELEASE;
-        state->stage_duration = FPS_RELOAD_RELEASE_TIME;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_RELEASE];
     } else if (state->stage == FPS_RELOAD_STAGE_RELEASE) {
         if (*inout_current_mag > UINT32_MAX - *inout_reserve_ammo) { return ENGINE_RESULT_ERR_NUMERIC_OVERFLOW; }
         *out_spawn_dropped_mag = state->has_magazine;
         state->stage = FPS_RELOAD_STAGE_REMOVE;
-        state->stage_duration = FPS_RELOAD_REMOVE_TIME;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_REMOVE];
         state->has_magazine = false;
         state->mag_in_hand = true;
         if (*inout_current_mag > U32_ZERO) {
@@ -124,10 +132,10 @@ static EngineResult advance_mag_stage(
         *out_audio_event = FPS_AUDIO_EVENT_RELOAD;
     } else if (state->stage == FPS_RELOAD_STAGE_REMOVE) {
         state->stage = FPS_RELOAD_STAGE_INSERT;
-        state->stage_duration = FPS_RELOAD_INSERT_TIME;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_INSERT];
     } else if (state->stage == FPS_RELOAD_STAGE_INSERT) {
         state->stage = FPS_RELOAD_STAGE_SEAT;
-        state->stage_duration = FPS_RELOAD_SEAT_TIME;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_SEAT];
     } else if (state->stage == FPS_RELOAD_STAGE_SEAT) {
         state->has_magazine = true;
         state->mag_in_hand = false;
@@ -138,13 +146,16 @@ static EngineResult advance_mag_stage(
         *out_audio_event = FPS_AUDIO_EVENT_EQUIP;
         if (state->reload_type == FPS_RELOAD_TYPE_MAG_EMPTY) {
             state->stage = FPS_RELOAD_STAGE_CHAMBER;
-            state->stage_duration = FPS_RELOAD_CHAMBER_TIME;
+            state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_CHAMBER];
             *out_audio_event = FPS_AUDIO_EVENT_RELOAD;
         } else {
-            state->is_reloading = false;
-            state->stage = FPS_RELOAD_STAGE_IDLE;
+            state->stage = FPS_RELOAD_STAGE_READY;
+            state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_CHAMBER] + state->timeline.stages[FPS_RELOAD_STAGE_READY];
         }
     } else if (state->stage == FPS_RELOAD_STAGE_CHAMBER) {
+        state->stage = FPS_RELOAD_STAGE_READY;
+        state->stage_duration = state->timeline.stages[FPS_RELOAD_STAGE_READY];
+    } else if (state->stage == FPS_RELOAD_STAGE_READY) {
         state->is_reloading = false;
         state->stage = FPS_RELOAD_STAGE_IDLE;
     }
@@ -177,15 +188,17 @@ EngineResult fps_reload_state_step(
         !isfinite(state->timer) || state->timer < MATH_ZERO_F32 ||
         (!state->has_magazine && *inout_current_mag != U32_ZERO)) { return ENGINE_RESULT_ERR_CORRUPT_STATE; }
     bool tube = state->reload_type == FPS_RELOAD_TYPE_SHOTGUN_TUBE;
+    EngineResult validation = fps_reload_timeline_validate(&state->timeline, tube);
+    if (validation != ENGINE_RESULT_OK) { return validation; }
     if (tube != (state->weapon_type == FPS_WEAPON_SHOTGUN) || state->weapon_type == FPS_WEAPON_KNIFE ||
-        (tube && state->stage != FPS_RELOAD_STAGE_LOWER && state->stage != FPS_RELOAD_STAGE_INSERT && state->stage != FPS_RELOAD_STAGE_READY) ||
-        (!tube && state->stage == FPS_RELOAD_STAGE_READY)) { return ENGINE_RESULT_ERR_CORRUPT_STATE; }
+        (tube && state->stage != FPS_RELOAD_STAGE_LOWER && state->stage != FPS_RELOAD_STAGE_INSERT && state->stage != FPS_RELOAD_STAGE_READY)) { return ENGINE_RESULT_ERR_CORRUPT_STATE; }
     FpsReloadState next = *state;
     uint32_t mag = *inout_current_mag;
     uint32_t reserve = *inout_reserve_ammo;
     uint32_t audio = FPS_AUDIO_EVENT_NONE;
     bool dropped = false;
     next.timer += delta_time;
+    next.elapsed += delta_time;
     if (!isfinite(next.timer)) { return ENGINE_RESULT_ERR_NUMERIC_OVERFLOW; }
     while (next.is_reloading && next.timer >= next.stage_duration) {
         next.timer -= next.stage_duration;
@@ -196,6 +209,7 @@ EngineResult fps_reload_state_step(
             if (status != ENGINE_RESULT_OK) { return status; }
         }
     }
+    if (!isfinite(next.elapsed)) { return ENGINE_RESULT_ERR_NUMERIC_OVERFLOW; }
     *state = next;
     *inout_current_mag = mag;
     *inout_reserve_ammo = reserve;

@@ -82,7 +82,9 @@ EngineResult fps_weapon_settings_validate(const FpsWeaponSettings *settings)
             return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
         }
     }
-    return ENGINE_RESULT_OK;
+    EngineResult status = fps_reload_timeline_validate(&settings->magazine_reload, false);
+    if (status == ENGINE_RESULT_OK) { status = fps_reload_timeline_validate(&settings->tube_reload, true); }
+    return status;
 }
 
 EngineResult fps_weapon_settings_load(Allocator *allocator, VfsContext *vfs, FpsWeaponSettings *out_settings)
@@ -97,6 +99,7 @@ EngineResult fps_weapon_settings_load(Allocator *allocator, VfsContext *vfs, Fps
     for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < FPS_WEAPON_COUNT; index += U32_ONE) {
         status = read_profile(store, keys[index], &settings.weapons[index]);
     }
+    if (status == ENGINE_RESULT_OK) { status = fps_reload_timeline_load(allocator, vfs, &settings.magazine_reload, &settings.tube_reload); }
     if (status == ENGINE_RESULT_OK) { status = fps_weapon_settings_validate(&settings); }
     if (status == ENGINE_RESULT_OK) { status = fps_render_settings_load(allocator, vfs, &settings.presentation); }
     engine_result_ignore(config_store_destroy(store));

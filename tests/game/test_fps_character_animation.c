@@ -5,6 +5,41 @@
 #include "fixtures/fixture_fps_game.h"
 #include "game/test_fps_character_animation_defs.h"
 #include "game/test_fps_gpu_fixture.h"
+static void test_reload_clock(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGpuView *view = NULL;
+    TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
+    FpsRenderSnapshot snapshot = {0};
+    TEST_CHECK_OK(context, fixture_fps_weapon_init(&snapshot.weapons));
+    snapshot.weapons.vm_anim.state = FPS_VM_ANIM_STATE_RELOAD;
+    snapshot.weapons.vm_anim.duration = FPS_F32_TWO;
+    snapshot.weapons.vm_anim.anim_time = FPS_F32_ZERO;
+    FpsReloadState *reload = &snapshot.weapons.slots[FPS_WEAPON_AK47].reload;
+    reload->elapsed = FPS_F32_HALF;
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    FpsAnimationSample sample = {FPS_CLIP_ARMS_RELOAD, FPS_CLIP_ARMS_IDLE, reload->elapsed, snapshot.elapsed_seconds, false};
+    const SkeletonPose *pose = NULL;
+    TEST_CHECK_OK(context, fps_animation_presentation_sample(view->animation, &sample, &pose));
+    size_t bytes = (size_t)pose->joint_count * sizeof(Mat4);
+    TEST_CHECK_TRUE(context, memcmp(view->arms_palette, pose->palette_matrices, bytes) == I32_ZERO);
+    snapshot.weapons.active_slot = FPS_WEAPON_SHOTGUN;
+    reload = &snapshot.weapons.slots[FPS_WEAPON_SHOTGUN].reload;
+    reload->reload_type = FPS_RELOAD_TYPE_SHOTGUN_TUBE;
+    reload->stage = FPS_RELOAD_STAGE_INSERT;
+    reload->timer = TEST_CHARACTER_RELOAD_TIMER;
+    reload->elapsed = FPS_F32_TWO;
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    sample.clip = FPS_CLIP_ARMS_RELOAD_TUBE;
+    sample.time_seconds = reload->timeline.stages[FPS_RELOAD_STAGE_LOWER] + reload->timer;
+    TEST_CHECK_OK(context, fps_animation_presentation_sample(view->animation, &sample, &pose));
+    TEST_CHECK_TRUE(context, memcmp(view->arms_palette, pose->palette_matrices, bytes) == I32_ZERO);
+    snapshot.weapons.active_slot = FPS_WEAPON_COUNT;
+    TEST_CHECK_RESULT(context, fps_character_animation_arms(view, &snapshot), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
 static void test_characters(TestCaseContext *context)
 {
     TestFpsGpuFixture fixture = {0};
@@ -84,7 +119,7 @@ static void test_profile_draw(TestCaseContext *context)
 }
 void test_fps_character_animation_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_CHARACTER_ANIMATION_CASE, test_characters}, {TEST_CHARACTER_ANIMATION_DRAW, test_profile_draw}};
+    static const TestCaseDesc cases[] = {{TEST_CHARACTER_ANIMATION_RELOAD, test_reload_clock}, {TEST_CHARACTER_ANIMATION_CASE, test_characters}, {TEST_CHARACTER_ANIMATION_DRAW, test_profile_draw}};
     TestSuiteDesc suite = {TEST_CHARACTER_ANIMATION_SUITE, cases, sizeof(cases) / sizeof(cases[U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

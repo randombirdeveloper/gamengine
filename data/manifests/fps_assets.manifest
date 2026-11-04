@@ -194,3 +194,7 @@ uri = "@assets://fonts/noto_sans_regular.fnt"
 [asset.font_noto_sans_bold]
 type = "font_atlas"
 uri = "@assets://fonts/noto_sans_bold.fnt"
+
+[asset.fps_arms_clip_reload_tube]
+type = "skeletal_clip"
+uri = "@assets://animations/fps_arms_reload_tube.sclip"

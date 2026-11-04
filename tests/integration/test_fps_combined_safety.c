@@ -16,7 +16,8 @@
 static void test_safety_cancel_combat(TestCaseContext *ctx)
 {
     FpsReloadState reload = {0};
-    TEST_CHECK_OK(ctx, fps_reload_state_init(&reload, FPS_WEAPON_GLOCK));
+    const FpsReloadTimeline timeline = FIXTURE_FPS_MAG_TIMELINE;
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&reload, FPS_WEAPON_GLOCK, &timeline));
     uint32_t audio_event = TEST_FPS_SAFETY_U32_ZERO;
     TEST_CHECK_OK(ctx, fps_reload_state_start(
         &reload,
