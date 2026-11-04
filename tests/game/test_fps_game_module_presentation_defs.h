@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_GAME_MODULE_PRESENTATION_DEFS_H
+#define TEST_GAME_FPS_GAME_MODULE_PRESENTATION_DEFS_H
+#define TEST_MODULE_PRESENTATION_SUITE "fps_game_module_presentation"
+#define TEST_MODULE_PRESENTATION_CASE "terminal_snapshot_feedback_and_guards"
+#endif

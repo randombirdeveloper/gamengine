@@ -102,6 +102,11 @@ static void test_scenario_presentation(TestCaseContext *context)
     TEST_CHECK_TRUE(context, result.shot_count > U32_ZERO);
     TEST_CHECK_TRUE(context, result.damage_count > U32_ZERO);
     TEST_CHECK_TRUE(context, gpu_view->effects.active_flash_count > U32_ZERO || gpu_view->effects.active_tracer_count > U32_ZERO);
+    scenario.target.w = FPS_F32_ONE;
+    scenario.timing.y = FPS_F32_TWO + FPS_F32_TWO;
+    TEST_CHECK_OK(context, fps_scenario_run(&scn_ctx, &scenario, &result));
+    TEST_CHECK_TRUE(context, result.snapshot.is_victory);
+    TEST_CHECK_TRUE(context, result.snapshot.monsters[INDEX_FIRST].animation.anim_time > scenario.timing.x);
 
     TEST_CHECK_OK(context, fps_gpu_view_reset(gpu_view));
     TEST_CHECK_U32_EQ(context, gpu_view->effects.active_flash_count, U32_ZERO);

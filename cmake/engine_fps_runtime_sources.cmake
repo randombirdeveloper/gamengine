@@ -8,6 +8,8 @@ target_sources(engine_game PRIVATE
     src/game/fps_input.c
     src/game/fps_game_lifecycle.h
     src/game/fps_game_lifecycle.c
+    src/game/fps_game_module_presentation.h
+    src/game/fps_game_module_presentation.c
     src/game/fps_game_module_bootstrap.h
     src/game/fps_game_module_bootstrap.c
     src/game/fps_audio_playback.h

@@ -60,6 +60,15 @@ static void test_clip_timing(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_monster_step_world(monster, &game->hospital, &game->player,
         monster->anim_ctrl.hit_duration, &audio, &damage));
     TEST_CHECK_TRUE(context, monster->ai_state != FPS_AI_STATE_HURT);
+    TEST_CHECK_OK(context, fps_monster_apply_damage(monster, monster->health, &audio));
+    game->is_victory = true;
+    float death_time = monster->anim_ctrl.anim_time;
+    TEST_CHECK_OK(context, desc.vtable.update(module, FPS_F32_HALF));
+    TEST_CHECK_TRUE(context, monster->anim_ctrl.anim_time > death_time);
+    death_time = monster->anim_ctrl.anim_time;
+    game->is_paused = true;
+    TEST_CHECK_OK(context, desc.vtable.update(module, FPS_F32_HALF));
+    TEST_CHECK_FLOAT_NEAR(context, monster->anim_ctrl.anim_time, death_time, MATH_EPSILON_F32);
     TEST_CHECK_OK(context, fps_animation_presentation_destroy(assets));
     TEST_CHECK_OK(context, fps_game_module_destroy(module));
     test_fps_gpu_fixture_cleanup(&fixture);

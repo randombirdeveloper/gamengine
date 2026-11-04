@@ -9,6 +9,7 @@
 #include "game/fps_hud_model.h"
 #include "game/fps_monster_spawn.h"
 #include "game/fps_player_defs.h"
+#include "game/fps_monster_defs.h"
 
 EngineResult fps_scenario_validate(const FpsScenario *scenario)
 {
@@ -53,7 +54,8 @@ EngineResult fps_scenario_load(Allocator *allocator, VfsContext *vfs, uint32_t v
         {FPS_SCENARIO_TIMING, CONFIG_VALUE_TYPE_VEC4, true, FLOAT_ZERO, FPS_SCENARIO_LIMIT},
         {FPS_SCENARIO_ACTIONS, CONFIG_VALUE_TYPE_VEC4, true, FLOAT_ZERO, FPS_SCENARIO_LIMIT},
         {FPS_SCENARIO_KIND, CONFIG_VALUE_TYPE_INT64, true, DOUBLE_ZERO, (double)(FPS_MONSTER_KIND_COUNT - U32_ONE)},
-        {FPS_SCENARIO_PITCH, CONFIG_VALUE_TYPE_FLOAT64, true, -(double)FPS_PLAYER_PITCH_MAX, (double)FPS_PLAYER_PITCH_MAX}
+        {FPS_SCENARIO_PITCH, CONFIG_VALUE_TYPE_FLOAT64, true, -(double)FPS_PLAYER_PITCH_MAX, (double)FPS_PLAYER_PITCH_MAX},
+        {FPS_SCENARIO_TRAINING, CONFIG_VALUE_TYPE_BOOL, true, DOUBLE_ZERO, DOUBLE_ZERO}
     };
     ConfigStore *store = NULL;
     EngineResult status = config_store_create(allocator, &store);
@@ -75,6 +77,7 @@ EngineResult fps_scenario_load(Allocator *allocator, VfsContext *vfs, uint32_t v
     if (status == ENGINE_RESULT_OK) { status = config_store_get_int64(store, string_view_from_cstr(FPS_SCENARIO_KIND), &kind); }
     double pitch = DOUBLE_ZERO;
     if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_SCENARIO_PITCH), &pitch); }
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_bool(store, string_view_from_cstr(FPS_SCENARIO_TRAINING), &scenario.training_target); }
     if (status == ENGINE_RESULT_OK) { scenario.monster_kind = (uint32_t)kind; scenario.look_pitch_degrees = (float)pitch; status = fps_scenario_validate(&scenario); }
     engine_result_ignore(config_store_destroy(store));
     if (status == ENGINE_RESULT_OK) { *out_scenario = scenario; }
@@ -138,6 +141,7 @@ EngineResult fps_scenario_run(const FpsScenarioContext *context, const FpsScenar
     status = fps_monster_spawn(game, monster, &spawn);
     if (status != ENGINE_RESULT_OK) { return status; }
     monster->health = (uint32_t)scenario->target.w;
+    if (scenario->training_target) { monster->role = FPS_MONSTER_ROLE_TRAINING; }
     monster->max_health = monster->health;
     monster->move_speed = FLOAT_ZERO;
     monster->damage = U32_ZERO;
@@ -146,15 +150,18 @@ EngineResult fps_scenario_run(const FpsScenarioContext *context, const FpsScenar
     result.event_hash = FPS_SCENARIO_HASH_BASE;
     for (uint32_t tick = U32_ONE; tick <= (uint32_t)scenario->timing.y; tick += U32_ONE) {
         FpsFeedbackWriter writer = {0};
-        FpsFeedbackBatch batch = {game->tick + U64_ONE, game->session_generation, FPS_FEEDBACK_MIN_TICK_EVENTS};
-        status = fps_feedback_begin(context->stream, &batch, &writer);
+        bool active = !game->is_paused && !game->is_victory && !game->is_game_over;
+        if (active) {
+            FpsFeedbackBatch batch = {game->tick + U64_ONE, game->session_generation, FPS_FEEDBACK_MIN_TICK_EVENTS};
+            status = fps_feedback_begin(context->stream, &batch, &writer);
+        }
         if (status != ENGINE_RESULT_OK) { return status; }
         FpsGameInput input = {0};
         input.switch_slot = tick == (uint32_t)scenario->actions.y ? (uint32_t)scenario->actions.z : game->weapons.active_slot;
         input.fire = tick == (uint32_t)scenario->timing.z;
         input.reload = tick == (uint32_t)scenario->timing.w;
-        status = fps_game_update(game, &input, scenario->timing.x, &writer);
-        if (status == ENGINE_RESULT_OK) {
+        status = fps_game_update(game, &input, scenario->timing.x, active ? &writer : NULL);
+        if (status == ENGINE_RESULT_OK && active) {
             status = dispatch_scenario_feedback(context->stream, context->gpu_view, &game->hospital, &result);
         }
         if (status == ENGINE_RESULT_OK && context->gpu_view != NULL) {

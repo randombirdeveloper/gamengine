@@ -7,6 +7,7 @@
 #include "game/test_fps_audio_load.h"
 #include "game/test_fps_game_lifecycle.h"
 #include "game/test_fps_game_module_bootstrap.h"
+#include "game/test_fps_game_module_presentation.h"
 #include "audio/test_audio_clip_convert.h"
 #include "game/test_fps_audio_playback.h"
 #include "game/test_fps_game_interpolation.h"
@@ -28,6 +29,7 @@ void test_suites_fps_runtime_register(TestRunner *runner)
     test_fps_audio_load_register_suite(runner);
     test_fps_game_lifecycle_register_suite(runner);
     test_fps_game_module_bootstrap_register_suite(runner);
+    test_fps_game_module_presentation_register_suite(runner);
     test_audio_clip_convert_register_suite(runner);
     test_fps_audio_playback_register_suite(runner);
     test_fps_game_interpolation_register_suite(runner);

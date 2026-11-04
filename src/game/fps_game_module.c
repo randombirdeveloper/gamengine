@@ -1,4 +1,5 @@
 #include "game/fps_game_module.h"
+#include "game/fps_game_module_presentation.h"
 #include "game/fps_game_module_bootstrap.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_game_events.h"
@@ -65,28 +66,6 @@ static EngineResult prepare_feedback(FpsGameModule *module)
     return fps_feedback_begin(module->feedback, &batch, &module->feedback_writer);
 }
 
-static EngineResult dispatch_feedback(FpsGameModule *module)
-{
-    for (uint32_t consumer = U32_ZERO; consumer < FPS_FEEDBACK_CONSUMER_COUNT; consumer += U32_ONE) {
-        bool available = true;
-        while (available) {
-            FpsFeedbackEvent event = {0};
-            EngineResult status = fps_feedback_next(module->feedback, (FpsFeedbackConsumer)consumer, &event, &available);
-            if (status != ENGINE_RESULT_OK) { return status; }
-            if (!available) { break; }
-            if (consumer == FPS_FEEDBACK_CONSUMER_AUDIO && event.kind == FPS_FEEDBACK_AUDIO) {
-                status = fps_game_module_play_audio(module, event.audio_event);
-                if (status != ENGINE_RESULT_OK) { return status; }
-            } else if (consumer == FPS_FEEDBACK_CONSUMER_VFX && module->gpu_view != NULL) {
-                status = fps_gpu_view_consume_feedback_event(module->gpu_view, &event, &module->game->hospital);
-                if (status != ENGINE_RESULT_OK) { return status; }
-            }
-            module->feedback_consumed[consumer] = event.sequence;
-        }
-    }
-    return ENGINE_RESULT_OK;
-}
-
 static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
 {
     FpsGameModule *mod = (FpsGameModule *)user_data;
@@ -104,7 +83,7 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
     }
     EngineResult application_status = fps_input_application(mod);
     if (application_status != ENGINE_RESULT_OK) { return application_status; }
-    if (mod->game->is_paused || mod->game->is_game_over || mod->game->is_victory) { return ENGINE_RESULT_OK; }
+    if (mod->game->is_paused || mod->game->is_game_over || mod->game->is_victory) { return fps_game_module_update_terminal(mod, delta_time); }
     EngineResult feedback_status = prepare_feedback(mod);
     if (feedback_status != ENGINE_RESULT_OK) { return feedback_status; }
     FpsGameInput input = {0};
@@ -122,7 +101,7 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
     if (r == ENGINE_RESULT_OK) { r = fps_render_snapshot_capture(mod->game, &mod->current_snapshot); }
     if (mod->view != NULL && r == ENGINE_RESULT_OK) { r = fps_view_update(mod->view, &mod->current_snapshot, delta_time); }
     if (mod->gpu_view != NULL && r == ENGINE_RESULT_OK) { r = fps_gpu_view_update_effects(mod->gpu_view, delta_time, &mod->game->hospital); }
-    if (r == ENGINE_RESULT_OK) { r = dispatch_feedback(mod); }
+    if (r == ENGINE_RESULT_OK) { r = fps_game_module_dispatch_feedback(mod); }
     return r;
 }
 

@@ -85,3 +85,11 @@ Terminal death follow-up: NPC stepping moved into fps_monster_simulation. Victor
 and game-over updates finish only dead actors without score/health/AI changes;
 pause freezes the clock. Acquired death duration bounds it. Despawned living actors
 do not become death ghosts. The old game entry fails three runtime assertions.
+
+Native terminal integration: the module callback previously returned before stepping
+death presentation; the scenario reopened an identical feedback tick after victory.
+Both actual entry points are repaired, and old-source regressions fail 1 module and
+3 scenario assertions. Presentation dispatch/terminal snapshot updates are split
+into fps_game_module_presentation to keep the module below the 240-line threshold.
+Required scenario training_target distinguishes stationary non-mission targets.
+The native terminal snapshot now succeeds; final motion acceptance remains open.

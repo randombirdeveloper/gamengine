@@ -19,6 +19,7 @@ typedef struct FpsScenario {
     Vec4 actions;
     uint32_t monster_kind;
     float look_pitch_degrees;
+    bool training_target;
 } FpsScenario;
 
 typedef struct FpsScenarioResult {

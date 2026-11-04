@@ -14,6 +14,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_audio_load.c
     tests/game/test_fps_game_lifecycle.h
     tests/game/test_fps_game_lifecycle.c
+    tests/game/test_fps_game_module_presentation.h
+    tests/game/test_fps_game_module_presentation.c
+    tests/game/test_fps_game_module_presentation_defs.h
     tests/game/test_fps_game_module_bootstrap.h
     tests/game/test_fps_game_module_bootstrap.c
     tests/audio/test_audio_clip_convert.h
