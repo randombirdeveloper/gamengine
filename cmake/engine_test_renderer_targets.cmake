@@ -132,6 +132,7 @@ target_sources(engine_test_runner PRIVATE
     tests/ui/test_ui_widget_tree_defs.h
     tests/ui/test_ui_widget_tree.h
     tests/ui/test_ui_widget_tree.c
+    tests/ui/test_ui_widget_text_layout.c
     tests/ui/test_ui_render_pass_defs.h
     tests/ui/test_ui_render_pass.h
     tests/ui/test_ui_render_pass.c

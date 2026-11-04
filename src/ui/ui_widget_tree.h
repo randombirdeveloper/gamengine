@@ -44,7 +44,8 @@ typedef struct UiWidgetTree {
     Allocator *allocator;
     I18nContext *i18n;
     uint32_t last_locale_gen;
-    const struct UiFontCache *font_cache;
+    const struct UiFontCache *font_cache_primary;
+    const struct UiFontCache *font_cache_secondary;
     UiWidget widgets[UI_MAX_WIDGETS];
     uint32_t widget_count;
     UiTextQuad *text_quads;
@@ -66,6 +67,11 @@ void ui_widget_tree_clear(
 void ui_widget_tree_set_font_cache(
     UiWidgetTree *tree,
     const struct UiFontCache *cache);
+
+void ui_widget_tree_set_font_caches(
+    UiWidgetTree *tree,
+    const struct UiFontCache *primary,
+    const struct UiFontCache *secondary);
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_create_panel(
     UiWidgetTree *tree,

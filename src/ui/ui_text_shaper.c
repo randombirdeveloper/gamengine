@@ -6,7 +6,7 @@
 static EngineResult find_glyph(
     const AssetFontAtlas *font, const UiFontCache *cache, uint32_t cp, GlyphMetric *out_m)
 {
-    if (cache != NULL && cache->is_valid) {
+    if (cache != NULL && cache->is_valid && cache->font == font) {
         if (ui_font_cache_find_glyph(cache, cp, cache->font_generation, cache->locale_generation, out_m) == ENGINE_RESULT_OK) {
             return ENGINE_RESULT_OK;
         }
@@ -171,7 +171,8 @@ ENGINE_NODISCARD EngineResult ui_text_shaper_shape_cached(
             line_count += UI_U32_ONE;
         }
         if (m.width > UI_FLOAT_ZERO && m.height > UI_FLOAT_ZERO) {
-            if (out_quads != NULL && quad_idx < capacity_quads) {
+            if (out_quads == NULL || quad_idx >= capacity_quads) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+            {
                 float x0 = cur_x + m.bearing_x, y0 = cur_y + (line_h - m.bearing_y);
                 float x1 = x0 + m.width, y1 = y0 + m.height;
                 UiTextQuad *q = &out_quads[quad_idx];

@@ -137,7 +137,8 @@ static void test_ui_text_shaper_cached(TestCaseContext *ctx)
     GlyphMetric metrics[TEST_GLYPH_COUNT];
     init_mock_font(&font, metrics);
     UiFontCache cache = {0};
-    TEST_CHECK_OK(ctx, ui_font_cache_init(&cache, &font, 1U, 0U));
+    TEST_CHECK_OK(ctx, ui_font_cache_init(
+        &cache, &font, TEST_FONT_CACHE_GENERATION, TEST_FONT_LOCALE_GENERATION));
 
     Vec4 color = vec4_create(UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE);
     UiTextQuad quads[16];
@@ -149,6 +150,21 @@ static void test_ui_text_shaper_cached(TestCaseContext *ctx)
         &font, &cache, text, UI_FLOAT_ZERO, UI_TEXT_ALIGN_LEFT, color, quads, 16U, &shaped));
     TEST_CHECK_U32_EQ(ctx, shaped.quad_count, 3U);
     TEST_CHECK_FALSE(ctx, shaped.is_owned);
+
+    AssetFontAtlas alternate_font = {0};
+    GlyphMetric alternate_metrics[TEST_GLYPH_COUNT];
+    init_mock_font(&alternate_font, alternate_metrics);
+    alternate_metrics[0].uv_min_x = TEST_FONT_ALT_UV_MIN_X;
+    StringView alternate_text = string_view_from_parts("A", 1U);
+    TEST_CHECK_OK(ctx, ui_text_shaper_shape_cached(
+        &alternate_font, &cache, alternate_text, UI_FLOAT_ZERO, UI_TEXT_ALIGN_LEFT,
+        color, quads, 16U, &shaped));
+    TEST_CHECK_FLOAT_NEAR(
+        ctx, quads[0].vertices[UI_CORNER_0].uv.x, TEST_FONT_ALT_UV_MIN_X, MATH_EPSILON_F32);
+
+    TEST_CHECK_RESULT(ctx, ui_text_shaper_shape_cached(
+        &font, &cache, text, UI_FLOAT_ZERO, UI_TEXT_ALIGN_LEFT, color,
+        quads, TEST_SHAPER_SMALL_CAPACITY, &shaped), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);
 }
 
 static const TestCaseDesc UI_SHAPER_CASES[] = {

@@ -174,6 +174,7 @@ add_library(engine_ui STATIC
     src/ui/ui_layout.c
     src/ui/ui_widget_tree.h
     src/ui/ui_widget_tree.c
+    src/ui/ui_widget_text_layout.c
     src/ui/ui_render_pass.h
     src/ui/ui_render_pass.c
 )

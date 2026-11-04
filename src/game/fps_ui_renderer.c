@@ -81,9 +81,17 @@ EngineResult fps_ui_renderer_init(
     };
     res = ui_canvas_pass_init(&r->canvas_pass, allocator, device, &pdesc);
     if (engine_result_is_ok(res)) res = render_queue_init(&r->queue, allocator, FPS_UI_QUEUE_CAP);
-    const AssetFontAtlas *fc_font = desc->font_bold != NULL ? desc->font_bold : desc->font_regular;
-    if (engine_result_is_ok(res) && fc_font != NULL) res = ui_font_cache_init(&r->font_cache, fc_font, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
-    if (engine_result_is_ok(res)) ui_widget_tree_set_font_cache(&r->tree, &r->font_cache);
+    if (engine_result_is_ok(res) && desc->font_regular != NULL) {
+        res = ui_font_cache_init(&r->font_cache_regular, desc->font_regular, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
+    }
+    if (engine_result_is_ok(res) && desc->font_bold != NULL) {
+        res = ui_font_cache_init(&r->font_cache_bold, desc->font_bold, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
+    }
+    if (engine_result_is_ok(res)) {
+        const UiFontCache *regular_cache = desc->font_regular != NULL ? &r->font_cache_regular : NULL;
+        const UiFontCache *bold_cache = desc->font_bold != NULL ? &r->font_cache_bold : NULL;
+        ui_widget_tree_set_font_caches(&r->tree, regular_cache, bold_cache);
+    }
     if (engine_result_is_error(res)) {
         engine_result_ignore(fps_ui_renderer_cleanup(r));
         return res;
@@ -119,9 +127,15 @@ EngineResult fps_ui_renderer_prepare(
         uint32_t gen = i18n_locale_generation(r->i18n);
         if (gen != r->last_locale_gen) {
             r->last_locale_gen = gen;
-            const AssetFontAtlas *fc_font = r->font_bold != NULL ? r->font_bold : r->font_regular;
-            if (fc_font != NULL) {
-                engine_result_ignore(ui_font_cache_update_generation(&r->font_cache, fc_font, FPS_UI_U32_ONE, gen));
+            if (r->font_regular != NULL) {
+                EngineResult cache_res = ui_font_cache_update_generation(
+                    &r->font_cache_regular, r->font_regular, FPS_UI_U32_ONE, gen);
+                if (engine_result_is_error(cache_res)) return cache_res;
+            }
+            if (r->font_bold != NULL) {
+                EngineResult cache_res = ui_font_cache_update_generation(
+                    &r->font_cache_bold, r->font_bold, FPS_UI_U32_ONE, gen);
+                if (engine_result_is_error(cache_res)) return cache_res;
             }
             engine_result_ignore(fps_hud_layout_compute(&r->theme, r->canvas_width, r->canvas_height, &r->layout));
             engine_result_ignore(fps_ui_menu_layout(&r->menu, r->canvas_width, r->canvas_height));

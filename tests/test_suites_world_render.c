@@ -115,6 +115,7 @@
 #include "ui/test_ui_font_cache.h"
 #include "ui/test_ui_text_shaper.h"
 #include "ui/test_ui_widget_tree.h"
+#include "ui/test_ui_widget_text_layout.h"
 
 void test_suites_world_render_register(TestRunner *runner)
 {
@@ -237,6 +238,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_ui_text_shaper_register_suite(runner);
     test_ui_layout_register_suite(runner);
     test_ui_widget_tree_register_suite(runner);
+    test_ui_widget_text_layout_register_suite(runner);
     test_ui_render_pass_register_suite(runner);
 
     test_telemetry_tracker_register_suite(runner);

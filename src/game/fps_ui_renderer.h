@@ -48,7 +48,8 @@ typedef struct FpsUiRenderer {
     RhiPipelineHandle pipeline;
     const AssetFontAtlas *font_regular;
     const AssetFontAtlas *font_bold;
-    UiFontCache font_cache;
+    UiFontCache font_cache_regular;
+    UiFontCache font_cache_bold;
     I18nContext *i18n;
     const FpsHudTexts *hud_texts;
     const InputActionMap *action_map;
