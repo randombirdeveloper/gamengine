@@ -25,8 +25,18 @@ EngineResult fps_game_module_apply_application_action(FpsGameModule *mod, FpsApp
     }
     if (action == FPS_APPLICATION_RESTART && (mod->game->is_game_over || mod->game->is_paused || mod->game->is_victory)) {
         EngineResult status = fps_game_restart(mod->game);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        if (mod->feedback != NULL) {
+            status = fps_feedback_reset(mod->feedback, mod->game->session_generation);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            mod->feedback_session = mod->game->session_generation;
+        }
+        if (mod->gpu_view != NULL) {
+            status = fps_gpu_view_reset(mod->gpu_view);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
         mod->has_previous_state = false;
-        return status;
+        return ENGINE_RESULT_OK;
     }
     return ENGINE_RESULT_OK;
 }

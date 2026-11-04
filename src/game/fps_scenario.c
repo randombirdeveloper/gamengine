@@ -4,6 +4,10 @@
 #include "config/config_schema.h"
 #include "core/core_defs.h"
 #include "game/fps_feedback_events_defs.h"
+#include "game/fps_gpu_view.h"
+#include "game/fps_gpu_view_types.h"
+#include "game/fps_hud_model.h"
+
 EngineResult fps_scenario_validate(const FpsScenario *scenario)
 {
     if (scenario == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -12,23 +16,32 @@ EngineResult fps_scenario_validate(const FpsScenario *scenario)
         Vec4 value = vectors[index];
         if (!isfinite(value.x) || !isfinite(value.y) || !isfinite(value.z) || !isfinite(value.w) ||
             fabsf(value.x) > (float)FPS_SCENARIO_LIMIT || fabsf(value.y) > (float)FPS_SCENARIO_LIMIT ||
-            fabsf(value.z) > (float)FPS_SCENARIO_LIMIT || fabsf(value.w) > (float)FPS_SCENARIO_LIMIT) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
+            fabsf(value.z) > (float)FPS_SCENARIO_LIMIT || fabsf(value.w) > (float)FPS_SCENARIO_LIMIT) {
+            return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+        }
     }
     Vec4 timing = scenario->timing;
     Vec4 actions = scenario->actions;
     const float integers[] = {timing.y, timing.z, timing.w, actions.x, actions.y, actions.z, actions.w, scenario->target.w};
     for (size_t index = INDEX_FIRST; index < sizeof(integers) / sizeof(integers[INDEX_FIRST]); index += INDEX_STEP) {
-        if (integers[index] < FLOAT_ZERO || floorf(integers[index]) != integers[index]) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
+        if (integers[index] < FLOAT_ZERO || floorf(integers[index]) != integers[index]) {
+            return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+        }
     }
     if (timing.x <= FLOAT_ZERO || timing.x > FPS_F32_ONE || timing.y < FPS_F32_ONE || timing.z > timing.y || timing.w > timing.y ||
         actions.x >= FPS_WEAPON_COUNT || actions.z >= FPS_WEAPON_COUNT || actions.y > timing.y || actions.w >= FPS_HOSPITAL_DOOR_COUNT ||
-        scenario->target.w < FPS_F32_ONE) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
+        scenario->target.w < FPS_F32_ONE) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
     return ENGINE_RESULT_OK;
 }
+
 EngineResult fps_scenario_load(Allocator *allocator, VfsContext *vfs, uint32_t variant, FpsScenario *out_scenario)
 {
     if (allocator == NULL || vfs == NULL || out_scenario == NULL || variant < FPS_SCENARIO_FIRST_VARIANT ||
-        variant > FPS_SCENARIO_LAST_VARIANT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+        variant > FPS_SCENARIO_LAST_VARIANT) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
     static const char *const uris[] = FPS_SCENARIO_URIS;
     static const ConfigFieldSchema schema[] = {
         {FPS_SCENARIO_POSE, CONFIG_VALUE_TYPE_VEC4, true, -FPS_SCENARIO_LIMIT, FPS_SCENARIO_LIMIT},
@@ -40,7 +53,9 @@ EngineResult fps_scenario_load(Allocator *allocator, VfsContext *vfs, uint32_t v
     EngineResult status = config_store_create(allocator, &store);
     if (status != ENGINE_RESULT_OK) { return status; }
     status = config_parser_load_vfs(store, vfs, string_view_from_cstr(uris[variant - FPS_SCENARIO_FIRST_VARIANT]), allocator);
-    if (status == ENGINE_RESULT_OK) { status = config_schema_validate_section(store, schema, sizeof(schema) / sizeof(schema[INDEX_FIRST])); }
+    if (status == ENGINE_RESULT_OK) {
+        status = config_schema_validate_section(store, schema, sizeof(schema) / sizeof(schema[INDEX_FIRST]));
+    }
     FpsScenario scenario = {0};
     Vec4 *outputs[] = {&scenario.pose, &scenario.target, &scenario.timing, &scenario.actions};
     for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(outputs) / sizeof(outputs[INDEX_FIRST]); index += INDEX_STEP) {
@@ -55,7 +70,12 @@ EngineResult fps_scenario_load(Allocator *allocator, VfsContext *vfs, uint32_t v
     if (status == ENGINE_RESULT_OK) { *out_scenario = scenario; }
     return status;
 }
-static EngineResult drain_events(FpsFeedbackStream *stream, FpsScenarioResult *result)
+
+static EngineResult dispatch_scenario_feedback(
+    FpsFeedbackStream *stream,
+    FpsGpuView *gpu_view,
+    const FpsHospital *hospital,
+    FpsScenarioResult *result)
 {
     for (uint32_t consumer = U32_ZERO; consumer < FPS_FEEDBACK_CONSUMER_COUNT; consumer += U32_ONE) {
         bool available = true;
@@ -63,22 +83,39 @@ static EngineResult drain_events(FpsFeedbackStream *stream, FpsScenarioResult *r
             FpsFeedbackEvent event = {0};
             EngineResult status = fps_feedback_next(stream, (FpsFeedbackConsumer)consumer, &event, &available);
             if (status != ENGINE_RESULT_OK) { return status; }
-            if (available && consumer == FPS_FEEDBACK_CONSUMER_AUDIO) {
+            if (!available) { break; }
+            if (consumer == FPS_FEEDBACK_CONSUMER_AUDIO) {
                 result->event_hash = (result->event_hash ^ (uint64_t)event.kind) * FPS_SCENARIO_HASH_PRIME;
                 result->event_hash = (result->event_hash ^ event.tick ^ event.audio_event ^ event.damage) * FPS_SCENARIO_HASH_PRIME;
                 result->event_count += U32_ONE;
+                if (event.kind == FPS_FEEDBACK_SHOT) { result->shot_count += U32_ONE; }
+                else if (event.kind == FPS_FEEDBACK_DAMAGE) { result->damage_count += U32_ONE; }
+                else if (event.kind == FPS_FEEDBACK_IMPACT) { result->impact_count += U32_ONE; }
+            } else if (consumer == FPS_FEEDBACK_CONSUMER_VFX && gpu_view != NULL) {
+                status = fps_gpu_view_consume_feedback_event(gpu_view, &event, hospital);
+                if (status != ENGINE_RESULT_OK) { return status; }
+            } else if (consumer == FPS_FEEDBACK_CONSUMER_HUD && gpu_view != NULL) {
+                if (event.kind == FPS_FEEDBACK_DAMAGE) {
+                    status = fps_hud_model_feed_damage(&gpu_view->hud_model, event.damage);
+                    if (status != ENGINE_RESULT_OK) { return status; }
+                }
             }
         }
     }
     return ENGINE_RESULT_OK;
 }
-EngineResult fps_scenario_run(FpsGame *game, FpsFeedbackStream *stream, const FpsScenario *scenario, FpsScenarioResult *out_result)
+
+EngineResult fps_scenario_run(const FpsScenarioContext *context, const FpsScenario *scenario, FpsScenarioResult *out_result)
 {
-    if (game == NULL || stream == NULL || out_result == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (context == NULL || context->game == NULL || context->stream == NULL || out_result == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
     EngineResult status = fps_scenario_validate(scenario);
     if (status != ENGINE_RESULT_OK) { return status; }
+    FpsGame *game = context->game;
     status = fps_game_restart(game);
-    if (status == ENGINE_RESULT_OK) { status = fps_feedback_reset(stream, game->session_generation); }
+    if (status == ENGINE_RESULT_OK) { status = fps_feedback_reset(context->stream, game->session_generation); }
+    if (status == ENGINE_RESULT_OK && context->gpu_view != NULL) { status = fps_gpu_view_reset(context->gpu_view); }
     if (status != ENGINE_RESULT_OK) { return status; }
     game->player.position = vec3_create(scenario->pose.x, scenario->pose.y, scenario->pose.z);
     game->player.yaw_degrees = scenario->pose.w;
@@ -99,14 +136,19 @@ EngineResult fps_scenario_run(FpsGame *game, FpsFeedbackStream *stream, const Fp
     for (uint32_t tick = U32_ONE; tick <= (uint32_t)scenario->timing.y; tick += U32_ONE) {
         FpsFeedbackWriter writer = {0};
         FpsFeedbackBatch batch = {game->tick + U64_ONE, game->session_generation, FPS_FEEDBACK_MIN_TICK_EVENTS};
-        status = fps_feedback_begin(stream, &batch, &writer);
+        status = fps_feedback_begin(context->stream, &batch, &writer);
         if (status != ENGINE_RESULT_OK) { return status; }
         FpsGameInput input = {0};
         input.switch_slot = tick == (uint32_t)scenario->actions.y ? (uint32_t)scenario->actions.z : game->weapons.active_slot;
         input.fire = tick == (uint32_t)scenario->timing.z;
         input.reload = tick == (uint32_t)scenario->timing.w;
         status = fps_game_update(game, &input, scenario->timing.x, &writer);
-        if (status == ENGINE_RESULT_OK) { status = drain_events(stream, &result); }
+        if (status == ENGINE_RESULT_OK) {
+            status = dispatch_scenario_feedback(context->stream, context->gpu_view, &game->hospital, &result);
+        }
+        if (status == ENGINE_RESULT_OK && context->gpu_view != NULL) {
+            status = fps_gpu_view_update_effects(context->gpu_view, scenario->timing.x, &game->hospital);
+        }
         if (status != ENGINE_RESULT_OK) { return status; }
     }
     status = fps_render_snapshot_capture(game, &result.snapshot);

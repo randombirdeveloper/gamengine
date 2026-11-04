@@ -86,16 +86,16 @@ EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot
     Mat4 vp = (view->width > U32_ZERO && view->height > U32_ZERO) ?
         fps_gpu_camera_matrix_recoil(&game->player, (float)view->width / (float)view->height,
             &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees) : view->view_projection;
-    FpsHudModel hud_model = {0};
     uint32_t sw = (view->ui_renderer != NULL) ? view->width : view->hud_width;
     uint32_t sh = (view->ui_renderer != NULL) ? view->height : view->hud_height;
     FpsHudModelRequest hud_req = {
         .snapshot = game, .view_projection = vp, .screen_width = sw,
         .screen_height = sh, .delta_time = FPS_F32_ZERO
     };
-    engine_result_ignore(fps_hud_model_build(&hud_req, &hud_model));
+    EngineResult hud_status = fps_hud_model_build(&hud_req, &view->hud_model);
+    if (hud_status != ENGINE_RESULT_OK) { return hud_status; }
     if (view->ui_renderer != NULL) {
-        return fps_ui_renderer_prepare(view->ui_renderer, game, &hud_model);
+        return fps_ui_renderer_prepare(view->ui_renderer, game, &view->hud_model);
     }
     if (view->hud_pixels == NULL || view->hud_width == U32_ZERO || view->hud_height == U32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -105,9 +105,9 @@ EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot
         &game->weapons.recoil, &game->weapons.settings.weapons[game->weapons.active_slot], &game->player);
     int32_t gap = fps_recoil_crosshair_gap(eff_spread);
     fps_view_hud_draw_crosshair_gap(view->hud_pixels, view->hud_width, view->hud_height,
-        hud_model.crosshair_hit_marker, gap);
-    fps_view_hud_draw_enemy_bars(view->hud_pixels, view->hud_width, view->hud_height, hud_model.enemy_bars, hud_model.enemy_bar_count);
-    fps_view_hud_draw_tooltip(view->hud_pixels, view->hud_width, view->hud_height, &hud_model.tooltip);
+        view->hud_model.crosshair_hit_marker, gap);
+    fps_view_hud_draw_enemy_bars(view->hud_pixels, view->hud_width, view->hud_height, view->hud_model.enemy_bars, view->hud_model.enemy_bar_count);
+    fps_view_hud_draw_tooltip(view->hud_pixels, view->hud_width, view->hud_height, &view->hud_model.tooltip);
     fps_view_hud_draw_status(view->hud_pixels, view->hud_width, view->hud_height,
         &game->player, &game->weapons, game->score, game->kill_count, view->hud_texts);
     fps_view_hud_draw_banner(view->hud_pixels, view->hud_width, view->hud_height, game->is_victory, game->is_game_over, view->hud_texts);

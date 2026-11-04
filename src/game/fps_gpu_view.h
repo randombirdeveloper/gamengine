@@ -13,6 +13,7 @@ ENGINE_NODISCARD EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevic
 ENGINE_NODISCARD EngineResult fps_gpu_view_render(FpsGpuView *view, const FpsRenderSnapshot *game);
 ENGINE_NODISCARD EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeedbackEvent *event, const FpsHospital *hospital);
 ENGINE_NODISCARD EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time, const FpsHospital *hospital);
+ENGINE_NODISCARD EngineResult fps_gpu_view_reset(FpsGpuView *view);
 EngineResult fps_gpu_view_destroy(FpsGpuView *view);
 
 #endif

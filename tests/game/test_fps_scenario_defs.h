@@ -2,6 +2,7 @@
 #define TEST_GAME_FPS_SCENARIO_DEFS_H
 #define TEST_FPS_SCENARIO_SUITE "fps_scenario"
 #define TEST_FPS_SCENARIO_CASE "repeatable_shot_cover_and_interrupted_reload"
+#define TEST_FPS_SCENARIO_CASE_PRESENTATION "scenario_presentation_and_reset"
 #define TEST_FPS_SCENARIO_OOM "scenario_config_oom"
 #define TEST_FPS_SCENARIO_OOM_LIMIT 64U
 #define TEST_FPS_SCENARIO_0 "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 1.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\n"

@@ -4,6 +4,7 @@
 #include "game/fps_gpu_view.h"
 #include "game/fps_gpu_view_defs.h"
 #include "game/fps_render_settings.h"
+#include "game/fps_hud_model.h"
 #include "game/fps_hud_texts.h"
 #include "game/fps_impact_pool.h"
 #include "game/fps_muzzle_effects.h"
@@ -43,6 +44,7 @@ struct FpsGpuView {
     bool has_zombie_skinned;
     FpsMuzzleEffects effects;
     FpsImpactPool impact_pool;
+    FpsHudModel hud_model;
     uint32_t *hud_pixels;
     uint32_t width;
     uint32_t height;

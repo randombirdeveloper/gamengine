@@ -50,7 +50,10 @@ EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri
         FpsScenario scenario = {0};
         FpsScenarioResult result = {0};
         status = fps_scenario_load(module->allocator, module->vfs, variant, &scenario);
-        if (status == ENGINE_RESULT_OK) { status = fps_scenario_run(module->game, module->feedback, &scenario, &result); }
+        if (status == ENGINE_RESULT_OK) {
+            FpsScenarioContext scn_ctx = {module->game, module->feedback, module->gpu_view};
+            status = fps_scenario_run(&scn_ctx, &scenario, &result);
+        }
         if (status != ENGINE_RESULT_OK) { return status; }
         module->render_snapshot = result.snapshot;
     } else if (variant != U32_ZERO) { module->render_snapshot.weapons.active_slot = variant - U32_ONE; }

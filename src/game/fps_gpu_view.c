@@ -49,6 +49,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->zombie_joint_count = SKINNED_MESH_MAX_JOINTS;
     status = fps_muzzle_effects_init(&view->effects, NULL);
     if (status == ENGINE_RESULT_OK) { status = fps_impact_pool_init(&view->impact_pool, allocator, NULL); }
+    if (status == ENGINE_RESULT_OK) { status = fps_hud_model_init(&view->hud_model); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_list_init(&view->commands, allocator, RHI_MAX_RECORDED_COMMANDS); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_assets_init(view, vfs); }
     if (status == ENGINE_RESULT_OK) { status = rhi_device_wait_idle(view->device); }
@@ -60,12 +61,32 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     return ENGINE_RESULT_OK;
 }
 
+EngineResult fps_gpu_view_reset(FpsGpuView *view)
+{
+    if (view == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    EngineResult status = fps_muzzle_effects_reset(&view->effects, U32_ONE);
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_impact_pool_reset(&view->impact_pool);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_hud_model_init(&view->hud_model);
+    }
+    for (uint32_t j = U32_ZERO; j < SKINNED_MESH_MAX_JOINTS; j += U32_ONE) {
+        view->arms_palette[j] = mat4_identity();
+        view->zombie_palette[j] = mat4_identity();
+    }
+    return status;
+}
+
 EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeedbackEvent *event, const FpsHospital *hospital)
 {
     if (view == NULL || event == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult status = fps_muzzle_effects_consume_event(&view->effects, event);
     if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_IMPACT) {
         status = fps_impact_pool_add(&view->impact_pool, event, hospital);
+    }
+    if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_DAMAGE) {
+        status = fps_hud_model_feed_damage(&view->hud_model, event->damage);
     }
     return status;
 }
@@ -76,6 +97,9 @@ EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time, con
     EngineResult status = fps_muzzle_effects_update(&view->effects, delta_time);
     if (status == ENGINE_RESULT_OK) {
         status = fps_impact_pool_update(&view->impact_pool, delta_time, hospital);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_hud_model_update_timers(&view->hud_model, delta_time);
     }
     return status;
 }
