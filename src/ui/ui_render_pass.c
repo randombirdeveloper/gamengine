@@ -115,6 +115,7 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_clear(UiCanvasPass *pass)
     pass->active_tree = NULL;
     pass->draw_call_count = UI_U32_ZERO;
     pass->quad_count = UI_U32_ZERO;
+    pass->uploaded_bytes = UI_U32_ZERO;
     return ENGINE_RESULT_OK;
 }
 
@@ -172,7 +173,7 @@ static uint32_t ui_emit_widget_quads(
                                             w->computed_rect.y + (tq->vertices[v].position.y * sc),
                                             UI_FLOAT_ZERO),
                     .uv = tq->vertices[v].uv,
-                    .color = tq->vertices[v].color
+                    .color = w->color
                 };
             }
         }
@@ -206,6 +207,7 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_execute(
     size_t cmd_count = render_queue_count(ctx->queue);
     uint32_t total_quads = UI_U32_ZERO;
     pass->draw_call_count = UI_U32_ZERO;
+    pass->uploaded_bytes = UI_U32_ZERO;
 
     for (size_t i = UI_U32_ZERO; i < cmd_count; ++i) {
         RenderDrawCommand cmd = {0};
@@ -213,7 +215,10 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_execute(
         if (engine_result_is_error(res)) return res;
         uint32_t widget_idx = (uint32_t)(uintptr_t)cmd.user_data;
         if (widget_idx >= tree->widget_count) continue;
-        total_quads += ui_emit_widget_quads(pass, &tree->widgets[widget_idx], total_quads);
+        const UiWidget *w = &tree->widgets[widget_idx];
+        uint32_t needed = (w->type == UI_WIDGET_TYPE_TEXT) ? w->shaped.quad_count : UI_U32_ONE;
+        if (total_quads + needed > pass->max_quads) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+        total_quads += ui_emit_widget_quads(pass, w, total_quads);
     }
     pass->quad_count = total_quads;
     if (total_quads == UI_U32_ZERO) return ENGINE_RESULT_OK;
@@ -221,6 +226,7 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_execute(
     size_t upload_bytes = (size_t)total_quads * (size_t)UI_VERTICES_PER_QUAD * sizeof(SpriteVertex2D);
     res = rhi_device_update_buffer(pass->device, pass->vertex_buffer, UI_U32_ZERO, pass->vertex_staging, upload_bytes);
     if (engine_result_is_error(res)) return res;
+    pass->uploaded_bytes = (uint32_t)upload_bytes;
 
     RhiRenderPassDesc pass_desc = {
         .color_attachments = { { .texture = pass->color_target, .load_op = RHI_LOAD_OP_LOAD, .store_op = RHI_STORE_OP_STORE } },
@@ -278,12 +284,6 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_execute(
     return engine_result_is_error(res) ? res : end_res;
 }
 
-uint32_t ui_canvas_pass_get_draw_call_count(const UiCanvasPass *pass)
-{
-    return pass != NULL ? pass->draw_call_count : UI_U32_ZERO;
-}
-
-uint32_t ui_canvas_pass_get_quad_count(const UiCanvasPass *pass)
-{
-    return pass != NULL ? pass->quad_count : UI_U32_ZERO;
-}
+uint32_t ui_canvas_pass_get_draw_call_count(const UiCanvasPass *pass) { return pass != NULL ? pass->draw_call_count : UI_U32_ZERO; }
+uint32_t ui_canvas_pass_get_quad_count(const UiCanvasPass *pass) { return pass != NULL ? pass->quad_count : UI_U32_ZERO; }
+uint32_t ui_canvas_pass_get_uploaded_bytes(const UiCanvasPass *pass) { return pass != NULL ? pass->uploaded_bytes : UI_U32_ZERO; }

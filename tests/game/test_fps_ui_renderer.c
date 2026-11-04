@@ -71,11 +71,7 @@ static void test_fps_ui_init_cleanup(TestCaseContext *ctx)
     AssetFontAtlas font = {0};
     GlyphMetric metrics[TEST_FPS_UI_GLYPH_COUNT];
     init_mock_font(&font, metrics);
-    FpsUiRendererDesc desc = {
-        .pipeline = pipe, .sampler = sampler, .white_texture = white,
-        .font_regular = &font, .font_bold = &font, .font_texture_regular = white, .font_texture_bold = white,
-        .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H
-    };
+    FpsUiRendererDesc desc = { .pipeline = pipe, .sampler = sampler, .white_texture = white, .font_regular = &font, .font_bold = &font, .font_texture_regular = white, .font_texture_bold = white, .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H };
     FpsUiRenderer r = {0};
     TEST_CHECK_OK(ctx, fps_ui_renderer_init(&r, tracked, &device, &desc));
     TEST_CHECK_TRUE(ctx, r.is_initialized);
@@ -99,11 +95,7 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
     AssetFontAtlas font = {0};
     GlyphMetric metrics[TEST_FPS_UI_GLYPH_COUNT];
     init_mock_font(&font, metrics);
-    FpsUiRendererDesc desc = {
-        .pipeline = pipe, .sampler = sampler, .white_texture = white,
-        .font_regular = &font, .font_bold = &font, .font_texture_regular = white, .font_texture_bold = white,
-        .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H
-    };
+    FpsUiRendererDesc desc = { .pipeline = pipe, .sampler = sampler, .white_texture = white, .font_regular = &font, .font_bold = &font, .font_texture_regular = white, .font_texture_bold = white, .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H };
     FpsUiRenderer r = {0};
     TEST_CHECK_OK(ctx, fps_ui_renderer_init(&r, tracked, &device, &desc));
 
@@ -113,6 +105,7 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
     snapshot.weapons.active_slot = FPS_WEAPON_AK47;
     snapshot.weapons.slots[FPS_WEAPON_AK47].current_mag = 30U;
     snapshot.weapons.slots[FPS_WEAPON_AK47].reserve_ammo = 90U;
+    snapshot.weapons.slots[FPS_WEAPON_AK47].reload.has_magazine = true;
     snapshot.weapons.slots[FPS_WEAPON_AK47].is_reloading = true;
     snapshot.weapons.slots[FPS_WEAPON_AK47].reload.is_reloading = true;
     snapshot.weapons.slots[FPS_WEAPON_AK47].reload.has_magazine = true;
@@ -142,7 +135,6 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_ui_renderer_record(&r, &cmd_list, target));
     TEST_CHECK_TRUE(ctx, fps_ui_renderer_get_draw_call_count(&r) > 0U);
     TEST_CHECK_TRUE(ctx, fps_ui_renderer_get_quad_count(&r) > 0U);
-
     TEST_CHECK_OK(ctx, rhi_cmd_list_cleanup(&cmd_list));
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&r));
     cleanup_mock_gpu_objects(ctx, &device, &mock_dev, pipe, sampler, white, target);
@@ -157,10 +149,7 @@ static void test_fps_ui_resize(TestCaseContext *ctx)
     RhiSamplerHandle sampler = {0};
     RhiTextureHandle white = {0};
     setup_mock_gpu_objects(ctx, ctx->allocator, &mock_dev, &device, &pipe, &sampler, &white, NULL);
-    FpsUiRendererDesc desc = {
-        .pipeline = pipe, .sampler = sampler, .white_texture = white,
-        .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H
-    };
+    FpsUiRendererDesc desc = { .pipeline = pipe, .sampler = sampler, .white_texture = white, .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H };
     FpsUiRenderer r = {0};
     TEST_CHECK_OK(ctx, fps_ui_renderer_init(&r, ctx->allocator, &device, &desc));
     TEST_CHECK_OK(ctx, fps_ui_renderer_resize(&r, TEST_FPS_UI_RESIZE_W, TEST_FPS_UI_RESIZE_H));
@@ -239,9 +228,8 @@ static void test_fps_ui_zero_heap(TestCaseContext *ctx)
     GlyphMetric metrics[TEST_FPS_UI_GLYPH_COUNT];
     init_mock_font(&font, metrics);
     FpsUiRendererDesc desc = {
-        .pipeline = pipe, .sampler = sampler, .white_texture = white,
-        .font_regular = &font, .font_bold = &font, .font_texture_regular = white, .font_texture_bold = white,
-        .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H
+        .pipeline = pipe, .sampler = sampler, .white_texture = white, .font_regular = &font, .font_bold = &font,
+        .font_texture_regular = white, .font_texture_bold = white, .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H
     };
     FpsUiRenderer r = {0};
     TEST_CHECK_OK(ctx, fps_ui_renderer_init(&r, tracked, &device, &desc));
@@ -252,6 +240,7 @@ static void test_fps_ui_zero_heap(TestCaseContext *ctx)
     snapshot.weapons.active_slot = FPS_WEAPON_AK47;
     snapshot.weapons.slots[FPS_WEAPON_AK47].current_mag = 30U;
     snapshot.weapons.slots[FPS_WEAPON_AK47].reserve_ammo = 90U;
+    snapshot.weapons.slots[FPS_WEAPON_AK47].reload.has_magazine = true;
     FpsHudModel hud_model = { .crosshair_hit_marker = true };
     hud_model.tooltip.is_visible = true;
     memcpy(hud_model.tooltip.key_label, "[E]", 4U);
@@ -262,15 +251,28 @@ static void test_fps_ui_zero_heap(TestCaseContext *ctx)
     rhi_cmd_list_reset(&cmd_list);
     TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
     TEST_CHECK_OK(ctx, fps_ui_renderer_record(&r, &cmd_list, target));
+    TEST_CHECK_TRUE(ctx, fps_ui_renderer_get_reshape_count(&r) > TEST_FPS_UI_U32_ZERO);
+    TEST_CHECK_TRUE(ctx, fps_ui_renderer_get_uploaded_bytes(&r) > TEST_FPS_UI_U32_ZERO);
 
     uint64_t alloc_calls_before = tracking_allocator_total_alloc_calls(&tracker);
     for (uint32_t f = 0U; f < TEST_FPS_UI_FRAME_COUNT; ++f) {
         rhi_cmd_list_reset(&cmd_list);
         TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
+        TEST_CHECK_U32_EQ(ctx, fps_ui_renderer_get_reshape_count(&r), TEST_FPS_UI_U32_ZERO);
         TEST_CHECK_OK(ctx, fps_ui_renderer_record(&r, &cmd_list, target));
     }
+    snapshot.weapons.slots[FPS_WEAPON_AK47].current_mag = TEST_FPS_UI_MAG_NEXT;
+    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
+    TEST_CHECK_U32_EQ(ctx, fps_ui_renderer_get_reshape_count(&r), TEST_FPS_UI_U32_TWO);
+    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
+    TEST_CHECK_U32_EQ(ctx, fps_ui_renderer_get_reshape_count(&r), TEST_FPS_UI_U32_ZERO);
     uint64_t alloc_calls_after = tracking_allocator_total_alloc_calls(&tracker);
     TEST_CHECK_U64_EQ(ctx, alloc_calls_after, alloc_calls_before);
+
+    uint32_t saved_qcap = r.tree.text_quads_capacity;
+    r.tree.text_quads_capacity = TEST_FPS_UI_TINY_QUAD_CAP;
+    TEST_CHECK_RESULT(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);
+    r.tree.text_quads_capacity = saved_qcap;
 
     TEST_CHECK_OK(ctx, rhi_cmd_list_cleanup(&cmd_list));
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&r));

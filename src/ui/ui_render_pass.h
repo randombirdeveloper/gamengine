@@ -35,6 +35,7 @@ typedef struct UiCanvasPass {
     RenderPassVTable vtable;
     uint32_t draw_call_count;
     uint32_t quad_count;
+    uint32_t uploaded_bytes;
 } UiCanvasPass;
 
 ENGINE_NODISCARD EngineResult ui_canvas_pass_init(
@@ -69,5 +70,6 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_execute(
 
 uint32_t ui_canvas_pass_get_draw_call_count(const UiCanvasPass *pass);
 uint32_t ui_canvas_pass_get_quad_count(const UiCanvasPass *pass);
+uint32_t ui_canvas_pass_get_uploaded_bytes(const UiCanvasPass *pass);
 
 #endif

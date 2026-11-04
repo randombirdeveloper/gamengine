@@ -154,6 +154,7 @@ static EngineResult sync_locale_and_layout(FpsUiRenderer *r)
         r->theme.text_scale = r->menu.prefs.text_scale;
     }
     r->feedback.reduced_motion = r->menu.prefs.reduced_motion;
+    if (r->tree.i18n != r->i18n) r->tree.i18n = r->i18n;
     if (r->i18n != NULL) {
         uint32_t gen = i18n_locale_generation(r->i18n);
         if (gen != r->last_locale_gen) {
@@ -197,7 +198,7 @@ EngineResult fps_ui_renderer_prepare(
         }
     }
 
-    ui_widget_tree_clear(&r->tree);
+    ui_widget_tree_begin_frame(&r->tree);
     res = fps_ui_feedback_update(&r->feedback, snapshot, eff_dt, snapshot->is_paused);
     if (engine_result_is_error(res)) return res;
     float flash_a = FPS_UI_F32_ZERO;
@@ -236,6 +237,9 @@ EngineResult fps_ui_renderer_prepare(
         if (engine_result_is_error(res)) return res;
     }
     res = ui_widget_tree_update_layout(&r->tree, r->canvas_width, r->canvas_height);
+    if (engine_result_is_ok(res) && (r->tree.text_quads_count + r->tree.widget_count) > r->canvas_pass.max_quads) {
+        res = ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    }
     return engine_result_is_ok(res) ? ui_canvas_pass_submit(&r->canvas_pass, &r->tree, r->canvas_width, r->canvas_height) : res;
 }
 
@@ -290,3 +294,5 @@ EngineResult fps_ui_renderer_menu_mouse_click(FpsUiRenderer *r, float mx, float 
 
 uint32_t fps_ui_renderer_get_draw_call_count(const FpsUiRenderer *r) { return r != NULL ? ui_canvas_pass_get_draw_call_count(&r->canvas_pass) : FPS_UI_U32_ZERO; }
 uint32_t fps_ui_renderer_get_quad_count(const FpsUiRenderer *r) { return r != NULL ? ui_canvas_pass_get_quad_count(&r->canvas_pass) : FPS_UI_U32_ZERO; }
+uint32_t fps_ui_renderer_get_reshape_count(const FpsUiRenderer *r) { return r != NULL ? ui_widget_tree_get_last_reshape_count(&r->tree) : FPS_UI_U32_ZERO; }
+uint32_t fps_ui_renderer_get_uploaded_bytes(const FpsUiRenderer *r) { return r != NULL ? ui_canvas_pass_get_uploaded_bytes(&r->canvas_pass) : FPS_UI_U32_ZERO; }

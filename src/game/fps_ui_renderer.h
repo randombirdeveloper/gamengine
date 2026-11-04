@@ -147,5 +147,7 @@ ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_mouse_click(
 
 uint32_t fps_ui_renderer_get_draw_call_count(const FpsUiRenderer *renderer);
 uint32_t fps_ui_renderer_get_quad_count(const FpsUiRenderer *renderer);
+uint32_t fps_ui_renderer_get_reshape_count(const FpsUiRenderer *renderer);
+uint32_t fps_ui_renderer_get_uploaded_bytes(const FpsUiRenderer *renderer);
 
 #endif

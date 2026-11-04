@@ -34,3 +34,4 @@ Date: 5 November 2026. Implementation milestone Q10 (D03, D04, D05 / R13).
 ## Q10 result
 
 Q10 layout flow, shaped ink-bounds matrix (`EN/TR × 360p/720p/1080p/1440p × 100%/125%/150%`), simultaneous `NO MAG` + reload progress, menu action transitions, preference persistence, and real render frame clock verification gates pass. Proceed to Q11.
+

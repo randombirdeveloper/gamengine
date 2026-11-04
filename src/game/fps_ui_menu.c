@@ -231,6 +231,7 @@ static EngineResult draw_help_table(const FpsUiMenu *m, UiWidgetTree *t, const F
         if (ctx->action_map != NULL && ctx->i18n != NULL && input_binding_prompt_get(ctx->action_map, ctx->i18n, string_view_from_cstr(act_names[i]), &psv) == ENGINE_RESULT_OK && psv.length_bytes > SIZE_ZERO) ksv = psv;
         StringView asv = string_view_from_cstr(txt(ctx->texts, act_ids[i], act_names[i]));
         EngineResult res = add_menu_text(m, t, (UiRect){ kx, ry, kw, bh }, ksv, kfont, ktex, FPS_MENU_COLOR_KEY_ACCENT, UI_TEXT_ALIGN_LEFT, FPS_MENU_BODY_FONT_SIZE);
+        if (engine_result_is_ok(res) && t->widget_count > FPS_MENU_U32_ZERO) t->widgets[t->widget_count - FPS_MENU_U32_ONE].is_binding_text = true;
         if (engine_result_is_ok(res)) res = add_menu_text(m, t, (UiRect){ ax, ry, aw, bh }, asv, ctx->font_regular, ctx->font_texture_regular, FPS_MENU_COLOR_TEXT_NORMAL, UI_TEXT_ALIGN_LEFT, FPS_MENU_BODY_FONT_SIZE);
         if (engine_result_is_error(res)) return res;
     }

@@ -35,8 +35,13 @@ typedef struct UiWidget {
     const AssetFontAtlas *font;
     UiTextAlign align;
     float text_scale;
+    float requested_wrap_width;
+    float requested_rect_height;
+    uint32_t dirty_flags;
+    uint32_t shaped_font_gen;
     UiShapedText shaped;
     bool is_shadow;
+    bool is_binding_text;
 } UiWidget;
 
 struct UiFontCache;
@@ -48,10 +53,17 @@ typedef struct UiWidgetTree {
     const struct UiFontCache *font_cache_primary;
     const struct UiFontCache *font_cache_secondary;
     UiWidget widgets[UI_MAX_WIDGETS];
+    UiWidget retained_widgets[UI_MAX_WIDGETS];
+    bool retained_claimed[UI_MAX_WIDGETS];
     uint32_t widget_count;
+    uint32_t retained_widget_count;
+    UiTextQuad *quad_alloc_base;
     UiTextQuad *text_quads;
+    UiTextQuad *retained_quads;
     uint32_t text_quads_capacity;
     uint32_t text_quads_count;
+    uint32_t last_frame_reshape_count;
+    uint32_t total_reshape_count;
 } UiWidgetTree;
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_init(
@@ -64,6 +76,12 @@ EngineResult ui_widget_tree_cleanup(
 
 void ui_widget_tree_clear(
     UiWidgetTree *tree);
+
+void ui_widget_tree_begin_frame(
+    UiWidgetTree *tree);
+
+uint32_t ui_widget_tree_get_last_reshape_count(
+    const UiWidgetTree *tree);
 
 void ui_widget_tree_set_font_cache(
     UiWidgetTree *tree,

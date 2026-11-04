@@ -128,11 +128,95 @@ static void test_ui_widget_tree_clear_and_cache(TestCaseContext *ctx)
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 
+static void init_tree_font(AssetFontAtlas *font, GlyphMetric *metrics)
+{
+    for (uint32_t i = TEST_TREE_U32_ZERO; i < TEST_TREE_GLYPH_COUNT; ++i) {
+        metrics[i] = (GlyphMetric){
+            .codepoint = i, .uv_max_x = UI_FLOAT_ONE, .uv_max_y = UI_FLOAT_ONE,
+            .width = TEST_TREE_GLYPH_W, .height = TEST_TREE_GLYPH_H,
+            .bearing_y = TEST_TREE_GLYPH_H, .advance_x = TEST_TREE_GLYPH_ADV
+        };
+    }
+    *font = (AssetFontAtlas){
+        .atlas_width = TEST_TREE_ATLAS_DIM, .atlas_height = TEST_TREE_ATLAS_DIM,
+        .font_size = TEST_TREE_FONT_SIZE, .glyph_count = TEST_TREE_GLYPH_COUNT, .glyphs = metrics
+    };
+}
+
+static void test_ui_widget_tree_retained_dirty_and_capacity(TestCaseContext *ctx)
+{
+    TrackingAllocator tracker = {0};
+    Allocator *tracked = NULL;
+    TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &tracked));
+    UiWidgetTree tree = {0};
+    TEST_CHECK_OK(ctx, ui_widget_tree_init(&tree, tracked, NULL));
+    AssetFontAtlas font_a = {0}, font_b = {0};
+    GlyphMetric metrics_a[TEST_TREE_GLYPH_COUNT], metrics_b[TEST_TREE_GLYPH_COUNT];
+    init_tree_font(&font_a, metrics_a);
+    init_tree_font(&font_b, metrics_b);
+    RhiTextureHandle tex = { .slot_index = TEST_TREE_U32_ONE, .generation = TEST_TREE_U32_ONE };
+    Vec4 col = vec4_create(UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE);
+    UiTransform tf_a = { .rect = { UI_FLOAT_ZERO, UI_FLOAT_ZERO, TEST_TREE_WRAP_W1, TEST_TREE_GLYPH_H } };
+    UiTransform tf_b = { .rect = { UI_FLOAT_ZERO, TEST_TREE_GLYPH_H, TEST_TREE_WRAP_W1, TEST_TREE_GLYPH_H } };
+    uint32_t idx_a = TEST_TREE_U32_ZERO, idx_b = TEST_TREE_U32_ZERO;
+
+    ui_widget_tree_begin_frame(&tree);
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_a, string_view_from_cstr(TEST_TREE_TEXT_A), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_a));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_b, string_view_from_cstr(TEST_TREE_TEXT_B), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_b));
+    TEST_CHECK_OK(ctx, ui_widget_tree_update_layout(&tree, TEST_TREE_CANVAS_W, TEST_TREE_CANVAS_H));
+    TEST_CHECK_U32_EQ(ctx, ui_widget_tree_get_last_reshape_count(&tree), TEST_TREE_U32_TWO);
+    uint32_t initial_quads = tree.text_quads_count;
+    TEST_CHECK_TRUE(ctx, initial_quads > TEST_TREE_U32_ZERO);
+
+    uint64_t allocs_before = tracking_allocator_total_alloc_calls(&tracker);
+    ui_widget_tree_begin_frame(&tree);
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_a, string_view_from_cstr(TEST_TREE_TEXT_A), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_a));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_b, string_view_from_cstr(TEST_TREE_TEXT_B), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_b));
+    TEST_CHECK_OK(ctx, ui_widget_tree_update_layout(&tree, TEST_TREE_CANVAS_W, TEST_TREE_CANVAS_H));
+    TEST_CHECK_U32_EQ(ctx, ui_widget_tree_get_last_reshape_count(&tree), TEST_TREE_U32_ZERO);
+    TEST_CHECK_U32_EQ(ctx, tree.text_quads_count, initial_quads);
+    TEST_CHECK_U64_EQ(ctx, tracking_allocator_total_alloc_calls(&tracker), allocs_before);
+
+    ui_widget_tree_begin_frame(&tree);
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_a, string_view_from_cstr(TEST_TREE_TEXT_A), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_a));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_b, string_view_from_cstr(TEST_TREE_TEXT_B2), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_b));
+    TEST_CHECK_OK(ctx, ui_widget_tree_update_layout(&tree, TEST_TREE_CANVAS_W, TEST_TREE_CANVAS_H));
+    TEST_CHECK_U32_EQ(ctx, ui_widget_tree_get_last_reshape_count(&tree), TEST_TREE_U32_ONE);
+
+    ui_widget_tree_begin_frame(&tree);
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_a, string_view_from_cstr(TEST_TREE_TEXT_A), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_a));
+    TEST_CHECK_OK(ctx, ui_widget_tree_set_text_scale(&tree, idx_a, TEST_TREE_SCALE_VAL));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_b, string_view_from_cstr(TEST_TREE_TEXT_B2), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_b));
+    TEST_CHECK_OK(ctx, ui_widget_tree_update_layout(&tree, TEST_TREE_CANVAS_W, TEST_TREE_CANVAS_H));
+    TEST_CHECK_U32_EQ(ctx, ui_widget_tree_get_last_reshape_count(&tree), TEST_TREE_U32_ONE);
+
+    ui_widget_tree_begin_frame(&tree);
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_a, string_view_from_cstr(TEST_TREE_TEXT_A), &font_b, tex, col, UI_TEXT_ALIGN_LEFT, &idx_a));
+    TEST_CHECK_OK(ctx, ui_widget_tree_set_text_scale(&tree, idx_a, TEST_TREE_SCALE_VAL));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_b, string_view_from_cstr(TEST_TREE_TEXT_B2), &font_a, tex, col, UI_TEXT_ALIGN_LEFT, &idx_b));
+    TEST_CHECK_OK(ctx, ui_widget_tree_update_layout(&tree, TEST_TREE_CANVAS_W, TEST_TREE_CANVAS_H));
+    TEST_CHECK_U32_EQ(ctx, ui_widget_tree_get_last_reshape_count(&tree), TEST_TREE_U32_ONE);
+
+    uint32_t saved_cap = tree.text_quads_capacity;
+    tree.text_quads_capacity = TEST_TREE_TINY_CAP;
+    ui_widget_tree_begin_frame(&tree);
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_text_direct(&tree, UI_WIDGET_INVALID_INDEX, &tf_a, string_view_from_cstr(TEST_TREE_TEXT_OVERFLOW), &font_b, tex, col, UI_TEXT_ALIGN_LEFT, &idx_a));
+    TEST_CHECK_RESULT(ctx, ui_widget_tree_update_layout(&tree, TEST_TREE_CANVAS_W, TEST_TREE_CANVAS_H), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);
+    TEST_CHECK_TRUE(ctx, tree.widgets[idx_a].dirty);
+    TEST_CHECK_TRUE(ctx, (tree.widgets[idx_a].dirty_flags & UI_DIRTY_CONTENT) != TEST_TREE_U32_ZERO);
+    TEST_CHECK_TRUE(ctx, tree.widgets[idx_a].shaped.quad_count > TEST_TREE_U32_ZERO);
+    tree.text_quads_capacity = saved_cap;
+
+    TEST_CHECK_OK(ctx, ui_widget_tree_cleanup(&tree));
+    TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
+}
+
 static const TestCaseDesc UI_TREE_CASES[] = {
     { TEST_UI_TREE_CASE_HIERARCHY, test_ui_widget_tree_creation_and_hierarchy },
     { TEST_UI_TREE_CASE_LAYOUT, test_ui_widget_tree_layout_and_hit_test },
     { TEST_UI_TREE_CASE_SCALE, test_ui_widget_tree_text_scale },
-    { TEST_UI_TREE_CASE_CLEAR, test_ui_widget_tree_clear_and_cache }
+    { TEST_UI_TREE_CASE_CLEAR, test_ui_widget_tree_clear_and_cache },
+    { TEST_UI_TREE_CASE_RETAINED, test_ui_widget_tree_retained_dirty_and_capacity }
 };
 
 void test_ui_widget_tree_register_suite(TestRunner *runner)

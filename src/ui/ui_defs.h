@@ -13,7 +13,7 @@
 
 #define UI_MAX_WIDGETS 128U
 #define UI_MAX_CHILDREN 16U
-#define UI_MAX_TEXT_QUADS 1024U
+#define UI_MAX_TEXT_QUADS 2048U
 #define UI_MAX_BATCH_QUADS 2048U
 #define UI_MAX_QUAD_INDEX_LIMIT 16384U
 #define UI_MAX_PARAM_COUNT 4U
@@ -84,6 +84,16 @@ typedef enum UiTextAlign {
     UI_TEXT_ALIGN_CENTER = 1,
     UI_TEXT_ALIGN_RIGHT = 2
 } UiTextAlign;
+
+typedef enum UiDirtyReason {
+    UI_DIRTY_NONE = 0U,
+    UI_DIRTY_CONTENT = 1U << 0,
+    UI_DIRTY_FONT = 1U << 1,
+    UI_DIRTY_SCALE = 1U << 2,
+    UI_DIRTY_LOCALE = 1U << 3,
+    UI_DIRTY_BINDING = 1U << 4,
+    UI_DIRTY_LAYOUT = 1U << 5
+} UiDirtyReason;
 
 typedef struct UiRect {
     float x;
