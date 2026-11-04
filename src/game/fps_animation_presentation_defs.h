@@ -1,5 +1,6 @@
 #ifndef GAME_FPS_ANIMATION_PRESENTATION_DEFS_H
 #define GAME_FPS_ANIMATION_PRESENTATION_DEFS_H
+#define FPS_ANIMATION_ATTACK_MARKER_NAME "attack_hit"
 #define FPS_ANIMATION_SETTINGS_URI "@config://fps_animation.cfg"
 #define FPS_ANIMATION_BLEND_KEY "fps.animation.blend_seconds"
 #define FPS_ANIMATION_MAX_BLEND 2.0

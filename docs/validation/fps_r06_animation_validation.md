@@ -32,3 +32,10 @@ were added; no render-side damage or ammo writes; bounded palette copies; revers
 startup rollback and asset lifetime covered by the OOM sweep. Constants and VFS
 config remain outside runtime source literals. All added modules have paired tests
 and explicit CMake/suite registrations.
+
+Timing follow-up: bootstrap now reads the attack marker, attack/hit/death durations
+from acquired clips and copies POD timing across restart/spawn. Nonlethal hits enter
+HURT/HIT and recover after the hit clip. Death clocks interpolate within matching
+generations. Old runtime failed eight assertions in the new bootstrap regression;
+repaired Debug and native variant 6 capture pass. Full CTest: 366 suites, 993 cases,
+619228 assertions. Rig fidelity, per-kind poses and motion acceptance remain open.

@@ -1,5 +1,6 @@
 #include "game/test_fps_monster_animation.h"
 #include <string.h>
+#include <math.h>
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "game/fps_defs.h"
@@ -62,6 +63,14 @@ static void test_death_single_scoring(TestCaseContext *ctx)
 static void test_invalid_argument_guards(TestCaseContext *ctx)
 {
     FpsMonsterAnimController ctrl = {0};
+    FpsMonsterAnimationTiming timing = {FPS_F32_HALF, FPS_F32_ONE, FPS_F32_HALF, FPS_F32_ONE};
+    TEST_CHECK_OK(ctx, fps_monster_anim_set_timing(&ctrl, &timing));
+    TEST_CHECK_RESULT(ctx, fps_monster_anim_set_timing(NULL, &timing), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_monster_anim_set_timing(&ctrl, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    timing.attack_marker = FPS_F32_TWO;
+    TEST_CHECK_RESULT(ctx, fps_monster_anim_set_timing(&ctrl, &timing), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    timing.attack_marker = NAN;
+    TEST_CHECK_RESULT(ctx, fps_monster_anim_set_timing(&ctrl, &timing), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     bool deal_dmg = false;
     bool score_death = false;
 

@@ -7,6 +7,13 @@
 #include "core/engine_result.h"
 #include "game/fps_monster_animation_defs.h"
 
+typedef struct FpsMonsterAnimationTiming {
+    float attack_marker;
+    float attack_duration;
+    float hit_duration;
+    float death_duration;
+} FpsMonsterAnimationTiming;
+
 typedef struct FpsMonsterAnimController {
     uint32_t anim_state;
     uint32_t previous_state;
@@ -14,6 +21,7 @@ typedef struct FpsMonsterAnimController {
     float anim_time;
     float attack_marker_time;
     float attack_duration;
+    float hit_duration;
     bool attack_dealt_damage;
     bool death_registered;
 } FpsMonsterAnimController;
@@ -31,5 +39,6 @@ ENGINE_NODISCARD EngineResult fps_monster_anim_update(
 
 ENGINE_NODISCARD EngineResult fps_monster_anim_reset(
     FpsMonsterAnimController *ctrl);
+ENGINE_NODISCARD EngineResult fps_monster_anim_set_timing(FpsMonsterAnimController *ctrl, const FpsMonsterAnimationTiming *timing);
 
 #endif

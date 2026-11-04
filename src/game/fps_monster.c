@@ -98,6 +98,10 @@ EngineResult fps_monster_update_ai_visible(
         monster->attack_timer -= delta_time;
     }
     monster->state_timer += delta_time;
+    if (monster->ai_state == FPS_AI_STATE_HURT && monster->state_timer >= monster->anim_ctrl.hit_duration) {
+        monster->ai_state = FPS_AI_STATE_CHASE;
+        monster->state_timer = FPS_F32_ZERO;
+    }
 
     float dx = player_position.x - monster->position.x;
     float dz = player_position.z - monster->position.z;
@@ -184,9 +188,15 @@ EngineResult fps_monster_apply_damage(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     *out_audio_event = FPS_AUDIO_EVENT_MONSTER_HIT;
+    if (!monster->is_active || damage == FPS_U32_ZERO) { *out_audio_event = FPS_AUDIO_EVENT_NONE; return ENGINE_RESULT_OK; }
     if (monster->health > damage) {
         monster->health -= damage;
-        monster->ai_state = FPS_AI_STATE_CHASE;
+        monster->ai_state = FPS_AI_STATE_HURT;
+        monster->state_timer = FPS_F32_ZERO;
+        monster->anim_ctrl.anim_time = FPS_F32_ZERO;
+        bool unused_damage = false;
+        bool unused_score = false;
+        engine_result_ignore(fps_monster_anim_update(&monster->anim_ctrl, FPS_AI_STATE_HURT, FPS_F32_ZERO, false, &unused_damage, &unused_score));
     } else {
         monster->health = FPS_U32_ZERO;
         monster->ai_state = FPS_AI_STATE_DEAD;

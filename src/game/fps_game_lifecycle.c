@@ -101,6 +101,9 @@ EngineResult fps_game_spawn_monsters(FpsGame *game)
             uint32_t kind = (r == FPS_U32_FOUR || r == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE)) ?
                 FPS_MONSTER_TANK : ((m % FPS_U32_TWO == FPS_U32_ONE) ? FPS_MONSTER_CRAWLER : FPS_MONSTER_ZOMBIE);
             status = fps_monster_init(&game->monsters[idx], kind, pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT);
+            if (status == ENGINE_RESULT_OK && game->has_animation_timing) {
+                status = fps_monster_anim_set_timing(&game->monsters[idx].anim_ctrl, &game->animation_timing);
+            }
             if (status != ENGINE_RESULT_OK) { return status; }
             game->next_monster_generation = game->next_monster_generation == UINT32_MAX ? FPS_U32_ONE : game->next_monster_generation + FPS_U32_ONE;
             game->monsters[idx].generation = game->next_monster_generation;

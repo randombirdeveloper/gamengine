@@ -16,6 +16,8 @@
 #include "memory/allocator.h"
 
 typedef struct FpsGame {
+    FpsMonsterAnimationTiming animation_timing;
+    bool has_animation_timing;
     FpsPlayer player;
     FpsWeaponInventory weapons;
     FpsEquipment equipment;

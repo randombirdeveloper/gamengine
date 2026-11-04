@@ -5,5 +5,6 @@
 #define TEST_FPS_LIFECYCLE_CASE "explicit_settings_and_restart_preservation"
 #define TEST_FPS_BOOTSTRAP_SUITE "fps_game_module_bootstrap"
 #define TEST_FPS_BOOTSTRAP_CASE "explicit_headless_settings_and_init_failure"
+#define TEST_FPS_BOOTSTRAP_TIMING "production_clip_timing_restart_and_hit_recovery"
 
 #endif

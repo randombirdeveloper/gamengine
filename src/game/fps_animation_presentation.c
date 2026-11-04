@@ -1,5 +1,6 @@
 #include "game/fps_animation_presentation.h"
 #include <math.h>
+#include <string.h>
 #include "animation/animation_player.h"
 #include "assets/asset_registry.h"
 #include "assets/loader_skeletal_clip.h"
@@ -111,6 +112,27 @@ EngineResult fps_animation_presentation_clip(FpsAnimationPresentation *context, 
     if (context == NULL || (uint32_t)clip >= FPS_CLIP_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     *out_clip = context->clips[clip];
     return ENGINE_RESULT_OK;
+}
+EngineResult fps_animation_presentation_timing(FpsAnimationPresentation *context, FpsMonsterAnimationTiming *out_timing)
+{
+    if (context == NULL || out_timing == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    const AssetSkeletalClip *attack = context->clips[FPS_CLIP_NPC_ATTACK];
+    bool found = false;
+    FpsMonsterAnimationTiming timing = {0};
+    for (uint32_t index = U32_ZERO; index < attack->marker_count; index += U32_ONE) {
+        if (strcmp(attack->markers[index].name, FPS_ANIMATION_ATTACK_MARKER_NAME) != I32_ZERO) { continue; }
+        if (found) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+        found = true;
+        timing.attack_marker = attack->markers[index].time_seconds;
+    }
+    if (!found) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+    timing.attack_duration = attack->duration_seconds;
+    timing.hit_duration = context->clips[FPS_CLIP_NPC_HIT]->duration_seconds;
+    timing.death_duration = context->clips[FPS_CLIP_NPC_DEATH]->duration_seconds;
+    FpsMonsterAnimController validator = {0};
+    EngineResult status = fps_monster_anim_set_timing(&validator, &timing);
+    if (status == ENGINE_RESULT_OK) { *out_timing = timing; }
+    return status;
 }
 static EngineResult sample_player(AnimationPlayer *player, const AssetSkeletalClip *clip, float seconds, bool loop)
 {

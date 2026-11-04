@@ -3,6 +3,20 @@
 #include "game/fps_input.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_level_settings.h"
+#include "game/fps_animation_presentation.h"
+
+static EngineResult load_animation_timing(FpsGameModule *mod)
+{
+    FpsAnimationPresentation *assets = NULL;
+    EngineResult status = fps_animation_presentation_create(mod->allocator, mod->vfs, &assets);
+    if (status == ENGINE_RESULT_OK) { status = fps_animation_presentation_timing(assets, &mod->game->animation_timing); }
+    if (assets != NULL) {
+        EngineResult release_status = fps_animation_presentation_destroy(assets);
+        if (status == ENGINE_RESULT_OK) { status = release_status; }
+    }
+    mod->game->has_animation_timing = status == ENGINE_RESULT_OK;
+    return status;
+}
 
 static EngineResult create_world(FpsGameModule *mod)
 {
@@ -23,6 +37,8 @@ static EngineResult create_world(FpsGameModule *mod)
         r = fps_level_settings_load(mod->allocator, mod->vfs, &mod->game->level_hospital);
         if (r != ENGINE_RESULT_OK) { return r; }
         mod->game->has_level_hospital = true;
+        r = load_animation_timing(mod);
+        if (r != ENGINE_RESULT_OK) { return r; }
         if (mod->ecs != NULL) {
             if (!mod->scene_types.is_registered) {
                 r = fps_scene_bindings_register(mod->ecs, NULL, &mod->scene_types);

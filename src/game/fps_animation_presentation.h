@@ -2,6 +2,7 @@
 #define GAME_FPS_ANIMATION_PRESENTATION_H
 #include "animation/skeleton_pose.h"
 #include "vfs/vfs_context.h"
+#include "game/fps_monster_animation.h"
 typedef enum FpsAnimationClip {
     FPS_CLIP_ARMS_IDLE, FPS_CLIP_ARMS_FIRE, FPS_CLIP_ARMS_EQUIP, FPS_CLIP_ARMS_KNIFE,
     FPS_CLIP_ARMS_RELOAD, FPS_CLIP_ARMS_REACH, FPS_CLIP_ARMS_GRASP,
@@ -20,4 +21,5 @@ ENGINE_NODISCARD EngineResult fps_animation_presentation_create(Allocator *alloc
 ENGINE_NODISCARD EngineResult fps_animation_presentation_destroy(FpsAnimationPresentation *context);
 ENGINE_NODISCARD EngineResult fps_animation_presentation_sample(FpsAnimationPresentation *context, const FpsAnimationSample *sample, const SkeletonPose **out_pose);
 ENGINE_NODISCARD EngineResult fps_animation_presentation_clip(FpsAnimationPresentation *context, FpsAnimationClip clip, const AssetSkeletalClip **out_clip);
+ENGINE_NODISCARD EngineResult fps_animation_presentation_timing(FpsAnimationPresentation *context, FpsMonsterAnimationTiming *out_timing);
 #endif

@@ -1,5 +1,6 @@
 #ifndef TEST_GAME_FPS_GAME_INTERPOLATION_DEFS_H
 #define TEST_GAME_FPS_GAME_INTERPOLATION_DEFS_H
+#define TEST_FPS_INTERPOLATION_DEATH "death_clock_and_generation_boundaries"
 #define TEST_FPS_INTERPOLATION_SUITE "fps_game_interpolation"
 #define TEST_FPS_INTERPOLATION_CASE "render_pose_does_not_change_simulation"
 #define TEST_FPS_INTERPOLATION_PREVIOUS_YAW 359.0f

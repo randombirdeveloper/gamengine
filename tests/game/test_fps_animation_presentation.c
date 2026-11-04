@@ -14,6 +14,11 @@ static void test_sample(TestCaseContext *context)
     TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
     FpsAnimationPresentation *presentation = NULL;
     TEST_CHECK_OK(context, fps_animation_presentation_create(context->allocator, &fixture.vfs, &presentation));
+    FpsMonsterAnimationTiming timing = {0};
+    TEST_CHECK_OK(context, fps_animation_presentation_timing(presentation, &timing));
+    TEST_CHECK_TRUE(context, timing.attack_marker < timing.attack_duration);
+    TEST_CHECK_RESULT(context, fps_animation_presentation_timing(NULL, &timing), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_animation_presentation_timing(presentation, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     FpsAnimationSample first = {FPS_CLIP_NPC_CHASE, FPS_CLIP_NPC_IDLE, FPS_F32_HALF, FPS_F32_ZERO, true};
     const SkeletonPose *pose = NULL;
     TEST_CHECK_OK(context, fps_animation_presentation_sample(presentation, &first, &pose));

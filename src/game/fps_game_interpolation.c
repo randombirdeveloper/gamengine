@@ -31,7 +31,8 @@ EngineResult fps_game_interpolate_state(const FpsRenderSnapshot *previous, const
     }
     if (previous->monster_count != current->monster_count) { return ENGINE_RESULT_OK; }
     for (uint32_t index = FPS_U32_ZERO; index < current->monster_count; index += FPS_U32_ONE) {
-        if (previous->monsters[index].generation != current->monsters[index].generation || !previous->monsters[index].is_active || !current->monsters[index].is_active) { continue; }
+        if (previous->monsters[index].generation != current->monsters[index].generation ||
+            previous->monsters[index].is_active != current->monsters[index].is_active) { continue; }
         if (previous->monsters[index].animation.anim_state == current->monsters[index].animation.anim_state &&
             current->monsters[index].animation.anim_time >= previous->monsters[index].animation.anim_time) {
             out_render->monsters[index].animation.anim_time = math_lerp_f32(previous->monsters[index].animation.anim_time,
