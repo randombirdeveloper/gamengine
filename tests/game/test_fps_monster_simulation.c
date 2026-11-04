@@ -4,6 +4,8 @@
 #include "framework/test_assertions.h"
 #include "game/fps_monster_simulation.h"
 #include "game/test_fps_monster_simulation_defs.h"
+#include "game/fps_level_settings.h"
+#include "game/test_fps_gpu_fixture.h"
 static void test_last_death(TestCaseContext *context)
 {
     FpsGame *game = NULL;
@@ -37,6 +39,40 @@ static void test_last_death(TestCaseContext *context)
     TEST_CHECK_FLOAT_NEAR(context, monster->anim_ctrl.anim_time, monster->anim_ctrl.death_duration, MATH_EPSILON_F32);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
+static void test_budget(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, fps_level_settings_load(context->allocator, &fixture.vfs, &game->hospital));
+    game->hospital.has_props = false;
+    game->hospital.navigation.path_queries_per_tick = U32_ONE;
+    game->monster_count = TEST_MONSTER_SIMULATION_ACTORS;
+    game->player.position = game->hospital.rooms[TEST_MONSTER_SIMULATION_TO_ROOM].center;
+    for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
+        TEST_CHECK_OK(context, fps_monster_init(&game->monsters[index], FPS_MONSTER_ZOMBIE,
+            game->hospital.rooms[TEST_MONSTER_SIMULATION_FROM_ROOM].center, FPS_F32_ZERO));
+        game->monsters[index].ai_state = FPS_AI_STATE_CHASE;
+    }
+    for (uint32_t tick = U32_ZERO; tick < TEST_MONSTER_SIMULATION_ACTORS; tick += U32_ONE) {
+        TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
+        uint32_t queries = U32_ZERO;
+        uint32_t resolved = U32_ZERO;
+        for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
+            if (game->monsters[index].nav_path.query_used) { queries += U32_ONE; }
+            if (game->monsters[index].nav_path.has_query) { resolved += U32_ONE; }
+        }
+        TEST_CHECK_U32_EQ(context, queries, U32_ONE);
+        TEST_CHECK_U32_EQ(context, resolved, tick + U32_ONE);
+    }
+    for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
+        TEST_CHECK_TRUE(context, game->monsters[index].nav_path.has_query);
+        TEST_CHECK_FALSE(context, game->monsters[index].nav_path.has_path);
+    }
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
 static void test_guards(TestCaseContext *context)
 {
     FpsGame *game = NULL;
@@ -49,13 +85,16 @@ static void test_guards(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_monster_simulation_step(NULL, TEST_MONSTER_SIMULATION_DELTA, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_monster_simulation_finish_deaths(NULL, TEST_MONSTER_SIMULATION_DELTA), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_monster_simulation_finish_deaths(game, NAN), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    game->hospital.navigation.path_queries_per_tick = U32_ZERO;
+    TEST_CHECK_RESULT(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
     game->monster_count = FPS_MONSTER_MAX_COUNT + U32_ONE;
     TEST_CHECK_RESULT(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
 void test_fps_monster_simulation_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_MONSTER_SIMULATION_DEATH, test_last_death}, {TEST_MONSTER_SIMULATION_GUARDS, test_guards}};
+    static const TestCaseDesc cases[] = {{TEST_MONSTER_SIMULATION_DEATH, test_last_death}, {TEST_MONSTER_SIMULATION_GUARDS, test_guards},
+        {TEST_MONSTER_SIMULATION_BUDGET, test_budget}};
     TestSuiteDesc suite = {TEST_MONSTER_SIMULATION_SUITE, cases, sizeof(cases) / sizeof(cases[U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

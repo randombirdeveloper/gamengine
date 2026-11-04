@@ -14,6 +14,11 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
     FpsMonsterVisualProfile profile = {0};
     EngineResult profile_status = fps_monster_visuals_get_profile(monster->monster_kind, &profile);
     if (profile_status != ENGINE_RESULT_OK) { return profile_status; }
+    if (monster->nav_path.agent_radius != profile.body_radius) {
+        profile_status = fps_monster_nav_invalidate(&monster->nav_path);
+        if (profile_status != ENGINE_RESULT_OK) { return profile_status; }
+        monster->nav_path.agent_radius = profile.body_radius;
+    }
     Vec3 eye = monster->position;
     eye.y += profile.eye_height;
     Vec3 target = player->position;

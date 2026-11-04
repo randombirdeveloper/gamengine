@@ -93,3 +93,7 @@ Both actual entry points are repaired, and old-source regressions fail 1 module 
 into fps_game_module_presentation to keep the module below the 240-line threshold.
 Required scenario training_target distinguishes stationary non-mission targets.
 The native terminal snapshot now succeeds; final motion acceptance remains open.
+
+Bar anchor follow-up: each kind derives its HUD anchor from the shared body top,
+so the bar clears the head instead of crossing eye level. The regression first
+failed for all three kinds. Body bounds remain the common source of dimensions.

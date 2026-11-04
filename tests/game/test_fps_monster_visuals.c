@@ -44,6 +44,7 @@ static void test_profiles_and_anchors(TestCaseContext *ctx)
         FpsMonsterVisualProfile profile = {0};
         TEST_CHECK_OK(ctx, fps_monster_init(&monster, kind, base, FPS_F32_ZERO));
         TEST_CHECK_OK(ctx, fps_monster_visuals_get_profile(kind, &profile));
+        TEST_CHECK_TRUE(ctx, profile.head_anchor_y >= profile.body_height);
         AABB3 bounds = fps_combat_monster_bounds(&monster);
         TEST_CHECK_FLOAT_NEAR(ctx, bounds.max.y - bounds.min.y, profile.body_height, MATH_EPSILON_F32);
         TEST_CHECK_FLOAT_NEAR(ctx, bounds.min.y, base.y, MATH_EPSILON_F32);

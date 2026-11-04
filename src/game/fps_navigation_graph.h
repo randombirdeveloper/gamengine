@@ -5,6 +5,7 @@ typedef struct FpsNavigationRequest {
     const FpsHospital *hospital;
     Vec3 start;
     Vec3 target;
+    float radius;
 } FpsNavigationRequest;
 ENGINE_NODISCARD EngineResult fps_navigation_graph_search(const FpsNavigationRequest *request, FpsMonsterNavPath *out_path);
 #endif

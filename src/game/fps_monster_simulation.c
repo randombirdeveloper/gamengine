@@ -30,6 +30,7 @@ typedef struct FpsMonsterStep {
     uint32_t defense;
     float delta_time;
     FpsFeedbackWriter *feedback;
+    uint32_t *path_budget;
 } FpsMonsterStep;
 
 static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster)
@@ -38,8 +39,11 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     uint32_t damage = FPS_U32_ZERO;
     FpsGame *game = step->game;
     FpsFeedbackWriter *feedback = step->feedback;
+    monster->nav_path.query_permitted = *step->path_budget > U32_ZERO;
+    monster->nav_path.query_used = false;
     EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
     if (status != ENGINE_RESULT_OK) { return status; }
+    if (monster->nav_path.query_used && *step->path_budget > U32_ZERO) { *step->path_budget -= U32_ONE; }
     status = fps_feedback_emit_audio(feedback, event, monster->position);
     if (status != ENGINE_RESULT_OK) { return status; }
     if (damage > FPS_U32_ZERO) {
@@ -57,6 +61,8 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
 EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFeedbackWriter *feedback)
 {
     if (!valid_step(game, delta_time)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    uint32_t path_budget = game->hospital.navigation.path_queries_per_tick;
+    if (path_budget == U32_ZERO || path_budget > FPS_MONSTER_MAX_COUNT) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
     uint32_t defense = FPS_U32_ZERO;
     EngineResult status = fps_equipment_get_total_defense(&game->equipment, &defense);
     if (status != ENGINE_RESULT_OK) { return status; }
@@ -66,7 +72,9 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
     for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_ROOM_COUNT; index += FPS_U32_ONE) {
         game->hospital.rooms[index].is_cleared = true;
     }
-    for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
+    uint32_t start = game->monster_count > U32_ZERO ? game->nav_query_cursor % game->monster_count : U32_ZERO;
+    for (uint32_t offset = U32_ZERO; offset < game->monster_count; offset += U32_ONE) {
+        uint32_t index = (start + offset) % game->monster_count;
         FpsMonster *monster = &game->monsters[index];
         if (monster->role == FPS_MONSTER_ROLE_TRAINING) {
             status = fps_training_target_step(monster, delta_time);
@@ -85,10 +93,12 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
         if (status != ENGINE_RESULT_OK) { return status; }
         game->hospital.rooms[room].is_cleared = false;
         if (room != FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE) { outer_cleared = false; }
-        FpsMonsterStep step = {game, defense, delta_time, feedback};
+        FpsMonsterStep step = {game, defense, delta_time, feedback, &path_budget};
         status = step_monster(&step, monster);
         if (status != ENGINE_RESULT_OK) { return status; }
     }
+    game->nav_query_cursor = game->monster_count > U32_ZERO ?
+        (start + game->hospital.navigation.path_queries_per_tick) % game->monster_count : U32_ZERO;
     if (outer_cleared) { game->hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked = false; }
     status = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &game->hospital.active_room_index);
     if (active_count == FPS_U32_ZERO && mission_monster_count > FPS_U32_ZERO) { game->is_victory = true; }

@@ -11,6 +11,9 @@
 
 typedef struct FpsMonsterNavPath {
     FpsNavigationSettings settings;
+    float agent_radius;
+    bool query_permitted;
+    bool query_used;
     Vec3 waypoints[FPS_MONSTER_NAV_MAX_WAYPOINTS];
     uint32_t waypoint_count;
     uint32_t current_waypoint;

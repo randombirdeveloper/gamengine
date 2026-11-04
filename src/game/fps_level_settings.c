@@ -144,17 +144,21 @@ static EngineResult read_navigation(ConfigStore *store, FpsNavigationSettings *s
         {FPS_NAV_TIMEOUT_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_SETTING_MAX},
         {FPS_NAV_SPEED_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_SETTING_MAX},
         {FPS_NAV_AVOID_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_SETTING_MAX},
-        {FPS_NAV_CLEARANCE_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_CLEARANCE_MIN, FPS_NAV_CLEARANCE_MAX}
+        {FPS_NAV_CLEARANCE_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_CLEARANCE_MIN, FPS_NAV_CLEARANCE_MAX},
+        {FPS_NAV_BUDGET_KEY, CONFIG_VALUE_TYPE_INT64, true, (double)U32_ONE, (double)FPS_MONSTER_MAX_COUNT}
     };
     float *fields[] = {&settings->waypoint_reach, &settings->target_displacement, &settings->stuck_timeout,
         &settings->stuck_speed, &settings->avoidance_force, &settings->clearance};
     size_t count = sizeof(schema) / sizeof(schema[INDEX_FIRST]);
     EngineResult status = config_schema_validate_section(store, schema, count);
-    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < count; index += INDEX_STEP) {
+    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(fields) / sizeof(fields[INDEX_FIRST]); index += INDEX_STEP) {
         double value = DOUBLE_ZERO;
         status = config_store_get_float64(store, string_view_from_cstr(schema[index].key_path), &value);
         if (status == ENGINE_RESULT_OK) { *fields[index] = (float)value; }
     }
+    int64_t budget = I64_ZERO;
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_int64(store, string_view_from_cstr(FPS_NAV_BUDGET_KEY), &budget); }
+    if (status == ENGINE_RESULT_OK) { settings->path_queries_per_tick = (uint32_t)budget; }
     return status;
 }
 

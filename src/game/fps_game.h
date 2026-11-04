@@ -28,6 +28,7 @@ typedef struct FpsGame {
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
     uint32_t next_monster_generation;
+    uint32_t nav_query_cursor;
     uint32_t kill_count;
     uint32_t score;
     float elapsed_seconds;

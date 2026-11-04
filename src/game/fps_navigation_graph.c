@@ -18,6 +18,7 @@ typedef struct FpsNavigationGraph {
     FpsNavigationNode nodes[FPS_NAV_GRAPH_CAPACITY];
     uint32_t count;
     const FpsHospital *hospital;
+    float radius;
 } FpsNavigationGraph;
 static EngineResult add_node(FpsNavigationGraph *graph, Vec3 position)
 {
@@ -33,7 +34,8 @@ static EngineResult add_node(FpsNavigationGraph *graph, Vec3 position)
 }
 static EngineResult add_corners(FpsNavigationGraph *graph, AABB3 bounds, float height)
 {
-    float clearance = graph->hospital->navigation.clearance;
+    float margin = graph->hospital->navigation.clearance - FPS_F32_HALF;
+    float clearance = fmaxf(graph->hospital->navigation.clearance, graph->radius + margin);
     for (uint32_t corner = U32_ZERO; corner < FPS_NAV_GRAPH_CORNERS; corner += U32_ONE) {
         Vec3 position = vec3_create((corner & U32_ONE) != U32_ZERO ? bounds.max.x + clearance : bounds.min.x - clearance,
             height, (corner & U32_TWO) != U32_ZERO ? bounds.max.z + clearance : bounds.min.z - clearance);
@@ -45,6 +47,7 @@ static EngineResult add_corners(FpsNavigationGraph *graph, AABB3 bounds, float h
 static EngineResult build_graph(const FpsNavigationRequest *request, FpsNavigationGraph *graph)
 {
     graph->hospital = request->hospital;
+    graph->radius = request->radius;
     EngineResult status = add_node(graph, request->start);
     if (status == ENGINE_RESULT_OK) { status = add_node(graph, request->target); }
     for (uint32_t door = U32_ZERO; status == ENGINE_RESULT_OK && door < FPS_HOSPITAL_DOOR_COUNT; door += U32_ONE) {
@@ -76,7 +79,7 @@ static EngineResult relax_neighbors(FpsNavigationGraph *graph, uint32_t current)
         float cost = from->cost + vec3_distance(from->position, to->position);
         if (cost >= to->cost) { continue; }
         Vec3 reached = {0};
-        EngineResult status = fps_hospital_resolve_movement(graph->hospital, from->position, to->position, FPS_F32_HALF, &reached);
+        EngineResult status = fps_hospital_resolve_movement(graph->hospital, from->position, to->position, graph->radius, &reached);
         if (status != ENGINE_RESULT_OK) { return status; }
         if (vec3_distance(reached, to->position) > MATH_EPSILON_F32) { continue; }
         to->cost = cost;
@@ -104,6 +107,9 @@ static EngineResult reconstruct(const FpsNavigationGraph *graph, FpsMonsterNavPa
 EngineResult fps_navigation_graph_search(const FpsNavigationRequest *request, FpsMonsterNavPath *out_path)
 {
     if (request == NULL || request->hospital == NULL || out_path == NULL ||
+        !isfinite(request->radius) || request->radius < FPS_F32_ZERO ||
+        request->radius >= (FPS_HOSPITAL_BOUND_MAX_X - FPS_HOSPITAL_BOUND_MIN_X) * FPS_F32_HALF ||
+        request->radius >= (FPS_HOSPITAL_BOUND_MAX_Z - FPS_HOSPITAL_BOUND_MIN_Z) * FPS_F32_HALF ||
         !isfinite(request->start.x) || !isfinite(request->start.y) || !isfinite(request->start.z) ||
         !isfinite(request->target.x) || !isfinite(request->target.y) || !isfinite(request->target.z)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     out_path->has_path = false;

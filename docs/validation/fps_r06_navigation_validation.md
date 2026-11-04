@@ -9,7 +9,7 @@ No-path has zero waypoints and stops CHASE movement rather than selecting door0.
 Positive and negative queries are cached until revision, target or stuck thresholds
 invalidate them. Scratch storage is bounded stack data; no heap allocation occurs.
 
-Six required navigation settings now load from fps_level.cfg with schema bounds.
+Seven required navigation settings now load from fps_level.cfg with schema bounds.
 The existing low-level hospital initializer retains its deterministic initial
 profile; native module startup replaces it with validated external level settings.
 The waypoint bound is increased to 32 to accommodate multi-room furniture routes.
@@ -31,3 +31,11 @@ Self-audit: single graph search implementation; existing collision authority reu
 bounded nodes/waypoints; finite input guards; no owned pointers in snapshots; no
 allocation or new SDL dependency. New source/test pairs and registrations are explicit.
 Search cost and scheduling under dense combat still require R17 measurement.
+
+Agent/budget follow-up: swept graph edges and corner offsets use each agent radius.
+A narrow furniture gap accepts the smaller agent and rejects Tank. Required integer
+path_queries_per_tick bounds new searches; cached answers cost no query. Round-robin
+priority serves pending actors without starvation. Zero/invalid budgets fail schema
+validation. Old graph code fails the radius case; old simulation fails five fairness
+assertions plus invalid-budget handling. Native workload performance remains R17.
+Final follow-up gate: 369 suites, 1004 cases, 642864 assertions; compliance 0.

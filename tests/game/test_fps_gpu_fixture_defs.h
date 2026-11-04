@@ -55,7 +55,7 @@
 #define TEST_GPU_MODEL_ARMS_SHOTGUN "models/fps_arms_shotgun.mesh3d"
 #define TEST_GPU_ASSET_SCHEME "assets"
 #define TEST_GPU_LEVEL_BASE "[fps.level]\nroom0 = (0.0, -24.0, 0.0)\nroom1 = (0.0, -8.0, 2.0)\nroom2 = (-20.0, -8.0, 3.0)\nroom3 = (-20.0, 8.0, 3.0)\nroom4 = (0.0, 8.0, 4.0)\nroom5 = (20.0, 8.0, 2.0)\nroom6 = (20.0, 24.0, 3.0)\nroom7 = (0.0, 24.0, 5.0)\ndoor0 = (0.0, -16.0)\ndoor1 = (-10.0, -8.0)\ndoor2 = (-20.0, 0.0)\ndoor3 = (-10.0, 8.0)\ndoor4 = (0.0, 0.0)\ndoor5 = (10.0, 8.0)\ndoor6 = (20.0, 16.0)\ndoor7 = (10.0, 24.0)\n\n[fps.props.gurney]\nplacement = (-3.0, 4.0, 90.0, 1.0)\ndimensions = (1.11048474, 0.87473073, 2.34114358)\n\n[fps.props.vending]\nplacement = (5.0, 6.0, 180.0, 1.0)\ndimensions = (1.09840240, 2.16093459, 1.18581657)\n"
-#define TEST_GPU_NAV_SETTINGS "[fps.navigation]\nwaypoint_reach = 0.35\ntarget_displacement = 1.5\nstuck_timeout = 1.0\nstuck_speed = 0.1\navoidance_force = 1.2\nclearance = 0.6\n"
+#define TEST_GPU_NAV_SETTINGS "[fps.navigation]\nwaypoint_reach = 0.35\ntarget_displacement = 1.5\nstuck_timeout = 1.0\nstuck_speed = 0.1\navoidance_force = 1.2\nclearance = 0.6\npath_queries_per_tick = 2\n"
 #define TEST_GPU_LEVEL_SETTINGS TEST_GPU_LEVEL_BASE TEST_GPU_NAV_SETTINGS
 #define TEST_GPU_MANIFEST_SCHEME "manifests"
 #define TEST_GPU_MANIFEST_SOURCE_PATH "data/manifests"

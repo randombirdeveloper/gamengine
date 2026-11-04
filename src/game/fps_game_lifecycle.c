@@ -46,6 +46,7 @@ EngineResult fps_game_restart(FpsGame *game)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     game->monster_count = FPS_U32_ZERO;
+    game->nav_query_cursor = U32_ZERO;
     game->kill_count = FPS_U32_ZERO;
     game->score = FPS_U32_ZERO;
     game->elapsed_seconds = FPS_F32_ZERO;

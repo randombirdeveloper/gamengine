@@ -12,4 +12,8 @@
 #define TEST_NAV_GRAPH_LOCAL_OFFSET 4.0f
 #define TEST_NAV_GRAPH_PROP_SIZE 2.0f
 #define TEST_NAV_GRAPH_DELTA 0.1f
+#define TEST_NAV_GRAPH_CLEARANCE "agent_radius_respects_narrow_furniture_gap"
+#define TEST_NAV_GRAPH_BARRIER_OFFSET 4.6f
+#define TEST_NAV_GRAPH_BARRIER_LENGTH 8.0f
+#define TEST_NAV_GRAPH_INVALID_BUDGET "[fps.navigation]\nwaypoint_reach = 0.35\ntarget_displacement = 1.5\nstuck_timeout = 1.0\nstuck_speed = 0.1\navoidance_force = 1.2\nclearance = 0.6\npath_queries_per_tick = 0\n"
 #endif

@@ -12,6 +12,9 @@ EngineResult fps_monster_nav_init(FpsMonsterNavPath *nav)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     nav->settings = (FpsNavigationSettings)FPS_MONSTER_NAV_FIXTURE_SETTINGS;
+    nav->agent_radius = FPS_F32_HALF;
+    nav->query_permitted = true;
+    nav->query_used = false;
     nav->waypoint_count = U32_ZERO;
     nav->current_waypoint = U32_ZERO;
     nav->last_target = vec3_zero();
@@ -49,12 +52,15 @@ EngineResult fps_monster_nav_update_path(
         !isfinite(target_pos.x) || !isfinite(target_pos.y) || !isfinite(target_pos.z)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    nav->query_used = false;
     if (nav->has_query && nav->last_nav_revision == current_nav_revision &&
         vec3_distance(nav->last_target, target_pos) <= hospital->navigation.target_displacement &&
         nav->stuck_timer < hospital->navigation.stuck_timeout) { return ENGINE_RESULT_OK; }
     nav->has_query = false;
     nav->settings = hospital->navigation;
-    FpsNavigationRequest request = {hospital, monster_pos, target_pos};
+    if (!nav->query_permitted) { return fps_monster_nav_invalidate(nav); }
+    nav->query_used = true;
+    FpsNavigationRequest request = {hospital, monster_pos, target_pos, nav->agent_radius};
     EngineResult status = fps_navigation_graph_search(&request, nav);
     if (status != ENGINE_RESULT_OK) { return status; }
 

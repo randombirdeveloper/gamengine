@@ -4,4 +4,8 @@
 #define TEST_MONSTER_SIMULATION_DEATH "last_enemy_death_advances_after_victory_and_pauses"
 #define TEST_MONSTER_SIMULATION_GUARDS "invalid_input_and_despawn_without_death_pose"
 #define TEST_MONSTER_SIMULATION_DELTA 0.1f
+#define TEST_MONSTER_SIMULATION_BUDGET "bounded_round_robin_path_queries_without_starvation"
+#define TEST_MONSTER_SIMULATION_ACTORS 3U
+#define TEST_MONSTER_SIMULATION_FROM_ROOM 2U
+#define TEST_MONSTER_SIMULATION_TO_ROOM 4U
 #endif
