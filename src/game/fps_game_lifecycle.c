@@ -4,6 +4,9 @@
 #include "game/fps_game_defs.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_monster_spawn.h"
+#include "game/fps_scene_bindings.h"
+#include "game/fps_training_target.h"
+#include "game/fps_training_target_defs.h"
 #include "math/scalar_ops.h"
 #include "memory/memory_defs.h"
 
@@ -106,6 +109,16 @@ EngineResult fps_game_spawn_monsters(FpsGame *game)
             status = fps_monster_spawn(game, &game->monsters[idx], &request);
             if (status != ENGINE_RESULT_OK) { return status; }
             game->monster_count += FPS_U32_ONE;
+        }
+    }
+    for (uint32_t p = FPS_U32_ZERO; p < game->hospital.prop_instance_count; p += FPS_U32_ONE) {
+        const FpsHospitalPropInstance *inst = &game->hospital.prop_instances[p];
+        if (inst->role_id == FPS_INTERACTABLE_ROLE_TRAINING_TARGET && game->monster_count < FPS_MONSTER_MAX_COUNT) {
+            uint32_t tidx = game->monster_count;
+            EngineResult tstatus = fps_training_target_init(&game->monsters[tidx], inst->position, FPS_TRAINING_TARGET_DEFAULT_HEALTH);
+            if (tstatus == ENGINE_RESULT_OK) {
+                game->monster_count += FPS_U32_ONE;
+            }
         }
     }
     return ENGINE_RESULT_OK;

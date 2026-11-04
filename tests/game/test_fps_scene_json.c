@@ -2,7 +2,10 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "ecs/ecs_world.h"
+#include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
+#include "game/fps_game.h"
+#include "game/fps_monster_defs.h"
 #include "game/fps_scene_bindings.h"
 #include "game/test_fps_scene_json_defs.h"
 
@@ -48,6 +51,37 @@ static void test_json_errors(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_PROFILE, strlen(TEST_JSON_BAD_PROFILE)), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_ROLE, strlen(TEST_JSON_BAD_ROLE)), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_ASSET, strlen(TEST_JSON_BAD_ASSET)), ENGINE_RESULT_ERR_NOT_FOUND);
+    TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_DUPLICATE_ID, strlen(TEST_JSON_DUPLICATE_ID)), ENGINE_RESULT_ERR_ALREADY_EXISTS);
+    ecs_world_cleanup(&ecs);
+}
+
+static void test_json_target_and_duplicate_ids(TestCaseContext *context)
+{
+    EcsWorld ecs = {0};
+    TEST_CHECK_OK(context, ecs_world_init(&ecs, context->allocator, TEST_JSON_ECS_CAPACITY));
+    FpsSceneComponentTypes types = {0};
+    TEST_CHECK_OK(context, fps_scene_bindings_register(&ecs, NULL, &types));
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+
+    TEST_CHECK_OK(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_TARGET_SCENE, strlen(TEST_JSON_TARGET_SCENE)));
+    TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&ecs, &types, &hospital));
+    TEST_CHECK_U32_EQ(context, hospital.prop_instance_count, FPS_U32_ONE);
+    TEST_CHECK_U32_EQ(context, hospital.prop_instances[INDEX_FIRST].role_id, FPS_INTERACTABLE_ROLE_TRAINING_TARGET);
+
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    game->hospital = hospital;
+    TEST_CHECK_OK(context, fps_game_spawn_monsters(game));
+    bool found_target = false;
+    for (uint32_t i = FPS_U32_ZERO; i < game->monster_count; i += FPS_U32_ONE) {
+        if (game->monsters[i].role == FPS_MONSTER_ROLE_TRAINING) {
+            found_target = true;
+            TEST_CHECK_FLOAT_NEAR(context, game->monsters[i].position.z, TEST_JSON_TARGET_POS_Z, TEST_JSON_EPSILON);
+        }
+    }
+    TEST_CHECK_TRUE(context, found_target);
+    TEST_CHECK_OK(context, fps_game_destroy(game));
     ecs_world_cleanup(&ecs);
 }
 
@@ -55,7 +89,8 @@ void test_fps_scene_json_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         { TEST_FPS_SCENE_JSON_CASE_LOAD, test_json_load_and_editor_roundtrip },
-        { TEST_FPS_SCENE_JSON_CASE_ERRORS, test_json_errors }
+        { TEST_FPS_SCENE_JSON_CASE_ERRORS, test_json_errors },
+        { TEST_FPS_SCENE_JSON_CASE_TARGET, test_json_target_and_duplicate_ids }
     };
     TestSuiteDesc suite = { TEST_FPS_SCENE_JSON_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST]) };
     engine_result_ignore(test_runner_register_suite(runner, &suite));

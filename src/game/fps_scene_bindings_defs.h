@@ -87,12 +87,42 @@
 #define FPS_JSON_KEY_HINGE_OPEN "HingeOpen"
 #define FPS_JSON_KEY_HINGE_OPEN_ANGLE "HingeOpenAngle"
 
+#define FPS_JSON_KEY_CHILDREN "Children"
+#define FPS_JSON_KEY_IS_ACTIVE "IsActive"
+#define FPS_JSON_KEY_PERSISTENT_ID "PersistentId"
+#define FPS_JSON_KEY_HINGE_OFFSET_X "HingeOffsetX"
+#define FPS_JSON_KEY_HINGE_OFFSET_Y "HingeOffsetY"
+#define FPS_JSON_KEY_HINGE_OFFSET_Z "HingeOffsetZ"
+#define FPS_JSON_KEY_HANDLE_OFFSET_X "HandleOffsetX"
+#define FPS_JSON_KEY_HANDLE_OFFSET_Y "HandleOffsetY"
+#define FPS_JSON_KEY_HANDLE_OFFSET_Z "HandleOffsetZ"
+#define FPS_JSON_KEY_LEAF_DIM_X "LeafDimX"
+#define FPS_JSON_KEY_LEAF_DIM_Y "LeafDimY"
+#define FPS_JSON_KEY_LEAF_DIM_Z "LeafDimZ"
+#define FPS_JSON_KEY_OPEN_DIRECTION "OpenDirection"
+#define FPS_JSON_KEY_ENTRY_OFFSET_X "EntryOffsetX"
+#define FPS_JSON_KEY_ENTRY_OFFSET_Y "EntryOffsetY"
+#define FPS_JSON_KEY_ENTRY_OFFSET_Z "EntryOffsetZ"
+#define FPS_JSON_KEY_LYING_OFFSET_X "LyingOffsetX"
+#define FPS_JSON_KEY_LYING_OFFSET_Y "LyingOffsetY"
+#define FPS_JSON_KEY_LYING_OFFSET_Z "LyingOffsetZ"
+#define FPS_JSON_KEY_EXIT_PRIMARY_X "ExitPrimaryX"
+#define FPS_JSON_KEY_EXIT_PRIMARY_Y "ExitPrimaryY"
+#define FPS_JSON_KEY_EXIT_PRIMARY_Z "ExitPrimaryZ"
+#define FPS_JSON_KEY_EXIT_SECONDARY_X "ExitSecondaryX"
+#define FPS_JSON_KEY_EXIT_SECONDARY_Y "ExitSecondaryY"
+#define FPS_JSON_KEY_EXIT_SECONDARY_Z "ExitSecondaryZ"
+#define FPS_JSON_KEY_LOOK_YAW "LookYaw"
+#define FPS_JSON_KEY_MAX_YAW_DELTA "MaxYawDelta"
+#define FPS_JSON_KEY_MAX_PITCH_DELTA "MaxPitchDelta"
+
 #define FPS_JSON_STR_ROLE_DOOR "Door"
 #define FPS_JSON_STR_ROLE_FRIDGE "Fridge"
 #define FPS_JSON_STR_ROLE_GURNEY "Gurney"
 #define FPS_JSON_STR_ROLE_VENDING "Vending"
 #define FPS_JSON_STR_ROLE_TARGET "TrainingTarget"
 #define FPS_JSON_STR_TAG_DOOR "HospitalDoor"
+#define FPS_JSON_STR_TAG_TARGET "PolygonTarget"
 
 #define FPS_JSON_STR_PROF_DOOR "HospitalDoor"
 #define FPS_JSON_STR_PROF_QUARANTINE "QuarantineDoor"
@@ -119,11 +149,16 @@
 #define FPS_JSON_CHAR_BRACKET_OPEN '['
 #define FPS_JSON_CHAR_BRACKET_CLOSE ']'
 #define FPS_JSON_CHAR_MINUS '-'
+#define FPS_JSON_CHAR_PLUS '+'
 #define FPS_JSON_CHAR_DOT '.'
+#define FPS_JSON_CHAR_EXP_LOWER 'e'
+#define FPS_JSON_CHAR_EXP_UPPER 'E'
+#define FPS_JSON_CHAR_BACKSLASH '\\'
 #define FPS_JSON_CHAR_ZERO '0'
 #define FPS_JSON_CHAR_NINE '9'
 #define FPS_JSON_DECIMAL_BASE 10.0f
 #define FPS_JSON_NULL_LEN 4U
+#define FPS_JSON_MAX_ENTITIES 128U
 
 #define FPS_PERSISTENT_ID_DOOR_BASE 100U
 #define FPS_PERSISTENT_ID_PROP_BASE 200U
