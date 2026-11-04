@@ -1,7 +1,9 @@
 #include "game/fps_magazine_props.h"
 #include <math.h>
 #include "core/core_defs.h"
+#include "game/fps_surface_query.h"
 #include "math/math_defs.h"
+#include "math/ray3.h"
 
 EngineResult fps_magazine_pool_init(FpsMagazinePool *pool)
 {
@@ -44,7 +46,6 @@ EngineResult fps_magazine_pool_update(
     float delta_time,
     const FpsHospital *hospital)
 {
-    (void)hospital;
     if (pool == NULL || !isfinite(delta_time) || delta_time < MATH_ZERO_F32) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
@@ -67,8 +68,20 @@ EngineResult fps_magazine_pool_update(
         mag->position.y += mag->velocity.y * delta_time;
         mag->position.z += mag->velocity.z * delta_time;
 
-        if (mag->position.y <= FPS_MAGAZINE_FLOOR_Y) {
-            mag->position.y = FPS_MAGAZINE_FLOOR_Y;
+        float floor_y = FPS_MAGAZINE_FLOOR_Y;
+        if (hospital != NULL) {
+            Vec3 ray_origin = vec3_create(mag->position.x, mag->position.y + FPS_MAGAZINE_RAY_ORIGIN_OFFSET_Y, mag->position.z);
+            Vec3 ray_dir = vec3_create(MATH_ZERO_F32, MATH_NEGATIVE_ONE_F32, MATH_ZERO_F32);
+            Ray3 ray = ray3_create(ray_origin, ray_dir);
+            FpsSurfaceHit hit = {0};
+            EngineResult query_status = fps_surface_query_ray(hospital, ray, FPS_MAGAZINE_RAY_MAX_DISTANCE, &hit);
+            if (query_status == ENGINE_RESULT_OK && hit.hit) {
+                floor_y = hit.position.y;
+            }
+        }
+
+        if (mag->position.y <= floor_y) {
+            mag->position.y = floor_y;
             mag->velocity.y = -mag->velocity.y * FPS_MAGAZINE_BOUNCE;
             if (fabsf(mag->velocity.y) < FPS_MAGAZINE_BOUNCE) {
                 mag->velocity.y = MATH_ZERO_F32;

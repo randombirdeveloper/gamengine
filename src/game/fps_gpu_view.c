@@ -97,6 +97,9 @@ EngineResult fps_gpu_view_consume_feedback_event(FpsGpuView *view, const FpsFeed
     if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_DAMAGE) {
         status = fps_hud_model_feed_damage(&view->hud_model, event->damage);
     }
+    if (status == ENGINE_RESULT_OK && event->kind == FPS_FEEDBACK_MAGAZINE_DROP) {
+        status = fps_magazine_pool_spawn(&view->magazine_pool, event->weapon, event->origin, event->position);
+    }
     return status;
 }
 
@@ -106,6 +109,9 @@ EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time, con
     EngineResult status = fps_muzzle_effects_update(&view->effects, delta_time);
     if (status == ENGINE_RESULT_OK) {
         status = fps_impact_pool_update(&view->impact_pool, delta_time, hospital);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_magazine_pool_update(&view->magazine_pool, delta_time, hospital);
     }
     if (status == ENGINE_RESULT_OK) {
         status = fps_hud_model_update_timers(&view->hud_model, delta_time);

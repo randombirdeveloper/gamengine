@@ -3,6 +3,7 @@
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "game/fps_defs.h"
+#include "game/fps_hospital.h"
 #include "game/fps_magazine_props.h"
 #include "game/test_fps_magazine_props_defs.h"
 #include "math/math_defs.h"
@@ -43,6 +44,25 @@ static void test_mag_physics(TestCaseContext *ctx)
     TEST_CHECK_FALSE(ctx, pool.magazines[INDEX_FIRST].is_active);
 }
 
+static void test_mag_hospital_collision(TestCaseContext *ctx)
+{
+    FpsMagazinePool pool = {0};
+    TEST_CHECK_OK(ctx, fps_magazine_pool_init(&pool));
+
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+
+    Vec3 spawn_pos = vec3_create(MATH_ZERO_F32, TEST_MAG_SPAWN_HEIGHT, MATH_ZERO_F32);
+    Vec3 vel = vec3_create(MATH_ZERO_F32, TEST_MAG_INITIAL_VEL, MATH_ZERO_F32);
+    TEST_CHECK_OK(ctx, fps_magazine_pool_spawn(&pool, FPS_WEAPON_AK47, spawn_pos, vel));
+
+    for (uint32_t step = U32_ZERO; step < TEST_MAG_COLLISION_STEPS; step += U32_ONE) {
+        TEST_CHECK_OK(ctx, fps_magazine_pool_update(&pool, TEST_MAG_PROPS_DT, &hospital));
+    }
+    TEST_CHECK_TRUE(ctx, pool.magazines[INDEX_FIRST].is_active);
+    TEST_CHECK_TRUE(ctx, pool.magazines[INDEX_FIRST].position.y >= MATH_ZERO_F32);
+}
+
 static void test_mag_pool_wrap(TestCaseContext *ctx)
 {
     FpsMagazinePool pool = {0};
@@ -77,6 +97,7 @@ void test_fps_magazine_props_register_suite(TestRunner *runner)
     static const TestCaseDesc cases[] = {
         {TEST_MAG_PROPS_CASE_LIFECYCLE, test_mag_lifecycle},
         {TEST_MAG_PROPS_CASE_PHYSICS, test_mag_physics},
+        {TEST_MAG_PROPS_CASE_HOSPITAL, test_mag_hospital_collision},
         {TEST_MAG_PROPS_CASE_WRAP, test_mag_pool_wrap},
         {TEST_MAG_PROPS_CASE_GUARDS, test_invalid_guards}
     };

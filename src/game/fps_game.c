@@ -7,6 +7,7 @@
 #include "game/fps_combat.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
+#include "game/fps_magazine_props_defs.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_monster_world.h"
 #include "game/fps_monster_simulation.h"
@@ -122,7 +123,23 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
         if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
     }
     if (status == ENGINE_RESULT_OK && !hand_busy && input->fire) { status = step_fire(game, feedback); }
-    if (status == ENGINE_RESULT_OK) { status = fps_weapon_update(&game->weapons, delta_time); }
+    uint32_t reload_audio = FPS_AUDIO_EVENT_NONE;
+    bool spawn_dropped_mag = false;
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_weapon_update_events(&game->weapons, delta_time, &reload_audio, &spawn_dropped_mag);
+    }
+    if (status == ENGINE_RESULT_OK && reload_audio != FPS_AUDIO_EVENT_NONE) {
+        status = fps_feedback_emit_audio(feedback, reload_audio, game->player.position);
+    }
+    if (status == ENGINE_RESULT_OK && spawn_dropped_mag) {
+        FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds};
+        FpsWeaponPose pose = {0};
+        EngineResult pose_status = fps_weapon_pose_resolve(&pose_req, &pose);
+        if (pose_status == ENGINE_RESULT_OK) {
+            Vec3 eject_vel = vec3_create(FPS_F32_ZERO, -FPS_MAGAZINE_EJECT_SPEED, FPS_F32_ZERO);
+            status = fps_feedback_emit_mag_drop(feedback, game->weapons.active_slot, pose.magwell, eject_vel);
+        }
+    }
     if (status == ENGINE_RESULT_OK && !hand_busy) { status = step_melee(game, delta_time, feedback); }
     return status;
 }

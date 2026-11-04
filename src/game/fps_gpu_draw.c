@@ -4,6 +4,7 @@
 #include <math.h>
 #include "game/fps_surface_query.h"
 #include "game/fps_hospital_props.h"
+#include "game/fps_magazine_props_defs.h"
 #include "game/fps_view_hud.h"
 #include "game/fps_view_mesh_defs.h"
 #include "math/quat.h"
@@ -145,6 +146,14 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         }
         if (status != ENGINE_RESULT_OK) { return status; }
     }
+    for (uint32_t i = U32_ZERO; i < FPS_MAGAZINE_POOL_CAPACITY; i += U32_ONE) {
+        const FpsDroppedMagazine *mag = &view->magazine_pool.magazines[i];
+        if (!mag->is_active) { continue; }
+        Mat4 mag_model = mat4_from_trs(mag->position, mag->rotation,
+            vec3_create(FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE));
+        EngineResult mag_status = draw_mesh(view, FPS_GPU_CUBE_SLOT, mag_model, FPS_MAGAZINE_PROP_COLOR);
+        if (mag_status != ENGINE_RESULT_OK) { return mag_status; }
+    }
     return ENGINE_RESULT_OK;
 }
 
@@ -168,6 +177,15 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     }
     if (status == ENGINE_RESULT_OK) {
         status = draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47);
+    }
+    if (status == ENGINE_RESULT_OK && game->weapons.active_slot != FPS_WEAPON_KNIFE &&
+        game->weapons.active_slot != FPS_WEAPON_SHOTGUN) {
+        const FpsWeaponSlot *active_slot = &game->weapons.slots[game->weapons.active_slot];
+        if (active_slot->reload.mag_in_hand) {
+            Mat4 hand_mag = mat4_from_trs(pose.grip, quat_identity(),
+                vec3_create(FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE));
+            status = draw_mesh(view, FPS_GPU_CUBE_SLOT, hand_mag, FPS_MAGAZINE_PROP_COLOR);
+        }
     }
     return status;
 }

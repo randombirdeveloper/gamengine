@@ -143,6 +143,28 @@ static void test_fps_weapon_reload_case(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, inv.slots[FPS_WEAPON_AK47].current_mag, FPS_AK47_MAG_CAP);
 }
 
+static void test_fps_weapon_update_events_case(TestCaseContext *ctx)
+{
+    FpsWeaponInventory inv = {0};
+    TEST_CHECK_OK(ctx, fixture_fps_weapon_init(&inv));
+    FpsWeaponSlot *slot = &inv.slots[FPS_WEAPON_AK47];
+    slot->current_mag = TEST_FPS_RELOAD_HALF_MAG;
+
+    uint32_t audio = FPS_AUDIO_EVENT_NONE;
+    TEST_CHECK_OK(ctx, fps_weapon_reload(&inv, &audio));
+    TEST_CHECK_U32_EQ(ctx, audio, FPS_AUDIO_EVENT_RELOAD);
+
+    uint32_t update_audio = FPS_AUDIO_EVENT_NONE;
+    bool spawn_mag = false;
+    TEST_CHECK_OK(ctx, fps_weapon_update_events(&inv, TEST_FPS_RELOAD_BEFORE_SEAT, &update_audio, &spawn_mag));
+    TEST_CHECK_TRUE(ctx, spawn_mag);
+    TEST_CHECK_U32_EQ(ctx, update_audio, FPS_AUDIO_EVENT_RELOAD);
+
+    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(NULL, 0.1f, &update_audio, &spawn_mag), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(&inv, 0.1f, NULL, &spawn_mag), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(&inv, 0.1f, &update_audio, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
 static void test_fps_weapon_invalid_case(TestCaseContext *ctx)
 {
     TEST_CHECK_RESULT(ctx, fixture_fps_weapon_init(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
@@ -156,6 +178,7 @@ static const TestCaseDesc k_fps_weapon_cases[] = {
     {TEST_CASE_FPS_WEAPON_RELOAD_LEDGER, test_reload_ledger_atomic},
     {TEST_CASE_FPS_WEAPON_RELOAD_SEAT, test_reload_seat_commit},
     {TEST_CASE_FPS_WEAPON_RELOAD_RESTART, test_reload_duplicate_start},
+    {TEST_CASE_FPS_WEAPON_UPDATE_EVENTS, test_fps_weapon_update_events_case},
     {TEST_CASE_FPS_WEAPON_INIT, test_fps_weapon_init_case},
     {TEST_CASE_FPS_WEAPON_FIRE, test_fps_weapon_fire_case},
     {TEST_CASE_FPS_WEAPON_KNIFE, test_fps_weapon_knife_case},

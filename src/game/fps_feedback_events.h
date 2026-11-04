@@ -11,6 +11,7 @@ typedef enum FpsFeedbackKind {
     FPS_FEEDBACK_SHOT,
     FPS_FEEDBACK_IMPACT,
     FPS_FEEDBACK_DAMAGE,
+    FPS_FEEDBACK_MAGAZINE_DROP,
     FPS_FEEDBACK_KIND_COUNT
 } FpsFeedbackKind;
 
@@ -74,6 +75,7 @@ ENGINE_NODISCARD EngineResult fps_feedback_begin(FpsFeedbackStream *stream, cons
 ENGINE_NODISCARD EngineResult fps_feedback_writer_validate(const FpsFeedbackWriter *writer, uint32_t session, uint64_t tick, size_t minimum_events);
 ENGINE_NODISCARD EngineResult fps_feedback_emit(FpsFeedbackWriter *writer, const FpsFeedbackEvent *event);
 ENGINE_NODISCARD EngineResult fps_feedback_emit_audio(FpsFeedbackWriter *writer, uint32_t audio_event, Vec3 position);
+ENGINE_NODISCARD EngineResult fps_feedback_emit_mag_drop(FpsFeedbackWriter *writer, uint32_t weapon_type, Vec3 position, Vec3 velocity);
 ENGINE_NODISCARD EngineResult fps_feedback_next(FpsFeedbackStream *stream, FpsFeedbackConsumer consumer, FpsFeedbackEvent *out_event, bool *out_has_event);
 
 #endif

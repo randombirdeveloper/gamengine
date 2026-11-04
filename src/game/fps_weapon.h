@@ -68,6 +68,12 @@ ENGINE_NODISCARD EngineResult fps_weapon_update(
     FpsWeaponInventory *inventory,
     float delta_time);
 
+ENGINE_NODISCARD EngineResult fps_weapon_update_events(
+    FpsWeaponInventory *inventory,
+    float delta_time,
+    uint32_t *out_audio_event,
+    bool *out_spawn_dropped_mag);
+
 ENGINE_NODISCARD EngineResult fps_weapon_get_model_asset_path(
     const FpsWeaponInventory *inventory,
     const char **out_asset_path);

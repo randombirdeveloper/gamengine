@@ -1,4 +1,5 @@
 #include "game/fps_feedback_events.h"
+#include <math.h>
 #include "config/config_parser.h"
 #include "config/config_schema.h"
 #include "containers/ring_buffer.h"
@@ -144,6 +145,21 @@ EngineResult fps_feedback_emit_audio(FpsFeedbackWriter *writer, uint32_t audio_e
     event.kind = FPS_FEEDBACK_AUDIO;
     event.audio_event = audio_event;
     event.position = position;
+    return fps_feedback_emit(writer, &event);
+}
+
+EngineResult fps_feedback_emit_mag_drop(FpsFeedbackWriter *writer, uint32_t weapon_type, Vec3 position, Vec3 velocity)
+{
+    if (weapon_type >= FPS_WEAPON_COUNT ||
+        !isfinite(position.x) || !isfinite(position.y) || !isfinite(position.z) ||
+        !isfinite(velocity.x) || !isfinite(velocity.y) || !isfinite(velocity.z)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsFeedbackEvent event = {0};
+    event.kind = FPS_FEEDBACK_MAGAZINE_DROP;
+    event.weapon = weapon_type;
+    event.origin = position;
+    event.position = velocity;
     return fps_feedback_emit(writer, &event);
 }
 
