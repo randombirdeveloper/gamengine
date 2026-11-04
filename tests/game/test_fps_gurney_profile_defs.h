@@ -3,8 +3,26 @@
 
 #define TEST_FPS_GURNEY_PROFILE_SUITE "game.fps_gurney_profile"
 #define TEST_FPS_GURNEY_PROFILE_CASE_TUNING "profile_preserves_injected_timing"
+#define TEST_FPS_GURNEY_PROFILE_CASE_SOCKETS "authored_entry_lying_and_dual_exits_with_full_trs"
+#define TEST_FPS_GURNEY_PROFILE_CASE_RISING_BLOCK "rising_revalidates_dual_exits_and_prevents_teleport"
 #define TEST_FPS_GURNEY_PROFILE_APPROACH 0.31F
 #define TEST_FPS_GURNEY_PROFILE_LOWER 0.42F
 #define TEST_FPS_GURNEY_PROFILE_RISE 0.53F
+#define TEST_GURNEY_TRS_POS_X 0.0f
+#define TEST_GURNEY_TRS_POS_Z (-18.0f)
+#define TEST_GURNEY_TRS_YAW_DEG 90.0f
+#define TEST_GURNEY_TRS_SCALE_X 1.5f
+#define TEST_GURNEY_TRS_SCALE_Y 2.0f
+#define TEST_GURNEY_TRS_SCALE_Z 0.8f
+#define TEST_GURNEY_TRS_ENTRY_X 0.75f
+#define TEST_GURNEY_TRS_ENTRY_Y 0.10f
+#define TEST_GURNEY_TRS_ENTRY_Z 0.40f
+#define TEST_GURNEY_TRS_LYING_X 0.25f
+#define TEST_GURNEY_TRS_LYING_Y 0.60f
+#define TEST_GURNEY_TRS_LYING_Z (-0.35f)
+#define TEST_GURNEY_TRS_EXIT0_X (-1.20f)
+#define TEST_GURNEY_TRS_EXIT1_X 1.20f
+#define TEST_GURNEY_TRS_LOOK_YAW 45.0f
+#define TEST_GURNEY_TRS_STEP_DT 0.05f
 
 #endif

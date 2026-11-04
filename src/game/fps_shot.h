@@ -9,6 +9,7 @@
 #include "game/fps_player.h"
 #include "game/fps_surface_query.h"
 #include "game/fps_weapon.h"
+#include "math/quat.h"
 #include "math/ray3.h"
 
 typedef struct FpsGame FpsGame;
@@ -72,6 +73,7 @@ typedef struct FpsShotRequest {
     float elapsed_seconds;
     uint32_t session_generation;
     uint64_t tick;
+    Quat camera_orientation;
 } FpsShotRequest;
 
 typedef struct FpsShotResult {

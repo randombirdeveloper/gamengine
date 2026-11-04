@@ -4,12 +4,14 @@
 #include "game/fps_player.h"
 #include "game/fps_weapon.h"
 #include "math/mat4.h"
+#include "math/quat.h"
 
 typedef struct FpsWeaponPoseRequest {
     const FpsPlayer *player;
     const FpsWeaponInventory *weapons;
     float elapsed_seconds;
     float lower_weight;
+    Quat camera_orientation;
 } FpsWeaponPoseRequest;
 
 typedef struct FpsWeaponPose {

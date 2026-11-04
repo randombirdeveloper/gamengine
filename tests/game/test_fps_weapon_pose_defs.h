@@ -2,4 +2,7 @@
 #define TEST_GAME_FPS_WEAPON_POSE_DEFS_H
 #define TEST_POSE_SUITE "fps_weapon_pose"
 #define TEST_POSE_CASE "authored_root_socket_matches_render_model"
+#define TEST_POSE_CASE_CAMERA_AUTHORITY "authoritative_camera_orientation_overrides_raw_player_angles"
+#define TEST_POSE_ANGLE_NINETY_DEG 90.0f
+#define TEST_POSE_ANGLE_ONE_EIGHTY_DEG 180.0f
 #endif

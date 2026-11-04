@@ -48,8 +48,9 @@ EngineResult fps_hospital_prop_instance_geometry(
         size.x <= FPS_F32_ZERO || size.y <= FPS_F32_ZERO || size.z <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    *out_model = mat4_from_trs(
-        pos, quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(instance->yaw_degrees), FPS_F32_ZERO), scale);
+    Quat rot = (quat_length_sq(instance->rotation) > MATH_EPSILON_F32) ? instance->rotation :
+        quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(instance->yaw_degrees), FPS_F32_ZERO);
+    *out_model = mat4_from_trs(pos, rot, scale);
     AABB3 local = aabb3_create(vec3_create(-size.x * FPS_F32_HALF, FPS_F32_ZERO, -size.z * FPS_F32_HALF),
         vec3_create(size.x * FPS_F32_HALF, size.y, size.z * FPS_F32_HALF));
     *out_bounds = aabb3_transform(local, *out_model);

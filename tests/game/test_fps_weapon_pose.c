@@ -4,12 +4,14 @@
 #include "framework/test_assertions.h"
 #include "game/fps_weapon_pose.h"
 #include "game/test_fps_weapon_pose_defs.h"
+#include "math/quat.h"
 #include "math/scalar_ops.h"
+
 static void test_pose(TestCaseContext *context)
 {
     FpsGame *game = NULL;
     TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
-    FpsWeaponPoseRequest request = {&game->player, &game->weapons, FPS_F32_ZERO, FPS_F32_ZERO};
+    FpsWeaponPoseRequest request = {&game->player, &game->weapons, FPS_F32_ZERO, FPS_F32_ZERO, quat_identity()};
     for (uint32_t slot = FPS_U32_ZERO; slot < FPS_WEAPON_COUNT; slot += FPS_U32_ONE) {
         game->weapons.active_slot = slot;
         FpsWeaponPose pose = {0};
@@ -28,9 +30,37 @@ static void test_pose(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_weapon_pose_resolve(&request, &pose), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
+
+static void test_camera_authority(TestCaseContext *context)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    game->weapons.active_slot = FPS_WEAPON_AK47;
+    game->player.yaw_degrees = FPS_F32_ZERO;
+    game->player.pitch_degrees = FPS_F32_ZERO;
+    Quat q90 = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(TEST_POSE_ANGLE_NINETY_DEG), FPS_F32_ZERO);
+    FpsWeaponPoseRequest req_auth = {&game->player, &game->weapons, FPS_F32_ZERO, FPS_F32_ZERO, q90};
+    FpsWeaponPose pose_auth1 = {0};
+    TEST_CHECK_OK(context, fps_weapon_pose_resolve(&req_auth, &pose_auth1));
+    game->player.yaw_degrees = TEST_POSE_ANGLE_ONE_EIGHTY_DEG;
+    FpsWeaponPose pose_auth2 = {0};
+    TEST_CHECK_OK(context, fps_weapon_pose_resolve(&req_auth, &pose_auth2));
+    TEST_CHECK_FLOAT_NEAR(context, pose_auth1.muzzle.x, pose_auth2.muzzle.x, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(context, pose_auth1.muzzle.y, pose_auth2.muzzle.y, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(context, pose_auth1.muzzle.z, pose_auth2.muzzle.z, MATH_EPSILON_F32);
+    FpsWeaponPoseRequest req_fallback = {&game->player, &game->weapons, FPS_F32_ZERO, FPS_F32_ZERO, quat_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO)};
+    FpsWeaponPose pose_fallback = {0};
+    TEST_CHECK_OK(context, fps_weapon_pose_resolve(&req_fallback, &pose_fallback));
+    TEST_CHECK_TRUE(context, fabsf(pose_auth1.muzzle.x - pose_fallback.muzzle.x) > MATH_EPSILON_F32);
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+}
+
 void test_fps_weapon_pose_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_POSE_CASE, test_pose}};
+    static const TestCaseDesc cases[] = {
+        {TEST_POSE_CASE, test_pose},
+        {TEST_POSE_CASE_CAMERA_AUTHORITY, test_camera_authority}
+    };
     TestSuiteDesc suite = {TEST_POSE_SUITE, cases, sizeof(cases) / sizeof(cases[FPS_U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

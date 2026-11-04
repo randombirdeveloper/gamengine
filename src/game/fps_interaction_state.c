@@ -284,6 +284,7 @@ EngineResult fps_interaction_state_step(
             game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
             &state->current_focus, FPS_F32_ZERO, &state->current_focus);
         if (status == ENGINE_RESULT_OK && state->is_lying_on_gurney && state->gurney.exit_blocked) {
+            state->current_focus.is_available = false;
             state->current_focus.action_kind = FPS_INTERACT_ACTION_GURNEY_BLOCKED;
             state->current_focus.reason_code = FPS_INTERACT_REASON_EXIT_BLOCKED;
         }

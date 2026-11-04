@@ -13,8 +13,17 @@
 #include "game/fps_monster_simulation.h"
 #include "game/fps_shot.h"
 #include "game/fps_weapon_pose.h"
+#include "math/quat.h"
 #include "math/scalar_ops.h"
 #include "memory/memory_defs.h"
+
+static Quat game_camera_orientation(const FpsGame *game)
+{
+    if (game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING) {
+        return game->interaction.gurney.camera_orientation;
+    }
+    return quat_from_euler(math_deg_to_rad_f32(game->player.pitch_degrees), math_deg_to_rad_f32(game->player.yaw_degrees), FPS_F32_ZERO);
+}
 
 static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
 {
@@ -28,6 +37,7 @@ static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
     request.elapsed_seconds = game->elapsed_seconds;
     request.session_generation = game->session_generation;
     request.tick = game->tick;
+    request.camera_orientation = game_camera_orientation(game);
 
     FpsPelletHit pellets[FPS_WEAPON_MAX_PELLETS];
     FpsDamageAccum damages[FPS_MONSTER_MAX_COUNT];
@@ -71,7 +81,7 @@ static EngineResult step_melee(FpsGame *game, float delta_time, FpsFeedbackWrite
     if (game->weapons.active_slot != FPS_WEAPON_KNIFE || game->weapons.melee.phase == FPS_MELEE_PHASE_IDLE) {
         return ENGINE_RESULT_OK;
     }
-    FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight};
+    FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight, game_camera_orientation(game)};
     FpsWeaponPose pose = {0};
     EngineResult status = fps_weapon_pose_resolve(&pose_req, &pose);
     if (status != ENGINE_RESULT_OK) { return status; }
@@ -134,7 +144,7 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
                 status = fps_feedback_emit_audio(feedback, ev->audio_event, game->player.position);
             }
             if (status == ENGINE_RESULT_OK && ev->spawn_dropped_mag) {
-                FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight};
+                FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight, game_camera_orientation(game)};
                 FpsWeaponPose pose = {0};
                 EngineResult pose_status = fps_weapon_pose_resolve(&pose_req, &pose);
                 if (pose_status == ENGINE_RESULT_OK) {

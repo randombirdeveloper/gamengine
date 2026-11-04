@@ -15,9 +15,14 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     const FpsViewmodelProfile *profile = &settings->weapons[weapons->active_slot];
     if (!isfinite(profile->scale) || profile->scale <= FPS_F32_ZERO || !isfinite(player->yaw_degrees) ||
         !isfinite(player->pitch_degrees) || !isfinite(weapons->recoil_kick)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    float yaw = math_deg_to_rad_f32(player->yaw_degrees);
-    float pitch = math_deg_to_rad_f32(player->pitch_degrees);
-    Quat camera_rotation = quat_from_euler(pitch, yaw, FPS_F32_ZERO);
+    Quat camera_rotation = quat_identity();
+    if (quat_length_sq(request->camera_orientation) > MATH_EPSILON_F32) {
+        camera_rotation = quat_normalize(request->camera_orientation);
+    } else {
+        float yaw = math_deg_to_rad_f32(player->yaw_degrees);
+        float pitch = math_deg_to_rad_f32(player->pitch_degrees);
+        camera_rotation = quat_from_euler(pitch, yaw, FPS_F32_ZERO);
+    }
     Vec4 motion = settings->viewmodel_motion;
     float recoil = math_clamp_f32(weapons->recoil_kick * motion.z, FPS_F32_ZERO, FPS_F32_HALF);
     Vec3 vm_offset = vec3_zero();

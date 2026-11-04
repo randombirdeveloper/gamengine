@@ -5,6 +5,7 @@
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
 #include "game/fps_hospital_defs.h"
+#include "math/quat.h"
 #include "math/vec3.h"
 #include "math/vec4.h"
 #include "game/fps_navigation_types.h"
@@ -25,6 +26,7 @@ typedef struct FpsHospitalPropInstance {
     uint32_t socket_id;
     Vec3 position;
     float yaw_degrees;
+    Quat rotation;
     Vec3 scale;
     Vec3 dimensions;
     Vec3 hinge_offset;

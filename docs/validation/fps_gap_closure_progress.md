@@ -17,7 +17,8 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | Q04 | D10,D11 | Geçti | Geçti | Geçti | [Training target ve 5 silah hasar doğrulaması](fps_q04_training_target_validation.md) | Yok |
 | Q05 | D07,D08 | Geçti | Geçti | Geçti | [Gerçek reload parçaları ve marker doğrulaması](fps_q05_reload_parts_validation.md) | Yok |
 | Q06 | D07,D09 | Geçti | Geçti | Geçti | [Görünür el ve bıçak rig doğrulaması](fps_q06_hand_knife_rig_validation.md) | Yok |
-| Q07–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
+| Q07 | D12 | Geçti | Geçti | Geçti | [Kamera ve sedye socket doğrulaması](fps_q07_camera_gurney_validation.md) | Yok |
+| Q08–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 

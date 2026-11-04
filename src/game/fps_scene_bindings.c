@@ -266,7 +266,7 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             inst->is_open = false; inst->is_occupied = false; inst->occupant_generation = FPS_U32_ZERO;
             inst->room_index = room_idx; inst->model_kind = mkind; inst->role_id = ic->role;
             inst->profile_id = ic->profile_id; inst->asset_id = ic->asset_id; inst->socket_id = ic->primary_socket_id;
-            inst->position = tf->position; inst->yaw_degrees = yaw_deg; inst->scale = tf->scale; inst->dimensions = ic->local_bounds_size;
+            inst->position = tf->position; inst->yaw_degrees = yaw_deg; inst->rotation = tf->rotation; inst->scale = tf->scale; inst->dimensions = ic->local_bounds_size;
             const FpsGurneyComponent *gc = (const FpsGurneyComponent *)ecs_world_get(ecs, id, types->gurney_type);
             if (gc != NULL) {
                 inst->is_occupied = gc->is_occupied; inst->occupant_generation = gc->occupant_generation;

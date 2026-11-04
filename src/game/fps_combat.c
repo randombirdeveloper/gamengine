@@ -2,6 +2,7 @@
 #include <math.h>
 #include "game/fps_audio_defs.h"
 #include "game/fps_feedback_events_defs.h"
+#include "game/fps_game.h"
 #include "game/fps_game_defs.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_interaction_focus_defs.h"
@@ -9,6 +10,7 @@
 #include "game/fps_surface_query.h"
 #include "game/fps_surface_query_defs.h"
 #include "game/fps_weapon_defs.h"
+#include "math/quat.h"
 #include "math/scalar_ops.h"
 
 AABB3 fps_combat_monster_bounds(const FpsMonster *monster)
@@ -48,11 +50,12 @@ EngineResult fps_combat_trace(const FpsGame *game, FpsCombatHit *out_hit)
     }
     FpsCombatHit hit = {0};
     hit.monster_index = FPS_TARGET_INDEX_NONE;
-    float yaw = math_deg_to_rad_f32(game->player.yaw_degrees);
-    float pitch = math_deg_to_rad_f32(game->player.pitch_degrees);
+    Quat ori = (game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING) ?
+        game->interaction.gurney.camera_orientation :
+        quat_from_euler(math_deg_to_rad_f32(game->player.pitch_degrees), math_deg_to_rad_f32(game->player.yaw_degrees), FPS_F32_ZERO);
     Vec3 origin = game->player.position;
     origin.y += game->player.current_eye_height;
-    Ray3 ray = ray3_create(origin, vec3_create(sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch)));
+    Ray3 ray = ray3_create(origin, quat_rotate_vec3(ori, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE)));
     EngineResult status = fps_hospital_raycast(&game->hospital, ray, FPS_MAX_RAY_DIST_DEFAULT,
         &hit.distance, &hit.blocked_by_world);
     if (status != ENGINE_RESULT_OK) {

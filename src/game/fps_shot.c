@@ -168,11 +168,11 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     if (!knife && (!slot->reload.has_magazine || slot->current_mag == FPS_U32_ZERO)) {
         return ENGINE_RESULT_OK;
     }
-    float yaw = math_deg_to_rad_f32(request->player->yaw_degrees + request->weapons->recoil.yaw_degrees);
-    float pitch = math_deg_to_rad_f32(request->player->pitch_degrees + request->weapons->recoil.pitch_degrees);
-    Vec3 cam_origin = request->player->position;
-    cam_origin.y += request->player->current_eye_height;
-    Vec3 cam_dir = vec3_create(sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch));
+    Quat recoil_q = quat_from_euler(math_deg_to_rad_f32(request->weapons->recoil.pitch_degrees), math_deg_to_rad_f32(request->weapons->recoil.yaw_degrees), FPS_F32_ZERO);
+    Quat base_ori = (quat_length_sq(request->camera_orientation) > MATH_EPSILON_F32) ? request->camera_orientation :
+        quat_from_euler(math_deg_to_rad_f32(request->player->pitch_degrees), math_deg_to_rad_f32(request->player->yaw_degrees), FPS_F32_ZERO);
+    Vec3 cam_dir = quat_rotate_vec3(quat_normalize(quat_mul(base_ori, recoil_q)), vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE));
+    Vec3 cam_origin = vec3_create(request->player->position.x, request->player->position.y + request->player->current_eye_height, request->player->position.z);
     if (knife) {
         status = fps_melee_start_attack(&request->weapons->melee, &out_result->audio_event);
         if (status != ENGINE_RESULT_OK) { return status; }
@@ -192,7 +192,7 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     FpsAimResult aim = {0};
     status = resolve_aim_point(request, cam_ray, profile->range, &aim);
     if (status != ENGINE_RESULT_OK) { return status; }
-    FpsWeaponPoseRequest pose_req = {request->player, request->weapons, request->elapsed_seconds, FPS_F32_ZERO};
+    FpsWeaponPoseRequest pose_req = {request->player, request->weapons, request->elapsed_seconds, FPS_F32_ZERO, request->camera_orientation};
     FpsWeaponPose pose = {0};
     status = fps_weapon_pose_resolve(&pose_req, &pose);
     if (status != ENGINE_RESULT_OK) { return status; }

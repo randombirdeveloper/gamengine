@@ -25,7 +25,8 @@ static Quat camera_quat_from_angles(float yaw_deg, float pitch_deg)
 static Vec3 gurney_socket_to_world(const FpsHospitalPropInstance *inst, Vec3 local_offset)
 {
     Vec3 sc = (inst->scale.x > FPS_F32_ZERO && inst->scale.y > FPS_F32_ZERO && inst->scale.z > FPS_F32_ZERO) ? inst->scale : vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE);
-    Mat4 tf = mat4_from_trs(inst->position, quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(inst->yaw_degrees), FPS_F32_ZERO), sc);
+    Quat rot = (quat_length_sq(inst->rotation) > MATH_EPSILON_F32) ? inst->rotation : quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(inst->yaw_degrees), FPS_F32_ZERO);
+    Mat4 tf = mat4_from_trs(inst->position, rot, sc);
     return mat4_transform_vec3(tf, local_offset);
 }
 
@@ -94,7 +95,7 @@ EngineResult fps_gurney_interaction_start_lie(FpsGurneyInteraction *state, FpsPl
         state->profile.entry_offset = inst->entry_offset; state->profile.lying_offset = inst->lying_offset;
         state->profile.exit_offsets[FPS_GURNEY_EXIT_PRIMARY_IDX] = inst->exit_offset_primary;
         state->profile.exit_offsets[FPS_GURNEY_EXIT_SECONDARY_IDX] = inst->exit_offset_secondary;
-        state->profile.look_yaw_deg = (fabsf(inst->look_yaw_deg) > MATH_EPSILON_F32) ? inst->look_yaw_deg : inst->yaw_degrees;
+        state->profile.look_yaw_deg = inst->look_yaw_deg;
         state->profile.max_yaw_delta_deg = (inst->max_yaw_delta_deg > FPS_F32_ZERO) ? inst->max_yaw_delta_deg : state->profile.max_yaw_delta_deg;
         state->profile.max_pitch_deg = (inst->max_pitch_delta_deg > FPS_F32_ZERO) ? inst->max_pitch_delta_deg : state->profile.max_pitch_deg;
     } else if (state->profile.max_reach_distance <= FPS_F32_ZERO) {
@@ -111,14 +112,12 @@ EngineResult fps_gurney_interaction_start_lie(FpsGurneyInteraction *state, FpsPl
     }
     float sc_y = (inst->scale.y > FPS_F32_ZERO) ? inst->scale.y : FPS_F32_ONE;
     Vec3 eye = vec3_create(player->position.x, player->position.y + player->current_eye_height, player->position.z);
-    Vec3 lie_world = gurney_socket_to_world(inst, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO));
+    Vec3 lie_world = gurney_socket_to_world(inst, vec3_create(state->profile.lying_offset.x, FPS_F32_ZERO, state->profile.lying_offset.z));
     Vec3 lie_eye = vec3_create(lie_world.x, lie_world.y + state->profile.lying_offset.y * sc_y, lie_world.z);
     if (!los_clear_to_gurney(hospital, eye, lie_eye, gurney_index) || surface_blocks_point(hospital, inst->room_index, lie_world, FPS_GURNEY_BODY_RADIUS_M, gurney_index)) {
         state->last_reason = FPS_INTERACT_REASON_OCCLUDED; return ENGINE_RESULT_OK;
     }
-    Vec3 e0 = gurney_socket_to_world(inst, state->profile.exit_offsets[FPS_GURNEY_EXIT_PRIMARY_IDX]);
-    Vec3 e1 = gurney_socket_to_world(inst, state->profile.exit_offsets[FPS_GURNEY_EXIT_SECONDARY_IDX]);
-    Vec3 entry_world = (vec3_length_sq(vec3_sub(player->position, e0)) <= vec3_length_sq(vec3_sub(player->position, e1))) ? e0 : e1;
+    Vec3 entry_world = gurney_socket_to_world(inst, state->profile.entry_offset);
     uint32_t occ_gen = occupant_generation > FPS_U32_ZERO ? occupant_generation : FPS_U32_ONE;
     inst->is_occupied = true; inst->occupant_generation = occ_gen;
     *state = (FpsGurneyInteraction){.profile = state->profile, .phase = FPS_GURNEY_PHASE_APPROACH,
@@ -215,7 +214,7 @@ EngineResult fps_gurney_interaction_step(
     if (is_paused || delta_time == FPS_F32_ZERO) { return ENGINE_RESULT_OK; }
     float sc_y = (inst->scale.y > FPS_F32_ZERO) ? inst->scale.y : FPS_F32_ONE;
     float lie_eye_h = state->profile.lying_offset.y * sc_y;
-    Vec3 lie_world = gurney_socket_to_world(inst, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO));
+    Vec3 lie_world = gurney_socket_to_world(inst, vec3_create(state->profile.lying_offset.x, FPS_F32_ZERO, state->profile.lying_offset.z));
     if (state->phase == FPS_GURNEY_PHASE_LYING) {
         player->position = lie_world; player->current_eye_height = lie_eye_h;
         state->viewmodel_lower_weight = FPS_F32_ONE;
