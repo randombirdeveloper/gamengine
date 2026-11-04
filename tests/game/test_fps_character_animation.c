@@ -24,6 +24,14 @@ static void test_characters(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_character_animation_monster(view, &second, U32_ONE, &visible));
     size_t bytes = (size_t)view->zombie_joint_count * sizeof(Mat4);
     TEST_CHECK_TRUE(context, memcmp(view->monster_palettes[U32_ZERO], view->monster_palettes[U32_ONE], bytes) != I32_ZERO);
+    first.monster_kind = FPS_MONSTER_CRAWLER;
+    TEST_CHECK_OK(context, fps_character_animation_monster(view, &first, U32_ZERO, &visible));
+    Vec3 upright = vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO);
+    Vec3 crawling = mat4_transform_vec3(view->monster_postures[U32_ZERO], upright);
+    TEST_CHECK_TRUE(context, crawling.y < upright.y);
+    TEST_CHECK_TRUE(context, crawling.z > upright.z);
+    TEST_CHECK_TRUE(context, memcmp(view->monster_palettes[U32_ZERO], view->monster_palettes[U32_ONE], bytes) != I32_ZERO);
+    first.monster_kind = FPS_MONSTER_ZOMBIE;
     first.is_active = false;
     first.animation.anim_state = FPS_MONSTER_ANIM_STATE_DEATH;
     first.animation.anim_time = FPS_F32_HALF;

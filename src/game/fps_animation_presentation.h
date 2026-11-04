@@ -22,4 +22,5 @@ ENGINE_NODISCARD EngineResult fps_animation_presentation_destroy(FpsAnimationPre
 ENGINE_NODISCARD EngineResult fps_animation_presentation_sample(FpsAnimationPresentation *context, const FpsAnimationSample *sample, const SkeletonPose **out_pose);
 ENGINE_NODISCARD EngineResult fps_animation_presentation_clip(FpsAnimationPresentation *context, FpsAnimationClip clip, const AssetSkeletalClip **out_clip);
 ENGINE_NODISCARD EngineResult fps_animation_presentation_timing(FpsAnimationPresentation *context, FpsMonsterAnimationTiming *out_timing);
+ENGINE_NODISCARD EngineResult fps_animation_presentation_crawler_pose(FpsAnimationPresentation *context, float weight, Mat4 *out_transform);
 #endif

@@ -134,7 +134,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         float scale = profile.body_height / source_height;
         Mat4 model = mat4_from_trs(monster->position, quat_from_euler(FPS_F32_ZERO,
             math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(scale, scale, scale));
-        AABB3 bounds = aabb3_transform(source_bounds, model);
+        AABB3 bounds = aabb3_transform(source_bounds, mat4_mul(model, view->monster_postures[index]));
         if (!frustum_contains_aabb(&frustum, bounds)) { continue; }
         EngineResult status = ENGINE_RESULT_OK;
         if (view->has_zombie_skinned) {

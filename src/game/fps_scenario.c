@@ -8,10 +8,13 @@
 #include "game/fps_gpu_view_types.h"
 #include "game/fps_hud_model.h"
 #include "game/fps_monster_spawn.h"
+#include "game/fps_player_defs.h"
 
 EngineResult fps_scenario_validate(const FpsScenario *scenario)
 {
     if (scenario == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (scenario->monster_kind >= FPS_MONSTER_KIND_COUNT || !isfinite(scenario->look_pitch_degrees) ||
+        fabsf(scenario->look_pitch_degrees) > FPS_PLAYER_PITCH_MAX) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
     const Vec4 vectors[] = {scenario->pose, scenario->target, scenario->timing, scenario->actions};
     for (size_t index = INDEX_FIRST; index < sizeof(vectors) / sizeof(vectors[INDEX_FIRST]); index += INDEX_STEP) {
         Vec4 value = vectors[index];
@@ -48,7 +51,9 @@ EngineResult fps_scenario_load(Allocator *allocator, VfsContext *vfs, uint32_t v
         {FPS_SCENARIO_POSE, CONFIG_VALUE_TYPE_VEC4, true, -FPS_SCENARIO_LIMIT, FPS_SCENARIO_LIMIT},
         {FPS_SCENARIO_TARGET, CONFIG_VALUE_TYPE_VEC4, true, -FPS_SCENARIO_LIMIT, FPS_SCENARIO_LIMIT},
         {FPS_SCENARIO_TIMING, CONFIG_VALUE_TYPE_VEC4, true, FLOAT_ZERO, FPS_SCENARIO_LIMIT},
-        {FPS_SCENARIO_ACTIONS, CONFIG_VALUE_TYPE_VEC4, true, FLOAT_ZERO, FPS_SCENARIO_LIMIT}
+        {FPS_SCENARIO_ACTIONS, CONFIG_VALUE_TYPE_VEC4, true, FLOAT_ZERO, FPS_SCENARIO_LIMIT},
+        {FPS_SCENARIO_KIND, CONFIG_VALUE_TYPE_INT64, true, DOUBLE_ZERO, (double)(FPS_MONSTER_KIND_COUNT - U32_ONE)},
+        {FPS_SCENARIO_PITCH, CONFIG_VALUE_TYPE_FLOAT64, true, -(double)FPS_PLAYER_PITCH_MAX, (double)FPS_PLAYER_PITCH_MAX}
     };
     ConfigStore *store = NULL;
     EngineResult status = config_store_create(allocator, &store);
@@ -66,7 +71,11 @@ EngineResult fps_scenario_load(Allocator *allocator, VfsContext *vfs, uint32_t v
             *outputs[index] = (Vec4){(float)values[U32_ZERO], (float)values[U32_ONE], (float)values[U32_TWO], (float)values[FPS_U32_THREE]};
         }
     }
-    if (status == ENGINE_RESULT_OK) { status = fps_scenario_validate(&scenario); }
+    int64_t kind = I64_ZERO;
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_int64(store, string_view_from_cstr(FPS_SCENARIO_KIND), &kind); }
+    double pitch = DOUBLE_ZERO;
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_SCENARIO_PITCH), &pitch); }
+    if (status == ENGINE_RESULT_OK) { scenario.monster_kind = (uint32_t)kind; scenario.look_pitch_degrees = (float)pitch; status = fps_scenario_validate(&scenario); }
     engine_result_ignore(config_store_destroy(store));
     if (status == ENGINE_RESULT_OK) { *out_scenario = scenario; }
     return status;
@@ -120,11 +129,12 @@ EngineResult fps_scenario_run(const FpsScenarioContext *context, const FpsScenar
     if (status != ENGINE_RESULT_OK) { return status; }
     game->player.position = vec3_create(scenario->pose.x, scenario->pose.y, scenario->pose.z);
     game->player.yaw_degrees = scenario->pose.w;
+    game->player.pitch_degrees = scenario->look_pitch_degrees;
     game->hospital.has_props = false;
     game->hospital.doors[(uint32_t)scenario->actions.w].is_open = false;
     game->monster_count = U32_ONE;
     FpsMonster *monster = &game->monsters[INDEX_FIRST];
-    FpsMonsterSpawnRequest spawn = {FPS_MONSTER_ZOMBIE, vec3_create(scenario->target.x, scenario->target.y, scenario->target.z), FLOAT_ZERO};
+    FpsMonsterSpawnRequest spawn = {scenario->monster_kind, vec3_create(scenario->target.x, scenario->target.y, scenario->target.z), FLOAT_ZERO};
     status = fps_monster_spawn(game, monster, &spawn);
     if (status != ENGINE_RESULT_OK) { return status; }
     monster->health = (uint32_t)scenario->target.w;

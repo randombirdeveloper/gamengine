@@ -12,6 +12,7 @@
 #include "game/fps_defs.h"
 #include "game/fps_gpu_mesh_assets_defs.h"
 #include "renderer/passes_3d/skinned_mesh_pass_defs.h"
+#include "math/scalar_ops.h"
 struct FpsAnimationPresentation {
     Allocator *allocator;
     AssetManifest manifest;
@@ -21,6 +22,8 @@ struct FpsAnimationPresentation {
     AnimationPlayer *players[U32_TWO][U32_TWO];
     SkeletonPose *blended[U32_TWO];
     float blend_seconds;
+    float crawler_pitch_degrees;
+    float crawler_lift;
 };
 static EngineResult acquire_data(FpsAnimationPresentation *context, const char *key, void **out_data)
 {
@@ -35,13 +38,29 @@ static EngineResult load_settings(FpsAnimationPresentation *context, VfsContext 
     EngineResult status = config_store_create(context->allocator, &store);
     if (status != ENGINE_RESULT_OK) { return status; }
     status = config_parser_load_vfs(store, vfs, string_view_from_cstr(FPS_ANIMATION_SETTINGS_URI), context->allocator);
-    const ConfigFieldSchema schema = {FPS_ANIMATION_BLEND_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, DOUBLE_ZERO, FPS_ANIMATION_MAX_BLEND};
-    if (status == ENGINE_RESULT_OK) { status = config_schema_validate_section(store, &schema, SIZE_ONE); }
-    double seconds = DOUBLE_ZERO;
-    if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_ANIMATION_BLEND_KEY), &seconds); }
+    static const ConfigFieldSchema schema[] = {
+        {FPS_ANIMATION_BLEND_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, DOUBLE_ZERO, FPS_ANIMATION_MAX_BLEND},
+        {FPS_ANIMATION_CRAWLER_PITCH_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_ANIMATION_CRAWLER_MIN_PITCH, FPS_ANIMATION_CRAWLER_MAX_PITCH},
+        {FPS_ANIMATION_CRAWLER_LIFT_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, DOUBLE_ZERO, FPS_ANIMATION_CRAWLER_MAX_LIFT}
+    };
+    if (status == ENGINE_RESULT_OK) { status = config_schema_validate_section(store, schema, sizeof(schema) / sizeof(schema[INDEX_FIRST])); }
+    float *outputs[] = {&context->blend_seconds, &context->crawler_pitch_degrees, &context->crawler_lift};
+    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(outputs) / sizeof(outputs[INDEX_FIRST]); index += INDEX_STEP) {
+        double value = DOUBLE_ZERO;
+        status = config_store_get_float64(store, string_view_from_cstr(schema[index].key_path), &value);
+        if (status == ENGINE_RESULT_OK) { *outputs[index] = (float)value; }
+    }
     engine_result_ignore(config_store_destroy(store));
-    if (status == ENGINE_RESULT_OK) { context->blend_seconds = (float)seconds; }
     return status;
+}
+EngineResult fps_animation_presentation_crawler_pose(FpsAnimationPresentation *context, float weight, Mat4 *out_transform)
+{
+    if (context == NULL || out_transform == NULL || !isfinite(weight) || weight < FPS_F32_ZERO || weight > FPS_F32_ONE) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_transform = mat4_from_trs(vec3_create(FPS_F32_ZERO, context->crawler_lift * weight, FPS_F32_ZERO),
+        quat_from_euler(math_deg_to_rad_f32(context->crawler_pitch_degrees * weight), FPS_F32_ZERO, FPS_F32_ZERO), vec3_one());
+    return ENGINE_RESULT_OK;
 }
 static EngineResult load_assets(FpsAnimationPresentation *context, VfsContext *vfs)
 {

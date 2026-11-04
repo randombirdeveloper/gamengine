@@ -53,10 +53,13 @@ static void test_scenarios(TestCaseContext *context)
         }
         if (variant == FPS_SCENARIO_FIRST_VARIANT + U32_ONE) {
             TEST_CHECK_U32_EQ(context, first.snapshot.monsters[INDEX_FIRST].health, (uint32_t)scenario.target.w);
-        } else {
+        } else if (scenario.timing.z > FPS_F32_ZERO) {
             TEST_CHECK_TRUE(context, first.snapshot.monsters[INDEX_FIRST].health < (uint32_t)scenario.target.w);
+        } else {
+            TEST_CHECK_U32_EQ(context, first.snapshot.monsters[INDEX_FIRST].health, (uint32_t)scenario.target.w);
         }
-        if (variant == FPS_SCENARIO_LAST_VARIANT) {
+        TEST_CHECK_U32_EQ(context, first.snapshot.monsters[INDEX_FIRST].monster_kind, scenario.monster_kind);
+        if (scenario.actions.y > FPS_F32_ZERO && scenario.timing.w > FPS_F32_ZERO) {
             TEST_CHECK_FALSE(context, first.snapshot.weapons.slots[FPS_WEAPON_GLOCK].is_reloading);
             TEST_CHECK_U32_EQ(context, first.snapshot.weapons.active_slot, FPS_WEAPON_AK47);
         }

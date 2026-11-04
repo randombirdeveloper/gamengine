@@ -19,7 +19,7 @@ foreach ($resolution in $Resolutions) {
     $width = [int]$Matches[1]
     $height = [int]$Matches[2]
     $hashes = [Collections.Generic.HashSet[string]]::new()
-    foreach ($variant in 1..8) {
+    foreach ($variant in 1..9) {
         $name = "weapon_${variant}_${resolution}.bmp"
         $uri = "@user://$relativeRoot/$name"
         $start = [Diagnostics.ProcessStartInfo]::new()

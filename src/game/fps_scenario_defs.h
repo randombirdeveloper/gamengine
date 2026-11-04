@@ -1,8 +1,10 @@
 #ifndef GAME_FPS_SCENARIO_DEFS_H
 #define GAME_FPS_SCENARIO_DEFS_H
 #define FPS_SCENARIO_FIRST_VARIANT 6U
-#define FPS_SCENARIO_LAST_VARIANT 8U
-#define FPS_SCENARIO_URIS {"@config://fps_scenario_shot.cfg", "@config://fps_scenario_cover.cfg", "@config://fps_scenario_reload.cfg"}
+#define FPS_SCENARIO_LAST_VARIANT 9U
+#define FPS_SCENARIO_URIS {"@config://fps_scenario_shot.cfg", "@config://fps_scenario_cover.cfg", "@config://fps_scenario_reload.cfg", "@config://fps_scenario_crawler.cfg"}
+#define FPS_SCENARIO_KIND "fps.scenario.monster_kind"
+#define FPS_SCENARIO_PITCH "fps.scenario.look_pitch_degrees"
 #define FPS_SCENARIO_POSE "fps.scenario.pose"
 #define FPS_SCENARIO_TARGET "fps.scenario.target"
 #define FPS_SCENARIO_TIMING "fps.scenario.timing"

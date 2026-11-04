@@ -17,6 +17,8 @@ typedef struct FpsScenario {
     Vec4 target;
     Vec4 timing;
     Vec4 actions;
+    uint32_t monster_kind;
+    float look_pitch_degrees;
 } FpsScenario;
 
 typedef struct FpsScenarioResult {

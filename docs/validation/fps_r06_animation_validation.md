@@ -72,3 +72,11 @@ hit/death animation without AI movement or damage. Initialization constructs its
 animation controller; reset changes generation and clears stale replay/death state
 while preserving acquired timings. Mission kill/victory exclusion remains tested.
 The old game entry fails the retained death-clock regression.
+
+Crawler posture follow-up: validated pitch/lift settings produce a low forward
+posture over authored source bone motion, with death fade and matching culling.
+This is a posture layer, not four-limb IK. Required scenario actor-kind/pitch fields
+and native variant 9 make it reproducible. Missing/out-of-range settings fail; old
+upright-only rendering fails the posture regression. [Native frame](../screenshots/fps_r06_crawler.png)
+and [capture hashes](fps_r06_crawler_evidence.json) establish the distinct silhouette.
+Final motion acceptance remains open.

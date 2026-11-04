@@ -1,5 +1,6 @@
 #include "game/fps_character_animation.h"
 #include <string.h>
+#include <math.h>
 #include "core/core_defs.h"
 static FpsAnimationClip monster_clip(uint32_t state)
 {
@@ -28,9 +29,17 @@ EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMo
         clip == FPS_CLIP_NPC_IDLE || clip == FPS_CLIP_NPC_CHASE || clip == FPS_CLIP_NPC_WALK};
     const SkeletonPose *pose = NULL;
     status = fps_animation_presentation_sample(view->animation, &sample, &pose);
+    Mat4 posture = mat4_identity();
+    if (status == ENGINE_RESULT_OK && monster->monster_kind == FPS_MONSTER_CRAWLER) {
+        float weight = clip == FPS_CLIP_NPC_DEATH ? FPS_F32_ONE - fminf(monster->animation.anim_time / asset->duration_seconds, FPS_F32_ONE) : FPS_F32_ONE;
+        status = fps_animation_presentation_crawler_pose(view->animation, weight, &posture);
+    }
     if (status == ENGINE_RESULT_OK) {
+        view->monster_postures[index] = posture;
         view->zombie_joint_count = pose->joint_count;
-        memcpy(view->monster_palettes[index], pose->palette_matrices, (size_t)pose->joint_count * sizeof(Mat4));
+        for (uint32_t joint = U32_ZERO; joint < pose->joint_count; joint += U32_ONE) {
+            view->monster_palettes[index][joint] = mat4_mul(posture, pose->palette_matrices[joint]);
+        }
     }
     return status;
 }

@@ -43,6 +43,7 @@ struct FpsGpuView {
     MeshGpu skinned_meshes[FPS_SKINNED_MESH_COUNT];
     Mat4 arms_palette[SKINNED_MESH_MAX_JOINTS];
     Mat4 monster_palettes[FPS_MONSTER_MAX_COUNT][SKINNED_MESH_MAX_JOINTS];
+    Mat4 monster_postures[FPS_MONSTER_MAX_COUNT];
     FpsAnimationPresentation *animation;
     uint32_t arms_joint_count;
     uint32_t zombie_joint_count;
