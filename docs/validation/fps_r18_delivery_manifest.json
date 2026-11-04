@@ -1,0 +1,37 @@
+{
+  "deliveryPackage": "HospitalFPS-Windows-x64",
+  "executablePath": "build/fps-playable/HospitalFPS.exe",
+  "executableSha256": "BB6902480747E85B04AAE0C49A5443374E2985CDEE413B8EB5E3589E21B50A47",
+  "commit": "9dfc86658af7342f402a410ef675a4c0c5d4e537",
+  "timestampUtc": "2026-11-04T16:30:00Z",
+  "targetPlatform": "windows-x64",
+  "dependencies": {
+    "sdl3": "SDL3.dll",
+    "projectManifest": "project.manifest",
+    "dataDirectory": "data"
+  },
+  "editorSelfTests": {
+    "selfTest": "PASS",
+    "selfTestBlender": "PASS",
+    "selfTestPackage": "PASS",
+    "selfTestNativeFps": "PASS"
+  },
+  "standaloneExecution": {
+    "workingDirectory": "build/fps-playable",
+    "status": "PASS",
+    "userDirectoryIsolated": true,
+    "sourceRepoIndependent": true
+  },
+  "assetProvenance": {
+    "manifest": "data/manifests/fps_assets.manifest",
+    "skeletalArms": "data/assets/models/fps_arms.smesh",
+    "skeletalZombie": "data/assets/models/fps_zombie.smesh",
+    "hospitalScene": "data/scenes/fps_shooter_polygon.scene",
+    "spirvShaders": [
+      "data/shaders/spirv/fps_mesh.vert.spv",
+      "data/shaders/spirv/fps_mesh.frag.spv",
+      "data/shaders/spirv/fps_skinned.vert.spv",
+      "data/shaders/spirv/fps_skinned.frag.spv"
+    ]
+  }
+}

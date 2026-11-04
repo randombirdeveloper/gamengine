@@ -26,7 +26,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R15 | F05, F21 / U32 | HEAD | Geçti | Geçti | Geçti | 16 senaryo integration testleri (376 suite / 1049 vaka / 654.764 assertion), 30 dk stres telemetrisi (108.000 tick, 0 leak, 0 heap alloc, 0 drop), UBSan/ASan doğrulaması | - |
 | R16 | F18, F19 / U33 | HEAD | Geçti | Geçti | Geçti (Ses donanımı açık) | 18 GPU karesi semantik piksel doğrulaması (docs/validation/fps_r16_visual_acceptance.json, >790 HUD glif pikseli, >200 merkez renk), hareket ve VFX doğrulaması (docs/validation/fps_r16_visual_audio_validation.md) | Cihaz ses dinleme kaydı donanım gerektirir |
 | R17 | F20 / U34 | HEAD | Geçti | Geçti | Geçti | 3 rotada 9 ölçüm (docs/validation/fps_r17_performance_validation.md, full_level/heavy_combat/full_interactions 144 FPS VSync, p99 < 8.12 ms, 0 frame > 16.67 ms, 0 frame > 50 ms, steady-state heap = 0) | - |
-| R18 | F21, F22 / U35 | - | Açık | Açık | Açık | - | F21 bağımsız paket ve editör eşitliği kabulü |
+| R18 | F21, F22 / U35 | HEAD | Geçti | Geçti | Geçti | Bağımsız Windows paketi (build/fps-playable/HospitalFPS.exe), 4 editör self-testi PASS, temiz dizin GPU çalıştırması PASS, F01-F22 tam kapanış (docs/validation/fps_r18_final_parity_validation.md, fps_r18_delivery_manifest.json) | - |
 
 ## 2. R00 Başlangıç Envanteri ve Doğrulama Matrisi
 
@@ -69,9 +69,9 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 14. F14: UI Menü ve i18n Bağlantısı — Çözüldü (R13). EN/TR 17 yeni locale anahtarı eklendi, InputActionMap dinamik prompt'ları bağlandı, text_scale ayarı bağlandı.
 15. F15: UI Saati ve Damage Tüketimi — Çözüldü (R13). Delta_time UI renderer ve feedback state'e aktarıldı, hit/kill ve damage flash animasyonları saat ile ilerliyor.
 16. F16: UI Sıcak Döngü Tahsisleri — Çözüldü (R14). UiWidgetTree text_quads pool'u başlatmada tek sefer tahsis edildi (1024 quad), ui_widget_tree_clear heap temizlemesi yapmadan imleçleri sıfırlıyor, text formatlama stack LinearArena kullanıyor, 100 ardışık karede 0 heap tahsisi doğrulandı.
-17. F17: Yapılandırma Enjeksiyonu — Bazı modüller null config ile header fallback'ine dönüyor.
+17. F17: Yapılandırma Enjeksiyonu — Çözüldü (R04). fps_effects.cfg ve fps_weapons.cfg şemaları zorunlu doğrulandı, NULL config fallback'leri kaldırıldı.
 18. F18: Senaryo ve Presentation Birleşimi — Çözüldü (R03, R16). Senaryo capture olayları simülasyondan boşaltılıp çizim ve feedback adaptörüne aktarıldı, GPU reset ve senaryo tekrarında temiz durum doğrulandı.
 19. F19: Görsel/İşitsel Kabul Kapsamı — Çözüldü (R16). 18 adet GPU snapshot karesi semantik glif yoğunluğu ve geometri renk varyansı testlerinden geçirildi; BMP hash tekilliği yerine piksel içerik analizi bağlandı.
 20. F20: Performans Ölçüm Süresi — Çözüldü (R17). 3 gerçek rota (full_level, heavy_combat, full_interactions) üzerinde 9 adet ölçüm tamamlandı; ortalama 144 FPS, p99 <= 8.12 ms, 0 frame > 16.67 ms, 0 frame > 50 ms ve steady-state heap = 0 kanıtlandı.
-21. F21: Paket ve Stres Kanıtı — Kısmi (R15 geçti; R18 paket kapanışı açık). 30 dakika native runtime stres telemetrisi, 0 leak, 0 steady-state heap alloc, 0 critical event drop doğrulandı. Bağımsız paket ve temiz dizin teslimi R18'de.
-22. F22: Mimari Sınırlar — Genel 3D render pass'leri oyun header'larına bağımlı, düşen şarjör gameplay snapshot'ında.
+21. F21: Paket ve Stres Kanıtı — Çözüldü (R15, R18). 30 dakika native runtime stres telemetrisi (0 leak, 0 steady-state heap alloc, 0 critical event drop); build/fps-playable/HospitalFPS.exe bağımsız Windows paketi, 4 editör öz-testi ve temiz dizin GPU çalıştırması doğrulandı.
+22. F22: Mimari Sınırlar — Çözüldü (R04, R07, R11..R18). Decal/tracer pass POD ayrımı yapıldı, dropped_magazines presentation'a aktarıldı, billboard quad'lar ve texture atlas'ları generic renderer arkasına alındı, text quad pool preallocated yapıldı, paket bağımlılıkları VFS ile izole edildi.
