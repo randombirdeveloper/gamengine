@@ -8,6 +8,10 @@
 #define TEST_FPS_DECAL_GEOM_CASE_TOO_CLOSE "too_close_rejected"
 #define TEST_FPS_DECAL_GEOM_CASE_NONUNIFORM "nonuniform_scale_normal"
 #define TEST_FPS_DECAL_GEOM_CASE_TANGENT "tangent_orthonormality"
+#define TEST_FPS_DECAL_GEOM_CASE_POLY_GAP "polygon_clip_door_gap_preserves_uv_scale"
+#define TEST_FPS_DECAL_GEOM_CASE_POLY_SHELF "polygon_clip_corner_and_fridge_shelf"
+#define TEST_FPS_DECAL_GEOM_CASE_POLY_TRI "polygon_clip_triangle_mesh_edge"
+#define TEST_FPS_DECAL_GEOM_CASE_POLY_TRS "polygon_transform_rotation_and_nonuniform_scale"
 
 #define TEST_DECAL_BOUNDS_MIN_X 0.0f
 #define TEST_DECAL_BOUNDS_MAX_X 2.0f
@@ -17,12 +21,35 @@
 #define TEST_DECAL_BOUNDS_MAX_Z 0.05f
 
 #define TEST_DECAL_START_SIZE 0.08f
+#define TEST_DECAL_HALF_SIZE 0.04f
 #define TEST_DECAL_NEAR_EDGE_X 0.02f
 #define TEST_DECAL_EXPECTED_CLIPPED_SIZE 0.04f
+#define TEST_DECAL_EXPECTED_MAX_X 0.06f
+#define TEST_DECAL_EXPECTED_MIN_U 0.25f
 #define TEST_DECAL_TOO_CLOSE_X 0.001f
 
 #define TEST_DECAL_SCALE_X 2.0f
 #define TEST_DECAL_SCALE_Y 1.0f
 #define TEST_DECAL_SCALE_Z 0.5f
+
+#define TEST_DECAL_FRIDGE_MIN_X -0.5f
+#define TEST_DECAL_FRIDGE_MAX_X 0.5f
+#define TEST_DECAL_FRIDGE_MIN_Y 0.0f
+#define TEST_DECAL_FRIDGE_MAX_Y 2.0f
+#define TEST_DECAL_FRIDGE_MIN_Z -0.425f
+#define TEST_DECAL_FRIDGE_MAX_Z 0.305f
+#define TEST_DECAL_FRIDGE_HIT_BAY_Y 1.030f
+#define TEST_DECAL_FRIDGE_SHELF2_MIN_Y 1.040f
+#define TEST_DECAL_FRIDGE_SHELF2_MAX_Y 1.065f
+#define TEST_DECAL_FRIDGE_HIT_SHELF_Y 1.052f
+#define TEST_DECAL_FRIDGE_INNER_X 0.438f
+
+#define TEST_DECAL_TRI_SIZE 1.0f
+#define TEST_DECAL_TRI_HIT_X 0.48f
+#define TEST_DECAL_TRI_HIT_Y 0.48f
+#define TEST_DECAL_ROT_ANGLE_RAD 0.78539816f
+#define TEST_DECAL_TRS_OFFSET_X 3.0f
+#define TEST_DECAL_TRS_OFFSET_Y 1.5f
+#define TEST_DECAL_TRS_OFFSET_Z -2.0f
 
 #endif

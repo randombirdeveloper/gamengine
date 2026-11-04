@@ -17,6 +17,8 @@
 #define FPS_GPU_TARGET_COLOR 0xFFF59E0BU
 #define FPS_GPU_VERTEX_SHADER "@shaders://spirv/fps_mesh.vert.spv"
 #define FPS_GPU_FRAGMENT_SHADER "@shaders://spirv/fps_mesh.frag.spv"
+#define FPS_GPU_DECAL_VERTEX_SHADER "@shaders://spirv/fps_decal.vert.spv"
+#define FPS_GPU_DECAL_FRAGMENT_SHADER "@shaders://spirv/fps_decal.frag.spv"
 #define FPS_GPU_HUD_VERTEX_SHADER "@shaders://spirv/fps_hud.vert.spv"
 #define FPS_GPU_HUD_FRAGMENT_SHADER "@shaders://spirv/fps_hud.frag.spv"
 #define FPS_GPU_CUBE_VERTEX_COUNT 8U
@@ -39,6 +41,7 @@
 #define FPS_GPU_FULLSCREEN_VERTICES 3U
 
 #define FPS_GPU_WHITE_PIXEL 0xFFFFFFFFU
+#define FPS_GPU_FLAT_NORMAL_PIXEL 0xFFFF7F7FU
 
 #define FPS_SKINNED_SLOT_ARMS 0U
 #define FPS_SKINNED_SLOT_ZOMBIE 1U

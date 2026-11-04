@@ -10,6 +10,7 @@
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_impact_pool_defs.h"
 #include "math/mat4.h"
+#include "math/vec2.h"
 #include "math/vec3.h"
 #include "memory/allocator.h"
 #include "renderer/passes_3d/decal_pass.h"
@@ -40,6 +41,10 @@ typedef struct FpsDecalEntry {
     Vec3 world_normal;
     Vec3 tangent;
     Vec3 bitangent;
+    Vec3 local_vertices[DECAL_PASS_MAX_POLY_VERTS];
+    Vec3 world_vertices[DECAL_PASS_MAX_POLY_VERTS];
+    Vec2 uvs[DECAL_PASS_MAX_POLY_VERTS];
+    uint32_t vertex_count;
     float size;
     float age;
     float max_lifetime;

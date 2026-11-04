@@ -36,6 +36,7 @@ struct FpsGpuView {
     RhiSamplerHandle sampler;
     RhiTextureHandle albedos[FPS_GPU_MESH_COUNT];
     RhiTextureHandle flash_albedo;
+    RhiTextureHandle flat_normal_texture;
     RhiTextureHandle decal_albedos[DECAL_PASS_MATERIAL_COUNT];
     RhiTextureHandle decal_normals[DECAL_PASS_MATERIAL_COUNT];
     RhiTextureHandle font_texture_regular;
@@ -49,6 +50,10 @@ struct FpsGpuView {
     RhiBufferHandle tracer_vb;
     RhiBufferHandle tracer_ib;
     Vertex3D tracer_staging_vertices[FPS_EFFECTS_MAX_TRACERS * TRACER_PASS_VERTICES_PER_RIBBON];
+    RhiBufferHandle decal_vb;
+    RhiBufferHandle decal_ib;
+    Vertex3D decal_staging_vertices[FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_VERTS];
+    uint32_t decal_staging_indices[FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_INDICES];
     Mat4 arms_palette[SKINNED_MESH_MAX_JOINTS];
     Mat4 monster_palettes[FPS_MONSTER_MAX_COUNT][SKINNED_MESH_MAX_JOINTS];
     Mat4 monster_postures[FPS_MONSTER_MAX_COUNT];

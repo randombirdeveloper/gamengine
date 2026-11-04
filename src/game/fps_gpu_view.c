@@ -33,6 +33,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->font_texture_regular = RHI_TEXTURE_HANDLE_INVALID;
     view->font_texture_bold = RHI_TEXTURE_HANDLE_INVALID;
     view->flash_albedo = RHI_TEXTURE_HANDLE_INVALID;
+    view->flat_normal_texture = RHI_TEXTURE_HANDLE_INVALID;
     view->sampler = RHI_SAMPLER_HANDLE_INVALID;
     for (uint32_t index = U32_ZERO; index < FPS_GPU_MESH_COUNT; index += U32_ONE) {
         view->albedos[index] = RHI_TEXTURE_HANDLE_INVALID;
@@ -47,6 +48,8 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->quad_mesh.indices = RHI_BUFFER_HANDLE_INVALID;
     view->tracer_vb = RHI_BUFFER_HANDLE_INVALID;
     view->tracer_ib = RHI_BUFFER_HANDLE_INVALID;
+    view->decal_vb = RHI_BUFFER_HANDLE_INVALID;
+    view->decal_ib = RHI_BUFFER_HANDLE_INVALID;
     for (uint32_t j = U32_ZERO; j < SKINNED_MESH_MAX_JOINTS; j += U32_ONE) {
         view->arms_palette[j] = mat4_identity();
         for (uint32_t index = U32_ZERO; index < FPS_MONSTER_MAX_COUNT; index += U32_ONE) { view->monster_palettes[index][j] = mat4_identity(); }
@@ -171,6 +174,7 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
         if (rhi_texture_handle_is_valid(view->albedos[index])) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->albedos[index])); }
     }
     if (rhi_texture_handle_is_valid(view->flash_albedo)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->flash_albedo)); }
+    if (rhi_texture_handle_is_valid(view->flat_normal_texture)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->flat_normal_texture)); }
     for (uint32_t index = U32_ZERO; index < DECAL_PASS_MATERIAL_COUNT; index += U32_ONE) {
         if (rhi_texture_handle_is_valid(view->decal_albedos[index])) {
             engine_result_ignore(rhi_device_destroy_texture(view->device, view->decal_albedos[index]));
@@ -185,6 +189,8 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
     engine_result_ignore(mesh_gpu_release(view->device, &view->quad_mesh));
     if (rhi_buffer_handle_is_valid(view->tracer_vb)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->tracer_vb)); }
     if (rhi_buffer_handle_is_valid(view->tracer_ib)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->tracer_ib)); }
+    if (rhi_buffer_handle_is_valid(view->decal_vb)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->decal_vb)); }
+    if (rhi_buffer_handle_is_valid(view->decal_ib)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->decal_ib)); }
     if (rhi_pipeline_handle_is_valid(view->pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->decal_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->decal_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->effect_pipeline)); }

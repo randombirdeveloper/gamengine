@@ -3,9 +3,11 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "assets/mesh_3d_defs.h"
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "math/mat4.h"
+#include "math/vec2.h"
 #include "math/vec3.h"
 #include "renderer/passes_3d/decal_pass_defs.h"
 #include "renderer/rhi/rhi_cmd_list.h"
@@ -24,6 +26,9 @@ typedef struct DecalPassInstance {
     uint32_t receiver_id;
     uint32_t receiver_generation;
     uint32_t session_id;
+    Vec3 world_vertices[DECAL_PASS_MAX_POLY_VERTS];
+    Vec2 uvs[DECAL_PASS_MAX_POLY_VERTS];
+    uint32_t vertex_count;
 } DecalPassInstance;
 
 typedef struct DecalPassContext {
@@ -39,6 +44,11 @@ typedef struct DecalPassContext {
     Mat4 view_projection;
     uint32_t index_count;
     float normal_offset;
+    Vertex3D *staging_vertices;
+    size_t staging_vertex_capacity;
+    uint32_t *staging_indices;
+    size_t staging_index_capacity;
+    RhiTextureHandle default_normal;
 } DecalPassContext;
 
 ENGINE_NODISCARD EngineResult decal_pass_record(

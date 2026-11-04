@@ -30,3 +30,4 @@ Date: 5 November 2026. Implementation milestone Q08 (D13 / R11).
 ## Q08 result
 
 Q08 code, tests, and verification gates pass. Real 2D quad geometry, bounded tracer ribbon batching (1 draw call per batch), alpha/additive pipeline separation, shader texture alpha cutout, and animated muzzle socket tracking are fully verified. Proceed to Q09.
+

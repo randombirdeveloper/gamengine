@@ -46,15 +46,29 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
                 &view->impact_pool, view->decal_instances, FPS_DECAL_DEFAULT_CAPACITY, &decal_count);
             if (status == ENGINE_RESULT_OK) {
                 DecalPassContext decal_ctx = {
-                    view->device, &view->commands, view->decal_pipeline,
-                    view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
-                    view->albedos[FPS_GPU_CUBE_SLOT],
-                    {view->decal_albedos[FPS_GPU_SLOT_0], view->decal_albedos[FPS_GPU_SLOT_1],
-                     view->decal_albedos[FPS_GPU_SLOT_2], view->decal_albedos[FPS_GPU_SLOT_3]},
-                    {view->decal_normals[FPS_GPU_SLOT_0], view->decal_normals[FPS_GPU_SLOT_1],
-                     view->decal_normals[FPS_GPU_SLOT_2], view->decal_normals[FPS_GPU_SLOT_3]},
-                    view->sampler, view->view_projection,
-                    view->meshes[FPS_GPU_CUBE_SLOT].index_count, view->impact_pool.normal_offset
+                    .device = view->device,
+                    .commands = &view->commands,
+                    .pipeline = view->decal_pipeline,
+                    .vertex_buffer = view->decal_vb,
+                    .index_buffer = view->decal_ib,
+                    .albedo = view->albedos[FPS_GPU_CUBE_SLOT],
+                    .material_albedos = {
+                        view->decal_albedos[FPS_GPU_SLOT_0], view->decal_albedos[FPS_GPU_SLOT_1],
+                        view->decal_albedos[FPS_GPU_SLOT_2], view->decal_albedos[FPS_GPU_SLOT_3]
+                    },
+                    .material_normals = {
+                        view->decal_normals[FPS_GPU_SLOT_0], view->decal_normals[FPS_GPU_SLOT_1],
+                        view->decal_normals[FPS_GPU_SLOT_2], view->decal_normals[FPS_GPU_SLOT_3]
+                    },
+                    .sampler = view->sampler,
+                    .view_projection = view->view_projection,
+                    .index_count = DECAL_PASS_MAX_POLY_INDICES,
+                    .normal_offset = view->impact_pool.normal_offset,
+                    .staging_vertices = view->decal_staging_vertices,
+                    .staging_vertex_capacity = (size_t)FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_VERTS,
+                    .staging_indices = view->decal_staging_indices,
+                    .staging_index_capacity = (size_t)FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_INDICES,
+                    .default_normal = view->flat_normal_texture
                 };
                 status = decal_pass_record(&decal_ctx, view->decal_instances, decal_count);
             }
