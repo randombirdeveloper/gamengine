@@ -1,0 +1,125 @@
+{
+  "blender": "2.79 (sub 0)",
+  "bone_names": [
+    "Root",
+    "shoulder.l",
+    "shoulder.r",
+    "elbow.l",
+    "elbow.r",
+    "hand_IK.l",
+    "hand_IK.r",
+    "Camera",
+    "upperarm.l",
+    "upperarm.r",
+    "forearm_IK.l",
+    "forearm_IK.r",
+    "hand.l",
+    "forearm.l",
+    "hand.r",
+    "forearm.r",
+    "thumb01.l",
+    "index01.l",
+    "middle01.l",
+    "ring01.l",
+    "pinky01.l",
+    "forearm_twist.l",
+    "thumb01.r",
+    "index01.r",
+    "middle01.r",
+    "ring01.r",
+    "pinky01.r",
+    "weapon",
+    "forearm_twist.r",
+    "thumb02.l",
+    "index02.l",
+    "middle02.l",
+    "ring02.l",
+    "pinky02.l",
+    "thumb02.r",
+    "index02.r",
+    "middle02.r",
+    "ring02.r",
+    "pinky02.r",
+    "thumb03.l",
+    "index03.l",
+    "middle03.l",
+    "ring03.l",
+    "pinky03.l",
+    "thumb03.r",
+    "index03.r",
+    "middle03.r",
+    "ring03.r",
+    "pinky03.r"
+  ],
+  "clip_profiles": {
+    "fps_arms_equip.json": "6b1e7199c7082836722830cf067dc8ba100e4ebcfffed619a86f198afbc3f570",
+    "fps_arms_fire.json": "3fc61d49468de94292a7abe02eb80030271f51464e6e85a701440c60917c6a32",
+    "fps_arms_grasp.json": "b241957fd8423b5b442de121d48cc214ee5d0a9f60a4766a582878efa046d086",
+    "fps_arms_idle.json": "0bf9eaec668709344ec9a76d1f15bef130c41fa08d20f3afd1c272ab0d2b2a50",
+    "fps_arms_knife.json": "f9d66b586f8a7a6fbe1e32838174504269453a28b76fd7ef9bc7103e5b33c97a",
+    "fps_arms_reach.json": "e369fb39b9ba869e1a7908b7987d0c417b3f1c0e97028004ad656ae6185b8da7",
+    "fps_arms_reload.json": "365aad8344e3b7c4d146d96aafa19ecb398ce184c5fe284a55d709540a35026f"
+  },
+  "clips": [
+    {
+      "joints": 49,
+      "markers": 0,
+      "name": "fps_arms_idle",
+      "samples": 61
+    },
+    {
+      "joints": 49,
+      "markers": 1,
+      "name": "fps_arms_fire",
+      "samples": 7
+    },
+    {
+      "joints": 49,
+      "markers": 1,
+      "name": "fps_arms_equip",
+      "samples": 16
+    },
+    {
+      "joints": 49,
+      "markers": 1,
+      "name": "fps_arms_knife",
+      "samples": 13
+    },
+    {
+      "joints": 49,
+      "markers": 3,
+      "name": "fps_arms_reload",
+      "samples": 46
+    },
+    {
+      "joints": 49,
+      "markers": 0,
+      "name": "fps_arms_reach",
+      "samples": 13
+    },
+    {
+      "joints": 49,
+      "markers": 1,
+      "name": "fps_arms_grasp",
+      "samples": 16
+    }
+  ],
+  "joints": 49,
+  "mesh": {
+    "bounds": [
+      -1.4416921138763428,
+      -1.590298056602478,
+      -0.21189388632774353,
+      1.4416921138763428,
+      -0.0788189172744751,
+      0.6964023113250732
+    ],
+    "indices": 17328,
+    "vertices": 3438
+  },
+  "name": "fps_arms",
+  "profile_sha256": "e6df4b3385d4f66fed058d0eed1cfe1c0467aae319aa0420e0aeb243f7c5190f",
+  "rig": "Arm_rig",
+  "source_name": "FPS_pack_free.blend",
+  "source_sha256": "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db"
+}

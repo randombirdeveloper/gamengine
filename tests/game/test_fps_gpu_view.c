@@ -1,4 +1,7 @@
 #include "game/test_fps_gpu_view.h"
+#include <stddef.h>
+#include "assets/loader_skinned_mesh_defs.h"
+#include "game/test_fps_skeletal_assets_defs.h"
 #include "fixtures/fixture_fps_game.h"
 #include "fixtures/fixture_memory.h"
 #include "framework/test_assertions.h"
@@ -65,9 +68,26 @@ static void test_gpu_oom(TestCaseContext *context)
     fixture_memory_run_oom_sweep(context, gpu_view_oom, NULL, TEST_GPU_FIXTURE_OOM_LIMIT);
 }
 
+static void test_skin_guard(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    uint8_t *bytes = NULL;
+    size_t size = SIZE_ZERO;
+    StringView uri = string_view_from_cstr(TEST_FPS_SKELETAL_ARMS_SMESH);
+    TEST_CHECK_OK(context, vfs_context_read_entire_file(&fixture.vfs, uri, context->allocator, &bytes, &size));
+    bytes[LOADER_SKINNED_MESH_HEADER_SIZE + offsetof(SkinnedVertex, joint_indices)] = (uint8_t)SKINNED_MESH_MAX_JOINTS;
+    TEST_CHECK_OK(context, vfs_context_write_atomic(&fixture.vfs, uri, byte_span_from_parts(bytes, size)));
+    TEST_CHECK_OK(context, allocator_free(context->allocator, bytes, size));
+    FpsGpuView *view = NULL;
+    TEST_CHECK_RESULT(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+    TEST_CHECK_TRUE(context, view == NULL);
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
 void test_fps_gpu_view_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_GPU_VIEW_CASE, test_gpu_render}, {TEST_GPU_VIEW_OOM, test_gpu_oom}};
+    static const TestCaseDesc cases[] = {{TEST_GPU_VIEW_CASE, test_gpu_render}, {TEST_GPU_VIEW_OOM, test_gpu_oom},
+        {TEST_GPU_VIEW_SKIN_GUARD, test_skin_guard}};
     TestSuiteDesc suite = {TEST_GPU_VIEW_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

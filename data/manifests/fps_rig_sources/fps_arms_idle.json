@@ -1,0 +1,28 @@
+{
+  "name": "fps_arms_idle",
+  "duration": 2,
+  "frames": [
+    {
+      "time": 0
+    },
+    {
+      "time": 1,
+      "grip_offsets": {
+        "hand_IK.l": [
+          0,
+          0,
+          0.02
+        ],
+        "hand_IK.r": [
+          0,
+          0,
+          0.02
+        ]
+      }
+    },
+    {
+      "time": 2
+    }
+  ],
+  "markers": []
+}

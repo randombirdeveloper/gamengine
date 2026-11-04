@@ -1,26 +1,61 @@
 {
-  "license": "CC-BY-4.0 / Game Engine Asset Pipeline",
-  "sources": {
-    "fps_arms.obj": "e8f60c8fdc0a47dc909c8588647d27bc5ce8c5fba18ef1c6c529bbc4760eb71e",
-    "monster_zombie.obj": "b8a39f00ad4e73b16593df8615559085ae216ad7a78230cc674fe0b8da9b649d"
-  },
   "cooked": {
-    "fps_arms.skel": "be479c0c553ccd659a25c7fa118f1f22dbf7bdcefa90adc836ffa3a98e311ac0",
-    "fps_arms.smesh": "6cebe939cdf1a85dad749bfe6ddaf00ead275540fd018a2f8730241fc5740180",
-    "fps_zombie.skel": "6eacb7e78b5e6f7ac516da96f9a95af17e7ad7b91c531e8b205fae5334f72fbe",
-    "fps_zombie.smesh": "74f1b8f224bd53226a1159505e9eb72a809f42c73e69fa19f896b994bedf7b3a",
-    "fps_arms_equip.sclip": "2e7f09b6e5c2530dca152e00ccff3cf344b08ea08c70096aa0428357ece684b1",
-    "fps_arms_fire.sclip": "40701df724227b0c33e83965b3808a5397c228d3f8e962f3ca113dce39851304",
-    "fps_arms_grasp.sclip": "fc5d51d02f0b7060b805a71489d36543adeac5842163ad8ff0299c1fdabf075e",
-    "fps_arms_idle.sclip": "bf3af3ac5248b3c5f3c0b2513fade6ed4307ee00bb3241ea1e43cc586a9619cd",
-    "fps_arms_knife.sclip": "58b70abc5945144339cfb952d0ad7ced64657ad5292c97b553d7396ca85a0ab8",
-    "fps_arms_reach.sclip": "6cd71b72b7e6aeab3e6a74f8af1f25f5c52a467fc7968beee0bfe9242b4f0d2f",
-    "fps_arms_reload.sclip": "bcdf7e59830816981109ef4fdee75b00197f0308997a29ef37376595c0ab69da",
-    "fps_zombie_attack.sclip": "c7fad3210c59889bcaad448b8b59026e2d824e65347e7366499cf3aa223b3bb4",
-    "fps_zombie_chase.sclip": "9f62d2c2ddfa4af294817aa8af41ded12acf3141159b74bede7e1f8f6e1b4bfc",
-    "fps_zombie_death.sclip": "c30f9de3f4d98de67930b430562415de662f183f64303c26b55ed291ab8e3d1f",
-    "fps_zombie_hit.sclip": "bff60ffbef69bcac6af9d2ce7ce225be989c28d64978a40b8f5bbb905373ada5",
-    "fps_zombie_idle.sclip": "4ad3f2105e910a68fa6bd57b6a9a3dc86a61e56b211b73e642fb900d6313a73f",
-    "fps_zombie_walk.sclip": "35e955c6ea1c185d4b4fe3faf7b5e7e79cce08b9119014970cc0df3b70a8f89b"
+    "fps_arms.skel": "9486932bebd85af97b352edbc1df27d661ad374e59d9c3c6517f75dcdb9de87d",
+    "fps_arms.smesh": "ca99022b94c23eca8ac78f02d8c3907d266773e2ae7d4f0a381f94a67d054555",
+    "fps_arms_equip.sclip": "61e43dceea7da6a39578760a2968b271375c2cc41bf41529d0a9d5f831557d72",
+    "fps_arms_fire.sclip": "2fb24cd61f8d3c6ed7ca8f85ea4d11b75b9d182bdfd264a3001cc989b1a00ea1",
+    "fps_arms_grasp.sclip": "7aa0dddff5a12b3acb83b5eb4f2f8e90c1c4fa105c3bc3f55fd7e71d631786eb",
+    "fps_arms_idle.sclip": "5768f6c8e8e24e56d824f2f93201a2ed0f82c496326f399a48d2eba784ec0b7c",
+    "fps_arms_knife.sclip": "b6e8986eb95f78812bfc0f117b855bfb12e2adbf81ca854c4af08a9c018cd46d",
+    "fps_arms_reach.sclip": "1ec7e45200391f02efbbb0aea0a3f45710dabfbdc50f85d3d8dad8ca2f8ae799",
+    "fps_arms_reload.sclip": "011f0194f98f2a400833757ae3820fdf86a807ef11fc0e999df9c7f1940c3234",
+    "fps_zombie.skel": "889928e116a77895f9e9dedff4336bb5b3ebf9815d7c8bd92359021b02ccbfe1",
+    "fps_zombie.smesh": "d090d744d3e794703683b9a5721be714dd7f94f26e8706e4180c7bb3fee79959",
+    "fps_zombie_attack.sclip": "65df7a80dadbbd8eea019cd9a4acf946dbe91b49a82a957ab97d4c3b23814698",
+    "fps_zombie_chase.sclip": "e10eda7730f1b66fc04c3d0a778377b02619e7036d0a0272536385a61ced333e",
+    "fps_zombie_death.sclip": "69c4f0637d1b5a33b6d677ac7d8d063185c5969b594dd259b256042b8093c74b",
+    "fps_zombie_hit.sclip": "a588c5e2aadc979ac4b3058a24256126b20f8dbbee255983d9a28e3db7ad4d2c",
+    "fps_zombie_idle.sclip": "4cd2d3674c1bb7efebf261099462651a82e1a8ac2becf06ba7ee3555e97ad5c5",
+    "fps_zombie_walk.sclip": "332f61dd5291805301059c10399e96504b2d9594dcd85b812b9e70a175ad1751"
+  },
+  "pipeline": "source rigs and authored clip profiles",
+  "sources": {
+    "arms": {
+      "clip_profiles": {
+        "fps_arms_equip.json": "6b1e7199c7082836722830cf067dc8ba100e4ebcfffed619a86f198afbc3f570",
+        "fps_arms_fire.json": "3fc61d49468de94292a7abe02eb80030271f51464e6e85a701440c60917c6a32",
+        "fps_arms_grasp.json": "b241957fd8423b5b442de121d48cc214ee5d0a9f60a4766a582878efa046d086",
+        "fps_arms_idle.json": "0bf9eaec668709344ec9a76d1f15bef130c41fa08d20f3afd1c272ab0d2b2a50",
+        "fps_arms_knife.json": "f9d66b586f8a7a6fbe1e32838174504269453a28b76fd7ef9bc7103e5b33c97a",
+        "fps_arms_reach.json": "e369fb39b9ba869e1a7908b7987d0c417b3f1c0e97028004ad656ae6185b8da7",
+        "fps_arms_reload.json": "365aad8344e3b7c4d146d96aafa19ecb398ce184c5fe284a55d709540a35026f"
+      },
+      "joints": 49,
+      "name": "FPS_pack_free.blend",
+      "profile_sha256": "e6df4b3385d4f66fed058d0eed1cfe1c0467aae319aa0420e0aeb243f7c5190f",
+      "sha256": "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db"
+    },
+    "npc": {
+      "clip_profiles": {
+        "fps_zombie_attack.json": "3be500c1baa3079ec6174924ba1a6e0762f37ae7c57959194d61b49b25574902",
+        "fps_zombie_chase.json": "858a866c198c66f55995b8488b612327b97da3473cc697547ae666f18cede407",
+        "fps_zombie_death.json": "1daea57565670b65c4821376310f6978a8ac9b48ad3e5855b88d90c07227c788",
+        "fps_zombie_hit.json": "a5dc35711b4fd56f8743303fe48bf5a3abe02f0f19b88c6f6c510216584b76c1",
+        "fps_zombie_idle.json": "2e2dc959d55ec382b31f0a836937f076d6b687f53182522b890c54303095620e",
+        "fps_zombie_walk.json": "ce6f03841ac35fe42bf35b8cc6f146637bf9650856c9483cd0b1d5485077f242"
+      },
+      "joints": 18,
+      "name": "hospital.blend",
+      "profile_sha256": "0a4996e1235bfc8909bbd460133e99fe1604176dd176214e3e6927eb2e27aae8",
+      "sha256": "ee58609f29872d39c41d1f062b49c86036be3fcd7452e6caeecf1f1deb5a46f2"
+    }
+  },
+  "tools": {
+    "blender.exe": "c6c7f106a5cb7685bea6fc37837a607a9d345971352bb6f903d708150c95cb92",
+    "cook_fps_skeletal.py": "88329964fcbffe8eb96831f90300855f11df15b375468756201c06ddd14157cb",
+    "export_fps_source_rig.py": "241bfa43a047574ce0bfe7d229da4ca1bbe4aeee4576b605f246a1813276d49a",
+    "fps_skeletal_format.py": "3fe09ce2acd1a2f09bef1cc065e12be46cc74cf89127c623cf22ab7e44dd43db",
+    "fps_source_rig_clips.py": "6093ce6620840bc4a3a818050dcce3480b34aa5db481d7a3fb732c8833d5c6c7",
+    "fps_source_rig_mesh.py": "3d2dacb972305bcbac6b7255784cbe7a4387743e7130c1a233a1ac8df0690741"
   }
 }

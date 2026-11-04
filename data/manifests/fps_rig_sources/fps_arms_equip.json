@@ -1,0 +1,31 @@
+{
+  "name": "fps_arms_equip",
+  "duration": 0.5,
+  "frames": [
+    {
+      "time": 0,
+      "grip_offsets": {
+        "hand_IK.l": [
+          0,
+          0.1,
+          -0.8
+        ],
+        "hand_IK.r": [
+          0,
+          0.1,
+          -0.8
+        ]
+      }
+    },
+    {
+      "time": 0.5
+    }
+  ],
+  "markers": [
+    {
+      "name": "weapon_ready",
+      "event": 2,
+      "time": 0.45
+    }
+  ]
+}

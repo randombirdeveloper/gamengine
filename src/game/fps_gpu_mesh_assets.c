@@ -2,10 +2,36 @@
 #include "assets/asset_registry.h"
 #include "assets/loader_mesh_3d.h"
 #include "assets/loader_skinned_mesh.h"
+#include "assets/loader_skeleton.h"
 #include "assets/loader_texture.h"
 #include "core/core_defs.h"
 #include "game/fps_gpu_mesh_assets_defs.h"
 #include "game/fps_view_mesh.h"
+#include "game/fps_animation_presentation_defs.h"
+
+static EngineResult validate_skin(AssetRegistry *registry, const AssetSkinnedMesh *mesh, uint32_t slot)
+{
+    static const char *const keys[] = FPS_ANIMATION_SKELETON_KEYS;
+    AssetHandle handle = ASSET_HANDLE_INVALID;
+    EngineResult status = asset_registry_acquire_by_name(registry, string_view_from_cstr(keys[slot]), &handle);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    void *data = NULL;
+    status = asset_registry_get_data(registry, handle, &data);
+    const AssetSkeleton *skeleton = data;
+    if (status == ENGINE_RESULT_OK && (skeleton == NULL || skeleton->joint_count > SKINNED_MESH_MAX_JOINTS)) {
+        status = ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+    }
+    for (uint32_t vertex = U32_ZERO; status == ENGINE_RESULT_OK && vertex < mesh->vertex_count; vertex += U32_ONE) {
+        for (uint32_t influence = U32_ZERO; influence < SKINNED_MESH_MAX_INFLUENCES; influence += U32_ONE) {
+            if (mesh->vertices[vertex].joint_indices[influence] >= skeleton->joint_count) {
+                status = ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT;
+                break;
+            }
+        }
+    }
+    EngineResult released = asset_registry_release(registry, handle);
+    return status == ENGINE_RESULT_OK ? released : status;
+}
 
 static EngineResult upload_asset(FpsGpuView *view, AssetRegistry *registry, const char *key, uint32_t slot)
 {
@@ -28,6 +54,7 @@ static EngineResult upload_skinned_asset(FpsGpuView *view, AssetRegistry *regist
     void *data = NULL;
     status = asset_registry_get_data(registry, handle, &data);
     if (status == ENGINE_RESULT_OK && data == NULL) { status = ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+    if (status == ENGINE_RESULT_OK) { status = validate_skin(registry, data, slot); }
     if (status == ENGINE_RESULT_OK) { status = skinned_mesh_gpu_upload(view->device, data, &view->skinned_meshes[slot]); }
     EngineResult release_status = asset_registry_release(registry, handle);
     return status == ENGINE_RESULT_OK ? release_status : status;
@@ -74,6 +101,8 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
     if (status == ENGINE_RESULT_OK) { status = loader_texture_create_vtable(&loader); }
     if (status == ENGINE_RESULT_OK) { status = asset_registry_register_loader(&registry, &loader); }
     if (status == ENGINE_RESULT_OK) { status = loader_skinned_mesh_create_vtable(&loader); }
+    if (status == ENGINE_RESULT_OK) { status = asset_registry_register_loader(&registry, &loader); }
+    if (status == ENGINE_RESULT_OK) { status = loader_skeleton_create_vtable(&loader); }
     if (status == ENGINE_RESULT_OK) { status = asset_registry_register_loader(&registry, &loader); }
     static const char *const albedo_keys[] = FPS_GPU_ALBEDO_KEYS;
     for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < count; index += INDEX_STEP) {

@@ -21,3 +21,5 @@ Fps2/
 FpsShooter/
 data/user/
 MyAwesomeGame/
+
+__pycache__/

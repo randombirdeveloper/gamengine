@@ -1,0 +1,28 @@
+{
+  "name": "fps_zombie_hit",
+  "duration": 0.3,
+  "frames": [
+    {
+      "time": 0
+    },
+    {
+      "time": 0.1,
+      "rotations": {
+        "Bone.001": [
+          -0.25,
+          0,
+          0
+        ],
+        "Bone.002": [
+          0.2,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 0.3
+    }
+  ],
+  "markers": []
+}

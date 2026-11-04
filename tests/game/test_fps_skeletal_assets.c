@@ -4,6 +4,7 @@
 #include "assets/loader_skeletal_clip.h"
 #include "assets/loader_skeleton.h"
 #include "assets/loader_skinned_mesh.h"
+#include "animation/skeleton_pose.h"
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "game/test_fps_skeletal_assets_defs.h"
@@ -92,6 +93,24 @@ static void test_zombie_skinned_mesh(TestCaseContext *ctx)
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 
+static void validate_source_bind(TestCaseContext *ctx, const AssetSkeleton *skeleton)
+{
+    SkeletonPose *pose = NULL;
+    TEST_CHECK_OK(ctx, skeleton_pose_create(ctx->allocator, skeleton->joint_count, &pose));
+    TEST_CHECK_OK(ctx, skeleton_pose_reset_to_bind(pose, skeleton));
+    Mat4 identity = mat4_identity();
+    bool nonidentity_bind = false;
+    for (uint32_t joint = U32_ZERO; joint < skeleton->joint_count; joint += U32_ONE) {
+        for (size_t index = INDEX_FIRST; index < MAT4_SIZE; index += INDEX_STEP) {
+            TEST_CHECK_FLOAT_NEAR(ctx, pose->palette_matrices[joint].m[index], identity.m[index], MATH_EPSILON_F32);
+            if (fabsf(skeleton->joints[joint].inverse_bind_matrix.m[index] - identity.m[index]) > MATH_EPSILON_F32) {
+                nonidentity_bind = true;
+            }
+        }
+    }
+    TEST_CHECK_TRUE(ctx, nonidentity_bind);
+    TEST_CHECK_OK(ctx, skeleton_pose_destroy(pose));
+}
 static void test_skeletons(TestCaseContext *ctx)
 {
     TrackingAllocator tracker = {0};
@@ -107,7 +126,8 @@ static void test_skeletons(TestCaseContext *ctx)
     void *arms_skel_data = NULL;
     TEST_CHECK_OK(ctx, loader_skeleton_load(tracked, arms_bytes, arms_count, &arms_skel_data));
     AssetSkeleton *arms_skel = (AssetSkeleton *)arms_skel_data;
-    TEST_CHECK_TRUE(ctx, arms_skel->joint_count >= TEST_FPS_SKELETAL_MIN_JOINTS);
+    TEST_CHECK_U32_EQ(ctx, arms_skel->joint_count, TEST_FPS_SKELETAL_SOURCE_ARMS_JOINTS);
+    validate_source_bind(ctx, arms_skel);
     TEST_CHECK_TRUE(ctx, arms_skel->socket_count >= TEST_FPS_SKELETAL_ARMS_SOCKETS);
     TEST_CHECK_OK(ctx, loader_skeleton_unload(tracked, arms_skel_data));
     TEST_CHECK_OK(ctx, allocator_free(tracked, arms_bytes, arms_count));
@@ -119,7 +139,8 @@ static void test_skeletons(TestCaseContext *ctx)
     void *zombie_skel_data = NULL;
     TEST_CHECK_OK(ctx, loader_skeleton_load(tracked, zombie_bytes, zombie_count, &zombie_skel_data));
     AssetSkeleton *zombie_skel = (AssetSkeleton *)zombie_skel_data;
-    TEST_CHECK_TRUE(ctx, zombie_skel->joint_count >= TEST_FPS_SKELETAL_MIN_JOINTS);
+    TEST_CHECK_U32_EQ(ctx, zombie_skel->joint_count, TEST_FPS_SKELETAL_SOURCE_NPC_JOINTS);
+    validate_source_bind(ctx, zombie_skel);
     TEST_CHECK_TRUE(ctx, zombie_skel->socket_count >= TEST_FPS_SKELETAL_ZOMBIE_SOCKETS);
     TEST_CHECK_OK(ctx, loader_skeleton_unload(tracked, zombie_skel_data));
     TEST_CHECK_OK(ctx, allocator_free(tracked, zombie_bytes, zombie_count));

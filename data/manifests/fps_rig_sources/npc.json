@@ -1,0 +1,142 @@
+{
+  "name": "fps_zombie",
+  "rig": "Armature.004",
+  "meshes": [
+    "Zombie_Policeman_body",
+    "Zombie_Policeman_head",
+    "ZombiePolicemanEye"
+  ],
+  "basis": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      -1,
+      0
+    ]
+  ],
+  "normalize": true,
+  "reset_pose": true,
+  "source_frame": 0,
+  "sample_hz": 30,
+  "atlas_tiles": 3,
+  "atlas_tile_size": 128,
+  "sockets": [
+    {
+      "name": "head_socket",
+      "bone": "Bone.003"
+    }
+  ],
+  "clips": [
+    "fps_zombie_idle.json",
+    "fps_zombie_walk.json",
+    "fps_zombie_chase.json",
+    "fps_zombie_attack.json",
+    "fps_zombie_hit.json",
+    "fps_zombie_death.json"
+  ],
+  "weight_retarget": {
+    "root_ground": "Bone",
+    "root_hips": "Bone",
+    "spine_lower": "Bone.001",
+    "spine_upper": "Bone.002",
+    "head_neck_lower": "Bone.002",
+    "head_neck_upper": "Bone.003",
+    "head_hat": "Bone.003",
+    "head_jaw": "Bone.003",
+    "head_tongue_1": "Bone.003",
+    "head_tongue_2": "Bone.003",
+    "head_lip_lower_right": "Bone.003",
+    "head_lip_lower_left": "Bone.003",
+    "head_lip_lower_middle": "Bone.003",
+    "head_eyeball_left": "Bone.003",
+    "head_eyeball_right": "Bone.003",
+    "head_cheek2_left": "Bone.003",
+    "head_nostril_right": "Bone.003",
+    "head_nostril_left": "Bone.003",
+    "head_cheek2_right": "Bone.003",
+    "head_mouth_corner_right": "Bone.003",
+    "head_lip_upper_right": "Bone.003",
+    "head_lip_upper_middle": "Bone.003",
+    "head_lip_upper_left": "Bone.003",
+    "head_mouth_corner_left": "Bone.003",
+    "head_eyebrow1_left": "Bone.003",
+    "head_eyebrow2_left": "Bone.003",
+    "head_eyebrow3_left": "Bone.003",
+    "head_eyebrow1_right": "Bone.003",
+    "head_eyebrow2_right": "Bone.003",
+    "head_eyebrow3_right": "Bone.003",
+    "head_eyelid_upper_right": "Bone.003",
+    "head_eyelid_upper_left": "Bone.003",
+    "head_cheek1_left": "Bone.003",
+    "head_cheek1_right": "Bone.003",
+    "head_eyelid_lower_left": "Bone.003",
+    "head_eyelid_lower_right": "Bone.003",
+    "arm_shoulder_1_left": "Bone.004",
+    "arm_shoulder_2_left": "Bone.005",
+    "arm_elbow_left": "Bone.006",
+    "arm_wrist_left": "Bone.006",
+    "arm_finger_1a_left": "Bone.006",
+    "arm_finger_1b_left": "Bone.006",
+    "arm_finger_1c_left": "Bone.006",
+    "arm_finger_2a_left": "Bone.006",
+    "arm_finger_2b_left": "Bone.006",
+    "arm_finger_2c_left": "Bone.006",
+    "arm_finger_3a_left": "Bone.006",
+    "arm_finger_3b_left": "Bone.006",
+    "arm_finger_3c_left": "Bone.006",
+    "arm_finger_4a_left": "Bone.006",
+    "arm_finger_4b_left": "Bone.006",
+    "arm_finger_4c_left": "Bone.006",
+    "arm_finger_5a_left": "Bone.006",
+    "arm_finger_5b_left": "Bone.006",
+    "arm_finger_5c_left": "Bone.006",
+    "arm_shoulder_1_right": "Bone.007",
+    "arm_shoulder_2_right": "Bone.008",
+    "arm_elbow_right": "Bone.009",
+    "arm_wrist_right": "Bone.009",
+    "arm_finger_1a_right": "Bone.009",
+    "arm_finger_1b_right": "Bone.009",
+    "arm_finger_1c_right": "Bone.009",
+    "arm_finger_2a_right": "Bone.009",
+    "arm_finger_2b_right": "Bone.009",
+    "arm_finger_2c_right": "Bone.009",
+    "arm_finger_3a_right": "Bone.009",
+    "arm_finger_3b_right": "Bone.009",
+    "arm_finger_3c_right": "Bone.009",
+    "arm_finger_4a_right": "Bone.009",
+    "arm_finger_4b_right": "Bone.009",
+    "arm_finger_4c_right": "Bone.009",
+    "arm_finger_5a_right": "Bone.009",
+    "arm_finger_5b_right": "Bone.009",
+    "arm_finger_5c_right": "Bone.009",
+    "leg_thigh_left": "Bone.011",
+    "leg_knee_left": "Bone.015",
+    "leg_ankle_left": "Bone.016",
+    "leg_toes_left": "Bone.016",
+    "leg_thigh_right": "Bone.013",
+    "leg_knee_right": "Bone.014",
+    "leg_ankle_right": "Bone.017",
+    "leg_toes_right": "Bone.017"
+  },
+  "base_directions": {
+    "Bone.005": [
+      0.1,
+      -0.25,
+      -1.0
+    ],
+    "Bone.008": [
+      -0.1,
+      -0.25,
+      -1.0
+    ]
+  }
+}

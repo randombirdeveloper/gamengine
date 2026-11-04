@@ -1,0 +1,20 @@
+{
+  "name": "fps_arms_reach",
+  "duration": 0.4,
+  "frames": [
+    {
+      "time": 0
+    },
+    {
+      "time": 0.4,
+      "grip_offsets": {
+        "hand_IK.l": [
+          0.2,
+          -0.8,
+          0.1
+        ]
+      }
+    }
+  ],
+  "markers": []
+}

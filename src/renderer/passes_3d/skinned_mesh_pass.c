@@ -1,4 +1,5 @@
 #include "renderer/passes_3d/skinned_mesh_pass.h"
+_Static_assert(sizeof(FpsGpuSkinnedUniforms) <= RHI_MAX_PUSH_UNIFORM_BYTES, SKINNED_MESH_UNIFORM_CAPACITY_ERROR);
 #include <string.h>
 #include "core/core_defs.h"
 #include "math/math_defs.h"

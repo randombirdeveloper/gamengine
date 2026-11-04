@@ -13,6 +13,7 @@
 #define TEST_GPU_VIEW_SUITE "fps_gpu_view"
 #define TEST_GPU_VIEW_CASE "render_mesh_hud_and_minimized"
 #define TEST_GPU_VIEW_OOM "initialization_failure_rollback"
+#define TEST_GPU_VIEW_SKIN_GUARD "reject_mesh_joint_outside_bound_source_skeleton"
 #define TEST_GPU_ASSETS_SUITE "fps_gpu_assets"
 #define TEST_GPU_ASSETS_CASE "transactional_resize"
 #define TEST_GPU_DRAW_SUITE "fps_gpu_draw"

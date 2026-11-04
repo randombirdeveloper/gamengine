@@ -3,5 +3,5 @@
 #define TEST_ANIMATION_PRESENTATION_SUITE "fps_animation_presentation"
 #define TEST_ANIMATION_PRESENTATION_CASE "independent_sample_times_and_replay_without_markers"
 #define TEST_ANIMATION_PRESENTATION_OOM "production_animation_acquire_oom_rollback"
-#define TEST_ANIMATION_PRESENTATION_OOM_LIMIT 512U
+#define TEST_ANIMATION_PRESENTATION_OOM_LIMIT 2048U
 #endif

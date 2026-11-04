@@ -15,7 +15,7 @@ layout(set = 1, binding = 0) uniform ObjectData {
     mat4 view_projection;
     mat4 model;
     vec4 tint;
-    mat4 bone_palette[32];
+    mat4 bone_palette[64];
 } object_data;
 
 void main()

@@ -1,0 +1,87 @@
+{
+  "blender": "2.79 (sub 0)",
+  "bone_names": [
+    "Bone",
+    "Bone.010",
+    "Bone.012",
+    "Bone.001",
+    "Bone.011",
+    "Bone.013",
+    "Bone.002",
+    "Bone.004",
+    "Bone.007",
+    "Bone.015",
+    "Bone.014",
+    "Bone.003",
+    "Bone.005",
+    "Bone.008",
+    "Bone.016",
+    "Bone.017",
+    "Bone.006",
+    "Bone.009"
+  ],
+  "clip_profiles": {
+    "fps_zombie_attack.json": "3be500c1baa3079ec6174924ba1a6e0762f37ae7c57959194d61b49b25574902",
+    "fps_zombie_chase.json": "858a866c198c66f55995b8488b612327b97da3473cc697547ae666f18cede407",
+    "fps_zombie_death.json": "1daea57565670b65c4821376310f6978a8ac9b48ad3e5855b88d90c07227c788",
+    "fps_zombie_hit.json": "a5dc35711b4fd56f8743303fe48bf5a3abe02f0f19b88c6f6c510216584b76c1",
+    "fps_zombie_idle.json": "2e2dc959d55ec382b31f0a836937f076d6b687f53182522b890c54303095620e",
+    "fps_zombie_walk.json": "ce6f03841ac35fe42bf35b8cc6f146637bf9650856c9483cd0b1d5485077f242"
+  },
+  "clips": [
+    {
+      "joints": 18,
+      "markers": 0,
+      "name": "fps_zombie_idle",
+      "samples": 91
+    },
+    {
+      "joints": 18,
+      "markers": 2,
+      "name": "fps_zombie_walk",
+      "samples": 25
+    },
+    {
+      "joints": 18,
+      "markers": 2,
+      "name": "fps_zombie_chase",
+      "samples": 16
+    },
+    {
+      "joints": 18,
+      "markers": 1,
+      "name": "fps_zombie_attack",
+      "samples": 25
+    },
+    {
+      "joints": 18,
+      "markers": 0,
+      "name": "fps_zombie_hit",
+      "samples": 10
+    },
+    {
+      "joints": 18,
+      "markers": 1,
+      "name": "fps_zombie_death",
+      "samples": 37
+    }
+  ],
+  "joints": 18,
+  "mesh": {
+    "bounds": [
+      -0.44472506642341614,
+      -2.3119615377709124e-07,
+      -0.09198587387800217,
+      0.44472500681877136,
+      0.9999997615814209,
+      0.09198591113090515
+    ],
+    "indices": 23826,
+    "vertices": 4843
+  },
+  "name": "fps_zombie",
+  "profile_sha256": "0a4996e1235bfc8909bbd460133e99fe1604176dd176214e3e6927eb2e27aae8",
+  "rig": "Armature.004",
+  "source_name": "hospital.blend",
+  "source_sha256": "ee58609f29872d39c41d1f062b49c86036be3fcd7452e6caeecf1f1deb5a46f2"
+}

@@ -1,0 +1,71 @@
+{
+  "name": "fps_arms",
+  "rig": "Arm_rig",
+  "meshes": [
+    "Arms"
+  ],
+  "basis": [
+    [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0
+    ]
+  ],
+  "normalize": false,
+  "unit_scale": 0.25,
+  "camera_origin": [
+    0.0,
+    0.0,
+    6.9691572189
+  ],
+  "grips": {
+    "hand_IK.r": [
+      -0.72,
+      -1.92,
+      6.489157218900001
+    ],
+    "hand_IK.l": [
+      -0.52,
+      -3.28,
+      6.5691572189
+    ]
+  },
+  "reset_pose": false,
+  "source_frame": 5,
+  "sample_hz": 30,
+  "atlas_tiles": 1,
+  "atlas_tile_size": 8,
+  "sockets": [
+    {
+      "name": "muzzle",
+      "bone": "weapon"
+    },
+    {
+      "name": "grip",
+      "bone": "hand.r"
+    },
+    {
+      "name": "magwell",
+      "bone": "hand.l"
+    }
+  ],
+  "clips": [
+    "fps_arms_idle.json",
+    "fps_arms_fire.json",
+    "fps_arms_equip.json",
+    "fps_arms_knife.json",
+    "fps_arms_reload.json",
+    "fps_arms_reach.json",
+    "fps_arms_grasp.json"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "fps_zombie_attack",
+  "duration": 0.8,
+  "frames": [
+    {
+      "time": 0
+    },
+    {
+      "time": 0.2,
+      "rotations": {
+        "Bone.005": [
+          -0.7,
+          0,
+          0
+        ],
+        "Bone.008": [
+          -0.7,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 0.4,
+      "rotations": {
+        "Bone.005": [
+          -1.2,
+          0,
+          0
+        ],
+        "Bone.008": [
+          -1.2,
+          0,
+          0
+        ],
+        "Bone.001": [
+          0.15,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 0.8
+    }
+  ],
+  "markers": [
+    {
+      "name": "attack_hit",
+      "event": 3,
+      "time": 0.4
+    }
+  ]
+}

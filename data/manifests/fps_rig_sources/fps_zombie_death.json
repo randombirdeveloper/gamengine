@@ -1,0 +1,46 @@
+{
+  "name": "fps_zombie_death",
+  "duration": 1.2,
+  "frames": [
+    {
+      "time": 0
+    },
+    {
+      "time": 0.75,
+      "actor": {
+        "rotation": [
+          -1.5707963,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          0.2,
+          0
+        ]
+      }
+    },
+    {
+      "time": 1.2,
+      "actor": {
+        "rotation": [
+          -1.5707963,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          0.2,
+          0
+        ]
+      }
+    }
+  ],
+  "markers": [
+    {
+      "name": "fall_ground",
+      "event": 4,
+      "time": 0.75
+    }
+  ]
+}

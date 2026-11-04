@@ -1,0 +1,23 @@
+{
+  "name": "fps_zombie_idle",
+  "duration": 3,
+  "frames": [
+    {
+      "time": 0
+    },
+    {
+      "time": 1.5,
+      "rotations": {
+        "Bone.001": [
+          0.025,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "time": 3
+    }
+  ],
+  "markers": []
+}

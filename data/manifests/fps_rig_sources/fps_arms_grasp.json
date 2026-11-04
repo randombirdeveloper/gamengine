@@ -1,0 +1,36 @@
+{
+  "name": "fps_arms_grasp",
+  "duration": 0.5,
+  "frames": [
+    {
+      "time": 0,
+      "grip_offsets": {
+        "hand_IK.l": [
+          0.2,
+          -0.8,
+          0.1
+        ]
+      }
+    },
+    {
+      "time": 0.2,
+      "grip_offsets": {
+        "hand_IK.l": [
+          0.2,
+          -0.8,
+          0.1
+        ]
+      }
+    },
+    {
+      "time": 0.5
+    }
+  ],
+  "markers": [
+    {
+      "name": "handle_contact",
+      "event": 7,
+      "time": 0.2
+    }
+  ]
+}

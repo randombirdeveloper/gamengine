@@ -6,7 +6,8 @@
 #include "math/vec4.h"
 #include "renderer/rhi/rhi_defs.h"
 
-#define SKINNED_MESH_MAX_JOINTS 32U
+#define SKINNED_MESH_MAX_JOINTS 64U
+#define SKINNED_MESH_UNIFORM_CAPACITY_ERROR "Skinned palette must fit RHI uniform commands"
 #define SKINNED_MESH_PASS_VERTEX_ATTRIBUTES 5U
 #define SKINNED_MESH_PASS_COUNT_ZERO 0U
 #define SKINNED_MESH_PASS_COUNT_ONE 1U
