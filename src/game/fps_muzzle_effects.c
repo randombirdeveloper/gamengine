@@ -190,6 +190,19 @@ EngineResult fps_muzzle_effects_update(FpsMuzzleEffects *effects, float delta_ti
     return ENGINE_RESULT_OK;
 }
 
+EngineResult fps_muzzle_effects_sync_muzzle(FpsMuzzleEffects *effects, Vec3 muzzle_position)
+{
+    if (effects == NULL || !isfinite(muzzle_position.x) || !isfinite(muzzle_position.y) || !isfinite(muzzle_position.z)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_FLASHES; i += U32_ONE) {
+        if (effects->flashes[i].is_active) {
+            effects->flashes[i].position = muzzle_position;
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
 EngineResult fps_muzzle_effects_config_load(Allocator *allocator, VfsContext *vfs, FpsMuzzleEffectsConfig *out_config)
 {
     if (allocator == NULL || vfs == NULL || out_config == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }

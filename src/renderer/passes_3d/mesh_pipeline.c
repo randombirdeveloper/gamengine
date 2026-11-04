@@ -122,6 +122,13 @@ EngineResult mesh_pipeline_create_effects(
     return status;
 }
 
+EngineResult mesh_pipeline_create_alpha_effects(
+    RhiDevice *device, Allocator *allocator, VfsContext *vfs,
+    StringView vertex_uri, StringView fragment_uri, RhiPipelineHandle *out_pipeline)
+{
+    return mesh_pipeline_create_decals(device, allocator, vfs, vertex_uri, fragment_uri, out_pipeline);
+}
+
 EngineResult mesh_pipeline_create_decals(
     RhiDevice *device, Allocator *allocator, VfsContext *vfs,
     StringView vertex_uri, StringView fragment_uri, RhiPipelineHandle *out_pipeline)

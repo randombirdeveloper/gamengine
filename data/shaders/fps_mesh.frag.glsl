@@ -11,6 +11,10 @@ void main()
 {
     vec3 normal = length(world_normal) > 0.001 ? normalize(world_normal) : normalize(cross(dFdx(world_position), dFdy(world_position)));
     float diffuse = abs(dot(normal, normalize(vec3(0.4, 0.8, 0.4))));
-    vec3 color = texture(albedo, surface_uv).rgb * surface_color.rgb * (0.28 + 0.72 * diffuse);
-    out_color = vec4(color, surface_color.a);
+    vec4 tex = texture(albedo, surface_uv);
+    if (tex.a * surface_color.a < 0.001) {
+        discard;
+    }
+    vec3 color = tex.rgb * surface_color.rgb * (0.28 + 0.72 * diffuse);
+    out_color = vec4(color, tex.a * surface_color.a);
 }

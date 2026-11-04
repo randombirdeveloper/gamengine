@@ -24,6 +24,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->decal_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->effect_pipeline = RHI_PIPELINE_HANDLE_INVALID;
+    view->alpha_effect_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->hud_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->skinned_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->ui_pipeline = RHI_PIPELINE_HANDLE_INVALID;
@@ -42,6 +43,10 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
         view->skinned_meshes[index].vertices = RHI_BUFFER_HANDLE_INVALID;
         view->skinned_meshes[index].indices = RHI_BUFFER_HANDLE_INVALID;
     }
+    view->quad_mesh.vertices = RHI_BUFFER_HANDLE_INVALID;
+    view->quad_mesh.indices = RHI_BUFFER_HANDLE_INVALID;
+    view->tracer_vb = RHI_BUFFER_HANDLE_INVALID;
+    view->tracer_ib = RHI_BUFFER_HANDLE_INVALID;
     for (uint32_t j = U32_ZERO; j < SKINNED_MESH_MAX_JOINTS; j += U32_ONE) {
         view->arms_palette[j] = mat4_identity();
         for (uint32_t index = U32_ZERO; index < FPS_MONSTER_MAX_COUNT; index += U32_ONE) { view->monster_palettes[index][j] = mat4_identity(); }
@@ -177,9 +182,13 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
     for (uint32_t index = U32_ZERO; index < FPS_SKINNED_MESH_COUNT; index += U32_ONE) {
         engine_result_ignore(mesh_gpu_release(view->device, &view->skinned_meshes[index]));
     }
+    engine_result_ignore(mesh_gpu_release(view->device, &view->quad_mesh));
+    if (rhi_buffer_handle_is_valid(view->tracer_vb)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->tracer_vb)); }
+    if (rhi_buffer_handle_is_valid(view->tracer_ib)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->tracer_ib)); }
     if (rhi_pipeline_handle_is_valid(view->pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->decal_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->decal_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->effect_pipeline)); }
+    if (rhi_pipeline_handle_is_valid(view->alpha_effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->alpha_effect_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->skinned_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->skinned_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->hud_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->hud_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->ui_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->ui_pipeline)); }

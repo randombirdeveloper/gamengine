@@ -5,6 +5,7 @@
 #include "game/fps_recoil.h"
 #include "game/fps_ui_renderer.h"
 #include "game/fps_view_hud.h"
+#include "game/fps_weapon_pose.h"
 #include "renderer/passes_3d/decal_pass.h"
 #include "renderer/passes_3d/tracer_pass.h"
 
@@ -63,6 +64,14 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
     if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->effect_pipeline)) {
         status = begin_pass(view, target, false, true, false, view->effect_pipeline);
         if (status == ENGINE_RESULT_OK) {
+            FpsWeaponPoseRequest pose_req = {
+                &game->player, &game->weapons, game->elapsed_seconds,
+                game->viewmodel_lower_weight, game->camera_orientation
+            };
+            FpsWeaponPose pose = {0};
+            if (fps_weapon_pose_resolve(&pose_req, &pose) == ENGINE_RESULT_OK) {
+                engine_result_ignore(fps_muzzle_effects_sync_muzzle(&view->effects, pose.muzzle));
+            }
             TracerPassInstances pass_instances = {0};
             FpsMuzzleEffectsExtractParam extract_param = {
                 view->tracer_instances, FPS_EFFECTS_MAX_TRACERS,
@@ -72,11 +81,26 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
             status = fps_muzzle_effects_extract_instances(&view->effects, &pass_instances, &extract_param);
             if (status == ENGINE_RESULT_OK) {
                 TracerPassContext tracer_ctx = {
-                    view->device, &view->commands, view->effect_pipeline,
-                    view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
-                    view->albedos[FPS_GPU_CUBE_SLOT], view->flash_albedo, view->sampler, view->view_projection,
-                    view->meshes[FPS_GPU_CUBE_SLOT].index_count,
-                    vec3_create(game->player.position.x, game->player.position.y + game->player.current_eye_height, game->player.position.z)
+                    .device = view->device,
+                    .commands = &view->commands,
+                    .pipeline = view->effect_pipeline,
+                    .alpha_pipeline = view->alpha_effect_pipeline,
+                    .vertex_buffer = view->quad_mesh.vertices,
+                    .index_buffer = view->quad_mesh.indices,
+                    .quad_vertex_buffer = view->quad_mesh.vertices,
+                    .quad_index_buffer = view->quad_mesh.indices,
+                    .tracer_vertex_buffer = view->tracer_vb,
+                    .tracer_index_buffer = view->tracer_ib,
+                    .tracer_staging_vertices = view->tracer_staging_vertices,
+                    .tracer_staging_capacity = (size_t)FPS_EFFECTS_MAX_TRACERS * TRACER_PASS_VERTICES_PER_RIBBON,
+                    .albedo = view->albedos[FPS_GPU_CUBE_SLOT],
+                    .flash_albedo = view->flash_albedo,
+                    .sampler = view->sampler,
+                    .view_projection = view->view_projection,
+                    .index_count = view->quad_mesh.index_count,
+                    .quad_index_count = view->quad_mesh.index_count,
+                    .camera_position = vec3_create(game->player.position.x, game->player.position.y + game->player.current_eye_height, game->player.position.z),
+                    .out_stats = NULL
                 };
                 status = tracer_pass_record(&tracer_ctx, &pass_instances);
             }

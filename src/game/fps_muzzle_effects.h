@@ -84,6 +84,10 @@ ENGINE_NODISCARD EngineResult fps_muzzle_effects_update(
     FpsMuzzleEffects *effects,
     float delta_time);
 
+ENGINE_NODISCARD EngineResult fps_muzzle_effects_sync_muzzle(
+    FpsMuzzleEffects *effects,
+    Vec3 muzzle_position);
+
 ENGINE_NODISCARD EngineResult fps_muzzle_effects_config_load(
     Allocator *allocator,
     VfsContext *vfs,

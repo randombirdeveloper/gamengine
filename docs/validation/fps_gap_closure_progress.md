@@ -18,7 +18,8 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | Q05 | D07,D08 | Geçti | Geçti | Geçti | [Gerçek reload parçaları ve marker doğrulaması](fps_q05_reload_parts_validation.md) | Yok |
 | Q06 | D07,D09 | Geçti | Geçti | Geçti | [Görünür el ve bıçak rig doğrulaması](fps_q06_hand_knife_rig_validation.md) | Yok |
 | Q07 | D12 | Geçti | Geçti | Geçti | [Kamera ve sedye socket doğrulaması](fps_q07_camera_gurney_validation.md) | Yok |
-| Q08–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
+| Q08 | D13 | Geçti | Geçti | Geçti | [Gerçek VFX geometri ve batch doğrulaması](fps_q08_vfx_batch_validation.md) | Yok |
+| Q09–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 
@@ -35,7 +36,7 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | R08 | F09, F10 / U11, U21, U25 | d306487 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D10/D11) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D10/D11; Q00–Q16 kabulü bekleniyor |
 | R09 | F07 / U22–U25 | 3a1d300 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D09) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D09; Q00–Q16 kabulü bekleniyor |
 | R10 | F08 / U26 | 5fcc2fd | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D12) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D12; Q00–Q16 kabulü bekleniyor |
-| R11 | F12, F22 / U13 | 9354f6c | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D13) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D13; Q00–Q16 kabulü bekleniyor |
+| R11 | F12, F22 / U13 | 9354f6c | Geçti (Q08) | Geçti (Q08) | Geçti (Q08) | [Gerçek VFX geometri ve batch doğrulaması](fps_q08_vfx_batch_validation.md) | Yok |
 | R12 | F13, F22 / U14, U23 | 8c32fb7 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D14) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D14; Q00–Q16 kabulü bekleniyor |
 | R13 | F14, F15 / U29–U31 | bcb00cb | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D02-D05) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D02-D05; Q00–Q16 kabulü bekleniyor |
 | R14 | F16, F22 / U27, U28, U34 | 1fdd9d6 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D06) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D06; Q00–Q16 kabulü bekleniyor |

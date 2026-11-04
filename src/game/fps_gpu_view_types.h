@@ -27,6 +27,7 @@ struct FpsGpuView {
     RhiPipelineHandle pipeline;
     RhiPipelineHandle decal_pipeline;
     RhiPipelineHandle effect_pipeline;
+    RhiPipelineHandle alpha_effect_pipeline;
     RhiPipelineHandle hud_pipeline;
     RhiPipelineHandle skinned_pipeline;
     RhiPipelineHandle ui_pipeline;
@@ -44,6 +45,10 @@ struct FpsGpuView {
     FpsUiRenderer *ui_renderer;
     MeshGpu meshes[FPS_GPU_MESH_COUNT];
     MeshGpu skinned_meshes[FPS_SKINNED_MESH_COUNT];
+    MeshGpu quad_mesh;
+    RhiBufferHandle tracer_vb;
+    RhiBufferHandle tracer_ib;
+    Vertex3D tracer_staging_vertices[FPS_EFFECTS_MAX_TRACERS * TRACER_PASS_VERTICES_PER_RIBBON];
     Mat4 arms_palette[SKINNED_MESH_MAX_JOINTS];
     Mat4 monster_palettes[FPS_MONSTER_MAX_COUNT][SKINNED_MESH_MAX_JOINTS];
     Mat4 monster_postures[FPS_MONSTER_MAX_COUNT];

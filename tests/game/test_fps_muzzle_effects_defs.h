@@ -11,6 +11,8 @@
 #define TEST_FPS_MUZZLE_CASE_CONFIG "effects_config_load_and_validation"
 #define TEST_FPS_MUZZLE_CASE_EXTRACT "extract_instances_to_render_buffers"
 #define TEST_FPS_MUZZLE_CASE_SHOTGUN "shotgun_multi_pellet_distinct_endpoints"
+#define TEST_FPS_MUZZLE_CASE_SYNC "sync_muzzle_updates_active_flashes"
+#define TEST_FPS_MUZZLE_CASE_RECONSUME "reconsume_sequence_ignored"
 #define TEST_FPS_MUZZLE_CASE_INVALID "invalid_arguments"
 
 #define TEST_FPS_EFFECTS_CONFIG_SAMPLE "[fps.effects]\ntracer_speed = 200.0\ntracer_lifetime = 0.2\ntracer_thickness = 0.03\nflash_duration = 0.05\nflash_scale = 0.15\nparticle_lifetime = 0.4\nparticle_gravity = 9.8\n"

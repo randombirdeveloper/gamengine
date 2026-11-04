@@ -77,6 +77,52 @@ static EngineResult upload_cube(FpsGpuView *view)
     return status;
 }
 
+static EngineResult upload_quad(FpsGpuView *view)
+{
+    static const Vec3 positions[FPS_GPU_QUAD_VERTEX_COUNT] = FPS_GPU_QUAD_POSITIONS;
+    static const Vec3 normals[FPS_GPU_QUAD_VERTEX_COUNT] = FPS_GPU_QUAD_NORMALS;
+    static const Vec2 uvs[FPS_GPU_QUAD_VERTEX_COUNT] = FPS_GPU_QUAD_UVS;
+    uint32_t indices[FPS_GPU_QUAD_INDEX_COUNT] = FPS_GPU_QUAD_INDICES;
+    Vertex3D vertices[FPS_GPU_QUAD_VERTEX_COUNT] = {0};
+    for (uint32_t i = U32_ZERO; i < FPS_GPU_QUAD_VERTEX_COUNT; i += U32_ONE) {
+        vertices[i].position = positions[i];
+        vertices[i].normal = normals[i];
+        vertices[i].uv0 = uvs[i];
+    }
+    AssetMesh3D source = {0};
+    source.vertices = vertices;
+    source.indices = indices;
+    source.vertex_count = FPS_GPU_QUAD_VERTEX_COUNT;
+    source.index_count = FPS_GPU_QUAD_INDEX_COUNT;
+    return mesh_gpu_upload(view->device, &source, &view->quad_mesh);
+}
+
+static EngineResult upload_tracer_buffers(FpsGpuView *view)
+{
+    RhiBufferDesc vb_desc = {
+        (size_t)FPS_EFFECTS_MAX_TRACERS * TRACER_PASS_VERTICES_PER_RIBBON * sizeof(Vertex3D),
+        RHI_BUFFER_USAGE_VERTEX
+    };
+    EngineResult status = rhi_device_create_buffer(view->device, &vb_desc, &view->tracer_vb);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    size_t ib_bytes = (size_t)FPS_EFFECTS_MAX_TRACERS * TRACER_PASS_INDICES_PER_RIBBON * sizeof(uint32_t);
+    RhiBufferDesc ib_desc = {ib_bytes, RHI_BUFFER_USAGE_INDEX};
+    status = rhi_device_create_buffer(view->device, &ib_desc, &view->tracer_ib);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    uint32_t indices[FPS_EFFECTS_MAX_TRACERS * TRACER_PASS_INDICES_PER_RIBBON];
+    for (uint32_t i = U32_ZERO; i < FPS_EFFECTS_MAX_TRACERS; i += U32_ONE) {
+        uint32_t base_v = i * TRACER_PASS_VERTICES_PER_RIBBON;
+        uint32_t base_i = i * TRACER_PASS_INDICES_PER_RIBBON;
+        indices[base_i + FPS_GPU_TRACER_IB_OFFSET_0] = base_v + TRACER_PASS_IDX_0;
+        indices[base_i + FPS_GPU_TRACER_IB_OFFSET_1] = base_v + TRACER_PASS_IDX_1;
+        indices[base_i + FPS_GPU_TRACER_IB_OFFSET_2] = base_v + TRACER_PASS_IDX_2;
+        indices[base_i + FPS_GPU_TRACER_IB_OFFSET_3] = base_v + TRACER_PASS_IDX_0;
+        indices[base_i + FPS_GPU_TRACER_IB_OFFSET_4] = base_v + TRACER_PASS_IDX_2;
+        indices[base_i + FPS_GPU_TRACER_IB_OFFSET_5] = base_v + TRACER_PASS_IDX_3;
+    }
+    return rhi_device_update_buffer(view->device, view->tracer_ib, SIZE_ZERO, indices, ib_bytes);
+}
+
 EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
 {
     if (view == NULL || view->device == NULL || view->allocator == NULL || vfs == NULL) {
@@ -95,6 +141,10 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
             string_view_from_cstr(FPS_GPU_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_FRAGMENT_SHADER), &view->effect_pipeline);
     }
     if (status == ENGINE_RESULT_OK) {
+        status = mesh_pipeline_create_alpha_effects(view->device, view->allocator, vfs,
+            string_view_from_cstr(FPS_GPU_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_FRAGMENT_SHADER), &view->alpha_effect_pipeline);
+    }
+    if (status == ENGINE_RESULT_OK) {
         status = mesh_pipeline_create_skinned(view->device, view->allocator, vfs,
             string_view_from_cstr(FPS_GPU_SKINNED_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_SKINNED_FRAGMENT_SHADER), false, &view->skinned_pipeline);
     }
@@ -104,6 +154,12 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
     }
     if (status == ENGINE_RESULT_OK) {
         status = upload_cube(view);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = upload_quad(view);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = upload_tracer_buffers(view);
     }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_mesh_assets_upload(view, vfs); }
     RhiSamplerDesc sampler = {0};

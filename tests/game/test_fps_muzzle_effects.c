@@ -212,6 +212,43 @@ static void test_shotgun(TestCaseContext *ctx)
     }
 }
 
+static void test_sync_muzzle(TestCaseContext *ctx)
+{
+    FpsMuzzleEffects effects = {0};
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_init(&effects, NULL));
+    FpsFeedbackEvent ev = {
+        .sequence = TEST_FPS_EFFECTS_SEQ_ONE, .session = TEST_FPS_EFFECTS_SESSION_ONE,
+        .shot_id = TEST_FPS_EFFECTS_SHOT_ID_A, .kind = FPS_FEEDBACK_SHOT,
+        .weapon = FPS_WEAPON_AK47, .origin = vec3_create(0.1f, 1.4f, 0.5f),
+        .position = vec3_create(0.1f, 1.4f, 10.0f)
+    };
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_consume_event(&effects, &ev));
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_update(&effects, FPS_F32_ZERO));
+    TEST_CHECK_U32_EQ(ctx, effects.active_flash_count, U32_ONE);
+    Vec3 moved = vec3_create(0.2f, 1.35f, 0.45f);
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_sync_muzzle(&effects, moved));
+    TEST_CHECK_FLOAT_NEAR(ctx, effects.flashes[INDEX_FIRST].position.x, 0.2f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, effects.flashes[INDEX_FIRST].position.y, 1.35f, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, effects.flashes[INDEX_FIRST].position.z, 0.45f, MATH_EPSILON_F32);
+}
+
+static void test_reconsume(TestCaseContext *ctx)
+{
+    FpsMuzzleEffects effects = {0};
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_init(&effects, NULL));
+    FpsFeedbackEvent ev = {
+        .sequence = TEST_FPS_EFFECTS_SEQ_ONE, .session = TEST_FPS_EFFECTS_SESSION_ONE,
+        .shot_id = TEST_FPS_EFFECTS_SHOT_ID_A, .kind = FPS_FEEDBACK_SHOT,
+        .weapon = FPS_WEAPON_AK47, .origin = vec3_create(0.0f, 0.0f, 0.0f),
+        .position = vec3_create(0.0f, 0.0f, 10.0f)
+    };
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_consume_event(&effects, &ev));
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_update(&effects, FPS_F32_ZERO));
+    TEST_CHECK_U32_EQ(ctx, effects.active_tracer_count, U32_ONE);
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_consume_event(&effects, &ev));
+    TEST_CHECK_U32_EQ(ctx, effects.active_tracer_count, U32_ONE);
+}
+
 static void test_invalid(TestCaseContext *ctx)
 {
     FpsMuzzleEffects effects = {0};
@@ -220,6 +257,7 @@ static void test_invalid(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_consume_event(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_consume_event(&effects, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_update(NULL, FPS_F32_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_muzzle_effects_sync_muzzle(NULL, vec3_zero()), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_config_load(NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_muzzle_effects_extract_instances(NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
@@ -236,6 +274,8 @@ void test_fps_muzzle_effects_register_suite(TestRunner *runner)
         {TEST_FPS_MUZZLE_CASE_CONFIG, test_config_load},
         {TEST_FPS_MUZZLE_CASE_EXTRACT, test_extract},
         {TEST_FPS_MUZZLE_CASE_SHOTGUN, test_shotgun},
+        {TEST_FPS_MUZZLE_CASE_SYNC, test_sync_muzzle},
+        {TEST_FPS_MUZZLE_CASE_RECONSUME, test_reconsume},
         {TEST_FPS_MUZZLE_CASE_INVALID, test_invalid}
     };
     TestSuiteDesc suite = {TEST_FPS_MUZZLE_EFFECTS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
