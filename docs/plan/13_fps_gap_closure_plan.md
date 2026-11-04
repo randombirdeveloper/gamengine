@@ -1,6 +1,8 @@
 # FPS Uygulama Açıklarını Kapatma Planı
 
-Tarih: 4 Kasım 2026. Durum: denetim tamamlandı; R00–R18 düzeltmeleri uygulanmadı.
+Tarih: 4 Kasım 2026. Durum: R00–R18 uygulama commit'leri mevcut; `1a87b2c` yeniden denetiminde 20 açık/örtüşmeyen madde bulundu.
+Güncel kalan iş sırası: [14 numaralı doğrulanmış tamamlama planı](14_fps_verified_completion_plan.md).
+Dayanak ve yeniden açılan kabul: [D01–D20 denetimi](../validation/fps_gap_reaudit_2026-11-04.md). Aşağıdaki başlangıç tespitleri ilk `747e620` denetiminin tarihsel durumudur.
 Dayanak: [kaynak ve görüntü denetimi](../validation/fps_plan_audit_2026-11-04.md), incelenen commit `747e620`.
 Özgün talep/kararlar: [11](11_fps_feedback_interaction_polish.md), [12](12_fps_implementation_guide.md).
 Bu belge, mevcut altyapıyı kullanarak eski plan ile gerçek oynanış arasındaki boşlukları kapatır.
@@ -8,9 +10,9 @@ Bu turn'ün teslimi denetim ve yeni plandır; oyun davranışı değiştirilmez.
 
 ## 1. Denetim sonucu ve kabul dili
 
-Debug derlemesi, compliance ve 362 suite/973 vaka geçiyor. Bu sonuçlar korunacak.
-Yeni native GPU görüntüsünde NPC üçgen ve HUD yazısız: [kanıt](../screenshots/fps_plan_audit_2026-11-04.png).
-Üretim skeletal dosyaları üçer vertex içeriyor; UI metin çağrıları zorunlu çıktı parametresini vermiyor.
+İlk denetimde Debug derlemesi, compliance ve 362 suite/973 vaka geçiyordu. Bu sonuçlar korunacak.
+İlk native GPU görüntüsünde NPC üçgen ve HUD yazısızdı: [tarihsel kanıt](../screenshots/fps_plan_audit_2026-11-04.png).
+O tarihte üretim skeletal dosyaları üçer vertex içeriyordu; UI metin çağrıları zorunlu çıktı parametresini vermiyordu.
 Animasyon, IK, reload, menü ve VFX için alt modül varlığı ile gerçek runtime bağlantısı ayrılacak.
 
 Her U/R işi için üç durum ayrı kaydedilecek:

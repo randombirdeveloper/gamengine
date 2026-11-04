@@ -3,7 +3,8 @@
 Tarih: 4 Kasım 2026.
 Hedef Bulgu: F21 (Paket ve Stres Kanıtı) ve F22 (Mimari Sınırlar).
 İlgili Paket: R18 (docs/plan/13d_fps_acceptance_and_delivery_repairs.md).
-Durum: R00–R18 tüm düzeltme paketleri eksiksiz tamamlanmış, tüm bulgular (F01–F22) doğrulanmıştır.
+Durum: tarihsel teslim raporu; aşağıdaki kesin kapanış ifadeleri [`1a87b2c` yeniden denetimi](fps_gap_reaudit_2026-11-04.md) ile sınırlandırılmıştır.
+Güncel kabul: D01–D20 açıkları ve [Q00–Q16 planı](../plan/14_fps_verified_completion_plan.md). Paket executable hash eşleşmesi geçerli; tam davranış/video/ses/rota/sanitizer kapanışı açık.
 
 ## 1. F01–F22 Tam Kapatma ve İzlenebilirlik Matrisi
 

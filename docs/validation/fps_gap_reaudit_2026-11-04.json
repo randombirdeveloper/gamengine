@@ -1,0 +1,181 @@
+{
+  "date": "2026-11-04",
+  "source_commit": "1a87b2c16302d26858cdf81df406e7add31f9bc5",
+  "source_worktree_clean_at_capture": true,
+  "scope": "source and plan audit; no gameplay changes; proposed regressions not implemented",
+  "checks": {
+    "compliance_exit": 0,
+    "ninja_debug_exit": 0,
+    "ctest_exit": 0,
+    "suites": 376,
+    "cases": 1049,
+    "assertions": 654764
+  },
+  "executable_sha256": "d903eb8e5311901706413fadc3aeca62c62858f36caae2193de852a41bfeb4f4",
+  "scene_sha256": "e375ba1c63c3c4c8a2e59bf5358a86b523a197bb40d538987b1bfeb268854b51",
+  "skeletal_provenance_sha256": "d8454d67ad62b0a7bf6aa986ccb1f0643bfae2adfb22fd5bed7a25631691bb25",
+  "selected_gpu": "unavailable",
+  "audio_device_acceptance": "open",
+  "captures": [
+    {
+      "variant": 4,
+      "resolution": "1280x720",
+      "locale": "tr-TR",
+      "command": [
+        "engine_app.exe",
+        "--snapshot",
+        "@user://fps_reaudit_2026-11-04_v4.bmp",
+        "--width",
+        "1280",
+        "--height",
+        "720",
+        "--variant",
+        "4",
+        "--locale",
+        "tr-TR"
+      ],
+      "exit_code": 0,
+      "bmp_sha256": "f2eed4d3aa0823920356d2029a4d3904219345999a494a385e9f949c7d6924c6",
+      "png": "docs/screenshots/fps_reaudit_2026-11-04_v4.png",
+      "png_sha256": "4b4a80849353fd98046335c423f63cd0ea8c6c0c9ba7d433b47e8467e26f8192"
+    },
+    {
+      "variant": 6,
+      "resolution": "1280x720",
+      "locale": "tr-TR",
+      "command": [
+        "engine_app.exe",
+        "--snapshot",
+        "@user://fps_reaudit_2026-11-04_v6.bmp",
+        "--width",
+        "1280",
+        "--height",
+        "720",
+        "--variant",
+        "6",
+        "--locale",
+        "tr-TR"
+      ],
+      "exit_code": 0,
+      "bmp_sha256": "c4c59cbe05d5354bc0bce2f7dd6f0a0b31f582a4388cd0adc667e6f6319f7db2",
+      "png": "docs/screenshots/fps_reaudit_2026-11-04_v6.png",
+      "png_sha256": "013478a16dc6abb8076a9129d8277a630462a21162cb83f7d1952857bf0d819b"
+    },
+    {
+      "variant": 8,
+      "resolution": "1280x720",
+      "locale": "tr-TR",
+      "command": [
+        "engine_app.exe",
+        "--snapshot",
+        "@user://fps_reaudit_2026-11-04_v8.bmp",
+        "--width",
+        "1280",
+        "--height",
+        "720",
+        "--variant",
+        "8",
+        "--locale",
+        "tr-TR"
+      ],
+      "exit_code": 0,
+      "bmp_sha256": "acf1f90667e8114a7cef7f7e8af9f875713229c8cbfcc8012af63dba8447d175",
+      "png": "docs/screenshots/fps_reaudit_2026-11-04_v8.png",
+      "png_sha256": "af5ded2a814f9ced92bb0c618b89de0702b66a7fdb73a6a566f1546de80efa1a"
+    }
+  ],
+  "audited_source_sha256": {
+    "src/game/fps_gpu_draw.c": "56d00e3083da1e31a0b657e86053511198da2d9b016a87fc3c1955b03a430fb4",
+    "src/game/fps_character_animation.c": "fc4c427f8253fb2cbdbaa907d8ab21d5206a107c2068c0953ea81102c9c9e5a7",
+    "src/game/fps_hand_interaction.c": "a501dffca6c97ba50addf7f0fbd42c39efbd1b3411dd8583ed1793e70b40b815",
+    "src/game/fps_ui_renderer.c": "e6c462983c322e293ab4429ca4d4fff24a737a02b9572011940128d16253ed5d",
+    "src/game/fps_ui_hud_widgets.c": "d2186bed0435d4ac45759ad2d9c5729d38686260297ed61c1ef4ccf74b3a62f5",
+    "src/game/fps_input.c": "f4772ab0f5ea8d7eb9339ffc89fd8f0445330cbf3eb041c3a3ebc2002baaee00",
+    "src/game/fps_gpu_frame.c": "3c1b48ada327224bcee67ae53031952134a0d249006eb224f7f3445a7104edc4",
+    "src/game/fps_gpu_view.c": "d9d7be5cf4ab487b2112cb5910503e2751ad426dfb15a856044537e61c1cb1dc",
+    "src/game/fps_gpu_assets.c": "26d00f107c50bda43557e4e13237c6a1aab069cb9deb34e269c85c8b959da1ee",
+    "src/game/fps_scene_json.c": "bdb02f8a22064bb78d92e467e8430e4428aadac772668e9c449e4db4aca3e661",
+    "src/game/fps_scene_json_scanner.c": "39b8cec989a7c0131f6d56156e6bafe4ae38ab7c81b82e6de918875eb405811a",
+    "src/game/fps_scene_bindings.c": "f87db58d999a46a28cad6da1b5d2050998237b54a74182a4d3cc7c34e5d39d08",
+    "src/game/fps_game_lifecycle.c": "f225695bf84f3d35764522834e884958742444e4b91983ef078b7080a4466b9b",
+    "src/game/fps_gurney_interaction.c": "25afb99b38bbe0b734358ab08af2fbf1611ee3e50b4b7d0f15e563a16006f598",
+    "src/game/fps_weapon.c": "0c35a47c65ced819fbe552cb08b25ea1212a32134a596f9a820044e84e895329",
+    "src/game/fps_reload_state.c": "3de4c57d467faf00efcfd5c3d69519fe6c0525f9b0daf49bbe33a2d48557fd6b",
+    "src/game/fps_weapon_pose.c": "be044d5367e0443fa16678e9faef7c0e26e7be895cd73ce8e8eb5cfd20a2815b",
+    "src/game/fps_decal_geometry.c": "a8eb6b50cdf4bc7e19a683e25d4252b94908430278e4c157dbf9ad4357066da4",
+    "src/game/fps_magazine_props.c": "082f89b58e6a01eb9b3121dc2d2c90c1b043633cf7b6e795ed64cf57a3897489",
+    "src/ui/ui_text_shaper.c": "160baba2876ab408941d25e37df601068879dafb656cc802dda0ad7ab2661226",
+    "src/ui/ui_widget_tree.c": "b80f6e643d3292583fc779ece3b9c2716333a9d2953849771faa6f86a2b151cd",
+    "src/renderer/passes_3d/tracer_pass.c": "37e05ee41df8aa0a9741bb56e216b83755a81f0f145df765005426c1b7084fbc",
+    "src/debug/frame_telemetry_defs.h": "4210c5bc63dc2f69094bcd2ba686649e9970171972ff0838f319692736d79b94",
+    "src/core/engine_app.c": "68bf4f7a0d478a1e6107c5c335e6fc97c3085bc54691f1ff4f74a0588a45240a",
+    "scripts/measure_performance.ps1": "84c2c118f6977e6769c7912f328968f705c42f110996df9a66dc79da695e7f6f",
+    "scripts/validate_fps_visuals.ps1": "49e2f55422aeec7d2a1facb994747551935e248a6548e976bc2d3a99c06011f9",
+    "editor/Services/BuildService.cs": "644cc3ab962937e5520a5dad5ed8fe4d382651c2e45c545434e1076c7e8cd343",
+    ".github/workflows/ci.yml": "8e4d68522e714918725596bdf67498a9b60ee2d22dfd439f6fb39aa38d58753d",
+    "CMakeLists.txt": "4bd40a7a5ecdc78f4ea9185419b5c9375107ac4b757404f551c819670d80f7a0",
+    "data/shaders/fps_mesh.frag.glsl": "aaac9ea5c6d820b5613d437fb429fcb220b973695b660a6a3df4931afa06edce"
+  },
+  "fps_config_sha256": {
+    "fps_animation.cfg": "65dfd0e1fc72dd6a01c2078704c094c02b6fddb4905dd47a32f6e910321b92e2",
+    "fps_effects.cfg": "f792084752c46a2e8adfbd999b2bca0cfa9f9bfe9de10a0bf84051c54dcb8aac",
+    "fps_interactions.cfg": "7e2ad4c4109c03584339bd2474a54949596e32694de748c941e45fc1aebb5383",
+    "fps_level.cfg": "8154a0f0923f55de252d326f9823ff5d6907c05ec17b157ea945228c8347c702",
+    "fps_renderer.cfg": "0616d3607d9ab949420d96fb4dab5ecebf7f6e321804533e98baf20739e33938",
+    "fps_scenario_cover.cfg": "9d0894549253a5d4fdf015599a2dffb23a02f18bf7629e57c4c2220380b84c7e",
+    "fps_scenario_crawler.cfg": "9422ee554b8625f886580aa2c196a28a85ba5fa2de729c5bcae840770559b7eb",
+    "fps_scenario_reload.cfg": "f194318c680ae58e395b99e4fdcfd757f53052d4b80ed1f060a40e663adfa44f",
+    "fps_scenario_shot.cfg": "4879f99c2ba781105da41bf5e49190ee9e0e9d82e76ee11752afd1877d439a0b",
+    "fps_ui.cfg": "ac500634e837e93edf8c156261c2e20d5ca403ce4b3042850c55b4c09896d9f0",
+    "fps_weapons.cfg": "93792abea6ae95d2b8ac49b72f878e0c09b110df87e3177c26ad016a2836b6f9"
+  },
+  "existing_performance_reports": [
+    {
+      "report": "docs/validation/fps_r17_performance_full_interactions.json",
+      "sha256": "40a328845447b45a174cc2c828ed0ea604064ede0353c533af01cc1e66131a32",
+      "warmup_seconds": 2,
+      "measure_seconds": 10,
+      "runs": 3,
+      "raw_csv_present": 3
+    },
+    {
+      "report": "docs/validation/fps_r17_performance_full_level.json",
+      "sha256": "0017a570d1c6f1689ac0d84ad5644546f0a5628a541f3bdf9f094fd5cf5615ac",
+      "warmup_seconds": 2,
+      "measure_seconds": 10,
+      "runs": 3,
+      "raw_csv_present": 3
+    },
+    {
+      "report": "docs/validation/fps_r17_performance_heavy_combat.json",
+      "sha256": "7c999c8357024f0ed463408ae03eb7233bf52de01de853825bb0e1a2ed69aab0",
+      "warmup_seconds": 2,
+      "measure_seconds": 10,
+      "runs": 3,
+      "raw_csv_present": 3
+    }
+  ],
+  "existing_r16": {
+    "images": 18,
+    "locale_resolution_pairs": [
+      "en-US/640x360",
+      "tr-TR/640x360"
+    ],
+    "normal_runtime_video_linked": false,
+    "device_audio_recording_linked": false
+  },
+  "existing_package": {
+    "path": "build/fps-playable/HospitalFPS.exe",
+    "actual_sha256": "bb6902480747e85b04aae0c49a5443374e2985cdee413b8eb5e3589e21b50a47",
+    "matches_delivery_manifest": true,
+    "dependency_file_hashes_in_manifest": false
+  },
+  "findings_count": 20,
+  "findings_document": "docs/validation/fps_gap_reaudit_2026-11-04.md",
+  "next_plan": "docs/plan/14_fps_verified_completion_plan.md",
+  "user_preferences_at_capture": {
+    "file": "data/user/ui_preferences.cfg",
+    "exists": false,
+    "sha256": null
+  }
+}

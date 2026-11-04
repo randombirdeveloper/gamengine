@@ -3,30 +3,32 @@
 Tarih: 4 Kasım 2026.
 Dayanak: 747e620 denetimi, 22 bulgu (F01–F22) ve [kapatma planı](../plan/13_fps_gap_closure_plan.md).
 Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulanır.
+Güncel kaynak denetimi: [`1a87b2c`, D01–D20](fps_gap_reaudit_2026-11-04.md). Önceki koşulsuz R/F kapanışları bu denetimle sınırlandırılmıştır.
+Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md); bu yeni işler henüz uygulanmadı.
 
 ## 1. Paket İlerleme Tablosu
 
 | R | F / U | Commit | Kod/Test | Runtime/İçerik | Kabul | Kanıt / Hash | Açık Engel |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| R00 | F19–F21 / U00, U33–U35 | 52b82e5 | Geçti | Geçti | Geçti | Executable: c931944..., Audit BMP: 3f66c03..., R01–R18 kapandı | - |
-| R01 | F01 / U27–U30 | 4abb5f3 | Geçti | Geçti | Geçti | PNG: fps_plan_audit_r01.png, BMP SHA256: 9D5D858...; localization ve sıcak döngü R13/R14 ile tamamlandı | - |
-| R02 | F04, F05 / U05, U10, U19, U32 | 3ce8b13 | Geçti | Geçti | Geçti | 8/8 game.fps_shot, 7/7 game.fps_melee, 5/5 fps_combined_safety pass; R15 entegrasyonu tamamlandı | - |
-| R03 | F15, F18 / U07, U13, U33 | 4b01cfb | Geçti | Geçti | Geçti | test_scenario_presentation pass, gpu_view reset ve feedback adaptörü bağlandı; R11/R13 tamamlandı | - |
-| R04 | F17, F22 / U03, U06 | 24fb917 | Geçti | Geçti | Geçti | Decal/tracer pass POD ayrımı yapıldı; effects/decal config validation bağlandı; dropped_magazines presentation'a aktarıldı | - |
-| R05 | F02 / U15, U18 | e8c18db + f1f557f | Geçti | Geçti | Geçti | 49 kemik kol (3438v) ve 18 kemik zombi (4843v) kaynak rig cook'u tamamlandı; [Source rig repair](fps_source_rig_validation.md) | - |
-| R06 | F03, F11 / U16–U18 | 10cc8d7..f2d6ed6 | Geçti | Geçti | Geçti | Bounded A* gezinimi, round-robin bütçe, kaynak animasyon sampling ve terminal ölüm tamamlandı | - |
-| R07 | F06, F22 / U20 | b7b5bd3 + f13c028 | Geçti | Geçti | Geçti | Görünür ayrılan şarjör, zemin raycast çarpışması, feedback mag drop, zaman çizelgesi ses marker'ları | - |
-| R08 | F09, F10 / U11, U21, U25 | d306487 | Geçti | Geçti | Geçti | Bilimsel gösterim ve tırnak ayrıştırma, Hinge/Gurney ECS bileşenleri, polygon sahnesi Entity 17/30/31 | - |
-| R09 | F07 / U22–U25 | 3a1d300 | Geçti | Geçti | Geçti | Uzanma evresinde kanat sabit, kavrama anında kanat hareketi, kol indirme ağırlığı poz çözümüne bağlandı | - |
-| R10 | F08 / U26 | 5fcc2fd | Geçti | Geçti | Geçti | Otoriter kamera quaternion'u, ölçekli OBB, bloke sedye kalkışında güvenli iptal ve görünüm geçişleri | - |
-| R11 | F12, F22 / U13 | 9354f6c | Geçti | Geçti | Geçti | Gerçek temas noktasında biten tracer ribbon'ları, shotgun çoklu izi, kameraya dönük billboard namlu alevi | - |
-| R12 | F13, F22 / U14, U23 | 8c32fb7 | Geçti | Geçti | Geçti | Concrete/metal/wood/flesh albedo ve normal/height dokuları, poligon kırpma, nonuniform scale inverse-transpose | - |
-| R13 | F14, F15 / U29–U31 | bcb00cb | Geçti | Geçti | Geçti | 17 yeni locale anahtarı (TR/EN), InputActionMap dinamik prompt'ları, frame clock hit/kill/damage animasyonu | - |
-| R14 | F16, F22 / U27, U28, U34 | 1fdd9d6 | Geçti | Geçti | Geçti | Preallocated UiWidgetTree text_quads pool (1024 quads), linear arena formatting, 100 ardışık karede 0 heap | - |
-| R15 | F05, F21 / U32 | bc03766 | Geçti | Geçti | Geçti | 16 senaryo integration testleri (376 suite / 1049 vaka / 654.764 assertion), 30 dk stres telemetrisi (108.000 tick, 0 leak, 0 heap alloc, 0 drop), UBSan/ASan doğrulaması | - |
-| R16 | F18, F19 / U33 | 455773a | Geçti | Geçti | Geçti (Ses donanımı açık) | 18 GPU karesi semantik piksel doğrulaması (docs/validation/fps_r16_visual_acceptance.json, >790 HUD glif pikseli, >200 merkez renk), hareket ve VFX doğrulaması (docs/validation/fps_r16_visual_audio_validation.md) | Cihaz ses dinleme kaydı donanım gerektirir |
-| R17 | F20 / U34 | 9dfc866 | Geçti | Geçti | Geçti | 3 rotada 9 ölçüm (docs/validation/fps_r17_performance_validation.md, full_level/heavy_combat/full_interactions 144 FPS VSync, p99 < 8.12 ms, 0 frame > 16.67 ms, 0 frame > 50 ms, steady-state heap = 0) | - |
-| R18 | F21, F22 / U35 | f2c83ce | Geçti | Geçti | Geçti | Bağımsız Windows paketi (build/fps-playable/HospitalFPS.exe), 4 editör self-testi PASS, temiz dizin GPU çalıştırması PASS, F01-F22 tam kapanış (docs/validation/fps_r18_final_parity_validation.md, fps_r18_delivery_manifest.json) | - |
+| R00 | F19–F21 / U00, U33–U35 | 52b82e5 | Geçti (başlangıç envanteri) | Geçti (başlangıç kanıtı) | Kısmi; D01 | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D01; Q00–Q16 kabulü bekleniyor |
+| R01 | F01 / U27–U30 | 4abb5f3 | Geçti (metin out-index onarımı) | Yazı var; glyph/layout açık | Açık; D02/D03 | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D02/D03; Q00–Q16 kabulü bekleniyor |
+| R02 | F04, F05 / U05, U10, U19, U32 | 3ce8b13 | Geçti (atomiklik/melee alt testleri) | Mevcut entegrasyon geçti | Kısmi; D16/D18 son kabulü | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D16/D18; Q00–Q16 kabulü bekleniyor |
+| R03 | F15, F18 / U07, U13, U33 | 4b01cfb | Geçti (ortak feedback yolu) | UI saati D05 açık | Kısmi; D05/D18 | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D05/D18; Q00–Q16 kabulü bekleniyor |
+| R04 | F17, F22 / U03, U06 | 24fb917 | Geçti (effects/decal POD) | Config/hata D15 açık | Kısmi; D15 | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D15; Q00–Q16 kabulü bekleniyor |
+| R05 | F02 / U15, U18 | e8c18db + f1f557f | Geçti (kaynak rig cook) | Rig görünür; parça/grip açık | Kısmi; D07/D09 | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D07/D09; Q00–Q16 kabulü bekleniyor |
+| R06 | F03, F11 / U16–U18 | 10cc8d7..f2d6ed6 | Geçti (palet/A*/generation) | Scripted motion doğrulandı | Kısmi; D18/D19 son kabulü | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D18/D19; Q00–Q16 kabulü bekleniyor |
+| R07 | F06, F22 / U20 | b7b5bd3 + f13c028 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D07/D08/D15) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D07/D08/D15; Q00–Q16 kabulü bekleniyor |
+| R08 | F09, F10 / U11, U21, U25 | d306487 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D10/D11) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D10/D11; Q00–Q16 kabulü bekleniyor |
+| R09 | F07 / U22–U25 | 3a1d300 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D09) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D09; Q00–Q16 kabulü bekleniyor |
+| R10 | F08 / U26 | 5fcc2fd | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D12) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D12; Q00–Q16 kabulü bekleniyor |
+| R11 | F12, F22 / U13 | 9354f6c | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D13) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D13; Q00–Q16 kabulü bekleniyor |
+| R12 | F13, F22 / U14, U23 | 8c32fb7 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D14) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D14; Q00–Q16 kabulü bekleniyor |
+| R13 | F14, F15 / U29–U31 | bcb00cb | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D02-D05) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D02-D05; Q00–Q16 kabulü bekleniyor |
+| R14 | F16, F22 / U27, U28, U34 | 1fdd9d6 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D06) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D06; Q00–Q16 kabulü bekleniyor |
+| R15 | F05, F21 / U32 | bc03766 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D16/D17) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D16/D17; Q00–Q16 kabulü bekleniyor |
+| R16 | F18, F19 / U33 | 455773a | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D18) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D18; Q00–Q16 kabulü bekleniyor |
+| R17 | F20 / U34 | 9dfc866 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D19) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D19; Q00–Q16 kabulü bekleniyor |
+| R18 | F21, F22 / U35 | f2c83ce | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D01/D20) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D01/D20; Q00–Q16 kabulü bekleniyor |
 
 ## 2. R00 Başlangıç Envanteri ve Doğrulama Matrisi
 
