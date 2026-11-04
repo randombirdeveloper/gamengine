@@ -1,4 +1,5 @@
 #include "game/test_fps_training_target.h"
+#include <math.h>
 #include "core/core_defs.h"
 #include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
@@ -16,17 +17,28 @@ static void test_training_target_lifecycle(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, monster.max_health, TEST_FPS_TARGET_CUSTOM_HP);
     TEST_CHECK_TRUE(ctx, monster.is_active);
     TEST_CHECK_U32_EQ(ctx, monster.ai_state, FPS_AI_STATE_IDLE);
+    TEST_CHECK_TRUE(ctx, monster.anim_ctrl.attack_duration > FPS_F32_ZERO);
+    TEST_CHECK_TRUE(ctx, monster.anim_ctrl.hit_duration > FPS_F32_ZERO);
 
     uint32_t audio = FPS_AUDIO_EVENT_NONE;
     TEST_CHECK_OK(ctx, fps_monster_apply_damage(&monster, TEST_FPS_TARGET_DAMAGE, &audio));
     TEST_CHECK_U32_EQ(ctx, monster.health, TEST_FPS_TARGET_CUSTOM_HP - TEST_FPS_TARGET_DAMAGE);
     TEST_CHECK_TRUE(ctx, monster.is_active);
+    TEST_CHECK_OK(ctx, fps_training_target_step(&monster, TEST_FPS_TARGET_DELTA_TIME));
+    TEST_CHECK_U32_EQ(ctx, monster.anim_ctrl.anim_state, FPS_MONSTER_ANIM_STATE_HIT);
+    TEST_CHECK_TRUE(ctx, monster.anim_ctrl.anim_time > FPS_F32_ZERO);
+    TEST_CHECK_OK(ctx, fps_training_target_step(&monster, monster.anim_ctrl.hit_duration));
+    TEST_CHECK_U32_EQ(ctx, monster.ai_state, FPS_AI_STATE_IDLE);
 
     TEST_CHECK_OK(ctx, fps_monster_apply_damage(&monster, TEST_FPS_TARGET_LETHAL_DAMAGE, &audio));
     TEST_CHECK_U32_EQ(ctx, monster.health, FPS_U32_ZERO);
     TEST_CHECK_TRUE(ctx, !monster.is_active);
 
+    uint32_t generation = monster.generation;
     TEST_CHECK_OK(ctx, fps_training_target_reset(&monster));
+    TEST_CHECK_TRUE(ctx, monster.generation != generation);
+    TEST_CHECK_U32_EQ(ctx, monster.anim_ctrl.anim_state, FPS_MONSTER_ANIM_STATE_IDLE);
+    TEST_CHECK_FALSE(ctx, monster.anim_ctrl.death_registered);
     TEST_CHECK_U32_EQ(ctx, monster.health, TEST_FPS_TARGET_CUSTOM_HP);
     TEST_CHECK_TRUE(ctx, monster.is_active);
     TEST_CHECK_U32_EQ(ctx, monster.ai_state, FPS_AI_STATE_IDLE);
@@ -53,6 +65,7 @@ static void test_training_kill_does_not_affect_victory(TestCaseContext *ctx)
     FpsGameInput input = {0};
     input.switch_slot = game->weapons.active_slot;
     TEST_CHECK_OK(ctx, fps_game_update(game, &input, TEST_FPS_TARGET_DELTA_TIME, NULL));
+    TEST_CHECK_TRUE(ctx, game->monsters[FPS_U32_ONE].anim_ctrl.anim_time > FPS_F32_ZERO);
     TEST_CHECK_TRUE(ctx, !game->is_victory);
     TEST_CHECK_U32_EQ(ctx, game->kill_count, FPS_U32_ZERO);
 
@@ -76,6 +89,8 @@ static void test_training_target_invalid_args(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_training_target_init(NULL, pos, TEST_FPS_TARGET_CUSTOM_HP), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_training_target_init(&monster, pos, FPS_U32_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_training_target_reset(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_training_target_step(NULL, FPS_F32_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_training_target_step(&monster, NAN), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_OK(ctx, fps_monster_init(&monster, FPS_MONSTER_ZOMBIE, pos, FPS_F32_ZERO));
     TEST_CHECK_RESULT(ctx, fps_training_target_reset(&monster), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

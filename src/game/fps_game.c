@@ -9,6 +9,7 @@
 #include "game/fps_hospital_motion.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_monster_world.h"
+#include "game/fps_training_target.h"
 #include "game/fps_shot.h"
 #include "game/fps_weapon_pose.h"
 #include "math/scalar_ops.h"
@@ -168,7 +169,11 @@ static EngineResult step_monsters(FpsGame *game, float delta_time, FpsFeedbackWr
     }
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         FpsMonster *monster = &game->monsters[index];
-        if (monster->role == FPS_MONSTER_ROLE_TRAINING) { continue; }
+        if (monster->role == FPS_MONSTER_ROLE_TRAINING) {
+            status = fps_training_target_step(monster, delta_time);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            continue;
+        }
         mission_monster_count += FPS_U32_ONE;
         if (!monster->is_active) {
             bool unused_damage = false;

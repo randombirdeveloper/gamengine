@@ -66,3 +66,9 @@ literal and skeletal URI list are removed. This keeps fixture/runtime asset cove
 aligned as new clips are added.
 Full Debug validation after fixture update: 367 suites, 998 cases, 631611 assertions;
 compliance 0 violations; git diff --check passed.
+
+Training target lifecycle follow-up: the fixed-step game entry now advances training
+hit/death animation without AI movement or damage. Initialization constructs its
+animation controller; reset changes generation and clears stale replay/death state
+while preserving acquired timings. Mission kill/victory exclusion remains tested.
+The old game entry fails the retained death-clock regression.
