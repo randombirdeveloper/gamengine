@@ -7,6 +7,7 @@
 #include "game/fps_gpu_view.h"
 #include "game/fps_gpu_view_types.h"
 #include "game/fps_hud_model.h"
+#include "game/fps_monster_spawn.h"
 
 EngineResult fps_scenario_validate(const FpsScenario *scenario)
 {
@@ -123,8 +124,8 @@ EngineResult fps_scenario_run(const FpsScenarioContext *context, const FpsScenar
     game->hospital.doors[(uint32_t)scenario->actions.w].is_open = false;
     game->monster_count = U32_ONE;
     FpsMonster *monster = &game->monsters[INDEX_FIRST];
-    status = fps_monster_init(monster, FPS_MONSTER_ZOMBIE,
-        vec3_create(scenario->target.x, scenario->target.y, scenario->target.z), FLOAT_ZERO);
+    FpsMonsterSpawnRequest spawn = {FPS_MONSTER_ZOMBIE, vec3_create(scenario->target.x, scenario->target.y, scenario->target.z), FLOAT_ZERO};
+    status = fps_monster_spawn(game, monster, &spawn);
     if (status != ENGINE_RESULT_OK) { return status; }
     monster->health = (uint32_t)scenario->target.w;
     monster->max_health = monster->health;

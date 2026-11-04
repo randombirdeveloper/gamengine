@@ -54,3 +54,8 @@ per-kind profile. Actual GPU command model heights are asserted. Old source fail
 2 draw-height, 2 HUD anchor and 6 combat extent assertions. Crawler pose is still
 open; this change does not claim crawling motion acceptance. Full Debug CTest:
 366 suites, 997 cases, 629234 assertions.
+
+Spawn parity follow-up: level and scenario initialization share fps_monster_spawn.
+The scenario previously overwrote acquired clip timings with defaults. The new
+regression fails on old scenario code. Slot reuse gets a new generation and reset
+clock; failed timing validation changes neither actor nor generation counter.

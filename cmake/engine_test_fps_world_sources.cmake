@@ -7,6 +7,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_level_settings.h
     tests/game/test_fps_level_settings.c
     tests/game/test_fps_monster_world_defs.h
+    tests/game/test_fps_monster_spawn.h
+    tests/game/test_fps_monster_spawn.c
+    tests/game/test_fps_monster_spawn_defs.h
     tests/game/test_fps_monster_world.h
     tests/game/test_fps_monster_world.c
     tests/game/test_fps_hospital_geometry_defs.h

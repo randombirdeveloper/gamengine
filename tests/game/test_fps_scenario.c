@@ -84,12 +84,18 @@ static void test_scenario_presentation(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_feedback_create(context->allocator, &config, &stream));
     FpsGpuView *gpu_view = NULL;
     TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &gpu_view));
+    TEST_CHECK_OK(context, fps_animation_presentation_timing(gpu_view->animation, &game->animation_timing));
+    game->has_animation_timing = true;
 
     FpsScenario scenario = {0};
     FpsScenarioResult result = {0};
     TEST_CHECK_OK(context, fps_scenario_load(context->allocator, &fixture.vfs, FPS_SCENARIO_FIRST_VARIANT, &scenario));
     FpsScenarioContext scn_ctx = {game, stream, gpu_view};
     TEST_CHECK_OK(context, fps_scenario_run(&scn_ctx, &scenario, &result));
+    TEST_CHECK_FLOAT_NEAR(context, result.snapshot.monsters[INDEX_FIRST].animation.attack_marker_time,
+        game->animation_timing.attack_marker, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(context, result.snapshot.monsters[INDEX_FIRST].animation.attack_duration,
+        game->animation_timing.attack_duration, MATH_EPSILON_F32);
     TEST_CHECK_TRUE(context, result.shot_count > U32_ZERO);
     TEST_CHECK_TRUE(context, result.damage_count > U32_ZERO);
     TEST_CHECK_TRUE(context, gpu_view->effects.active_flash_count > U32_ZERO || gpu_view->effects.active_tracer_count > U32_ZERO);

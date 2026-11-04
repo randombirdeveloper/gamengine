@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_MONSTER_SPAWN_DEFS_H
+#define TEST_GAME_FPS_MONSTER_SPAWN_DEFS_H
+#define TEST_MONSTER_SPAWN_SUITE "fps_monster_spawn"
+#define TEST_MONSTER_SPAWN_CASE "generation_reuse_timing_and_atomic_failure"
+#endif
