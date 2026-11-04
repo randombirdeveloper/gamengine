@@ -1,0 +1,8 @@
+#ifndef TESTS_GAME_TEST_FPS_UI_PREFERENCES_DEFS_H
+#define TESTS_GAME_TEST_FPS_UI_PREFERENCES_DEFS_H
+
+#define TEST_FPS_UI_PREFERENCES_SUITE "game.fps_ui_preferences"
+#define TEST_FPS_UI_PREFERENCES_CASE_DEFAULT "preferences_default"
+#define TEST_FPS_UI_PREFERENCES_CASE_GUARDS "preferences_invalid_arguments"
+
+#endif

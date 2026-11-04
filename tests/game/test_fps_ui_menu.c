@@ -126,8 +126,17 @@ static void test_menu_prefs_load_save(TestCaseContext *ctx)
     TEST_CHECK_FLOAT_NEAR(ctx, loaded.text_scale, FPS_MENU_SCALE_MID, TEST_FPS_MENU_EPSILON);
 
     FpsMenuPreferences fallback = {0};
-    TEST_CHECK_OK(ctx, fps_ui_menu_prefs_load(&fallback, &vfs, TEST_FPS_MENU_BAD_URI, ctx->allocator));
+    TEST_CHECK_OK(ctx, fps_ui_menu_prefs_load(
+        &fallback, &vfs, TEST_FPS_MENU_MISSING_URI, ctx->allocator));
     TEST_CHECK_U32_EQ(ctx, fallback.version, FPS_MENU_PREFS_VERSION);
+
+    const char *corrupt_data = TEST_FPS_MENU_CORRUPT_DATA;
+    ByteSpan corrupt_span = { (const uint8_t *)corrupt_data, strlen(corrupt_data) };
+    TEST_CHECK_OK(ctx, vfs_backend_mock_put_file(
+        mock, string_view_from_cstr(TEST_FPS_MENU_CORRUPT_FILE), corrupt_span, U64_ZERO));
+    TEST_CHECK_RESULT(ctx, fps_ui_menu_prefs_load(
+        &fallback, &vfs, TEST_FPS_MENU_CORRUPT_URI, ctx->allocator),
+        ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
 
     TEST_CHECK_OK(ctx, vfs_context_destroy(&vfs));
 }
@@ -165,6 +174,8 @@ static void test_menu_invalid_args(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_ui_menu_layout(NULL, TEST_FPS_MENU_WIDTH, TEST_FPS_MENU_HEIGHT), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_menu_activate(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_menu_prefs_default(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    FpsMenuPreferences prefs = {0};
+    TEST_CHECK_RESULT(ctx, fps_ui_menu_prefs_load(&prefs, NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 static const TestCaseDesc FPS_UI_MENU_CASES[] = {

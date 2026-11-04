@@ -145,13 +145,20 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
             status = fps_ui_renderer_init(uir, view->allocator, view->device, &udesc);
             if (status == ENGINE_RESULT_OK) {
                 view->ui_renderer = uir;
-                engine_result_ignore(fps_ui_theme_load(vfs, view->allocator, &uir->theme));
-                engine_result_ignore(fps_ui_menu_prefs_load(&uir->menu.prefs, vfs, FPS_MENU_PREFS_URI, view->allocator));
+                status = fps_ui_theme_load(vfs, view->allocator, &uir->theme);
+            }
+            if (status == ENGINE_RESULT_OK) {
+                status = fps_ui_menu_prefs_load(&uir->menu.prefs, vfs, FPS_MENU_PREFS_URI, view->allocator);
+            }
+            if (status == ENGINE_RESULT_OK) {
                 uir->theme.text_scale = uir->menu.prefs.text_scale;
                 uir->feedback.reduced_motion = uir->menu.prefs.reduced_motion;
-                engine_result_ignore(fps_hud_layout_compute(&uir->theme, uir->canvas_width, uir->canvas_height, &uir->layout));
-                engine_result_ignore(fps_ui_menu_layout(&uir->menu, uir->canvas_width, uir->canvas_height));
-            } else {
+                status = fps_hud_layout_compute(&uir->theme, uir->canvas_width, uir->canvas_height, &uir->layout);
+            }
+            if (status == ENGINE_RESULT_OK) {
+                status = fps_ui_menu_layout(&uir->menu, uir->canvas_width, uir->canvas_height);
+            }
+            if (engine_result_is_error(status) && view->ui_renderer == NULL) {
                 engine_result_ignore(allocator_free(view->allocator, uir, sizeof(*uir)));
             }
         }

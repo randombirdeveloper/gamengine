@@ -12,7 +12,8 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Q00 | D01 | Geçti | Uygulanamaz | Geçti | [Makinece doğrulanan kanıt manifesti](fps_completion_evidence.json) ve negatif tarihsel kapanış fixture'ı | Yok |
 | Q01 | D02,D06 | Geçti | Geçti | Geçti | [Font cache ve native GPU doğrulaması](fps_q01_font_cache_validation.md) | HUD yerleşimi Q10'da açık |
-| Q02–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
+| Q02 | D15 | Kısmi; UI theme/prefs hata politikası geçti | Kısmi | Açık | Odaklı theme/menu/preferences suite'leri | Magazine, hand ve gurney tunable config sahipliği açık |
+| Q03–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 

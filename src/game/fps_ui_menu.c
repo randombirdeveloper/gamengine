@@ -1,64 +1,9 @@
 #include "game/fps_ui_menu.h"
 #include <stdio.h>
 #include <string.h>
-#include "config/config_parser.h"
-#include "config/config_store.h"
 #include "core/core_defs.h"
 #include "game/fps_hud_texts.h"
 #include "input/input_binding_prompt.h"
-
-EngineResult fps_ui_menu_prefs_default(FpsMenuPreferences *out_prefs)
-{
-    if (out_prefs == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    memset(out_prefs, (int)FPS_MENU_U32_ZERO, sizeof(*out_prefs));
-    out_prefs->version = FPS_MENU_PREFS_VERSION;
-    snprintf(out_prefs->locale, sizeof(out_prefs->locale), FPS_MENU_FMT_STR, FPS_MENU_DEFAULT_LOCALE);
-    out_prefs->text_scale = FPS_MENU_DEFAULT_SCALE;
-    return ENGINE_RESULT_OK;
-}
-
-EngineResult fps_ui_menu_prefs_load(FpsMenuPreferences *p, VfsContext *vfs, const char *uri, Allocator *scratch)
-{
-    if (p == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    engine_result_ignore(fps_ui_menu_prefs_default(p));
-    if (vfs == NULL || scratch == NULL || uri == NULL) return ENGINE_RESULT_OK;
-    ConfigStore *st = NULL;
-    if (config_store_create(scratch, &st) != ENGINE_RESULT_OK) return ENGINE_RESULT_OK;
-    if (config_parser_load_vfs(st, vfs, string_view_from_cstr(uri), scratch) != ENGINE_RESULT_OK) {
-        engine_result_ignore(config_store_destroy(st));
-        return ENGINE_RESULT_OK;
-    }
-    int64_t ver = (int64_t)FPS_MENU_U32_ZERO;
-    EngineResult vres = config_store_get_int64(st, string_view_from_cstr(FPS_MENU_KEY_VERSION), &ver);
-    if (vres == ENGINE_RESULT_OK && ver != (int64_t)FPS_MENU_PREFS_VERSION) {
-        engine_result_ignore(config_store_destroy(st));
-        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
-    }
-    if (vres == ENGINE_RESULT_OK) p->version = (uint32_t)ver;
-    StringView lsv = {0};
-    if (config_store_get_string(st, string_view_from_cstr(FPS_MENU_KEY_LOCALE), &lsv) == ENGINE_RESULT_OK && lsv.length_bytes > SIZE_ZERO && lsv.length_bytes < FPS_MENU_LOCALE_CAP) {
-        if (string_view_equals(lsv, string_view_from_cstr(FPS_MENU_LOCALE_TR)) || string_view_equals(lsv, string_view_from_cstr(FPS_MENU_LOCALE_EN))) {
-            memcpy(p->locale, lsv.bytes, lsv.length_bytes);
-            p->locale[lsv.length_bytes] = FPS_MENU_CHAR_NULL;
-        }
-    }
-    double sc = (double)FPS_MENU_F32_ZERO;
-    if (config_store_get_float64(st, string_view_from_cstr(FPS_MENU_KEY_SCALE), &sc) == ENGINE_RESULT_OK && sc >= (double)FPS_MENU_SCALE_MIN && sc <= (double)FPS_MENU_SCALE_MAX) {
-        p->text_scale = (float)sc;
-    }
-    bool mot = false;
-    if (config_store_get_bool(st, string_view_from_cstr(FPS_MENU_KEY_MOTION), &mot) == ENGINE_RESULT_OK) p->reduced_motion = mot;
-    engine_result_ignore(config_store_destroy(st));
-    return ENGINE_RESULT_OK;
-}
-
-EngineResult fps_ui_menu_prefs_save(const FpsMenuPreferences *p, VfsContext *vfs, const char *uri)
-{
-    if (p == NULL || vfs == NULL || uri == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    char buf[FPS_MENU_PREFS_BUF_CAP] = {0};
-    snprintf(buf, sizeof(buf), FPS_MENU_PREFS_FMT, (long long)p->version, p->locale, (double)p->text_scale, p->reduced_motion ? FPS_MENU_STR_TRUE : FPS_MENU_STR_FALSE);
-    return vfs_context_write_atomic(vfs, string_view_from_cstr(uri), (ByteSpan){ (const uint8_t *)buf, strlen(buf) });
-}
 
 EngineResult fps_ui_menu_init(FpsUiMenu *m)
 {

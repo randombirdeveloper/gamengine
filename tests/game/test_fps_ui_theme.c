@@ -57,10 +57,9 @@ static void test_theme_corrupt_bounds(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, vfs_backend_mock_put_file(mock, string_view_from_cstr("fps_ui.cfg"), span, U64_ZERO));
 
     FpsUiTheme theme = {0};
-    TEST_CHECK_OK(ctx, fps_ui_theme_load(&vfs, ctx->allocator, &theme));
-    TEST_CHECK_FLOAT_NEAR(ctx, theme.font_size_primary, FPS_UI_DEFAULT_FS_PRIMARY, TEST_FPS_UI_THEME_EPSILON);
-    TEST_CHECK_FLOAT_NEAR(ctx, theme.line_height_factor, FPS_UI_DEFAULT_LH_FACTOR, TEST_FPS_UI_THEME_EPSILON);
-    TEST_CHECK_FLOAT_NEAR(ctx, theme.margin_compact, FPS_UI_DEFAULT_MARGIN_COMPACT, TEST_FPS_UI_THEME_EPSILON);
+    TEST_CHECK_RESULT(
+        ctx, fps_ui_theme_load(&vfs, ctx->allocator, &theme),
+        ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
 
     TEST_CHECK_OK(ctx, vfs_context_destroy(&vfs));
 }

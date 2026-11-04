@@ -6,9 +6,11 @@
 #include "game/fps_feedback_events_defs.h"
 #include "game/fps_gpu_view_defs.h"
 #include "game/fps_level_settings_defs.h"
+#include "game/fps_ui_theme_defs.h"
 #include "game/fps_view_mesh_defs.h"
 #include "game/fps_weapon_defs.h"
 #include "game/test_fps_gpu_fixture_defs.h"
+#include "game/test_fps_ui_theme_defs.h"
 #include "vfs/vfs_backend_mock.h"
 #include "vfs/vfs_backend_os.h"
 #include "game/test_fps_skeletal_assets_defs.h"
@@ -135,6 +137,10 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
     if (status == ENGINE_RESULT_OK) {
         status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(FPS_FEEDBACK_SETTINGS_URI),
             (ByteSpan){(const uint8_t *)FIXTURE_FPS_EFFECT_CONFIG, sizeof(FIXTURE_FPS_EFFECT_CONFIG) - SIZE_ONE});
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(FPS_UI_CONFIG_URI),
+            (ByteSpan){(const uint8_t *)TEST_FPS_UI_CONFIG_VALID, sizeof(TEST_FPS_UI_CONFIG_VALID) - SIZE_ONE});
     }
     if (status == ENGINE_RESULT_OK) {
         status = mount_fixture_files(fixture, allocator, TEST_GPU_MANIFEST_SCHEME, NULL, SIZE_ZERO, byte_span_empty());

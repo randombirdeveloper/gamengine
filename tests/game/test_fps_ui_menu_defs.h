@@ -19,7 +19,10 @@
 #define TEST_FPS_MENU_OUTSIDE_Y (-50.0f)
 
 #define TEST_FPS_MENU_PREFS_FILE "@user://test_ui_prefs.cfg"
-#define TEST_FPS_MENU_BAD_URI "@invalid://corrupt.cfg"
+#define TEST_FPS_MENU_MISSING_URI "@user://missing_ui_prefs.cfg"
+#define TEST_FPS_MENU_CORRUPT_FILE "corrupt_ui_prefs.cfg"
+#define TEST_FPS_MENU_CORRUPT_URI "@user://corrupt_ui_prefs.cfg"
+#define TEST_FPS_MENU_CORRUPT_DATA "[ui_preferences]\nversion = 99\nlocale = \"unknown\"\ntext_scale = 9.0\nreduced_motion = false\n"
 #define TEST_FPS_MENU_PAUSE_ITEMS 5U
 #define TEST_FPS_MENU_LAST_PAUSE_INDEX 4
 #define TEST_FPS_MENU_EPSILON 0.01f
