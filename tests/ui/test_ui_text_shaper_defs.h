@@ -5,6 +5,7 @@
 #define TEST_UI_SHAPER_CASE_NOMINAL "shaper_nominal_and_turkish"
 #define TEST_UI_SHAPER_CASE_WRAPPING "shaper_wrapping_and_alignment"
 #define TEST_UI_SHAPER_CASE_BUFFER "shaper_buffer_and_long_tokens"
+#define TEST_UI_SHAPER_CASE_CACHED "shaper_cached_fast_lookup"
 
 #define TEST_FONT_ATLAS_W 256U
 #define TEST_FONT_ATLAS_H 256U

@@ -83,6 +83,7 @@ EngineResult fps_ui_renderer_init(
     if (engine_result_is_ok(res)) res = render_queue_init(&r->queue, allocator, FPS_UI_QUEUE_CAP);
     const AssetFontAtlas *fc_font = desc->font_bold != NULL ? desc->font_bold : desc->font_regular;
     if (engine_result_is_ok(res) && fc_font != NULL) res = ui_font_cache_init(&r->font_cache, fc_font, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
+    if (engine_result_is_ok(res)) ui_widget_tree_set_font_cache(&r->tree, &r->font_cache);
     if (engine_result_is_error(res)) {
         engine_result_ignore(fps_ui_renderer_cleanup(r));
         return res;
@@ -118,13 +119,16 @@ EngineResult fps_ui_renderer_prepare(
         uint32_t gen = i18n_locale_generation(r->i18n);
         if (gen != r->last_locale_gen) {
             r->last_locale_gen = gen;
+            const AssetFontAtlas *fc_font = r->font_bold != NULL ? r->font_bold : r->font_regular;
+            if (fc_font != NULL) {
+                engine_result_ignore(ui_font_cache_update_generation(&r->font_cache, fc_font, FPS_UI_U32_ONE, gen));
+            }
             engine_result_ignore(fps_hud_layout_compute(&r->theme, r->canvas_width, r->canvas_height, &r->layout));
             engine_result_ignore(fps_ui_menu_layout(&r->menu, r->canvas_width, r->canvas_height));
         }
     }
-    engine_result_ignore(ui_widget_tree_cleanup(&r->tree));
-    EngineResult res = ui_widget_tree_init(&r->tree, r->allocator, r->i18n);
-    if (engine_result_is_error(res)) return res;
+    ui_widget_tree_clear(&r->tree);
+    EngineResult res = ENGINE_RESULT_OK;
 
     engine_result_ignore(fps_ui_feedback_update(&r->feedback, snapshot, delta_time, snapshot->is_paused));
     float flash_a = FPS_UI_F32_ZERO;

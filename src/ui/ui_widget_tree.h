@@ -38,12 +38,18 @@ typedef struct UiWidget {
     UiShapedText shaped;
 } UiWidget;
 
+struct UiFontCache;
+
 typedef struct UiWidgetTree {
     Allocator *allocator;
     I18nContext *i18n;
     uint32_t last_locale_gen;
+    const struct UiFontCache *font_cache;
     UiWidget widgets[UI_MAX_WIDGETS];
     uint32_t widget_count;
+    UiTextQuad *text_quads;
+    uint32_t text_quads_capacity;
+    uint32_t text_quads_count;
 } UiWidgetTree;
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_init(
@@ -53,6 +59,13 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_init(
 
 EngineResult ui_widget_tree_cleanup(
     UiWidgetTree *tree);
+
+void ui_widget_tree_clear(
+    UiWidgetTree *tree);
+
+void ui_widget_tree_set_font_cache(
+    UiWidgetTree *tree,
+    const struct UiFontCache *cache);
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_create_panel(
     UiWidgetTree *tree,

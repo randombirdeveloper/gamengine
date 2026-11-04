@@ -106,10 +106,33 @@ static void test_ui_widget_tree_text_scale(TestCaseContext *ctx)
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 
+static void test_ui_widget_tree_clear_and_cache(TestCaseContext *ctx)
+{
+    TrackingAllocator tracker = {0};
+    Allocator *tracked = NULL;
+    TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &tracked));
+    UiWidgetTree tree = {0};
+    TEST_CHECK_OK(ctx, ui_widget_tree_init(&tree, tracked, NULL));
+
+    ui_widget_tree_set_font_cache(&tree, NULL);
+    UiTransform tf = {0};
+    uint32_t tidx = 0U;
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_panel(&tree, UI_WIDGET_INVALID_INDEX, &tf, vec4_create(1.0f, 1.0f, 1.0f, 1.0f), &tidx));
+    TEST_CHECK_U32_EQ(ctx, tree.widget_count, 1U);
+
+    ui_widget_tree_clear(&tree);
+    TEST_CHECK_U32_EQ(ctx, tree.widget_count, 0U);
+    TEST_CHECK_U32_EQ(ctx, tree.text_quads_count, 0U);
+
+    TEST_CHECK_OK(ctx, ui_widget_tree_cleanup(&tree));
+    TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
+}
+
 static const TestCaseDesc UI_TREE_CASES[] = {
     { TEST_UI_TREE_CASE_HIERARCHY, test_ui_widget_tree_creation_and_hierarchy },
     { TEST_UI_TREE_CASE_LAYOUT, test_ui_widget_tree_layout_and_hit_test },
-    { TEST_UI_TREE_CASE_SCALE, test_ui_widget_tree_text_scale }
+    { TEST_UI_TREE_CASE_SCALE, test_ui_widget_tree_text_scale },
+    { TEST_UI_TREE_CASE_CLEAR, test_ui_widget_tree_clear_and_cache }
 };
 
 void test_ui_widget_tree_register_suite(TestRunner *runner)

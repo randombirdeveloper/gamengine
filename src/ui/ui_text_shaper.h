@@ -9,6 +9,8 @@
 #include "memory/allocator.h"
 #include "ui/ui_defs.h"
 
+struct UiFontCache;
+
 typedef struct UiTextQuad {
     UiVertex vertices[UI_VERTICES_PER_QUAD];
 } UiTextQuad;
@@ -20,6 +22,7 @@ typedef struct UiShapedText {
     float bounds_width;
     float bounds_height;
     uint32_t line_count;
+    bool is_owned;
 } UiShapedText;
 
 ENGINE_NODISCARD EngineResult ui_text_shaper_shape(
@@ -41,12 +44,31 @@ ENGINE_NODISCARD EngineResult ui_text_shaper_shape_into_buffer(
     uint32_t capacity_quads,
     UiShapedText *out_shaped);
 
+ENGINE_NODISCARD EngineResult ui_text_shaper_shape_cached(
+    const AssetFontAtlas *font,
+    const struct UiFontCache *cache,
+    StringView text,
+    float max_width,
+    UiTextAlign align,
+    Vec4 color,
+    UiTextQuad *out_quads,
+    uint32_t capacity_quads,
+    UiShapedText *out_shaped);
+
 EngineResult ui_text_shaper_free(
     Allocator *allocator,
     UiShapedText *shaped);
 
 ENGINE_NODISCARD EngineResult ui_text_shaper_measure(
     const AssetFontAtlas *font,
+    StringView text,
+    float max_width,
+    float *out_width,
+    float *out_height);
+
+ENGINE_NODISCARD EngineResult ui_text_shaper_measure_cached(
+    const AssetFontAtlas *font,
+    const struct UiFontCache *cache,
     StringView text,
     float max_width,
     float *out_width,

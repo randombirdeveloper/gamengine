@@ -22,7 +22,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R11 | F12, F22 / U13 | f295574 | Geçti | Geçti | Kısmi (R15/R16 açık) | Hit-accurate pellet tracer endpoints, shotgun multi-pellet tracers with 1 flash, camera-facing ribbon/quad billboards, authored muzzle flash sprite atlas | R12–R18 paketleri |
 | R12 | F13, F22 / U14, U23 | HEAD | Geçti | Geçti | Kısmi (R15/R16 açık) | Concrete/metal/wood/flesh albedo ve normal/height decal texture'ları yüklendi; footprint face polygon clipping ve nonuniform scale inverse-transpose normal adaptörü bağlandı; 372 suite / 1026 vaka geçti | R13–R18 paketleri |
 | R13 | F14, F15 / U29–U31 | HEAD | Geçti | Geçti | Kısmi (R14–R18 açık) | Localized menu titles/keys, action map prompts, dynamic text scale, feedback damage trigger and delta_time clock; 373 suite / 1029 vaka geçti | R14–R18 paketleri |
-| R14 | F16, F22 / U27, U28, U34 | - | Açık | Açık | Açık | - | F16 sıcak döngü heap tahsisleri ve bounded shaping |
+| R14 | F16, F22 / U27, U28, U34 | HEAD | Geçti | Geçti | Kısmi (R15–R18 açık) | Preallocated UiWidgetTree text_quads pool (1024 quads), linear arena formatting, cached glyph lookups, 100 consecutive frames 0 heap allocations; 373 suite / 1032 vaka geçti | R15–R18 paketleri |
 | R15 | F05, F21 / U32 | - | Açık | Açık | Açık | - | F21 30 dk stres, sanitizer ve kaynak ömrü kanıtı |
 | R16 | F18, F19 / U33 | - | Açık | Açık | Açık | - | F19 semantik görüntü, hareket videosu ve gerçek ses kabulü |
 | R17 | F20 / U34 | - | Açık | Açık | Açık | - | F20 üç rotada tam frame ve heap bütçesi ölçümü |
@@ -68,7 +68,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 13. F13: Normal/Height Decal Oyukları — Çözüldü (R12). Malzeme bazlı albedo-alpha ve normal-height texture'ları, face boundary footprint clipping, nonuniform inverse-transpose dönüşümü tamamlandı.
 14. F14: UI Menü ve i18n Bağlantısı — Çözüldü (R13). EN/TR 17 yeni locale anahtarı eklendi, InputActionMap dinamik prompt'ları bağlandı, text_scale ayarı bağlandı.
 15. F15: UI Saati ve Damage Tüketimi — Çözüldü (R13). Delta_time UI renderer ve feedback state'e aktarıldı, hit/kill ve damage flash animasyonları saat ile ilerliyor.
-16. F16: UI Sıcak Döngü Tahsisleri — Metin çizimi her kare shaper heap tahsisi tetikleme riski taşıyor.
+16. F16: UI Sıcak Döngü Tahsisleri — Çözüldü (R14). UiWidgetTree text_quads pool'u başlatmada tek sefer tahsis edildi (1024 quad), ui_widget_tree_clear heap temizlemesi yapmadan imleçleri sıfırlıyor, text formatlama stack LinearArena kullanıyor, 100 ardışık karede 0 heap tahsisi doğrulandı.
 17. F17: Yapılandırma Enjeksiyonu — Bazı modüller null config ile header fallback'ine dönüyor.
 18. F18: Senaryo ve Presentation Birleşimi — Senaryo capture olayları simülasyondan boşaltıp çizimden ayırıyor.
 19. F19: Görsel/İşitsel Kabul Kapsamı — U33 BMP hash tekilliği hareket videosu ve gerçek ses kabulü yerine geçemez.

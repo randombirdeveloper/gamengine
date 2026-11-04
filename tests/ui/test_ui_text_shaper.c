@@ -7,6 +7,7 @@
 #include "memory/memory_defs.h"
 #include "memory/tracking_allocator.h"
 #include "ui/test_ui_text_shaper_defs.h"
+#include "ui/ui_font_cache.h"
 #include "ui/ui_text_shaper.h"
 
 static void init_mock_font(AssetFontAtlas *font, GlyphMetric *metrics)
@@ -130,10 +131,31 @@ static void test_ui_text_shaper_buffer_and_long_tokens(TestCaseContext *ctx)
         ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_ui_text_shaper_cached(TestCaseContext *ctx)
+{
+    AssetFontAtlas font = {0};
+    GlyphMetric metrics[TEST_GLYPH_COUNT];
+    init_mock_font(&font, metrics);
+    UiFontCache cache = {0};
+    TEST_CHECK_OK(ctx, ui_font_cache_init(&cache, &font, 1U, 0U));
+
+    Vec4 color = vec4_create(UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE, UI_FLOAT_ONE);
+    UiTextQuad quads[16];
+    memset(quads, 0, sizeof(quads));
+    UiShapedText shaped = {0};
+
+    StringView text = string_view_from_parts("ABC", 3U);
+    TEST_CHECK_OK(ctx, ui_text_shaper_shape_cached(
+        &font, &cache, text, UI_FLOAT_ZERO, UI_TEXT_ALIGN_LEFT, color, quads, 16U, &shaped));
+    TEST_CHECK_U32_EQ(ctx, shaped.quad_count, 3U);
+    TEST_CHECK_FALSE(ctx, shaped.is_owned);
+}
+
 static const TestCaseDesc UI_SHAPER_CASES[] = {
     { TEST_UI_SHAPER_CASE_NOMINAL, test_ui_text_shaper_nominal_and_turkish },
     { TEST_UI_SHAPER_CASE_WRAPPING, test_ui_text_shaper_wrapping_and_alignment },
-    { TEST_UI_SHAPER_CASE_BUFFER, test_ui_text_shaper_buffer_and_long_tokens }
+    { TEST_UI_SHAPER_CASE_BUFFER, test_ui_text_shaper_buffer_and_long_tokens },
+    { TEST_UI_SHAPER_CASE_CACHED, test_ui_text_shaper_cached }
 };
 
 void test_ui_text_shaper_register_suite(TestRunner *runner)

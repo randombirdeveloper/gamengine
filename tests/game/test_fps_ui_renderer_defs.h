@@ -8,6 +8,9 @@
 #define TEST_FPS_UI_CASE_BATCH "fps_ui_renderer_batch_splitting"
 #define TEST_FPS_UI_CASE_NULL "fps_ui_renderer_null_guards"
 #define TEST_FPS_UI_CASE_OOM "fps_ui_renderer_oom_sweep"
+#define TEST_FPS_UI_CASE_ZERO_HEAP "fps_ui_renderer_zero_heap"
+
+#define TEST_FPS_UI_FRAME_COUNT 100U
 
 #define TEST_FPS_UI_SCREEN_W 1920.0f
 #define TEST_FPS_UI_SCREEN_H 1080.0f

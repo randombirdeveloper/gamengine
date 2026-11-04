@@ -5,6 +5,7 @@
 #define TEST_UI_TREE_CASE_HIERARCHY "widget_tree_creation_and_hierarchy"
 #define TEST_UI_TREE_CASE_LAYOUT "widget_tree_layout_and_hit_test"
 #define TEST_UI_TREE_CASE_SCALE "widget_tree_text_scale"
+#define TEST_UI_TREE_CASE_CLEAR "widget_tree_clear_and_cache"
 
 #define TEST_TREE_SCALE_VAL 1.5f
 #define TEST_TREE_INVALID_SCALE 0.0f
