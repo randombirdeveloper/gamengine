@@ -80,6 +80,9 @@ target_sources(engine_test_runner PRIVATE
     tests/scene/test_scene_json_loader_defs.h
     tests/scene/test_scene_json_loader.h
     tests/scene/test_scene_json_loader.c
+    tests/scene/test_scene_json_reader_defs.h
+    tests/scene/test_scene_json_reader.h
+    tests/scene/test_scene_json_reader.c
     tests/assets/test_asset_manifest_defs.h
     tests/assets/test_asset_manifest.h
     tests/assets/test_asset_manifest.c

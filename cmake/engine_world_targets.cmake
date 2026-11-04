@@ -87,6 +87,9 @@ add_library(engine_scene STATIC
     src/scene/scene_json_loader_defs.h
     src/scene/scene_json_loader.h
     src/scene/scene_json_loader.c
+    src/scene/scene_json_reader_defs.h
+    src/scene/scene_json_reader.h
+    src/scene/scene_json_reader.c
 )
 
 add_dependencies(engine_scene compliance_audit)

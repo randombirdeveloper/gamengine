@@ -107,6 +107,7 @@
 #include "scene/test_scene_commands.h"
 #include "scene/test_scene_template.h"
 #include "scene/test_scene_json_loader.h"
+#include "scene/test_scene_json_reader.h"
 #include "debug/test_in_game_console.h"
 #include "integration/test_full_engine_runtime_loop.h"
 #include "scene/test_scene_serializer.h"
@@ -138,6 +139,7 @@ void test_suites_world_render_register(TestRunner *runner)
     test_scene_commands_register_suite(runner);
     test_scene_template_register_suite(runner);
     test_scene_json_loader_register_suite(runner);
+    test_scene_json_reader_register_suite(runner);
 
     test_asset_manifest_register_suite(runner);
     test_asset_loader_table_register_suite(runner);
