@@ -53,6 +53,7 @@ public static class FpsShooterBuilder
         centerTarget.Components.Add(new Mesh3DComponent { PrimitiveType = "Custom", MeshPath = "@assets://models/polygon_target.obj", TintColorHex = "#F59E0B" });
         centerTarget.Components.Add(new Material3DComponent { ShaderName = "PBR_Standard", AlbedoColorHex = "#F59E0B", Roughness = 0.5f });
         centerTarget.Components.Add(new EnemyComponent { EnemyType = "Target", MaxHealth = 100, Health = 100, Damage = 0, MoveSpeed = 0.0f, PatrolRange = 0.0f, GoldDrop = 25 });
+        centerTarget.Components.Add(new InteractableComponent { PersistentId = 17u, Role = "TrainingTarget", ProfileId = "TrainingTarget", AssetId = "@assets://models/polygon_target.obj", ReachDistance = 2.5f, LocalBoundsX = 1.0f, LocalBoundsY = 2.0f, LocalBoundsZ = 1.0f, IsEnabled = true });
 
         AddArmoryRack(scene, "HospitalArmoryRack_West", -4.2f, 0.0f, -3.5f);
         AddArmoryRack(scene, "HospitalArmoryRack_East", 4.2f, 0.0f, -3.5f);

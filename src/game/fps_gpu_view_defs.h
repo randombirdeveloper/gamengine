@@ -1,7 +1,7 @@
 #ifndef GAME_FPS_GPU_VIEW_DEFS_H
 #define GAME_FPS_GPU_VIEW_DEFS_H
 
-#define FPS_GPU_MESH_COUNT 16U
+#define FPS_GPU_MESH_COUNT 17U
 #define FPS_GPU_PROP_START 12U
 #define FPS_GPU_PROP_COLOR 0xFF92A3ADU
 #define FPS_GPU_DOOR_COLOR 0xFF485C69U
@@ -10,6 +10,8 @@
 #define FPS_GPU_ZOMBIE_SLOT 1U
 #define FPS_GPU_WEAPON_START 2U
 #define FPS_GPU_ARMS_SLOT 7U
+#define FPS_GPU_TARGET_SLOT 16U
+#define FPS_GPU_TARGET_COLOR 0xFFF59E0BU
 #define FPS_GPU_VERTEX_SHADER "@shaders://spirv/fps_mesh.vert.spv"
 #define FPS_GPU_FRAGMENT_SHADER "@shaders://spirv/fps_mesh.frag.spv"
 #define FPS_GPU_HUD_VERTEX_SHADER "@shaders://spirv/fps_hud.vert.spv"

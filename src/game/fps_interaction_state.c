@@ -5,11 +5,10 @@
 #include "game/fps_game.h"
 #include "game/fps_hinged_object.h"
 #include "game/fps_scene_bindings_defs.h"
+#include "game/fps_monster_defs.h"
 #include "game/fps_training_target.h"
 
-EngineResult fps_interaction_state_init(
-    FpsInteractionState *state,
-    const FpsInteractionFocusConfig *optional_config)
+EngineResult fps_interaction_state_init(FpsInteractionState *state, const FpsInteractionFocusConfig *optional_config)
 {
     if (state == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     FpsInteractionTuning tuning = {0};
@@ -20,9 +19,7 @@ EngineResult fps_interaction_state_init(
     return fps_interaction_state_init_with_tuning(state, optional_config, &tuning);
 }
 
-EngineResult fps_interaction_state_init_with_tuning(
-    FpsInteractionState *state, const FpsInteractionFocusConfig *optional_config,
-    const FpsInteractionTuning *tuning)
+EngineResult fps_interaction_state_init_with_tuning(FpsInteractionState *state, const FpsInteractionFocusConfig *optional_config, const FpsInteractionTuning *tuning)
 {
     if (state == NULL || tuning == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     FpsInteractionState zero_state = {0};
@@ -43,10 +40,7 @@ EngineResult fps_interaction_state_init_with_tuning(
     return fps_interaction_focus_default_config(&state->config);
 }
 
-bool fps_action_arbiter_can_start(
-    const FpsInteractionState *state,
-    const FpsWeaponInventory *weapons,
-    uint32_t requested_hand_action)
+bool fps_action_arbiter_can_start(const FpsInteractionState *state, const FpsWeaponInventory *weapons, uint32_t requested_hand_action)
 {
     if (state == NULL || weapons == NULL || requested_hand_action == FPS_HAND_ACTION_NONE ||
         requested_hand_action >= FPS_HAND_ACTION_COUNT) {
@@ -163,7 +157,12 @@ static EngineResult execute_focused_action(
         }
     } else if (focus->action_kind == FPS_INTERACT_ACTION_TARGET_RESET) {
         if (focus->target_index >= game->monster_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-        status = fps_training_target_reset(&game->monsters[focus->target_index]);
+        FpsMonster *monster = &game->monsters[focus->target_index];
+        uint32_t expected_pid = monster->persistent_id != FPS_U32_ZERO ? monster->persistent_id : (FPS_PERSISTENT_ID_PROP_BASE + FPS_HOSPITAL_PROP_INSTANCE_CAPACITY + focus->target_index);
+        if (monster->role != FPS_MONSTER_ROLE_TRAINING || monster->generation != focus->target_generation || focus->persistent_id != expected_pid) {
+            return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+        }
+        status = fps_training_target_reset(monster);
         audio_event = FPS_AUDIO_EVENT_EQUIP;
     }
     if (status == ENGINE_RESULT_OK) {

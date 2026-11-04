@@ -6,6 +6,7 @@
 #include "game/fps_view_hud.h"
 #include "game/fps_view_mesh.h"
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_monster_defs.h"
 #include "game/fps_view_raster.h"
 #include "memory/memory_defs.h"
 #include "renderer/sw3d/sw3d_raster.h"
@@ -26,6 +27,9 @@ void fps_view_load_assets(FpsView *view, VfsContext *vfs)
     }
     if (view->char_mesh == NULL) {
         engine_result_ignore(fps_view_mesh_load_vfs(view->allocator, vfs, FPS_PATH_CHAR_OBJ, &view->char_mesh));
+    }
+    if (view->target_mesh == NULL) {
+        engine_result_ignore(fps_view_mesh_load_vfs(view->allocator, vfs, FPS_PATH_TARGET_OBJ, &view->target_mesh));
     }
 }
 
@@ -59,6 +63,19 @@ static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsRende
             continue;
         }
         fps_view_raster_draw_shadow(v->pixels, v->depth_buffer, cam, mon->position, FPS_VIEW_SHADOW_RAD_X, FPS_VIEW_SHADOW_RAD_Z);
+        if (mon->role == FPS_MONSTER_ROLE_TRAINING) {
+            if (v->target_mesh != NULL) {
+                Vec3 scale = {FPS_VIEW_MESH_SCALE_TARGET, FPS_VIEW_MESH_SCALE_TARGET, FPS_VIEW_MESH_SCALE_TARGET};
+                fps_view_mesh_draw(&target, &sc, v->target_mesh, mon->position, mon->yaw_degrees, FPS_VIEW_F32_ZERO, scale, FPS_VIEW_MESH_COLOR_TARGET, light);
+            } else {
+                Vec3 b_sz = {FPS_VIEW_TARGET_SZ_X, FPS_VIEW_TARGET_SZ_Y, FPS_VIEW_TARGET_SZ_Z};
+                Vec3 b_pos = mon->position;
+                b_pos.y += b_sz.y * FPS_VIEW_HALF_FACTOR;
+                fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, b_pos, b_sz, FPS_VIEW_COLOR_TARGET_BODY);
+            }
+            fps_view_hud_draw_enemy_health(v->pixels, v->depth_buffer, cam, mon->position, mon->health, mon->max_health);
+            continue;
+        }
 
         uint32_t body_col = (mon->monster_kind == FPS_MONSTER_TANK) ? FPS_VIEW_COLOR_TANK_BODY : ((mon->monster_kind == FPS_MONSTER_CRAWLER) ? FPS_VIEW_COLOR_CRAWLER_BODY : FPS_VIEW_COLOR_ZOMBIE_BODY);
         if (v->zombie_mesh != NULL) {

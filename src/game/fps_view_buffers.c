@@ -62,6 +62,7 @@ EngineResult fps_view_destroy(FpsView *view)
     fps_view_mesh_free(allocator, view->ak47_mesh);
     fps_view_mesh_free(allocator, view->door_mesh);
     fps_view_mesh_free(allocator, view->char_mesh);
+    fps_view_mesh_free(allocator, view->target_mesh);
     return allocator_free(allocator, view, sizeof(*view));
 }
 

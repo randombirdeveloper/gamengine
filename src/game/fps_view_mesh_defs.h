@@ -8,12 +8,14 @@
 #define FPS_VIEW_MESH_SCALE_AK47 ((float)0.7f)
 #define FPS_VIEW_MESH_SCALE_DOOR ((float)2.4f)
 #define FPS_VIEW_MESH_SCALE_CHAR ((float)1.8f)
+#define FPS_VIEW_MESH_SCALE_TARGET ((float)1.0f)
 #define FPS_VIEW_MESH_HALF ((float)0.5f)
 
 #define FPS_VIEW_MESH_COLOR_ZOMBIE ((uint32_t)0xFF556644)
 #define FPS_VIEW_MESH_COLOR_AK47 ((uint32_t)0xFF333A44)
 #define FPS_VIEW_MESH_COLOR_DOOR ((uint32_t)0xFF445566)
 #define FPS_VIEW_MESH_COLOR_CHAR ((uint32_t)0xFF2A5588)
+#define FPS_VIEW_MESH_COLOR_TARGET ((uint32_t)0xFFF59E0B)
 
 #define FPS_VIEW_MESH_LIGHT_X ((float)0.577f)
 #define FPS_VIEW_MESH_LIGHT_Y ((float)0.577f)
@@ -40,5 +42,6 @@
 #define FPS_PATH_AK47_OBJ "@assets://models/ak47.obj"
 #define FPS_PATH_DOOR_OBJ "@assets://models/hospital_door.obj"
 #define FPS_PATH_CHAR_OBJ "@assets://models/character_body.obj"
+#define FPS_PATH_TARGET_OBJ "@assets://models/polygon_target.obj"
 
 #endif

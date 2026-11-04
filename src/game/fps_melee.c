@@ -4,6 +4,8 @@
 #include "core/core_defs.h"
 #include "game/fps_combat.h"
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_interaction_focus_defs.h"
+#include "game/fps_monster_defs.h"
 #include "game/fps_monster_visuals.h"
 #include "math/math_defs.h"
 #include "math/scalar_ops.h"
@@ -90,8 +92,10 @@ static void check_monster_contact(
 {
     FpsMonsterVisualProfile prof = {0};
     if (fps_monster_visuals_get_profile(monster->monster_kind, &prof) != ENGINE_RESULT_OK) { return; }
+    float body_height = (monster->role == FPS_MONSTER_ROLE_TRAINING) ? FPS_INTERACT_TARGET_HEIGHT : prof.body_height;
+    float body_radius = (monster->role == FPS_MONSTER_ROLE_TRAINING) ? FPS_INTERACT_TARGET_HALF_W : prof.body_radius;
     Vec3 monster_center = monster->position;
-    monster_center.y += prof.body_height * FPS_F32_HALF;
+    monster_center.y += body_height * FPS_F32_HALF;
 
     Vec3 closest_blade = vec3_zero();
     float dist_blade = dist_point_to_segment(monster_center, curr_root, curr_tip, &closest_blade);
@@ -100,7 +104,7 @@ static void check_monster_contact(
     float best_dist = dist_blade < dist_sweep ? dist_blade : dist_sweep;
     Vec3 contact_pt = dist_blade < dist_sweep ? closest_blade : closest_sweep;
 
-    float reach = prof.body_radius + FPS_MELEE_REACH_RADIUS;
+    float reach = body_radius + FPS_MELEE_REACH_RADIUS;
     if (best_dist > reach) {
         return;
     }

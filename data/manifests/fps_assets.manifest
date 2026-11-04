@@ -187,6 +187,14 @@ uri = "@assets://models/hospital_fridge_door.mesh3d"
 type = "texture"
 uri = "@assets://models/hospital_fridge_door.tex"
 
+[asset.fps_polygon_target]
+type = "mesh_3d"
+uri = "@assets://models/polygon_target.mesh3d"
+
+[asset.fps_polygon_target_albedo]
+type = "texture"
+uri = "@assets://models/polygon_target.tex"
+
 [asset.font_noto_sans_regular]
 type = "font_atlas"
 uri = "@assets://fonts/noto_sans_regular.fnt"

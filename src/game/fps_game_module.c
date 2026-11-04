@@ -35,14 +35,28 @@ EngineResult fps_game_module_bind_scene_json(
         EngineResult r = fps_scene_bindings_register(mod->ecs, NULL, &mod->scene_types);
         if (r != ENGINE_RESULT_OK) { return r; }
     }
-    EngineResult res = fps_scene_bindings_load_json(mod->ecs, &mod->scene_types, &mod->game->level_hospital, json_text, text_length);
+    FpsHospital prior_level = mod->game->level_hospital;
+    FpsHospital prior_hospital = mod->game->hospital;
+    bool prior_has_level = mod->game->has_level_hospital;
+    uint32_t prior_monster_count = mod->game->monster_count;
+    uint32_t prior_generation = mod->game->next_monster_generation;
+    FpsHospital staging = mod->game->level_hospital;
+    EngineResult res = fps_scene_bindings_load_json(mod->ecs, &mod->scene_types, &staging, json_text, text_length);
     if (res == ENGINE_RESULT_OK) {
-        res = fps_scene_bindings_apply_to_hospital(mod->ecs, &mod->scene_types, &mod->game->level_hospital);
+        res = fps_scene_bindings_apply_to_hospital(mod->ecs, &mod->scene_types, &staging);
     }
     if (res == ENGINE_RESULT_OK) {
-        mod->game->hospital = mod->game->level_hospital;
+        mod->game->level_hospital = staging;
+        mod->game->hospital = staging;
         mod->game->has_level_hospital = true;
-        engine_result_ignore(fps_game_spawn_monsters(mod->game));
+        res = fps_game_spawn_monsters(mod->game);
+    }
+    if (res != ENGINE_RESULT_OK) {
+        mod->game->level_hospital = prior_level;
+        mod->game->hospital = prior_hospital;
+        mod->game->has_level_hospital = prior_has_level;
+        mod->game->monster_count = prior_monster_count;
+        mod->game->next_monster_generation = prior_generation;
     }
     return res;
 }

@@ -4,6 +4,7 @@
 #include "game/fps_feedback_events_defs.h"
 #include "game/fps_game_defs.h"
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_interaction_focus_defs.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_surface_query.h"
 #include "game/fps_surface_query_defs.h"
@@ -12,8 +13,16 @@
 
 AABB3 fps_combat_monster_bounds(const FpsMonster *monster)
 {
+    if (monster == NULL) {
+        return aabb3_from_center_extents(vec3_zero(), vec3_zero());
+    }
+    if (monster->role == FPS_MONSTER_ROLE_TRAINING) {
+        Vec3 center = monster->position;
+        center.y += FPS_INTERACT_TARGET_HEIGHT * FPS_F32_HALF;
+        return aabb3_from_center_extents(center, vec3_create(FPS_INTERACT_TARGET_HALF_W, FPS_INTERACT_TARGET_HEIGHT * FPS_F32_HALF, FPS_INTERACT_TARGET_HALF_W));
+    }
     FpsMonsterVisualProfile profile = {0};
-    if (monster == NULL || fps_monster_visuals_get_profile(monster->monster_kind, &profile) != ENGINE_RESULT_OK) {
+    if (fps_monster_visuals_get_profile(monster->monster_kind, &profile) != ENGINE_RESULT_OK) {
         return aabb3_from_center_extents(vec3_zero(), vec3_zero());
     }
     Vec3 center = monster->position;

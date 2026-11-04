@@ -173,7 +173,7 @@ EngineResult fps_interaction_focus_evaluate(
         if (probe_bounds(eye, fwd, bounds, config->reach_distance, cos_cone, hospital, UINT32_MAX, m, &pt, &dist, &score)) {
             FpsInteractionFocus cand = {
                 true, FPS_FOCUS_TARGET_TRAINING_TARGET, m, mon->generation,
-                FPS_PERSISTENT_ID_PROP_BASE + FPS_HOSPITAL_PROP_INSTANCE_CAPACITY + m,
+                mon->persistent_id != FPS_U32_ZERO ? mon->persistent_id : (FPS_PERSISTENT_ID_PROP_BASE + FPS_HOSPITAL_PROP_INSTANCE_CAPACITY + m),
                 FPS_INTERACT_ACTION_TARGET_RESET, FPS_INTERACT_REASON_OK, FPS_INTERACT_SOCKET_NONE,
                 true, pt, dist, score, config->linger_seconds
             };
@@ -207,7 +207,8 @@ EngineResult fps_interaction_focus_revalidate(
         return ENGINE_RESULT_OK;
     }
     *out_valid = (live.has_focus && live.target_kind == focus->target_kind &&
-                  live.target_index == focus->target_index && live.target_generation == focus->target_generation);
+                  live.target_index == focus->target_index && live.target_generation == focus->target_generation &&
+                  live.persistent_id == focus->persistent_id);
     return ENGINE_RESULT_OK;
 }
 

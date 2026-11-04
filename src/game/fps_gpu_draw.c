@@ -1,6 +1,7 @@
 #include "game/fps_gpu_draw.h"
 #include "game/fps_character_animation.h"
 #include "game/fps_weapon_pose.h"
+#include "game/fps_monster_defs.h"
 #include <math.h>
 #include "game/fps_surface_query.h"
 #include "game/fps_hospital_props.h"
@@ -146,6 +147,16 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
     }
     for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
         const FpsRenderMonster *monster = &game->monsters[index];
+        if (monster->role == FPS_MONSTER_ROLE_TRAINING) {
+            if (!monster->is_active) { continue; }
+            Mat4 model = mat4_from_trs(monster->position, quat_from_euler(FPS_F32_ZERO,
+                math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
+            AABB3 bounds = aabb3_transform(view->meshes[FPS_GPU_TARGET_SLOT].bounds, model);
+            if (!frustum_contains_aabb(&frustum, bounds)) { continue; }
+            EngineResult status = draw_mesh(view, FPS_GPU_TARGET_SLOT, model, FPS_GPU_TARGET_COLOR);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            continue;
+        }
         bool visible = false;
         EngineResult animation_status = fps_character_animation_monster(view, monster, index, &visible);
         if (animation_status != ENGINE_RESULT_OK) { return animation_status; }

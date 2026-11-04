@@ -17,6 +17,7 @@ struct FpsView {
     AssetMesh3D *ak47_mesh;
     AssetMesh3D *door_mesh;
     AssetMesh3D *char_mesh;
+    AssetMesh3D *target_mesh;
 };
 
 #endif

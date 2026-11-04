@@ -110,6 +110,14 @@
         "fridge_handle": [132, 146, 158]
       },
       "normalize": false
+    },
+    {
+      "source": "polygon_target.obj",
+      "output": "polygon_target.mesh3d",
+      "palette": {
+        "default": [245, 158, 11]
+      },
+      "normalize": false
     }
   ]
 }

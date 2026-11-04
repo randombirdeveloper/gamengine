@@ -62,6 +62,7 @@
 #define FPS_VIEW_COLOR_ZOMBIE_HEAD       0xFF475569U
 #define FPS_VIEW_COLOR_CRAWLER_BODY      0xFF581C87U
 #define FPS_VIEW_COLOR_TANK_BODY         0xFF7F1D1DU
+#define FPS_VIEW_COLOR_TARGET_BODY       0xFFF59E0BU
 
 #define FPS_VIEW_BYTE_SHIFT_RED          16U
 #define FPS_VIEW_BYTE_SHIFT_GREEN        8U
@@ -124,6 +125,9 @@
 #define FPS_VIEW_ZOMBIE_SZ_X             0.7f
 #define FPS_VIEW_ZOMBIE_SZ_Y             1.7f
 #define FPS_VIEW_ZOMBIE_SZ_Z             0.5f
+#define FPS_VIEW_TARGET_SZ_X             0.9f
+#define FPS_VIEW_TARGET_SZ_Y             1.7f
+#define FPS_VIEW_TARGET_SZ_Z             0.2f
 #define FPS_VIEW_HEAD_SZ                 0.45f
 #define FPS_VIEW_HEAD_OFFSET_Y           0.20f
 

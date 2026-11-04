@@ -189,5 +189,17 @@
     ],
     "generated_normals": true,
     "generated_uv": true
+  },
+  {
+    "source": "polygon_target.obj",
+    "source_sha256": "d20710150428305c02a117115ea816c64d2a54cc0679c51be0c6fee761e5741c",
+    "file": "polygon_target.mesh3d",
+    "sha256": "b64c5f11f3d1072b78b323fe3ddcf5eb5e3a8918710702eeee8af75aa1e3018f",
+    "vertices": 114,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
   }
 ]
