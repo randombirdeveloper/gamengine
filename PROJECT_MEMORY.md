@@ -1,4 +1,8 @@
 # Game Engine Project Memory Bank
+## FPS Verified Completion Implementation - 2026-11-04
+- Q00 is implemented: scripts/validate_fps_completion_evidence.ps1 validates full source identity, file hashes, timing, environment and ten independent acceptance gates. Its negative fixture rejects historical blanket closure and `-RequireClosed` rejects incomplete evidence.
+- The authoritative state is docs/validation/fps_completion_evidence.json. Debug is closed for audited commit 1a87b2c; Release, sanitizer, semantic visual, video, device audio, stress, performance, package and editor/standalone parity remain explicitly open pending Q12-Q16.
+- Active user mandate is to implement and finish Q00-Q16 in plan order. Continue with Q01 after the Q00 atomic commit.
 ## FPS Verified Completion Re-Audit - 2026-11-04
 - Current user mandate: compare plan, implementation and evidence; identify remaining gaps and prepare a repair plan. This turn changes documentation/evidence only, not gameplay.
 - Audited source HEAD: 1a87b2c; source worktree clean at capture. Compliance 0; Ninja Debug and full CTest pass: 376 suites / 1049 cases / 654764 assertions.

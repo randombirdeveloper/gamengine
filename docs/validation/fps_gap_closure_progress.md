@@ -4,7 +4,14 @@ Tarih: 4 Kasım 2026.
 Dayanak: 747e620 denetimi, 22 bulgu (F01–F22) ve [kapatma planı](../plan/13_fps_gap_closure_plan.md).
 Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulanır.
 Güncel kaynak denetimi: [`1a87b2c`, D01–D20](fps_gap_reaudit_2026-11-04.md). Önceki koşulsuz R/F kapanışları bu denetimle sınırlandırılmıştır.
-Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md); bu yeni işler henüz uygulanmadı.
+Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md). Q00 kanıt otoritesi uygulandı; Q01–Q16 henüz uygulanmadı.
+
+## Q Paket Durumu
+
+| Q | D | Kod/Test | Runtime/İçerik | Kabul | Kanıt | Açık Engel |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Q00 | D01 | Geçti | Uygulanamaz | Geçti | [Makinece doğrulanan kanıt manifesti](fps_completion_evidence.json) ve negatif tarihsel kapanış fixture'ı | Yok |
+| Q01–Q16 | D02–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 

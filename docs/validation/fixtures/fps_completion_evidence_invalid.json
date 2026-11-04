@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "commit": "1a87b2c",
+    "worktree": { "state": "clean" }
+  },
+  "gates": {
+    "visual": { "status": "closed" }
+  },
+  "artifacts": []
+}

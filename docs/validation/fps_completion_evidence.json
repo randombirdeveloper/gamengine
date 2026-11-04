@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "commit": "1a87b2c16302d26858cdf81df406e7add31f9bc5",
+    "worktree": { "state": "clean", "diffSha256": null, "untracked": [] },
+    "executable": { "path": "build/ninja-debug/engine_app.exe", "sha256": "d903eb8e5311901706413fadc3aeca62c62858f36caae2193de852a41bfeb4f4" },
+    "scene": { "path": "data/scenes/fps_shooter_polygon.scene", "sha256": "e375ba1c63c3c4c8a2e59bf5358a86b523a197bb40d538987b1bfeb268854b51" },
+    "configs": [
+      { "path": "data/configs/fps_ui.cfg", "sha256": "ac500634e837e93edf8c156261c2e20d5ca403ce4b3042850c55b4c09896d9f0" },
+      { "path": "data/configs/fps_weapons.cfg", "sha256": "93792abea6ae95d2b8ac49b72f878e0c09b110df87e3177c26ad016a2836b6f9" }
+    ],
+    "assets": [
+      { "path": "data/manifests/fps_assets.manifest", "sha256": "8b60cfbb11296702b436a050f9ccef40502b9963b91d7fc982ecc7043b77a06e" },
+      { "path": "data/assets/fonts/noto_sans_regular.fnt", "sha256": "6889b654e3ae8a20c5859c7fa8a40a22d7a3533c77268df46ff8d45c8f189004" }
+    ],
+    "shaders": [
+      { "path": "data/shaders/fps_mesh.frag.glsl", "sha256": "aaac9ea5c6d820b5613d437fb429fcb220b973695b660a6a3df4931afa06edce" }
+    ]
+  },
+  "environment": {
+    "command": "repository re-audit at source commit",
+    "preset": "ninja-debug",
+    "compiler": "recorded in build cache",
+    "locale": "tr-TR",
+    "resolution": "1280x720",
+    "seed": 0,
+    "route": "reaudit",
+    "startedUtc": "2026-11-04T00:00:00+03:00",
+    "finishedUtc": "2026-11-04T00:00:00+03:00",
+    "wallSeconds": 0,
+    "gpu": "unavailable",
+    "audio": "open"
+  },
+  "gates": {
+    "debug": { "status": "closed", "artifact": "docs/validation/fps_gap_reaudit_2026-11-04.json" },
+    "release": { "status": "open", "artifact": null },
+    "sanitizer": { "status": "open", "artifact": null },
+    "visual": { "status": "open", "artifact": null },
+    "video": { "status": "open", "artifact": null },
+    "deviceAudio": { "status": "open", "artifact": null },
+    "stress": { "status": "open", "artifact": null },
+    "performance": { "status": "open", "artifact": null },
+    "package": { "status": "open", "artifact": null },
+    "parity": { "status": "open", "artifact": null }
+  },
+  "artifacts": [
+    { "path": "docs/validation/fps_gap_reaudit_2026-11-04.json", "sha256": "87ee2360a3bb49a62fde2581ecc4fca9bb0639e73a8d937efe9f7cd94bfaafbe" }
+  ]
+}
