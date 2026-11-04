@@ -14,14 +14,9 @@ static void init_mock_font(AssetFontAtlas *font, GlyphMetric *metrics)
 {
     for (uint32_t i = 0U; i < TEST_FPS_UI_GLYPH_COUNT; ++i) {
         metrics[i] = (GlyphMetric){
-            .codepoint = i,
-            .uv_min_x = 0.0f, .uv_min_y = 0.0f,
-            .uv_max_x = 0.5f, .uv_max_y = 0.5f,
-            .width = TEST_FPS_UI_GLYPH_W,
-            .height = TEST_FPS_UI_GLYPH_H,
-            .bearing_x = 1.0f,
-            .bearing_y = TEST_FPS_UI_GLYPH_H,
-            .advance_x = TEST_FPS_UI_GLYPH_ADV
+            .codepoint = i, .uv_min_x = 0.0f, .uv_min_y = 0.0f, .uv_max_x = 0.5f, .uv_max_y = 0.5f,
+            .width = TEST_FPS_UI_GLYPH_W, .height = TEST_FPS_UI_GLYPH_H,
+            .bearing_x = 1.0f, .bearing_y = TEST_FPS_UI_GLYPH_H, .advance_x = TEST_FPS_UI_GLYPH_ADV
         };
     }
     font->atlas_width = TEST_FPS_UI_ATLAS_DIM;
@@ -42,10 +37,8 @@ static void setup_mock_gpu_objects(
 
     RhiGraphicsPipelineDesc pd = { .topology = RHI_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST };
     TEST_CHECK_OK(ctx, rhi_device_create_pipeline(dev, &pd, pipe));
-
     RhiSamplerDesc sd = { .min_filter = RHI_FILTER_MODE_LINEAR, .mag_filter = RHI_FILTER_MODE_LINEAR };
     TEST_CHECK_OK(ctx, rhi_device_create_sampler(dev, &sd, sampler));
-
     RhiTextureDesc td = {
         .dimension = RHI_TEXTURE_DIMENSION_2D, .format = RHI_TEXTURE_FORMAT_RGBA8_UNORM,
         .width = TEST_FPS_UI_TEX_DIM, .height = TEST_FPS_UI_TEX_DIM,
@@ -54,6 +47,17 @@ static void setup_mock_gpu_objects(
     };
     TEST_CHECK_OK(ctx, rhi_device_create_texture(dev, &td, white));
     TEST_CHECK_OK(ctx, rhi_device_create_texture(dev, &td, target));
+}
+
+static void cleanup_mock_gpu_objects(
+    TestCaseContext *ctx, RhiDevice *dev, MockRhiDevice *mock_dev,
+    RhiPipelineHandle pipe, RhiSamplerHandle sampler, RhiTextureHandle white, RhiTextureHandle target)
+{
+    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(dev, white));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(dev, target));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_sampler(dev, sampler));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_pipeline(dev, pipe));
+    TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(mock_dev));
 }
 
 static void test_fps_ui_init_cleanup(TestCaseContext *ctx)
@@ -86,11 +90,7 @@ static void test_fps_ui_init_cleanup(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&r));
     TEST_CHECK_FALSE(ctx, r.is_initialized);
 
-    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, white));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, target));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_sampler(&device, sampler));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_pipeline(&device, pipe));
-    TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock_dev));
+    cleanup_mock_gpu_objects(ctx, &device, &mock_dev, pipe, sampler, white, target);
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 
@@ -150,6 +150,17 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
 
     TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model));
 
+    uint32_t text_widget_count = 0U;
+    for (uint32_t i = 0U; i < r.tree.widget_count; ++i) {
+        if (r.tree.widgets[i].type == UI_WIDGET_TYPE_TEXT) {
+            text_widget_count++;
+            TEST_CHECK_NOT_NULL(ctx, r.tree.widgets[i].font);
+            TEST_CHECK_TRUE(ctx, rhi_texture_handle_is_valid(r.tree.widgets[i].texture));
+            TEST_CHECK_TRUE(ctx, r.tree.widgets[i].shaped.quad_count > 0U);
+        }
+    }
+    TEST_CHECK_TRUE(ctx, text_widget_count >= 3U);
+
     RhiCmdList cmd_list = {0};
     TEST_CHECK_OK(ctx, rhi_cmd_list_init(&cmd_list, tracked, TEST_FPS_UI_CMD_CAP));
     TEST_CHECK_OK(ctx, fps_ui_renderer_record(&r, &cmd_list, target));
@@ -160,11 +171,7 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, rhi_cmd_list_cleanup(&cmd_list));
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&r));
 
-    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, white));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, target));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_sampler(&device, sampler));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_pipeline(&device, pipe));
-    TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock_dev));
+    cleanup_mock_gpu_objects(ctx, &device, &mock_dev, pipe, sampler, white, target);
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
 }
 
@@ -192,11 +199,7 @@ static void test_fps_ui_resize(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_ui_renderer_resize(&r, 100.0f, -5.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&r));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, white));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, target));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_sampler(&device, sampler));
-    TEST_CHECK_OK(ctx, rhi_device_destroy_pipeline(&device, pipe));
-    TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock_dev));
+    cleanup_mock_gpu_objects(ctx, &device, &mock_dev, pipe, sampler, white, target);
 }
 
 static void test_fps_ui_null_guards(TestCaseContext *ctx)
@@ -238,39 +241,25 @@ static EngineResult oom_step(Allocator *alloc, void *user_data)
     RhiSamplerDesc sd = { .min_filter = RHI_FILTER_MODE_LINEAR, .mag_filter = RHI_FILTER_MODE_LINEAR };
     RhiSamplerHandle sampler = {0};
     status = rhi_device_create_sampler(&device, &sd, &sampler);
-    if (status != ENGINE_RESULT_OK) {
-        engine_result_ignore(rhi_device_destroy_pipeline(&device, pipe));
-        engine_result_ignore(mock_rhi_device_cleanup(&mock_dev));
-        return status;
-    }
-
     RhiTextureDesc td = {
         .dimension = RHI_TEXTURE_DIMENSION_2D, .format = RHI_TEXTURE_FORMAT_RGBA8_UNORM,
         .width = TEST_FPS_UI_TEX_DIM, .height = TEST_FPS_UI_TEX_DIM,
-        .layer_count = 1U, .mip_levels = 1U, .sample_count = 1U,
-        .usage_flags = RHI_TEXTURE_USAGE_SAMPLING
+        .layer_count = 1U, .mip_levels = 1U, .sample_count = 1U, .usage_flags = RHI_TEXTURE_USAGE_SAMPLING
     };
     RhiTextureHandle white = {0};
-    status = rhi_device_create_texture(&device, &td, &white);
-    if (status != ENGINE_RESULT_OK) {
-        engine_result_ignore(rhi_device_destroy_sampler(&device, sampler));
-        engine_result_ignore(rhi_device_destroy_pipeline(&device, pipe));
-        engine_result_ignore(mock_rhi_device_cleanup(&mock_dev));
-        return status;
-    }
-
+    if (status == ENGINE_RESULT_OK) status = rhi_device_create_texture(&device, &td, &white);
     FpsUiRendererDesc desc = {
         .pipeline = pipe, .sampler = sampler, .white_texture = white,
         .canvas_width = TEST_FPS_UI_SCREEN_W, .canvas_height = TEST_FPS_UI_SCREEN_H
     };
     FpsUiRenderer r = {0};
-    status = fps_ui_renderer_init(&r, alloc, &device, &desc);
     if (status == ENGINE_RESULT_OK) {
-        engine_result_ignore(fps_ui_renderer_cleanup(&r));
+        status = fps_ui_renderer_init(&r, alloc, &device, &desc);
+        if (status == ENGINE_RESULT_OK) engine_result_ignore(fps_ui_renderer_cleanup(&r));
     }
-    engine_result_ignore(rhi_device_destroy_texture(&device, white));
-    engine_result_ignore(rhi_device_destroy_sampler(&device, sampler));
-    engine_result_ignore(rhi_device_destroy_pipeline(&device, pipe));
+    if (rhi_texture_handle_is_valid(white)) engine_result_ignore(rhi_device_destroy_texture(&device, white));
+    if (rhi_sampler_handle_is_valid(sampler)) engine_result_ignore(rhi_device_destroy_sampler(&device, sampler));
+    if (rhi_pipeline_handle_is_valid(pipe)) engine_result_ignore(rhi_device_destroy_pipeline(&device, pipe));
     engine_result_ignore(mock_rhi_device_cleanup(&mock_dev));
     return status;
 }

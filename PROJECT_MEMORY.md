@@ -3,7 +3,8 @@
 - Active mandate: execute corrective packages R00–R18 in strict order, adhering to ISO C17, zero comments, <= 300 lines, Allocator injection, verified tests, and atomic Conventional Commits.
 - Ledger: [docs/validation/fps_gap_closure_progress.md](docs/validation/fps_gap_closure_progress.md); audit base: [docs/validation/fps_plan_audit_2026-11-04.md](docs/validation/fps_plan_audit_2026-11-04.md).
 - R00 completed: acceptance gates reopened across U00/U33–U35 under F19–F21; reproducible variant 6 offscreen snapshot hash verified (`3F66C03D1C6DF77CBB6E0DBBA32D99615B7D64AD3C752FA6BD1FC9CE6FA998B0`); binary, scene, and config SHA256 cataloged; R01–R18 rows established.
-- Next active package: R01 (`fix(ui): propagate text widget outputs and native HUD failures`) resolving F01 (missing native GPU HUD text).
+- R01 completed: text widget index propagation and shadow index fixed in fps_ui_renderer; build helpers made fallible with error propagation; regression test validates text widgets, font binding and shaped quads; variant 6 offscreen snapshot captures visible HP/ammo/stance text with 3512 modified HUD pixels (docs/screenshots/fps_plan_audit_r01.png, BMP SHA256 9D5D858930855BEB6E05FCD7A6BA4000B8CAA1DCA3EDDC74E8758738614F6D7A).
+- Next active package: R02 (`fix(fps): unify contact damage and commit shots atomically`) resolving F04/F05 (knife double-damage and shot transaction atomicity).
 ## FPS Implementation Audit — 2026-11-04
 - Active request: audit the implemented FPS plan and create a corrective implementation plan; gameplay fixes are not part of this turn.
 - Reviewed commit 747e620; initial worktree clean. Compliance and Debug Ninja/CTest pass: 362 suites, 973 cases, 610726 assertions.
