@@ -1,0 +1,62 @@
+#include "game/fps_character_animation.h"
+#include <string.h>
+#include "core/core_defs.h"
+static FpsAnimationClip monster_clip(uint32_t state)
+{
+    switch (state) {
+        case FPS_MONSTER_ANIM_STATE_CHASE: return FPS_CLIP_NPC_CHASE;
+        case FPS_MONSTER_ANIM_STATE_ATTACK: return FPS_CLIP_NPC_ATTACK;
+        case FPS_MONSTER_ANIM_STATE_HIT: return FPS_CLIP_NPC_HIT;
+        case FPS_MONSTER_ANIM_STATE_DEATH: return FPS_CLIP_NPC_DEATH;
+        default: return FPS_CLIP_NPC_IDLE;
+    }
+}
+EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMonster *monster, uint32_t index, bool *out_visible)
+{
+    if (view == NULL || monster == NULL || out_visible == NULL || index >= FPS_MONSTER_MAX_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    *out_visible = monster->is_active;
+    FpsAnimationClip clip = monster_clip(monster->animation.anim_state);
+    const AssetSkeletalClip *asset = NULL;
+    EngineResult status = fps_animation_presentation_clip(view->animation, clip, &asset);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    if (!monster->is_active) {
+        *out_visible = monster->animation.anim_state == FPS_MONSTER_ANIM_STATE_DEATH && monster->animation.anim_time < asset->duration_seconds;
+        if (!*out_visible) { return ENGINE_RESULT_OK; }
+    }
+    FpsAnimationSample sample = {clip, monster_clip(monster->animation.previous_state), monster->animation.anim_time,
+        monster->animation.previous_time + monster->animation.anim_time,
+        clip == FPS_CLIP_NPC_IDLE || clip == FPS_CLIP_NPC_CHASE || clip == FPS_CLIP_NPC_WALK};
+    const SkeletonPose *pose = NULL;
+    status = fps_animation_presentation_sample(view->animation, &sample, &pose);
+    if (status == ENGINE_RESULT_OK) {
+        view->zombie_joint_count = pose->joint_count;
+        memcpy(view->monster_palettes[index], pose->palette_matrices, (size_t)pose->joint_count * sizeof(Mat4));
+    }
+    return status;
+}
+EngineResult fps_character_animation_arms(FpsGpuView *view, const FpsRenderSnapshot *snapshot)
+{
+    if (view == NULL || snapshot == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    const FpsViewmodelAnimState *state = &snapshot->weapons.vm_anim;
+    FpsAnimationClip clip = FPS_CLIP_ARMS_IDLE;
+    switch (state->state) {
+        case FPS_VM_ANIM_STATE_FIRE: clip = FPS_CLIP_ARMS_FIRE; break;
+        case FPS_VM_ANIM_STATE_EQUIP: clip = FPS_CLIP_ARMS_EQUIP; break;
+        case FPS_VM_ANIM_STATE_SWING: clip = FPS_CLIP_ARMS_KNIFE; break;
+        case FPS_VM_ANIM_STATE_RELOAD: clip = FPS_CLIP_ARMS_RELOAD; break;
+        default: break;
+    }
+    const AssetSkeletalClip *asset = NULL;
+    EngineResult status = fps_animation_presentation_clip(view->animation, clip, &asset);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    float time = state->duration > FPS_F32_ZERO && clip != FPS_CLIP_ARMS_IDLE ?
+        state->anim_time / state->duration * asset->duration_seconds : snapshot->elapsed_seconds;
+    FpsAnimationSample sample = {clip, FPS_CLIP_ARMS_IDLE, time, snapshot->elapsed_seconds, clip == FPS_CLIP_ARMS_IDLE};
+    const SkeletonPose *pose = NULL;
+    status = fps_animation_presentation_sample(view->animation, &sample, &pose);
+    if (status == ENGINE_RESULT_OK) {
+        view->arms_joint_count = pose->joint_count;
+        memcpy(view->arms_palette, pose->palette_matrices, (size_t)pose->joint_count * sizeof(Mat4));
+    }
+    return status;
+}

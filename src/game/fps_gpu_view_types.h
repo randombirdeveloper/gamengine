@@ -4,6 +4,7 @@
 #include "game/fps_gpu_view.h"
 #include "game/fps_gpu_view_defs.h"
 #include "game/fps_render_settings.h"
+#include "game/fps_animation_presentation.h"
 #include "game/fps_hud_model.h"
 #include "game/fps_hud_texts.h"
 #include "game/fps_impact_pool.h"
@@ -41,7 +42,8 @@ struct FpsGpuView {
     MeshGpu meshes[FPS_GPU_MESH_COUNT];
     MeshGpu skinned_meshes[FPS_SKINNED_MESH_COUNT];
     Mat4 arms_palette[SKINNED_MESH_MAX_JOINTS];
-    Mat4 zombie_palette[SKINNED_MESH_MAX_JOINTS];
+    Mat4 monster_palettes[FPS_MONSTER_MAX_COUNT][SKINNED_MESH_MAX_JOINTS];
+    FpsAnimationPresentation *animation;
     uint32_t arms_joint_count;
     uint32_t zombie_joint_count;
     bool has_arms_skinned;

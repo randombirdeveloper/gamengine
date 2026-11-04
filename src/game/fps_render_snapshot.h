@@ -10,6 +10,7 @@ typedef struct FpsRenderMonster {
     uint32_t health;
     uint32_t max_health;
     bool is_active;
+    FpsMonsterAnimController animation;
 } FpsRenderMonster;
 typedef struct FpsRenderSnapshot {
     FpsPlayer player;

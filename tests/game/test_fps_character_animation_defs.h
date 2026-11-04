@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_CHARACTER_ANIMATION_DEFS_H
+#define TEST_GAME_FPS_CHARACTER_ANIMATION_DEFS_H
+#define TEST_CHARACTER_ANIMATION_SUITE "fps_character_animation"
+#define TEST_CHARACTER_ANIMATION_CASE "independent_npc_palettes_and_retained_death_pose"
+#endif

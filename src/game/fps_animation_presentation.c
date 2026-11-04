@@ -1,0 +1,142 @@
+#include "game/fps_animation_presentation.h"
+#include <math.h>
+#include "animation/animation_player.h"
+#include "assets/asset_registry.h"
+#include "assets/loader_skeletal_clip.h"
+#include "assets/loader_skeleton.h"
+#include "config/config_parser.h"
+#include "config/config_schema.h"
+#include "core/core_defs.h"
+#include "game/fps_animation_presentation_defs.h"
+#include "game/fps_defs.h"
+#include "game/fps_gpu_mesh_assets_defs.h"
+#include "renderer/passes_3d/skinned_mesh_pass_defs.h"
+struct FpsAnimationPresentation {
+    Allocator *allocator;
+    AssetManifest manifest;
+    AssetRegistry registry;
+    const AssetSkeleton *skeletons[U32_TWO];
+    const AssetSkeletalClip *clips[FPS_CLIP_COUNT];
+    AnimationPlayer *players[U32_TWO][U32_TWO];
+    SkeletonPose *blended[U32_TWO];
+    float blend_seconds;
+};
+static EngineResult acquire_data(FpsAnimationPresentation *context, const char *key, void **out_data)
+{
+    AssetHandle handle = ASSET_HANDLE_INVALID;
+    EngineResult status = asset_registry_acquire_by_name(&context->registry, string_view_from_cstr(key), &handle);
+    if (status == ENGINE_RESULT_OK) { status = asset_registry_get_data(&context->registry, handle, out_data); }
+    return status;
+}
+static EngineResult load_settings(FpsAnimationPresentation *context, VfsContext *vfs)
+{
+    ConfigStore *store = NULL;
+    EngineResult status = config_store_create(context->allocator, &store);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    status = config_parser_load_vfs(store, vfs, string_view_from_cstr(FPS_ANIMATION_SETTINGS_URI), context->allocator);
+    const ConfigFieldSchema schema = {FPS_ANIMATION_BLEND_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, DOUBLE_ZERO, FPS_ANIMATION_MAX_BLEND};
+    if (status == ENGINE_RESULT_OK) { status = config_schema_validate_section(store, &schema, SIZE_ONE); }
+    double seconds = DOUBLE_ZERO;
+    if (status == ENGINE_RESULT_OK) { status = config_store_get_float64(store, string_view_from_cstr(FPS_ANIMATION_BLEND_KEY), &seconds); }
+    engine_result_ignore(config_store_destroy(store));
+    if (status == ENGINE_RESULT_OK) { context->blend_seconds = (float)seconds; }
+    return status;
+}
+static EngineResult load_assets(FpsAnimationPresentation *context, VfsContext *vfs)
+{
+    EngineResult status = asset_manifest_create(context->allocator, FPS_ANIMATION_ASSET_CAPACITY, &context->manifest);
+    if (status == ENGINE_RESULT_OK) { status = asset_manifest_load_vfs(context->allocator, vfs, string_view_from_cstr(FPS_GPU_ASSET_MANIFEST), &context->manifest); }
+    if (status == ENGINE_RESULT_OK) { status = asset_registry_create(context->allocator, vfs, &context->manifest, FPS_ANIMATION_ASSET_CAPACITY, &context->registry); }
+    AssetLoaderVTable loader = {0};
+    if (status == ENGINE_RESULT_OK) { status = loader_skeleton_create_vtable(&loader); }
+    if (status == ENGINE_RESULT_OK) { status = asset_registry_register_loader(&context->registry, &loader); }
+    if (status == ENGINE_RESULT_OK) { status = loader_skeletal_clip_create_vtable(&loader); }
+    if (status == ENGINE_RESULT_OK) { status = asset_registry_register_loader(&context->registry, &loader); }
+    static const char *const skeleton_keys[] = FPS_ANIMATION_SKELETON_KEYS;
+    static const char *const clip_keys[] = FPS_ANIMATION_CLIP_KEYS;
+    for (uint32_t kind = U32_ZERO; status == ENGINE_RESULT_OK && kind < U32_TWO; kind += U32_ONE) {
+        void *data = NULL;
+        status = acquire_data(context, skeleton_keys[kind], &data);
+        context->skeletons[kind] = data;
+        if (status == ENGINE_RESULT_OK && context->skeletons[kind]->joint_count > SKINNED_MESH_MAX_JOINTS) { status = ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+        for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < U32_TWO; index += U32_ONE) {
+            status = animation_player_create(context->allocator, context->skeletons[kind], &context->players[kind][index]);
+        }
+        if (status == ENGINE_RESULT_OK) { status = skeleton_pose_create(context->allocator, context->skeletons[kind]->joint_count, &context->blended[kind]); }
+    }
+    for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < FPS_CLIP_COUNT; index += U32_ONE) {
+        void *data = NULL;
+        status = acquire_data(context, clip_keys[index], &data);
+        context->clips[index] = data;
+        if (status != ENGINE_RESULT_OK) { break; }
+        uint32_t kind = index < FPS_CLIP_NPC_IDLE ? U32_ZERO : U32_ONE;
+        for (uint32_t track = U32_ZERO; track < context->clips[index]->track_count; track += U32_ONE) {
+            if (context->clips[index]->tracks[track].joint_index >= context->skeletons[kind]->joint_count) { status = ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; break; }
+        }
+    }
+    return status;
+}
+EngineResult fps_animation_presentation_create(Allocator *allocator, VfsContext *vfs, FpsAnimationPresentation **out_context)
+{
+    if (out_context == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    *out_context = NULL;
+    if (allocator == NULL || vfs == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    FpsAnimationPresentation *context = NULL;
+    EngineResult status = allocator_alloc_zeroed(allocator, sizeof(*context), _Alignof(FpsAnimationPresentation), (void **)&context);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    context->allocator = allocator;
+    status = load_settings(context, vfs);
+    if (status == ENGINE_RESULT_OK) { status = load_assets(context, vfs); }
+    if (status != ENGINE_RESULT_OK) { engine_result_ignore(fps_animation_presentation_destroy(context)); return status; }
+    *out_context = context;
+    return ENGINE_RESULT_OK;
+}
+EngineResult fps_animation_presentation_destroy(FpsAnimationPresentation *context)
+{
+    if (context == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    for (uint32_t kind = U32_ZERO; kind < U32_TWO; kind += U32_ONE) {
+        for (uint32_t index = U32_ZERO; index < U32_TWO; index += U32_ONE) {
+            if (context->players[kind][index] != NULL) { engine_result_ignore(animation_player_destroy(context->players[kind][index])); }
+        }
+        if (context->blended[kind] != NULL) { engine_result_ignore(skeleton_pose_destroy(context->blended[kind])); }
+    }
+    if (context->registry.allocator != NULL) { engine_result_ignore(asset_registry_destroy(&context->registry)); }
+    if (context->manifest.allocator != NULL) { engine_result_ignore(asset_manifest_destroy(&context->manifest)); }
+    return allocator_free(context->allocator, context, sizeof(*context));
+}
+EngineResult fps_animation_presentation_clip(FpsAnimationPresentation *context, FpsAnimationClip clip, const AssetSkeletalClip **out_clip)
+{
+    if (out_clip == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    *out_clip = NULL;
+    if (context == NULL || (uint32_t)clip >= FPS_CLIP_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    *out_clip = context->clips[clip];
+    return ENGINE_RESULT_OK;
+}
+static EngineResult sample_player(AnimationPlayer *player, const AssetSkeletalClip *clip, float seconds, bool loop)
+{
+    EngineResult status = skeleton_pose_reset_to_bind(player->pose_current, player->skeleton);
+    if (status == ENGINE_RESULT_OK) { status = animation_player_play(player, clip, loop); }
+    if (status != ENGINE_RESULT_OK) { return status; }
+    float time = loop ? fmodf(seconds, clip->duration_seconds) : fminf(seconds, clip->duration_seconds);
+    return animation_player_seek(player, time);
+}
+EngineResult fps_animation_presentation_sample(FpsAnimationPresentation *context, const FpsAnimationSample *sample, const SkeletonPose **out_pose)
+{
+    if (out_pose == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    *out_pose = NULL;
+    if (context == NULL || sample == NULL || (uint32_t)sample->clip >= FPS_CLIP_COUNT ||
+        (uint32_t)sample->previous_clip >= FPS_CLIP_COUNT || !isfinite(sample->time_seconds) || sample->time_seconds < FLOAT_ZERO ||
+        !isfinite(sample->previous_time_seconds) || sample->previous_time_seconds < FLOAT_ZERO ||
+        (sample->clip < FPS_CLIP_NPC_IDLE) != (sample->previous_clip < FPS_CLIP_NPC_IDLE)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    uint32_t kind = sample->clip < FPS_CLIP_NPC_IDLE ? U32_ZERO : U32_ONE;
+    AnimationPlayer *current = context->players[kind][U32_ZERO];
+    AnimationPlayer *previous = context->players[kind][U32_ONE];
+    EngineResult status = sample_player(current, context->clips[sample->clip], sample->time_seconds, sample->loop);
+    if (status == ENGINE_RESULT_OK) { status = sample_player(previous, context->clips[sample->previous_clip], sample->previous_time_seconds, true); }
+    float weight = context->blend_seconds > FLOAT_ZERO ? fminf(sample->time_seconds / context->blend_seconds, FPS_F32_ONE) : FPS_F32_ONE;
+    if (status == ENGINE_RESULT_OK) { status = skeleton_pose_blend(animation_player_get_pose(previous), animation_player_get_pose(current), weight, context->blended[kind]); }
+    if (status == ENGINE_RESULT_OK) { status = skeleton_pose_evaluate_globals(context->blended[kind], context->skeletons[kind]); }
+    if (status == ENGINE_RESULT_OK) { status = skeleton_pose_evaluate_palette(context->blended[kind], context->skeletons[kind]); }
+    if (status == ENGINE_RESULT_OK) { *out_pose = context->blended[kind]; }
+    return status;
+}

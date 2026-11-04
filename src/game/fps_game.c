@@ -170,7 +170,13 @@ static EngineResult step_monsters(FpsGame *game, float delta_time, FpsFeedbackWr
         FpsMonster *monster = &game->monsters[index];
         if (monster->role == FPS_MONSTER_ROLE_TRAINING) { continue; }
         mission_monster_count += FPS_U32_ONE;
-        if (!monster->is_active) { continue; }
+        if (!monster->is_active) {
+            bool unused_damage = false;
+            bool unused_score = false;
+            status = fps_monster_anim_update(&monster->anim_ctrl, FPS_AI_STATE_DEAD, delta_time, false, &unused_damage, &unused_score);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            continue;
+        }
         active_count += FPS_U32_ONE;
         uint32_t room = FPS_U32_ZERO;
         status = fps_hospital_get_room_by_position(&game->hospital, monster->patrol_origin, &room);

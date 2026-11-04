@@ -1,0 +1,7 @@
+#ifndef TEST_GAME_FPS_ANIMATION_PRESENTATION_DEFS_H
+#define TEST_GAME_FPS_ANIMATION_PRESENTATION_DEFS_H
+#define TEST_ANIMATION_PRESENTATION_SUITE "fps_animation_presentation"
+#define TEST_ANIMATION_PRESENTATION_CASE "independent_sample_times_and_replay_without_markers"
+#define TEST_ANIMATION_PRESENTATION_OOM "production_animation_acquire_oom_rollback"
+#define TEST_ANIMATION_PRESENTATION_OOM_LIMIT 512U
+#endif

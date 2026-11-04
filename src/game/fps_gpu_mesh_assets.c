@@ -81,10 +81,10 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
         if (status == ENGINE_RESULT_OK) { status = upload_albedo(view, &registry, albedo_keys[index], (uint32_t)(index + INDEX_STEP)); }
     }
     if (status == ENGINE_RESULT_OK) {
-        EngineResult arms_status = upload_skinned_asset(view, &registry, FPS_GPU_ASSET_ARMS_SMESH, FPS_SKINNED_SLOT_ARMS);
-        if (arms_status == ENGINE_RESULT_OK) { view->has_arms_skinned = true; }
-        EngineResult zombie_status = upload_skinned_asset(view, &registry, FPS_GPU_ASSET_ZOMBIE_SMESH, FPS_SKINNED_SLOT_ZOMBIE);
-        if (zombie_status == ENGINE_RESULT_OK) { view->has_zombie_skinned = true; }
+        status = upload_skinned_asset(view, &registry, FPS_GPU_ASSET_ARMS_SMESH, FPS_SKINNED_SLOT_ARMS);
+        if (status == ENGINE_RESULT_OK) { view->has_arms_skinned = true; }
+        if (status == ENGINE_RESULT_OK) { status = upload_skinned_asset(view, &registry, FPS_GPU_ASSET_ZOMBIE_SMESH, FPS_SKINNED_SLOT_ZOMBIE); }
+        if (status == ENGINE_RESULT_OK) { view->has_zombie_skinned = true; }
     }
     if (registry.allocator != NULL) { engine_result_ignore(asset_registry_destroy(&registry)); }
     engine_result_ignore(asset_manifest_destroy(&manifest));

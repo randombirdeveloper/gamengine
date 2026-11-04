@@ -23,6 +23,7 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
         EngineResult status = fps_hospital_raycast(hospital, ray3_create(eye, difference), distance, &obstruction, &blocked);
         if (status != ENGINE_RESULT_OK) { return status; }
     }
+    bool attack_advanced = monster->ai_state == FPS_AI_STATE_ATTACK;
     Vec3 previous_position = monster->position;
     EngineResult status = fps_monster_update_ai_visible(monster, player->position,
         player->noise_radius, delta_time, !blocked, out_audio, out_damage);
@@ -40,6 +41,11 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
                 monster->yaw_degrees = math_rad_to_deg_f32(atan2f(nav_dir.x, nav_dir.z));
             }
         }
+    }
+    if (status == ENGINE_RESULT_OK && !attack_advanced) {
+        bool unused_damage = false;
+        bool unused_score = false;
+        status = fps_monster_anim_update(&monster->anim_ctrl, monster->ai_state, delta_time, false, &unused_damage, &unused_score);
     }
     if (status == ENGINE_RESULT_OK) {
         status = fps_hospital_resolve_movement(hospital, previous_position, monster->position, FPS_F32_HALF, &monster->position);

@@ -1,4 +1,9 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_character_animation.h
+    src/game/fps_character_animation.c
+    src/game/fps_animation_presentation.h
+    src/game/fps_animation_presentation.c
+    src/game/fps_animation_presentation_defs.h
     src/game/fps_render_snapshot.h
     src/game/fps_render_snapshot.c
     src/game/fps_hud_texts.h

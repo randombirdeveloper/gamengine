@@ -1,0 +1,34 @@
+# R06 animation runtime substep
+
+Status: partial R06 implementation; R06 acceptance remains open.
+
+The native draw path now samples production clips into independent NPC palettes
+and the arms palette. Snapshot clocks own animation time; repeated render samples
+do not advance gameplay markers. The presentation context retains skeleton and
+clip assets until teardown, and startup fails if required skinned assets are absent.
+
+The original regression failed because the arms palette remained identity while
+the fire animation was active. It passes after connecting the sampler. Tests also
+cover independent actors, repeat sampling, death visibility, invalid times and
+allocation failure rollback. The full startup allocation sweep now reaches success
+after testing every preceding failure point; its bound was raised from 512 to 2048.
+
+Validation: compliance 0 violations; Ninja Debug succeeded; full CTest passed
+365 suites, 987 cases and 619158 assertions; git diff --check passed.
+
+Native image: [variant 6](../screenshots/fps_r06_animation.png).
+Binary/config/scene hashes: [evidence manifest](fps_r06_animation_evidence.json).
+This single frame establishes native mesh rendering, not motion acceptance.
+It also shows overlapping HUD labels and an oversized tracer, still open in R11/R13.
+The cooked five-joint rig uses heuristic weights; source rig fidelity remains an
+explicit content acceptance concern despite replacing the former triangle meshes.
+
+Still required for R06: connected obstacle-aware navigation, validated navigation
+settings, source clip marker timing, distinct crawler pose, collider/head/bounds
+alignment, generation/slot reuse tests and motion evidence.
+
+Self-audit: domain ownership and dependency direction checked; no frame allocations
+were added; no render-side damage or ammo writes; bounded palette copies; reverse
+startup rollback and asset lifetime covered by the OOM sweep. Constants and VFS
+config remain outside runtime source literals. All added modules have paired tests
+and explicit CMake/suite registrations.

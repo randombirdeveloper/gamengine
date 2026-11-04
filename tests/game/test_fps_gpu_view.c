@@ -3,8 +3,10 @@
 #include "fixtures/fixture_memory.h"
 #include "framework/test_assertions.h"
 #include "game/fps_gpu_view.h"
+#include "game/fps_gpu_view_types.h"
 #include "game/test_fps_gpu_fixture.h"
 #include "game/test_fps_gpu_fixture_defs.h"
+#include "game/fps_viewmodel_anim_defs.h"
 
 static EngineResult gpu_view_oom(Allocator *allocator, void *user_data)
 {
@@ -32,6 +34,19 @@ static void test_gpu_render(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
     TEST_CHECK_OK(context, fps_gpu_view_render(view, game));
     TEST_CHECK_TRUE(context, fixture.backend.recorder.stats.draw_indexed_count > U32_ZERO);
+    game->weapons.vm_anim.state = FPS_VM_ANIM_STATE_FIRE;
+    game->weapons.vm_anim.anim_time = FPS_F32_HALF;
+    game->weapons.vm_anim.duration = FPS_F32_ONE;
+    TEST_CHECK_OK(context, fps_gpu_view_render(view, game));
+    TEST_CHECK_TRUE(context, view->has_arms_skinned);
+    bool animated = false;
+    for (uint32_t joint = U32_ZERO; joint < view->arms_joint_count; joint += U32_ONE) {
+        Mat4 identity = mat4_identity();
+        for (uint32_t element = U32_ZERO; element < FPS_TEST_PALETTE_ELEMENTS; element += U32_ONE) {
+            if (view->arms_palette[joint].m[element] != identity.m[element]) { animated = true; }
+        }
+    }
+    TEST_CHECK_TRUE(context, animated);
     fixture.backend.simulate_minimized = true;
     TEST_CHECK_OK(context, fps_gpu_view_render(view, game));
     fixture.backend.simulate_minimized = false;

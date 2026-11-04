@@ -9,6 +9,8 @@
 
 typedef struct FpsMonsterAnimController {
     uint32_t anim_state;
+    uint32_t previous_state;
+    float previous_time;
     float anim_time;
     float attack_marker_time;
     float attack_duration;

@@ -1,4 +1,10 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_character_animation.h
+    tests/game/test_fps_character_animation.c
+    tests/game/test_fps_character_animation_defs.h
+    tests/game/test_fps_animation_presentation.h
+    tests/game/test_fps_animation_presentation.c
+    tests/game/test_fps_animation_presentation_defs.h
     tests/game/test_fps_render_snapshot.h
     tests/game/test_fps_render_snapshot.c
     tests/game/test_fps_render_snapshot_defs.h

@@ -9,6 +9,8 @@ EngineResult fps_monster_anim_init(FpsMonsterAnimController *ctrl)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     ctrl->anim_state = FPS_MONSTER_ANIM_STATE_IDLE;
+    ctrl->previous_state = FPS_MONSTER_ANIM_STATE_IDLE;
+    ctrl->previous_time = FPS_MONSTER_ANIM_TIME_ZERO;
     ctrl->anim_time = FPS_MONSTER_ANIM_TIME_ZERO;
     ctrl->attack_marker_time = FPS_MONSTER_ANIM_ATTACK_MARKER_DEFAULT;
     ctrl->attack_duration = FPS_MONSTER_ANIM_ATTACK_DURATION_DEFAULT;
@@ -39,6 +41,8 @@ EngineResult fps_monster_anim_update(
 
     if (ai_state == FPS_AI_STATE_DEAD) {
         if (ctrl->anim_state != FPS_MONSTER_ANIM_STATE_DEATH) {
+            ctrl->previous_state = ctrl->anim_state;
+            ctrl->previous_time = ctrl->anim_time;
             ctrl->anim_state = FPS_MONSTER_ANIM_STATE_DEATH;
             ctrl->anim_time = FPS_MONSTER_ANIM_TIME_ZERO;
         }
@@ -60,6 +64,8 @@ EngineResult fps_monster_anim_update(
     }
 
     if (ctrl->anim_state != target_state) {
+        ctrl->previous_state = ctrl->anim_state;
+        ctrl->previous_time = ctrl->anim_time;
         ctrl->anim_state = target_state;
         ctrl->anim_time = FPS_MONSTER_ANIM_TIME_ZERO;
         if (target_state == FPS_MONSTER_ANIM_STATE_ATTACK) {

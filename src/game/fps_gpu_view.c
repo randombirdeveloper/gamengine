@@ -43,7 +43,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     }
     for (uint32_t j = U32_ZERO; j < SKINNED_MESH_MAX_JOINTS; j += U32_ONE) {
         view->arms_palette[j] = mat4_identity();
-        view->zombie_palette[j] = mat4_identity();
+        for (uint32_t index = U32_ZERO; index < FPS_MONSTER_MAX_COUNT; index += U32_ONE) { view->monster_palettes[index][j] = mat4_identity(); }
     }
     view->arms_joint_count = SKINNED_MESH_MAX_JOINTS;
     view->zombie_joint_count = SKINNED_MESH_MAX_JOINTS;
@@ -57,6 +57,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     if (status == ENGINE_RESULT_OK) { status = fps_hud_model_init(&view->hud_model); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_list_init(&view->commands, allocator, RHI_MAX_RECORDED_COMMANDS); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_assets_init(view, vfs); }
+    if (status == ENGINE_RESULT_OK) { status = fps_animation_presentation_create(allocator, vfs, &view->animation); }
     if (status == ENGINE_RESULT_OK) { status = rhi_device_wait_idle(view->device); }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(fps_gpu_view_destroy(view));
@@ -81,7 +82,7 @@ EngineResult fps_gpu_view_reset(FpsGpuView *view)
     }
     for (uint32_t j = U32_ZERO; j < SKINNED_MESH_MAX_JOINTS; j += U32_ONE) {
         view->arms_palette[j] = mat4_identity();
-        view->zombie_palette[j] = mat4_identity();
+        for (uint32_t index = U32_ZERO; index < FPS_MONSTER_MAX_COUNT; index += U32_ONE) { view->monster_palettes[index][j] = mat4_identity(); }
     }
     return status;
 }
@@ -135,6 +136,7 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
 {
     if (view == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     engine_result_ignore(rhi_device_wait_idle(view->device));
+    if (view->animation != NULL) { engine_result_ignore(fps_animation_presentation_destroy(view->animation)); }
     for (uint32_t index = U32_ZERO; index < FPS_GPU_MESH_COUNT; index += U32_ONE) {
         engine_result_ignore(mesh_gpu_release(view->device, &view->meshes[index]));
         if (rhi_texture_handle_is_valid(view->albedos[index])) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->albedos[index])); }

@@ -1,4 +1,5 @@
 #include "game/fps_gpu_draw.h"
+#include "game/fps_character_animation.h"
 #include "game/fps_weapon_pose.h"
 #include <math.h>
 #include "game/fps_surface_query.h"
@@ -43,7 +44,7 @@ static EngineResult draw_skinned_mesh(
     const MeshGpu *mesh = &view->skinned_meshes[skinned_slot];
     if (!rhi_buffer_handle_is_valid(mesh->vertices) || !rhi_buffer_handle_is_valid(mesh->indices) ||
         !rhi_pipeline_handle_is_valid(view->skinned_pipeline)) {
-        return ENGINE_RESULT_OK;
+        return ENGINE_RESULT_ERR_CORRUPT_STATE;
     }
     Vec4 tint = (Vec4){
         (float)((color >> FPS_VIEW_BYTE_SHIFT_RED) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
@@ -120,7 +121,10 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
     }
     for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
         const FpsRenderMonster *monster = &game->monsters[index];
-        if (!monster->is_active) { continue; }
+        bool visible = false;
+        EngineResult animation_status = fps_character_animation_monster(view, monster, index, &visible);
+        if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
+        if (!visible) { continue; }
         float scale = FPS_VIEW_MESH_SCALE_ZOMBIE;
         if (monster->monster_kind == FPS_MONSTER_CRAWLER) { scale = FPS_HEIGHT_CROUCH; }
         if (monster->monster_kind == FPS_MONSTER_TANK) { scale *= FPS_F32_ONE + FPS_F32_HALF; }
@@ -131,7 +135,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         EngineResult status = ENGINE_RESULT_OK;
         if (view->has_zombie_skinned) {
             status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ZOMBIE, FPS_GPU_ZOMBIE_SLOT, model,
-                FPS_VIEW_MESH_COLOR_ZOMBIE, view->zombie_palette, view->zombie_joint_count);
+                FPS_VIEW_MESH_COLOR_ZOMBIE, view->monster_palettes[index], view->zombie_joint_count);
         } else {
             status = draw_mesh(view, FPS_GPU_ZOMBIE_SLOT, model, FPS_VIEW_MESH_COLOR_ZOMBIE);
         }
@@ -145,6 +149,8 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    EngineResult animation_status = fps_character_animation_arms(view, game);
+    if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
     FpsWeaponPoseRequest request = {&game->player, &game->weapons, game->elapsed_seconds};
     FpsWeaponPose pose = {0};
     EngineResult status = fps_weapon_pose_resolve(&request, &pose);

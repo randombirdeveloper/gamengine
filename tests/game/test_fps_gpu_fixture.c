@@ -8,6 +8,9 @@
 #include "game/fps_weapon_defs.h"
 #include "game/test_fps_gpu_fixture_defs.h"
 #include "vfs/vfs_backend_mock.h"
+#include "vfs/vfs_backend_os.h"
+#include "game/test_fps_skeletal_assets_defs.h"
+#include "game/fps_animation_presentation_defs.h"
 
 static EngineResult mount_fixture_files(TestFpsGpuFixture *fixture, Allocator *allocator, const char *scheme, const char *const *paths, size_t count, ByteSpan bytes)
 {
@@ -21,6 +24,33 @@ static EngineResult mount_fixture_files(TestFpsGpuFixture *fixture, Allocator *a
     }
     for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < count; index += INDEX_STEP) {
         status = vfs_backend_mock_put_file(mock, string_view_from_cstr(paths[index]), bytes, U64_ZERO);
+    }
+    return status;
+}
+
+static EngineResult install_animation_files(TestFpsGpuFixture *fixture, Allocator *allocator)
+{
+    VfsContext source = {0};
+    EngineResult status = vfs_context_create(allocator, &source);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    VfsBackendOs *backend = NULL;
+    status = vfs_backend_os_create(allocator, string_view_from_cstr(TEST_FPS_SKELETAL_ASSETS_PATH), true, &backend);
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_mount(&source, string_view_from_cstr(TEST_GPU_ASSET_SCHEME), I32_ZERO, vfs_backend_os_as_backend(backend), true);
+        if (status != ENGINE_RESULT_OK) { engine_result_ignore(vfs_backend_os_destroy(backend)); }
+    }
+    static const char *const uris[] = TEST_GPU_ANIMATION_URIS;
+    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(uris) / sizeof(uris[INDEX_FIRST]); index += INDEX_STEP) {
+        uint8_t *bytes = NULL;
+        size_t count = SIZE_ZERO;
+        status = vfs_context_read_entire_file(&source, string_view_from_cstr(uris[index]), allocator, &bytes, &count);
+        if (status == ENGINE_RESULT_OK) { status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(uris[index]), (ByteSpan){bytes, count}); }
+        if (bytes != NULL) { engine_result_ignore(allocator_free(allocator, bytes, count)); }
+    }
+    engine_result_ignore(vfs_context_destroy(&source));
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(FPS_ANIMATION_SETTINGS_URI),
+            (ByteSpan){(const uint8_t *)TEST_GPU_ANIMATION_SETTINGS, sizeof(TEST_GPU_ANIMATION_SETTINGS) - SIZE_ONE});
     }
     return status;
 }
@@ -90,6 +120,7 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
         status = mount_fixture_files(fixture, allocator, TEST_GPU_MANIFEST_SCHEME, manifest_paths, U32_ONE,
             (ByteSpan){(const uint8_t *)TEST_GPU_ASSET_MANIFEST, sizeof(TEST_GPU_ASSET_MANIFEST) - INDEX_STEP});
     }
+    if (status == ENGINE_RESULT_OK) { status = install_animation_files(fixture, allocator); }
     if (status != ENGINE_RESULT_OK) { test_fps_gpu_fixture_cleanup(fixture); }
     return status;
 }

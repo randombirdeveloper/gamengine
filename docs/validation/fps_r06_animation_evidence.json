@@ -1,0 +1,18 @@
+{
+  "base_commit": "3ac57cb97781f0414cc8c8ccb6c5d07473be576a",
+  "dirty_diff_sha256": "2ceae8e3fc4d9a7d539e89a2647f63905a0bb73805cf979cbbb50fdb438179d6",
+  "locale": "tr-TR",
+  "scenario": "variant 6 / configured shot scenario",
+  "device": "native SDL_GPU offscreen",
+  "hashes": {
+    "build/ninja-debug/engine_app.exe": "6efe233f6238bd8a43e291d1584d26a5fa4e36e79c5e3d3fcc010ce9f6491e8f",
+    "data/user/fps_r06_animation.bmp": "157dba23adaa94e2d07cafda5da28a61a9b75bdba2b918d26ff52aeaa3914378",
+    "data/configs/fps_animation.cfg": "4bd4de6f051d5b33deea8631f7cbe0d1503dec4e313504bd39d7c4252ecb9fbd",
+    "data/scenes/fps_shooter_polygon.scene": "9c9a290db0dc9a6ae3233da45a8307eb10e100d45d670415dd1b32947e64674b"
+  },
+  "tests": {
+    "suites": 365,
+    "cases": 987,
+    "assertions": 619158
+  }
+}
