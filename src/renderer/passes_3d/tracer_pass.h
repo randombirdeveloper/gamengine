@@ -42,9 +42,11 @@ typedef struct TracerPassContext {
     RhiBufferHandle vertex_buffer;
     RhiBufferHandle index_buffer;
     RhiTextureHandle albedo;
+    RhiTextureHandle flash_albedo;
     RhiSamplerHandle sampler;
     Mat4 view_projection;
     uint32_t index_count;
+    Vec3 camera_position;
 } TracerPassContext;
 
 ENGINE_NODISCARD EngineResult tracer_pass_record(

@@ -248,21 +248,23 @@ static EngineResult emit_feedback_events(
 {
     EngineResult status = fps_feedback_emit_audio(feedback, shot_result->audio_event, shot_result->muzzle_position);
     if (status != ENGINE_RESULT_OK) { return status; }
-    FpsFeedbackEvent shot_ev = {
-        .kind = FPS_FEEDBACK_SHOT, .shot_id = shot_result->shot_id, .weapon = shot_result->weapon,
-        .origin = shot_result->muzzle_position,
-        .position = vec3_add(shot_result->muzzle_position, vec3_scale(shot_result->aim_direction, shot_result->range))};
-    status = fps_feedback_emit(feedback, &shot_ev);
-    if (status != ENGINE_RESULT_OK) { return status; }
     for (size_t p = INDEX_FIRST; p < shot_result->pellet_count; p += INDEX_STEP) {
         const FpsPelletHit *hit = &shot_result->pellet_hits[p];
-        if (!hit->surface_hit.hit) { continue; }
-        FpsFeedbackEvent impact = {
-            .kind = FPS_FEEDBACK_IMPACT, .shot_id = shot_result->shot_id, .weapon = shot_result->weapon,
-            .position = hit->surface_hit.position, .normal = hit->surface_hit.normal,
-            .material = (uint32_t)hit->surface_hit.surface.material, .target = hit->surface_hit.surface.receiver};
-        status = fps_feedback_emit(feedback, &impact);
+        FpsFeedbackEvent shot_ev = {
+            .kind = FPS_FEEDBACK_SHOT, .shot_id = shot_result->shot_id, .weapon = shot_result->weapon,
+            .origin = shot_result->muzzle_position, .position = hit->surface_hit.position,
+            .normal = hit->surface_hit.normal, .material = (uint32_t)hit->surface_hit.surface.material,
+            .target = hit->surface_hit.surface.receiver};
+        status = fps_feedback_emit(feedback, &shot_ev);
         if (status != ENGINE_RESULT_OK) { return status; }
+        if (hit->surface_hit.hit) {
+            FpsFeedbackEvent impact = {
+                .kind = FPS_FEEDBACK_IMPACT, .shot_id = shot_result->shot_id, .weapon = shot_result->weapon,
+                .position = hit->surface_hit.position, .normal = hit->surface_hit.normal,
+                .material = (uint32_t)hit->surface_hit.surface.material, .target = hit->surface_hit.surface.receiver};
+            status = fps_feedback_emit(feedback, &impact);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
     }
     return ENGINE_RESULT_OK;
 }

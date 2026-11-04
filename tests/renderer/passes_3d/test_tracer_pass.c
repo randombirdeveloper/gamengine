@@ -81,7 +81,8 @@ static void test_record(TestCaseContext *ctx)
     };
     TracerPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
-        fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT
+        fix.albedo, fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT,
+        vec3_create(0.0f, 0.0f, 0.0f)
     };
     TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &insts));
     fixture_teardown(&fix);
@@ -95,7 +96,8 @@ static void test_empty(TestCaseContext *ctx)
     TracerPassInstances insts = {0};
     TracerPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
-        fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT
+        fix.albedo, fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT,
+        vec3_create(0.0f, 0.0f, 0.0f)
     };
     TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &insts));
     fixture_teardown(&fix);
@@ -116,7 +118,8 @@ static void test_zero_length(TestCaseContext *ctx)
     TracerPassInstances insts = {.tracers = &tracer, .tracer_count = U32_ONE};
     TracerPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
-        fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT
+        fix.albedo, fix.albedo, fix.sampler, mat4_identity(), TEST_TRACER_PASS_INDEX_COUNT,
+        vec3_create(0.0f, 0.0f, 0.0f)
     };
     TEST_CHECK_OK(ctx, tracer_pass_record(&pass_ctx, &insts));
     fixture_teardown(&fix);

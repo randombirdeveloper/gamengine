@@ -19,7 +19,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R08 | F09, F10 / U11, U21, U25 | d306487 | Geçti | Geçti | Kısmi (R09-R18 açık) | F09/F10 çözüldü; scientific notation + escape + nested Children + duplicate ID + Hinge/Gurney parsing, playable scene target/fridge/gurney instances + monster spawning, 371 suites / 1016 cases pass | R09-R18 paketleri |
 | R09 | F07 / U22–U25 | 3a1d300 | Geçti | Geçti | Kısmi (R15/R16 açık) | Leaf stationary during reaching, opens at grasp, weapon lower weight applied to pose resolve, 371 suites / 1017 cases pass | R10–R18 paketleri |
 | R10 | F08 / U26 | 5561c57 | Geçti | Geçti | Kısmi (R15/R16 açık) | Authoritative camera orientation in snapshot/GPU draw, scaled/rotated gurney transforms, mid-rise blockage safe revert, 371 suites / 1019 cases pass | R11–R18 paketleri |
-| R11 | F12, F22 / U13 | - | Açık | Açık | Açık | - | F12 gerçek bitişli tracer ve sprite muzzle flash |
+| R11 | F12, F22 / U13 | f295574 | Geçti | Geçti | Kısmi (R15/R16 açık) | Hit-accurate pellet tracer endpoints, shotgun multi-pellet tracers with 1 flash, camera-facing ribbon/quad billboards, authored muzzle flash sprite atlas | R12–R18 paketleri |
 | R12 | F13, F22 / U14, U23 | - | Açık | Açık | Açık | - | F13 normal/height oyuk izleri ve clipping |
 | R13 | F14, F15 / U29–U31 | - | Açık | Açık | Açık | - | F14 menü/input/i18n, F15 UI render saati |
 | R14 | F16, F22 / U27, U28, U34 | - | Açık | Açık | Açık | - | F16 sıcak döngü heap tahsisleri ve bounded shaping |

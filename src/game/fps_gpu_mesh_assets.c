@@ -60,7 +60,7 @@ static EngineResult upload_skinned_asset(FpsGpuView *view, AssetRegistry *regist
     return status == ENGINE_RESULT_OK ? release_status : status;
 }
 
-static EngineResult upload_albedo(FpsGpuView *view, AssetRegistry *registry, const char *key, uint32_t slot)
+static EngineResult upload_named_texture(FpsGpuView *view, AssetRegistry *registry, const char *key, RhiTextureHandle *out_tex)
 {
     AssetHandle handle = ASSET_HANDLE_INVALID;
     EngineResult status = asset_registry_acquire_by_name(registry, string_view_from_cstr(key), &handle);
@@ -72,14 +72,19 @@ static EngineResult upload_albedo(FpsGpuView *view, AssetRegistry *registry, con
     if (status == ENGINE_RESULT_OK) {
         RhiTextureDesc desc = {RHI_TEXTURE_DIMENSION_2D, RHI_TEXTURE_FORMAT_RGBA8_UNORM, texture->width, texture->height,
             U32_ONE, U32_ONE, U32_ONE, RHI_TEXTURE_USAGE_SAMPLING};
-        status = rhi_device_create_texture(view->device, &desc, &view->albedos[slot]);
+        status = rhi_device_create_texture(view->device, &desc, out_tex);
         if (status == ENGINE_RESULT_OK) {
-            status = rhi_device_update_texture(view->device, view->albedos[slot], U32_ZERO, U32_ZERO, U32_ZERO, U32_ZERO,
+            status = rhi_device_update_texture(view->device, *out_tex, U32_ZERO, U32_ZERO, U32_ZERO, U32_ZERO,
                 texture->width, texture->height, texture->pixels, (size_t)texture->width * texture->channels);
         }
     }
     EngineResult release_status = asset_registry_release(registry, handle);
     return status == ENGINE_RESULT_OK ? release_status : status;
+}
+
+static EngineResult upload_albedo(FpsGpuView *view, AssetRegistry *registry, const char *key, uint32_t slot)
+{
+    return upload_named_texture(view, registry, key, &view->albedos[slot]);
 }
 
 EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
@@ -114,6 +119,9 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
         if (status == ENGINE_RESULT_OK) { view->has_arms_skinned = true; }
         if (status == ENGINE_RESULT_OK) { status = upload_skinned_asset(view, &registry, FPS_GPU_ASSET_ZOMBIE_SMESH, FPS_SKINNED_SLOT_ZOMBIE); }
         if (status == ENGINE_RESULT_OK) { view->has_zombie_skinned = true; }
+        if (status == ENGINE_RESULT_OK) {
+            engine_result_ignore(upload_named_texture(view, &registry, FPS_GPU_FLASH_ALBEDO_KEY, &view->flash_albedo));
+        }
     }
     if (registry.allocator != NULL) { engine_result_ignore(asset_registry_destroy(&registry)); }
     engine_result_ignore(asset_manifest_destroy(&manifest));

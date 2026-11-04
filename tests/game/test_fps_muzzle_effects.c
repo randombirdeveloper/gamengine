@@ -187,6 +187,31 @@ static void test_extract(TestCaseContext *ctx)
     TEST_CHECK_U64_EQ(ctx, (uint64_t)insts.particle_count, (uint64_t)U32_ZERO);
 }
 
+static void test_shotgun(TestCaseContext *ctx)
+{
+    FpsMuzzleEffects effects = {0};
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_init(&effects, NULL));
+    Vec3 muzzle = vec3_create(TEST_FPS_EFFECTS_ORIGIN_X, TEST_FPS_EFFECTS_ORIGIN_Y, TEST_FPS_EFFECTS_ORIGIN_Z);
+    for (uint32_t p = U32_ZERO; p < TEST_FPS_EFFECTS_PELLET_COUNT; p += U32_ONE) {
+        FpsFeedbackEvent ev = {0};
+        ev.sequence = (uint64_t)(p + U32_ONE);
+        ev.session = TEST_FPS_EFFECTS_SESSION_ONE;
+        ev.shot_id = TEST_FPS_EFFECTS_SHOT_ID_A;
+        ev.kind = FPS_FEEDBACK_SHOT;
+        ev.weapon = FPS_WEAPON_SHOTGUN;
+        ev.origin = muzzle;
+        ev.position = vec3_create((float)p, TEST_FPS_EFFECTS_ORIGIN_Y, TEST_FPS_EFFECTS_END_Z);
+        TEST_CHECK_OK(ctx, fps_muzzle_effects_consume_event(&effects, &ev));
+    }
+    TEST_CHECK_OK(ctx, fps_muzzle_effects_update(&effects, FPS_F32_ZERO));
+    TEST_CHECK_U32_EQ(ctx, effects.active_flash_count, U32_ONE);
+    TEST_CHECK_U32_EQ(ctx, effects.active_tracer_count, TEST_FPS_EFFECTS_PELLET_COUNT);
+    for (uint32_t p = U32_ZERO; p < TEST_FPS_EFFECTS_PELLET_COUNT; p += U32_ONE) {
+        TEST_CHECK_TRUE(ctx, effects.tracers[p].is_active);
+        TEST_CHECK_FLOAT_NEAR(ctx, effects.tracers[p].end_point.x, (float)p, MATH_EPSILON_F32);
+    }
+}
+
 static void test_invalid(TestCaseContext *ctx)
 {
     FpsMuzzleEffects effects = {0};
@@ -210,6 +235,7 @@ void test_fps_muzzle_effects_register_suite(TestRunner *runner)
         {TEST_FPS_MUZZLE_CASE_SESSION, test_session},
         {TEST_FPS_MUZZLE_CASE_CONFIG, test_config_load},
         {TEST_FPS_MUZZLE_CASE_EXTRACT, test_extract},
+        {TEST_FPS_MUZZLE_CASE_SHOTGUN, test_shotgun},
         {TEST_FPS_MUZZLE_CASE_INVALID, test_invalid}
     };
     TestSuiteDesc suite = {TEST_FPS_MUZZLE_EFFECTS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};

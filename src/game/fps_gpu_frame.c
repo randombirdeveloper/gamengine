@@ -69,8 +69,9 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
                 TracerPassContext tracer_ctx = {
                     view->device, &view->commands, view->effect_pipeline,
                     view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
-                    view->albedos[FPS_GPU_CUBE_SLOT], view->sampler, view->view_projection,
-                    view->meshes[FPS_GPU_CUBE_SLOT].index_count
+                    view->albedos[FPS_GPU_CUBE_SLOT], view->flash_albedo, view->sampler, view->view_projection,
+                    view->meshes[FPS_GPU_CUBE_SLOT].index_count,
+                    vec3_create(game->player.position.x, game->player.position.y + game->player.current_eye_height, game->player.position.z)
                 };
                 status = tracer_pass_record(&tracer_ctx, &pass_instances);
             }
