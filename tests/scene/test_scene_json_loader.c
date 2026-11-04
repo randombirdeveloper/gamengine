@@ -164,11 +164,31 @@ static void test_scene_json_loader_vfs(TestCaseContext *ctx)
     ecs_world_cleanup(&world);
 }
 
+static void test_scene_json_loader_nested(TestCaseContext *ctx)
+{
+    EcsWorld world = {0};
+    ComponentTypeId tf_id = 0U, sp_id = 0U;
+    TEST_CHECK_OK(ctx, setup_test_ecs_world(ctx->allocator, &world, &tf_id, &sp_id));
+    TEST_CHECK_OK(ctx, scene_json_loader_populate_ecs(&world, tf_id, sp_id, TEST_SCN_JSON_NESTED, strlen(TEST_SCN_JSON_NESTED)));
+    TEST_CHECK_SIZE_EQ(ctx, world.entity_pool.active_count, TEST_SCN_JSON_NESTED_COUNT);
+    const EcsSparseSet *transforms = ecs_world_get_sparse_set(&world, tf_id);
+    const Transform3D *child = (const Transform3D *)ecs_world_get(&world, transforms->dense_entities[TEST_SCN_JSON_CHILD_INDEX], tf_id);
+    TEST_CHECK_TRUE(ctx, child != NULL);
+    TEST_CHECK_FLOAT_NEAR(ctx, child->position.x, TEST_SCN_JSON_CHILD_WORLD_X, TEST_SCN_JSON_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, child->position.y, TEST_SCN_JSON_CHILD_WORLD_Y, TEST_SCN_JSON_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, child->position.z, TEST_SCN_JSON_CHILD_WORLD_Z, TEST_SCN_JSON_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, child->scale.x, TEST_SCN_JSON_CHILD_SCALE_X, TEST_SCN_JSON_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, child->scale.y, TEST_SCN_JSON_CHILD_SCALE_Y, TEST_SCN_JSON_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, child->scale.z, TEST_SCN_JSON_CHILD_SCALE_Z, TEST_SCN_JSON_EPSILON);
+    ecs_world_cleanup(&world);
+}
+
 static const TestCaseDesc JSON_LOADER_TEST_CASES[] = {
     { TEST_CASE_SCN_JSON_INVALID_ARGS, test_scene_json_loader_invalid_args },
     { TEST_CASE_SCN_JSON_EMPTY, test_scene_json_loader_empty },
     { TEST_CASE_SCN_JSON_ENTITIES, test_scene_json_loader_entities },
-    { TEST_CASE_SCN_JSON_VFS, test_scene_json_loader_vfs }
+    { TEST_CASE_SCN_JSON_VFS, test_scene_json_loader_vfs },
+    { TEST_CASE_SCN_JSON_NESTED, test_scene_json_loader_nested }
 };
 
 void test_scene_json_loader_register_suite(TestRunner *runner)

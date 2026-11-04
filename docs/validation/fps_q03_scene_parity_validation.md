@@ -5,6 +5,7 @@ Date: 4 November 2026. Base commit: `3ae01ae` plus the recorded Q03 working tree
 ## Implemented and verified
 
 - Added the shared `scene_json_reader` typed reader and removed the FPS-specific key/float scanner and its duplicate tests.
+- Migrated the generic `scene_json_loader` away from its duplicate key/float parser; its entity walker now uses the shared reader and recursively applies full parent transforms.
 - `Id` and `InteractPersistentId` are parsed directly as bounded `uint32_t`; `16777217`, `UINT32_MAX`, duplicate entity IDs, duplicate persistent IDs, fractional values and overflow have focused coverage.
 - FPS scene loading recursively visits `Children` and stores full `Parent x Local` transform results. The rotated and non-uniformly scaled parent fixture verifies world position and scale.
 - Role, profile, asset, primary/secondary socket, room, reach, local bounds and enabled state survive the editor JSON names into native ECS components.
@@ -29,4 +30,4 @@ Date: 4 November 2026. Base commit: `3ae01ae` plus the recorded Q03 working tree
 
 ## Remaining Q03 gate
 
-Q03 is not yet accepted. The generic `scene_json_loader` still has its legacy object walker instead of consuming the shared typed reader/reflection path, and a single checked-in C#-generated fixture has not yet produced matching native Game and standalone field digests. Those two items remain before Q04 starts.
+Q03 is not yet accepted. A single checked-in C#-generated fixture has not yet produced matching native Game and standalone field digests. That parity item remains before Q04 starts.
