@@ -40,6 +40,7 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U32 | Dogrulandi | Butunlesik oynanis iptal ve kaynak guvenligi dogrulamasi (test_fps_combined_safety); reload/knife sirasinda pause/death/slot-switch iptali, kapi el temasi ve sedye yatma engelli cikis guvenligi, coklu tuketici event akisi ve ring wrap invariantlari, olu NPC tek-skor korumasi ve session restart sonrasi sifir sizinti teardown hatti; 362 test suite / 973 vaka gecti. |
 | U33 | Dogrulandi | Gercek GPU gorsel ve ses kanitlari uretildi (docs/validation/fps_acceptance_evidence.md, build/fps_visual_validation.json); validate_fps_visuals.ps1 ile 8 senaryo varyanti x 3 cozunurlukte (640x360, 720p, 1080p) 24 adet SDL_GPU offscreen BMP goruntusu, SHA256 tekillik dogrulamasi ve ses teyidi tamamlandi. |
 | U34 | Dogrulandi | Tam rota ve yogun catisma performans butcesi olculup kabul edildi (docs/validation/fps_polish_u34_perf.json); 1080p release modunda ortalama 143.99 FPS, p99 7.67-7.90 ms, worst 12.53 ms ve 50 ms ustu sifir kare ile referans 60 FPS / 16.67 ms butcesi fazlasiyla saglandi. |
+| U35 | Dogrulandi | Editor, self-contained paket ve nihai kabul tamamlandi (build/fps-playable/HospitalFPS.exe); C# editor 12/12 self-test, --self-test-native-fps, --self-test-blender, --self-test-package dogrulandi; bagimsiz paket dizinine tum font, shader, model, ses, config ve manifestler tasindi; tum U00-U35 plani tamamlandi. |
 
 ## Başlangıç gözlemleri
 

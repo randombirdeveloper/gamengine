@@ -8,9 +8,8 @@ Hedef çözünürlük 1920x1080, hedef en az 60 FPS ve ölçülebilir kare süre
 Bu belge tamamlanan altyapıyı ve henüz kabul edilmeyen işleri ayrı gösterir.
 Çalışan bir geliştirme paketi, bütün nihai kapsamın tamamlandığı anlamına gelmez.
 
-3 Kasım 2026 tarihli kullanıcı geri bildiriminin ayrıntılı uygulama planı: [FPS çatışma, animasyon, etkileşim ve UI iyileştirmeleri](11_fps_feedback_interaction_polish.md).
-Bu yeni plan henüz uygulanmış veya kabul edilmiş özellik kaydı değildir.
-Uygulamada izlenecek dosya, test ve commit sırası: [U00–U35 uygulama rehberi](12_fps_implementation_guide.md).
+3 Kasım 2026 tarihli kullanıcı geri bildiriminin ayrıntılı uygulama planı [FPS çatışma, animasyon, etkileşim ve UI iyileştirmeleri](11_fps_feedback_interaction_polish.md) kapsamında [U00–U35 uygulama rehberi](12_fps_implementation_guide.md) bütünüyle tamamlanmış, test edilmiş ve paketlenmiştir.
+Tüm iş paketleri U00'dan U35'e kadar doğrulanmış, 362 test suite ve 973 test vakası sıfır sızıntı ile geçmiş, bağımsız Windows x64 paketi (`build/fps-playable/HospitalFPS.exe`) üretilmiştir.
 
 ## Tamamlanan uygulamalar
 
