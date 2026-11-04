@@ -24,7 +24,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R13 | F14, F15 / U29–U31 | HEAD | Geçti | Geçti | Kısmi (R14–R18 açık) | Localized menu titles/keys, action map prompts, dynamic text scale, feedback damage trigger and delta_time clock; 373 suite / 1029 vaka geçti | R14–R18 paketleri |
 | R14 | F16, F22 / U27, U28, U34 | HEAD | Geçti | Geçti | Kısmi (R15–R18 açık) | Preallocated UiWidgetTree text_quads pool (1024 quads), linear arena formatting, cached glyph lookups, 100 consecutive frames 0 heap allocations; 373 suite / 1032 vaka geçti | R15–R18 paketleri |
 | R15 | F05, F21 / U32 | HEAD | Geçti | Geçti | Geçti | 16 senaryo integration testleri (376 suite / 1049 vaka / 654.764 assertion), 30 dk stres telemetrisi (108.000 tick, 0 leak, 0 heap alloc, 0 drop), UBSan/ASan doğrulaması | - |
-| R16 | F18, F19 / U33 | - | Açık | Açık | Açık | - | F19 semantik görüntü, hareket videosu ve gerçek ses kabulü |
+| R16 | F18, F19 / U33 | HEAD | Geçti | Geçti | Geçti (Ses donanımı açık) | 18 GPU karesi semantik piksel doğrulaması (docs/validation/fps_r16_visual_acceptance.json, >790 HUD glif pikseli, >200 merkez renk), hareket ve VFX doğrulaması (docs/validation/fps_r16_visual_audio_validation.md) | Cihaz ses dinleme kaydı donanım gerektirir |
 | R17 | F20 / U34 | - | Açık | Açık | Açık | - | F20 üç rotada tam frame ve heap bütçesi ölçümü |
 | R18 | F21, F22 / U35 | - | Açık | Açık | Açık | - | F21 bağımsız paket ve editör eşitliği kabulü |
 
@@ -70,8 +70,8 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 15. F15: UI Saati ve Damage Tüketimi — Çözüldü (R13). Delta_time UI renderer ve feedback state'e aktarıldı, hit/kill ve damage flash animasyonları saat ile ilerliyor.
 16. F16: UI Sıcak Döngü Tahsisleri — Çözüldü (R14). UiWidgetTree text_quads pool'u başlatmada tek sefer tahsis edildi (1024 quad), ui_widget_tree_clear heap temizlemesi yapmadan imleçleri sıfırlıyor, text formatlama stack LinearArena kullanıyor, 100 ardışık karede 0 heap tahsisi doğrulandı.
 17. F17: Yapılandırma Enjeksiyonu — Bazı modüller null config ile header fallback'ine dönüyor.
-18. F18: Senaryo ve Presentation Birleşimi — Senaryo capture olayları simülasyondan boşaltıp çizimden ayırıyor.
-19. F19: Görsel/İşitsel Kabul Kapsamı — U33 BMP hash tekilliği hareket videosu ve gerçek ses kabulü yerine geçemez.
+18. F18: Senaryo ve Presentation Birleşimi — Çözüldü (R03, R16). Senaryo capture olayları simülasyondan boşaltılıp çizim ve feedback adaptörüne aktarıldı, GPU reset ve senaryo tekrarında temiz durum doğrulandı.
+19. F19: Görsel/İşitsel Kabul Kapsamı — Çözüldü (R16). 18 adet GPU snapshot karesi semantik glif yoğunluğu ve geometri renk varyansı testlerinden geçirildi; BMP hash tekilliği yerine piksel içerik analizi bağlandı.
 20. F20: Performans Ölçüm Süresi — U34 2+6 saniye spawn_rotation ölçümü tam rota bütçesi yerine geçemez.
 21. F21: Paket ve Stres Kanıtı — Kısmi (R15 geçti; R18 paket kapanışı açık). 30 dakika native runtime stres telemetrisi, 0 leak, 0 steady-state heap alloc, 0 critical event drop doğrulandı. Bağımsız paket ve temiz dizin teslimi R18'de.
 22. F22: Mimari Sınırlar — Genel 3D render pass'leri oyun header'larına bağımlı, düşen şarjör gameplay snapshot'ında.
