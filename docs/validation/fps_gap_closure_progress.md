@@ -12,7 +12,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R01 | F01 / U27–U30 | 4abb5f3 | Geçti | Geçti | Kısmi (R13/R14 açık) | PNG: fps_plan_audit_r01.png, BMP SHA256: 9D5D858... | F01 HUD metin kaybı giderildi; localization, ölçek ve sıcak döngü kabulü R13/R14'te |
 | R02 | F04, F05 / U05, U10, U19, U32 | 3ce8b13 | Geçti | Geçti | Kısmi (R15/R16 açık) | 8/8 game.fps_shot, 7/7 game.fps_melee, 5/5 fps_combined_safety pass | F04/F05 kapatıldı; R03 senaryo adaptörü ve R05-R10 animasyon/içerik kapıları açık |
 | R03 | F15, F18 / U07, U13, U33 | 4b01cfb | Geçti | Geçti | Kısmi (R11/R13 açık) | test_scenario_presentation pass, gpu_view reset ve feedback adaptörü bağlandı | F15/F18 kapatıldı; R11 tracer/flash mesh ve R13/R14 UI render bütçesi açık |
-| R04 | F17, F22 / U03, U06 | bekliyor | Geçti | Geçti | Kısmi (R05/R07 açık) | Decal/tracer pass POD ayrımı yapıldı; effects/decal config validation bağlandı; dropped_magazines presentation'a aktarıldı | F17/F22 kapatıldı; R05 skeletal asset ve R07 şarjör animasyonu açık |
+| R04 | F17, F22 / U03, U06 | 24fb917 | Geçti | Geçti | Kısmi (R05/R07 açık) | Decal/tracer pass POD ayrımı yapıldı; effects/decal config validation bağlandı; dropped_magazines presentation'a aktarıldı | F17/F22 kapatıldı; R05 skeletal asset ve R07 şarjör animasyonu açık |
 | R05 | F02 / U15, U18 | - | Açık | Açık | Açık | - | F02 üçgen skeletal varlıklar |
 | R06 | F03, F11 / U16–U18 | - | Açık | Açık | Açık | - | F03 animasyon paleti, F11 NPC oda rotası |
 | R07 | F06, F22 / U20 | - | Açık | Açık | Açık | - | F06 ayrılan şarjör ve tek marker saati |
