@@ -1,10 +1,12 @@
 #include "game/fps_level_settings.h"
 #include <math.h>
 #include "config/config_parser.h"
+#include "config/config_schema.h"
 #include "core/core_defs.h"
 #include "game/fps_hospital_defs.h"
 #include "game/fps_level_settings_defs.h"
 #include "game/fps_hospital_props.h"
+#include "game/fps_monster_navigation_defs.h"
 #include "math/scalar_ops.h"
 
 static bool door_on_room(const FpsHospitalDoor *door, const FpsHospitalRoom *room)
@@ -134,6 +136,28 @@ static EngineResult read_props(ConfigStore *store, FpsHospital *hospital)
     return ENGINE_RESULT_OK;
 }
 
+static EngineResult read_navigation(ConfigStore *store, FpsNavigationSettings *settings)
+{
+    static const ConfigFieldSchema schema[] = {
+        {FPS_NAV_REACH_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_CLEARANCE_MAX},
+        {FPS_NAV_TARGET_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_SETTING_MAX},
+        {FPS_NAV_TIMEOUT_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_SETTING_MAX},
+        {FPS_NAV_SPEED_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_SETTING_MAX},
+        {FPS_NAV_AVOID_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_SETTING_MIN, FPS_NAV_SETTING_MAX},
+        {FPS_NAV_CLEARANCE_KEY, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_NAV_CLEARANCE_MIN, FPS_NAV_CLEARANCE_MAX}
+    };
+    float *fields[] = {&settings->waypoint_reach, &settings->target_displacement, &settings->stuck_timeout,
+        &settings->stuck_speed, &settings->avoidance_force, &settings->clearance};
+    size_t count = sizeof(schema) / sizeof(schema[INDEX_FIRST]);
+    EngineResult status = config_schema_validate_section(store, schema, count);
+    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < count; index += INDEX_STEP) {
+        double value = DOUBLE_ZERO;
+        status = config_store_get_float64(store, string_view_from_cstr(schema[index].key_path), &value);
+        if (status == ENGINE_RESULT_OK) { *fields[index] = (float)value; }
+    }
+    return status;
+}
+
 EngineResult fps_level_settings_load(Allocator *allocator, VfsContext *vfs, FpsHospital *out_hospital)
 {
     if (allocator == NULL || vfs == NULL || out_hospital == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -145,6 +169,7 @@ EngineResult fps_level_settings_load(Allocator *allocator, VfsContext *vfs, FpsH
     if (status == ENGINE_RESULT_OK) { status = fps_hospital_init(&hospital); }
     if (status == ENGINE_RESULT_OK) { status = read_layout(store, &hospital); }
     if (status == ENGINE_RESULT_OK) { status = read_props(store, &hospital); }
+    if (status == ENGINE_RESULT_OK) { status = read_navigation(store, &hospital.navigation); }
     engine_result_ignore(config_store_destroy(store));
     if (status == ENGINE_RESULT_OK) { *out_hospital = hospital; }
     return status;

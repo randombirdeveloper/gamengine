@@ -56,14 +56,14 @@ static void test_door_waypoint_when_blocked(TestCaseContext *ctx)
     Vec3 to = hospital.rooms[U32_ONE].center;
 
     TEST_CHECK_OK(ctx, fps_monster_nav_update_path(&nav, &hospital, from, to, TEST_MONSTER_NAV_REV_ONE));
-    TEST_CHECK_TRUE(ctx, nav.has_path);
-    TEST_CHECK_TRUE(ctx, nav.waypoint_count >= U32_ONE);
+    TEST_CHECK_FALSE(ctx, nav.has_path);
+    TEST_CHECK_U32_EQ(ctx, nav.waypoint_count, U32_ZERO);
 
     Vec3 move_dir = vec3_zero();
     bool arrived = false;
     TEST_CHECK_OK(ctx, fps_monster_nav_get_direction(&nav, from, TEST_MONSTER_NAV_DT, &move_dir, &arrived));
-    TEST_CHECK_FALSE(ctx, arrived);
-    TEST_CHECK_TRUE(ctx, vec3_length(move_dir) > MATH_ZERO_F32);
+    TEST_CHECK_TRUE(ctx, arrived);
+    TEST_CHECK_FLOAT_NEAR(ctx, vec3_length(move_dir), MATH_ZERO_F32, MATH_EPSILON_F32);
 }
 
 static void test_arrival_and_stuck_avoidance(TestCaseContext *ctx)

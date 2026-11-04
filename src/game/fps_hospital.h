@@ -7,6 +7,7 @@
 #include "game/fps_hospital_defs.h"
 #include "math/vec3.h"
 #include "math/vec4.h"
+#include "game/fps_navigation_types.h"
 
 typedef struct FpsHospitalPropProfile {
     Vec4 placement;
@@ -79,6 +80,7 @@ typedef struct FpsHospitalDoor {
 } FpsHospitalDoor;
 
 typedef struct FpsHospital {
+    FpsNavigationSettings navigation;
     FpsHospitalRoom rooms[FPS_HOSPITAL_ROOM_COUNT];
     FpsHospitalDoor doors[FPS_HOSPITAL_DOOR_COUNT];
     FpsHospitalPropProfile props[FPS_HOSPITAL_PROP_KIND_COUNT];

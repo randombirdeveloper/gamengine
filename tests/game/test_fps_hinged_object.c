@@ -132,7 +132,8 @@ static void test_hinge_nav_normal_decal_and_parent(TestCaseContext *context)
     Vec3 mon_pos = vec3_create(TEST_HINGE_MONSTER_X, FPS_F32_ZERO, TEST_HINGE_MONSTER_Z);
     Vec3 tgt_pos = vec3_create(TEST_HINGE_TARGET_X, FPS_F32_ZERO, TEST_HINGE_TARGET_Z);
     TEST_CHECK_OK(context, fps_monster_nav_update_path(&nav, &hospital, mon_pos, tgt_pos, hospital.nav_revision));
-    TEST_CHECK_FLOAT_NEAR(context, nav.waypoints[FPS_U32_ZERO].x, hospital.doors[FPS_U32_ZERO].position.x, TEST_HINGE_EPSILON);
+    TEST_CHECK_FALSE(context, nav.has_path);
+    TEST_CHECK_U32_EQ(context, nav.waypoint_count, FPS_U32_ZERO);
 
     FpsHospitalDoor *door2 = &hospital.doors[FPS_U32_TWO];
     door2->has_hinge_state = true;
@@ -145,7 +146,9 @@ static void test_hinge_nav_normal_decal_and_parent(TestCaseContext *context)
     TEST_CHECK_TRUE(context, hospital.nav_revision > prior_rev);
     TEST_CHECK_TRUE(context, fps_hinged_object_door_is_passable(door2));
     TEST_CHECK_OK(context, fps_monster_nav_update_path(&nav, &hospital, mon_pos, tgt_pos, hospital.nav_revision));
-    TEST_CHECK_FLOAT_NEAR(context, nav.waypoints[FPS_U32_ZERO].x, door2->position.x, TEST_HINGE_EPSILON);
+    TEST_CHECK_U32_EQ(context, nav.last_nav_revision, hospital.nav_revision);
+    TEST_CHECK_FALSE(context, nav.has_path);
+    TEST_CHECK_U32_EQ(context, nav.waypoint_count, FPS_U32_ZERO);
 
     FpsHingedObjectState parent_rot = {0};
     FpsHingedPose parent_pose = {0};

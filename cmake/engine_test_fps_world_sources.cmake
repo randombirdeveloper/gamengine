@@ -25,6 +25,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_monster_animation.h
     tests/game/test_fps_monster_animation.c
     tests/game/test_fps_monster_navigation_defs.h
+    tests/game/test_fps_navigation_graph.h
+    tests/game/test_fps_navigation_graph.c
+    tests/game/test_fps_navigation_graph_defs.h
     tests/game/test_fps_monster_navigation.h
     tests/game/test_fps_monster_navigation.c
     tests/game/test_fps_hospital_defs.h

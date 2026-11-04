@@ -24,6 +24,10 @@ target_sources(engine_game PRIVATE
     src/game/fps_monster_animation.h
     src/game/fps_monster_animation.c
     src/game/fps_monster_navigation_defs.h
+    src/game/fps_navigation_types.h
+    src/game/fps_navigation_graph.h
+    src/game/fps_navigation_graph.c
+    src/game/fps_navigation_graph_defs.h
     src/game/fps_monster_navigation.h
     src/game/fps_monster_navigation.c
     src/game/fps_hospital.h

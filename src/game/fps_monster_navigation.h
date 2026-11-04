@@ -10,6 +10,7 @@
 #include "math/vec3.h"
 
 typedef struct FpsMonsterNavPath {
+    FpsNavigationSettings settings;
     Vec3 waypoints[FPS_MONSTER_NAV_MAX_WAYPOINTS];
     uint32_t waypoint_count;
     uint32_t current_waypoint;
@@ -18,6 +19,7 @@ typedef struct FpsMonsterNavPath {
     float stuck_timer;
     Vec3 last_position;
     bool has_path;
+    bool has_query;
 } FpsMonsterNavPath;
 
 ENGINE_NODISCARD EngineResult fps_monster_nav_init(

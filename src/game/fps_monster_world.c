@@ -32,6 +32,7 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
         status = fps_monster_nav_update_path(&monster->nav_path, hospital, previous_position,
             player->position, rev);
         if (status == ENGINE_RESULT_OK) {
+            monster->position = previous_position;
             Vec3 nav_dir = vec3_zero();
             bool arrived = false;
             status = fps_monster_nav_get_direction(&monster->nav_path, previous_position, delta_time, &nav_dir, &arrived);

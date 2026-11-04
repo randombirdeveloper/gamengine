@@ -4,13 +4,14 @@
 #include "core/core_defs.h"
 #include "game/fps_hinged_object.h"
 #include "game/fps_hospital_geometry.h"
-#include "math/ray3.h"
+#include "game/fps_navigation_graph.h"
 
 EngineResult fps_monster_nav_init(FpsMonsterNavPath *nav)
 {
     if (nav == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    nav->settings = (FpsNavigationSettings)FPS_MONSTER_NAV_FIXTURE_SETTINGS;
     nav->waypoint_count = U32_ZERO;
     nav->current_waypoint = U32_ZERO;
     nav->last_target = vec3_zero();
@@ -18,6 +19,7 @@ EngineResult fps_monster_nav_init(FpsMonsterNavPath *nav)
     nav->stuck_timer = FPS_F32_ZERO;
     nav->last_position = vec3_zero();
     nav->has_path = false;
+    nav->has_query = false;
     return ENGINE_RESULT_OK;
 }
 
@@ -27,37 +29,10 @@ EngineResult fps_monster_nav_invalidate(FpsMonsterNavPath *nav)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     nav->has_path = false;
+    nav->has_query = false;
     nav->waypoint_count = U32_ZERO;
     nav->current_waypoint = U32_ZERO;
     return ENGINE_RESULT_OK;
-}
-
-static uint32_t find_closest_passable_door(const FpsHospital *hospital, Vec3 from, Vec3 to)
-{
-    uint32_t best_door = U32_ZERO;
-    float best_cost = FPS_MONSTER_NAV_MAX_COST;
-    bool found_passable = false;
-    for (uint32_t d = U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += U32_ONE) {
-        const FpsHospitalDoor *door = &hospital->doors[d];
-        if (door->is_locked || door->is_despawned) {
-            continue;
-        }
-        bool passable = fps_hinged_object_door_is_passable(door);
-        if (found_passable && !passable) {
-            continue;
-        }
-        float d1 = vec3_distance(from, door->position);
-        float d2 = vec3_distance(door->position, to);
-        float cost = d1 + d2;
-        if ((passable && !found_passable) || cost < best_cost) {
-            best_cost = cost;
-            best_door = d;
-            if (passable) {
-                found_passable = true;
-            }
-        }
-    }
-    return best_door;
 }
 
 EngineResult fps_monster_nav_update_path(
@@ -70,47 +45,22 @@ EngineResult fps_monster_nav_update_path(
     if (nav == NULL || hospital == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (nav->has_path && nav->last_nav_revision == current_nav_revision) {
-        float target_disp = vec3_distance(nav->last_target, target_pos);
-        if (target_disp <= FPS_MONSTER_NAV_TARGET_DISP_THRESH) {
-            return ENGINE_RESULT_OK;
-        }
+    if (!isfinite(monster_pos.x) || !isfinite(monster_pos.y) || !isfinite(monster_pos.z) ||
+        !isfinite(target_pos.x) || !isfinite(target_pos.y) || !isfinite(target_pos.z)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-
-    Vec3 eye = monster_pos;
-    eye.y += FPS_F32_HALF;
-    Vec3 aim = target_pos;
-    aim.y += FPS_F32_HALF;
-    Vec3 diff = vec3_sub(aim, eye);
-    float dist = vec3_length(diff);
-    float obstruction = dist;
-    bool blocked = false;
-
-    if (dist > FPS_F32_ZERO) {
-        EngineResult ray_status = fps_hospital_raycast(hospital, ray3_create(eye, diff), dist, &obstruction, &blocked);
-        if (ray_status != ENGINE_RESULT_OK) {
-            return ray_status;
-        }
-    }
-
-    nav->waypoint_count = U32_ZERO;
-    nav->current_waypoint = U32_ZERO;
-
-    if (!blocked) {
-        nav->waypoints[U32_ZERO] = target_pos;
-        nav->waypoint_count = U32_ONE;
-    } else {
-        uint32_t door_idx = find_closest_passable_door(hospital, monster_pos, target_pos);
-        Vec3 door_pos = hospital->doors[door_idx].position;
-        door_pos.y = monster_pos.y;
-        nav->waypoints[U32_ZERO] = door_pos;
-        nav->waypoints[U32_ONE] = target_pos;
-        nav->waypoint_count = U32_TWO;
-    }
+    if (nav->has_query && nav->last_nav_revision == current_nav_revision &&
+        vec3_distance(nav->last_target, target_pos) <= hospital->navigation.target_displacement &&
+        nav->stuck_timer < hospital->navigation.stuck_timeout) { return ENGINE_RESULT_OK; }
+    nav->has_query = false;
+    nav->settings = hospital->navigation;
+    FpsNavigationRequest request = {hospital, monster_pos, target_pos};
+    EngineResult status = fps_navigation_graph_search(&request, nav);
+    if (status != ENGINE_RESULT_OK) { return status; }
 
     nav->last_target = target_pos;
     nav->last_nav_revision = current_nav_revision;
-    nav->has_path = true;
+    nav->has_query = true;
     nav->stuck_timer = FPS_F32_ZERO;
     nav->last_position = monster_pos;
     return ENGINE_RESULT_OK;
@@ -138,7 +88,7 @@ EngineResult fps_monster_nav_get_direction(
     delta.y = FPS_F32_ZERO;
     float dist = vec3_length(delta);
 
-    if (dist <= FPS_MONSTER_NAV_WAYPOINT_REACH_DIST) {
+    if (dist <= nav->settings.waypoint_reach) {
         nav->current_waypoint += U32_ONE;
         if (nav->current_waypoint >= nav->waypoint_count) {
             *out_move_dir = vec3_zero();
@@ -159,10 +109,10 @@ EngineResult fps_monster_nav_get_direction(
 
     Vec3 dir = vec3_scale(delta, FPS_F32_ONE / dist);
     float moved = vec3_distance(current_pos, nav->last_position);
-    if (moved < (FPS_MONSTER_NAV_STUCK_SPEED_THRESH * delta_time)) {
+    if (moved < (nav->settings.stuck_speed * delta_time)) {
         nav->stuck_timer += delta_time;
-        if (nav->stuck_timer >= FPS_MONSTER_NAV_STUCK_TIMEOUT) {
-            Vec3 lateral = vec3_create(-dir.z * FPS_MONSTER_NAV_AVOIDANCE_FORCE, FPS_F32_ZERO, dir.x * FPS_MONSTER_NAV_AVOIDANCE_FORCE);
+        if (nav->stuck_timer >= nav->settings.stuck_timeout) {
+            Vec3 lateral = vec3_create(-dir.z * nav->settings.avoidance_force, FPS_F32_ZERO, dir.x * nav->settings.avoidance_force);
             dir = vec3_normalize(vec3_add(dir, lateral));
         }
     } else {
