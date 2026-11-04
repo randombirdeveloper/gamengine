@@ -26,6 +26,8 @@
 #define FPS_UI_COLOR_TOOLTIP_KEY ((Vec4){ 0.95f, 0.85f, 0.25f, 1.0f })
 #define FPS_UI_COLOR_ENEMY_BG ((Vec4){ 0.10f, 0.10f, 0.10f, 0.85f })
 #define FPS_UI_COLOR_ENEMY_FILL ((Vec4){ 0.88f, 0.25f, 0.25f, 0.95f })
+#define FPS_UI_COLOR_NOISE ((Vec4){ 0.35f, 0.75f, 0.95f, 0.85f })
+#define FPS_UI_COLOR_NOISE_BG ((Vec4){ 0.08f, 0.12f, 0.18f, 0.75f })
 #define FPS_UI_COLOR_VICTORY ((Vec4){ 0.25f, 0.90f, 0.35f, 1.0f })
 #define FPS_UI_COLOR_GAMEOVER ((Vec4){ 0.95f, 0.20f, 0.20f, 1.0f })
 #define FPS_UI_COLOR_DIM_OVERLAY ((Vec4){ 0.0f, 0.0f, 0.0f, 0.55f })
@@ -84,6 +86,8 @@
 #define FPS_UI_FMT_AMMO "%u / %u"
 #define FPS_UI_FMT_SCORE "SCORE %u"
 #define FPS_UI_FMT_KILLS "KILLS %u"
+#define FPS_UI_FMT_NOISE "NOISE %u"
+#define FPS_UI_FMT_SLASH "/"
 #define FPS_UI_FMT_STR "%s"
 #define FPS_UI_CHAR_NULL '\0'
 

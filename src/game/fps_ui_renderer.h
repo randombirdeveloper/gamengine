@@ -4,9 +4,11 @@
 #include "assets/loader_font_atlas.h"
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
+#include "game/fps_hud_layout.h"
 #include "game/fps_hud_model.h"
 #include "game/fps_render_snapshot.h"
 #include "game/fps_ui_renderer_defs.h"
+#include "game/fps_ui_theme.h"
 #include "i18n/i18n_context.h"
 #include "memory/allocator.h"
 #include "renderer/core/render_graph.h"
@@ -46,6 +48,8 @@ typedef struct FpsUiRenderer {
     I18nContext *i18n;
     float canvas_width;
     float canvas_height;
+    FpsUiTheme theme;
+    FpsHudLayout layout;
     bool is_initialized;
 } FpsUiRenderer;
 
