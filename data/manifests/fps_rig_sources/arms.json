@@ -67,5 +67,6 @@
     "fps_arms_reload.json",
     "fps_arms_reach.json",
     "fps_arms_grasp.json"
-  ]
+  ],
+  "weight_weld_epsilon": 1e-06
 }

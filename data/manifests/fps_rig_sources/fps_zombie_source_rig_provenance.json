@@ -21,7 +21,7 @@
     "Bone.009"
   ],
   "clip_profiles": {
-    "fps_zombie_attack.json": "3be500c1baa3079ec6174924ba1a6e0762f37ae7c57959194d61b49b25574902",
+    "fps_zombie_attack.json": "06c26a0b95b368a205f0d2cd00c6841bf4e65e8b79f2980d61cd98d0222e7ca2",
     "fps_zombie_chase.json": "858a866c198c66f55995b8488b612327b97da3473cc697547ae666f18cede407",
     "fps_zombie_death.json": "1daea57565670b65c4821376310f6978a8ac9b48ad3e5855b88d90c07227c788",
     "fps_zombie_hit.json": "a5dc35711b4fd56f8743303fe48bf5a3abe02f0f19b88c6f6c510216584b76c1",
@@ -77,10 +77,12 @@
       0.09198591113090515
     ],
     "indices": 23826,
-    "vertices": 4843
+    "retargeted_vertices": 6,
+    "vertices": 4843,
+    "welded_vertices": 672
   },
   "name": "fps_zombie",
-  "profile_sha256": "0a4996e1235bfc8909bbd460133e99fe1604176dd176214e3e6927eb2e27aae8",
+  "profile_sha256": "4ccdaf35f53168d26f4eeea9adff40c9f68e104b643ced168d13cc2f38ef2e93",
   "rig": "Armature.004",
   "source_name": "hospital.blend",
   "source_sha256": "ee58609f29872d39c41d1f062b49c86036be3fcd7452e6caeecf1f1deb5a46f2"

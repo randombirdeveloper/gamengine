@@ -30,6 +30,29 @@ static EngineResult setup_assets_vfs(Allocator *allocator, VfsContext *vfs)
     }
     return status;
 }
+static bool same_skin_position(Vec3 a, Vec3 b)
+{
+    if (fabs((double)a.x - (double)b.x) > TEST_FPS_SKELETAL_SEAM_EPSILON ||
+        fabs((double)a.y - (double)b.y) > TEST_FPS_SKELETAL_SEAM_EPSILON ||
+        fabs((double)a.z - (double)b.z) > TEST_FPS_SKELETAL_SEAM_EPSILON) { return false; }
+    return nearbyint((double)a.x / TEST_FPS_SKELETAL_SEAM_EPSILON) == nearbyint((double)b.x / TEST_FPS_SKELETAL_SEAM_EPSILON) &&
+        nearbyint((double)a.y / TEST_FPS_SKELETAL_SEAM_EPSILON) == nearbyint((double)b.y / TEST_FPS_SKELETAL_SEAM_EPSILON) &&
+        nearbyint((double)a.z / TEST_FPS_SKELETAL_SEAM_EPSILON) == nearbyint((double)b.z / TEST_FPS_SKELETAL_SEAM_EPSILON);
+}
+static void validate_skin_seams(TestCaseContext *ctx, const AssetSkinnedMesh *mesh)
+{
+    for (uint32_t first = U32_ZERO; first < mesh->vertex_count; first += U32_ONE) {
+        const SkinnedVertex *a = &mesh->vertices[first];
+        for (uint32_t second = first + U32_ONE; second < mesh->vertex_count; second += U32_ONE) {
+            const SkinnedVertex *b = &mesh->vertices[second];
+            if (!same_skin_position(a->position, b->position)) { continue; }
+            for (uint32_t influence = U32_ZERO; influence < SKINNED_MESH_MAX_INFLUENCES; influence += U32_ONE) {
+                TEST_CHECK_U32_EQ(ctx, a->joint_indices[influence], b->joint_indices[influence]);
+                TEST_CHECK_FLOAT_NEAR(ctx, a->joint_weights[influence], b->joint_weights[influence], MATH_EPSILON_F32);
+            }
+        }
+    }
+}
 
 static void test_arms_skinned_mesh(TestCaseContext *ctx)
 {
@@ -51,6 +74,7 @@ static void test_arms_skinned_mesh(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, asset_data != NULL);
 
     AssetSkinnedMesh *mesh = (AssetSkinnedMesh *)asset_data;
+    validate_skin_seams(ctx, mesh);
     TEST_CHECK_TRUE(ctx, mesh->vertex_count >= TEST_FPS_SKELETAL_MIN_PROD_VERTS);
     TEST_CHECK_TRUE(ctx, mesh->index_count >= TEST_FPS_SKELETAL_MIN_PROD_INDICES);
     TEST_CHECK_TRUE(ctx, mesh->submesh_count >= U32_ONE);
@@ -82,6 +106,7 @@ static void test_zombie_skinned_mesh(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, asset_data != NULL);
 
     AssetSkinnedMesh *mesh = (AssetSkinnedMesh *)asset_data;
+    validate_skin_seams(ctx, mesh);
     TEST_CHECK_TRUE(ctx, mesh->vertex_count >= TEST_FPS_SKELETAL_MIN_PROD_VERTS);
     TEST_CHECK_TRUE(ctx, mesh->index_count >= TEST_FPS_SKELETAL_MIN_PROD_INDICES);
     TEST_CHECK_TRUE(ctx, mesh->submesh_count >= U32_ONE);

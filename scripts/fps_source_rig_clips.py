@@ -24,6 +24,20 @@ def interpolate_frames(frames, seconds, field):
     return result
 
 
+def apply_direction(rig, name, direction):
+    bone = rig.pose.bones[name]
+    matrix = bone.matrix.copy()
+    current = matrix.to_3x3() * Vector((0.0, 1.0, 0.0))
+    target = Vector(direction)
+    if target.length <= 0:
+        raise ValueError("Authored bone direction cannot be zero")
+    rotation = current.normalized().rotation_difference(target.normalized())
+    adjusted = rotation.to_matrix().to_4x4() * matrix
+    adjusted.translation = matrix.translation
+    bone.matrix = adjusted
+    bpy.context.scene.update()
+
+
 def sample_pose(rig, bones, conversion, clip, seconds, baseline, grips):
     for bone in rig.pose.bones:
         bone.matrix_basis = baseline[bone.name].copy()
@@ -31,6 +45,10 @@ def sample_pose(rig, bones, conversion, clip, seconds, baseline, grips):
         rig.pose.bones[name].matrix_basis = baseline[name] * Euler(angles, "XYZ").to_matrix().to_4x4()
     offsets = interpolate_frames(clip["frames"], seconds, "grip_offsets")
     bpy.context.scene.update()
+    directions = interpolate_frames(clip["frames"], seconds, "directions")
+    for bone in bones:
+        if bone.name in directions:
+            apply_direction(rig, bone.name, directions[bone.name])
     for name, position in grips.items():
         bone = rig.pose.bones[name]
         matrix = bone.matrix.copy()
@@ -53,15 +71,10 @@ def sample_pose(rig, bones, conversion, clip, seconds, baseline, grips):
 
 def export_clips(rig, bones, conversion, profile, profile_dir, destination):
     rig.data.pose_position = "POSE"
-    for name, direction in profile.get("base_directions", {}).items():
-        bone = rig.pose.bones[name]
-        matrix = bone.matrix.copy()
-        current = matrix.to_3x3() * Vector((0.0, 1.0, 0.0))
-        rotation = current.normalized().rotation_difference(Vector(direction).normalized())
-        adjusted = rotation.to_matrix().to_4x4() * matrix
-        adjusted.translation = matrix.translation
-        bone.matrix = adjusted
-        bpy.context.scene.update()
+    base_directions = profile.get("base_directions", {})
+    for bone in bones:
+        if bone.name in base_directions:
+            apply_direction(rig, bone.name, base_directions[bone.name])
     baseline = {bone.name: bone.matrix_basis.copy() for bone in rig.pose.bones}
     reports = []
     for clip_file in profile["clips"]:

@@ -115,10 +115,12 @@
       0.6964023113250732
     ],
     "indices": 17328,
-    "vertices": 3438
+    "retargeted_vertices": 0,
+    "vertices": 3438,
+    "welded_vertices": 14
   },
   "name": "fps_arms",
-  "profile_sha256": "e6df4b3385d4f66fed058d0eed1cfe1c0467aae319aa0420e0aeb243f7c5190f",
+  "profile_sha256": "04a7262596f4d5baa09e1e52fe9a4c21c5f2f21d82a31468bd141c8f06eed2b0",
   "rig": "Arm_rig",
   "source_name": "FPS_pack_free.blend",
   "source_sha256": "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db"

@@ -9,7 +9,10 @@ influences per vertex. Thirteen clips are baked from authored source pose profil
 The hospital source has an absent original armature modifier and a later custom
 rig. Some vertices lack custom-rig weights. The NPC import profile explicitly maps
 82 anatomical original vertex groups onto named custom bones, combining their
-existing weights; vertices without those groups retain valid custom-rig weights.
+existing weights only where native custom-rig weights are absent. Native source
+weights take priority; six cooked NPC vertices require this fallback, zero arms
+vertices do. Coincident skin seams share averaged/normalized source weights to
+prevent animated cracks (672 NPC and 14 arms vertex entries adjusted).
 There is no height/side bucket weighting. Unbound vertices fail the cook.
 
 Profiles and per-clip authoring data are in data/manifests/fps_rig_sources.
@@ -46,3 +49,11 @@ grips. HUD overlap and oversized tracer remain open in R11/R13.
 Self-audit: explicit ownership, no new frame allocation, strict source weight and
 joint limits, source staging failure exercised, generic collision/animation/math
 reused, shader/source agreement checked and all source/test registrations retained.
+
+Motion review follow-up: source UV seams contained differing bone weights at the
+same positions. The seam invariant fails when native-weight seam repair is disabled in the cook.
+Native weights now take priority over retargeting. Authored attack poses aim source
+bone directions forward instead of twisting upper arms backward. Updated source
+provenance records retarget/weld counts and all authoring/tool hashes.
+Native seam repair fault injection fails 1509 assertions; the repaired assets pass.
+Two complete source cooks after direction-order normalization have identical hashes.

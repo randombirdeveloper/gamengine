@@ -10,13 +10,13 @@
     "fps_arms_reach.sclip": "1ec7e45200391f02efbbb0aea0a3f45710dabfbdc50f85d3d8dad8ca2f8ae799",
     "fps_arms_reload.sclip": "011f0194f98f2a400833757ae3820fdf86a807ef11fc0e999df9c7f1940c3234",
     "fps_zombie.skel": "889928e116a77895f9e9dedff4336bb5b3ebf9815d7c8bd92359021b02ccbfe1",
-    "fps_zombie.smesh": "d090d744d3e794703683b9a5721be714dd7f94f26e8706e4180c7bb3fee79959",
-    "fps_zombie_attack.sclip": "65df7a80dadbbd8eea019cd9a4acf946dbe91b49a82a957ab97d4c3b23814698",
-    "fps_zombie_chase.sclip": "e10eda7730f1b66fc04c3d0a778377b02619e7036d0a0272536385a61ced333e",
-    "fps_zombie_death.sclip": "69c4f0637d1b5a33b6d677ac7d8d063185c5969b594dd259b256042b8093c74b",
-    "fps_zombie_hit.sclip": "a588c5e2aadc979ac4b3058a24256126b20f8dbbee255983d9a28e3db7ad4d2c",
-    "fps_zombie_idle.sclip": "4cd2d3674c1bb7efebf261099462651a82e1a8ac2becf06ba7ee3555e97ad5c5",
-    "fps_zombie_walk.sclip": "332f61dd5291805301059c10399e96504b2d9594dcd85b812b9e70a175ad1751"
+    "fps_zombie.smesh": "064cec58d421d5a749ede0333c78f7e557aaa632489e99bd6f3edafe46db918e",
+    "fps_zombie_attack.sclip": "3caaf931d201b9a6a3d93a6587d219e6ff373d8fabd396b993998c1b8617593a",
+    "fps_zombie_chase.sclip": "5682ebcca0d74b2fb9aff25f896ce1548d33cd8e7e1716e4f1d2d37b5b3ab92b",
+    "fps_zombie_death.sclip": "95e2f7a57deb5c9e52db357dae9e0e61eec264614f84a38d321525349922d36a",
+    "fps_zombie_hit.sclip": "549cc20c34c70a8e6e2df5180296a213e89a59af399a87b291b21b6c44f4a702",
+    "fps_zombie_idle.sclip": "5ca981666fd1709f2f0517fff70069fba187cd7ec17c77e1c4cc8ba49280bae3",
+    "fps_zombie_walk.sclip": "2ac1f8e9b926676ced923743c3bd3a875bc47d02b9604770ae141442a7dc7bc1"
   },
   "pipeline": "source rigs and authored clip profiles",
   "sources": {
@@ -32,12 +32,12 @@
       },
       "joints": 49,
       "name": "FPS_pack_free.blend",
-      "profile_sha256": "e6df4b3385d4f66fed058d0eed1cfe1c0467aae319aa0420e0aeb243f7c5190f",
+      "profile_sha256": "04a7262596f4d5baa09e1e52fe9a4c21c5f2f21d82a31468bd141c8f06eed2b0",
       "sha256": "1cb3816e206fbfcf3b29d35c0c8335a4c6098d52886dc758b16fd298642f76db"
     },
     "npc": {
       "clip_profiles": {
-        "fps_zombie_attack.json": "3be500c1baa3079ec6174924ba1a6e0762f37ae7c57959194d61b49b25574902",
+        "fps_zombie_attack.json": "06c26a0b95b368a205f0d2cd00c6841bf4e65e8b79f2980d61cd98d0222e7ca2",
         "fps_zombie_chase.json": "858a866c198c66f55995b8488b612327b97da3473cc697547ae666f18cede407",
         "fps_zombie_death.json": "1daea57565670b65c4821376310f6978a8ac9b48ad3e5855b88d90c07227c788",
         "fps_zombie_hit.json": "a5dc35711b4fd56f8743303fe48bf5a3abe02f0f19b88c6f6c510216584b76c1",
@@ -46,7 +46,7 @@
       },
       "joints": 18,
       "name": "hospital.blend",
-      "profile_sha256": "0a4996e1235bfc8909bbd460133e99fe1604176dd176214e3e6927eb2e27aae8",
+      "profile_sha256": "4ccdaf35f53168d26f4eeea9adff40c9f68e104b643ced168d13cc2f38ef2e93",
       "sha256": "ee58609f29872d39c41d1f062b49c86036be3fcd7452e6caeecf1f1deb5a46f2"
     }
   },
@@ -55,7 +55,7 @@
     "cook_fps_skeletal.py": "88329964fcbffe8eb96831f90300855f11df15b375468756201c06ddd14157cb",
     "export_fps_source_rig.py": "241bfa43a047574ce0bfe7d229da4ca1bbe4aeee4576b605f246a1813276d49a",
     "fps_skeletal_format.py": "3fe09ce2acd1a2f09bef1cc065e12be46cc74cf89127c623cf22ab7e44dd43db",
-    "fps_source_rig_clips.py": "6093ce6620840bc4a3a818050dcce3480b34aa5db481d7a3fb732c8833d5c6c7",
-    "fps_source_rig_mesh.py": "3d2dacb972305bcbac6b7255784cbe7a4387743e7130c1a233a1ac8df0690741"
+    "fps_source_rig_clips.py": "b89169ce57c23efba1afa374519411cdbec3d17d762f9619f0dc4d9e76642765",
+    "fps_source_rig_mesh.py": "1abd1f05a2bffd9fe49683d60c3ad31f7f516d22a7e094fbf1897a99c22eb985"
   }
 }

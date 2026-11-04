@@ -1,5 +1,6 @@
 import bmesh
 import bpy
+import math
 from mathutils import Matrix, Vector
 
 from fps_skeletal_format import calc_bounds, cook_skeleton, cook_skinned_mesh
@@ -39,34 +40,67 @@ def conversion_matrix(rig, objects, profile):
     return Matrix.Scale(profile["unit_scale"], 4) * basis * Matrix.Translation(-origin) * rig.matrix_world
 
 
-def source_weights(obj, vertex, indices, profile):
-    retarget = profile.get("weight_retarget", {})
-    combined = {}
-    for group in vertex.groups:
-        name = obj.vertex_groups[group.group].name
-        destination = retarget.get(name) if retarget else name
-        if group.weight > 0 and destination in indices:
-            index = indices[destination]
-            combined[index] = combined.get(index, 0.0) + group.weight
-    if not combined and retarget:
-        for group in vertex.groups:
-            name = obj.vertex_groups[group.group].name
-            if group.weight > 0 and name in indices:
-                combined[indices[name]] = group.weight
-    weights = list(combined.items())
-    weights.sort(key=lambda item: (-item[1], item[0]))
-    weights = weights[:4]
+def pack_weights(combined):
+    weights = sorted(combined.items(), key=lambda item: (-item[1], item[0]))[:4]
     total = sum(weight for index, weight in weights)
     if total <= 0:
-        raise ValueError("Source vertex has no rig weights: {}:{}".format(obj.name, vertex.index))
+        raise ValueError("Vertex has no positive rig weights")
     joints = [index for index, weight in weights]
     values = [weight / total for index, weight in weights]
     return tuple(joints + [0] * (4 - len(joints))), tuple(values + [0.0] * (4 - len(values)))
 
 
+def source_weights(obj, vertex, indices, profile):
+    retarget = profile.get("weight_retarget", {})
+    combined = {}
+    for group in vertex.groups:
+        name = obj.vertex_groups[group.group].name
+        if group.weight > 0 and name in indices:
+            index = indices[name]
+            combined[index] = combined.get(index, 0.0) + group.weight
+    retargeted = not combined
+    if not combined and retarget:
+        for group in vertex.groups:
+            name = obj.vertex_groups[group.group].name
+            destination = retarget.get(name)
+            if group.weight > 0 and destination in indices:
+                index = indices[destination]
+                combined[index] = combined.get(index, 0.0) + group.weight
+    if not combined:
+        raise ValueError("Source vertex has no rig weights: {}:{}".format(obj.name, vertex.index))
+    joints, values = pack_weights(combined)
+    return joints, values, retargeted
+
+
+def weld_skin_seams(vertices, epsilon):
+    if not math.isfinite(epsilon) or epsilon <= 0:
+        raise ValueError("Skin seam tolerance must be finite and positive")
+    groups = {}
+    for index, vertex in enumerate(vertices):
+        key = tuple(round(value / epsilon) for value in vertex[0])
+        groups.setdefault(key, []).append(index)
+    changed = 0
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        combined = {}
+        for index in group:
+            for joint, weight in zip(vertices[index][3], vertices[index][4]):
+                if weight > 0:
+                    combined[joint] = combined.get(joint, 0.0) + weight
+        joints, weights = pack_weights(combined)
+        for index in group:
+            vertex = vertices[index]
+            if (vertex[3], vertex[4]) != (joints, weights):
+                changed += 1
+            vertices[index] = (vertex[0], vertex[1], vertex[2], joints, weights)
+    return changed
+
+
 def export_geometry(rig, objects, bones, conversion, profile, path):
     indices = {bone.name: index for index, bone in enumerate(bones)}
     vertices, triangles, submeshes = [], [], []
+    retargeted_vertices = 0
     for material, obj in enumerate(objects):
         mesh = obj.data.copy()
         try:
@@ -96,6 +130,8 @@ def export_geometry(rig, objects, bones, conversion, profile, path):
                     key = (vertex.index, uv, normal)
                     if key not in lookup:
                         weights = source_weights(obj, vertex, indices, profile)
+                        if weights[2]:
+                            retargeted_vertices += 1
                         position = tuple(transform * vertex.co)
                         lookup[key] = len(vertices)
                         item = (position, normal, uv, weights[0], weights[1])
@@ -109,8 +145,10 @@ def export_geometry(rig, objects, bones, conversion, profile, path):
         finally:
             bpy.data.meshes.remove(mesh)
     bounds = calc_bounds(vertices)
+    welded_vertices = weld_skin_seams(vertices, profile["weight_weld_epsilon"])
     cook_skinned_mesh(path, vertices, triangles, submeshes, bounds)
-    return dict(vertices=len(vertices), indices=len(triangles), bounds=bounds)
+    return dict(vertices=len(vertices), indices=len(triangles), bounds=bounds,
+                retargeted_vertices=retargeted_vertices, welded_vertices=welded_vertices)
 
 
 def export_skeleton(rig, bones, conversion, sockets, path):
