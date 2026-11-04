@@ -25,6 +25,8 @@ typedef struct FpsGame {
     FpsHospital level_hospital;
     bool has_level_hospital;
     FpsInteractionState interaction;
+    FpsInteractionTuning interaction_tuning;
+    bool has_interaction_tuning;
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
     uint32_t next_monster_generation;

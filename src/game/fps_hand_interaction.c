@@ -10,17 +10,43 @@
 
 EngineResult fps_hand_interaction_init(FpsHandInteraction *hand)
 {
-    if (hand == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    FpsHandTuning tuning = {
+        FPS_HAND_DURATION_REACH, FPS_HAND_DURATION_GRASP,
+        FPS_HAND_DURATION_MOVE_LEAF, FPS_HAND_DURATION_LOCKED_JIGGLE,
+        FPS_HAND_DURATION_RELEASE
+    };
+    return fps_hand_interaction_init_with_tuning(hand, &tuning);
+}
+
+EngineResult fps_hand_interaction_init_with_tuning(
+    FpsHandInteraction *hand, const FpsHandTuning *tuning)
+{
+    if (hand == NULL || tuning == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     FpsHandInteraction zero_hand = {0};
     *hand = zero_hand;
+    hand->tuning = *tuning;
     hand->handle_world_rotation = quat_identity();
     return ENGINE_RESULT_OK;
+}
+
+static void reset_hand(FpsHandInteraction *hand)
+{
+    FpsHandTuning tuning = hand->tuning;
+    if (tuning.reach_seconds <= FPS_F32_ZERO
+        || tuning.grasp_seconds <= FPS_F32_ZERO
+        || tuning.move_leaf_seconds <= FPS_F32_ZERO
+        || tuning.locked_jiggle_seconds <= FPS_F32_ZERO
+        || tuning.release_seconds <= FPS_F32_ZERO) {
+        engine_result_ignore(fps_hand_interaction_init(hand));
+    } else {
+        engine_result_ignore(fps_hand_interaction_init_with_tuning(hand, &tuning));
+    }
 }
 
 void fps_hand_interaction_cancel(FpsHandInteraction *hand)
 {
     if (hand == NULL) { return; }
-    engine_result_ignore(fps_hand_interaction_init(hand));
+    reset_hand(hand);
 }
 
 int32_t fps_hand_interaction_select_open_direction(
@@ -109,12 +135,12 @@ EngineResult fps_hand_interaction_start_door(
     if (!can_reach_handle(player, hospital, pose.handle_world_position, (uint32_t)FPS_SURFACE_DOOR, door_index)) {
         return ENGINE_RESULT_OK;
     }
-    engine_result_ignore(fps_hand_interaction_init(hand));
+    reset_hand(hand);
     hand->phase = FPS_HAND_PHASE_REACHING;
     hand->target_kind = FPS_HAND_TARGET_DOOR;
     hand->target_index = door_index;
     hand->target_generation = door->generation > FPS_U32_ZERO ? door->generation : FPS_U32_ONE;
-    hand->phase_duration = FPS_HAND_DURATION_REACH;
+    hand->phase_duration = hand->tuning.reach_seconds;
     hand->has_active_target = true;
     hand->handle_world_target = pose.handle_world_position;
     hand->handle_world_rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(st.parent_yaw_deg + st.current_angle_deg), FPS_F32_ZERO);
@@ -145,12 +171,12 @@ EngineResult fps_hand_interaction_start_prop(
     if (!can_reach_handle(player, hospital, pose.handle_world_position, (uint32_t)FPS_SURFACE_PROP, prop_index)) {
         return ENGINE_RESULT_OK;
     }
-    engine_result_ignore(fps_hand_interaction_init(hand));
+    reset_hand(hand);
     hand->phase = FPS_HAND_PHASE_REACHING;
     hand->target_kind = FPS_HAND_TARGET_PROP;
     hand->target_index = prop_index;
     hand->target_generation = prop->generation > FPS_U32_ZERO ? prop->generation : FPS_U32_ONE;
-    hand->phase_duration = FPS_HAND_DURATION_REACH;
+    hand->phase_duration = hand->tuning.reach_seconds;
     hand->has_active_target = true;
     hand->handle_world_target = pose.handle_world_position;
     hand->handle_world_rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(st.parent_yaw_deg + st.current_angle_deg), FPS_F32_ZERO);
@@ -166,7 +192,7 @@ static void enter_release_phase(FpsHandInteraction *hand, uint32_t *out_audio)
 {
     hand->phase = FPS_HAND_PHASE_RELEASING;
     hand->phase_timer = FPS_F32_ZERO;
-    hand->phase_duration = FPS_HAND_DURATION_RELEASE;
+    hand->phase_duration = hand->tuning.release_seconds;
     hand->grasp_latched = false;
     if (out_audio != NULL && *out_audio == FPS_AUDIO_EVENT_NONE) {
         *out_audio = FPS_AUDIO_EVENT_STEP_SNEAK;
@@ -206,18 +232,18 @@ EngineResult fps_hand_interaction_step(
         hand->phase_timer -= hand->phase_duration;
         if (hand->phase == FPS_HAND_PHASE_REACHING) {
             hand->phase = FPS_HAND_PHASE_GRASPING;
-            hand->phase_duration = FPS_HAND_DURATION_GRASP;
+            hand->phase_duration = hand->tuning.grasp_seconds;
             hand->grasp_latched = true;
             if (out_audio_event != NULL) { *out_audio_event = hand->is_locked_probe ? FPS_AUDIO_EVENT_CROUCH : FPS_AUDIO_EVENT_EQUIP; }
         } else if (hand->phase == FPS_HAND_PHASE_GRASPING) {
             if (hand->is_locked_probe) {
                 hand->phase = FPS_HAND_PHASE_LOCKED_JIGGLE;
-                hand->phase_duration = FPS_HAND_DURATION_LOCKED_JIGGLE;
+                hand->phase_duration = hand->tuning.locked_jiggle_seconds;
                 hand->locked_probe_triggered = true;
                 if (out_audio_event != NULL && *out_audio_event == FPS_AUDIO_EVENT_NONE) { *out_audio_event = FPS_AUDIO_EVENT_CROUCH; }
             } else {
                 hand->phase = FPS_HAND_PHASE_MOVING_LEAF;
-                hand->phase_duration = FPS_HAND_DURATION_MOVE_LEAF;
+                hand->phase_duration = hand->tuning.move_leaf_seconds;
                 hand->leaf_motion_triggered = true;
                 if (hand->target_kind == FPS_HAND_TARGET_DOOR && hand->target_index < FPS_HOSPITAL_DOOR_COUNT) {
                     FpsHospitalDoor *door = &hospital->doors[hand->target_index];

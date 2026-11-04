@@ -8,6 +8,7 @@
 #include "game/fps_animation_presentation.h"
 #include "game/fps_monster_world.h"
 #include "game/test_fps_gpu_fixture.h"
+#include "game/test_fps_interaction_tuning_defs.h"
 
 static void test_bootstrap(TestCaseContext *context)
 {
@@ -38,6 +39,13 @@ static void test_clip_timing(TestCaseContext *context)
     TEST_CHECK_OK(context, desc.vtable.init(module));
     FpsGame *game = module->game;
     TEST_CHECK_TRUE(context, game->has_animation_timing);
+    TEST_CHECK_TRUE(context, game->has_interaction_tuning);
+    TEST_CHECK_FLOAT_NEAR(context,
+        game->interaction.hand.tuning.reach_seconds,
+        TEST_FPS_TUNING_REACH, TEST_FPS_TUNING_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context,
+        game->interaction.gurney.profile.rising_duration,
+        TEST_FPS_TUNING_RISE, TEST_FPS_TUNING_EPSILON);
     FpsAnimationPresentation *assets = NULL;
     TEST_CHECK_OK(context, fps_animation_presentation_create(context->allocator, &fixture.vfs, &assets));
     const AssetSkeletalClip *attack = NULL;

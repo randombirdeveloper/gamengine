@@ -6,6 +6,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_hospital.h"
+#include "game/fps_interaction_tuning.h"
 #include "game/fps_magazine_props_defs.h"
 #include "math/quat.h"
 #include "math/vec3.h"
@@ -21,12 +22,17 @@ typedef struct FpsDroppedMagazine {
 
 typedef struct FpsMagazinePool {
     FpsDroppedMagazine magazines[FPS_MAGAZINE_POOL_CAPACITY];
+    FpsMagazineTuning tuning;
     uint32_t count;
     uint32_t next_index;
 } FpsMagazinePool;
 
 ENGINE_NODISCARD EngineResult fps_magazine_pool_init(
     FpsMagazinePool *pool);
+
+ENGINE_NODISCARD EngineResult fps_magazine_pool_init_with_tuning(
+    FpsMagazinePool *pool,
+    const FpsMagazineTuning *tuning);
 
 ENGINE_NODISCARD EngineResult fps_magazine_pool_spawn(
     FpsMagazinePool *pool,

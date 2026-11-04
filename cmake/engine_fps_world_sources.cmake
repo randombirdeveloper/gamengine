@@ -75,6 +75,8 @@ target_sources(engine_game PRIVATE
     src/game/fps_ui_menu.h
     src/game/fps_ui_menu.c
     src/game/fps_ui_preferences.c
+    src/game/fps_interaction_tuning.c
+    src/game/fps_gurney_profile.c
     src/game/fps_ui_feedback_defs.h
     src/game/fps_ui_feedback.h
     src/game/fps_ui_feedback.c

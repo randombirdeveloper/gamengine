@@ -20,6 +20,8 @@ struct FpsGameModule {
     FpsGame *game;
     FpsWeaponSettings weapon_settings;
     bool has_weapon_settings;
+    FpsInteractionTuning interaction_tuning;
+    bool has_interaction_tuning;
     FpsFeedbackConfig feedback_config;
     FpsFeedbackStream *feedback;
     FpsFeedbackWriter feedback_writer;

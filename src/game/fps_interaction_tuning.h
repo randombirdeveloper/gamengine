@@ -1,0 +1,47 @@
+#ifndef GAME_FPS_INTERACTION_TUNING_H
+#define GAME_FPS_INTERACTION_TUNING_H
+
+#include "core/compiler_attributes.h"
+#include "core/engine_result.h"
+#include "memory/allocator.h"
+#include "vfs/vfs_context.h"
+
+typedef struct FpsMagazineTuning {
+    float lifetime_seconds;
+    float gravity;
+    float drag;
+    float bounce;
+    float floor_y;
+    float ray_origin_offset_y;
+    float ray_max_distance;
+} FpsMagazineTuning;
+
+typedef struct FpsHandTuning {
+    float reach_seconds;
+    float grasp_seconds;
+    float move_leaf_seconds;
+    float locked_jiggle_seconds;
+    float release_seconds;
+} FpsHandTuning;
+
+typedef struct FpsGurneyTuning {
+    float approach_seconds;
+    float lowering_seconds;
+    float rising_seconds;
+} FpsGurneyTuning;
+
+typedef struct FpsInteractionTuning {
+    FpsMagazineTuning magazine;
+    FpsHandTuning hand;
+    FpsGurneyTuning gurney;
+} FpsInteractionTuning;
+
+ENGINE_NODISCARD EngineResult fps_interaction_tuning_load(
+    Allocator *allocator,
+    VfsContext *vfs,
+    FpsInteractionTuning *out_tuning);
+
+ENGINE_NODISCARD EngineResult fps_interaction_tuning_validate(
+    const FpsInteractionTuning *tuning);
+
+#endif

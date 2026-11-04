@@ -9,11 +9,13 @@
 #include "game/fps_feedback_events.h"
 #include "game/fps_hand_interaction_defs.h"
 #include "game/fps_hospital.h"
+#include "game/fps_interaction_tuning.h"
 #include "game/fps_player.h"
 #include "math/quat.h"
 #include "math/vec3.h"
 
 typedef struct FpsHandInteraction {
+    FpsHandTuning tuning;
     FpsHandInteractionPhase phase;
     FpsHandTargetKind target_kind;
     uint32_t target_index;
@@ -35,6 +37,10 @@ typedef struct FpsHandInteraction {
 
 ENGINE_NODISCARD EngineResult fps_hand_interaction_init(
     FpsHandInteraction *hand);
+
+ENGINE_NODISCARD EngineResult fps_hand_interaction_init_with_tuning(
+    FpsHandInteraction *hand,
+    const FpsHandTuning *tuning);
 
 void fps_hand_interaction_cancel(
     FpsHandInteraction *hand);

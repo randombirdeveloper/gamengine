@@ -7,6 +7,7 @@
 #include "core/engine_result.h"
 #include "game/fps_gurney_interaction_defs.h"
 #include "game/fps_hospital.h"
+#include "game/fps_interaction_tuning.h"
 #include "game/fps_interaction_focus_defs.h"
 #include "game/fps_monster.h"
 #include "game/fps_player.h"
@@ -29,6 +30,7 @@ typedef struct FpsGurneyProfile {
 } FpsGurneyProfile;
 
 typedef struct FpsGurneyInteraction {
+    FpsGurneyTuning tuning;
     FpsGurneyProfile profile;
     FpsGurneyPhase phase;
     uint32_t gurney_index;
@@ -58,6 +60,10 @@ ENGINE_NODISCARD EngineResult fps_gurney_profile_default(
 
 ENGINE_NODISCARD EngineResult fps_gurney_interaction_init(
     FpsGurneyInteraction *state);
+
+ENGINE_NODISCARD EngineResult fps_gurney_interaction_init_with_tuning(
+    FpsGurneyInteraction *state,
+    const FpsGurneyTuning *tuning);
 
 bool fps_gurney_interaction_is_active(
     const FpsGurneyInteraction *state);

@@ -71,7 +71,12 @@ EngineResult fps_game_restart(FpsGame *game)
     engine_result_ignore(fps_equipment_init(&game->equipment));
     FpsInteractionFocusConfig saved_cfg = game->interaction.config;
     const FpsInteractionFocusConfig *cfg_ptr = (saved_cfg.reach_distance > FPS_F32_ZERO) ? &saved_cfg : NULL;
-    engine_result_ignore(fps_interaction_state_init(&game->interaction, cfg_ptr));
+    if (game->has_interaction_tuning) {
+        engine_result_ignore(fps_interaction_state_init_with_tuning(
+            &game->interaction, cfg_ptr, &game->interaction_tuning));
+    } else {
+        engine_result_ignore(fps_interaction_state_init(&game->interaction, cfg_ptr));
+    }
     return fps_game_spawn_monsters(game);
 }
 

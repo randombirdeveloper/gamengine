@@ -39,6 +39,11 @@ ENGINE_NODISCARD EngineResult fps_interaction_state_init(
     FpsInteractionState *state,
     const FpsInteractionFocusConfig *optional_config);
 
+ENGINE_NODISCARD EngineResult fps_interaction_state_init_with_tuning(
+    FpsInteractionState *state,
+    const FpsInteractionFocusConfig *optional_config,
+    const FpsInteractionTuning *tuning);
+
 bool fps_action_arbiter_can_start(
     const FpsInteractionState *state,
     const FpsWeaponInventory *weapons,

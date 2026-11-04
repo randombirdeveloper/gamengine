@@ -11,11 +11,27 @@ EngineResult fps_interaction_state_init(
     FpsInteractionState *state,
     const FpsInteractionFocusConfig *optional_config)
 {
-    if (state == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    FpsInteractionState zero_state = {0};
-    *state = zero_state;
+    if (state == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    FpsInteractionTuning tuning = {0};
     engine_result_ignore(fps_hand_interaction_init(&state->hand));
     engine_result_ignore(fps_gurney_interaction_init(&state->gurney));
+    tuning.hand = state->hand.tuning;
+    tuning.gurney = state->gurney.tuning;
+    return fps_interaction_state_init_with_tuning(state, optional_config, &tuning);
+}
+
+EngineResult fps_interaction_state_init_with_tuning(
+    FpsInteractionState *state, const FpsInteractionFocusConfig *optional_config,
+    const FpsInteractionTuning *tuning)
+{
+    if (state == NULL || tuning == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    FpsInteractionState zero_state = {0};
+    *state = zero_state;
+    EngineResult result = fps_hand_interaction_init_with_tuning(&state->hand, &tuning->hand);
+    if (engine_result_is_ok(result)) {
+        result = fps_gurney_interaction_init_with_tuning(&state->gurney, &tuning->gurney);
+    }
+    if (engine_result_is_error(result)) return result;
     if (optional_config != NULL) {
         if (!isfinite(optional_config->reach_distance) || optional_config->reach_distance <= FPS_F32_ZERO ||
             !isfinite(optional_config->cone_half_angle_degrees) || optional_config->cone_half_angle_degrees <= FPS_F32_ZERO) {

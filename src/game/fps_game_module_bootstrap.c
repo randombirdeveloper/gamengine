@@ -25,6 +25,10 @@ static EngineResult create_world(FpsGameModule *mod)
         r = fps_weapon_settings_load(mod->allocator, mod->vfs, &mod->weapon_settings);
         if (r != ENGINE_RESULT_OK) { return r; }
         mod->has_weapon_settings = true;
+        r = fps_interaction_tuning_load(
+            mod->allocator, mod->vfs, &mod->interaction_tuning);
+        if (r != ENGINE_RESULT_OK) return r;
+        mod->has_interaction_tuning = true;
     }
     if (!mod->has_weapon_settings) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
     r = fps_game_create(mod->allocator, &mod->weapon_settings, &mod->game);
@@ -33,6 +37,8 @@ static EngineResult create_world(FpsGameModule *mod)
         mod->game = NULL;
         return r;
     }
+    mod->game->interaction_tuning = mod->interaction_tuning;
+    mod->game->has_interaction_tuning = mod->has_interaction_tuning;
     if (mod->vfs != NULL) {
         r = fps_level_settings_load(mod->allocator, mod->vfs, &mod->game->level_hospital);
         if (r != ENGINE_RESULT_OK) { return r; }

@@ -7,11 +7,21 @@
 
 EngineResult fps_magazine_pool_init(FpsMagazinePool *pool)
 {
-    if (pool == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    FpsMagazineTuning tuning = {
+        FPS_MAGAZINE_LIFETIME_DEFAULT, FPS_MAGAZINE_GRAVITY, FPS_MAGAZINE_DRAG,
+        FPS_MAGAZINE_BOUNCE, FPS_MAGAZINE_FLOOR_Y,
+        FPS_MAGAZINE_RAY_ORIGIN_OFFSET_Y, FPS_MAGAZINE_RAY_MAX_DISTANCE
+    };
+    return fps_magazine_pool_init_with_tuning(pool, &tuning);
+}
+
+EngineResult fps_magazine_pool_init_with_tuning(
+    FpsMagazinePool *pool, const FpsMagazineTuning *tuning)
+{
+    if (pool == NULL || tuning == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     FpsMagazinePool zero = {0};
     *pool = zero;
+    pool->tuning = *tuning;
     return ENGINE_RESULT_OK;
 }
 
@@ -36,7 +46,7 @@ EngineResult fps_magazine_pool_spawn(
     mag->position = spawn_pos;
     mag->velocity = linear_vel;
     mag->rotation = quat_identity();
-    mag->lifetime = FPS_MAGAZINE_LIFETIME_DEFAULT;
+    mag->lifetime = pool->tuning.lifetime_seconds;
     mag->is_active = true;
     return ENGINE_RESULT_OK;
 }
@@ -60,21 +70,24 @@ EngineResult fps_magazine_pool_update(
             continue;
         }
 
-        mag->velocity.y -= FPS_MAGAZINE_GRAVITY * delta_time;
-        mag->velocity.x *= FPS_MAGAZINE_DRAG;
-        mag->velocity.z *= FPS_MAGAZINE_DRAG;
+        mag->velocity.y -= pool->tuning.gravity * delta_time;
+        mag->velocity.x *= pool->tuning.drag;
+        mag->velocity.z *= pool->tuning.drag;
 
         mag->position.x += mag->velocity.x * delta_time;
         mag->position.y += mag->velocity.y * delta_time;
         mag->position.z += mag->velocity.z * delta_time;
 
-        float floor_y = FPS_MAGAZINE_FLOOR_Y;
+        float floor_y = pool->tuning.floor_y;
         if (hospital != NULL) {
-            Vec3 ray_origin = vec3_create(mag->position.x, mag->position.y + FPS_MAGAZINE_RAY_ORIGIN_OFFSET_Y, mag->position.z);
+            Vec3 ray_origin = vec3_create(
+                mag->position.x, mag->position.y + pool->tuning.ray_origin_offset_y,
+                mag->position.z);
             Vec3 ray_dir = vec3_create(MATH_ZERO_F32, MATH_NEGATIVE_ONE_F32, MATH_ZERO_F32);
             Ray3 ray = ray3_create(ray_origin, ray_dir);
             FpsSurfaceHit hit = {0};
-            EngineResult query_status = fps_surface_query_ray(hospital, ray, FPS_MAGAZINE_RAY_MAX_DISTANCE, &hit);
+            EngineResult query_status = fps_surface_query_ray(
+                hospital, ray, pool->tuning.ray_max_distance, &hit);
             if (query_status == ENGINE_RESULT_OK && hit.hit) {
                 floor_y = hit.position.y;
             }
@@ -82,8 +95,8 @@ EngineResult fps_magazine_pool_update(
 
         if (mag->position.y <= floor_y) {
             mag->position.y = floor_y;
-            mag->velocity.y = -mag->velocity.y * FPS_MAGAZINE_BOUNCE;
-            if (fabsf(mag->velocity.y) < FPS_MAGAZINE_BOUNCE) {
+            mag->velocity.y = -mag->velocity.y * pool->tuning.bounce;
+            if (fabsf(mag->velocity.y) < pool->tuning.bounce) {
                 mag->velocity.y = MATH_ZERO_F32;
             }
         }
@@ -93,5 +106,7 @@ EngineResult fps_magazine_pool_update(
 
 EngineResult fps_magazine_pool_clear(FpsMagazinePool *pool)
 {
-    return fps_magazine_pool_init(pool);
+    if (pool == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    FpsMagazineTuning tuning = pool->tuning;
+    return fps_magazine_pool_init_with_tuning(pool, &tuning);
 }
