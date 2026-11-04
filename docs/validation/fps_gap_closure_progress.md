@@ -1,0 +1,77 @@
+# FPS Uygulama Açıklarını Kapatma İlerleme Kaydı
+
+Tarih: 4 Kasım 2026.
+Dayanak: 747e620 denetimi, 22 bulgu (F01–F22) ve [kapatma planı](../plan/13_fps_gap_closure_plan.md).
+Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulanır.
+
+## 1. Paket İlerleme Tablosu
+
+| R | F / U | Commit | Kod/Test | Runtime/İçerik | Kabul | Kanıt / Hash | Açık Engel |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| R00 | F19–F21 / U00, U33–U35 | pending | Geçti | Geçti | Açık | Executable: c931944..., Audit BMP: 3f66c03... | R01–R18 uygulama ve kanıt kapıları açık |
+| R01 | F01 / U27–U30 | - | Açık | Açık | Açık | - | F01 null out_idx HUD metin kaybı |
+| R02 | F04, F05 / U05, U10, U19, U32 | - | Açık | Açık | Açık | - | F04 bıçak ray hasarı, F05 atış atomikliği |
+| R03 | F15, F18 / U07, U13, U33 | - | Açık | Açık | Açık | - | F15/F18 capture senaryosu ve olay tüketim adaptörü |
+| R04 | F17, F22 / U03, U06 | - | Açık | Açık | Açık | - | F17/F22 dış config ve sunum sahipliği |
+| R05 | F02 / U15, U18 | - | Açık | Açık | Açık | - | F02 üçgen skeletal varlıklar |
+| R06 | F03, F11 / U16–U18 | - | Açık | Açık | Açık | - | F03 animasyon paleti, F11 NPC oda rotası |
+| R07 | F06, F22 / U20 | - | Açık | Açık | Açık | - | F06 ayrılan şarjör ve tek marker saati |
+| R08 | F09, F10 / U11, U21, U25 | - | Açık | Açık | Açık | - | F09 scene veri aktarımı, F10 antrenman hedefi ve buzdolabı |
+| R09 | F07 / U22–U25 | - | Açık | Açık | Açık | - | F07 el IK ve menteşe temas animasyonu |
+| R10 | F08 / U26 | - | Açık | Açık | Açık | - | F08 sedye kamerası ve viewmodel geçişi |
+| R11 | F12, F22 / U13 | - | Açık | Açık | Açık | - | F12 gerçek bitişli tracer ve sprite muzzle flash |
+| R12 | F13, F22 / U14, U23 | - | Açık | Açık | Açık | - | F13 normal/height oyuk izleri ve clipping |
+| R13 | F14, F15 / U29–U31 | - | Açık | Açık | Açık | - | F14 menü/input/i18n, F15 UI render saati |
+| R14 | F16, F22 / U27, U28, U34 | - | Açık | Açık | Açık | - | F16 sıcak döngü heap tahsisleri ve bounded shaping |
+| R15 | F05, F21 / U32 | - | Açık | Açık | Açık | - | F21 30 dk stres, sanitizer ve kaynak ömrü kanıtı |
+| R16 | F18, F19 / U33 | - | Açık | Açık | Açık | - | F19 semantik görüntü, hareket videosu ve gerçek ses kabulü |
+| R17 | F20 / U34 | - | Açık | Açık | Açık | - | F20 üç rotada tam frame ve heap bütçesi ölçümü |
+| R18 | F21, F22 / U35 | - | Açık | Açık | Açık | - | F21 bağımsız paket ve editör eşitliği kabulü |
+
+## 2. R00 Başlangıç Envanteri ve Doğrulama Matrisi
+
+- Referans Denetim Commit: `747e620efd52ca70b2d2f4077eb9e52e66a564be`
+- Denetim Teslim Commit: `fa3da46da74f5045f827525926e289ebc0d44dfb`
+- Test Binary (engine_test_runner.exe SHA256): `47B0FFC4763DEFB5B8454BBFFF978B47E97C34CA3A5E3BBD142859BFD2D46FAD`
+- App Binary (engine_app.exe SHA256): `C93194415398D8CDC4E181C2E849D65BE2366FE15415F1BE1419409C95B5A377`
+- Sahne (fps_shooter_polygon.scene SHA256): `9C9A290DB0DC9A6AE3233DA45A8307EB10E100D45D670415DD1B32947E64674B`
+- Denetim Yeniden Üretim Snapshot (audit_reproduce_variant6.bmp SHA256): `3F66C03D1C6DF77CBB6E0DBBA32D99615B7D64AD3C752FA6BD1FC9CE6FA998B0`
+- Görüntü PNG Kanıtı (docs/screenshots/fps_plan_audit_2026-11-04.png SHA256): `DD603D7E7196A87720BD8EAD7D714A1F92DAFE7D12C36D6D18BECB071F8558F6`
+- Config SHA256 Envanteri:
+  - fps_effects.cfg: `9E9AC49AC9B13D72790474074D1E17E48D52A2D57C7932022039297F2A001450`
+  - fps_input_actions.cfg: `7E2AD4C4109C03584339BD2474A54949596E32694DE748C941E45FC1AEBB5383`
+  - fps_level.cfg: `97322E745B9390D25E9D900B013355982C48E30FD5B2F46A18347565348AAA52`
+  - fps_renderer.cfg: `0616D3607D9AB949420D96FB4DAB5ECEBF7F6E321804533E98BAF20739E33938`
+  - fps_scenario_cover.cfg: `D7CBDA110EFC16EDA35CF4F198C25004A59FD6A1651D629B117E48C968916A4A`
+  - fps_scenario_reload.cfg: `BBBF6D75D4EB96D4B4F20D206067F1E77E06F3F3A784CE44589F6051E3D699A5`
+  - fps_scenario_shot.cfg: `9597F16A3768C6FB600DF466295F981A3C87ECC4B026798B58CCB9E6B95A3124`
+  - fps_ui.cfg: `AC500634E837E93EDF8C156261C2E20D5CA403CE4B3042850C55B4C09896D9F0`
+  - fps_weapons.cfg: `93792ABEA6AE95D2B8AC49B72F878E0C09B110DF87E3177C26AD016A2836B6F9`
+- Skeletal Varlık Envanteri:
+  - fps_arms.smesh: 3 vertex, 3 index, 1 submesh (`0fa60df4aff644871f83769bbfc38cdfdcf836b9ac83dd2f59bba8f119f86d35`)
+  - fps_zombie.smesh: 3 vertex, 3 index, 1 submesh (`350f27d867ce51031d9d679b80abf0aad0591a4050e51af604b195332744a43a`)
+
+## 3. Yeniden Açılan Kabul Maddeleri
+
+1. F01: HUD Metin Çizimi — `fps_ui_renderer_prepare` metin çıktılarının yutulması nedeniyle paneller var, metinler yok.
+2. F02: Skeletal Mesh Üretimi — `cook_fps_skeletal.py` kollar ve zombi için 3'er vertex'li örnek geometri üretiyor.
+3. F03: Skeletal Palette Güncellemesi — `fps_gpu_view` animasyon sampler yerine identity paletleri çizime bağlıyor.
+4. F04: Melee/Ray Çift Hasar — `fps_shot` bıçakta ray hasarı işletirken `fps_game` ayrıca temas hasarı uyguluyor.
+5. F05: İşlem Atomikliği — `fps_shot` sorgu hatalarında ammo/cooldown geri almıyor, olay yazım hataları göz ardı ediliyor.
+6. F06: Şarjör Parça Sunumu — Düşen şarjör `(0, 1, 0)` koordinatına bırakılıyor, gövde içi şarjör submesh'i gizlenmiyor.
+7. F07: Kapı El Teması — `fps_hand_interaction` IK sonucu çizime aktarılmıyor, kapı kanadı temas karesinden önce dönüyor.
+8. F08: Sedye Yatış Sunumu — Yatış kamera quaternion'u ve silah indirme ağırlığı görünür çizime yansımıyor.
+9. F09: Sahne Veri Aktarımı — `fps_scene_json` elle token arıyor, persistent id ve özel profil alanları aktarılmıyor.
+10. F10: Antrenman Hedefi ve Buzdolabı — `fps_shooter_polygon.scene` hedef ve buzdolabı entity'leri içermiyor.
+11. F11: NPC Oda Gezinimi — Kapalı yolda A* bağlantı zinciri yerine sabit hedef veya door0 seçilebiliyor.
+12. F12: Muzzle/Tracer Gerçek Bitiş — Tracer tam menzile yöneliyor, namlu alevi için billboard sprite yok.
+13. F13: Normal/Height Decal Oyukları — Decal pass kutu çiziyor, normal/height oyuk fragment pertürbasyonu yok.
+14. F14: UI Menü ve i18n Bağlantısı — Menü metinleri C header'larında sabit İngilizce, dil değişimi etiketleri yenilemiyor.
+15. F15: UI Saati ve Damage Tüketimi — UI saati 0 kalıyor, feedback geçişleri ve trailing health ilerlemiyor.
+16. F16: UI Sıcak Döngü Tahsisleri — Metin çizimi her kare shaper heap tahsisi tetikleme riski taşıyor.
+17. F17: Yapılandırma Enjeksiyonu — Bazı modüller null config ile header fallback'ine dönüyor.
+18. F18: Senaryo ve Presentation Birleşimi — Senaryo capture olayları simülasyondan boşaltıp çizimden ayırıyor.
+19. F19: Görsel/İşitsel Kabul Kapsamı — U33 BMP hash tekilliği hareket videosu ve gerçek ses kabulü yerine geçemez.
+20. F20: Performans Ölçüm Süresi — U34 2+6 saniye spawn_rotation ölçümü tam rota bütçesi yerine geçemez.
+21. F21: Paket ve Stres Kanıtı — 30 dakika stres, bağımlılık manifesti ve temiz dizin paket rotası açık.
+22. F22: Mimari Sınırlar — Genel 3D render pass'leri oyun header'larına bağımlı, düşen şarjör gameplay snapshot'ında.
