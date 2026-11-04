@@ -51,7 +51,7 @@ public static class EditorModelAndSceneTests
         var fpsScene = FpsShooterBuilder.BuildFpsScene();
         var gurney1 = fpsScene.CreateEntity("HospitalGurney_Room0_A");
         gurney1.Transform.PositionX = -3.0f; gurney1.Transform.PositionZ = -18.0f;
-        gurney1.Components.Add(new InteractableComponent { PersistentId = 200u, Role = "Gurney", ProfileId = "HospitalGurney", AssetId = "@assets://models/hospital_gurney.obj", PrimarySocketId = "gurney_lying", SecondarySocketId = "gurney_exit", RoomIndex = 0u, ReachDistance = 2.5f });
+        gurney1.Components.Add(new InteractableComponent { PersistentId = 200u, Role = "Gurney", ProfileId = "HospitalGurney", AssetId = "@assets://models/hospital_gurney.obj", PrimarySocketId = "gurney_lying", SecondarySocketId = "gurney_exit", RoomIndex = 0u, ReachDistance = 2.5f, LocalBoundsX = 2.1f, LocalBoundsY = 0.9f, LocalBoundsZ = 0.9f });
         gurney1.Components.Add(new GurneyComponent { LyingOffsetY = 1.05f, ExitPrimaryX = -1.2f, ExitSecondaryX = 1.2f });
         var gurney2 = fpsScene.CreateEntity("HospitalGurney_Room0_B");
         gurney2.Transform.PositionX = 3.0f; gurney2.Transform.PositionZ = -18.0f;
@@ -67,6 +67,9 @@ public static class EditorModelAndSceneTests
         int doorCount = loadedFps.RootEntities.Count(e => e.GetComponent<InteractableComponent>()?.Role == "Door" && e.GetComponent<HingeComponent>() != null);
         if (gurneyCount != 2 || doorCount != 3)
             throw new InvalidOperationException($"Expected 2 gurneys and 3 doors after roundtrip, got {gurneyCount} gurneys and {doorCount} doors.");
+        var loadedBounds = loadedFps.RootEntities.First(e => e.Name == "HospitalGurney_Room0_A").GetComponent<InteractableComponent>();
+        if (loadedBounds == null || loadedBounds.PersistentId != 200u || Math.Abs(loadedBounds.LocalBoundsX - 2.1f) > 0.001f || Math.Abs(loadedBounds.LocalBoundsY - 0.9f) > 0.001f || Math.Abs(loadedBounds.LocalBoundsZ - 0.9f) > 0.001f)
+            throw new InvalidOperationException("FPS interaction identity or bounds roundtrip mismatch.");
         Console.WriteLine($"[PASS] 4. 3D FPS Shooter & Polygon Scene serialized & verified ({loadedFps.RootEntities.Count} entities).");
     }
 }

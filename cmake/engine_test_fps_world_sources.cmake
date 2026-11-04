@@ -42,9 +42,6 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_scene_bindings_defs.h
     tests/game/test_fps_scene_bindings.h
     tests/game/test_fps_scene_bindings.c
-    tests/game/test_fps_scene_json_scanner_defs.h
-    tests/game/test_fps_scene_json_scanner.h
-    tests/game/test_fps_scene_json_scanner.c
     tests/game/test_fps_scene_identity_defs.h
     tests/game/test_fps_scene_identity.h
     tests/game/test_fps_scene_identity.c

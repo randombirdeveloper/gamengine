@@ -13,7 +13,8 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | Q00 | D01 | Geçti | Uygulanamaz | Geçti | [Makinece doğrulanan kanıt manifesti](fps_completion_evidence.json) ve negatif tarihsel kapanış fixture'ı | Yok |
 | Q01 | D02,D06 | Geçti | Geçti | Geçti | [Font cache ve native GPU doğrulaması](fps_q01_font_cache_validation.md) | HUD yerleşimi Q10'da açık |
 | Q02 | D15 | Geçti | Geçti | Geçti | [Config/bootstrap doğrulaması](fps_q02_config_bootstrap_validation.md) | Yok |
-| Q03–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
+| Q03 | D10 | Kısmi | Kısmi | Açık | [Typed scene parity ara doğrulaması](fps_q03_scene_parity_validation.md) | Genel scene loader/reflection geçişi ve ortak fixture Game/standalone digest açık |
+| Q04–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Q03 kabulü bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 

@@ -35,7 +35,13 @@ static EngineResult validate_object(SceneJsonSlice object, uint32_t depth, FpsSc
 {
     if (depth > FPS_SCENE_IDENTITY_MAX_DEPTH) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
     EngineResult result = validate_optional_id(object, FPS_JSON_KEY_ID, state->entity_ids, &state->entity_count);
-    if (result == ENGINE_RESULT_OK) { result = validate_optional_id(object, FPS_JSON_KEY_PERSISTENT_ID, state->persistent_ids, &state->persistent_count); }
+    if (result == ENGINE_RESULT_OK) {
+        SceneJsonSlice current = {0}, legacy = {0};
+        bool has_current = scene_json_find_value(object, FPS_JSON_KEY_PERSISTENT_ID, &current);
+        bool has_legacy = scene_json_find_value(object, FPS_JSON_KEY_LEGACY_PERSISTENT_ID, &legacy);
+        if (has_current && has_legacy) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
+        result = validate_optional_id(object, has_current ? FPS_JSON_KEY_PERSISTENT_ID : FPS_JSON_KEY_LEGACY_PERSISTENT_ID, state->persistent_ids, &state->persistent_count);
+    }
     SceneJsonSlice children = {0};
     if (result == ENGINE_RESULT_OK && scene_json_find_array(object, FPS_JSON_KEY_CHILDREN, &children)) {
         result = validate_array(children, depth + FPS_U32_ONE, state);

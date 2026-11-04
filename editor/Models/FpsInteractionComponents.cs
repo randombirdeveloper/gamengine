@@ -10,6 +10,9 @@ public sealed class InteractableComponent : Component
     private string _secondarySocketId = "";
     private uint _roomIndex;
     private float _reachDistance = 2.5f;
+    private float _localBoundsX = 1.0f;
+    private float _localBoundsY = 1.0f;
+    private float _localBoundsZ = 1.0f;
     private bool _isEnabled = true;
 
     public override string TypeName => "Interactable";
@@ -60,6 +63,21 @@ public sealed class InteractableComponent : Component
     {
         get => _reachDistance;
         set { if (_reachDistance != value) { _reachDistance = value; OnPropertyChanged(); } }
+    }
+    public float LocalBoundsX
+    {
+        get => _localBoundsX;
+        set { if (_localBoundsX != value) { _localBoundsX = value; OnPropertyChanged(); } }
+    }
+    public float LocalBoundsY
+    {
+        get => _localBoundsY;
+        set { if (_localBoundsY != value) { _localBoundsY = value; OnPropertyChanged(); } }
+    }
+    public float LocalBoundsZ
+    {
+        get => _localBoundsZ;
+        set { if (_localBoundsZ != value) { _localBoundsZ = value; OnPropertyChanged(); } }
     }
 
     public bool IsEnabled

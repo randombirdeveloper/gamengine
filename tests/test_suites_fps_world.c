@@ -14,7 +14,6 @@
 #include "game/test_fps_navigation_graph.h"
 #include "game/test_fps_hospital.h"
 #include "game/test_fps_scene_bindings.h"
-#include "game/test_fps_scene_json_scanner.h"
 #include "game/test_fps_scene_identity.h"
 #include "game/test_fps_scene_entity_codec.h"
 #include "game/test_fps_scene_json.h"
@@ -50,7 +49,6 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_navigation_graph_register_suite(runner);
     test_fps_hospital_register_suite(runner);
     test_fps_scene_bindings_register_suite(runner);
-    test_fps_scene_json_scanner_register_suite(runner);
     test_fps_scene_identity_register_suite(runner);
     test_fps_scene_entity_codec_register_suite(runner);
     test_fps_scene_json_register_suite(runner);

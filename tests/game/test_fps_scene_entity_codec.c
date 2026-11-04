@@ -10,6 +10,7 @@ static void test_values(TestCaseContext *context)
     TEST_CHECK_U32_EQ(context, fps_scene_entity_resolve_role(FPS_JSON_STR_ROLE_GURNEY, strlen(FPS_JSON_STR_ROLE_GURNEY)), FPS_INTERACTABLE_ROLE_GURNEY);
     TEST_CHECK_U32_EQ(context, fps_scene_entity_resolve_profile(FPS_JSON_STR_PROF_FRIDGE, strlen(FPS_JSON_STR_PROF_FRIDGE)), FPS_INTERACT_PROFILE_MEDICAL_FRIDGE);
     TEST_CHECK_U32_EQ(context, fps_scene_entity_resolve_asset(FPS_JSON_STR_ASSET_TARGET, strlen(FPS_JSON_STR_ASSET_TARGET)), FPS_INTERACT_ASSET_TARGET);
+    TEST_CHECK_U32_EQ(context, fps_scene_entity_resolve_socket(FPS_JSON_STR_SOCKET_GURNEY_EXIT_RIGHT, strlen(FPS_JSON_STR_SOCKET_GURNEY_EXIT_RIGHT)), FPS_INTERACT_SOCKET_GURNEY_EXIT_RIGHT);
 }
 
 static void test_defaults(TestCaseContext *context)

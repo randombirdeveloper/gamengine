@@ -33,6 +33,16 @@ uint32_t fps_scene_entity_resolve_asset(const char *text, size_t length)
     return scene_json_slice_contains(value, FPS_JSON_STR_ASSET_TARGET) ? FPS_INTERACT_ASSET_TARGET : FPS_INTERACT_ASSET_NONE;
 }
 
+uint32_t fps_scene_entity_resolve_socket(const char *text, size_t length)
+{
+    SceneJsonSlice value = { text, length };
+    if (scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_DOOR_HANDLE) || scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_DOOR_HANDLE_EDITOR)) { return FPS_INTERACT_SOCKET_DOOR_HANDLE; }
+    if (scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_FRIDGE_HANDLE) || scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_FRIDGE_HANDLE_EDITOR)) { return FPS_INTERACT_SOCKET_FRIDGE_HANDLE; }
+    if (scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_GURNEY_LYING) || scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_GURNEY_LYING_EDITOR)) { return FPS_INTERACT_SOCKET_GURNEY_LYING; }
+    if (scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_GURNEY_EXIT_LEFT) || scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_GURNEY_EXIT_EDITOR)) { return FPS_INTERACT_SOCKET_GURNEY_EXIT_LEFT; }
+    return (scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_GURNEY_EXIT_RIGHT) || scene_json_slice_equals(value, FPS_JSON_STR_SOCKET_GURNEY_EXIT_RIGHT_EDITOR)) ? FPS_INTERACT_SOCKET_GURNEY_EXIT_RIGHT : FPS_INTERACT_SOCKET_NONE;
+}
+
 uint32_t fps_scene_entity_default_profile(uint32_t role)
 {
     static const uint32_t values[] = {

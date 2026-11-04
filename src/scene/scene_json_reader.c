@@ -93,6 +93,16 @@ bool scene_json_find_value(SceneJsonSlice object, const char *key, SceneJsonSlic
     return false;
 }
 
+bool scene_json_find_value_offsets(const char *object, size_t length, const char *key, size_t *out_start, size_t *out_length)
+{
+    if (object == NULL || out_start == NULL || out_length == NULL) { return false; }
+    SceneJsonSlice value = {0};
+    if (!scene_json_find_value((SceneJsonSlice){ object, length }, key, &value)) { return false; }
+    *out_start = (size_t)(value.data - object);
+    *out_length = value.length;
+    return true;
+}
+
 bool scene_json_find_array(SceneJsonSlice object, const char *key, SceneJsonSlice *out_array)
 {
     SceneJsonSlice value = {0};
@@ -201,4 +211,18 @@ EngineResult scene_json_find_vec3(SceneJsonSlice object, const char *key_x, cons
     if (result == ENGINE_RESULT_OK) { result = scene_json_find_f32(object, key_y, fallback.y, &out_value->y); }
     if (result == ENGINE_RESULT_OK) { result = scene_json_find_f32(object, key_z, fallback.z, &out_value->z); }
     return result;
+}
+
+float scene_json_find_f32_or(const char *object, size_t length, const char *key, float fallback)
+{
+    float value = fallback;
+    engine_result_ignore(scene_json_find_f32((SceneJsonSlice){ object, length }, key, fallback, &value));
+    return value;
+}
+
+Vec3 scene_json_find_vec3_or(const char *object, size_t length, const char *key_x, const char *key_y, const char *key_z, Vec3 fallback)
+{
+    Vec3 value = fallback;
+    engine_result_ignore(scene_json_find_vec3((SceneJsonSlice){ object, length }, key_x, key_y, key_z, fallback, &value));
+    return value;
 }

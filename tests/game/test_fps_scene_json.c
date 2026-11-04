@@ -48,7 +48,9 @@ static void test_json_errors(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_hospital_init(&hospital));
 
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(NULL, &types, &hospital, TEST_JSON_EDITOR_SCENE, strlen(TEST_JSON_EDITOR_SCENE)), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    uint32_t initial_count = (uint32_t)ecs.sparse_sets[types.interactable_type].dense_count;
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_PROFILE, strlen(TEST_JSON_BAD_PROFILE)), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
+    TEST_CHECK_U32_EQ(context, (uint32_t)ecs.sparse_sets[types.interactable_type].dense_count, initial_count);
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_ROLE, strlen(TEST_JSON_BAD_ROLE)), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_ASSET, strlen(TEST_JSON_BAD_ASSET)), ENGINE_RESULT_ERR_NOT_FOUND);
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_DUPLICATE_ID, strlen(TEST_JSON_DUPLICATE_ID)), ENGINE_RESULT_ERR_ALREADY_EXISTS);
@@ -96,12 +98,48 @@ static void test_json_target_and_duplicate_ids(TestCaseContext *context)
     ecs_world_cleanup(&ecs);
 }
 
+static void test_json_nested_transform_and_fields(TestCaseContext *context)
+{
+    EcsWorld ecs = {0};
+    TEST_CHECK_OK(context, ecs_world_init(&ecs, context->allocator, TEST_JSON_ECS_CAPACITY));
+    FpsSceneComponentTypes types = {0};
+    TEST_CHECK_OK(context, fps_scene_bindings_register(&ecs, NULL, &types));
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    TEST_CHECK_OK(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_NESTED, strlen(TEST_JSON_NESTED)));
+    const EcsSparseSet *set = &ecs.sparse_sets[types.interactable_type];
+    bool found = false;
+    for (size_t index = INDEX_FIRST; index < set->dense_count; index += INDEX_STEP) {
+        EntityId entity = set->dense_entities[index];
+        const FpsInteractableComponent *component = (const FpsInteractableComponent *)ecs_world_get(&ecs, entity, types.interactable_type);
+        const Transform3D *transform = (const Transform3D *)ecs_world_get(&ecs, entity, types.transform_type);
+        if (component == NULL || transform == NULL || component->persistent_id != TEST_JSON_NESTED_PERSISTENT_ID) { continue; }
+        found = true;
+        TEST_CHECK_FLOAT_NEAR(context, transform->position.x, TEST_JSON_NESTED_WORLD_X, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, transform->position.y, TEST_JSON_NESTED_WORLD_Y, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, transform->position.z, TEST_JSON_NESTED_WORLD_Z, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, transform->scale.x, TEST_JSON_NESTED_SCALE_X, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, transform->scale.y, TEST_JSON_NESTED_SCALE_Y, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, transform->scale.z, TEST_JSON_NESTED_SCALE_Z, TEST_JSON_EPSILON);
+        TEST_CHECK_U32_EQ(context, component->primary_socket_id, FPS_INTERACT_SOCKET_GURNEY_LYING);
+        TEST_CHECK_U32_EQ(context, component->secondary_socket_id, FPS_INTERACT_SOCKET_GURNEY_EXIT_RIGHT);
+        TEST_CHECK_FLOAT_NEAR(context, component->reach_distance, TEST_JSON_NESTED_REACH, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, component->local_bounds_size.x, TEST_JSON_NESTED_BOUNDS_X, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, component->local_bounds_size.y, TEST_JSON_NESTED_BOUNDS_Y, TEST_JSON_EPSILON);
+        TEST_CHECK_FLOAT_NEAR(context, component->local_bounds_size.z, TEST_JSON_NESTED_BOUNDS_Z, TEST_JSON_EPSILON);
+        TEST_CHECK_TRUE(context, !component->is_enabled);
+    }
+    TEST_CHECK_TRUE(context, found);
+    ecs_world_cleanup(&ecs);
+}
+
 void test_fps_scene_json_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         { TEST_FPS_SCENE_JSON_CASE_LOAD, test_json_load_and_editor_roundtrip },
         { TEST_FPS_SCENE_JSON_CASE_ERRORS, test_json_errors },
-        { TEST_FPS_SCENE_JSON_CASE_TARGET, test_json_target_and_duplicate_ids }
+        { TEST_FPS_SCENE_JSON_CASE_TARGET, test_json_target_and_duplicate_ids },
+        { TEST_FPS_SCENE_JSON_CASE_NESTED, test_json_nested_transform_and_fields }
     };
     TestSuiteDesc suite = { TEST_FPS_SCENE_JSON_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST]) };
     engine_result_ignore(test_runner_register_suite(runner, &suite));

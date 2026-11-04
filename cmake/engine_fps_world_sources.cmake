@@ -39,9 +39,6 @@ target_sources(engine_game PRIVATE
     src/game/fps_scene_bindings_defs.h
     src/game/fps_scene_bindings.h
     src/game/fps_scene_bindings.c
-    src/game/fps_scene_json_scanner_defs.h
-    src/game/fps_scene_json_scanner.h
-    src/game/fps_scene_json_scanner.c
     src/game/fps_scene_identity_defs.h
     src/game/fps_scene_identity.h
     src/game/fps_scene_identity.c

@@ -5,6 +5,7 @@
 #define TEST_FPS_SCENE_JSON_CASE_LOAD "json_load_and_editor_roundtrip"
 #define TEST_FPS_SCENE_JSON_CASE_ERRORS "json_invalid_asset_and_unknown_profile"
 #define TEST_FPS_SCENE_JSON_CASE_TARGET "json_target_and_duplicate_ids"
+#define TEST_FPS_SCENE_JSON_CASE_NESTED "json_nested_transform_and_fields"
 
 #define TEST_JSON_ECS_CAPACITY 64U
 #define TEST_JSON_LEGACY_SCENE "{\"Name\":\"Legacy\",\"GameModule\":\"fps3d\",\"Entities\":[{\"Id\":1,\"Name\":\"HospitalDoor_QuarantineGate\",\"Tag\":\"HospitalDoor\",\"PosX\":0,\"PosY\":0,\"PosZ\":20,\"MeshPath\":\"@assets://models/hospital_door.obj\"}]}"
@@ -19,8 +20,9 @@
 #define TEST_JSON_BAD_ROLE "{\"Entities\":[{\"InteractRole\":\"InvalidRole\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"}]}"
 #define TEST_JSON_BAD_ASSET "{\"Entities\":[{\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/missing_unknown.obj\"}]}"
 #define TEST_JSON_DUPLICATE_ID "{\"Entities\":[{\"Id\":1,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"},{\"Id\":1,\"InteractRole\":\"Fridge\",\"InteractProfile\":\"MedicalFridge\",\"InteractAsset\":\"@assets://models/hospital_fridge.obj\"}]}"
-#define TEST_JSON_DUPLICATE_PID "{\"Entities\":[{\"Id\":1,\"PersistentId\":16777217,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"},{\"Id\":2,\"PersistentId\":16777217,\"InteractRole\":\"Fridge\",\"InteractProfile\":\"MedicalFridge\",\"InteractAsset\":\"@assets://models/hospital_fridge.obj\"}]}"
-#define TEST_JSON_EXACT_PID "{\"Entities\":[{\"Id\":16777217,\"PersistentId\":4294967295,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"}]}"
+#define TEST_JSON_DUPLICATE_PID "{\"Entities\":[{\"Id\":1,\"InteractPersistentId\":16777217,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"},{\"Id\":2,\"InteractPersistentId\":16777217,\"InteractRole\":\"Fridge\",\"InteractProfile\":\"MedicalFridge\",\"InteractAsset\":\"@assets://models/hospital_fridge.obj\"}]}"
+#define TEST_JSON_EXACT_PID "{\"Entities\":[{\"Id\":16777217,\"InteractPersistentId\":4294967295,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"}]}"
+#define TEST_JSON_NESTED "{\"Entities\":[{\"Id\":20,\"PosX\":10,\"PosY\":2,\"PosZ\":0,\"RotY\":90,\"ScaleX\":2,\"ScaleY\":1,\"ScaleZ\":3,\"Children\":[{\"Id\":21,\"InteractPersistentId\":16777217,\"PosX\":1,\"PosY\":3,\"PosZ\":0,\"RotY\":15,\"ScaleX\":0.5,\"ScaleY\":2,\"ScaleZ\":1,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\",\"InteractSocket\":\"gurney_lying\",\"InteractSecondarySocket\":\"gurney_exit_right\",\"InteractRoom\":1,\"InteractReach\":4.25,\"InteractBoundsX\":2.5,\"InteractBoundsY\":1.25,\"InteractBoundsZ\":0.75,\"InteractEnabled\":false}]}]}"
 #define TEST_JSON_TARGET_SCENE "{\"Entities\":[{\"Id\":10,\"Name\":\"TargetA\",\"Tag\":\"PolygonTarget\",\"PosX\":0,\"PosY\":0,\"PosZ\":22.0,\"InteractRole\":\"TrainingTarget\",\"InteractProfile\":\"TrainingTarget\",\"InteractAsset\":\"@assets://models/polygon_target.obj\"}]}"
 
 #define TEST_JSON_EXPECTED_PROPS 4U
@@ -28,5 +30,16 @@
 #define TEST_JSON_TARGET_POS_Z 22.0f
 #define TEST_JSON_EPSILON 0.01f
 #define TEST_JSON_EXACT_PERSISTENT_ID UINT32_MAX
+#define TEST_JSON_NESTED_PERSISTENT_ID 16777217U
+#define TEST_JSON_NESTED_WORLD_X 10.0f
+#define TEST_JSON_NESTED_WORLD_Y 5.0f
+#define TEST_JSON_NESTED_WORLD_Z (-2.0f)
+#define TEST_JSON_NESTED_SCALE_X 1.0f
+#define TEST_JSON_NESTED_SCALE_Y 2.0f
+#define TEST_JSON_NESTED_SCALE_Z 3.0f
+#define TEST_JSON_NESTED_REACH 4.25f
+#define TEST_JSON_NESTED_BOUNDS_X 2.5f
+#define TEST_JSON_NESTED_BOUNDS_Y 1.25f
+#define TEST_JSON_NESTED_BOUNDS_Z 0.75f
 
 #endif

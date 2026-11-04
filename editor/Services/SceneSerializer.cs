@@ -153,6 +153,9 @@ public sealed class EntityDto
     public string? InteractSecondarySocket { get; set; }
     public uint? InteractRoom { get; set; }
     public float? InteractReach { get; set; }
+    public float? InteractBoundsX { get; set; }
+    public float? InteractBoundsY { get; set; }
+    public float? InteractBoundsZ { get; set; }
     public bool? InteractEnabled { get; set; }
     public uint? HingeDoorIndex { get; set; }
     public float? HingeOffsetX { get; set; }
