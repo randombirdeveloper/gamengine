@@ -10,9 +10,7 @@
 
 EngineResult fps_hand_interaction_init(FpsHandInteraction *hand)
 {
-    if (hand == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (hand == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     FpsHandInteraction zero_hand = {0};
     *hand = zero_hand;
     hand->handle_world_rotation = quat_identity();
@@ -122,14 +120,7 @@ EngineResult fps_hand_interaction_start_door(
     hand->handle_world_rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(st.parent_yaw_deg + st.current_angle_deg), FPS_F32_ZERO);
     hand->chosen_open_direction = fps_hand_interaction_select_open_direction(player->position, st.parent_position, st.parent_yaw_deg);
     hand->is_locked_probe = door->is_locked;
-    if (!door->is_locked) {
-        if (!door->is_open) {
-            door->open_direction = hand->chosen_open_direction;
-        }
-        uint32_t toggle_ev = FPS_AUDIO_EVENT_NONE;
-        EngineResult tres = fps_hospital_toggle_door(hospital, door_index, &toggle_ev);
-        if (tres != ENGINE_RESULT_OK) { return tres; }
-    }
+    door->open_direction = hand->chosen_open_direction;
     solve_player_arm_ik(hand, player);
     *out_accepted = true;
     return ENGINE_RESULT_OK;
@@ -165,18 +156,7 @@ EngineResult fps_hand_interaction_start_prop(
     hand->handle_world_rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(st.parent_yaw_deg + st.current_angle_deg), FPS_F32_ZERO);
     hand->chosen_open_direction = (prop->open_direction != I32_ZERO) ? prop->open_direction :
         fps_hand_interaction_select_open_direction(player->position, st.parent_position, st.parent_yaw_deg);
-    float open_deg = (prop->open_angle_deg > FPS_F32_ZERO) ? prop->open_angle_deg : FPS_HINGE_DEFAULT_OPEN_DEG;
-    if (!prop->has_explicit_angle) {
-        prop->current_angle_deg = prop->is_open ? ((float)hand->chosen_open_direction * open_deg) : prop->closed_angle_deg;
-    }
-    prop->is_open = !prop->is_open;
     prop->open_direction = hand->chosen_open_direction;
-    prop->open_angle_deg = open_deg;
-    prop->target_angle_deg = prop->is_open ? ((float)hand->chosen_open_direction * open_deg) : prop->closed_angle_deg;
-    prop->has_hinge_state = true;
-    prop->has_explicit_angle = true;
-    prop->is_moving = true;
-    prop->obstructed = false;
     solve_player_arm_ik(hand, player);
     *out_accepted = true;
     return ENGINE_RESULT_OK;
@@ -206,9 +186,7 @@ EngineResult fps_hand_interaction_step(
         fps_hand_interaction_cancel(hand);
         return ENGINE_RESULT_OK;
     }
-    if (is_paused || hand->phase == FPS_HAND_PHASE_IDLE) {
-        return ENGINE_RESULT_OK;
-    }
+    if (is_paused || hand->phase == FPS_HAND_PHASE_IDLE) { return ENGINE_RESULT_OK; }
     FpsHingedObjectState st = {0};
     FpsHingedPose pose = {0};
     if (!resolve_target_pose(hand, hospital, &st, &pose)) {
@@ -217,14 +195,12 @@ EngineResult fps_hand_interaction_step(
     }
     hand->handle_world_target = pose.handle_world_position;
     hand->handle_world_rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(st.parent_yaw_deg + st.current_angle_deg), FPS_F32_ZERO);
-
     Vec3 eye = vec3_create(player->position.x, player->position.y + player->current_eye_height, player->position.z);
     if (vec3_distance(eye, hand->handle_world_target) > FPS_HAND_MAX_MAINTAIN_DIST && hand->phase != FPS_HAND_PHASE_RELEASING) {
         enter_release_phase(hand, out_audio_event);
     } else if (hand->phase == FPS_HAND_PHASE_REACHING && !target_still_focused) {
         enter_release_phase(hand, out_audio_event);
     }
-
     hand->phase_timer += delta_time;
     while (hand->phase != FPS_HAND_PHASE_IDLE && hand->phase_timer >= hand->phase_duration) {
         hand->phase_timer -= hand->phase_duration;
@@ -232,38 +208,46 @@ EngineResult fps_hand_interaction_step(
             hand->phase = FPS_HAND_PHASE_GRASPING;
             hand->phase_duration = FPS_HAND_DURATION_GRASP;
             hand->grasp_latched = true;
-            if (out_audio_event != NULL) {
-                *out_audio_event = hand->is_locked_probe ? FPS_AUDIO_EVENT_CROUCH : FPS_AUDIO_EVENT_EQUIP;
-            }
+            if (out_audio_event != NULL) { *out_audio_event = hand->is_locked_probe ? FPS_AUDIO_EVENT_CROUCH : FPS_AUDIO_EVENT_EQUIP; }
         } else if (hand->phase == FPS_HAND_PHASE_GRASPING) {
             if (hand->is_locked_probe) {
                 hand->phase = FPS_HAND_PHASE_LOCKED_JIGGLE;
                 hand->phase_duration = FPS_HAND_DURATION_LOCKED_JIGGLE;
                 hand->locked_probe_triggered = true;
-                if (out_audio_event != NULL && *out_audio_event == FPS_AUDIO_EVENT_NONE) {
-                    *out_audio_event = FPS_AUDIO_EVENT_CROUCH;
-                }
+                if (out_audio_event != NULL && *out_audio_event == FPS_AUDIO_EVENT_NONE) { *out_audio_event = FPS_AUDIO_EVENT_CROUCH; }
             } else {
                 hand->phase = FPS_HAND_PHASE_MOVING_LEAF;
                 hand->phase_duration = FPS_HAND_DURATION_MOVE_LEAF;
                 hand->leaf_motion_triggered = true;
-                if (out_audio_event != NULL && *out_audio_event == FPS_AUDIO_EVENT_NONE) {
-                    *out_audio_event = FPS_AUDIO_EVENT_RELOAD;
+                if (hand->target_kind == FPS_HAND_TARGET_DOOR && hand->target_index < FPS_HOSPITAL_DOOR_COUNT) {
+                    FpsHospitalDoor *door = &hospital->doors[hand->target_index];
+                    if (!door->is_open) { door->open_direction = hand->chosen_open_direction; }
+                    uint32_t toggle_ev = FPS_AUDIO_EVENT_NONE;
+                    engine_result_ignore(fps_hospital_toggle_door(hospital, hand->target_index, &toggle_ev));
+                } else if (hand->target_kind == FPS_HAND_TARGET_PROP && hand->target_index < hospital->prop_instance_count) {
+                    FpsHospitalPropInstance *prop = &hospital->prop_instances[hand->target_index];
+                    float open_deg = (prop->open_angle_deg > FPS_F32_ZERO) ? prop->open_angle_deg : FPS_HINGE_DEFAULT_OPEN_DEG;
+                    if (!prop->has_explicit_angle) {
+                        prop->current_angle_deg = prop->is_open ? ((float)hand->chosen_open_direction * open_deg) : prop->closed_angle_deg;
+                    }
+                    prop->is_open = !prop->is_open;
+                    prop->open_direction = hand->chosen_open_direction;
+                    prop->open_angle_deg = open_deg;
+                    prop->target_angle_deg = prop->is_open ? ((float)hand->chosen_open_direction * open_deg) : prop->closed_angle_deg;
+                    prop->has_hinge_state = true;
+                    prop->has_explicit_angle = true;
+                    prop->is_moving = true;
+                    prop->obstructed = false;
                 }
+                if (out_audio_event != NULL && *out_audio_event == FPS_AUDIO_EVENT_NONE) { *out_audio_event = FPS_AUDIO_EVENT_RELOAD; }
             }
         } else if (hand->phase == FPS_HAND_PHASE_MOVING_LEAF || hand->phase == FPS_HAND_PHASE_LOCKED_JIGGLE) {
-            hand->phase = FPS_HAND_PHASE_RELEASING;
-            hand->phase_duration = FPS_HAND_DURATION_RELEASE;
-            hand->grasp_latched = false;
-            if (out_audio_event != NULL && *out_audio_event == FPS_AUDIO_EVENT_NONE) {
-                *out_audio_event = FPS_AUDIO_EVENT_STEP_SNEAK;
-            }
+            enter_release_phase(hand, out_audio_event);
         } else {
             fps_hand_interaction_cancel(hand);
             return ENGINE_RESULT_OK;
         }
     }
-
     float t = (hand->phase_duration > FPS_F32_ZERO) ? math_clamp_f32(hand->phase_timer / hand->phase_duration, FPS_F32_ZERO, FPS_F32_ONE) : FPS_F32_ONE;
     if (hand->phase == FPS_HAND_PHASE_REACHING) {
         hand->ik_weight = t;

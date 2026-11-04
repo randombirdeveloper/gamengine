@@ -1,5 +1,6 @@
 #include "game/fps_weapon_pose.h"
 #include <math.h>
+#include "game/fps_hand_interaction_defs.h"
 #include "game/fps_viewmodel_anim.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
@@ -23,12 +24,20 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     Quat vm_rotation = quat_identity();
     engine_result_ignore(fps_viewmodel_anim_get_transform(&weapons->vm_anim, &vm_offset, &vm_rotation));
     Quat weapon_rotation = quat_mul(camera_rotation, quat_mul(quat_from_euler(-recoil, FPS_F32_ZERO, FPS_F32_ZERO), vm_rotation));
+    float lower = math_clamp_f32(request->lower_weight, FPS_F32_ZERO, FPS_F32_ONE);
+    if (lower > FPS_F32_ZERO) {
+        weapon_rotation = quat_mul(weapon_rotation, quat_from_euler(math_deg_to_rad_f32(FPS_HAND_LOWER_WEAPON_PITCH_DEG * lower), FPS_F32_ZERO, FPS_F32_ZERO));
+    }
     Vec3 eye = player->position;
     eye.y += player->current_eye_height;
     Vec3 movement = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, -recoil);
     if (player->is_moving) {
         movement.x = sinf(request->elapsed_seconds * motion.x) * motion.y;
         movement.y = fabsf(cosf(request->elapsed_seconds * motion.x)) * motion.y;
+    }
+    if (lower > FPS_F32_ZERO) {
+        movement.y += FPS_HAND_LOWER_WEAPON_Y * lower;
+        movement.z += FPS_HAND_LOWER_WEAPON_Z * lower;
     }
     eye = vec3_add(eye, quat_rotate_vec3(camera_rotation, movement));
     FpsWeaponPose pose = {0};

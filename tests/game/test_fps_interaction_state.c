@@ -45,7 +45,7 @@ static void test_fps_interaction_state_rising_edge_and_targets(TestCaseContext *
 
     TEST_CHECK_FALSE(context, game->hospital.doors[FPS_U32_ZERO].is_open);
     TEST_CHECK_OK(context, fps_interaction_state_step(&game->interaction, game, true, TEST_FPS_ISTATE_DT, NULL));
-    TEST_CHECK_TRUE(context, game->hospital.doors[FPS_U32_ZERO].is_open);
+    TEST_CHECK_FALSE(context, game->hospital.doors[FPS_U32_ZERO].is_open);
 
     TEST_CHECK_OK(context, fps_interaction_state_step(&game->interaction, game, true, TEST_FPS_ISTATE_DT_COMPLETE, NULL));
     TEST_CHECK_TRUE(context, game->hospital.doors[FPS_U32_ZERO].is_open);

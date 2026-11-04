@@ -9,7 +9,7 @@ static void test_pose(TestCaseContext *context)
 {
     FpsGame *game = NULL;
     TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
-    FpsWeaponPoseRequest request = {&game->player, &game->weapons, FPS_F32_ZERO};
+    FpsWeaponPoseRequest request = {&game->player, &game->weapons, FPS_F32_ZERO, FPS_F32_ZERO};
     for (uint32_t slot = FPS_U32_ZERO; slot < FPS_WEAPON_COUNT; slot += FPS_U32_ONE) {
         game->weapons.active_slot = slot;
         FpsWeaponPose pose = {0};

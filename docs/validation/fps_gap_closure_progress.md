@@ -17,7 +17,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R06 | F03, F11 / U16–U18 | 10cc8d7 through f2d6ed6 | Debug passes: 369 suites / 1004 cases | Independent source-rig animation, terminal death and bounded navigation pass | Scripted motion verified; R15–R18 acceptance open | [Motion/hash manifest](fps_r06_motion_validation.md), [animation](fps_r06_animation_validation.md), [navigation](fps_r06_navigation_validation.md) | Normal runtime video/audio, full-route performance and delivery remain R15–R18 |
 | R07 | F06, F22 / U20 | b7b5bd3 + f13c028 + parts | Geçti | Geçti | Kısmi (R15/R16 açık) | Visible mag parts, downward ray collision, feedback mag drop, 370 suites / 1013 cases | R08-R18 paketleri |
 | R08 | F09, F10 / U11, U21, U25 | d306487 | Geçti | Geçti | Kısmi (R09-R18 açık) | F09/F10 çözüldü; scientific notation + escape + nested Children + duplicate ID + Hinge/Gurney parsing, playable scene target/fridge/gurney instances + monster spawning, 371 suites / 1016 cases pass | R09-R18 paketleri |
-| R09 | F07 / U22–U25 | - | Açık | Açık | Açık | - | F07 el IK ve menteşe temas animasyonu |
+| R09 | F07 / U22–U25 | pending | Geçti | Geçti | Kısmi (R15/R16 açık) | Leaf stationary during reaching, opens at grasp, weapon lower weight applied to pose resolve, 371 suites / 1017 cases pass | R10–R18 paketleri |
 | R10 | F08 / U26 | - | Açık | Açık | Açık | - | F08 sedye kamerası ve viewmodel geçişi |
 | R11 | F12, F22 / U13 | - | Açık | Açık | Açık | - | F12 gerçek bitişli tracer ve sprite muzzle flash |
 | R12 | F13, F22 / U14, U23 | - | Açık | Açık | Açık | - | F13 normal/height oyuk izleri ve clipping |

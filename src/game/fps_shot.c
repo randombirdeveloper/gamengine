@@ -192,7 +192,7 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     FpsAimResult aim = {0};
     status = resolve_aim_point(request, cam_ray, profile->range, &aim);
     if (status != ENGINE_RESULT_OK) { return status; }
-    FpsWeaponPoseRequest pose_req = {request->player, request->weapons, request->elapsed_seconds};
+    FpsWeaponPoseRequest pose_req = {request->player, request->weapons, request->elapsed_seconds, FPS_F32_ZERO};
     FpsWeaponPose pose = {0};
     status = fps_weapon_pose_resolve(&pose_req, &pose);
     if (status != ENGINE_RESULT_OK) { return status; }

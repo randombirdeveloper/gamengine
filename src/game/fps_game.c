@@ -71,7 +71,7 @@ static EngineResult step_melee(FpsGame *game, float delta_time, FpsFeedbackWrite
     if (game->weapons.active_slot != FPS_WEAPON_KNIFE || game->weapons.melee.phase == FPS_MELEE_PHASE_IDLE) {
         return ENGINE_RESULT_OK;
     }
-    FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds};
+    FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight};
     FpsWeaponPose pose = {0};
     EngineResult status = fps_weapon_pose_resolve(&pose_req, &pose);
     if (status != ENGINE_RESULT_OK) { return status; }
@@ -132,7 +132,7 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
         status = fps_feedback_emit_audio(feedback, reload_audio, game->player.position);
     }
     if (status == ENGINE_RESULT_OK && spawn_dropped_mag) {
-        FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds};
+        FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight};
         FpsWeaponPose pose = {0};
         EngineResult pose_status = fps_weapon_pose_resolve(&pose_req, &pose);
         if (pose_status == ENGINE_RESULT_OK) {

@@ -164,7 +164,7 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     }
     EngineResult animation_status = fps_character_animation_arms(view, game);
     if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
-    FpsWeaponPoseRequest request = {&game->player, &game->weapons, game->elapsed_seconds};
+    FpsWeaponPoseRequest request = {&game->player, &game->weapons, game->elapsed_seconds, game->viewmodel_lower_weight};
     FpsWeaponPose pose = {0};
     EngineResult status = fps_weapon_pose_resolve(&request, &pose);
     if (status == ENGINE_RESULT_OK) {

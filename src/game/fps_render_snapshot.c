@@ -1,4 +1,5 @@
 #include "game/fps_render_snapshot.h"
+
 EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot *out_snapshot)
 {
     if (game == NULL || out_snapshot == NULL || game->monster_count > FPS_MONSTER_MAX_COUNT ||
@@ -10,7 +11,9 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.focus = game->interaction.current_focus;
     snapshot.tooltip = game->interaction.tooltip;
     snapshot.camera_orientation = game->interaction.gurney.camera_orientation;
-    snapshot.viewmodel_lower_weight = game->interaction.gurney.viewmodel_lower_weight;
+    float hand_lower = game->interaction.hand.weapon_lower_weight;
+    float gurney_lower = game->interaction.gurney.viewmodel_lower_weight;
+    snapshot.viewmodel_lower_weight = (hand_lower > gurney_lower) ? hand_lower : gurney_lower;
     snapshot.gurney_phase = (uint32_t)game->interaction.gurney.phase;
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         const FpsMonster *monster = &game->monsters[index];

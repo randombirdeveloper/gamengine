@@ -9,6 +9,7 @@
 #define TEST_FPS_HAND_CASE_SEQUENCE "fps_hand_interaction_steps_door_grasp_swing_release"
 #define TEST_FPS_HAND_CASE_LOCKED "fps_hand_interaction_probes_locked_and_opens_unlocked"
 #define TEST_FPS_HAND_CASE_CANCEL "fps_hand_interaction_handles_occlusion_cancel_and_pause"
+#define TEST_FPS_HAND_CASE_FRIDGE "fps_hand_interaction_fridge_contact_and_open"
 
 #define TEST_HAND_EPSILON 0.001f
 #define TEST_HAND_DOOR_0_Z (-10.0f)
@@ -22,5 +23,8 @@
 #define TEST_HAND_MAX_STEPS 40u
 #define TEST_HAND_DOOR_0 0u
 #define TEST_HAND_DOOR_LOCKED 7u
+#define TEST_HAND_FRIDGE_INDEX 0u
+#define TEST_HAND_FRIDGE_POS_Z (-15.0f)
+#define TEST_HAND_FRIDGE_PLAYER_Z (-14.0f)
 
 #endif

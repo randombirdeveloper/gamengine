@@ -6,6 +6,7 @@
 #include "game/fps_audio_defs.h"
 #include "game/fps_hand_interaction.h"
 #include "game/fps_hinged_object.h"
+#include "game/fps_hospital_props.h"
 
 static void test_fps_hand_interaction_rejects_invalid_args(TestCaseContext *context)
 {
@@ -45,7 +46,11 @@ static void test_fps_hand_interaction_selects_away_open_direction(TestCaseContex
     bool accepted = false;
     TEST_CHECK_OK(context, fps_hand_interaction_start_door(&hand, &player, &hospital, TEST_HAND_DOOR_0, &accepted));
     TEST_CHECK_TRUE(context, accepted);
+    TEST_CHECK_FALSE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
     TEST_CHECK_I64_EQ(context, (int64_t)hospital.doors[TEST_HAND_DOOR_0].open_direction, (int64_t)FPS_HINGE_DIR_NEGATIVE);
+
+    TEST_CHECK_OK(context, fps_hand_interaction_step(&hand, &player, &hospital, true, false, false, FPS_HAND_DURATION_REACH + FPS_HAND_DURATION_GRASP + TEST_HAND_DT_SMALL, NULL));
+    TEST_CHECK_TRUE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
     TEST_CHECK_TRUE(context, hospital.doors[TEST_HAND_DOOR_0].target_angle_deg < FPS_F32_ZERO);
 }
 
@@ -60,6 +65,7 @@ static void test_fps_hand_interaction_steps_door_grasp_swing_release(TestCaseCon
     TEST_CHECK_OK(context, fps_hand_interaction_start_door(&hand, &player, &hospital, TEST_HAND_DOOR_0, &accepted));
     TEST_CHECK_TRUE(context, accepted);
     TEST_CHECK_U64_EQ(context, (uint64_t)hand.phase, (uint64_t)FPS_HAND_PHASE_REACHING);
+    TEST_CHECK_FALSE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
     Vec3 initial_handle = hand.handle_world_target;
 
     bool saw_grasp = false;
@@ -72,8 +78,19 @@ static void test_fps_hand_interaction_steps_door_grasp_swing_release(TestCaseCon
         TEST_CHECK_OK(context, fps_hinged_object_step_hospital(&hospital, TEST_HAND_DT_STEP, NULL, SIZE_ZERO));
         uint32_t ev = FPS_AUDIO_EVENT_NONE;
         TEST_CHECK_OK(context, fps_hand_interaction_step(&hand, &player, &hospital, true, false, false, TEST_HAND_DT_STEP, &ev));
-        if (hand.phase == FPS_HAND_PHASE_GRASPING) { saw_grasp = true; }
-        if (hand.phase == FPS_HAND_PHASE_MOVING_LEAF) { saw_move = true; }
+        if (hand.phase == FPS_HAND_PHASE_REACHING) {
+            TEST_CHECK_FALSE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
+            TEST_CHECK_TRUE(context, hand.weapon_lower_weight > FPS_F32_ZERO);
+        }
+        if (hand.phase == FPS_HAND_PHASE_GRASPING) {
+            saw_grasp = true;
+            TEST_CHECK_FALSE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
+            TEST_CHECK_FLOAT_NEAR(context, hand.weapon_lower_weight, FPS_F32_ONE, TEST_HAND_EPSILON);
+        }
+        if (hand.phase == FPS_HAND_PHASE_MOVING_LEAF) {
+            saw_move = true;
+            TEST_CHECK_TRUE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
+        }
         if (hand.phase == FPS_HAND_PHASE_RELEASING) { saw_release = true; }
         if (ev == FPS_AUDIO_EVENT_EQUIP) { saw_grasp_audio = true; }
         if (ev == FPS_AUDIO_EVENT_RELOAD) { saw_move_audio = true; }
@@ -88,6 +105,7 @@ static void test_fps_hand_interaction_steps_door_grasp_swing_release(TestCaseCon
     TEST_CHECK_U64_EQ(context, (uint64_t)hand.phase, (uint64_t)FPS_HAND_PHASE_IDLE);
     TEST_CHECK_FALSE(context, hand.has_active_target);
     TEST_CHECK_FLOAT_NEAR(context, hand.ik_weight, FPS_F32_ZERO, TEST_HAND_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, hand.weapon_lower_weight, FPS_F32_ZERO, TEST_HAND_EPSILON);
 
     FpsHingedObjectState open_st = {0};
     FpsHingedPose open_pose = {0};
@@ -123,6 +141,9 @@ static void test_fps_hand_interaction_probes_locked_and_opens_unlocked(TestCaseC
     TEST_CHECK_OK(context, fps_hand_interaction_start_door(&hand, &player, &hospital, TEST_HAND_DOOR_LOCKED, &accepted));
     TEST_CHECK_TRUE(context, accepted);
     TEST_CHECK_FALSE(context, hand.is_locked_probe);
+    TEST_CHECK_FALSE(context, hospital.doors[TEST_HAND_DOOR_LOCKED].is_open);
+
+    TEST_CHECK_OK(context, fps_hand_interaction_step(&hand, &player, &hospital, true, false, false, FPS_HAND_DURATION_REACH + FPS_HAND_DURATION_GRASP + TEST_HAND_DT_SMALL, NULL));
     TEST_CHECK_TRUE(context, hospital.doors[TEST_HAND_DOOR_LOCKED].is_open);
 }
 
@@ -152,12 +173,36 @@ static void test_fps_hand_interaction_handles_occlusion_cancel_and_pause(TestCas
     TEST_CHECK_FALSE(context, hand.has_active_target);
 }
 
+static void test_fps_hand_interaction_fridge_contact_and_open(TestCaseContext *context)
+{
+    FpsHospital hospital = {0};
+    FpsPlayer player = {0};
+    FpsHandInteraction hand = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    TEST_CHECK_OK(context, fps_player_init(&player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, TEST_HAND_FRIDGE_PLAYER_Z)));
+
+    FpsHospitalPropInstance *fridge = &hospital.prop_instances[TEST_HAND_FRIDGE_INDEX];
+    TEST_CHECK_OK(context, fps_hospital_prop_init_fridge(fridge, FPS_U32_ZERO, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, TEST_HAND_FRIDGE_POS_Z), FPS_F32_ZERO));
+    hospital.prop_instance_count = FPS_U32_ONE;
+    hospital.has_props = true;
+
+    bool accepted = false;
+    TEST_CHECK_OK(context, fps_hand_interaction_start_prop(&hand, &player, &hospital, TEST_HAND_FRIDGE_INDEX, &accepted));
+    TEST_CHECK_TRUE(context, accepted);
+    TEST_CHECK_FALSE(context, fridge->is_open);
+
+    TEST_CHECK_OK(context, fps_hand_interaction_step(&hand, &player, &hospital, true, false, false, FPS_HAND_DURATION_REACH + FPS_HAND_DURATION_GRASP + TEST_HAND_DT_SMALL, NULL));
+    TEST_CHECK_TRUE(context, fridge->is_open);
+    TEST_CHECK_TRUE(context, fridge->is_moving);
+}
+
 static const TestCaseDesc HAND_CASES[] = {
     {TEST_FPS_HAND_CASE_INVALID, test_fps_hand_interaction_rejects_invalid_args},
     {TEST_FPS_HAND_CASE_DIRECTION, test_fps_hand_interaction_selects_away_open_direction},
     {TEST_FPS_HAND_CASE_SEQUENCE, test_fps_hand_interaction_steps_door_grasp_swing_release},
     {TEST_FPS_HAND_CASE_LOCKED, test_fps_hand_interaction_probes_locked_and_opens_unlocked},
     {TEST_FPS_HAND_CASE_CANCEL, test_fps_hand_interaction_handles_occlusion_cancel_and_pause},
+    {TEST_FPS_HAND_CASE_FRIDGE, test_fps_hand_interaction_fridge_contact_and_open}
 };
 
 static const TestSuiteDesc HAND_SUITE = {
