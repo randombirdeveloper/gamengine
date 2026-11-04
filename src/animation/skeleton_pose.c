@@ -4,6 +4,7 @@
 #include "animation/animation_defs.h"
 #include "animation/skeleton_pose_defs.h"
 #include "core/core_defs.h"
+#include "math/transform3d.h"
 
 ENGINE_NODISCARD EngineResult skeleton_pose_create(
     Allocator *allocator, uint32_t joint_count, SkeletonPose **out_pose)
@@ -70,13 +71,21 @@ EngineResult skeleton_pose_destroy(SkeletonPose *pose)
 
 EngineResult skeleton_pose_reset_to_bind(SkeletonPose *pose, const AssetSkeleton *skeleton)
 {
-    if (pose == NULL || skeleton == NULL || pose->joint_count != skeleton->joint_count) {
+    if (pose == NULL || skeleton == NULL || skeleton->joints == NULL || pose->joint_count != skeleton->joint_count) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     for (uint32_t i = U32_ZERO; i < pose->joint_count; i += U32_ONE) {
-        pose->local_transforms[i].translation = vec3_zero();
-        pose->local_transforms[i].rotation = quat_identity();
-        pose->local_transforms[i].scale = vec3_one();
+        const SkelJoint *joint = &skeleton->joints[i];
+        Mat4 global_bind = {0};
+        if (!mat4_inverse(joint->inverse_bind_matrix, &global_bind)) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+        Mat4 local_bind = global_bind;
+        if (joint->parent_index != SKELETON_NO_PARENT) {
+            if (joint->parent_index < I32_ZERO || joint->parent_index >= (int32_t)i) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+            local_bind = mat4_mul(skeleton->joints[joint->parent_index].inverse_bind_matrix, global_bind);
+        }
+        Transform3D transform = {0};
+        if (!transform3d_from_mat4(local_bind, &transform)) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+        pose->local_transforms[i] = (JointTransform){transform.position, transform.rotation, transform.scale};
     }
     EngineResult res = skeleton_pose_evaluate_globals(pose, skeleton);
     if (res != ENGINE_RESULT_OK) { return res; }

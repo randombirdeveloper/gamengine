@@ -132,10 +132,37 @@ static void test_skeleton_pose_skinning_triangle(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, skeleton_pose_destroy(pose));
 }
 
+static void test_real_bind(TestCaseContext *ctx)
+{
+    SkelJoint joints[TEST_SKELETON_POSE_JOINTS] = {0};
+    SkelSocket sockets[TEST_SKELETON_POSE_SOCKETS] = {0};
+    AssetSkeleton skeleton = {0};
+    init_test_skeleton(&skeleton, joints, sockets);
+    Mat4 root = mat4_from_trs(vec3_create(MATH_ONE_F32, MATH_TWO_F32, MATH_THREE_F32),
+        quat_from_euler(MATH_HALF_F32, MATH_HALF_F32, MATH_HALF_F32), vec3_create(-MATH_ONE_F32, MATH_TWO_F32, MATH_ONE_F32));
+    Mat4 child = mat4_mul(root, mat4_from_translation(vec3_create(MATH_ZERO_F32, MATH_ONE_F32, MATH_ZERO_F32)));
+    TEST_CHECK_TRUE(ctx, mat4_inverse(root, &joints[INDEX_FIRST].inverse_bind_matrix));
+    TEST_CHECK_TRUE(ctx, mat4_inverse(child, &joints[U32_ONE].inverse_bind_matrix));
+    SkeletonPose *pose = NULL;
+    TEST_CHECK_OK(ctx, skeleton_pose_create(ctx->allocator, skeleton.joint_count, &pose));
+    TEST_CHECK_OK(ctx, skeleton_pose_reset_to_bind(pose, &skeleton));
+    Mat4 identity = mat4_identity();
+    for (uint32_t joint = U32_ZERO; joint < skeleton.joint_count; joint += U32_ONE) {
+        for (size_t index = INDEX_FIRST; index < MAT4_SIZE; index += INDEX_STEP) {
+            TEST_CHECK_FLOAT_NEAR(ctx, pose->palette_matrices[joint].m[index], identity.m[index], TEST_SKELETON_POSE_TOLERANCE);
+        }
+    }
+    joints[U32_ONE].parent_index = (int32_t)U32_ONE;
+    TEST_CHECK_RESULT(ctx, skeleton_pose_reset_to_bind(pose, &skeleton), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+    joints[INDEX_FIRST].inverse_bind_matrix = mat4_zero();
+    TEST_CHECK_RESULT(ctx, skeleton_pose_reset_to_bind(pose, &skeleton), ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT);
+    TEST_CHECK_OK(ctx, skeleton_pose_destroy(pose));
+}
 static const TestCaseDesc SKELETON_POSE_CASES[] = {
     { TEST_SKELETON_POSE_CASE_NOMINAL, test_skeleton_pose_nominal_eval_and_leak },
     { TEST_SKELETON_POSE_CASE_BLEND, test_skeleton_pose_blend_and_guards },
-    { TEST_SKELETON_POSE_CASE_SKINNING, test_skeleton_pose_skinning_triangle }
+    { TEST_SKELETON_POSE_CASE_SKINNING, test_skeleton_pose_skinning_triangle },
+    { TEST_SKELETON_POSE_REAL_BIND, test_real_bind }
 };
 
 void test_skeleton_pose_register_suite(TestRunner *runner)

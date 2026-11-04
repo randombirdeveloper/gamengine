@@ -21,6 +21,7 @@ add_library(engine_math STATIC
     src/math/frustum.h
     src/math/frustum.c
     src/math/transform3d.h
+    src/math/transform3d_defs.h
     src/math/transform3d.c
     src/math/transform2d_adapter.h
     src/math/transform2d_adapter.c

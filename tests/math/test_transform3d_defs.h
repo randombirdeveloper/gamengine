@@ -4,6 +4,8 @@
 #define TEST_TRANSFORM3D_SUITE_NAME "math.transform3d"
 #define TEST_CASE_TRANSFORM3D_POINT_DIR "transform3d_point_dir"
 #define TEST_CASE_TRANSFORM3D_COMBINE "transform3d_combine"
+#define TEST_CASE_TRANSFORM3D_DECOMPOSE "affine_reflection_roundtrip_and_invalid_matrices"
+#define TEST_TRANSFORM3D_AXIS_COUNT 3U
 
 #define TEST_TRANSFORM3D_POS_X (10.0f)
 #define TEST_TRANSFORM3D_POS_Y (20.0f)

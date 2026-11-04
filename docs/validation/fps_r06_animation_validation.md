@@ -39,3 +39,11 @@ HURT/HIT and recover after the hit clip. Death clocks interpolate within matchin
 generations. Old runtime failed eight assertions in the new bootstrap regression;
 repaired Debug and native variant 6 capture pass. Full CTest: 366 suites, 993 cases,
 619228 assertions. Rig fidelity, per-kind poses and motion acceptance remain open.
+
+Source rig prerequisite: reset_to_bind previously assumed identity local transforms.
+A translated, rotated, reflected hierarchy failed 26 assertions on old code. The
+repair reconstructs local bind TRS from inverse bind matrices, rejects invalid
+parents/singular/sheared transforms and caches bind locals during presentation
+startup. General affine decomposition has reflection/rotation roundtrip tests.
+R05 source rig acceptance is reopened: actual source rigs contain 18/49 bones,
+whereas the current cooked content uses five heuristic bones.

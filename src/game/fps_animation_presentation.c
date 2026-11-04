@@ -62,6 +62,9 @@ static EngineResult load_assets(FpsAnimationPresentation *context, VfsContext *v
         if (status == ENGINE_RESULT_OK && context->skeletons[kind]->joint_count > SKINNED_MESH_MAX_JOINTS) { status = ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
         for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < U32_TWO; index += U32_ONE) {
             status = animation_player_create(context->allocator, context->skeletons[kind], &context->players[kind][index]);
+            if (status == ENGINE_RESULT_OK) {
+                status = skeleton_pose_reset_to_bind(context->players[kind][index]->pose_blend, context->skeletons[kind]);
+            }
         }
         if (status == ENGINE_RESULT_OK) { status = skeleton_pose_create(context->allocator, context->skeletons[kind]->joint_count, &context->blended[kind]); }
     }
@@ -136,8 +139,9 @@ EngineResult fps_animation_presentation_timing(FpsAnimationPresentation *context
 }
 static EngineResult sample_player(AnimationPlayer *player, const AssetSkeletalClip *clip, float seconds, bool loop)
 {
-    EngineResult status = skeleton_pose_reset_to_bind(player->pose_current, player->skeleton);
-    if (status == ENGINE_RESULT_OK) { status = animation_player_play(player, clip, loop); }
+    size_t bytes = (size_t)player->skeleton->joint_count * sizeof(JointTransform);
+    memcpy(player->pose_current->local_transforms, player->pose_blend->local_transforms, bytes);
+    EngineResult status = animation_player_play(player, clip, loop);
     if (status != ENGINE_RESULT_OK) { return status; }
     float time = loop ? fmodf(seconds, clip->duration_seconds) : fminf(seconds, clip->duration_seconds);
     return animation_player_seek(player, time);

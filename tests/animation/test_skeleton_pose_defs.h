@@ -1,5 +1,6 @@
 #ifndef TESTS_ANIMATION_TEST_SKELETON_POSE_DEFS_H
 #define TESTS_ANIMATION_TEST_SKELETON_POSE_DEFS_H
+#define TEST_SKELETON_POSE_REAL_BIND "nonidentity_bind_hierarchy_and_invalid_parent"
 
 #define TEST_SKELETON_POSE_SUITE "animation.skeleton_pose"
 #define TEST_SKELETON_POSE_CASE_NOMINAL "nominal_eval_and_leak"
