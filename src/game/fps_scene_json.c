@@ -2,6 +2,8 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_scene_json_scanner.h"
+#include "game/fps_scene_identity.h"
+#include "scene/scene_json_reader.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
 #include "math/transform3d.h"
@@ -136,7 +138,14 @@ static EngineResult parse_explicit_block(EcsWorld *ecs, const FpsSceneComponentT
     uint32_t sock = (role == FPS_INTERACTABLE_ROLE_GURNEY) ? FPS_INTERACT_SOCKET_GURNEY_LYING :
         ((role == FPS_INTERACTABLE_ROLE_FRIDGE) ? FPS_INTERACT_SOCKET_FRIDGE_HANDLE : FPS_INTERACT_SOCKET_NONE);
     size_t pers_s = SIZE_ZERO, pers_l = SIZE_ZERO, act_s = SIZE_ZERO, act_l = SIZE_ZERO;
-    uint32_t pid = fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_PERSISTENT_ID, &pers_s, &pers_l) ? (uint32_t)fps_scene_json_find_f32(b, own_len, FPS_JSON_KEY_PERSISTENT_ID, (float)*next_pid) : (*next_pid)++;
+    bool has_pid = fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_PERSISTENT_ID, &pers_s, &pers_l);
+    uint32_t pid = *next_pid;
+    if (has_pid) {
+        res = scene_json_parse_u32((SceneJsonSlice){ b + pers_s, pers_l }, &pid);
+        if (res != ENGINE_RESULT_OK) { return res; }
+    } else {
+        *next_pid += FPS_U32_ONE;
+    }
     bool is_act = fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_IS_ACTIVE, &act_s, &act_l) ? fps_scene_json_slice_contains(b + act_s, act_l, FPS_JSON_STR_TRUE) : true;
     FpsInteractableComponent ic = {
         pid, role, prof, asset, sock,
@@ -175,6 +184,8 @@ EngineResult fps_scene_bindings_load_json(EcsWorld *ecs, const FpsSceneComponent
     if (ecs == NULL || types == NULL || !types->is_registered || default_hospital == NULL || json_text == NULL || text_length == SIZE_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    EngineResult identity_result = fps_scene_identity_validate(json_text, text_length);
+    if (identity_result != ENGINE_RESULT_OK) { return identity_result; }
     if (ecs->sparse_sets[types->interactable_type].dense_count == SIZE_ZERO) {
         EngineResult pop = fps_scene_bindings_populate_defaults(ecs, types, default_hospital);
         if (pop != ENGINE_RESULT_OK) { return pop; }
@@ -200,7 +211,9 @@ EngineResult fps_scene_bindings_load_json(EcsWorld *ecs, const FpsSceneComponent
         size_t own_len = fps_scene_json_entity_own_len(b, blen);
         size_t id_s = SIZE_ZERO, id_l = SIZE_ZERO;
         if (fps_scene_json_find_key(b, own_len, FPS_JSON_KEY_ID, &id_s, &id_l)) {
-            uint32_t ent_id = (uint32_t)fps_scene_json_find_f32(b, own_len, FPS_JSON_KEY_ID, FPS_F32_ZERO);
+            uint32_t ent_id = FPS_U32_ZERO;
+            EngineResult id_result = scene_json_parse_u32((SceneJsonSlice){ b + id_s, id_l }, &ent_id);
+            if (id_result != ENGINE_RESULT_OK) { return id_result; }
             for (size_t k = SIZE_ZERO; k < seen_count; k += SIZE_ONE) {
                 if (seen_ids[k] == ent_id) { return ENGINE_RESULT_ERR_ALREADY_EXISTS; }
             }

@@ -52,6 +52,17 @@ static void test_json_errors(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_ROLE, strlen(TEST_JSON_BAD_ROLE)), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_BAD_ASSET, strlen(TEST_JSON_BAD_ASSET)), ENGINE_RESULT_ERR_NOT_FOUND);
     TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_DUPLICATE_ID, strlen(TEST_JSON_DUPLICATE_ID)), ENGINE_RESULT_ERR_ALREADY_EXISTS);
+    uint32_t count_before_duplicate = (uint32_t)ecs.sparse_sets[types.interactable_type].dense_count;
+    TEST_CHECK_RESULT(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_DUPLICATE_PID, strlen(TEST_JSON_DUPLICATE_PID)), ENGINE_RESULT_ERR_ALREADY_EXISTS);
+    TEST_CHECK_U32_EQ(context, (uint32_t)ecs.sparse_sets[types.interactable_type].dense_count, count_before_duplicate);
+    TEST_CHECK_OK(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, TEST_JSON_EXACT_PID, strlen(TEST_JSON_EXACT_PID)));
+    const EcsSparseSet *interactables = &ecs.sparse_sets[types.interactable_type];
+    bool found_exact_pid = false;
+    for (size_t index = INDEX_FIRST; index < interactables->dense_count; index += INDEX_STEP) {
+        const FpsInteractableComponent *component = (const FpsInteractableComponent *)ecs_world_get(&ecs, interactables->dense_entities[index], types.interactable_type);
+        if (component != NULL && component->persistent_id == TEST_JSON_EXACT_PERSISTENT_ID) { found_exact_pid = true; }
+    }
+    TEST_CHECK_TRUE(context, found_exact_pid);
     ecs_world_cleanup(&ecs);
 }
 
