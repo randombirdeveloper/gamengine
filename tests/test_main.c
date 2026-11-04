@@ -1,4 +1,5 @@
 #include "framework/test_runner.h"
+#include "framework/test_sanitizer_probe.h"
 #include "test_suites_blueprint.h"
 #include "test_suites_editor.h"
 #include "test_suites_foundation.h"
@@ -13,6 +14,10 @@
 
 int main(int argc, char **argv)
 {
+    if (argc > 1 && test_sanitizer_probe_execute(argv[1])) {
+        return 0;
+    }
+
     TestRunner runner = {0};
 
     test_runner_init(&runner);

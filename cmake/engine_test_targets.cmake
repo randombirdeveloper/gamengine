@@ -11,6 +11,9 @@ add_executable(engine_test_runner
     tests/framework/test_runner.c
     tests/framework/test_assertions.h
     tests/framework/test_assertions.c
+    tests/framework/test_sanitizer_probe_defs.h
+    tests/framework/test_sanitizer_probe.h
+    tests/framework/test_sanitizer_probe.c
     tests/fixtures/fixture_memory_defs.h
     tests/fixtures/fixture_memory.h
     tests/fixtures/fixture_memory.c

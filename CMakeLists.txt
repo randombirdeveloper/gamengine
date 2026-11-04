@@ -11,6 +11,11 @@ set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(ENGINE_ENABLE_SANITIZERS "Enable ASan and UBSan instrumentation" OFF)
+option(ENGINE_ENABLE_ASAN "Enable AddressSanitizer instrumentation" OFF)
+option(ENGINE_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer instrumentation" OFF)
+if(ENGINE_ENABLE_ASAN OR ENGINE_ENABLE_UBSAN)
+    set(ENGINE_ENABLE_SANITIZERS ON CACHE BOOL "Enable ASan and UBSan instrumentation" FORCE)
+endif()
 option(ENGINE_FORCE_HEADLESS_TESTS "Force headless mock backends in automated tests" ON)
 option(ENGINE_REQUIRE_SHADERS "Require SPIR-V shader compilation" OFF)
 

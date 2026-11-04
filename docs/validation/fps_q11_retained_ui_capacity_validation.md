@@ -31,3 +31,4 @@ Date: 5 November 2026. Implementation milestone Q11 (D06 / R14).
 ## Q11 result
 
 Q11 retained layout caching, dirty reason classification, zero steady-state reshapes, and quad capacity overflow enforcement gates pass. Proceed to Q12.
+

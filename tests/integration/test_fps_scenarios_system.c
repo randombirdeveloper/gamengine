@@ -5,6 +5,7 @@
 #include "fixtures/fixture_fps_game_defs.h"
 #include "framework/test_assertions.h"
 #include "game/fps_combat.h"
+#include "game/fps_feedback_events.h"
 #include "game/fps_game.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_training_target.h"
@@ -118,21 +119,45 @@ static void test_stress_event_invariants(TestCaseContext *ctx)
 {
     FpsGame *game = NULL;
     TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
-    Vec3 target_pos = vec3_create(0.0f, 0.0f, 4.0f);
-    TEST_CHECK_OK(ctx, fps_monster_init(&game->monsters[0], FPS_MONSTER_ZOMBIE, target_pos, 0.0f));
-    game->monster_count = 1U;
-    for (uint32_t t = 1U; t <= TEST_FPS_SCN_SYSTEM_TICKS_STRESS; t += 1U) {
+    Vec3 target_pos = vec3_create(TEST_FPS_SCN_SYSTEM_F32_ZERO, TEST_FPS_SCN_SYSTEM_F32_ZERO, TEST_FPS_SCN_SYSTEM_TARGET_Z);
+    TEST_CHECK_OK(ctx, fps_monster_init(&game->monsters[TEST_FPS_SCN_SYSTEM_U32_ZERO], FPS_MONSTER_ZOMBIE, target_pos, TEST_FPS_SCN_SYSTEM_F32_ZERO));
+    game->monster_count = TEST_FPS_SCN_SYSTEM_U32_ONE;
+    const FpsFeedbackConfig fb_config = FIXTURE_FPS_FEEDBACK_CONFIG;
+    FpsFeedbackStream *stream = NULL;
+    TEST_CHECK_OK(ctx, fps_feedback_create(ctx->allocator, &fb_config, &stream));
+    uint32_t audio_events = TEST_FPS_SCN_SYSTEM_U32_ZERO;
+    uint32_t vfx_events = TEST_FPS_SCN_SYSTEM_U32_ZERO;
+    uint32_t hud_events = TEST_FPS_SCN_SYSTEM_U32_ZERO;
+    for (uint32_t t = TEST_FPS_SCN_SYSTEM_U32_ONE; t <= TEST_FPS_SCN_SYSTEM_TICKS_STRESS; t += TEST_FPS_SCN_SYSTEM_U32_ONE) {
+        FpsFeedbackBatch batch = { (uint64_t)t, game->session_generation, fb_config.per_tick };
+        FpsFeedbackWriter writer = {0};
+        TEST_CHECK_OK(ctx, fps_feedback_begin(stream, &batch, &writer));
         FpsGameInput input = {
-            .move_forward = (t % 2U == 0U) ? 0.3f : -0.2f,
-            .fire = (t % 4U == 0U),
-            .reload = (t % 40U == 0U),
-            .switch_slot = (t % 100U == 0U) ? FPS_WEAPON_GLOCK : FPS_WEAPON_AK47
+            .move_forward = (t % TEST_FPS_SCN_SYSTEM_MOD_2 == TEST_FPS_SCN_SYSTEM_U32_ZERO) ? TEST_FPS_SCN_SYSTEM_MOVE_POS : TEST_FPS_SCN_SYSTEM_MOVE_NEG,
+            .fire = (t % TEST_FPS_SCN_SYSTEM_MOD_4 == TEST_FPS_SCN_SYSTEM_U32_ZERO),
+            .reload = (t % TEST_FPS_SCN_SYSTEM_MOD_40 == TEST_FPS_SCN_SYSTEM_U32_ZERO),
+            .switch_slot = (t % TEST_FPS_SCN_SYSTEM_MOD_100 == TEST_FPS_SCN_SYSTEM_U32_ZERO) ? FPS_WEAPON_GLOCK : FPS_WEAPON_AK47
         };
-        TEST_CHECK_OK(ctx, fps_game_update(game, &input, TEST_FPS_SCN_SYSTEM_DT, NULL));
+        TEST_CHECK_OK(ctx, fps_game_update(game, &input, TEST_FPS_SCN_SYSTEM_DT, &writer));
+        FpsFeedbackEvent ev = {0};
+        bool has_ev = false;
+        while (fps_feedback_next(stream, FPS_FEEDBACK_CONSUMER_AUDIO, &ev, &has_ev) == ENGINE_RESULT_OK && has_ev) {
+            audio_events += TEST_FPS_SCN_SYSTEM_U32_ONE;
+        }
+        while (fps_feedback_next(stream, FPS_FEEDBACK_CONSUMER_VFX, &ev, &has_ev) == ENGINE_RESULT_OK && has_ev) {
+            vfx_events += TEST_FPS_SCN_SYSTEM_U32_ONE;
+        }
+        while (fps_feedback_next(stream, FPS_FEEDBACK_CONSUMER_HUD, &ev, &has_ev) == ENGINE_RESULT_OK && has_ev) {
+            hud_events += TEST_FPS_SCN_SYSTEM_U32_ONE;
+        }
     }
-    TEST_CHECK_TRUE(ctx, game->kill_count <= 1U);
-    TEST_CHECK_TRUE(ctx, game->weapons.slots[FPS_WEAPON_AK47].current_mag <= 30U);
-    TEST_CHECK_TRUE(ctx, game->weapons.slots[FPS_WEAPON_GLOCK].current_mag <= 17U);
+    TEST_CHECK_TRUE(ctx, audio_events > TEST_FPS_SCN_SYSTEM_U32_ZERO);
+    TEST_CHECK_TRUE(ctx, vfx_events > TEST_FPS_SCN_SYSTEM_U32_ZERO);
+    TEST_CHECK_TRUE(ctx, hud_events > TEST_FPS_SCN_SYSTEM_U32_ZERO);
+    TEST_CHECK_TRUE(ctx, game->kill_count <= TEST_FPS_SCN_SYSTEM_U32_ONE);
+    TEST_CHECK_TRUE(ctx, game->weapons.slots[FPS_WEAPON_AK47].current_mag <= TEST_FPS_SCN_SYSTEM_AK_CAP);
+    TEST_CHECK_TRUE(ctx, game->weapons.slots[FPS_WEAPON_GLOCK].current_mag <= TEST_FPS_SCN_SYSTEM_GLOCK_CAP);
+    TEST_CHECK_OK(ctx, fps_feedback_destroy(stream));
     TEST_CHECK_OK(ctx, fps_game_destroy(game));
 }
 
