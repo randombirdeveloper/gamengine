@@ -1,0 +1,28 @@
+#ifndef TESTS_GAME_TEST_FPS_DECAL_GEOMETRY_DEFS_H
+#define TESTS_GAME_TEST_FPS_DECAL_GEOMETRY_DEFS_H
+
+#define TEST_FPS_DECAL_GEOM_SUITE "game.fps_decal_geometry"
+#define TEST_FPS_DECAL_GEOM_CASE_CENTER "center_in_bounds"
+#define TEST_FPS_DECAL_GEOM_CASE_OUTSIDE "outside_face_bounds"
+#define TEST_FPS_DECAL_GEOM_CASE_CLIPPING "clipping_near_edge"
+#define TEST_FPS_DECAL_GEOM_CASE_TOO_CLOSE "too_close_rejected"
+#define TEST_FPS_DECAL_GEOM_CASE_NONUNIFORM "nonuniform_scale_normal"
+#define TEST_FPS_DECAL_GEOM_CASE_TANGENT "tangent_orthonormality"
+
+#define TEST_DECAL_BOUNDS_MIN_X 0.0f
+#define TEST_DECAL_BOUNDS_MAX_X 2.0f
+#define TEST_DECAL_BOUNDS_MIN_Y 0.0f
+#define TEST_DECAL_BOUNDS_MAX_Y 2.0f
+#define TEST_DECAL_BOUNDS_MIN_Z -0.05f
+#define TEST_DECAL_BOUNDS_MAX_Z 0.05f
+
+#define TEST_DECAL_START_SIZE 0.08f
+#define TEST_DECAL_NEAR_EDGE_X 0.02f
+#define TEST_DECAL_EXPECTED_CLIPPED_SIZE 0.04f
+#define TEST_DECAL_TOO_CLOSE_X 0.001f
+
+#define TEST_DECAL_SCALE_X 2.0f
+#define TEST_DECAL_SCALE_Y 1.0f
+#define TEST_DECAL_SCALE_Z 0.5f
+
+#endif

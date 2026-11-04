@@ -1,4 +1,7 @@
 target_sources(engine_game PRIVATE
+    src/game/fps_decal_geometry_defs.h
+    src/game/fps_decal_geometry.h
+    src/game/fps_decal_geometry.c
     src/game/fps_impact_pool_defs.h
     src/game/fps_impact_pool.h
     src/game/fps_impact_pool.c

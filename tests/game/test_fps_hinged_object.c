@@ -161,7 +161,10 @@ static void test_hinge_nav_normal_decal_and_parent(TestCaseContext *context)
     Allocator *alloc = NULL;
     TEST_CHECK_OK(context, tracking_allocator_init(&tracker, context->allocator, &alloc));
     FpsImpactPool pool = {0};
-    FpsDecalConfig dcfg = {TEST_HINGE_DECAL_CAP, TEST_HINGE_DECAL_TTL, FPS_F32_ONE, TEST_HINGE_EPSILON};
+    FpsDecalConfig dcfg = {
+        TEST_HINGE_DECAL_CAP, TEST_HINGE_DECAL_TTL, FPS_F32_ONE, TEST_HINGE_EPSILON,
+        FPS_DECAL_SIZE_CONCRETE, FPS_DECAL_SIZE_METAL, FPS_DECAL_SIZE_WOOD, FPS_DECAL_SIZE_FLESH
+    };
     TEST_CHECK_OK(context, fps_impact_pool_init(&pool, alloc, &dcfg));
     FpsFeedbackEvent impact = {
         .kind = FPS_FEEDBACK_IMPACT,

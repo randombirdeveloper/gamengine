@@ -20,6 +20,10 @@ typedef struct FpsDecalConfig {
     float default_lifetime;
     float fade_duration;
     float normal_offset;
+    float size_concrete;
+    float size_metal;
+    float size_wood;
+    float size_flesh;
 } FpsDecalConfig;
 
 typedef struct FpsDecalEntry {
@@ -30,6 +34,8 @@ typedef struct FpsDecalEntry {
     FpsObjectRef receiver;
     Vec3 local_position;
     Vec3 local_normal;
+    Vec3 local_tangent;
+    Vec3 local_bitangent;
     Vec3 world_position;
     Vec3 world_normal;
     Vec3 tangent;
@@ -51,6 +57,10 @@ typedef struct FpsImpactPool {
     float default_lifetime;
     float fade_duration;
     float normal_offset;
+    float size_concrete;
+    float size_metal;
+    float size_wood;
+    float size_flesh;
 } FpsImpactPool;
 
 ENGINE_NODISCARD EngineResult fps_decal_config_load(

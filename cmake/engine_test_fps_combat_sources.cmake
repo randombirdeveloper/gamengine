@@ -1,4 +1,7 @@
 target_sources(engine_test_runner PRIVATE
+    tests/game/test_fps_decal_geometry_defs.h
+    tests/game/test_fps_decal_geometry.h
+    tests/game/test_fps_decal_geometry.c
     tests/game/test_fps_impact_pool_defs.h
     tests/game/test_fps_impact_pool.h
     tests/game/test_fps_impact_pool.c

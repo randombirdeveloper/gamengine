@@ -6,6 +6,10 @@
 #define FPS_DECAL_KEY_LIFETIME "fps.decals.lifetime"
 #define FPS_DECAL_KEY_FADE "fps.decals.fade_duration"
 #define FPS_DECAL_KEY_OFFSET "fps.decals.normal_offset"
+#define FPS_DECAL_KEY_SIZE_CONCRETE "fps.decals.size_concrete"
+#define FPS_DECAL_KEY_SIZE_METAL "fps.decals.size_metal"
+#define FPS_DECAL_KEY_SIZE_WOOD "fps.decals.size_wood"
+#define FPS_DECAL_KEY_SIZE_FLESH "fps.decals.size_flesh"
 
 #define FPS_DECAL_DEFAULT_CAPACITY 256U
 #define FPS_DECAL_MIN_CAPACITY 1U
@@ -22,6 +26,9 @@
 #define FPS_DECAL_DEFAULT_OFFSET 0.003f
 #define FPS_DECAL_MIN_OFFSET 0.0001f
 #define FPS_DECAL_MAX_OFFSET 0.05f
+
+#define FPS_DECAL_MIN_SIZE 0.005f
+#define FPS_DECAL_MAX_SIZE 1.0f
 
 #define FPS_DECAL_THICKNESS 0.002f
 #define FPS_DECAL_BOUNDS_TOLERANCE 0.05f
@@ -45,6 +52,8 @@
 #define FPS_DECAL_BYTE_MASK 0xFFU
 #define FPS_DECAL_COLOR_SCALE 255.0f
 
-#define FPS_DECAL_SCHEMA_COUNT 4U
+#define FPS_DECAL_SCHEMA_COUNT 8U
+#define FPS_DECAL_HALF_FACTOR 0.5f
+#define FPS_DECAL_DOUBLE_FACTOR 2.0f
 
 #endif

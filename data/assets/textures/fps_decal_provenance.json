@@ -1,0 +1,36 @@
+{
+  "textures": [
+    {
+      "file": "fps_decal_concrete.tex",
+      "sha256": "be99f88f1e49ff5cadc1465fe7dd7d2cecc8ed8c9e1d61243ce965ded01d49dc"
+    },
+    {
+      "file": "fps_decal_concrete_norm.tex",
+      "sha256": "06f5778aa663878f419c783f3f3f6222392d5a43b1aeca93d03ddc9e588333bd"
+    },
+    {
+      "file": "fps_decal_metal.tex",
+      "sha256": "a37a1bc60566b3c1a3d6c8bcb7419d7591eb874dd4e435f926126e2960b878af"
+    },
+    {
+      "file": "fps_decal_metal_norm.tex",
+      "sha256": "8ecd26a32f09fcd6c7ccbaeeef2d2606fac9baf187bc788484e81fe93787baf1"
+    },
+    {
+      "file": "fps_decal_wood.tex",
+      "sha256": "08542394c4acd95b8920aa2c5ebaf5833974c77a4b036930451f24056128e15a"
+    },
+    {
+      "file": "fps_decal_wood_norm.tex",
+      "sha256": "f0b39bb91ab5655f7ddb8fba4928a515b87e97bc06c8fbaffa73566dc659e832"
+    },
+    {
+      "file": "fps_decal_flesh.tex",
+      "sha256": "2bf76e2c100b25614b06d58098bf9e2ca1c95ca288a1deb3577165b2692e11ff"
+    },
+    {
+      "file": "fps_decal_flesh_norm.tex",
+      "sha256": "8ecd26a32f09fcd6c7ccbaeeef2d2606fac9baf187bc788484e81fe93787baf1"
+    }
+  ]
+}

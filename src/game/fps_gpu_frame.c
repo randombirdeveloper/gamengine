@@ -47,7 +47,12 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
                 DecalPassContext decal_ctx = {
                     view->device, &view->commands, view->decal_pipeline,
                     view->meshes[FPS_GPU_CUBE_SLOT].vertices, view->meshes[FPS_GPU_CUBE_SLOT].indices,
-                    view->albedos[FPS_GPU_CUBE_SLOT], view->sampler, view->view_projection,
+                    view->albedos[FPS_GPU_CUBE_SLOT],
+                    {view->decal_albedos[FPS_GPU_SLOT_0], view->decal_albedos[FPS_GPU_SLOT_1],
+                     view->decal_albedos[FPS_GPU_SLOT_2], view->decal_albedos[FPS_GPU_SLOT_3]},
+                    {view->decal_normals[FPS_GPU_SLOT_0], view->decal_normals[FPS_GPU_SLOT_1],
+                     view->decal_normals[FPS_GPU_SLOT_2], view->decal_normals[FPS_GPU_SLOT_3]},
+                    view->sampler, view->view_projection,
                     view->meshes[FPS_GPU_CUBE_SLOT].index_count, view->impact_pool.normal_offset
                 };
                 status = decal_pass_record(&decal_ctx, view->decal_instances, decal_count);

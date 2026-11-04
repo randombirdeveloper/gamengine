@@ -20,7 +20,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R09 | F07 / U22–U25 | 3a1d300 | Geçti | Geçti | Kısmi (R15/R16 açık) | Leaf stationary during reaching, opens at grasp, weapon lower weight applied to pose resolve, 371 suites / 1017 cases pass | R10–R18 paketleri |
 | R10 | F08 / U26 | 5561c57 | Geçti | Geçti | Kısmi (R15/R16 açık) | Authoritative camera orientation in snapshot/GPU draw, scaled/rotated gurney transforms, mid-rise blockage safe revert, 371 suites / 1019 cases pass | R11–R18 paketleri |
 | R11 | F12, F22 / U13 | f295574 | Geçti | Geçti | Kısmi (R15/R16 açık) | Hit-accurate pellet tracer endpoints, shotgun multi-pellet tracers with 1 flash, camera-facing ribbon/quad billboards, authored muzzle flash sprite atlas | R12–R18 paketleri |
-| R12 | F13, F22 / U14, U23 | - | Açık | Açık | Açık | - | F13 normal/height oyuk izleri ve clipping |
+| R12 | F13, F22 / U14, U23 | HEAD | Geçti | Geçti | Kısmi (R15/R16 açık) | Concrete/metal/wood/flesh albedo ve normal/height decal texture'ları yüklendi; footprint face polygon clipping ve nonuniform scale inverse-transpose normal adaptörü bağlandı; 372 suite / 1026 vaka geçti | R13–R18 paketleri |
 | R13 | F14, F15 / U29–U31 | - | Açık | Açık | Açık | - | F14 menü/input/i18n, F15 UI render saati |
 | R14 | F16, F22 / U27, U28, U34 | - | Açık | Açık | Açık | - | F16 sıcak döngü heap tahsisleri ve bounded shaping |
 | R15 | F05, F21 / U32 | - | Açık | Açık | Açık | - | F21 30 dk stres, sanitizer ve kaynak ömrü kanıtı |
@@ -65,7 +65,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 10. F10: Antrenman Hedefi ve Buzdolabı — `fps_shooter_polygon.scene` hedef ve buzdolabı entity'leri içermiyor.
 11. F11: NPC Oda Gezinimi — Kapalı yolda A* bağlantı zinciri yerine sabit hedef veya door0 seçilebiliyor.
 12. F12: Muzzle/Tracer Gerçek Bitiş — Tracer tam menzile yöneliyor, namlu alevi için billboard sprite yok.
-13. F13: Normal/Height Decal Oyukları — Decal pass kutu çiziyor, normal/height oyuk fragment pertürbasyonu yok.
+13. F13: Normal/Height Decal Oyukları — Çözüldü (R12). Malzeme bazlı albedo-alpha ve normal-height texture'ları, face boundary footprint clipping, nonuniform inverse-transpose dönüşümü tamamlandı.
 14. F14: UI Menü ve i18n Bağlantısı — Menü metinleri C header'larında sabit İngilizce, dil değişimi etiketleri yenilemiyor.
 15. F15: UI Saati ve Damage Tüketimi — UI saati 0 kalıyor, feedback geçişleri ve trailing health ilerlemiyor.
 16. F16: UI Sıcak Döngü Tahsisleri — Metin çizimi her kare shaper heap tahsisi tetikleme riski taşıyor.

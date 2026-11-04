@@ -61,7 +61,10 @@ static void test_deterministic_recycling(TestCaseContext *ctx)
     TrackingAllocator tracker = {0};
     Allocator *alloc = NULL;
     TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &alloc));
-    FpsDecalConfig cfg = {TEST_FPS_IMPACT_POOL_CAPACITY, TEST_FPS_IMPACT_POOL_LIFETIME, TEST_FPS_IMPACT_POOL_FADE, TEST_FPS_IMPACT_POOL_OFFSET};
+    FpsDecalConfig cfg = {
+        TEST_FPS_IMPACT_POOL_CAPACITY, TEST_FPS_IMPACT_POOL_LIFETIME, TEST_FPS_IMPACT_POOL_FADE, TEST_FPS_IMPACT_POOL_OFFSET,
+        TEST_FPS_IMPACT_POOL_SIZE_CONCRETE, TEST_FPS_IMPACT_POOL_SIZE_METAL, TEST_FPS_IMPACT_POOL_SIZE_WOOD, TEST_FPS_IMPACT_POOL_SIZE_FLESH
+    };
     FpsImpactPool pool = {0};
     TEST_CHECK_OK(ctx, fps_impact_pool_init(&pool, alloc, &cfg));
     for (size_t i = SIZE_ZERO; i < (size_t)TEST_FPS_IMPACT_POOL_CAPACITY; i += SIZE_ONE) {
@@ -91,7 +94,10 @@ static void test_lifetime_and_fade(TestCaseContext *ctx)
     TrackingAllocator tracker = {0};
     Allocator *alloc = NULL;
     TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &alloc));
-    FpsDecalConfig cfg = {TEST_FPS_IMPACT_POOL_CAPACITY, TEST_FPS_IMPACT_POOL_LIFETIME, TEST_FPS_IMPACT_POOL_FADE, TEST_FPS_IMPACT_POOL_OFFSET};
+    FpsDecalConfig cfg = {
+        TEST_FPS_IMPACT_POOL_CAPACITY, TEST_FPS_IMPACT_POOL_LIFETIME, TEST_FPS_IMPACT_POOL_FADE, TEST_FPS_IMPACT_POOL_OFFSET,
+        TEST_FPS_IMPACT_POOL_SIZE_CONCRETE, TEST_FPS_IMPACT_POOL_SIZE_METAL, TEST_FPS_IMPACT_POOL_SIZE_WOOD, TEST_FPS_IMPACT_POOL_SIZE_FLESH
+    };
     FpsImpactPool pool = {0};
     TEST_CHECK_OK(ctx, fps_impact_pool_init(&pool, alloc, &cfg));
     FpsFeedbackEvent ev = {
@@ -171,6 +177,8 @@ static void test_extract(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_impact_pool_extract_instances(&pool, instances, U32_TWO, &count));
     TEST_CHECK_U64_EQ(ctx, (uint64_t)count, (uint64_t)U32_ONE);
     TEST_CHECK_FLOAT_NEAR(ctx, instances[INDEX_FIRST].world_position.x, FPS_F32_ONE, MATH_EPSILON_F32);
+    TEST_CHECK_FLOAT_NEAR(ctx, instances[INDEX_FIRST].local_hit.x, FPS_F32_ONE, MATH_EPSILON_F32);
+    TEST_CHECK_U64_EQ(ctx, (uint64_t)instances[INDEX_FIRST].material_slot, (uint64_t)FPS_MATERIAL_CONCRETE);
     TEST_CHECK_OK(ctx, fps_impact_pool_destroy(&pool));
     TEST_CHECK_U64_EQ(ctx, (uint64_t)tracking_allocator_active_bytes(&tracker), U64_ZERO);
 }

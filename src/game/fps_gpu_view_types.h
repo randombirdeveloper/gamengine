@@ -35,6 +35,8 @@ struct FpsGpuView {
     RhiSamplerHandle sampler;
     RhiTextureHandle albedos[FPS_GPU_MESH_COUNT];
     RhiTextureHandle flash_albedo;
+    RhiTextureHandle decal_albedos[DECAL_PASS_MATERIAL_COUNT];
+    RhiTextureHandle decal_normals[DECAL_PASS_MATERIAL_COUNT];
     RhiTextureHandle font_texture_regular;
     RhiTextureHandle font_texture_bold;
     AssetFontAtlas *font_regular;

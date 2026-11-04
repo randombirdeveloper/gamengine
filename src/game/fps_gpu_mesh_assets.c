@@ -121,6 +121,12 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
         if (status == ENGINE_RESULT_OK) { view->has_zombie_skinned = true; }
         if (status == ENGINE_RESULT_OK) {
             engine_result_ignore(upload_named_texture(view, &registry, FPS_GPU_FLASH_ALBEDO_KEY, &view->flash_albedo));
+            static const char *const decal_albedos[] = FPS_GPU_DECAL_ALBEDO_KEYS;
+            static const char *const decal_normals[] = FPS_GPU_DECAL_NORMAL_KEYS;
+            for (uint32_t d = U32_ZERO; d < FPS_GPU_DECAL_COUNT; d += U32_ONE) {
+                engine_result_ignore(upload_named_texture(view, &registry, decal_albedos[d], &view->decal_albedos[d]));
+                engine_result_ignore(upload_named_texture(view, &registry, decal_normals[d], &view->decal_normals[d]));
+            }
         }
     }
     if (registry.allocator != NULL) { engine_result_ignore(asset_registry_destroy(&registry)); }

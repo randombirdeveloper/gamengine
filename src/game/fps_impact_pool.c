@@ -1,12 +1,11 @@
 #include "game/fps_impact_pool.h"
-#include <math.h>
 #include <string.h>
 #include "config/config_parser.h"
 #include "config/config_schema.h"
 #include "config/config_store.h"
 #include "core/core_defs.h"
+#include "game/fps_decal_geometry.h"
 #include "game/fps_surface_query.h"
-#include "math/scalar_ops.h"
 
 EngineResult fps_decal_config_load(Allocator *allocator, VfsContext *vfs, FpsDecalConfig *out_config)
 {
@@ -19,10 +18,17 @@ EngineResult fps_decal_config_load(Allocator *allocator, VfsContext *vfs, FpsDec
         {FPS_DECAL_KEY_CAPACITY, CONFIG_VALUE_TYPE_INT64, true, FPS_DECAL_MIN_CAPACITY, FPS_DECAL_MAX_CAPACITY},
         {FPS_DECAL_KEY_LIFETIME, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_DECAL_MIN_LIFETIME, FPS_DECAL_MAX_LIFETIME},
         {FPS_DECAL_KEY_FADE, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_DECAL_MIN_FADE, FPS_DECAL_MAX_FADE},
-        {FPS_DECAL_KEY_OFFSET, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_DECAL_MIN_OFFSET, FPS_DECAL_MAX_OFFSET}
+        {FPS_DECAL_KEY_OFFSET, CONFIG_VALUE_TYPE_FLOAT64, true, FPS_DECAL_MIN_OFFSET, FPS_DECAL_MAX_OFFSET},
+        {FPS_DECAL_KEY_SIZE_CONCRETE, CONFIG_VALUE_TYPE_FLOAT64, false, FPS_DECAL_MIN_SIZE, FPS_DECAL_MAX_SIZE},
+        {FPS_DECAL_KEY_SIZE_METAL, CONFIG_VALUE_TYPE_FLOAT64, false, FPS_DECAL_MIN_SIZE, FPS_DECAL_MAX_SIZE},
+        {FPS_DECAL_KEY_SIZE_WOOD, CONFIG_VALUE_TYPE_FLOAT64, false, FPS_DECAL_MIN_SIZE, FPS_DECAL_MAX_SIZE},
+        {FPS_DECAL_KEY_SIZE_FLESH, CONFIG_VALUE_TYPE_FLOAT64, false, FPS_DECAL_MIN_SIZE, FPS_DECAL_MAX_SIZE}
     };
     if (status == ENGINE_RESULT_OK) { status = config_schema_validate_section(store, schema, FPS_DECAL_SCHEMA_COUNT); }
-    FpsDecalConfig cfg = {FPS_DECAL_DEFAULT_CAPACITY, FPS_DECAL_DEFAULT_LIFETIME, FPS_DECAL_DEFAULT_FADE, FPS_DECAL_DEFAULT_OFFSET};
+    FpsDecalConfig cfg = {
+        FPS_DECAL_DEFAULT_CAPACITY, FPS_DECAL_DEFAULT_LIFETIME, FPS_DECAL_DEFAULT_FADE, FPS_DECAL_DEFAULT_OFFSET,
+        FPS_DECAL_SIZE_CONCRETE, FPS_DECAL_SIZE_METAL, FPS_DECAL_SIZE_WOOD, FPS_DECAL_SIZE_FLESH
+    };
     int64_t cap_val = I32_ZERO;
     double dbl_val = DOUBLE_ZERO;
     if (status == ENGINE_RESULT_OK) {
@@ -30,6 +36,10 @@ EngineResult fps_decal_config_load(Allocator *allocator, VfsContext *vfs, FpsDec
         if (config_store_get_float64(store, string_view_from_cstr(FPS_DECAL_KEY_LIFETIME), &dbl_val) == ENGINE_RESULT_OK) { cfg.default_lifetime = (float)dbl_val; }
         if (config_store_get_float64(store, string_view_from_cstr(FPS_DECAL_KEY_FADE), &dbl_val) == ENGINE_RESULT_OK) { cfg.fade_duration = (float)dbl_val; }
         if (config_store_get_float64(store, string_view_from_cstr(FPS_DECAL_KEY_OFFSET), &dbl_val) == ENGINE_RESULT_OK) { cfg.normal_offset = (float)dbl_val; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_DECAL_KEY_SIZE_CONCRETE), &dbl_val) == ENGINE_RESULT_OK) { cfg.size_concrete = (float)dbl_val; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_DECAL_KEY_SIZE_METAL), &dbl_val) == ENGINE_RESULT_OK) { cfg.size_metal = (float)dbl_val; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_DECAL_KEY_SIZE_WOOD), &dbl_val) == ENGINE_RESULT_OK) { cfg.size_wood = (float)dbl_val; }
+        if (config_store_get_float64(store, string_view_from_cstr(FPS_DECAL_KEY_SIZE_FLESH), &dbl_val) == ENGINE_RESULT_OK) { cfg.size_flesh = (float)dbl_val; }
     }
     engine_result_ignore(config_store_destroy(store));
     if (status == ENGINE_RESULT_OK) { *out_config = cfg; }
@@ -55,6 +65,10 @@ EngineResult fps_impact_pool_init(FpsImpactPool *pool, Allocator *allocator, con
     pool->default_lifetime = config != NULL && config->default_lifetime > FPS_F32_ZERO ? config->default_lifetime : FPS_DECAL_DEFAULT_LIFETIME;
     pool->fade_duration = config != NULL && config->fade_duration >= FPS_F32_ZERO ? config->fade_duration : FPS_DECAL_DEFAULT_FADE;
     pool->normal_offset = config != NULL && config->normal_offset > FPS_F32_ZERO ? config->normal_offset : FPS_DECAL_DEFAULT_OFFSET;
+    pool->size_concrete = config != NULL && config->size_concrete > FPS_F32_ZERO ? config->size_concrete : FPS_DECAL_SIZE_CONCRETE;
+    pool->size_metal = config != NULL && config->size_metal > FPS_F32_ZERO ? config->size_metal : FPS_DECAL_SIZE_METAL;
+    pool->size_wood = config != NULL && config->size_wood > FPS_F32_ZERO ? config->size_wood : FPS_DECAL_SIZE_WOOD;
+    pool->size_flesh = config != NULL && config->size_flesh > FPS_F32_ZERO ? config->size_flesh : FPS_DECAL_SIZE_FLESH;
     return ENGINE_RESULT_OK;
 }
 
@@ -97,24 +111,24 @@ static size_t select_slot(FpsImpactPool *pool)
     return oldest_index;
 }
 
-static void select_material_profile(uint32_t material, float *out_size, uint32_t *out_color)
+static void select_material_profile(const FpsImpactPool *pool, uint32_t material, float *out_size, uint32_t *out_color)
 {
     switch ((FpsSurfaceMaterial)material) {
         case FPS_MATERIAL_METAL:
-            *out_size = FPS_DECAL_SIZE_METAL;
+            *out_size = pool->size_metal;
             *out_color = FPS_DECAL_COLOR_METAL;
             break;
         case FPS_MATERIAL_WOOD:
-            *out_size = FPS_DECAL_SIZE_WOOD;
+            *out_size = pool->size_wood;
             *out_color = FPS_DECAL_COLOR_WOOD;
             break;
         case FPS_MATERIAL_FLESH:
-            *out_size = FPS_DECAL_SIZE_FLESH;
+            *out_size = pool->size_flesh;
             *out_color = FPS_DECAL_COLOR_FLESH;
             break;
         case FPS_MATERIAL_CONCRETE:
         default:
-            *out_size = FPS_DECAL_SIZE_CONCRETE;
+            *out_size = pool->size_concrete;
             *out_color = FPS_DECAL_COLOR_CONCRETE;
             break;
     }
@@ -125,33 +139,25 @@ EngineResult fps_impact_pool_add(FpsImpactPool *pool, const FpsFeedbackEvent *ev
     if (pool == NULL || pool->entries == NULL || event == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (event->kind != FPS_FEEDBACK_IMPACT) { return ENGINE_RESULT_OK; }
     if (vec3_length_sq(event->normal) < FPS_DECAL_MIN_NORM_SQ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    Vec3 norm = vec3_normalize(event->normal);
     Vec3 local_pos = event->position;
-    Vec3 local_norm = vec3_normalize(event->normal);
+    Vec3 local_norm = norm;
+    float size = FPS_DECAL_SIZE_CONCRETE;
+    uint32_t color = FPS_DECAL_COLOR_CONCRETE;
+    select_material_profile(pool, event->material, &size, &color);
     if (hospital != NULL) {
         FpsWorldSurface surface = {0};
         EngineResult res = fps_surface_query_receiver(hospital, event->target, &surface);
         if (res != ENGINE_RESULT_OK) { return ENGINE_RESULT_OK; }
-        if (event->position.x < surface.bounds.min.x - FPS_DECAL_BOUNDS_TOLERANCE ||
-            event->position.x > surface.bounds.max.x + FPS_DECAL_BOUNDS_TOLERANCE ||
-            event->position.y < surface.bounds.min.y - FPS_DECAL_BOUNDS_TOLERANCE ||
-            event->position.y > surface.bounds.max.y + FPS_DECAL_BOUNDS_TOLERANCE ||
-            event->position.z < surface.bounds.min.z - FPS_DECAL_BOUNDS_TOLERANCE ||
-            event->position.z > surface.bounds.max.z + FPS_DECAL_BOUNDS_TOLERANCE) {
-            return ENGINE_RESULT_OK;
-        }
-        Mat4 inverse = {0};
-        if (!mat4_inverse(surface.transform, &inverse)) { return ENGINE_RESULT_OK; }
-        local_pos = mat4_transform_vec3(inverse, event->position);
-        local_norm = vec3_normalize(mat4_transform_vec3_dir(inverse, event->normal));
+        Mat4 inv = {0};
+        if (!mat4_inverse(surface.transform, &inv)) { return ENGINE_RESULT_OK; }
+        local_pos = mat4_transform_vec3(inv, event->position);
+        local_norm = fps_decal_transform_normal_world_to_local(surface.transform, norm);
+        if (!fps_decal_clip_footprint(surface.local_bounds, local_pos, local_norm, &size)) { return ENGINE_RESULT_OK; }
     }
-    Vec3 norm = vec3_normalize(event->normal);
-    Vec3 helper = fabsf(norm.y) > FPS_DECAL_UP_THRESHOLD ?
-        vec3_create(FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO) : vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO);
-    Vec3 tangent = vec3_normalize(vec3_cross(helper, norm));
-    Vec3 bitangent = vec3_cross(norm, tangent);
-    float size = FPS_DECAL_SIZE_CONCRETE;
-    uint32_t color = FPS_DECAL_COLOR_CONCRETE;
-    select_material_profile(event->material, &size, &color);
+    Vec3 local_tangent = {0};
+    Vec3 local_bitangent = {0};
+    fps_decal_build_tangent_frame(local_norm, &local_tangent, &local_bitangent);
     size_t slot = select_slot(pool);
     FpsDecalEntry *entry = &pool->entries[slot];
     entry->is_active = true;
@@ -161,10 +167,12 @@ EngineResult fps_impact_pool_add(FpsImpactPool *pool, const FpsFeedbackEvent *ev
     entry->receiver = event->target;
     entry->local_position = local_pos;
     entry->local_normal = local_norm;
+    entry->local_tangent = local_tangent;
+    entry->local_bitangent = local_bitangent;
     entry->world_position = event->position;
     entry->world_normal = norm;
-    entry->tangent = tangent;
-    entry->bitangent = bitangent;
+    entry->tangent = local_tangent;
+    entry->bitangent = local_bitangent;
     entry->size = size;
     entry->age = FPS_F32_ZERO;
     entry->max_lifetime = pool->default_lifetime;
@@ -196,10 +204,8 @@ EngineResult fps_impact_pool_update(FpsImpactPool *pool, float delta_time, const
                 continue;
             }
             entry->world_position = mat4_transform_vec3(surface.transform, entry->local_position);
-            entry->world_normal = vec3_normalize(mat4_transform_vec3_dir(surface.transform, entry->local_normal));
-            Vec3 helper = fabsf(entry->world_normal.y) > FPS_DECAL_UP_THRESHOLD ?
-                vec3_create(FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO) : vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO);
-            entry->tangent = vec3_normalize(vec3_cross(helper, entry->world_normal));
+            entry->world_normal = fps_decal_transform_normal_local_to_world(surface.transform, entry->local_normal);
+            entry->tangent = vec3_normalize(mat4_transform_vec3_dir(surface.transform, entry->local_tangent));
             entry->bitangent = vec3_cross(entry->world_normal, entry->tangent);
         }
         float remaining = entry->max_lifetime - entry->age;
@@ -219,7 +225,9 @@ EngineResult fps_impact_pool_purge_receiver(FpsImpactPool *pool, FpsObjectRef re
     for (size_t i = SIZE_ZERO; i < pool->capacity; i += SIZE_ONE) {
         FpsDecalEntry *entry = &pool->entries[i];
         if (entry->is_active && entry->receiver.kind == receiver.kind &&
-            entry->receiver.index == receiver.index && entry->receiver.generation == receiver.generation) {
+            entry->receiver.index == receiver.index &&
+            entry->receiver.generation == receiver.generation &&
+            entry->receiver.session == receiver.session) {
             entry->is_active = false;
             if (pool->active_count > SIZE_ZERO) { pool->active_count -= SIZE_ONE; }
         }
@@ -246,9 +254,14 @@ EngineResult fps_impact_pool_extract_instances(
         inst->world_normal = entry->world_normal;
         inst->tangent = entry->tangent;
         inst->bitangent = entry->bitangent;
+        inst->local_hit = entry->local_position;
         inst->size = entry->size;
         inst->alpha = entry->alpha;
         inst->color = entry->color;
+        inst->material_slot = entry->material;
+        inst->receiver_id = (uint32_t)entry->receiver.index;
+        inst->receiver_generation = (uint32_t)entry->receiver.generation;
+        inst->session_id = (uint32_t)entry->receiver.session;
         count += SIZE_ONE;
     }
     *out_count = count;

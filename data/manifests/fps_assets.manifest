@@ -202,3 +202,35 @@ uri = "@assets://animations/fps_arms_reload_tube.sclip"
 [asset.fps_flash_albedo]
 type = "texture"
 uri = "@assets://textures/fps_muzzle_flash.tex"
+
+[asset.fps_decal_concrete]
+type = "texture"
+uri = "@assets://textures/fps_decal_concrete.tex"
+
+[asset.fps_decal_concrete_norm]
+type = "texture"
+uri = "@assets://textures/fps_decal_concrete_norm.tex"
+
+[asset.fps_decal_metal]
+type = "texture"
+uri = "@assets://textures/fps_decal_metal.tex"
+
+[asset.fps_decal_metal_norm]
+type = "texture"
+uri = "@assets://textures/fps_decal_metal_norm.tex"
+
+[asset.fps_decal_wood]
+type = "texture"
+uri = "@assets://textures/fps_decal_wood.tex"
+
+[asset.fps_decal_wood_norm]
+type = "texture"
+uri = "@assets://textures/fps_decal_wood_norm.tex"
+
+[asset.fps_decal_flesh]
+type = "texture"
+uri = "@assets://textures/fps_decal_flesh.tex"
+
+[asset.fps_decal_flesh_norm]
+type = "texture"
+uri = "@assets://textures/fps_decal_flesh_norm.tex"

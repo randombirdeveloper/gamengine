@@ -35,4 +35,9 @@
 #define FPS_GPU_ASSET_ARMS_IDLE "fps_arms_idle"
 #define FPS_GPU_ASSET_ZOMBIE_IDLE "fps_zombie_idle"
 
+#define FPS_GPU_SLOT_0 0U
+#define FPS_GPU_SLOT_1 1U
+#define FPS_GPU_SLOT_2 2U
+#define FPS_GPU_SLOT_3 3U
+
 #endif

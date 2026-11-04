@@ -16,9 +16,14 @@ typedef struct DecalPassInstance {
     Vec3 world_normal;
     Vec3 tangent;
     Vec3 bitangent;
+    Vec3 local_hit;
     float size;
     float alpha;
     uint32_t color;
+    uint32_t material_slot;
+    uint32_t receiver_id;
+    uint32_t receiver_generation;
+    uint32_t session_id;
 } DecalPassInstance;
 
 typedef struct DecalPassContext {
@@ -28,6 +33,8 @@ typedef struct DecalPassContext {
     RhiBufferHandle vertex_buffer;
     RhiBufferHandle index_buffer;
     RhiTextureHandle albedo;
+    RhiTextureHandle material_albedos[DECAL_PASS_MATERIAL_COUNT];
+    RhiTextureHandle material_normals[DECAL_PASS_MATERIAL_COUNT];
     RhiSamplerHandle sampler;
     Mat4 view_projection;
     uint32_t index_count;

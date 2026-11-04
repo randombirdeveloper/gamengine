@@ -5,6 +5,7 @@
 #include "memory/tracking_allocator.h"
 #include "renderer/backend_mock_rhi/mock_rhi_device.h"
 #include "renderer/passes_3d/decal_pass.h"
+#include "renderer/passes_3d/passes_3d_defs.h"
 #include "renderer/passes_3d/test_decal_pass_defs.h"
 
 typedef struct TestDecalFixture {
@@ -60,17 +61,24 @@ static void test_record(TestCaseContext *ctx)
     TestDecalFixture fix = {0};
     TEST_CHECK_OK(ctx, fixture_setup(ctx, &fix));
     DecalPassInstance instance = {
-        .world_position = vec3_create(1.0f, 1.0f, 1.0f),
-        .world_normal = vec3_create(0.0f, 0.0f, 1.0f),
-        .tangent = vec3_create(1.0f, 0.0f, 0.0f),
-        .bitangent = vec3_create(0.0f, 1.0f, 0.0f),
+        .world_position = vec3_create(PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE),
+        .world_normal = vec3_create(PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ONE),
+        .tangent = vec3_create(PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ZERO),
+        .bitangent = vec3_create(PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ZERO),
+        .local_hit = vec3_create(PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE),
         .size = 0.1f,
-        .alpha = 1.0f,
-        .color = 0xFFFFFFFFU
+        .alpha = PASSES_3D_FLOAT_ONE,
+        .color = 0xFFFFFFFFU,
+        .material_slot = U32_ZERO,
+        .receiver_id = U32_ONE,
+        .receiver_generation = U32_ONE,
+        .session_id = U32_ONE
     };
     DecalPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
-        fix.albedo, fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET
+        fix.albedo, {fix.albedo, fix.albedo, fix.albedo, fix.albedo},
+        {RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID},
+        fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET
     };
     TEST_CHECK_OK(ctx, decal_pass_record(&pass_ctx, &instance, 1U));
     fixture_teardown(&fix);
@@ -83,7 +91,9 @@ static void test_empty(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fixture_setup(ctx, &fix));
     DecalPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
-        fix.albedo, fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET
+        fix.albedo, {fix.albedo, fix.albedo, fix.albedo, fix.albedo},
+        {RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID},
+        fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET
     };
     TEST_CHECK_OK(ctx, decal_pass_record(&pass_ctx, NULL, 0U));
     fixture_teardown(&fix);
@@ -103,17 +113,24 @@ static void test_faded(TestCaseContext *ctx)
     TestDecalFixture fix = {0};
     TEST_CHECK_OK(ctx, fixture_setup(ctx, &fix));
     DecalPassInstance instance = {
-        .world_position = vec3_create(1.0f, 1.0f, 1.0f),
-        .world_normal = vec3_create(0.0f, 0.0f, 1.0f),
-        .tangent = vec3_create(1.0f, 0.0f, 0.0f),
-        .bitangent = vec3_create(0.0f, 1.0f, 0.0f),
+        .world_position = vec3_create(PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE),
+        .world_normal = vec3_create(PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ONE),
+        .tangent = vec3_create(PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ZERO),
+        .bitangent = vec3_create(PASSES_3D_FLOAT_ZERO, PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ZERO),
+        .local_hit = vec3_create(PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE, PASSES_3D_FLOAT_ONE),
         .size = 0.1f,
-        .alpha = 0.0f,
-        .color = 0xFFFFFFFFU
+        .alpha = PASSES_3D_FLOAT_ZERO,
+        .color = 0xFFFFFFFFU,
+        .material_slot = U32_ZERO,
+        .receiver_id = U32_ONE,
+        .receiver_generation = U32_ONE,
+        .session_id = U32_ONE
     };
     DecalPassContext pass_ctx = {
         &fix.device, &fix.commands, fix.pipeline, fix.vertex_buf, fix.index_buf,
-        fix.albedo, fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET
+        fix.albedo, {fix.albedo, fix.albedo, fix.albedo, fix.albedo},
+        {RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID},
+        fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET
     };
     TEST_CHECK_OK(ctx, decal_pass_record(&pass_ctx, &instance, 1U));
     fixture_teardown(&fix);
