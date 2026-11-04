@@ -161,8 +161,9 @@ EngineResult fps_weapon_update(
             uint32_t reload_audio = FPS_AUDIO_EVENT_NONE;
             bool spawn_dropped_mag = false;
             uint32_t max_mag = inventory->settings.weapons[idx].magazine_capacity;
-            engine_result_ignore(fps_reload_state_step(&slot->reload, delta_time,
-                &slot->current_mag, &slot->reserve_ammo, max_mag, &reload_audio, &spawn_dropped_mag));
+            EngineResult status = fps_reload_state_step(&slot->reload, delta_time,
+                &slot->current_mag, &slot->reserve_ammo, max_mag, &reload_audio, &spawn_dropped_mag);
+            if (status != ENGINE_RESULT_OK) { return status; }
             slot->is_reloading = slot->reload.is_reloading;
             slot->reload_timer = slot->reload.stage_duration;
         }

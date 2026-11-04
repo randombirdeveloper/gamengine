@@ -110,6 +110,9 @@ static void test_reserve_guards(TestCaseContext *ctx)
         TEST_RELOAD_MAG_CAP, TEST_RELOAD_RESERVE_PLENTY, &audio));
     TEST_CHECK_FALSE(ctx, state.is_reloading);
 
+    TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_KNIFE, U32_ZERO,
+        TEST_RELOAD_MAG_CAP, TEST_RELOAD_RESERVE_PLENTY, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_KNIFE));
     TEST_CHECK_OK(ctx, fps_reload_state_start(&state, FPS_WEAPON_KNIFE, U32_ZERO,
         TEST_RELOAD_MAG_CAP, TEST_RELOAD_RESERVE_PLENTY, &audio));
     TEST_CHECK_FALSE(ctx, state.is_reloading);
@@ -135,6 +138,15 @@ static void test_invalid_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_reload_state_step(&state, TEST_RELOAD_DT_STEP, &mag, &reserve, TEST_RELOAD_MAG_CAP, NULL, &spawn_mag), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_reload_state_step(&state, TEST_RELOAD_DT_STEP, &mag, &reserve, TEST_RELOAD_MAG_CAP, &audio, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_reload_state_step(&state, TEST_RELOAD_DT_INVALID, &mag, &reserve, TEST_RELOAD_MAG_CAP, &audio, &spawn_mag), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, mag, U32_ZERO, reserve, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, TEST_RELOAD_MAG_CAP + U32_ONE, TEST_RELOAD_MAG_CAP, reserve, &audio), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(ctx, fps_reload_state_init(&state, FPS_WEAPON_AK47));
+    state.has_magazine = false;
+    TEST_CHECK_RESULT(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, mag, TEST_RELOAD_MAG_CAP, reserve, &audio), ENGINE_RESULT_ERR_CORRUPT_STATE);
+    state.has_magazine = true;
+    TEST_CHECK_OK(ctx, fps_reload_state_start(&state, FPS_WEAPON_AK47, mag, TEST_RELOAD_MAG_CAP, reserve, &audio));
+    state.stage = FPS_RELOAD_STAGE_IDLE;
+    TEST_CHECK_RESULT(ctx, fps_reload_state_step(&state, TEST_RELOAD_DT_STEP, &mag, &reserve, TEST_RELOAD_MAG_CAP, &audio, &spawn_mag), ENGINE_RESULT_ERR_CORRUPT_STATE);
 }
 
 void test_fps_reload_state_register_suite(TestRunner *runner)

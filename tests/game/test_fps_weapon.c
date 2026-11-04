@@ -4,6 +4,75 @@
 #include "framework/test_assertions.h"
 #include "game/fps_weapon.h"
 #include "game/test_fps_weapon_defs.h"
+#include "core/core_defs.h"
+
+static void test_reload_ledger_atomic(TestCaseContext *ctx)
+{
+    FpsWeaponInventory inv = {0};
+    TEST_CHECK_OK(ctx, fixture_fps_weapon_init(&inv));
+    FpsWeaponSlot *slot = &inv.slots[FPS_WEAPON_AK47];
+    slot->current_mag = TEST_FPS_RELOAD_HALF_MAG;
+    slot->reserve_ammo = UINT32_MAX;
+    uint32_t audio = FPS_AUDIO_EVENT_NONE;
+    TEST_CHECK_OK(ctx, fps_weapon_reload(&inv, &audio));
+    FpsReloadState before = slot->reload;
+    TEST_CHECK_RESULT(ctx, fps_weapon_update(&inv, TEST_FPS_RELOAD_OVERFLOW_STEP), ENGINE_RESULT_ERR_NUMERIC_OVERFLOW);
+    TEST_CHECK_U32_EQ(ctx, slot->current_mag, TEST_FPS_RELOAD_HALF_MAG);
+    TEST_CHECK_U32_EQ(ctx, slot->reserve_ammo, UINT32_MAX);
+    TEST_CHECK_U32_EQ(ctx, slot->reload.stage, before.stage);
+    TEST_CHECK_TRUE(ctx, slot->reload.timer == before.timer);
+    TEST_CHECK_TRUE(ctx, slot->reload.has_magazine);
+}
+
+static void test_reload_seat_commit(TestCaseContext *ctx)
+{
+    FpsWeaponInventory inv = {0};
+    TEST_CHECK_OK(ctx, fixture_fps_weapon_init(&inv));
+    FpsWeaponSlot *slot = &inv.slots[FPS_WEAPON_AK47];
+    slot->current_mag = TEST_FPS_RELOAD_HALF_MAG;
+    uint32_t total = slot->current_mag + slot->reserve_ammo;
+    uint32_t audio = FPS_AUDIO_EVENT_NONE;
+    TEST_CHECK_OK(ctx, fps_weapon_reload(&inv, &audio));
+    TEST_CHECK_OK(ctx, fps_weapon_update(&inv, TEST_FPS_RELOAD_BEFORE_SEAT));
+    TEST_CHECK_U32_EQ(ctx, slot->reload.stage, FPS_RELOAD_STAGE_SEAT);
+    TEST_CHECK_FALSE(ctx, slot->reload.has_magazine);
+    TEST_CHECK_U32_EQ(ctx, slot->current_mag, U32_ZERO);
+    TEST_CHECK_U32_EQ(ctx, slot->reserve_ammo, total);
+    TEST_CHECK_OK(ctx, fps_weapon_cancel_attacks(&inv));
+    FpsWeaponFireRequest request = {TEST_FPS_WEAPON_DISTANCE, false};
+    FpsWeaponFireResult fired = {0};
+    TEST_CHECK_OK(ctx, fps_weapon_fire(&inv, &request, &fired));
+    TEST_CHECK_FALSE(ctx, fired.fired);
+    TEST_CHECK_OK(ctx, fps_weapon_reload(&inv, &audio));
+    TEST_CHECK_OK(ctx, fps_weapon_update(&inv, TEST_FPS_RELOAD_BEFORE_SEAT));
+    TEST_CHECK_FALSE(ctx, slot->reload.has_magazine);
+    TEST_CHECK_OK(ctx, fps_weapon_update(&inv, TEST_FPS_RELOAD_SEAT_STEP));
+    TEST_CHECK_TRUE(ctx, slot->reload.has_magazine);
+    TEST_CHECK_U32_EQ(ctx, slot->current_mag + slot->reserve_ammo, total);
+    uint32_t mag = slot->current_mag;
+    uint32_t reserve = slot->reserve_ammo;
+    TEST_CHECK_OK(ctx, fps_weapon_update(&inv, TEST_FPS_RELOAD_SEAT_STEP));
+    TEST_CHECK_U32_EQ(ctx, slot->current_mag, mag);
+    TEST_CHECK_U32_EQ(ctx, slot->reserve_ammo, reserve);
+}
+
+static void test_reload_duplicate_start(TestCaseContext *ctx)
+{
+    FpsWeaponInventory inv = {0};
+    TEST_CHECK_OK(ctx, fixture_fps_weapon_init(&inv));
+    FpsWeaponSlot *slot = &inv.slots[FPS_WEAPON_AK47];
+    slot->current_mag = TEST_FPS_RELOAD_HALF_MAG;
+    uint32_t audio = FPS_AUDIO_EVENT_NONE;
+    TEST_CHECK_OK(ctx, fps_weapon_reload(&inv, &audio));
+    TEST_CHECK_OK(ctx, fps_weapon_update(&inv, TEST_FPS_RELOAD_OVERFLOW_STEP));
+    FpsReloadState before = slot->reload;
+    TEST_CHECK_OK(ctx, fps_reload_state_start(&slot->reload, FPS_WEAPON_AK47, slot->current_mag,
+        inv.settings.weapons[FPS_WEAPON_AK47].magazine_capacity, slot->reserve_ammo, &audio));
+    TEST_CHECK_U32_EQ(ctx, audio, FPS_AUDIO_EVENT_NONE);
+    TEST_CHECK_U32_EQ(ctx, slot->reload.stage, before.stage);
+    TEST_CHECK_TRUE(ctx, slot->reload.timer == before.timer);
+    TEST_CHECK_FALSE(ctx, slot->reload.has_magazine);
+}
 
 static void test_fps_weapon_init_case(TestCaseContext *ctx)
 {
@@ -81,6 +150,9 @@ static void test_fps_weapon_invalid_case(TestCaseContext *ctx)
 }
 
 static const TestCaseDesc k_fps_weapon_cases[] = {
+    {TEST_CASE_FPS_WEAPON_RELOAD_LEDGER, test_reload_ledger_atomic},
+    {TEST_CASE_FPS_WEAPON_RELOAD_SEAT, test_reload_seat_commit},
+    {TEST_CASE_FPS_WEAPON_RELOAD_RESTART, test_reload_duplicate_start},
     {TEST_CASE_FPS_WEAPON_INIT, test_fps_weapon_init_case},
     {TEST_CASE_FPS_WEAPON_FIRE, test_fps_weapon_fire_case},
     {TEST_CASE_FPS_WEAPON_KNIFE, test_fps_weapon_knife_case},

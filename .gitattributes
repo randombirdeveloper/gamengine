@@ -1,0 +1,2 @@
+docs/validation/fps_r06_motion/*.json -text
+scripts/capture_fps_character_motion.ps1 -text
