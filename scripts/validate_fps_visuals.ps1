@@ -125,5 +125,5 @@ $report = [PSCustomObject]@{
 }
 $destination = [IO.Path]::GetFullPath((Join-Path $workspaceRoot $OutputPath))
 New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
-[IO.File]::WriteAllText($destination, ($report | ConvertTo-Json -Depth 5))
+[IO.File]::WriteAllText($destination, ($report | ConvertTo-Json -Depth 5 -Compress))
 Write-Output "GPU_VISUAL_VALIDATION_PASSED: $($images.Count) images verified; $destination"

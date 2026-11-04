@@ -23,7 +23,8 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | Q10 | D03,D04,D05 | Geçti | Geçti | Geçti | [UI akışı, okunabilirlik ve gerçek frame clock doğrulaması](fps_q10_ui_flow_clock_validation.md) | Yok |
 | Q11 | D06 | Geçti | Geçti | Geçti | [Retained layout ve quad kapasite doğrulaması](fps_q11_retained_ui_capacity_validation.md) | Yok |
 | Q12 | D16,D17 | Geçti | Geçti | Geçti | [Entegrasyon matrisi ve sanitizer doğrulaması](fps_q12_integration_sanitizer_validation.md) | Yok |
-| Q13–Q16 | D18–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
+| Q13 | D18 | Geçti | Geçti | Geçti | [Görsel ve işitsel kabul doğrulaması](fps_q13_visual_audio_validation.md) | Cihaz ses kaydı açık |
+| Q14–Q16 | D19–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 
