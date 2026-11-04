@@ -64,49 +64,46 @@ static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float 
     return status;
 }
 
-static void apply_melee_hits(FpsGame *game, const FpsMeleeHit *hits, size_t hit_count)
-{
-    for (size_t h = SIZE_ZERO; h < hit_count; h += SIZE_ONE) {
-        uint32_t t_idx = hits[h].monster_index;
-        if (t_idx >= game->monster_count) { continue; }
-        FpsMonster *t_m = &game->monsters[t_idx];
-        if (!t_m->is_active || t_m->ai_state == FPS_AI_STATE_DEAD) { continue; }
-        if (t_m->health <= hits[h].damage) {
-            t_m->health = FPS_U32_ZERO;
-            t_m->ai_state = FPS_AI_STATE_DEAD;
-            t_m->is_active = false;
-            if (t_m->role == FPS_MONSTER_ROLE_MISSION) {
-                game->kill_count += FPS_U32_ONE;
-                game->score += hits[h].is_backstab ? FPS_SCORE_KILL_BACKSTAB : FPS_SCORE_KILL_NORMAL;
-            }
-        } else {
-            t_m->health -= hits[h].damage;
-            t_m->ai_state = FPS_AI_STATE_HURT;
-        }
-    }
-}
-
-static void step_melee(FpsGame *game, float delta_time, FpsFeedbackWriter *feedback)
+static EngineResult step_melee(FpsGame *game, float delta_time, FpsFeedbackWriter *feedback)
 {
     if (game->weapons.active_slot != FPS_WEAPON_KNIFE || game->weapons.melee.phase == FPS_MELEE_PHASE_IDLE) {
-        return;
+        return ENGINE_RESULT_OK;
     }
     FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds};
     FpsWeaponPose pose = {0};
-    if (fps_weapon_pose_resolve(&pose_req, &pose) != ENGINE_RESULT_OK) { return; }
+    EngineResult status = fps_weapon_pose_resolve(&pose_req, &pose);
+    if (status != ENGINE_RESULT_OK) { return status; }
     uint32_t melee_audio = FPS_AUDIO_EVENT_NONE;
     FpsMeleeHit hits[FPS_MELEE_MAX_TARGETS] = {0};
     size_t hit_count = SIZE_ZERO;
     const FpsWeaponProfile *kprof = &game->weapons.settings.weapons[FPS_WEAPON_KNIFE];
-    EngineResult m_res = fps_melee_step(&game->weapons.melee, delta_time, &game->hospital,
+    status = fps_melee_step(&game->weapons.melee, delta_time, &game->hospital,
         pose.grip, pose.muzzle, &game->player, game->monsters, game->monster_count,
         kprof->backstab_damage, kprof->damage, &melee_audio, hits, &hit_count);
-    if (m_res == ENGINE_RESULT_OK) {
-        if (melee_audio != FPS_AUDIO_EVENT_NONE) {
-            engine_result_ignore(fps_feedback_emit_audio(feedback, melee_audio, pose.muzzle));
-        }
-        apply_melee_hits(game, hits, hit_count);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    if (melee_audio != FPS_AUDIO_EVENT_NONE && feedback != NULL) {
+        status = fps_feedback_emit_audio(feedback, melee_audio, pose.muzzle);
+        if (status != ENGINE_RESULT_OK) { return status; }
     }
+    for (size_t h = SIZE_ZERO; h < hit_count; h += SIZE_ONE) {
+        uint32_t t_idx = hits[h].monster_index;
+        if (t_idx >= game->monster_count) { continue; }
+        const FpsMonster *t_m = &game->monsters[t_idx];
+        FpsDamageRequest dmg_req = {
+            .source_id = (uint64_t)game->weapons.melee.attack_id,
+            .weapon = FPS_WEAPON_KNIFE,
+            .monster_index = t_idx,
+            .target_generation = t_m->generation,
+            .session_generation = game->session_generation,
+            .damage = hits[h].damage,
+            .is_backstab = hits[h].is_backstab,
+            .hit_position = hits[h].hit_position,
+            .hit_normal = hits[h].hit_normal
+        };
+        status = fps_combat_apply_damage(game, &dmg_req, feedback);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    return ENGINE_RESULT_OK;
 }
 
 static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
@@ -125,7 +122,7 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
     }
     if (status == ENGINE_RESULT_OK && !hand_busy && input->fire) { status = step_fire(game, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_weapon_update(&game->weapons, delta_time); }
-    if (status == ENGINE_RESULT_OK && !hand_busy) { step_melee(game, delta_time, feedback); }
+    if (status == ENGINE_RESULT_OK && !hand_busy) { status = step_melee(game, delta_time, feedback); }
     return status;
 }
 

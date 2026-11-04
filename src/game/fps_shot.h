@@ -25,10 +25,42 @@ typedef struct FpsPelletHit {
 
 typedef struct FpsDamageAccum {
     int32_t monster_index;
+    uint32_t target_generation;
+    uint32_t session_generation;
     uint32_t total_damage;
     bool is_backstab;
     uint32_t hit_count;
 } FpsDamageAccum;
+
+typedef struct FpsDamageAccumParam {
+    int32_t monster_index;
+    uint32_t target_generation;
+    uint32_t session_generation;
+    uint32_t damage;
+    bool is_backstab;
+} FpsDamageAccumParam;
+
+typedef struct FpsAimResult {
+    Vec3 point;
+    float distance;
+    int32_t monster_index;
+    Ray3AabbContact contact;
+    bool is_backstab;
+} FpsAimResult;
+
+typedef struct FpsPelletBasis {
+    Vec3 muzzle_dir;
+    Vec3 right;
+    Vec3 up;
+    float eff_spread_rad;
+} FpsPelletBasis;
+
+typedef struct FpsPelletTraceRequest {
+    const struct FpsShotRequest *shot_request;
+    const FpsWeaponProfile *profile;
+    Ray3 ray;
+    uint32_t pellet_index;
+} FpsPelletTraceRequest;
 
 typedef struct FpsShotRequest {
     const FpsPlayer *player;

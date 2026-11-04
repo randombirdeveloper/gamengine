@@ -4,7 +4,8 @@
 - Ledger: [docs/validation/fps_gap_closure_progress.md](docs/validation/fps_gap_closure_progress.md); audit base: [docs/validation/fps_plan_audit_2026-11-04.md](docs/validation/fps_plan_audit_2026-11-04.md).
 - R00 completed: acceptance gates reopened across U00/U33–U35 under F19–F21; reproducible variant 6 offscreen snapshot hash verified (`3F66C03D1C6DF77CBB6E0DBBA32D99615B7D64AD3C752FA6BD1FC9CE6FA998B0`); binary, scene, and config SHA256 cataloged; R01–R18 rows established.
 - R01 completed: text widget index propagation and shadow index fixed in fps_ui_renderer; build helpers made fallible with error propagation; regression test validates text widgets, font binding and shaped quads; variant 6 offscreen snapshot captures visible HP/ammo/stance text with 3512 modified HUD pixels (docs/screenshots/fps_plan_audit_r01.png, BMP SHA256 9D5D858930855BEB6E05FCD7A6BA4000B8CAA1DCA3EDDC74E8758738614F6D7A).
-- Next active package: R02 (`fix(fps): unify contact damage and commit shots atomically`) resolving F04/F05 (knife double-damage and shot transaction atomicity).
+- R02 completed: knife fire decoupled from firearm raycasts (0 pellets/damage produced on fire frame, starts melee windup); shot commit made atomic (ammo/fire timer/recoil committed only after all queries succeed); unified damage application in fps_combat_apply_damage routing melee and firearm hits through single authority; duplicate shot result replay protection (last_applied_shot_id / last_applied_attack_id) and target/session generation validation; seeded spread uniformly applied to all pellets including index 0. Test metrics: 362 suites, 976 cases, 610,783 assertions.
+- Next active package: R03 (`refactor(fps): replay scenarios through shared presentation consumers`) resolving F15/F18.
 ## FPS Implementation Audit — 2026-11-04
 - Active request: audit the implemented FPS plan and create a corrective implementation plan; gameplay fixes are not part of this turn.
 - Reviewed commit 747e620; initial worktree clean. Compliance and Debug Ninja/CTest pass: 362 suites, 973 cases, 610726 assertions.
@@ -85,7 +86,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 362 suites, 973 cases, 610,726 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 362 suites, 976 cases, 610,783 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

@@ -23,6 +23,8 @@ EngineResult fps_monster_init(
     monster->yaw_degrees = FPS_F32_ZERO;
     monster->attack_timer = FPS_F32_ZERO;
     monster->state_timer = FPS_F32_ZERO;
+    monster->last_hit_shot_id = U64_ZERO;
+    monster->last_hit_attack_id = U32_ZERO;
     monster->attack_range = FPS_ATTACK_DIST_DEFAULT;
     monster->attack_cooldown = FPS_ATTACK_COOLDOWN_DEFAULT;
     monster->ai_state = (patrol_radius > FPS_F32_ZERO) ? FPS_AI_STATE_PATROL : FPS_AI_STATE_IDLE;

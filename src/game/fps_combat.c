@@ -1,7 +1,13 @@
 #include "game/fps_combat.h"
 #include <math.h>
+#include "game/fps_audio_defs.h"
+#include "game/fps_feedback_events_defs.h"
 #include "game/fps_game_defs.h"
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_monster_defs.h"
+#include "game/fps_surface_query.h"
+#include "game/fps_surface_query_defs.h"
+#include "game/fps_weapon_defs.h"
 #include "math/scalar_ops.h"
 
 AABB3 fps_combat_monster_bounds(const FpsMonster *monster)
@@ -53,5 +59,58 @@ EngineResult fps_combat_trace(const FpsGame *game, FpsCombatHit *out_hit)
     }
     hit.position = ray3_at(ray, hit.distance);
     *out_hit = hit;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_combat_apply_damage(
+    FpsGame *game,
+    const FpsDamageRequest *request,
+    FpsFeedbackWriter *feedback)
+{
+    if (game == NULL || request == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (request->session_generation != game->session_generation) { return ENGINE_RESULT_OK; }
+    if (request->monster_index >= game->monster_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    FpsMonster *target = &game->monsters[request->monster_index];
+    if (!target->is_active || target->ai_state == FPS_AI_STATE_DEAD) { return ENGINE_RESULT_OK; }
+    if (request->target_generation != FPS_U32_ZERO && target->generation != request->target_generation) {
+        return ENGINE_RESULT_OK;
+    }
+    if (request->weapon == FPS_WEAPON_KNIFE) {
+        if (target->last_hit_attack_id == (uint32_t)request->source_id) { return ENGINE_RESULT_OK; }
+        target->last_hit_attack_id = (uint32_t)request->source_id;
+    } else {
+        if (target->last_hit_shot_id == request->source_id) { return ENGINE_RESULT_OK; }
+        target->last_hit_shot_id = request->source_id;
+    }
+    uint32_t hurt_audio = FPS_AUDIO_EVENT_NONE;
+    EngineResult status = fps_monster_apply_damage(target, request->damage, &hurt_audio);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    if (feedback != NULL) {
+        if (hurt_audio != FPS_AUDIO_EVENT_NONE) {
+            status = fps_feedback_emit_audio(feedback, hurt_audio, target->position);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
+        FpsFeedbackEvent dmg_ev = {
+            .kind = FPS_FEEDBACK_DAMAGE, .shot_id = request->source_id, .weapon = request->weapon,
+            .target = (FpsObjectRef){FPS_SURFACE_NPC, request->monster_index, target->generation, game->session_generation},
+            .position = request->hit_position, .damage = request->damage, .health = target->health,
+            .killed = !target->is_active};
+        status = fps_feedback_emit(feedback, &dmg_ev);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        if (request->weapon == FPS_WEAPON_KNIFE) {
+            FpsFeedbackEvent impact = {
+                .kind = FPS_FEEDBACK_IMPACT, .shot_id = request->source_id, .weapon = request->weapon,
+                .position = request->hit_position, .normal = request->hit_normal,
+                .material = (uint32_t)FPS_MATERIAL_FLESH,
+                .target = (FpsObjectRef){FPS_SURFACE_NPC, request->monster_index, target->generation, game->session_generation}};
+            status = fps_feedback_emit(feedback, &impact);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
+    }
+    if (!target->is_active && target->role != FPS_MONSTER_ROLE_TRAINING) {
+        game->kill_count += FPS_U32_ONE;
+        game->score += (target->monster_kind == FPS_MONSTER_TANK) ? FPS_SCORE_KILL_TANK :
+            (request->is_backstab ? FPS_SCORE_KILL_BACKSTAB : FPS_SCORE_KILL_NORMAL);
+    }
     return ENGINE_RESULT_OK;
 }

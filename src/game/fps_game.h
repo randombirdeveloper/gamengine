@@ -35,6 +35,8 @@ typedef struct FpsGame {
     uint64_t tick;
     uint32_t session_generation;
     uint64_t next_shot_id;
+    uint64_t last_applied_shot_id;
+    uint32_t last_applied_attack_id;
     Allocator *allocator;
 } FpsGame;
 

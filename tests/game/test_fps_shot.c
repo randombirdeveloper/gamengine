@@ -153,6 +153,130 @@ static void test_invalid_args(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_shot_apply_to_game(NULL, &result, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_knife_no_ray(TestCaseContext *ctx)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
+    uint32_t sw_audio = FPS_AUDIO_EVENT_NONE;
+    TEST_CHECK_OK(ctx, fps_weapon_switch_slot(&game->weapons, FPS_WEAPON_KNIFE, &sw_audio));
+    game->monster_count = FPS_U32_ONE;
+    Vec3 m_pos = game->player.position;
+    m_pos.z += TEST_FPS_SHOT_CLOSE_TARGET_Z;
+    TEST_CHECK_OK(ctx, fps_monster_init(&game->monsters[FPS_U32_ZERO], FPS_MONSTER_ZOMBIE, m_pos, FPS_F32_ZERO));
+    uint32_t initial_hp = game->monsters[FPS_U32_ZERO].health;
+
+    FpsShotRequest request = {0};
+    request.player = &game->player;
+    request.weapons = &game->weapons;
+    request.hospital = &game->hospital;
+    request.monsters = game->monsters;
+    request.monster_count = game->monster_count;
+    request.shot_id = game->next_shot_id;
+    request.elapsed_seconds = game->elapsed_seconds;
+    request.session_generation = game->session_generation;
+    request.tick = game->tick;
+
+    FpsPelletHit pellets[FPS_WEAPON_MAX_PELLETS];
+    FpsDamageAccum damages[FPS_MONSTER_MAX_COUNT];
+    FpsShotResult result = {0};
+    result.pellet_hits = pellets;
+    result.pellet_capacity = FPS_WEAPON_MAX_PELLETS;
+    result.monster_damages = damages;
+    result.damage_capacity = FPS_MONSTER_MAX_COUNT;
+
+    TEST_CHECK_OK(ctx, fps_shot_execute(&request, &result));
+    TEST_CHECK_TRUE(ctx, result.accepted);
+    TEST_CHECK_SIZE_EQ(ctx, result.pellet_count, SIZE_ZERO);
+    TEST_CHECK_SIZE_EQ(ctx, result.damage_count, SIZE_ZERO);
+    TEST_CHECK_U32_EQ(ctx, game->weapons.melee.phase, FPS_MELEE_PHASE_WINDUP);
+
+    TEST_CHECK_OK(ctx, fps_shot_apply_to_game(game, &result, NULL));
+    TEST_CHECK_U32_EQ(ctx, game->monsters[FPS_U32_ZERO].health, initial_hp);
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+}
+
+static void test_replay_guard(TestCaseContext *ctx)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
+    game->monster_count = FPS_U32_ONE;
+    Vec3 m_pos = game->player.position;
+    m_pos.z += TEST_FPS_SHOT_CLOSE_TARGET_Z;
+    TEST_CHECK_OK(ctx, fps_monster_init(&game->monsters[FPS_U32_ZERO], FPS_MONSTER_ZOMBIE, m_pos, FPS_F32_ZERO));
+
+    FpsShotRequest request = {0};
+    request.player = &game->player;
+    request.weapons = &game->weapons;
+    request.hospital = &game->hospital;
+    request.monsters = game->monsters;
+    request.monster_count = game->monster_count;
+    request.shot_id = game->next_shot_id;
+    request.elapsed_seconds = game->elapsed_seconds;
+    request.session_generation = game->session_generation;
+    request.tick = game->tick;
+
+    FpsPelletHit pellets[FPS_WEAPON_MAX_PELLETS];
+    FpsDamageAccum damages[FPS_MONSTER_MAX_COUNT];
+    FpsShotResult result = {0};
+    result.pellet_hits = pellets;
+    result.pellet_capacity = FPS_WEAPON_MAX_PELLETS;
+    result.monster_damages = damages;
+    result.damage_capacity = FPS_MONSTER_MAX_COUNT;
+
+    TEST_CHECK_OK(ctx, fps_shot_execute(&request, &result));
+    TEST_CHECK_TRUE(ctx, result.accepted);
+    TEST_CHECK_TRUE(ctx, result.damage_count > SIZE_ZERO);
+
+    TEST_CHECK_OK(ctx, fps_shot_apply_to_game(game, &result, NULL));
+    uint32_t hp_after_first = game->monsters[FPS_U32_ZERO].health;
+    uint32_t score_after_first = game->score;
+    uint32_t kills_after_first = game->kill_count;
+
+    TEST_CHECK_OK(ctx, fps_shot_apply_to_game(game, &result, NULL));
+    TEST_CHECK_U32_EQ(ctx, game->monsters[FPS_U32_ZERO].health, hp_after_first);
+    TEST_CHECK_U32_EQ(ctx, game->score, score_after_first);
+    TEST_CHECK_U32_EQ(ctx, game->kill_count, kills_after_first);
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+}
+
+static void test_stale_target(TestCaseContext *ctx)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
+    game->monster_count = FPS_U32_ONE;
+    Vec3 m_pos = game->player.position;
+    m_pos.z += TEST_FPS_SHOT_CLOSE_TARGET_Z;
+    TEST_CHECK_OK(ctx, fps_monster_init(&game->monsters[FPS_U32_ZERO], FPS_MONSTER_ZOMBIE, m_pos, FPS_F32_ZERO));
+    uint32_t initial_hp = game->monsters[FPS_U32_ZERO].health;
+
+    FpsShotRequest request = {0};
+    request.player = &game->player;
+    request.weapons = &game->weapons;
+    request.hospital = &game->hospital;
+    request.monsters = game->monsters;
+    request.monster_count = game->monster_count;
+    request.shot_id = game->next_shot_id;
+    request.elapsed_seconds = game->elapsed_seconds;
+    request.session_generation = game->session_generation;
+    request.tick = game->tick;
+
+    FpsPelletHit pellets[FPS_WEAPON_MAX_PELLETS];
+    FpsDamageAccum damages[FPS_MONSTER_MAX_COUNT];
+    FpsShotResult result = {0};
+    result.pellet_hits = pellets;
+    result.pellet_capacity = FPS_WEAPON_MAX_PELLETS;
+    result.monster_damages = damages;
+    result.damage_capacity = FPS_MONSTER_MAX_COUNT;
+
+    TEST_CHECK_OK(ctx, fps_shot_execute(&request, &result));
+    TEST_CHECK_TRUE(ctx, result.accepted);
+
+    game->monsters[FPS_U32_ZERO].generation = TEST_FPS_SHOT_STALE_GEN;
+    TEST_CHECK_OK(ctx, fps_shot_apply_to_game(game, &result, NULL));
+    TEST_CHECK_U32_EQ(ctx, game->monsters[FPS_U32_ZERO].health, initial_hp);
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+}
+
 void test_fps_shot_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
@@ -160,7 +284,10 @@ void test_fps_shot_register_suite(TestRunner *runner)
         {TEST_FPS_SHOT_CASE_PELLETS, test_shotgun_pellets},
         {TEST_FPS_SHOT_CASE_DUPLICATE_ID, test_shot_id_advances},
         {TEST_FPS_SHOT_CASE_OVERFLOW, test_overflow},
-        {TEST_FPS_SHOT_CASE_INVALID, test_invalid_args}
+        {TEST_FPS_SHOT_CASE_INVALID, test_invalid_args},
+        {TEST_FPS_SHOT_CASE_KNIFE_NO_RAY, test_knife_no_ray},
+        {TEST_FPS_SHOT_CASE_REPLAY_GUARD, test_replay_guard},
+        {TEST_FPS_SHOT_CASE_STALE_TARGET, test_stale_target}
     };
     TestSuiteDesc suite = {TEST_FPS_SHOT_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

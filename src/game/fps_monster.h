@@ -31,6 +31,8 @@ typedef struct FpsMonster {
     float patrol_radius;
     float state_timer;
     bool is_active;
+    uint64_t last_hit_shot_id;
+    uint32_t last_hit_attack_id;
     FpsMonsterAnimController anim_ctrl;
     FpsMonsterNavPath nav_path;
 } FpsMonster;
