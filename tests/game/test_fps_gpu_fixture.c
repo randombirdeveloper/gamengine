@@ -1,4 +1,6 @@
 #include "game/test_fps_gpu_fixture.h"
+#include "assets/asset_manifest.h"
+#include "game/fps_gpu_mesh_assets_defs.h"
 #include "fixtures/fixture_fps_game_defs.h"
 #include "game/fps_weapon_settings_defs.h"
 #include "game/fps_feedback_events_defs.h"
@@ -28,25 +30,44 @@ static EngineResult mount_fixture_files(TestFpsGpuFixture *fixture, Allocator *a
     return status;
 }
 
+static EngineResult mount_source(VfsContext *source, Allocator *allocator, const char *path, const char *scheme)
+{
+    VfsBackendOs *backend = NULL;
+    EngineResult status = vfs_backend_os_create(allocator, string_view_from_cstr(path), true, &backend);
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_mount(source, string_view_from_cstr(scheme), I32_ZERO, vfs_backend_os_as_backend(backend), true);
+        if (status != ENGINE_RESULT_OK) { engine_result_ignore(vfs_backend_os_destroy(backend)); }
+    }
+    return status;
+}
+static EngineResult copy_source(VfsContext *source, TestFpsGpuFixture *fixture, Allocator *allocator, StringView uri)
+{
+    uint8_t *bytes = NULL;
+    size_t count = SIZE_ZERO;
+    EngineResult status = vfs_context_read_entire_file(source, uri, allocator, &bytes, &count);
+    if (status == ENGINE_RESULT_OK) { status = vfs_context_write_atomic(&fixture->vfs, uri, (ByteSpan){bytes, count}); }
+    if (bytes != NULL) { engine_result_ignore(allocator_free(allocator, bytes, count)); }
+    return status;
+}
 static EngineResult install_animation_files(TestFpsGpuFixture *fixture, Allocator *allocator)
 {
     VfsContext source = {0};
+    AssetManifest manifest = {0};
     EngineResult status = vfs_context_create(allocator, &source);
     if (status != ENGINE_RESULT_OK) { return status; }
-    VfsBackendOs *backend = NULL;
-    status = vfs_backend_os_create(allocator, string_view_from_cstr(TEST_FPS_SKELETAL_ASSETS_PATH), true, &backend);
-    if (status == ENGINE_RESULT_OK) {
-        status = vfs_context_mount(&source, string_view_from_cstr(TEST_GPU_ASSET_SCHEME), I32_ZERO, vfs_backend_os_as_backend(backend), true);
-        if (status != ENGINE_RESULT_OK) { engine_result_ignore(vfs_backend_os_destroy(backend)); }
+    status = mount_source(&source, allocator, TEST_FPS_SKELETAL_ASSETS_PATH, TEST_GPU_ASSET_SCHEME);
+    if (status == ENGINE_RESULT_OK) { status = mount_source(&source, allocator, TEST_GPU_MANIFEST_SOURCE_PATH, TEST_GPU_MANIFEST_SCHEME); }
+    StringView uri = string_view_from_cstr(FPS_GPU_ASSET_MANIFEST);
+    if (status == ENGINE_RESULT_OK) { status = copy_source(&source, fixture, allocator, uri); }
+    if (status == ENGINE_RESULT_OK) { status = asset_manifest_create(allocator, FPS_GPU_MANIFEST_CAPACITY, &manifest); }
+    if (status == ENGINE_RESULT_OK) { status = asset_manifest_load_vfs(allocator, &source, uri, &manifest); }
+    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < manifest.count; index += INDEX_STEP) {
+        const AssetManifestRecord *record = &manifest.records[index];
+        if (record->asset_type != ASSET_TYPE_SKELETON && record->asset_type != ASSET_TYPE_SKINNED_MESH &&
+            record->asset_type != ASSET_TYPE_SKELETAL_CLIP) { continue; }
+        status = copy_source(&source, fixture, allocator, string_view_from_parts(record->uri, record->uri_length));
     }
-    static const char *const uris[] = TEST_GPU_ANIMATION_URIS;
-    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(uris) / sizeof(uris[INDEX_FIRST]); index += INDEX_STEP) {
-        uint8_t *bytes = NULL;
-        size_t count = SIZE_ZERO;
-        status = vfs_context_read_entire_file(&source, string_view_from_cstr(uris[index]), allocator, &bytes, &count);
-        if (status == ENGINE_RESULT_OK) { status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(uris[index]), (ByteSpan){bytes, count}); }
-        if (bytes != NULL) { engine_result_ignore(allocator_free(allocator, bytes, count)); }
-    }
+    if (manifest.allocator != NULL) { engine_result_ignore(asset_manifest_destroy(&manifest)); }
     engine_result_ignore(vfs_context_destroy(&source));
     if (status == ENGINE_RESULT_OK) {
         status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(FPS_ANIMATION_SETTINGS_URI),
@@ -115,10 +136,8 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
         status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(FPS_FEEDBACK_SETTINGS_URI),
             (ByteSpan){(const uint8_t *)FIXTURE_FPS_EFFECT_CONFIG, sizeof(FIXTURE_FPS_EFFECT_CONFIG) - SIZE_ONE});
     }
-    static const char *const manifest_paths[] = {TEST_GPU_MANIFEST_FILE};
     if (status == ENGINE_RESULT_OK) {
-        status = mount_fixture_files(fixture, allocator, TEST_GPU_MANIFEST_SCHEME, manifest_paths, U32_ONE,
-            (ByteSpan){(const uint8_t *)TEST_GPU_ASSET_MANIFEST, sizeof(TEST_GPU_ASSET_MANIFEST) - INDEX_STEP});
+        status = mount_fixture_files(fixture, allocator, TEST_GPU_MANIFEST_SCHEME, NULL, SIZE_ZERO, byte_span_empty());
     }
     if (status == ENGINE_RESULT_OK) { status = install_animation_files(fixture, allocator); }
     if (status != ENGINE_RESULT_OK) { test_fps_gpu_fixture_cleanup(fixture); }

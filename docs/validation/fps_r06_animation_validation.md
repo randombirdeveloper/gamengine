@@ -59,3 +59,10 @@ Spawn parity follow-up: level and scenario initialization share fps_monster_spaw
 The scenario previously overwrote acquired clip timings with defaults. The new
 regression fails on old scenario code. Slot reuse gets a new generation and reset
 clock; failed timing validation changes neither actor nor generation counter.
+
+Fixture registration follow-up: GPU tests now copy and parse the production asset
+manifest through VFS and install its typed skeletal records. The duplicate manifest
+literal and skeletal URI list are removed. This keeps fixture/runtime asset coverage
+aligned as new clips are added.
+Full Debug validation after fixture update: 367 suites, 998 cases, 631611 assertions;
+compliance 0 violations; git diff --check passed.
