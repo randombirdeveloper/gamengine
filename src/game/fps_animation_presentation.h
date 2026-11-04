@@ -23,4 +23,9 @@ ENGINE_NODISCARD EngineResult fps_animation_presentation_sample(FpsAnimationPres
 ENGINE_NODISCARD EngineResult fps_animation_presentation_clip(FpsAnimationPresentation *context, FpsAnimationClip clip, const AssetSkeletalClip **out_clip);
 ENGINE_NODISCARD EngineResult fps_animation_presentation_timing(FpsAnimationPresentation *context, FpsMonsterAnimationTiming *out_timing);
 ENGINE_NODISCARD EngineResult fps_animation_presentation_crawler_pose(FpsAnimationPresentation *context, float weight, Mat4 *out_transform);
+ENGINE_NODISCARD EngineResult fps_animation_presentation_solve_arms_ik(
+    FpsAnimationPresentation *context, Vec3 world_target, Quat world_target_rot,
+    Mat4 arms_world_transform, float ik_weight);
+ENGINE_NODISCARD EngineResult fps_animation_presentation_arms_socket(
+    const FpsAnimationPresentation *context, uint32_t socket_index, Mat4 *out_matrix);
 #endif

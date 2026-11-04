@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "animation/animation_player.h"
+#include "animation/two_bone_ik.h"
 #include "assets/asset_registry.h"
 #include "assets/loader_skeletal_clip.h"
 #include "assets/loader_skeleton.h"
@@ -184,4 +185,53 @@ EngineResult fps_animation_presentation_sample(FpsAnimationPresentation *context
     if (status == ENGINE_RESULT_OK) { status = skeleton_pose_evaluate_palette(context->blended[kind], context->skeletons[kind]); }
     if (status == ENGINE_RESULT_OK) { *out_pose = context->blended[kind]; }
     return status;
+}
+
+EngineResult fps_animation_presentation_solve_arms_ik(
+    FpsAnimationPresentation *context, Vec3 world_target, Quat world_target_rot,
+    Mat4 arms_world_transform, float ik_weight)
+{
+    if (context == NULL || !isfinite(ik_weight) || ik_weight < FPS_F32_ZERO || ik_weight > FPS_F32_ONE) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (ik_weight <= MATH_EPSILON_F32) { return ENGINE_RESULT_OK; }
+    SkeletonPose *pose = context->blended[U32_ZERO];
+    const AssetSkeleton *skel = context->skeletons[U32_ZERO];
+    if (pose == NULL || skel == NULL || pose->joint_count <= FPS_ARMS_JOINT_LEFT_HAND) {
+        return ENGINE_RESULT_ERR_CORRUPT_STATE;
+    }
+    Mat4 inv_arms = mat4_identity();
+    if (!mat4_inverse(arms_world_transform, &inv_arms)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    Vec3 local_target = mat4_transform_vec3(inv_arms, world_target);
+    Vec3 root_pos = mat4_transform_vec3(pose->global_matrices[FPS_ARMS_JOINT_LEFT_UPPERARM], vec3_zero());
+    Vec3 mid_pos = mat4_transform_vec3(pose->global_matrices[FPS_ARMS_JOINT_LEFT_FOREARM], vec3_zero());
+    Vec3 end_pos = mat4_transform_vec3(pose->global_matrices[FPS_ARMS_JOINT_LEFT_HAND], vec3_zero());
+    TwoBoneIkChain chain = {0};
+    EngineResult status = two_bone_ik_init_chain(&chain, root_pos, mid_pos, end_pos);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    TwoBoneIkTarget target = {0};
+    target.target_position = local_target;
+    target.pole_vector = vec3_create(-FPS_F32_HALF, -FPS_F32_ONE, FPS_F32_ZERO);
+    target.target_wrist_rotation = world_target_rot;
+    target.weight = ik_weight;
+    TwoBoneIkResult result = {0};
+    status = two_bone_ik_solve(&chain, &target, &result);
+    if (status == ENGINE_RESULT_OK) {
+        status = two_bone_ik_apply_to_pose(pose, skel,
+            FPS_ARMS_JOINT_LEFT_UPPERARM, FPS_ARMS_JOINT_LEFT_FOREARM, FPS_ARMS_JOINT_LEFT_HAND, &result);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = skeleton_pose_evaluate_palette(pose, skel);
+    }
+    return status;
+}
+
+EngineResult fps_animation_presentation_arms_socket(
+    const FpsAnimationPresentation *context, uint32_t socket_index, Mat4 *out_matrix)
+{
+    if (context == NULL || out_matrix == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    const SkeletonPose *pose = context->blended[U32_ZERO];
+    const AssetSkeleton *skel = context->skeletons[U32_ZERO];
+    if (pose == NULL || skel == NULL) { return ENGINE_RESULT_ERR_CORRUPT_STATE; }
+    return skeleton_pose_get_socket_transform(pose, skel, socket_index, out_matrix);
 }

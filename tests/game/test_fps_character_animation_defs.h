@@ -5,4 +5,9 @@
 #define TEST_CHARACTER_ANIMATION_DRAW "native_draw_model_matches_body_profile_height"
 #define TEST_CHARACTER_ANIMATION_RELOAD "reload_palette_uses_authoritative_marker_clock"
 #define TEST_CHARACTER_RELOAD_TIMER 0.25F
+#define TEST_CHARACTER_ANIMATION_KNIFE "knife_grip_idle_and_swing"
+#define TEST_CHARACTER_ANIMATION_HAND_IK "hand_interaction_reach_grasp_ik"
+#define TEST_CHARACTER_ANIMATION_SOCKETS "arms_sockets_muzzle_grip_magwell"
+#define TEST_CHARACTER_SWING_TIME 0.25f
+#define TEST_CHARACTER_HAND_TIMER 0.10f
 #endif

@@ -279,7 +279,7 @@ EngineResult fps_hinged_object_step_hospital(
     for (uint32_t d = FPS_U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += FPS_U32_ONE) {
         FpsHospitalDoor *door = &hospital->doors[d];
         if (door->is_despawned || !door->is_moving) { continue; }
-        bool along_x = (d == FPS_U32_ZERO || d == (FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE));
+        bool along_x = fabsf(fmodf(fabsf(door->yaw_degrees), FPS_HINGE_AXIS_HALF_TURN_DEG) - FPS_HINGE_AXIS_RIGHT_ANGLE_DEG) > FPS_HINGE_AXIS_THRESHOLD_DEG;
         FpsHingedObjectState st = {0};
         EngineResult res = fps_hinged_object_from_door(door, along_x, FPS_ROOM_EXTENTS_Y, &st);
         if (res == ENGINE_RESULT_OK) { res = fps_hinged_object_step(&st, delta_time, obstacles, obstacle_count, &hospital->nav_revision); }

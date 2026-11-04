@@ -4,6 +4,8 @@
 #include "game/fps_character_animation.h"
 #include "fixtures/fixture_fps_game.h"
 #include "game/test_fps_character_animation_defs.h"
+#include "game/fps_animation_presentation_defs.h"
+#include <math.h>
 #include "game/test_fps_gpu_fixture.h"
 static void test_reload_clock(TestCaseContext *context)
 {
@@ -117,9 +119,97 @@ static void test_profile_draw(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
     test_fps_gpu_fixture_cleanup(&fixture);
 }
+static void test_knife_grip(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGpuView *view = NULL;
+    TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
+    FpsRenderSnapshot snapshot = {0};
+    TEST_CHECK_OK(context, fixture_fps_weapon_init(&snapshot.weapons));
+    snapshot.weapons.active_slot = FPS_WEAPON_AK47;
+    snapshot.weapons.vm_anim.state = FPS_VM_ANIM_STATE_IDLE;
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    Mat4 ak47_palette[SKINNED_MESH_MAX_JOINTS];
+    memcpy(ak47_palette, view->arms_palette, sizeof(ak47_palette));
+    snapshot.weapons.active_slot = FPS_WEAPON_KNIFE;
+    snapshot.weapons.vm_anim.state = FPS_VM_ANIM_STATE_IDLE;
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    size_t bytes = (size_t)view->arms_joint_count * sizeof(Mat4);
+    TEST_CHECK_TRUE(context, memcmp(view->arms_palette, ak47_palette, bytes) != I32_ZERO);
+    Mat4 knife_idle_palette[SKINNED_MESH_MAX_JOINTS];
+    memcpy(knife_idle_palette, view->arms_palette, sizeof(knife_idle_palette));
+    snapshot.weapons.vm_anim.state = FPS_VM_ANIM_STATE_SWING;
+    snapshot.weapons.vm_anim.duration = FPS_F32_HALF;
+    snapshot.weapons.vm_anim.anim_time = TEST_CHARACTER_SWING_TIME;
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    TEST_CHECK_TRUE(context, memcmp(view->arms_palette, knife_idle_palette, bytes) != I32_ZERO);
+    TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
+
+static void test_hand_ik(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGpuView *view = NULL;
+    TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
+    FpsRenderSnapshot snapshot = {0};
+    TEST_CHECK_OK(context, fixture_fps_weapon_init(&snapshot.weapons));
+    snapshot.player.position = vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO);
+    snapshot.player.current_eye_height = FPS_F32_ONE + FPS_F32_HALF;
+    snapshot.camera_orientation = quat_identity();
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    Mat4 baseline_palette[SKINNED_MESH_MAX_JOINTS];
+    memcpy(baseline_palette, view->arms_palette, sizeof(baseline_palette));
+    snapshot.hand_interaction.has_active_target = true;
+    snapshot.hand_interaction.phase = FPS_HAND_PHASE_GRASPING;
+    snapshot.hand_interaction.phase_timer = TEST_CHARACTER_HAND_TIMER;
+    snapshot.hand_interaction.phase_duration = FPS_F32_HALF;
+    snapshot.hand_interaction.ik_weight = FPS_F32_ONE;
+    snapshot.hand_interaction.handle_world_target = vec3_create(FPS_F32_HALF, FPS_F32_ONE + FPS_F32_HALF, FPS_F32_ONE);
+    snapshot.hand_interaction.handle_world_rotation = quat_identity();
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    size_t bytes = (size_t)view->arms_joint_count * sizeof(Mat4);
+    TEST_CHECK_TRUE(context, memcmp(view->arms_palette, baseline_palette, bytes) != I32_ZERO);
+    TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
+
+static void test_arms_sockets(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGpuView *view = NULL;
+    TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
+    FpsRenderSnapshot snapshot = {0};
+    TEST_CHECK_OK(context, fixture_fps_weapon_init(&snapshot.weapons));
+    TEST_CHECK_OK(context, fps_character_animation_arms(view, &snapshot));
+    Mat4 muzzle = mat4_zero();
+    Mat4 grip = mat4_zero();
+    Mat4 magwell = mat4_zero();
+    TEST_CHECK_OK(context, fps_animation_presentation_arms_socket(view->animation, FPS_ARMS_SOCKET_MUZZLE, &muzzle));
+    TEST_CHECK_OK(context, fps_animation_presentation_arms_socket(view->animation, FPS_ARMS_SOCKET_GRIP, &grip));
+    TEST_CHECK_OK(context, fps_animation_presentation_arms_socket(view->animation, FPS_ARMS_SOCKET_MAGWELL, &magwell));
+    TEST_CHECK_TRUE(context, isfinite(muzzle.m[MAT4_IDX_0]) && isfinite(muzzle.m[MAT4_IDX_12]));
+    TEST_CHECK_TRUE(context, isfinite(grip.m[MAT4_IDX_0]) && isfinite(grip.m[MAT4_IDX_12]));
+    TEST_CHECK_TRUE(context, isfinite(magwell.m[MAT4_IDX_0]) && isfinite(magwell.m[MAT4_IDX_12]));
+    TEST_CHECK_RESULT(context, fps_animation_presentation_arms_socket(NULL, FPS_ARMS_SOCKET_GRIP, &grip), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_animation_presentation_arms_socket(view->animation, FPS_ARMS_SOCKET_GRIP, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
+
 void test_fps_character_animation_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_CHARACTER_ANIMATION_RELOAD, test_reload_clock}, {TEST_CHARACTER_ANIMATION_CASE, test_characters}, {TEST_CHARACTER_ANIMATION_DRAW, test_profile_draw}};
+    static const TestCaseDesc cases[] = {
+        {TEST_CHARACTER_ANIMATION_RELOAD, test_reload_clock},
+        {TEST_CHARACTER_ANIMATION_CASE, test_characters},
+        {TEST_CHARACTER_ANIMATION_DRAW, test_profile_draw},
+        {TEST_CHARACTER_ANIMATION_KNIFE, test_knife_grip},
+        {TEST_CHARACTER_ANIMATION_HAND_IK, test_hand_ik},
+        {TEST_CHARACTER_ANIMATION_SOCKETS, test_arms_sockets}
+    };
     TestSuiteDesc suite = {TEST_CHARACTER_ANIMATION_SUITE, cases, sizeof(cases) / sizeof(cases[U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

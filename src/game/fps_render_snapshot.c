@@ -22,6 +22,21 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     float gurney_lower = game->interaction.gurney.viewmodel_lower_weight;
     snapshot.viewmodel_lower_weight = (hand_lower > gurney_lower) ? hand_lower : gurney_lower;
     snapshot.gurney_phase = (uint32_t)game->interaction.gurney.phase;
+    const FpsHandInteraction *hand = &game->interaction.hand;
+    snapshot.hand_interaction = (FpsRenderHandInteraction){
+        .phase = hand->phase,
+        .target_kind = (uint32_t)hand->target_kind,
+        .target_index = hand->target_index,
+        .target_generation = hand->target_generation,
+        .phase_timer = hand->phase_timer,
+        .phase_duration = hand->phase_duration,
+        .ik_weight = hand->ik_weight,
+        .handle_world_target = hand->handle_world_target,
+        .handle_world_rotation = hand->handle_world_rotation,
+        .ik_result = hand->ik_result,
+        .has_active_target = hand->has_active_target,
+        .grasp_latched = hand->grasp_latched
+    };
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         const FpsMonster *monster = &game->monsters[index];
         snapshot.monsters[index] = (FpsRenderMonster){monster->generation, monster->monster_kind,

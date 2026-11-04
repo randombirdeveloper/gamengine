@@ -16,7 +16,8 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | Q03 | D10 | Geçti | Geçti | Geçti | [Typed scene parity doğrulaması](fps_q03_scene_parity_validation.md) | Yok; global gameplay parity Q16'da açık |
 | Q04 | D10,D11 | Geçti | Geçti | Geçti | [Training target ve 5 silah hasar doğrulaması](fps_q04_training_target_validation.md) | Yok |
 | Q05 | D07,D08 | Geçti | Geçti | Geçti | [Gerçek reload parçaları ve marker doğrulaması](fps_q05_reload_parts_validation.md) | Yok |
-| Q06–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
+| Q06 | D07,D09 | Geçti | Geçti | Geçti | [Görünür el ve bıçak rig doğrulaması](fps_q06_hand_knife_rig_validation.md) | Yok |
+| Q07–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 

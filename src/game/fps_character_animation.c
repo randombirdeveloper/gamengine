@@ -2,6 +2,7 @@
 #include <string.h>
 #include <math.h>
 #include "core/core_defs.h"
+#include "math/scalar_ops.h"
 static FpsAnimationClip monster_clip(uint32_t state)
 {
     switch (state) {
@@ -48,7 +49,8 @@ EngineResult fps_character_animation_arms(FpsGpuView *view, const FpsRenderSnaps
     if (view == NULL || snapshot == NULL || snapshot->weapons.active_slot >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     const FpsViewmodelAnimState *state = &snapshot->weapons.vm_anim;
     const FpsReloadState *reload = &snapshot->weapons.slots[snapshot->weapons.active_slot].reload;
-    FpsAnimationClip clip = FPS_CLIP_ARMS_IDLE;
+    const FpsRenderHandInteraction *hand = &snapshot->hand_interaction;
+    FpsAnimationClip clip = (snapshot->weapons.active_slot == FPS_WEAPON_KNIFE) ? FPS_CLIP_ARMS_KNIFE : FPS_CLIP_ARMS_IDLE;
     switch (state->state) {
         case FPS_VM_ANIM_STATE_FIRE: clip = FPS_CLIP_ARMS_FIRE; break;
         case FPS_VM_ANIM_STATE_EQUIP: clip = FPS_CLIP_ARMS_EQUIP; break;
@@ -58,22 +60,42 @@ EngineResult fps_character_animation_arms(FpsGpuView *view, const FpsRenderSnaps
             break;
         default: break;
     }
+    if (hand->has_active_target && hand->phase != FPS_HAND_PHASE_IDLE) {
+        if (hand->phase == FPS_HAND_PHASE_REACHING || hand->phase == FPS_HAND_PHASE_RELEASING) {
+            clip = FPS_CLIP_ARMS_REACH;
+        } else {
+            clip = FPS_CLIP_ARMS_GRASP;
+        }
+    }
     const AssetSkeletalClip *asset = NULL;
     EngineResult status = fps_animation_presentation_clip(view->animation, clip, &asset);
     if (status != ENGINE_RESULT_OK) { return status; }
     float time = state->duration > FPS_F32_ZERO && clip != FPS_CLIP_ARMS_IDLE ?
         state->anim_time / state->duration * asset->duration_seconds : snapshot->elapsed_seconds;
-    if (state->state == FPS_VM_ANIM_STATE_RELOAD) {
+    if (clip == FPS_CLIP_ARMS_KNIFE && state->state != FPS_VM_ANIM_STATE_SWING && state->state != FPS_VM_ANIM_STATE_EQUIP) {
+        time = FPS_F32_ZERO;
+    } else if (state->state == FPS_VM_ANIM_STATE_RELOAD) {
         time = reload->elapsed;
         if (reload->reload_type == FPS_RELOAD_TYPE_SHOTGUN_TUBE) {
             time = reload->timer;
             if (reload->stage != FPS_RELOAD_STAGE_LOWER) { time += reload->timeline.stages[FPS_RELOAD_STAGE_LOWER]; }
             if (reload->stage == FPS_RELOAD_STAGE_READY) { time += reload->timeline.stages[FPS_RELOAD_STAGE_INSERT]; }
         }
+    } else if (hand->has_active_target && hand->phase != FPS_HAND_PHASE_IDLE) {
+        float norm_t = (hand->phase_duration > FPS_F32_ZERO) ? hand->phase_timer / hand->phase_duration : FPS_F32_ZERO;
+        if (hand->phase == FPS_HAND_PHASE_RELEASING) { norm_t = FPS_F32_ONE - norm_t; }
+        time = math_clamp_f32(norm_t, FPS_F32_ZERO, FPS_F32_ONE) * asset->duration_seconds;
     }
     FpsAnimationSample sample = {clip, FPS_CLIP_ARMS_IDLE, time, snapshot->elapsed_seconds, clip == FPS_CLIP_ARMS_IDLE};
     const SkeletonPose *pose = NULL;
     status = fps_animation_presentation_sample(view->animation, &sample, &pose);
+    if (status == ENGINE_RESULT_OK && hand->has_active_target && hand->ik_weight > FPS_F32_ZERO) {
+        Vec3 eye = snapshot->player.position;
+        eye.y += snapshot->player.current_eye_height;
+        Mat4 arms_transform = mat4_from_trs(eye, snapshot->camera_orientation, vec3_one());
+        status = fps_animation_presentation_solve_arms_ik(view->animation, hand->handle_world_target,
+            hand->handle_world_rotation, arms_transform, hand->ik_weight);
+    }
     if (status == ENGINE_RESULT_OK) {
         view->arms_joint_count = pose->joint_count;
         memcpy(view->arms_palette, pose->palette_matrices, (size_t)pose->joint_count * sizeof(Mat4));

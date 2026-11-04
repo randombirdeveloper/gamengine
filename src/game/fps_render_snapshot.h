@@ -12,6 +12,20 @@ typedef struct FpsRenderMonster {
     bool is_active;
     FpsMonsterAnimController animation;
 } FpsRenderMonster;
+typedef struct FpsRenderHandInteraction {
+    FpsHandInteractionPhase phase;
+    uint32_t target_kind;
+    uint32_t target_index;
+    uint32_t target_generation;
+    float phase_timer;
+    float phase_duration;
+    float ik_weight;
+    Vec3 handle_world_target;
+    Quat handle_world_rotation;
+    TwoBoneIkResult ik_result;
+    bool has_active_target;
+    bool grasp_latched;
+} FpsRenderHandInteraction;
 typedef struct FpsRenderSnapshot {
     FpsPlayer player;
     FpsWeaponInventory weapons;
@@ -20,6 +34,7 @@ typedef struct FpsRenderSnapshot {
     FpsInteractionTooltip tooltip;
     Quat camera_orientation;
     float viewmodel_lower_weight;
+    FpsRenderHandInteraction hand_interaction;
     uint32_t gurney_phase;
     FpsRenderMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;

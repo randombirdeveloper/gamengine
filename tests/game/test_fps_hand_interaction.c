@@ -49,9 +49,22 @@ static void test_fps_hand_interaction_selects_away_open_direction(TestCaseContex
     TEST_CHECK_FALSE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
     TEST_CHECK_I64_EQ(context, (int64_t)hospital.doors[TEST_HAND_DOOR_0].open_direction, (int64_t)FPS_HINGE_DIR_NEGATIVE);
 
-    TEST_CHECK_OK(context, fps_hand_interaction_step(&hand, &player, &hospital, true, false, false, FPS_HAND_DURATION_REACH + FPS_HAND_DURATION_GRASP + TEST_HAND_DT_SMALL, NULL));
+    TEST_CHECK_OK(context, fps_hand_interaction_step(&hand, &player, &hospital, true, false, false, FPS_HAND_DURATION_REACH + TEST_HAND_DT_SMALL, NULL));
+    TEST_CHECK_TRUE(context, hand.grasp_latched);
+    TEST_CHECK_FALSE(context, hand.leaf_motion_triggered);
+    TEST_CHECK_FALSE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
+
+    TEST_CHECK_OK(context, fps_hand_interaction_step(&hand, &player, &hospital, true, false, false, FPS_HAND_DURATION_GRASP + TEST_HAND_DT_SMALL, NULL));
+    TEST_CHECK_TRUE(context, hand.leaf_motion_triggered);
     TEST_CHECK_TRUE(context, hospital.doors[TEST_HAND_DOOR_0].is_open);
     TEST_CHECK_TRUE(context, hospital.doors[TEST_HAND_DOOR_0].target_angle_deg < FPS_F32_ZERO);
+
+    int32_t dir_from_east = fps_hand_interaction_select_open_direction(
+        vec3_create(FPS_F32_TWO, FPS_F32_ZERO, TEST_HAND_DOOR_0_Z), door_pos, FPS_DOOR_AXIS_RIGHT_ANGLE_DEG);
+    int32_t dir_from_west = fps_hand_interaction_select_open_direction(
+        vec3_create(-FPS_F32_TWO, FPS_F32_ZERO, TEST_HAND_DOOR_0_Z), door_pos, FPS_DOOR_AXIS_RIGHT_ANGLE_DEG);
+    TEST_CHECK_I64_EQ(context, (int64_t)dir_from_east, (int64_t)FPS_HINGE_DIR_POSITIVE);
+    TEST_CHECK_I64_EQ(context, (int64_t)dir_from_west, (int64_t)FPS_HINGE_DIR_NEGATIVE);
 }
 
 static void test_fps_hand_interaction_steps_door_grasp_swing_release(TestCaseContext *context)
