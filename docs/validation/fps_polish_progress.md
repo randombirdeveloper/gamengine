@@ -1,4 +1,21 @@
-# FPS U00–U14 Uygulama Kaydı
+# FPS U00–U35 Geçmiş Uygulama Kaydı
+
+## 4 Kasım 2026 kabul düzeltmesi
+
+Aşağıdaki U tablosu geçmiş implementation/test beyanlarını korur; tek başına nihai özellik kabulü değildir.
+`747e620` denetiminde [22 açık madde](fps_plan_audit_2026-11-04.md) ve [native görüntü](../screenshots/fps_plan_audit_2026-11-04.png) kaydedildi.
+Yeni uygulama/kabul sırası: [R00–R18](../plan/13_fps_gap_closure_plan.md). Bu denetim turn'ünde oyun kodu düzeltilmedi.
+
+| Yeniden açılan alan | Somut eksik | Kapanış |
+| :--- | :--- | :--- |
+| U10/U19/U32 | Knife hasar yolları, atış işlem atomikliği ve duplicate-result korunumu | R02/R15 |
+| U11/U21/U25 | Gerçek sahnede training target/fridge ve native scene veri eşitliği | R08 |
+| U13/U14 | Gerçek tracer ucu/sprite ve normal-height oyuk sunumu | R11/R12 |
+| U15–U20/U24/U26 | Üçgen skeletal varlıklar, palette/IK/reload/kamera runtime bağlantıları | R05–R10 |
+| U27–U31/U34 | Görünmeyen metin, locale/menu/clock/config ve latent UI heap yolu | R01/R04/R13/R14 |
+| U07/U33–U35 | Ortak capture tüketimi, video/ses, stres, tam rota ve paket kanıtları | R03/R15–R18 |
+
+## Geçmiş kayıt
 
 Başlangıç commit'i: `2a08a89`. Hedef: [U00–U14 rehberi](../plan/12_fps_implementation_guide.md).
 Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.

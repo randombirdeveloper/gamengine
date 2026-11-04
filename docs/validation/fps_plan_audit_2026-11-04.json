@@ -1,0 +1,73 @@
+{
+  "audit_date": "2026-11-04",
+  "reviewed_commit": "747e620efd52ca70b2d2f4077eb9e52e66a564be",
+  "initial_worktree": "clean",
+  "scope": "Read-only implementation audit; corrective plan only; no gameplay fixes applied",
+  "checks": {
+    "compliance": "passed: 0 violations",
+    "debug_build": "passed: Ninja incremental build",
+    "debug_ctest": {
+      "suites": 362,
+      "cases": 973,
+      "assertions": 610726,
+      "failed": 0
+    }
+  },
+  "native_capture": {
+    "variant": 6,
+    "locale": "tr-TR",
+    "width": 1280,
+    "height": 720,
+    "source_uri": "@user://audit_20261104_variant6.bmp",
+    "evidence": "docs/screenshots/fps_plan_audit_2026-11-04.png",
+    "sha256": "dd603d7e7196a87720bd8ead7d714a1f92dafe7d12c36d6d18becb071f8558f6",
+    "binary_sha256": "c93194415398d8cdc4e181c2e849d65be2366fe15415f1be1419409c95b5a377",
+    "observations": [
+      "NPC drawn as triangle",
+      "HUD panels and bars present; player health/ammo text absent"
+    ],
+    "limits": "Single offscreen still; no movement video or real-device audio acceptance in this audit"
+  },
+  "skeletal_assets": [
+    {
+      "file": "data/assets/models/fps_arms.smesh",
+      "version": 1,
+      "vertices": 3,
+      "indices": 3,
+      "submeshes": 1,
+      "sha256": "0fa60df4aff644871f83769bbfc38cdfdcf836b9ac83dd2f59bba8f119f86d35"
+    },
+    {
+      "file": "data/assets/models/fps_zombie.smesh",
+      "version": 1,
+      "vertices": 3,
+      "indices": 3,
+      "submeshes": 1,
+      "sha256": "350f27d867ce51031d9d679b80abf0aad0591a4050e51af604b195332744a43a"
+    }
+  ],
+  "reported_u34": {
+    "source": "docs/validation/fps_polish_u34_perf.json",
+    "scenario": "spawn_rotation",
+    "warmup_seconds": 2,
+    "measure_seconds": 6,
+    "runs": 3,
+    "gpu_time_ms": null,
+    "os_heap_allocations": null
+  },
+  "target_scene": {
+    "path": "data/scenes/fps_shooter_polygon.scene",
+    "entity_count": 29,
+    "explicit_interactable_record_count": 0,
+    "sha256": "9c9a290db0dc9a6ae3233da45a8307eb10e100d45d670415dd1b32947e64674b"
+  },
+  "not_run": [
+    "Release rebuild",
+    "Windows UBSan",
+    "Linux Clang ASan+UBSan",
+    "30-minute stress",
+    "full-route benchmark",
+    "editor/package self-tests",
+    "real-device audio listening"
+  ]
+}

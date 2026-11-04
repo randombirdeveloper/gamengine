@@ -1,7 +1,15 @@
 # Game Engine Project Memory Bank
-## FPS U00?U14 Implementation ? 2026-11-03
-- Active request: implement U00?U14 in order. Runbook: [docs/plan/12_fps_implementation_guide.md](docs/plan/12_fps_implementation_guide.md); progress/evidence: [docs/validation/fps_polish_progress.md](docs/validation/fps_polish_progress.md).
-- U00 baseline recorded at 2a08a89: Debug/Release 324 suites, 798 cases, 606,943 assertions; native GPU snapshot, asset/audio/config hashes and three 60-second spawn-rotation performance runs. This does not establish full-route or animation/audio listening acceptance.
+## FPS Implementation Audit — 2026-11-04
+- Active request: audit the implemented FPS plan and create a corrective implementation plan; gameplay fixes are not part of this turn.
+- Reviewed commit 747e620; initial worktree clean. Compliance and Debug Ninja/CTest pass: 362 suites, 973 cases, 610726 assertions.
+- Audit: [22 findings](docs/validation/fps_plan_audit_2026-11-04.md), [machine-readable evidence](docs/validation/fps_plan_audit_2026-11-04.json), [native GPU capture](docs/screenshots/fps_plan_audit_2026-11-04.png).
+- Critical findings: native HUD text passes NULL required widget outputs; shipped skeletal arms/zombie each contain three vertices; runtime palettes remain identity; knife ray damage coexists with active-contact melee and shot transaction/result replay guards need repair.
+- Further gaps: reload magazine/IK/camera presentation, scene field fidelity and missing playable training/fridge instances, VFX hit endpoint and recessed materials, UI locale/menu/clock/config and latent shaping allocations.
+- U33 evidence establishes BMP integrity/mock PCM, not motion/device-audio acceptance. U34 report is 2s warmup + 6s spawn_rotation x3 with unavailable GPU/heap counters, not full-route acceptance.
+- Corrective plan: [13_fps_gap_closure_plan.md](docs/plan/13_fps_gap_closure_plan.md) with four detailed guides, R00–R18. Packages remain open; historical U completion claims below are superseded by this audit for final acceptance.
+## FPS U00–U35 Historical Implementation — 2026-11-03/04
+- Original runbook: [docs/plan/12_fps_implementation_guide.md](docs/plan/12_fps_implementation_guide.md); historical progress: [docs/validation/fps_polish_progress.md](docs/validation/fps_polish_progress.md).
+- U00 baseline recorded at 2a08a89: Debug/Release 310 suites, 777 cases, 593377 assertions; native GPU snapshot, asset/audio/config hashes and three 60-second spawn-rotation performance runs. This does not establish full-route or animation/audio listening acceptance.
 - U01 partitions FPS source/test registration into runtime/combat/world/view source lists and paired suite aggregators; engine_game/engine_test_runner targets are preserved.
 - U02 restores one-shot playback with checked Handle outputs, first-error propagation, mandatory WAV loading and tracked voice teardown in fps_audio_playback. Regression test first failed on zero voices/PCM, then passed. Actual device listening remains unverified.
 - U03: fps_weapons.cfg contains required validated profiles; game/weapon creation requires explicit settings. Tests share fixture_fps_game. Audio acquires fps_audio.manifest clips, reads validated gains, resamples/downmixes once to the actual output rate and releases decoded assets. Added audio_clip_convert, fps_weapon_settings and lifecycle/bootstrap module tests with OOM sweeps. Debug: 316 suites, 787 cases, 594858 assertions. Native GPU snapshot passes.

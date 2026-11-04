@@ -1,6 +1,8 @@
 # FPS İyileştirmeleri Sıralı Uygulama Rehberi
 
-Tarih: 3 Kasım 2026. Durum: uygulamaya hazır iş sırası; oyun özellikleri henüz uygulanmadı.
+Tarih: 3 Kasım 2026. Bu belge ilk uygulama iş sırasıdır; güncel uygulama/kabul durumu değildir.
+4 Kasım denetimi: [22 bulgu ve kanıt](../validation/fps_plan_audit_2026-11-04.md); düzeltme sırası [13 numaralı plan](13_fps_gap_closure_plan.md).
+U00–U35 için geçmiş kod/test kayıtları vardır; denetimde açılan runtime ve kabul maddeleri kapanmadan nihai teslim kabul edilmez.
 Kapsam ve teknik kararların kaynağı: [11 numaralı ana plan](11_fps_feedback_interaction_polish.md).
 Bu rehber o planın nasıl kodlanacağını, hangi sırada bağlanacağını ve hangi kanıtla kabul edileceğini tanımlar.
 İş paketleri U00–U35 sırasıyla uygulanacak; her paketin çıkış koşulu tamamlanmadan sonraki paket kapatılmayacak.
@@ -120,4 +122,5 @@ Uygulama kanıtı yokken bu rehberin checkbox'larını geçmiş zamanla doldurma
 - İptal/restart hatası: yalnız normal akışı geçerli sayma; hata yaşam döngüsü testini pakete ekle.
 - Kullanıcı dosyası değişikliği: kullanıcıya ait diff'i restore/stage etme; yalnız görev dosyalarının commit edildiğini doğrula.
 
-Bu rehber turn'ünün teslimi belgelerdir; U00 dahil hiçbir uygulama paketi bu turn'de tamamlandı sayılmaz.
+Bu rehberin ilk oluşturulduğu turn'ün teslimi belgelerdi; sonraki uygulama kayıtları ayrı progress dosyasındadır.
+Güncel eksik/örtüşmeyen davranışların uygulamasında 13 serisindeki R00–R18 kapıları kullanılır.
