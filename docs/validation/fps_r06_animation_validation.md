@@ -80,3 +80,8 @@ and native variant 9 make it reproducible. Missing/out-of-range settings fail; o
 upright-only rendering fails the posture regression. [Native frame](../screenshots/fps_r06_crawler.png)
 and [capture hashes](fps_r06_crawler_evidence.json) establish the distinct silhouette.
 Final motion acceptance remains open.
+
+Terminal death follow-up: NPC stepping moved into fps_monster_simulation. Victory
+and game-over updates finish only dead actors without score/health/AI changes;
+pause freezes the clock. Acquired death duration bounds it. Despawned living actors
+do not become death ghosts. The old game entry fails three runtime assertions.

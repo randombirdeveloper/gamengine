@@ -1,0 +1,97 @@
+#include "game/fps_monster_simulation.h"
+#include <math.h>
+#include "core/core_defs.h"
+#include "game/fps_monster_world.h"
+#include "game/fps_monster_defs.h"
+#include "game/fps_training_target.h"
+#include "game/fps_interaction_state.h"
+static bool valid_step(const FpsGame *game, float delta_time)
+{
+    return game != NULL && game->monster_count <= FPS_MONSTER_MAX_COUNT && isfinite(delta_time) && delta_time > FPS_F32_ZERO;
+}
+static EngineResult advance_death(FpsMonster *monster, float delta_time)
+{
+    if (monster->is_active || monster->ai_state != FPS_AI_STATE_DEAD || monster->health != U32_ZERO) { return ENGINE_RESULT_OK; }
+    bool unused_damage = false;
+    bool unused_score = false;
+    return fps_monster_anim_update(&monster->anim_ctrl, FPS_AI_STATE_DEAD, delta_time, false, &unused_damage, &unused_score);
+}
+EngineResult fps_monster_simulation_finish_deaths(FpsGame *game, float delta_time)
+{
+    if (!valid_step(game, delta_time)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
+        EngineResult status = advance_death(&game->monsters[index], delta_time);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    return ENGINE_RESULT_OK;
+}
+typedef struct FpsMonsterStep {
+    FpsGame *game;
+    uint32_t defense;
+    float delta_time;
+    FpsFeedbackWriter *feedback;
+} FpsMonsterStep;
+
+static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster)
+{
+    uint32_t event = FPS_AUDIO_EVENT_NONE;
+    uint32_t damage = FPS_U32_ZERO;
+    FpsGame *game = step->game;
+    FpsFeedbackWriter *feedback = step->feedback;
+    EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    status = fps_feedback_emit_audio(feedback, event, monster->position);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    if (damage > FPS_U32_ZERO) {
+        uint32_t taken = FPS_U32_ZERO;
+        status = fps_player_apply_damage(&game->player, damage, step->defense, &taken);
+        if (game->player.health == FPS_U32_ZERO) {
+            game->is_game_over = true;
+            fps_gurney_interaction_release(&game->interaction.gurney, &game->player, &game->hospital, false);
+            fps_action_arbiter_cancel_all(&game->interaction, &game->weapons, true);
+        }
+    }
+    return status;
+}
+
+EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFeedbackWriter *feedback)
+{
+    if (!valid_step(game, delta_time)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    uint32_t defense = FPS_U32_ZERO;
+    EngineResult status = fps_equipment_get_total_defense(&game->equipment, &defense);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    uint32_t active_count = FPS_U32_ZERO;
+    uint32_t mission_monster_count = FPS_U32_ZERO;
+    bool outer_cleared = true;
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_ROOM_COUNT; index += FPS_U32_ONE) {
+        game->hospital.rooms[index].is_cleared = true;
+    }
+    for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
+        FpsMonster *monster = &game->monsters[index];
+        if (monster->role == FPS_MONSTER_ROLE_TRAINING) {
+            status = fps_training_target_step(monster, delta_time);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            continue;
+        }
+        mission_monster_count += FPS_U32_ONE;
+        if (!monster->is_active) {
+            status = advance_death(monster, delta_time);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            continue;
+        }
+        active_count += FPS_U32_ONE;
+        uint32_t room = FPS_U32_ZERO;
+        status = fps_hospital_get_room_by_position(&game->hospital, monster->patrol_origin, &room);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        game->hospital.rooms[room].is_cleared = false;
+        if (room != FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE) { outer_cleared = false; }
+        FpsMonsterStep step = {game, defense, delta_time, feedback};
+        status = step_monster(&step, monster);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    if (outer_cleared) { game->hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked = false; }
+    status = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &game->hospital.active_room_index);
+    if (active_count == FPS_U32_ZERO && mission_monster_count > FPS_U32_ZERO) { game->is_victory = true; }
+    return status;
+}
+

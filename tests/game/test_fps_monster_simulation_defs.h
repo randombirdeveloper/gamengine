@@ -1,0 +1,7 @@
+#ifndef TEST_GAME_FPS_MONSTER_SIMULATION_DEFS_H
+#define TEST_GAME_FPS_MONSTER_SIMULATION_DEFS_H
+#define TEST_MONSTER_SIMULATION_SUITE "fps_monster_simulation"
+#define TEST_MONSTER_SIMULATION_DEATH "last_enemy_death_advances_after_victory_and_pauses"
+#define TEST_MONSTER_SIMULATION_GUARDS "invalid_input_and_despawn_without_death_pose"
+#define TEST_MONSTER_SIMULATION_DELTA 0.1f
+#endif

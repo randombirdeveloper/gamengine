@@ -15,6 +15,7 @@ EngineResult fps_monster_anim_init(FpsMonsterAnimController *ctrl)
     ctrl->attack_marker_time = FPS_MONSTER_ANIM_ATTACK_MARKER_DEFAULT;
     ctrl->attack_duration = FPS_MONSTER_ANIM_ATTACK_DURATION_DEFAULT;
     ctrl->hit_duration = FPS_MONSTER_ANIM_HIT_DURATION_DEFAULT;
+    ctrl->death_duration = FPS_MONSTER_ANIM_DEATH_DURATION_DEFAULT;
     ctrl->attack_dealt_damage = false;
     ctrl->death_registered = false;
     return ENGINE_RESULT_OK;
@@ -36,6 +37,7 @@ EngineResult fps_monster_anim_set_timing(FpsMonsterAnimController *ctrl, const F
     ctrl->attack_marker_time = timing->attack_marker;
     ctrl->attack_duration = timing->attack_duration;
     ctrl->hit_duration = timing->hit_duration;
+    ctrl->death_duration = timing->death_duration;
     return ENGINE_RESULT_OK;
 }
 
@@ -61,7 +63,7 @@ EngineResult fps_monster_anim_update(
             ctrl->anim_state = FPS_MONSTER_ANIM_STATE_DEATH;
             ctrl->anim_time = FPS_MONSTER_ANIM_TIME_ZERO;
         }
-        ctrl->anim_time += delta_time;
+        ctrl->anim_time = fminf(ctrl->anim_time + delta_time, ctrl->death_duration);
         if (!ctrl->death_registered) {
             ctrl->death_registered = true;
             *out_score_death = true;

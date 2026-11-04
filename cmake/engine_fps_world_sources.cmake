@@ -7,6 +7,8 @@ target_sources(engine_game PRIVATE
     src/game/fps_level_settings.h
     src/game/fps_level_settings.c
     src/game/fps_level_settings_defs.h
+    src/game/fps_monster_simulation.h
+    src/game/fps_monster_simulation.c
     src/game/fps_monster_spawn.h
     src/game/fps_monster_spawn.c
     src/game/fps_monster_world.h

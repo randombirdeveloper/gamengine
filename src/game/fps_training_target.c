@@ -43,6 +43,7 @@ EngineResult fps_training_target_reset(FpsMonster *monster)
     animation.attack_marker_time = monster->anim_ctrl.attack_marker_time;
     animation.attack_duration = monster->anim_ctrl.attack_duration;
     animation.hit_duration = monster->anim_ctrl.hit_duration;
+    animation.death_duration = monster->anim_ctrl.death_duration;
     monster->anim_ctrl = animation;
     return ENGINE_RESULT_OK;
 }

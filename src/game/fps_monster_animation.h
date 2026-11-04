@@ -22,6 +22,7 @@ typedef struct FpsMonsterAnimController {
     float attack_marker_time;
     float attack_duration;
     float hit_duration;
+    float death_duration;
     bool attack_dealt_damage;
     bool death_registered;
 } FpsMonsterAnimController;
