@@ -61,6 +61,7 @@ typedef struct FpsUiMenuItem {
 
 typedef struct FpsUiMenu {
     FpsMenuScreen active_screen;
+    FpsMenuScreen return_screen;
     int32_t selected_index;
     int32_t hovered_index;
     bool is_mouse_pressed;
@@ -68,6 +69,7 @@ typedef struct FpsUiMenu {
     FpsUiMenuItem items[FPS_MENU_MAX_ITEMS];
     UiRect card_rect;
     FpsMenuPreferences prefs;
+    const struct FpsHudTexts *texts;
     float canvas_width;
     float canvas_height;
     bool is_initialized;

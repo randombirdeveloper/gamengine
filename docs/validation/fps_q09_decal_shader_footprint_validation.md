@@ -39,3 +39,4 @@ Date: 5 November 2026. Implementation milestone Q09 (D14 / R12).
 ## Q09 result
 
 Q09 code, shader, RHI layout, polygon/triangle footprint clipping, and real-hardware SDL_GPU normal/height ON vs OFF ROI verification gates pass. Proceed to Q10.
+

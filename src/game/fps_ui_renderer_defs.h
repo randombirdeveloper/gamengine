@@ -103,10 +103,13 @@
 #define FPS_UI_F32_HALF 0.5f
 #define FPS_UI_F32_ONE 1.0f
 #define FPS_UI_F32_TWO 2.0f
+#define FPS_UI_INK_EPSILON 0.5f
+#define FPS_UI_F32_LARGE 1000000.0f
 #define FPS_UI_U32_ZERO 0U
 #define FPS_UI_U32_ONE 1U
 #define FPS_UI_U32_TWO 2U
 #define FPS_UI_U32_FOUR 4U
 #define FPS_UI_U32_HUNDRED 100U
+#define FPS_UI_U64_ZERO 0ULL
 
 #endif

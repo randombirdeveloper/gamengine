@@ -164,6 +164,13 @@ void game_registry_set_render_alpha(GameRegistry *registry, float alpha)
     if (registry != NULL && registry->fps_mod != NULL) { fps_game_module_set_render_alpha(registry->fps_mod, alpha); }
 }
 
+void game_registry_set_frame_clock(GameRegistry *registry, uint64_t frame_id, float frame_delta_time)
+{
+    if (registry != NULL && registry->fps_mod != NULL) {
+        fps_game_module_set_frame_clock(registry->fps_mod, frame_id, frame_delta_time);
+    }
+}
+
 EngineResult game_registry_save_snapshot(GameRegistry *registry, StringView uri, uint32_t variant)
 {
     if (registry == NULL || registry->is_dungeon_active) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }

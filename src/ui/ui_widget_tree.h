@@ -36,6 +36,7 @@ typedef struct UiWidget {
     UiTextAlign align;
     float text_scale;
     UiShapedText shaped;
+    bool is_shadow;
 } UiWidget;
 
 struct UiFontCache;

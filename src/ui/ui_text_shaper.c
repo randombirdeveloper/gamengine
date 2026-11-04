@@ -105,6 +105,36 @@ ENGINE_NODISCARD EngineResult ui_text_shaper_measure(
     return ui_text_shaper_measure_cached(font, NULL, text, max_width, out_width, out_height);
 }
 
+ENGINE_NODISCARD EngineResult ui_text_shaper_fit_single_line(
+    const AssetFontAtlas *font, const struct UiFontCache *cache,
+    StringView text, float max_width, StringView *out_fitted)
+{
+    if (font == NULL || out_fitted == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    *out_fitted = text;
+    if (max_width <= UI_FLOAT_ZERO || text.length_bytes == UI_U32_ZERO) return ENGINE_RESULT_OK;
+    float cur_x = UI_FLOAT_ZERO;
+    size_t offset = UI_U32_ZERO;
+    while (offset < text.length_bytes) {
+        size_t next_offset = offset;
+        uint32_t cp = UI_U32_ZERO;
+        EngineResult res = i18n_utf8_decode_next(text, &next_offset, &cp);
+        if (engine_result_is_error(res)) return res;
+        if (cp == UI_NEWLINE_CODEPOINT) break;
+        GlyphMetric m = {0};
+        if (find_glyph(font, cache, cp, &m) == ENGINE_RESULT_OK) {
+            float x0 = cur_x + m.bearing_x;
+            if (x0 < UI_FLOAT_ZERO) x0 = UI_FLOAT_ZERO;
+            float right_edge = cur_x + m.advance_x;
+            if (m.width > UI_FLOAT_ZERO && (x0 + m.width) > right_edge) right_edge = x0 + m.width;
+            if (right_edge > max_width) break;
+            cur_x += m.advance_x;
+        }
+        offset = next_offset;
+    }
+    *out_fitted = string_view_from_parts(text.bytes, offset);
+    return ENGINE_RESULT_OK;
+}
+
 ENGINE_NODISCARD EngineResult ui_text_shaper_shape_cached(
     const AssetFontAtlas *font, const struct UiFontCache *cache, StringView text,
     float max_width, UiTextAlign align, Vec4 color, UiTextQuad *out_quads,
@@ -173,7 +203,10 @@ ENGINE_NODISCARD EngineResult ui_text_shaper_shape_cached(
         if (m.width > UI_FLOAT_ZERO && m.height > UI_FLOAT_ZERO) {
             if (out_quads == NULL || quad_idx >= capacity_quads) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
             {
-                float x0 = cur_x + m.bearing_x, y0 = cur_y + (line_h - m.bearing_y);
+                float x0 = cur_x + m.bearing_x;
+                if (x0 < UI_FLOAT_ZERO) x0 = UI_FLOAT_ZERO;
+                float y0 = cur_y + (line_h - m.bearing_y);
+                if (y0 < cur_y) y0 = cur_y;
                 float x1 = x0 + m.width, y1 = y0 + m.height;
                 UiTextQuad *q = &out_quads[quad_idx];
                 q->vertices[UI_CORNER_0] = (UiVertex){ vec2_create(x0, y0), vec2_create(m.uv_min_x, m.uv_min_y), color };

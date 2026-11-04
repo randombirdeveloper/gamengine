@@ -78,6 +78,13 @@ struct FpsGpuView {
     Mat4 view_projection;
     FpsRenderSettings settings;
     const FpsHudTexts *hud_texts;
+    const struct InputActionMap *action_map;
+    struct I18nContext *i18n;
+    uint64_t current_frame_id;
+    uint64_t last_consumed_frame_id;
+    float frame_delta_time;
+    bool has_frame_clock;
+    bool hud_timers_updated_in_tick;
     float last_delta_time;
 };
 

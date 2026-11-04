@@ -8,7 +8,32 @@
 
 void fps_gpu_view_set_hud_texts(FpsGpuView *view, const struct FpsHudTexts *texts)
 {
-    if (view != NULL) { view->hud_texts = texts; }
+    if (view != NULL) {
+        view->hud_texts = texts;
+        if (view->ui_renderer != NULL) { fps_ui_renderer_set_hud_texts(view->ui_renderer, texts); }
+    }
+}
+
+void fps_gpu_view_set_input_context(FpsGpuView *view, const struct InputActionMap *action_map, struct I18nContext *i18n)
+{
+    if (view == NULL) { return; }
+    view->action_map = action_map;
+    view->i18n = i18n;
+    if (view->ui_renderer != NULL) {
+        fps_ui_renderer_set_action_map(view->ui_renderer, action_map);
+        view->ui_renderer->i18n = i18n;
+    }
+}
+
+void fps_gpu_view_set_frame_clock(FpsGpuView *view, uint64_t frame_id, float frame_delta_time)
+{
+    if (view == NULL) { return; }
+    view->current_frame_id = frame_id;
+    view->frame_delta_time = frame_delta_time;
+    view->has_frame_clock = true;
+    if (view->ui_renderer != NULL) {
+        fps_ui_renderer_set_frame_clock(view->ui_renderer, frame_id, frame_delta_time);
+    }
 }
 
 EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsContext *vfs, FpsGpuView **out_view)
@@ -139,8 +164,9 @@ EngineResult fps_gpu_view_update_effects(FpsGpuView *view, float delta_time, con
     if (status == ENGINE_RESULT_OK) {
         status = fps_magazine_pool_update(&view->magazine_pool, delta_time, hospital);
     }
-    if (status == ENGINE_RESULT_OK) {
+    if (status == ENGINE_RESULT_OK && !view->has_frame_clock) {
         status = fps_hud_model_update_timers(&view->hud_model, delta_time);
+        view->hud_timers_updated_in_tick = true;
     }
     return status;
 }

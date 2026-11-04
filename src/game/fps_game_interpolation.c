@@ -44,6 +44,13 @@ EngineResult fps_game_interpolate_state(const FpsRenderSnapshot *previous, const
     return ENGINE_RESULT_OK;
 }
 
+void fps_game_module_set_frame_clock(FpsGameModule *module, uint64_t frame_id, float frame_delta_time)
+{
+    if (module != NULL && module->gpu_view != NULL && isfinite(frame_delta_time) && frame_delta_time >= FPS_F32_ZERO) {
+        fps_gpu_view_set_frame_clock(module->gpu_view, frame_id, frame_delta_time);
+    }
+}
+
 void fps_game_module_set_render_alpha(FpsGameModule *module, float alpha)
 {
     if (module != NULL && isfinite(alpha)) { module->render_alpha = math_clamp_f32(alpha, FPS_F32_ZERO, FPS_F32_ONE); }

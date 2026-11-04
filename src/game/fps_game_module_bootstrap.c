@@ -100,6 +100,7 @@ EngineResult fps_game_module_bootstrap(FpsGameModule *mod)
         fps_view_load_assets(mod->view, mod->vfs);
     }
     fps_gpu_view_set_hud_texts(mod->gpu_view, &mod->hud_texts);
+    fps_gpu_view_set_input_context(mod->gpu_view, mod->input_mgr != NULL ? input_manager_action_map(mod->input_mgr) : NULL, mod->i18n);
     fps_view_set_hud_texts(mod->view, &mod->hud_texts);
     EngineResult audio_status = fps_audio_playback_load(mod);
     if (audio_status != ENGINE_RESULT_OK) { return audio_status; }

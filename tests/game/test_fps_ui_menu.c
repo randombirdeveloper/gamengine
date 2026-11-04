@@ -178,6 +178,57 @@ static void test_menu_invalid_args(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_ui_menu_prefs_load(&prefs, NULL, NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_menu_flow_help_scale_lang(TestCaseContext *ctx)
+{
+    FpsUiMenu menu = {0};
+    TEST_CHECK_OK(ctx, fps_ui_menu_init(&menu));
+    TEST_CHECK_OK(ctx, fps_ui_menu_set_screen(&menu, FPS_MENU_SCREEN_PAUSE));
+    TEST_CHECK_OK(ctx, fps_ui_menu_layout(&menu, TEST_FPS_MENU_WIDTH, TEST_FPS_MENU_HEIGHT));
+
+    menu.selected_index = TEST_FPS_MENU_HELP_INDEX;
+    FpsMenuAction act = FPS_MENU_ACTION_NONE;
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_OPEN_HELP);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_HELP);
+    TEST_CHECK_U32_EQ(ctx, menu.item_count, FPS_MENU_U32_ONE);
+
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_BACK);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_PAUSE);
+    TEST_CHECK_U32_EQ(ctx, menu.item_count, TEST_FPS_MENU_PAUSE_ITEMS);
+
+    menu.selected_index = TEST_FPS_MENU_SCALE_INDEX;
+    TEST_CHECK_FLOAT_NEAR(ctx, menu.prefs.text_scale, FPS_MENU_SCALE_MIN, TEST_FPS_MENU_EPSILON);
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_CYCLE_TEXT_SCALE);
+    TEST_CHECK_FLOAT_NEAR(ctx, menu.prefs.text_scale, FPS_MENU_SCALE_MID, TEST_FPS_MENU_EPSILON);
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_FLOAT_NEAR(ctx, menu.prefs.text_scale, FPS_MENU_SCALE_MAX, TEST_FPS_MENU_EPSILON);
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_FLOAT_NEAR(ctx, menu.prefs.text_scale, FPS_MENU_SCALE_MIN, TEST_FPS_MENU_EPSILON);
+
+    menu.selected_index = TEST_FPS_MENU_LANG_INDEX;
+    TEST_CHECK_TRUE(ctx, strcmp(menu.prefs.locale, FPS_MENU_LOCALE_EN) == (int)FPS_MENU_U32_ZERO);
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_TOGGLE_LANGUAGE);
+    TEST_CHECK_TRUE(ctx, strcmp(menu.prefs.locale, FPS_MENU_LOCALE_TR) == (int)FPS_MENU_U32_ZERO);
+
+    VfsContext vfs = {0};
+    TEST_CHECK_OK(ctx, vfs_context_create(ctx->allocator, &vfs));
+    VfsBackendMock *mock = NULL;
+    TEST_CHECK_OK(ctx, vfs_backend_mock_create(ctx->allocator, false, &mock));
+    TEST_CHECK_OK(ctx, vfs_context_mount(&vfs, string_view_from_cstr(TEST_FPS_MENU_STR_USER), I32_ZERO, vfs_backend_mock_as_backend(mock), true));
+    menu.selected_index = TEST_FPS_MENU_SCALE_INDEX;
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_OK(ctx, fps_ui_menu_prefs_save(&menu.prefs, &vfs, TEST_FPS_MENU_PREFS_FILE));
+    FpsUiMenu restarted = {0};
+    TEST_CHECK_OK(ctx, fps_ui_menu_init(&restarted));
+    TEST_CHECK_OK(ctx, fps_ui_menu_prefs_load(&restarted.prefs, &vfs, TEST_FPS_MENU_PREFS_FILE, ctx->allocator));
+    TEST_CHECK_FLOAT_NEAR(ctx, restarted.prefs.text_scale, FPS_MENU_SCALE_MID, TEST_FPS_MENU_EPSILON);
+    TEST_CHECK_TRUE(ctx, strcmp(restarted.prefs.locale, FPS_MENU_LOCALE_TR) == (int)FPS_MENU_U32_ZERO);
+    TEST_CHECK_OK(ctx, vfs_context_destroy(&vfs));
+}
+
 static const TestCaseDesc FPS_UI_MENU_CASES[] = {
     { TEST_FPS_UI_MENU_CASE_INIT, test_menu_init_and_defaults },
     { TEST_FPS_UI_MENU_CASE_PAUSE, test_menu_set_screen_pause },
@@ -188,7 +239,8 @@ static const TestCaseDesc FPS_UI_MENU_CASES[] = {
     { TEST_FPS_UI_MENU_CASE_HELP, test_menu_screen_help },
     { TEST_FPS_UI_MENU_CASE_PREFS, test_menu_prefs_load_save },
     { TEST_FPS_UI_MENU_CASE_WIDGETS, test_menu_widget_building },
-    { TEST_FPS_UI_MENU_CASE_ARGS, test_menu_invalid_args }
+    { TEST_FPS_UI_MENU_CASE_ARGS, test_menu_invalid_args },
+    { TEST_FPS_UI_MENU_CASE_FLOW, test_menu_flow_help_scale_lang }
 };
 
 void test_fps_ui_menu_register_suite(TestRunner *runner)

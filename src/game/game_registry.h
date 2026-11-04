@@ -50,6 +50,7 @@ bool game_registry_wants_mouse_capture(const GameRegistry *registry);
 void game_registry_set_focus(GameRegistry *registry, bool has_focus);
 
 void game_registry_set_render_alpha(GameRegistry *registry, float alpha);
+void game_registry_set_frame_clock(GameRegistry *registry, uint64_t frame_id, float frame_delta_time);
 ENGINE_NODISCARD EngineResult game_registry_save_snapshot(GameRegistry *registry, StringView uri, uint32_t variant);
 
 #endif

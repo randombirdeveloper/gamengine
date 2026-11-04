@@ -51,9 +51,16 @@ typedef struct FpsUiRenderer {
     UiFontCache font_cache_regular;
     UiFontCache font_cache_bold;
     I18nContext *i18n;
+    VfsContext *vfs;
     const FpsHudTexts *hud_texts;
+    FpsHudTexts owned_hud_texts;
     const InputActionMap *action_map;
     uint32_t last_locale_gen;
+    uint32_t menu_widget_start_index;
+    uint64_t current_frame_id;
+    uint64_t last_consumed_frame_id;
+    float current_frame_dt;
+    bool has_frame_clock;
     float canvas_width;
     float canvas_height;
     FpsUiTheme theme;
@@ -95,6 +102,13 @@ ENGINE_NODISCARD EngineResult fps_ui_renderer_add_text(
     FpsUiRenderer *r, float x, float y, StringView text, const AssetFontAtlas *font,
     RhiTextureHandle font_tex, Vec4 color, UiTextAlign align, bool shadow, uint32_t *out_idx);
 
+ENGINE_NODISCARD EngineResult fps_ui_renderer_add_text_box(
+    FpsUiRenderer *r, UiRect box, StringView text, const AssetFontAtlas *font,
+    RhiTextureHandle font_tex, Vec4 color, UiTextAlign align, bool shadow, uint32_t *out_idx);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_validate_ink_bounds(
+    const FpsUiRenderer *renderer);
+
 void fps_ui_renderer_resolve_font(
     const FpsUiRenderer *r, const AssetFontAtlas **out_font, RhiTextureHandle *out_tex);
 
@@ -103,6 +117,12 @@ void fps_ui_renderer_set_hud_texts(
 
 void fps_ui_renderer_set_action_map(
     FpsUiRenderer *renderer, const InputActionMap *action_map);
+
+void fps_ui_renderer_set_vfs(
+    FpsUiRenderer *renderer, VfsContext *vfs);
+
+void fps_ui_renderer_set_frame_clock(
+    FpsUiRenderer *renderer, uint64_t frame_id, float frame_delta_time);
 
 ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_nav_up(
     FpsUiRenderer *renderer);

@@ -126,6 +126,9 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
             status = fps_ui_renderer_init(uir, view->allocator, view->device, &udesc);
             if (status == ENGINE_RESULT_OK) {
                 view->ui_renderer = uir;
+                fps_ui_renderer_set_vfs(uir, vfs);
+                fps_ui_renderer_set_action_map(uir, view->action_map);
+                uir->i18n = view->i18n;
                 status = fps_ui_theme_load(vfs, view->allocator, &uir->theme);
             }
             if (status == ENGINE_RESULT_OK) {

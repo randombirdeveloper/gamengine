@@ -92,10 +92,19 @@ static bool pressed(FpsGameModule *module, FpsInputAction action)
 
 static void handle_menu_input(FpsGameModule *module)
 {
+    module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
+    module->pending_input.switch_slot = FPS_WEAPON_COUNT;
     if (module->gpu_view == NULL || module->gpu_view->ui_renderer == NULL || module->input_mgr == NULL) return;
     FpsUiRenderer *uir = module->gpu_view->ui_renderer;
     const InputDeviceState *dev = input_manager_device_state(module->input_mgr);
     if (dev == NULL) return;
+
+    float mx = dev->mouse_x, my = dev->mouse_y;
+    if (module->window != NULL && module->window->config.width > U32_ZERO && module->window->config.height > U32_ZERO &&
+        uir->canvas_width > FPS_F32_ZERO && uir->canvas_height > FPS_F32_ZERO) {
+        mx *= uir->canvas_width / (float)module->window->config.width;
+        my *= uir->canvas_height / (float)module->window->config.height;
+    }
 
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_UP)) {
         engine_result_ignore(fps_ui_renderer_menu_nav_up(uir));
@@ -103,31 +112,31 @@ static void handle_menu_input(FpsGameModule *module)
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_DOWN)) {
         engine_result_ignore(fps_ui_renderer_menu_nav_down(uir));
     }
-    engine_result_ignore(fps_ui_renderer_menu_mouse_move(uir, dev->mouse_x, dev->mouse_y));
+    engine_result_ignore(fps_ui_renderer_menu_mouse_move(uir, mx, my));
 
     FpsMenuAction act = FPS_MENU_ACTION_NONE;
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RETURN) ||
         input_device_is_key_pressed(dev, PLATFORM_SCANCODE_SPACE)) {
         engine_result_ignore(fps_ui_renderer_menu_activate(uir, &act));
     } else if (input_device_is_mouse_pressed(dev, PLATFORM_MOUSE_BUTTON_LEFT)) {
-        engine_result_ignore(fps_ui_renderer_menu_mouse_click(uir, dev->mouse_x, dev->mouse_y, &act));
+        engine_result_ignore(fps_ui_renderer_menu_mouse_click(uir, mx, my, &act));
     }
 
     if (act == FPS_MENU_ACTION_RESUME) {
         engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_PAUSE));
     } else if (act == FPS_MENU_ACTION_RESTART) {
         engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_RESTART));
-    } else if (act == FPS_MENU_ACTION_TOGGLE_LANGUAGE) {
-        engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_LOCALE));
-        if (module->vfs != NULL) {
-            engine_result_ignore(fps_ui_menu_prefs_save(&uir->menu.prefs, module->vfs, FPS_MENU_PREFS_URI));
-        }
-    } else if (act == FPS_MENU_ACTION_CYCLE_TEXT_SCALE) {
-        uir->theme.text_scale = uir->menu.prefs.text_scale;
-        engine_result_ignore(fps_hud_layout_compute(&uir->theme, uir->canvas_width, uir->canvas_height, &uir->layout));
-        engine_result_ignore(fps_ui_menu_layout(&uir->menu, uir->canvas_width, uir->canvas_height));
-        if (module->vfs != NULL) {
-            engine_result_ignore(fps_ui_menu_prefs_save(&uir->menu.prefs, module->vfs, FPS_MENU_PREFS_URI));
+    } else if (act == FPS_MENU_ACTION_TOGGLE_LANGUAGE && module->i18n != NULL) {
+        engine_result_ignore(fps_hud_texts_refresh(module->i18n, &module->hud_texts));
+        fps_ui_renderer_set_hud_texts(uir, &module->hud_texts);
+        int32_t sel = uir->menu.selected_index, hov = uir->menu.hovered_index;
+        engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, uir->menu.active_screen, &module->hud_texts));
+        uir->menu.selected_index = sel;
+        uir->menu.hovered_index = hov;
+        const InputActionMap *map = input_manager_action_map(module->input_mgr);
+        if (fps_interaction_tooltip_format(&module->game->interaction.current_focus, map, module->i18n, &module->game->interaction.tooltip) == ENGINE_RESULT_OK) {
+            module->current_snapshot.tooltip = module->game->interaction.tooltip;
+            module->previous_snapshot.tooltip = module->game->interaction.tooltip;
         }
     }
 }

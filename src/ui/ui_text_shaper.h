@@ -74,4 +74,11 @@ ENGINE_NODISCARD EngineResult ui_text_shaper_measure_cached(
     float *out_width,
     float *out_height);
 
+ENGINE_NODISCARD EngineResult ui_text_shaper_fit_single_line(
+    const AssetFontAtlas *font,
+    const struct UiFontCache *cache,
+    StringView text,
+    float max_width,
+    StringView *out_fitted);
+
 #endif

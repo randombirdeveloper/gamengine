@@ -195,6 +195,7 @@ EngineResult engine_app_run(EngineApp *app)
             present_custom_frame(app, true);
         } else if (game_module_get_active(&app->game_modules) != NULL) {
             game_registry_set_render_alpha(app->game_registry, (float)time_accumulator_alpha(&app->time_accum));
+            game_registry_set_frame_clock(app->game_registry, (uint64_t)(frames_run + U32_ONE), (float)delta_sec);
             EngineResult render_status = game_module_render_active(&app->game_modules);
             if (render_status != ENGINE_RESULT_OK) { return render_status; }
         } else {

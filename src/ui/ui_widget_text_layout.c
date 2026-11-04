@@ -53,12 +53,14 @@ EngineResult ui_widget_text_layout_reshape(UiWidgetTree *tree, UiWidget *widget)
         ? tree->text_quads_capacity - tree->text_quads_count : UI_U32_ZERO;
     UiTextQuad *destination = capacity > UI_U32_ZERO
         ? &tree->text_quads[tree->text_quads_count] : NULL;
+    float scale = widget->text_scale > UI_FLOAT_ZERO ? widget->text_scale : UI_FLOAT_ONE;
+    float max_width = widget->transform.rect.width > UI_FLOAT_ZERO
+        ? (widget->transform.rect.width / scale) : UI_FLOAT_ZERO;
     result = ui_text_shaper_shape_cached(
-        widget->font, cache_for_font(tree, widget->font), text, widget->transform.rect.width,
+        widget->font, cache_for_font(tree, widget->font), text, max_width,
         widget->align, widget->color, destination, capacity, &widget->shaped);
     if (engine_result_is_error(result)) return result;
     tree->text_quads_count += widget->shaped.quad_count;
-    float scale = widget->text_scale > UI_FLOAT_ZERO ? widget->text_scale : UI_FLOAT_ONE;
     if (widget->transform.rect.width <= UI_FLOAT_ZERO) widget->transform.rect.width = widget->shaped.bounds_width * scale;
     if (widget->transform.rect.height <= UI_FLOAT_ZERO) widget->transform.rect.height = widget->shaped.bounds_height * scale;
     widget->dirty = false;

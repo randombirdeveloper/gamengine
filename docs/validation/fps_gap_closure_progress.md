@@ -11,7 +11,7 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | Q | D | Kod/Test | Runtime/İçerik | Kabul | Kanıt | Açık Engel |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Q00 | D01 | Geçti | Uygulanamaz | Geçti | [Makinece doğrulanan kanıt manifesti](fps_completion_evidence.json) ve negatif tarihsel kapanış fixture'ı | Yok |
-| Q01 | D02,D06 | Geçti | Geçti | Geçti | [Font cache ve native GPU doğrulaması](fps_q01_font_cache_validation.md) | HUD yerleşimi Q10'da açık |
+| Q01 | D02,D06 | Geçti | Geçti | Geçti | [Font cache ve native GPU doğrulaması](fps_q01_font_cache_validation.md) | Yok |
 | Q02 | D15 | Geçti | Geçti | Geçti | [Config/bootstrap doğrulaması](fps_q02_config_bootstrap_validation.md) | Yok |
 | Q03 | D10 | Geçti | Geçti | Geçti | [Typed scene parity doğrulaması](fps_q03_scene_parity_validation.md) | Yok; global gameplay parity Q16'da açık |
 | Q04 | D10,D11 | Geçti | Geçti | Geçti | [Training target ve 5 silah hasar doğrulaması](fps_q04_training_target_validation.md) | Yok |
@@ -20,7 +20,8 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | Q07 | D12 | Geçti | Geçti | Geçti | [Kamera ve sedye socket doğrulaması](fps_q07_camera_gurney_validation.md) | Yok |
 | Q08 | D13 | Geçti | Geçti | Geçti | [Gerçek VFX geometri ve batch doğrulaması](fps_q08_vfx_batch_validation.md) | Yok |
 | Q09 | D14 | Geçti | Geçti | Geçti | [Gerçek oyuk shader'ı ve kırpılmış footprint doğrulaması](fps_q09_decal_shader_footprint_validation.md) | Yok |
-| Q10–Q16 | D03–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
+| Q10 | D03,D04,D05 | Geçti | Geçti | Geçti | [UI akışı, okunabilirlik ve gerçek frame clock doğrulaması](fps_q10_ui_flow_clock_validation.md) | Yok |
+| Q11–Q16 | D06–D20 | Açık | Açık | Açık | Yok | Plan sırası bekleniyor |
 
 ## 1. Paket İlerleme Tablosu
 
@@ -39,7 +40,7 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | R10 | F08 / U26 | 5fcc2fd | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D12) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D12; Q00–Q16 kabulü bekleniyor |
 | R11 | F12, F22 / U13 | 9354f6c | Geçti (Q08) | Geçti (Q08) | Geçti (Q08) | [Gerçek VFX geometri ve batch doğrulaması](fps_q08_vfx_batch_validation.md) | Yok |
 | R12 | F13, F22 / U14, U23 | 8c32fb7 | Geçti (Q09) | Geçti (Q09) | Geçti (Q09) | [Gerçek oyuk shader'ı ve kırpılmış footprint doğrulaması](fps_q09_decal_shader_footprint_validation.md) | Yok |
-| R13 | F14, F15 / U29–U31 | bcb00cb | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D02-D05) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D02-D05; Q00–Q16 kabulü bekleniyor |
+| R13 | F14, F15 / U29–U31 | bcb00cb | Geçti (Q10) | Geçti (Q10) | Geçti (Q10) | [UI akışı, okunabilirlik ve gerçek frame clock doğrulaması](fps_q10_ui_flow_clock_validation.md) | Yok |
 | R14 | F16, F22 / U27, U28, U34 | 1fdd9d6 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D06) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D06; Q00–Q16 kabulü bekleniyor |
 | R15 | F05, F21 / U32 | bc03766 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D16/D17) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D16/D17; Q00–Q16 kabulü bekleniyor |
 | R16 | F18, F19 / U33 | 455773a | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D18) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D18; Q00–Q16 kabulü bekleniyor |

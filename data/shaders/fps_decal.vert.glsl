@@ -35,3 +35,4 @@ void main()
     surface_color = object_data.tint;
     gl_Position = object_data.view_projection * world;
 }
+
