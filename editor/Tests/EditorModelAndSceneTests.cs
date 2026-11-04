@@ -13,6 +13,7 @@ public static class EditorModelAndSceneTests
         TestModelLoading();
         TestGroundPlane();
         TestFpsSceneSerialization(tempWorkspace);
+        TestTypedParityFixture(tempWorkspace);
     }
 
     private static void TestFloatParsing()
@@ -71,5 +72,23 @@ public static class EditorModelAndSceneTests
         if (loadedBounds == null || loadedBounds.PersistentId != 200u || Math.Abs(loadedBounds.LocalBoundsX - 2.1f) > 0.001f || Math.Abs(loadedBounds.LocalBoundsY - 0.9f) > 0.001f || Math.Abs(loadedBounds.LocalBoundsZ - 0.9f) > 0.001f)
             throw new InvalidOperationException("FPS interaction identity or bounds roundtrip mismatch.");
         Console.WriteLine($"[PASS] 4. 3D FPS Shooter & Polygon Scene serialized & verified ({loadedFps.RootEntities.Count} entities).");
+    }
+
+    private static void TestTypedParityFixture(string tempWorkspace)
+    {
+        string sourcePath = Path.Combine(Directory.GetCurrentDirectory(), "data", "scenes", "fps_typed_scene_parity.scene");
+        var source = SceneSerializer.LoadScene(sourcePath);
+        if (source.RootEntities.Count != 1 || source.RootEntities[0].Children.Count != 6)
+            throw new InvalidOperationException("Typed parity hierarchy mismatch.");
+        string roundtripPath = Path.Combine(tempWorkspace, "scenes", "fps_typed_scene_parity.scene");
+        SceneSerializer.SaveScene(source, roundtripPath);
+        var loaded = SceneSerializer.LoadScene(roundtripPath);
+        var interactions = loaded.RootEntities[0].Children.Select(e => e.GetComponent<InteractableComponent>()).Where(c => c != null).Cast<InteractableComponent>().ToList();
+        if (interactions.Count(c => c.Role == "Door") != 2 || interactions.Count(c => c.Role == "Fridge") != 2 || interactions.Count(c => c.Role == "Gurney") != 2)
+            throw new InvalidOperationException("Typed parity role digest mismatch.");
+        var disabled = interactions.Single(c => c.PersistentId == 16777218u);
+        if (disabled.IsEnabled || Math.Abs(disabled.ReachDistance - 3.5f) > 0.001f || Math.Abs(disabled.LocalBoundsX - 1.1f) > 0.001f || disabled.PrimarySocketId != "fridge_handle")
+            throw new InvalidOperationException("Typed parity field digest mismatch.");
+        Console.WriteLine("[PASS] 5. Shared C# and native typed scene parity fixture verified.");
     }
 }

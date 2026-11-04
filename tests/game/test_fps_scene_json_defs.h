@@ -6,6 +6,7 @@
 #define TEST_FPS_SCENE_JSON_CASE_ERRORS "json_invalid_asset_and_unknown_profile"
 #define TEST_FPS_SCENE_JSON_CASE_TARGET "json_target_and_duplicate_ids"
 #define TEST_FPS_SCENE_JSON_CASE_NESTED "json_nested_transform_and_fields"
+#define TEST_FPS_SCENE_JSON_CASE_PARITY_FIXTURE "json_editor_native_parity_fixture"
 
 #define TEST_JSON_ECS_CAPACITY 64U
 #define TEST_JSON_LEGACY_SCENE "{\"Name\":\"Legacy\",\"GameModule\":\"fps3d\",\"Entities\":[{\"Id\":1,\"Name\":\"HospitalDoor_QuarantineGate\",\"Tag\":\"HospitalDoor\",\"PosX\":0,\"PosY\":0,\"PosZ\":20,\"MeshPath\":\"@assets://models/hospital_door.obj\"}]}"
@@ -41,5 +42,14 @@
 #define TEST_JSON_NESTED_BOUNDS_X 2.5f
 #define TEST_JSON_NESTED_BOUNDS_Y 1.25f
 #define TEST_JSON_NESTED_BOUNDS_Z 0.75f
+#define TEST_JSON_PARITY_ROOT "data/scenes"
+#define TEST_JSON_PARITY_SCHEME "fixture"
+#define TEST_JSON_PARITY_URI "@fixture://fps_typed_scene_parity.scene"
+#define TEST_JSON_PARITY_EXPECTED_PROPS 4U
+#define TEST_JSON_PARITY_EXPECTED_GURNEYS 2U
+#define TEST_JSON_PARITY_EXPECTED_FRIDGES 2U
+#define TEST_JSON_PARITY_DISABLED_PID 16777218U
+#define TEST_JSON_PARITY_DOOR_A_X 10.0f
+#define TEST_JSON_PARITY_DOOR_A_Z (-2.0f)
 
 #endif

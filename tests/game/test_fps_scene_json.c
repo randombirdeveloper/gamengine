@@ -8,6 +8,8 @@
 #include "game/fps_monster_defs.h"
 #include "game/fps_scene_bindings.h"
 #include "game/test_fps_scene_json_defs.h"
+#include "vfs/vfs_backend_os.h"
+#include "vfs/vfs_context.h"
 
 static void test_json_load_and_editor_roundtrip(TestCaseContext *context)
 {
@@ -133,13 +135,52 @@ static void test_json_nested_transform_and_fields(TestCaseContext *context)
     ecs_world_cleanup(&ecs);
 }
 
+static void test_json_editor_native_parity_fixture(TestCaseContext *context)
+{
+    VfsContext vfs = {0};
+    TEST_CHECK_OK(context, vfs_context_create(context->allocator, &vfs));
+    VfsBackendOs *backend = NULL;
+    TEST_CHECK_OK(context, vfs_backend_os_create(context->allocator, string_view_from_cstr(TEST_JSON_PARITY_ROOT), true, &backend));
+    TEST_CHECK_OK(context, vfs_context_mount(&vfs, string_view_from_cstr(TEST_JSON_PARITY_SCHEME), I32_ZERO, vfs_backend_os_as_backend(backend), true));
+    uint8_t *bytes = NULL;
+    size_t byte_count = SIZE_ZERO;
+    TEST_CHECK_OK(context, vfs_context_read_entire_file(&vfs, string_view_from_cstr(TEST_JSON_PARITY_URI), context->allocator, &bytes, &byte_count));
+    EcsWorld ecs = {0};
+    TEST_CHECK_OK(context, ecs_world_init(&ecs, context->allocator, TEST_JSON_ECS_CAPACITY));
+    FpsSceneComponentTypes types = {0};
+    TEST_CHECK_OK(context, fps_scene_bindings_register(&ecs, NULL, &types));
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    TEST_CHECK_OK(context, fps_scene_bindings_load_json(&ecs, &types, &hospital, (const char *)bytes, byte_count));
+    TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&ecs, &types, &hospital));
+    TEST_CHECK_U32_EQ(context, hospital.prop_instance_count, TEST_JSON_PARITY_EXPECTED_PROPS);
+    TEST_CHECK_FLOAT_NEAR(context, hospital.doors[FPS_U32_ZERO].position.x, TEST_JSON_PARITY_DOOR_A_X, TEST_JSON_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, hospital.doors[FPS_U32_ZERO].position.z, TEST_JSON_PARITY_DOOR_A_Z, TEST_JSON_EPSILON);
+    uint32_t gurneys = FPS_U32_ZERO, fridges = FPS_U32_ZERO;
+    bool disabled_preserved = false;
+    for (size_t index = INDEX_FIRST; index < ecs.sparse_sets[types.interactable_type].dense_count; index += INDEX_STEP) {
+        const FpsInteractableComponent *component = (const FpsInteractableComponent *)ecs_world_get(&ecs, ecs.sparse_sets[types.interactable_type].dense_entities[index], types.interactable_type);
+        if (component == NULL || component->role == FPS_INTERACTABLE_ROLE_DOOR) { continue; }
+        if (component->role == FPS_INTERACTABLE_ROLE_GURNEY) { gurneys += FPS_U32_ONE; }
+        if (component->role == FPS_INTERACTABLE_ROLE_FRIDGE) { fridges += FPS_U32_ONE; }
+        if (component->persistent_id == TEST_JSON_PARITY_DISABLED_PID && !component->is_enabled) { disabled_preserved = true; }
+    }
+    TEST_CHECK_U32_EQ(context, gurneys, TEST_JSON_PARITY_EXPECTED_GURNEYS);
+    TEST_CHECK_U32_EQ(context, fridges, TEST_JSON_PARITY_EXPECTED_FRIDGES);
+    TEST_CHECK_TRUE(context, disabled_preserved);
+    ecs_world_cleanup(&ecs);
+    engine_result_ignore(allocator_free(context->allocator, bytes, byte_count));
+    engine_result_ignore(vfs_context_destroy(&vfs));
+}
+
 void test_fps_scene_json_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         { TEST_FPS_SCENE_JSON_CASE_LOAD, test_json_load_and_editor_roundtrip },
         { TEST_FPS_SCENE_JSON_CASE_ERRORS, test_json_errors },
         { TEST_FPS_SCENE_JSON_CASE_TARGET, test_json_target_and_duplicate_ids },
-        { TEST_FPS_SCENE_JSON_CASE_NESTED, test_json_nested_transform_and_fields }
+        { TEST_FPS_SCENE_JSON_CASE_NESTED, test_json_nested_transform_and_fields },
+        { TEST_FPS_SCENE_JSON_CASE_PARITY_FIXTURE, test_json_editor_native_parity_fixture }
     };
     TestSuiteDesc suite = { TEST_FPS_SCENE_JSON_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST]) };
     engine_result_ignore(test_runner_register_suite(runner, &suite));
