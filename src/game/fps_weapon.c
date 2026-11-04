@@ -150,16 +150,14 @@ EngineResult fps_weapon_cancel_attacks(
 EngineResult fps_weapon_update_events(
     FpsWeaponInventory *inventory,
     float delta_time,
-    uint32_t *out_audio_event,
-    bool *out_spawn_dropped_mag)
+    FpsReloadEventBatch *out_events)
 {
     if (inventory == NULL || inventory->active_slot >= FPS_WEAPON_COUNT ||
-        out_audio_event == NULL || out_spawn_dropped_mag == NULL ||
-        !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
+        out_events == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    *out_audio_event = FPS_AUDIO_EVENT_NONE;
-    *out_spawn_dropped_mag = false;
+    FpsReloadEventBatch batch = {0};
+    *out_events = batch;
     if (inventory->vm_anim.state != FPS_VM_ANIM_STATE_RELOAD) {
         EngineResult animation_status = fps_viewmodel_anim_update(&inventory->vm_anim, delta_time);
         if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
@@ -174,22 +172,16 @@ EngineResult fps_weapon_update_events(
             slot->fire_timer = math_max_f32(FPS_F32_ZERO, slot->fire_timer - delta_time);
         }
         if (slot->reload.is_reloading) {
-            uint32_t reload_audio = FPS_AUDIO_EVENT_NONE;
-            bool spawn_dropped_mag = false;
             uint32_t max_mag = inventory->settings.weapons[idx].magazine_capacity;
+            FpsReloadEventBatch slot_events = {0};
             EngineResult status = fps_reload_state_step(&slot->reload, delta_time,
-                &slot->current_mag, &slot->reserve_ammo, max_mag, &reload_audio, &spawn_dropped_mag);
+                &slot->current_mag, &slot->reserve_ammo, max_mag, &slot_events);
             if (status != ENGINE_RESULT_OK) { return status; }
             slot->is_reloading = slot->reload.is_reloading;
             if (idx == inventory->active_slot) {
                 inventory->vm_anim.anim_time = slot->reload.elapsed;
                 if (!slot->is_reloading) { engine_result_ignore(fps_viewmodel_anim_cancel(&inventory->vm_anim)); }
-                if (reload_audio != FPS_AUDIO_EVENT_NONE) {
-                    *out_audio_event = reload_audio;
-                }
-                if (spawn_dropped_mag) {
-                    *out_spawn_dropped_mag = true;
-                }
+                *out_events = slot_events;
             }
         }
     }
@@ -200,9 +192,8 @@ EngineResult fps_weapon_update(
     FpsWeaponInventory *inventory,
     float delta_time)
 {
-    uint32_t dummy_audio = FPS_AUDIO_EVENT_NONE;
-    bool dummy_mag = false;
-    return fps_weapon_update_events(inventory, delta_time, &dummy_audio, &dummy_mag);
+    FpsReloadEventBatch dummy_events = {0};
+    return fps_weapon_update_events(inventory, delta_time, &dummy_events);
 }
 
 EngineResult fps_weapon_get_model_asset_path(

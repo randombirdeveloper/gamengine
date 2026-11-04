@@ -154,15 +154,20 @@ static void test_fps_weapon_update_events_case(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_weapon_reload(&inv, &audio));
     TEST_CHECK_U32_EQ(ctx, audio, FPS_AUDIO_EVENT_RELOAD);
 
-    uint32_t update_audio = FPS_AUDIO_EVENT_NONE;
-    bool spawn_mag = false;
-    TEST_CHECK_OK(ctx, fps_weapon_update_events(&inv, TEST_FPS_RELOAD_BEFORE_SEAT, &update_audio, &spawn_mag));
-    TEST_CHECK_TRUE(ctx, spawn_mag);
-    TEST_CHECK_U32_EQ(ctx, update_audio, FPS_AUDIO_EVENT_RELOAD);
+    FpsReloadEventBatch batch = {0};
+    TEST_CHECK_OK(ctx, fps_weapon_update_events(&inv, TEST_FPS_RELOAD_BEFORE_SEAT, &batch));
+    TEST_CHECK_TRUE(ctx, batch.count > U32_ZERO);
+    bool found_drop = false;
+    bool found_audio = false;
+    for (uint32_t i = U32_ZERO; i < batch.count; i += U32_ONE) {
+        if (batch.events[i].spawn_dropped_mag) { found_drop = true; }
+        if (batch.events[i].audio_event == FPS_AUDIO_EVENT_RELOAD) { found_audio = true; }
+    }
+    TEST_CHECK_TRUE(ctx, found_drop);
+    TEST_CHECK_TRUE(ctx, found_audio);
 
-    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(NULL, 0.1f, &update_audio, &spawn_mag), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(&inv, 0.1f, NULL, &spawn_mag), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(&inv, 0.1f, &update_audio, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(NULL, 0.1f, &batch), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_weapon_update_events(&inv, 0.1f, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 static void test_fps_weapon_invalid_case(TestCaseContext *ctx)

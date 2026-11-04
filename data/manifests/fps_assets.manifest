@@ -242,3 +242,27 @@ uri = "@assets://textures/fps_decal_flesh.tex"
 [asset.fps_decal_flesh_norm]
 type = "texture"
 uri = "@assets://textures/fps_decal_flesh_norm.tex"
+
+[asset.fps_ak47_mag]
+type = "mesh_3d"
+uri = "@assets://models/fps_ak47_mag.mesh3d"
+
+[asset.fps_ak47_mag_albedo]
+type = "texture"
+uri = "@assets://models/fps_ak47_mag.tex"
+
+[asset.fps_p90_mag]
+type = "mesh_3d"
+uri = "@assets://models/fps_p90_mag.mesh3d"
+
+[asset.fps_p90_mag_albedo]
+type = "texture"
+uri = "@assets://models/fps_p90_mag.tex"
+
+[asset.fps_glock_mag]
+type = "mesh_3d"
+uri = "@assets://models/fps_glock_mag.mesh3d"
+
+[asset.fps_glock_mag_albedo]
+type = "texture"
+uri = "@assets://models/fps_glock_mag.tex"

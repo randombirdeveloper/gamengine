@@ -74,30 +74,36 @@ EngineResult fps_magazine_pool_update(
         mag->velocity.x *= pool->tuning.drag;
         mag->velocity.z *= pool->tuning.drag;
 
-        mag->position.x += mag->velocity.x * delta_time;
-        mag->position.y += mag->velocity.y * delta_time;
-        mag->position.z += mag->velocity.z * delta_time;
-
-        float floor_y = pool->tuning.floor_y;
-        if (hospital != NULL) {
-            Vec3 ray_origin = vec3_create(
-                mag->position.x, mag->position.y + pool->tuning.ray_origin_offset_y,
-                mag->position.z);
-            Vec3 ray_dir = vec3_create(MATH_ZERO_F32, MATH_NEGATIVE_ONE_F32, MATH_ZERO_F32);
-            Ray3 ray = ray3_create(ray_origin, ray_dir);
+        Vec3 step = vec3_scale(mag->velocity, delta_time);
+        float dist = vec3_length(step);
+        if (dist > MATH_EPSILON_F32 && hospital != NULL) {
+            Vec3 dir = vec3_scale(step, FPS_F32_ONE / dist);
+            Ray3 ray = ray3_create(mag->position, dir);
             FpsSurfaceHit hit = {0};
-            EngineResult query_status = fps_surface_query_ray(
-                hospital, ray, pool->tuning.ray_max_distance, &hit);
-            if (query_status == ENGINE_RESULT_OK && hit.hit) {
-                floor_y = hit.position.y;
+            EngineResult query_status = fps_surface_query_ray(hospital, ray, dist, &hit);
+            if (query_status == ENGINE_RESULT_OK && hit.hit && hit.distance <= dist) {
+                mag->position = hit.position;
+                float vn = vec3_dot(mag->velocity, hit.normal);
+                if (vn < FPS_F32_ZERO) {
+                    mag->velocity = vec3_sub(mag->velocity, vec3_scale(hit.normal, (FPS_F32_ONE + pool->tuning.bounce) * vn));
+                }
+                if (hit.normal.y > FPS_F32_HALF && fabsf(mag->velocity.y) < pool->tuning.bounce) {
+                    mag->velocity.y = FPS_F32_ZERO;
+                }
+            } else {
+                mag->position = vec3_add(mag->position, step);
             }
+        } else {
+            mag->position = vec3_add(mag->position, step);
         }
 
-        if (mag->position.y <= floor_y) {
-            mag->position.y = floor_y;
-            mag->velocity.y = -mag->velocity.y * pool->tuning.bounce;
-            if (fabsf(mag->velocity.y) < pool->tuning.bounce) {
-                mag->velocity.y = MATH_ZERO_F32;
+        if (mag->position.y <= pool->tuning.floor_y) {
+            mag->position.y = pool->tuning.floor_y;
+            if (mag->velocity.y < FPS_F32_ZERO) {
+                mag->velocity.y = -mag->velocity.y * pool->tuning.bounce;
+                if (fabsf(mag->velocity.y) < pool->tuning.bounce) {
+                    mag->velocity.y = FPS_F32_ZERO;
+                }
             }
         }
     }

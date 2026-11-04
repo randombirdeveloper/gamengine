@@ -123,21 +123,26 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
         if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
     }
     if (status == ENGINE_RESULT_OK && !hand_busy && input->fire) { status = step_fire(game, feedback); }
-    uint32_t reload_audio = FPS_AUDIO_EVENT_NONE;
-    bool spawn_dropped_mag = false;
+    FpsReloadEventBatch reload_events = {0};
     if (status == ENGINE_RESULT_OK) {
-        status = fps_weapon_update_events(&game->weapons, delta_time, &reload_audio, &spawn_dropped_mag);
+        status = fps_weapon_update_events(&game->weapons, delta_time, &reload_events);
     }
-    if (status == ENGINE_RESULT_OK && reload_audio != FPS_AUDIO_EVENT_NONE) {
-        status = fps_feedback_emit_audio(feedback, reload_audio, game->player.position);
-    }
-    if (status == ENGINE_RESULT_OK && spawn_dropped_mag) {
-        FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight};
-        FpsWeaponPose pose = {0};
-        EngineResult pose_status = fps_weapon_pose_resolve(&pose_req, &pose);
-        if (pose_status == ENGINE_RESULT_OK) {
-            Vec3 eject_vel = vec3_create(FPS_F32_ZERO, -FPS_MAGAZINE_EJECT_SPEED, FPS_F32_ZERO);
-            status = fps_feedback_emit_mag_drop(feedback, game->weapons.active_slot, pose.magwell, eject_vel);
+    if (status == ENGINE_RESULT_OK) {
+        for (uint32_t e = U32_ZERO; status == ENGINE_RESULT_OK && e < reload_events.count; e += U32_ONE) {
+            const FpsReloadEvent *ev = &reload_events.events[e];
+            if (ev->audio_event != FPS_AUDIO_EVENT_NONE) {
+                status = fps_feedback_emit_audio(feedback, ev->audio_event, game->player.position);
+            }
+            if (status == ENGINE_RESULT_OK && ev->spawn_dropped_mag) {
+                FpsWeaponPoseRequest pose_req = {&game->player, &game->weapons, game->elapsed_seconds, game->interaction.hand.weapon_lower_weight};
+                FpsWeaponPose pose = {0};
+                EngineResult pose_status = fps_weapon_pose_resolve(&pose_req, &pose);
+                if (pose_status == ENGINE_RESULT_OK) {
+                    Vec3 eject_dir = vec3_create(FPS_F32_ZERO, -FPS_MAGAZINE_EJECT_SPEED, FPS_F32_ZERO);
+                    if (game->player.velocity_y < FPS_F32_ZERO) { eject_dir.y += game->player.velocity_y; }
+                    status = fps_feedback_emit_mag_drop(feedback, game->weapons.active_slot, pose.magwell, eject_dir);
+                }
+            }
         }
     }
     if (status == ENGINE_RESULT_OK && !hand_busy) { status = step_melee(game, delta_time, feedback); }

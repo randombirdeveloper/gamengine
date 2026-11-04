@@ -35,6 +35,24 @@
       "normalize": true
     },
     {
+      "source": "fps_ak47_mag.obj",
+      "output": "fps_ak47_mag.mesh3d",
+      "palette": { "default": [210, 210, 210] },
+      "normalize": true
+    },
+    {
+      "source": "fps_p90_mag.obj",
+      "output": "fps_p90_mag.mesh3d",
+      "palette": { "default": [210, 210, 210] },
+      "normalize": true
+    },
+    {
+      "source": "fps_glock_mag.obj",
+      "output": "fps_glock_mag.mesh3d",
+      "palette": { "default": [210, 210, 210] },
+      "normalize": true
+    },
+    {
       "source": "fps_knife.obj",
       "output": "fps_knife.mesh3d",
       "palette": { "default": [210, 210, 210] },

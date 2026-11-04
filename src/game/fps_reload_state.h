@@ -8,10 +8,28 @@
 #include "game/fps_reload_state_defs.h"
 #include "game/fps_reload_timeline.h"
 
+typedef struct FpsReloadEvent {
+    uint32_t stage;
+    uint32_t marker_id;
+    uint32_t audio_event;
+    bool spawn_dropped_mag;
+    bool has_magazine;
+    bool mag_in_hand;
+} FpsReloadEvent;
+
+typedef struct FpsReloadEventBatch {
+    FpsReloadEvent events[FPS_RELOAD_EVENT_BATCH_CAPACITY];
+    uint32_t count;
+    uint32_t reload_instance;
+    uint32_t weapon_type;
+    uint32_t reload_type;
+} FpsReloadEventBatch;
+
 typedef struct FpsReloadState {
     uint32_t stage;
     uint32_t reload_type;
     uint32_t weapon_type;
+    uint32_t reload_instance;
     float timer;
     float stage_duration;
     float elapsed;
@@ -45,7 +63,6 @@ ENGINE_NODISCARD EngineResult fps_reload_state_step(
     uint32_t *inout_current_mag,
     uint32_t *inout_reserve_ammo,
     uint32_t mag_capacity,
-    uint32_t *out_audio_event,
-    bool *out_spawn_dropped_mag);
+    FpsReloadEventBatch *out_events);
 
 #endif

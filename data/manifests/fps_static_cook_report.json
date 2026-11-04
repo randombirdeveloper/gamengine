@@ -16,10 +16,10 @@
   },
   {
     "source": "fps_ak47.obj",
-    "source_sha256": "0121e1fc230285a27a45b40ea9cf18dd0e393f7d348ffbacd80e7f9819b7f7b8",
+    "source_sha256": "b557ebaad6bbe8f0a4b0edc948693dccc2e9135659348c2ea97f43e72728dcb0",
     "file": "fps_ak47.mesh3d",
-    "sha256": "48183a254d23fe91241bd0807ca900a5409ee297c0d6b674a2eaa1680f409c8e",
-    "vertices": 14898,
+    "sha256": "97c94b49d80c9631e9be747f382c0c7dcfc7eed78e250dbec9e70bf918c33737",
+    "vertices": 13590,
     "materials": [
       "default"
     ],
@@ -28,10 +28,10 @@
   },
   {
     "source": "fps_p90.obj",
-    "source_sha256": "7a424c726795561a590080b831ee979bd348bdb399c5fd0333dc755317c9f663",
+    "source_sha256": "f34cf15194c07412ae27287c66865a8371fb7864beb170fe1fe1a13c253cf635",
     "file": "fps_p90.mesh3d",
-    "sha256": "85c88038dc9b0d54b4ad7dc63218a5e06eab46aa051e74444f5d5de2f73f02f1",
-    "vertices": 38055,
+    "sha256": "517fb7dc8dbc4264d7a0029fb81032d60b5da1f71c6c0084a4759d631897bd99",
+    "vertices": 35199,
     "materials": [
       "default"
     ],
@@ -40,10 +40,46 @@
   },
   {
     "source": "fps_glock.obj",
-    "source_sha256": "6a3aaa1ae9513c7784699151f2a05a653f02bef9752ab4cd64b0af5c069f5d69",
+    "source_sha256": "8a60d905b4b2b9221f5c9cef51efe611d00cc77a7620ee692dc6484df05b3214",
     "file": "fps_glock.mesh3d",
-    "sha256": "45ca07cbea2c210cf843a05d0e72b099a26e2923fb0b2e167a45460fd72afb77",
-    "vertices": 17457,
+    "sha256": "0b72b9d47cded2f2ea34484f4e46eb2bcf775f742fe771e1dd9d295871479f9d",
+    "vertices": 13827,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_ak47_mag.obj",
+    "source_sha256": "17c27bcc1702ba452e3713963f6102abc2a24390978e1c4ca615f11982a2b003",
+    "file": "fps_ak47_mag.mesh3d",
+    "sha256": "355aaf08e04104f3f36af9d74fc356cc48de36061f9ea0790081aed34edae3f3",
+    "vertices": 1308,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_p90_mag.obj",
+    "source_sha256": "ba2cc2dbe864be76711be15090f540ba64e12dfd7b8f6237229a71c2e677ff37",
+    "file": "fps_p90_mag.mesh3d",
+    "sha256": "94bb1bed5f51204151fe1ea958dbad9677d8552f7a8a538a2526e9711e6fa9ca",
+    "vertices": 2856,
+    "materials": [
+      "default"
+    ],
+    "generated_normals": true,
+    "generated_uv": true
+  },
+  {
+    "source": "fps_glock_mag.obj",
+    "source_sha256": "559ed6fbf1c01dc567afafc3cd714a12d9b9b37243181ec97b4439529fe0bd83",
+    "file": "fps_glock_mag.mesh3d",
+    "sha256": "ea332825ea90c83700be4e0ecaa1c1dd58b8f03e3efd62749ff0090f1fbeb157",
+    "vertices": 3630,
     "materials": [
       "default"
     ],
