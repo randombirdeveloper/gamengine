@@ -7,6 +7,7 @@
 #include "game/fps_hud_layout.h"
 #include "game/fps_hud_model.h"
 #include "game/fps_render_snapshot.h"
+#include "game/fps_ui_feedback.h"
 #include "game/fps_ui_menu.h"
 #include "game/fps_ui_renderer_defs.h"
 #include "game/fps_ui_theme.h"
@@ -52,6 +53,7 @@ typedef struct FpsUiRenderer {
     FpsUiTheme theme;
     FpsHudLayout layout;
     FpsUiMenu menu;
+    FpsUiFeedbackState feedback;
     bool is_initialized;
 } FpsUiRenderer;
 

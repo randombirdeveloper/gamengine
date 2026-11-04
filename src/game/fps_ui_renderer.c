@@ -6,11 +6,11 @@
 #include "math/scalar_ops.h"
 
 static EngineResult add_panel(
-    FpsUiRenderer *r, float x, float y, float w, float h, Vec4 color, uint32_t *out_idx)
+    FpsUiRenderer *r, float x, float y, float w, float h, Vec4 col, uint32_t *out_idx)
 {
     UiTransform tf = { .rect = (UiRect){ x, y, w, h } };
     uint32_t idx = UI_WIDGET_INVALID_INDEX;
-    EngineResult res = ui_widget_tree_create_panel(&r->tree, UI_WIDGET_INVALID_INDEX, &tf, color, &idx);
+    EngineResult res = ui_widget_tree_create_panel(&r->tree, UI_WIDGET_INVALID_INDEX, &tf, col, &idx);
     if (engine_result_is_ok(res)) {
         r->tree.widgets[idx].texture = r->white_texture;
         if (out_idx != NULL) *out_idx = idx;
@@ -20,8 +20,12 @@ static EngineResult add_panel(
 
 static EngineResult add_text(
     FpsUiRenderer *r, float x, float y, StringView text, const AssetFontAtlas *font,
-    RhiTextureHandle font_tex, Vec4 color, UiTextAlign align, uint32_t *out_idx)
+    RhiTextureHandle font_tex, Vec4 color, UiTextAlign align, bool shadow, uint32_t *out_idx)
 {
+    if (shadow) {
+        UiTransform stf = { .rect = (UiRect){ x + FPS_UI_FEEDBACK_SHADOW_OFFSET, y + FPS_UI_FEEDBACK_SHADOW_OFFSET, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO } };
+        engine_result_ignore(ui_widget_tree_create_text_direct(&r->tree, UI_WIDGET_INVALID_INDEX, &stf, text, font, font_tex, FPS_UI_FEEDBACK_COLOR_SHADOW, align, NULL));
+    }
     UiTransform tf = { .rect = (UiRect){ x, y, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO } };
     return ui_widget_tree_create_text_direct(&r->tree, UI_WIDGET_INVALID_INDEX, &tf, text, font, font_tex, color, align, out_idx);
 }
@@ -43,11 +47,12 @@ static void build_crosshair(FpsUiRenderer *r, const FpsRenderSnapshot *s, const 
     engine_result_ignore(add_panel(r, cx - gap - hl, cy - hth, hl, th, FPS_UI_COLOR_CROSSHAIR, NULL));
     engine_result_ignore(add_panel(r, cx + gap, cy - hth, hl, th, FPS_UI_COLOR_CROSSHAIR, NULL));
     if (m->crosshair_hit_marker) {
+        Vec4 hm_col = r->feedback.is_kill_active ? FPS_UI_FEEDBACK_COLOR_KILL : FPS_UI_COLOR_HIT_MARKER;
         float ml = FPS_UI_HIT_MARKER_LEN, mo = FPS_UI_HIT_MARKER_OFFSET;
-        engine_result_ignore(add_panel(r, cx - mo - ml, cy - mo - ml, ml, th, FPS_UI_COLOR_HIT_MARKER, NULL));
-        engine_result_ignore(add_panel(r, cx + mo, cy - mo - ml, ml, th, FPS_UI_COLOR_HIT_MARKER, NULL));
-        engine_result_ignore(add_panel(r, cx - mo - ml, cy + mo, ml, th, FPS_UI_COLOR_HIT_MARKER, NULL));
-        engine_result_ignore(add_panel(r, cx + mo, cy + mo, ml, th, FPS_UI_COLOR_HIT_MARKER, NULL));
+        engine_result_ignore(add_panel(r, cx - mo - ml, cy - mo - ml, ml, th, hm_col, NULL));
+        engine_result_ignore(add_panel(r, cx + mo, cy - mo - ml, ml, th, hm_col, NULL));
+        engine_result_ignore(add_panel(r, cx - mo - ml, cy + mo, ml, th, hm_col, NULL));
+        engine_result_ignore(add_panel(r, cx + mo, cy + mo, ml, th, hm_col, NULL));
     }
 }
 
@@ -66,12 +71,12 @@ static void build_player_hud(FpsUiRenderer *r, const FpsPlayer *p)
     const AssetFontAtlas *font = NULL;
     RhiTextureHandle ftex = RHI_TEXTURE_HANDLE_INVALID;
     resolve_font_pair(r, &font, &ftex);
-    if (font != NULL) engine_result_ignore(add_text(r, r->layout.health_num_rect.x, r->layout.health_num_rect.y, string_view_from_cstr(hp_str), font, ftex, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, NULL));
+    if (font != NULL) engine_result_ignore(add_text(r, r->layout.health_num_rect.x, r->layout.health_num_rect.y, string_view_from_cstr(hp_str), font, ftex, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, true, NULL));
     const char *st = p->stance == FPS_STANCE_CROUCH ? FPS_UI_STANCE_CROUCH : (p->stance == FPS_STANCE_PRONE ? FPS_UI_STANCE_PRONE : FPS_UI_STANCE_STAND);
-    if (r->font_regular != NULL) engine_result_ignore(add_text(r, r->layout.stance_rect.x, r->layout.stance_rect.y, string_view_from_cstr(st), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, NULL));
+    if (r->font_regular != NULL) engine_result_ignore(add_text(r, r->layout.stance_rect.x, r->layout.stance_rect.y, string_view_from_cstr(st), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, false, NULL));
     char noise_str[FPS_UI_TEXT_BUF_SIZE] = {0};
     snprintf(noise_str, sizeof(noise_str), FPS_UI_FMT_NOISE, (uint32_t)p->noise_radius);
-    if (r->font_regular != NULL) engine_result_ignore(add_text(r, r->layout.noise_bar_rect.x, r->layout.noise_bar_rect.y, string_view_from_cstr(noise_str), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_NOISE, UI_TEXT_ALIGN_LEFT, NULL));
+    if (r->font_regular != NULL) engine_result_ignore(add_text(r, r->layout.noise_bar_rect.x, r->layout.noise_bar_rect.y, string_view_from_cstr(noise_str), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_NOISE, UI_TEXT_ALIGN_LEFT, false, NULL));
 }
 
 static const char *resolve_weapon_name(uint32_t slot)
@@ -94,15 +99,15 @@ static void build_weapon_hud(FpsUiRenderer *r, const FpsWeaponInventory *w)
     if (font == NULL) return;
     const UiRect *wr = &r->layout.weapon_rect;
     engine_result_ignore(add_panel(r, wr->x, wr->y, wr->width, wr->height, FPS_UI_COLOR_PANEL_BG, NULL));
-    engine_result_ignore(add_text(r, r->layout.weapon_name_rect.x, r->layout.weapon_name_rect.y, string_view_from_cstr(resolve_weapon_name(w->active_slot)), font, ftex, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, NULL));
+    engine_result_ignore(add_text(r, r->layout.weapon_name_rect.x, r->layout.weapon_name_rect.y, string_view_from_cstr(resolve_weapon_name(w->active_slot)), font, ftex, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, true, NULL));
 
     const FpsWeaponSlot *cur = &w->slots[w->active_slot];
     if (w->active_slot == FPS_WEAPON_KNIFE) {
-        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(FPS_UI_TEXT_MELEE), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, NULL));
+        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(FPS_UI_TEXT_MELEE), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, false, NULL));
     } else if (!cur->reload.has_magazine) {
-        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(FPS_UI_TEXT_MAG_ABSENT), font, ftex, FPS_UI_COLOR_MAG_ABSENT, UI_TEXT_ALIGN_LEFT, NULL));
+        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(FPS_UI_TEXT_MAG_ABSENT), font, ftex, FPS_UI_COLOR_MAG_ABSENT, UI_TEXT_ALIGN_LEFT, true, NULL));
     } else if (cur->is_reloading) {
-        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(FPS_UI_TEXT_RELOADING), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, NULL));
+        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(FPS_UI_TEXT_RELOADING), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, false, NULL));
         float dur = cur->reload.stage_duration > FPS_UI_F32_ZERO ? cur->reload.stage_duration : FPS_UI_F32_ONE;
         float prog = math_clamp_f32(cur->reload.timer / dur, FPS_UI_F32_ZERO, FPS_UI_F32_ONE);
         float bw = wr->width - (FPS_UI_RELOAD_BAR_PAD * FPS_UI_F32_TWO), by = wr->y + wr->height - FPS_UI_RELOAD_BAR_H - FPS_UI_F32_TWO;
@@ -111,7 +116,8 @@ static void build_weapon_hud(FpsUiRenderer *r, const FpsWeaponInventory *w)
     } else {
         char ammo_str[FPS_UI_TEXT_BUF_SIZE] = {0};
         snprintf(ammo_str, sizeof(ammo_str), FPS_UI_FMT_AMMO, cur->current_mag, cur->reserve_ammo);
-        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(ammo_str), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, NULL));
+        Vec4 ac = fps_ui_feedback_is_low_ammo(cur, &w->settings, w->active_slot) ? FPS_UI_FEEDBACK_COLOR_LOW_AMMO : FPS_UI_COLOR_TEXT_DIM;
+        engine_result_ignore(add_text(r, r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, string_view_from_cstr(ammo_str), font, ftex, ac, UI_TEXT_ALIGN_LEFT, true, NULL));
     }
 }
 
@@ -125,11 +131,11 @@ static void build_tooltip_hud(FpsUiRenderer *r, const FpsInteractionTooltip *t)
     if (t->key_label[FPS_UI_U32_ZERO] != FPS_UI_CHAR_NULL) {
         const UiRect *kr = &r->layout.tooltip_keycap_rect;
         engine_result_ignore(add_panel(r, kr->x, kr->y, kr->width, kr->height, FPS_UI_COLOR_HEALTH_BG, NULL));
-        engine_result_ignore(add_text(r, kr->x + (kr->width * FPS_UI_F32_HALF), kr->y, string_view_from_cstr(t->key_label), r->font_regular, r->font_texture_regular, key_col, UI_TEXT_ALIGN_CENTER, NULL));
+        engine_result_ignore(add_text(r, kr->x + (kr->width * FPS_UI_F32_HALF), kr->y, string_view_from_cstr(t->key_label), r->font_regular, r->font_texture_regular, key_col, UI_TEXT_ALIGN_CENTER, false, NULL));
     }
     if (t->action_label[FPS_UI_U32_ZERO] != FPS_UI_CHAR_NULL) {
         const UiRect *ar = &r->layout.tooltip_action_rect;
-        engine_result_ignore(add_text(r, ar->x, ar->y, string_view_from_cstr(t->action_label), r->font_regular, r->font_texture_regular, act_col, UI_TEXT_ALIGN_LEFT, NULL));
+        engine_result_ignore(add_text(r, ar->x, ar->y, string_view_from_cstr(t->action_label), r->font_regular, r->font_texture_regular, act_col, UI_TEXT_ALIGN_LEFT, false, NULL));
     }
 }
 
@@ -166,6 +172,7 @@ ENGINE_NODISCARD EngineResult fps_ui_renderer_init(
     engine_result_ignore(fps_ui_theme_default(&r->theme));
     engine_result_ignore(fps_hud_layout_compute(&r->theme, r->canvas_width, r->canvas_height, &r->layout));
     engine_result_ignore(fps_ui_menu_init(&r->menu));
+    engine_result_ignore(fps_ui_feedback_init(&r->feedback));
 
     EngineResult res = ui_widget_tree_init(&r->tree, allocator, desc->i18n);
     if (engine_result_is_error(res)) return res;
@@ -175,10 +182,7 @@ ENGINE_NODISCARD EngineResult fps_ui_renderer_init(
         .default_texture = desc->white_texture, .max_quads = FPS_UI_MAX_BATCH_QUADS
     };
     res = ui_canvas_pass_init(&r->canvas_pass, allocator, device, &pdesc);
-    if (engine_result_is_error(res)) {
-        engine_result_ignore(ui_widget_tree_cleanup(&r->tree));
-        return res;
-    }
+    if (engine_result_is_error(res)) { engine_result_ignore(ui_widget_tree_cleanup(&r->tree)); return res; }
     res = render_queue_init(&r->queue, allocator, FPS_UI_QUEUE_CAP);
     if (engine_result_is_error(res)) {
         engine_result_ignore(ui_canvas_pass_cleanup(&r->canvas_pass));
@@ -223,6 +227,14 @@ ENGINE_NODISCARD EngineResult fps_ui_renderer_prepare(
     engine_result_ignore(ui_widget_tree_cleanup(&r->tree));
     EngineResult res = ui_widget_tree_init(&r->tree, r->allocator, r->i18n);
     if (engine_result_is_error(res)) return res;
+
+    engine_result_ignore(fps_ui_feedback_update(&r->feedback, snapshot, FPS_UI_FEEDBACK_F32_ZERO, snapshot->is_paused));
+    float flash_a = FPS_UI_F32_ZERO;
+    if (fps_ui_feedback_get_damage_flash_alpha(&r->feedback, &flash_a) == ENGINE_RESULT_OK && flash_a > FPS_UI_F32_ZERO) {
+        Vec4 flash_col = FPS_UI_FEEDBACK_COLOR_DAMAGE_VIGNETTE;
+        flash_col.w *= flash_a;
+        engine_result_ignore(add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL));
+    }
 
     build_crosshair(r, snapshot, hud_model);
     build_player_hud(r, &snapshot->player);

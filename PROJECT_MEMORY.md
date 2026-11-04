@@ -32,7 +32,8 @@
 - U27: Localized font cooking and reusable text layouts (cook_fps_fonts.py, noto_sans_regular.fnt and noto_sans_bold.fnt with 114 codepoints including full Turkish character set and OFL license, loader_font_atlas NaN/UV/codepoint uniqueness validation, ui_text_shaper word-boundary wrapping, long token breaking, UTF-8 safety, caller-owned quad buffer support via ui_text_shaper_shape_into_buffer, and generational ui_font_cache with O(1) ASCII/Turkish fast table) pass. 356 suites, 932 cases, 609757 assertions.
 - U28: Native FPS HUD rendering with GPU font and panel batches (fps_ui_renderer, ui_render_pass, ui_widget_tree, ui_batch vert/frag shaders, mesh_pipeline_create_ui, dynamic crosshair/hit-marker/health-armor bars/weapon card/tooltip/enemy bars/victory-gameover banners, batch texture splitting and coalescing, 16k quad safety limits, eliminating 540p CPU bitmap clear/draw/upload in GPU frame loop) pass. 357 suites, 939 cases, 610116 assertions.
 - U29: Responsive FPS HUD typography, safe areas, and layout tokens (fps_hud_layout, fps_ui_theme, fps_ui.cfg, 640x360 compact/720p/1080p/1440p profiles, fixed ammo columns for mag/reserve, true noise semantics, knife melee status, and verified non-overlapping cards across all target resolutions) pass. 359 suites, 952 cases, 610317 assertions.
-- U30: Enemy health prompts, reload presentation, and FPS menu screens (fps_ui_menu, fps_hud_model, fps_ui_renderer; enemy bar trail_width and vertical overlap stacking; reload progress bar and magazine-absence warning; unavailable/locked tooltip styling; GPU font/layout Pause, Help, Game Over, and Victory menu screens; keyboard and mouse navigation/clicks; persisted preferences to @user://ui_preferences.cfg) pass. 360 suites, 962 cases, 610397 assertions.
+- U30: Enemy health prompts, reload presentation, and FPS menu screens (fps_ui_menu, fps_hud_model, fps_ui_renderer; enemy bar trail_width and vertical overlap stacking; reload progress bar and magazine-absence warning; unavailable/locked tooltip styling; GPU font/layout Pause, Help, Game Over, and Victory menu screens; keyboard and mouse navigation/clicks; persisted preferences to @user://ui_preferences.cfg) pass.
+- U31: FPS feedback transitions, drop shadows, and accessibility (fps_ui_feedback, fps_ui_renderer; smooth tooltip fade in/out, hit/kill marker transitions, damage vignette flash, weapon slot switch fade, drop shadow text contrast, low ammo warning helper, reduced motion support, independent UI clock) pass. 360 suites, 962 cases, 610397 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -66,7 +67,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 360 suites, 962 cases, 610,397 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 361 suites, 968 cases, 610,464 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

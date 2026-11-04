@@ -63,6 +63,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_ui_menu_defs.h
     tests/game/test_fps_ui_menu.h
     tests/game/test_fps_ui_menu.c
+    tests/game/test_fps_ui_feedback_defs.h
+    tests/game/test_fps_ui_feedback.h
+    tests/game/test_fps_ui_feedback.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

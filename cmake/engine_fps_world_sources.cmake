@@ -60,4 +60,7 @@ target_sources(engine_game PRIVATE
     src/game/fps_ui_menu_defs.h
     src/game/fps_ui_menu.h
     src/game/fps_ui_menu.c
+    src/game/fps_ui_feedback_defs.h
+    src/game/fps_ui_feedback.h
+    src/game/fps_ui_feedback.c
 )
