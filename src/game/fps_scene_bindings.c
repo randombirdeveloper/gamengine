@@ -257,24 +257,16 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             uint32_t mkind = (ic->role == FPS_INTERACTABLE_ROLE_GURNEY) ? FPS_HOSPITAL_PROP_GURNEY :
                 ((ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) ? FPS_HOSPITAL_PROP_FRIDGE : FPS_HOSPITAL_PROP_VENDING);
             FpsHospitalPropInstance *inst = &hospital->prop_instances[hospital->prop_instance_count++];
-            if (ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) {
-                engine_result_ignore(fps_hospital_prop_init_fridge(inst, room_idx, tf->position, yaw_deg));
-            }
+            if (ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) { engine_result_ignore(fps_hospital_prop_init_fridge(inst, room_idx, tf->position, yaw_deg)); }
             inst->entity_id = id.index;
             inst->generation = id.generation > FPS_U32_ZERO ? id.generation : FPS_U32_ONE;
             inst->is_despawned = !ic->is_enabled;
-            inst->is_open = false;
-            inst->is_occupied = false;
-            inst->room_index = room_idx;
-            inst->model_kind = mkind;
-            inst->role_id = ic->role;
-            inst->profile_id = ic->profile_id;
-            inst->asset_id = ic->asset_id;
-            inst->socket_id = ic->primary_socket_id;
-            inst->position = tf->position;
-            inst->yaw_degrees = yaw_deg;
-            inst->scale = tf->scale;
-            inst->dimensions = ic->local_bounds_size;
+            inst->is_open = false; inst->is_occupied = false; inst->occupant_generation = FPS_U32_ZERO;
+            inst->room_index = room_idx; inst->model_kind = mkind; inst->role_id = ic->role;
+            inst->profile_id = ic->profile_id; inst->asset_id = ic->asset_id; inst->socket_id = ic->primary_socket_id;
+            inst->position = tf->position; inst->yaw_degrees = yaw_deg; inst->scale = tf->scale; inst->dimensions = ic->local_bounds_size;
+            const FpsGurneyComponent *gc = (const FpsGurneyComponent *)ecs_world_get(ecs, id, types->gurney_type);
+            if (gc != NULL) { inst->is_occupied = gc->is_occupied; inst->occupant_generation = gc->occupant_generation; }
             const FpsHingeComponent *hc = (const FpsHingeComponent *)ecs_world_get(ecs, id, types->hinge_type);
             if (hc != NULL) {
                 if (vec3_length_sq(hc->hinge_offset) > MATH_EPSILON_F32) { inst->hinge_offset = hc->hinge_offset; }
@@ -287,8 +279,7 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
                 inst->current_angle_deg = (fabsf(hc->current_angle_deg) > MATH_EPSILON_F32 || !hc->is_open) ?
                     hc->current_angle_deg : ((float)inst->open_direction * inst->open_angle_deg);
                 inst->target_angle_deg = inst->current_angle_deg;
-                inst->has_hinge_state = true;
-                inst->has_explicit_angle = true;
+                inst->has_hinge_state = true; inst->has_explicit_angle = true;
             }
         }
     }

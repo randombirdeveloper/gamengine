@@ -47,6 +47,7 @@
 #define FPS_LOCALE_KEY_ACT_FRIDGE_CLOSE "fps.interact.fridge_close"
 #define FPS_LOCALE_KEY_ACT_GURNEY_LIE "fps.interact.gurney_lie"
 #define FPS_LOCALE_KEY_ACT_GURNEY_STAND "fps.interact.gurney_stand"
+#define FPS_LOCALE_KEY_ACT_GURNEY_BLOCKED "fps.interact.gurney_exit_blocked"
 #define FPS_LOCALE_KEY_ACT_TARGET_RESET "fps.interact.target_reset"
 
 #define FPS_INTERACT_DEFAULT_TEMPLATE "[{key}] {action}"
@@ -70,7 +71,8 @@ typedef enum FpsInteractActionKind {
     FPS_INTERACT_ACTION_GURNEY_LIE = 6,
     FPS_INTERACT_ACTION_GURNEY_STAND = 7,
     FPS_INTERACT_ACTION_TARGET_RESET = 8,
-    FPS_INTERACT_ACTION_COUNT = 9
+    FPS_INTERACT_ACTION_GURNEY_BLOCKED = 9,
+    FPS_INTERACT_ACTION_COUNT = 10
 } FpsInteractActionKind;
 
 typedef enum FpsInteractReasonCode {
@@ -81,7 +83,8 @@ typedef enum FpsInteractReasonCode {
     FPS_INTERACT_REASON_OCCLUDED = 4,
     FPS_INTERACT_REASON_BUSY = 5,
     FPS_INTERACT_REASON_OCCUPIED = 6,
-    FPS_INTERACT_REASON_STALE = 7
+    FPS_INTERACT_REASON_STALE = 7,
+    FPS_INTERACT_REASON_EXIT_BLOCKED = 8
 } FpsInteractReasonCode;
 
 #endif

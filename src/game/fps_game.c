@@ -46,6 +46,10 @@ static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
 
 static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
 {
+    if (fps_gurney_interaction_is_active(&game->interaction.gurney)) {
+        return fps_gurney_interaction_apply_look(&game->interaction.gurney, &game->player,
+            input->look_yaw_degrees, input->look_pitch_degrees);
+    }
     EngineResult status = fps_player_update_look(&game->player, input->look_yaw_degrees, input->look_pitch_degrees);
     if (game->interaction.is_lying_on_gurney) { return status; }
     uint32_t event = FPS_AUDIO_EVENT_NONE;
@@ -147,7 +151,8 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
         status = fps_player_apply_damage(&game->player, damage, step->defense, &taken);
         if (game->player.health == FPS_U32_ZERO) {
             game->is_game_over = true;
-            engine_result_ignore(fps_weapon_cancel_attacks(&game->weapons));
+            fps_gurney_interaction_release(&game->interaction.gurney, &game->player, &game->hospital, false);
+            fps_action_arbiter_cancel_all(&game->interaction, &game->weapons, true);
         }
     }
     return status;

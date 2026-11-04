@@ -6,6 +6,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_feedback_events.h"
+#include "game/fps_gurney_interaction.h"
 #include "game/fps_hand_interaction.h"
 #include "game/fps_interaction_focus.h"
 #include "game/fps_interaction_state_defs.h"
@@ -18,6 +19,7 @@ typedef struct FpsInteractionState {
     FpsInteractionFocus current_focus;
     FpsInteractionTooltip tooltip;
     FpsHandInteraction hand;
+    FpsGurneyInteraction gurney;
     uint32_t active_hand_action;
     float hand_action_timer;
     float hand_action_duration;

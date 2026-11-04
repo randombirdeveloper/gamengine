@@ -9,6 +9,9 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.hospital = game->hospital;
     snapshot.focus = game->interaction.current_focus;
     snapshot.tooltip = game->interaction.tooltip;
+    snapshot.camera_orientation = game->interaction.gurney.camera_orientation;
+    snapshot.viewmodel_lower_weight = game->interaction.gurney.viewmodel_lower_weight;
+    snapshot.gurney_phase = (uint32_t)game->interaction.gurney.phase;
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         const FpsMonster *monster = &game->monsters[index];
         snapshot.monsters[index] = (FpsRenderMonster){monster->generation, monster->monster_kind,

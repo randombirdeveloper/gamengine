@@ -45,4 +45,7 @@ target_sources(engine_game PRIVATE
     src/game/fps_hand_interaction_defs.h
     src/game/fps_hand_interaction.h
     src/game/fps_hand_interaction.c
+    src/game/fps_gurney_interaction_defs.h
+    src/game/fps_gurney_interaction.h
+    src/game/fps_gurney_interaction.c
 )

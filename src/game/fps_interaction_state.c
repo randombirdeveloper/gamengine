@@ -15,6 +15,7 @@ EngineResult fps_interaction_state_init(
     FpsInteractionState zero_state = {0};
     *state = zero_state;
     engine_result_ignore(fps_hand_interaction_init(&state->hand));
+    engine_result_ignore(fps_gurney_interaction_init(&state->gurney));
     if (optional_config != NULL) {
         if (!isfinite(optional_config->reach_distance) || optional_config->reach_distance <= FPS_F32_ZERO ||
             !isfinite(optional_config->cone_half_angle_degrees) || optional_config->cone_half_angle_degrees <= FPS_F32_ZERO) {
@@ -96,6 +97,7 @@ void fps_action_arbiter_cancel_all(
     state->hand_action_duration = FPS_F32_ZERO;
     state->interact_key_held = false;
     if (clear_gurney) {
+        fps_gurney_interaction_release(&state->gurney, NULL, NULL, false);
         state->is_lying_on_gurney = false;
         state->active_hand_action = FPS_HAND_ACTION_NONE;
     } else {
@@ -124,28 +126,25 @@ static EngineResult execute_focused_action(
             audio_event = FPS_AUDIO_EVENT_EQUIP;
         }
     } else if (focus->action_kind == FPS_INTERACT_ACTION_GURNEY_LIE) {
-        if (focus->target_index >= game->hospital.prop_instance_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-        FpsHospitalPropInstance *inst = &game->hospital.prop_instances[focus->target_index];
-        state->saved_standing_position = game->player.position;
-        state->saved_stance = game->player.stance;
-        state->is_lying_on_gurney = true;
-        state->occupied_gurney_index = focus->target_index;
-        state->occupied_gurney_generation = focus->target_generation;
-        state->active_hand_action = FPS_HAND_ACTION_GURNEY;
-        inst->is_occupied = true;
-        game->player.position = inst->position;
-        game->player.current_eye_height = FPS_INTERACT_GURNEY_EYE_OFFSET_Y;
-        audio_event = FPS_AUDIO_EVENT_PRONE;
-    } else if (focus->action_kind == FPS_INTERACT_ACTION_GURNEY_STAND) {
-        if (state->occupied_gurney_index < game->hospital.prop_instance_count) {
-            game->hospital.prop_instances[state->occupied_gurney_index].is_occupied = false;
+        bool accepted = false;
+        status = fps_gurney_interaction_start_lie(&state->gurney, &game->player, &game->hospital,
+            focus->target_index, game->session_generation, &accepted);
+        if (status == ENGINE_RESULT_OK && accepted) {
+            state->saved_standing_position = state->gurney.saved_standing_position;
+            state->saved_stance = state->gurney.saved_stance;
+            state->is_lying_on_gurney = true;
+            state->occupied_gurney_index = focus->target_index;
+            state->occupied_gurney_generation = focus->target_generation;
+            state->active_hand_action = FPS_HAND_ACTION_GURNEY;
+            audio_event = FPS_AUDIO_EVENT_PRONE;
         }
-        state->is_lying_on_gurney = false;
-        state->active_hand_action = FPS_HAND_ACTION_NONE;
-        game->player.position = state->saved_standing_position;
-        uint32_t stance_ev = FPS_AUDIO_EVENT_NONE;
-        engine_result_ignore(fps_player_set_stance(&game->player, state->saved_stance, &stance_ev));
-        audio_event = FPS_AUDIO_EVENT_STEP_WALK;
+    } else if (focus->action_kind == FPS_INTERACT_ACTION_GURNEY_STAND || focus->action_kind == FPS_INTERACT_ACTION_GURNEY_BLOCKED) {
+        bool accepted = false;
+        status = fps_gurney_interaction_request_stand(&state->gurney, &game->player, &game->hospital,
+            game->monsters, game->monster_count, &accepted);
+        if (status == ENGINE_RESULT_OK && accepted) {
+            audio_event = FPS_AUDIO_EVENT_STEP_WALK;
+        }
     } else if (focus->action_kind == FPS_INTERACT_ACTION_TARGET_RESET) {
         if (focus->target_index >= game->monster_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
         status = fps_training_target_reset(&game->monsters[focus->target_index]);
@@ -174,6 +173,7 @@ EngineResult fps_interaction_state_step(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (game->is_paused || game->is_game_over || game->is_victory) {
+        if (game->is_game_over) { fps_gurney_interaction_release(&state->gurney, &game->player, &game->hospital, false); }
         fps_action_arbiter_cancel_all(state, &game->weapons, game->is_game_over);
         return ENGINE_RESULT_OK;
     }
@@ -250,6 +250,27 @@ EngineResult fps_interaction_state_step(
             still_focused, game->is_paused, game->is_game_over, delta_time, &hand_audio);
         if (status == ENGINE_RESULT_OK && optional_feedback != NULL && hand_audio != FPS_AUDIO_EVENT_NONE) {
             status = fps_feedback_emit_audio(optional_feedback, hand_audio, game->player.position);
+        }
+    }
+    if (status == ENGINE_RESULT_OK) {
+        uint32_t gurney_audio = FPS_AUDIO_EVENT_NONE;
+        status = fps_gurney_interaction_step(&state->gurney, &game->player, &game->hospital,
+            game->is_paused, game->is_game_over, delta_time, &gurney_audio);
+        state->is_lying_on_gurney = fps_gurney_interaction_is_active(&state->gurney);
+        if (!state->is_lying_on_gurney && state->active_hand_action == FPS_HAND_ACTION_GURNEY) {
+            state->active_hand_action = FPS_HAND_ACTION_NONE;
+        }
+        if (status == ENGINE_RESULT_OK && optional_feedback != NULL && gurney_audio != FPS_AUDIO_EVENT_NONE) {
+            status = fps_feedback_emit_audio(optional_feedback, gurney_audio, game->player.position);
+        }
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_interaction_focus_evaluate(&state->config, &game->player, &game->hospital,
+            game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
+            &state->current_focus, FPS_F32_ZERO, &state->current_focus);
+        if (status == ENGINE_RESULT_OK && state->is_lying_on_gurney && state->gurney.exit_blocked) {
+            state->current_focus.action_kind = FPS_INTERACT_ACTION_GURNEY_BLOCKED;
+            state->current_focus.reason_code = FPS_INTERACT_REASON_EXIT_BLOCKED;
         }
     }
     if (status == ENGINE_RESULT_OK) {

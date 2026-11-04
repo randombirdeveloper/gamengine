@@ -17,6 +17,9 @@ typedef struct FpsRenderSnapshot {
     FpsHospital hospital;
     FpsInteractionFocus focus;
     FpsInteractionTooltip tooltip;
+    Quat camera_orientation;
+    float viewmodel_lower_weight;
+    uint32_t gurney_phase;
     FpsRenderMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
     uint32_t kill_count;

@@ -119,6 +119,7 @@ fridge_open = "KAPAĞI AÇ"
 fridge_close = "KAPAĞI KAPAT"
 gurney_lie = "UZAN"
 gurney_stand = "KALK"
+gurney_exit_blocked = "ÇIKIŞ KAPALI"
 target_reset = "HEDEFİ SIFIRLA"
 
 [input.keys]

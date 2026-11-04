@@ -119,6 +119,7 @@ fridge_open = "OPEN FRIDGE DOOR"
 fridge_close = "CLOSE FRIDGE DOOR"
 gurney_lie = "LIE DOWN"
 gurney_stand = "GET UP"
+gurney_exit_blocked = "EXIT BLOCKED"
 target_reset = "RESET TARGET"
 
 [input.keys]

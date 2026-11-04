@@ -28,6 +28,7 @@
 - U23: Hinged object pose and collision synchronization (fps_hinged_object with Parent*Hinge*Angle*InverseHinge*Leaf transforms, continuous leaf emission in fps_surface_query, broadphase world AABB + narrowphase local OBB ray/circle/sweep queries, angular-substepped closing obstruction stop/reopen policies, nav_revision updates on partial opening, and receiver-local decal rotation) pass. 352 suites, 912 cases, 608529 assertions.
 - U24: Hand contact IK and door opening interaction pipeline (two_bone_ik solver with pole vector, reach ratio and wrist twist clamp; fps_hand_interaction with REACHING->GRASPING->MOVING_LEAF->RELEASING and LOCKED_JIGGLE sequences, player-side away open direction, handle world socket tracking, occlusion/distance rejection, and focus/death/pause guards) pass. 354 suites, 920 cases, 608653 assertions.
 - U25: Interactive hospital refrigerator asset and dual-surface hinge pipeline (cooked hospital_fridge.mesh3d/.tex with hollow interior, shelves and gasket + hospital_fridge_door.mesh3d/.tex; split body/door surface emission in fps_surface_query; U24 hand contact fridge open/close exposing interior body to raycasts; multi-fridge instance independence, closing obstruction stop, and door-leaf decal rotation) pass. 354 suites, 922 cases, 609552 assertions.
+- U26: Gurney lying and collision-safe exit interactions (fps_gurney_interaction with model-space entry/lying/exit sockets, yaw/pitch look limits, STANDING->APPROACH->LOWERING->LYING->RISING state machine, viewmodel lowering weight, dual exit socket collision & LOS clearance verification, blocked-exit warning, and damage/death/pause release guards) pass. 355 suites, 927 cases, 609715 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -61,7 +62,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 354 suites, 922 cases, 609,552 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 355 suites, 927 cases, 609,715 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

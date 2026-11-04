@@ -78,6 +78,7 @@ static void test_fps_interaction_state_rising_edge_and_targets(TestCaseContext *
     TEST_CHECK_OK(context, fps_interaction_state_step(&game->interaction, game, false, TEST_FPS_ISTATE_DT_COMPLETE, NULL));
 
     game->hospital.prop_instance_count = FPS_U32_ZERO;
+    game->player.position = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, TEST_FPS_ISTATE_PLAYER_Z);
     game->monster_count = FPS_U32_ONE;
     game->monsters[FPS_U32_ZERO] = (FpsMonster){0};
     game->monsters[FPS_U32_ZERO].is_active = true;
