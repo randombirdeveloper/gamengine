@@ -61,12 +61,14 @@ static void test_training_target_scene_spawn_is_atomic(TestCaseContext *ctx)
     instance->role_id = FPS_INTERACTABLE_ROLE_TRAINING_TARGET;
     instance->position = vec3_create(TEST_FPS_TARGET_SPAWN_X, TEST_FPS_TARGET_SPAWN_Y, TEST_FPS_TARGET_SPAWN_Z);
     game->hospital.prop_instance_count = FPS_U32_ONE;
+    game->hospital.training_target_health = TEST_FPS_TARGET_CUSTOM_HP;
     uint32_t prior_generation = game->next_monster_generation;
 
     TEST_CHECK_OK(ctx, fps_game_spawn_monsters(game));
     TEST_CHECK_U32_EQ(ctx, game->monster_count, FPS_U32_ONE);
     TEST_CHECK_U32_EQ(ctx, game->monsters[FPS_U32_ZERO].role, FPS_MONSTER_ROLE_TRAINING);
     TEST_CHECK_U32_EQ(ctx, game->monsters[FPS_U32_ZERO].persistent_id, TEST_FPS_TARGET_PERSISTENT_ID);
+    TEST_CHECK_U32_EQ(ctx, game->monsters[FPS_U32_ZERO].health, TEST_FPS_TARGET_CUSTOM_HP);
     TEST_CHECK_TRUE(ctx, game->monsters[FPS_U32_ZERO].generation != prior_generation);
 
     instance->is_despawned = true;

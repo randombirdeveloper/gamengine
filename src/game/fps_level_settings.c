@@ -162,6 +162,20 @@ static EngineResult read_navigation(ConfigStore *store, FpsNavigationSettings *s
     return status;
 }
 
+static EngineResult read_training_target(ConfigStore *store, FpsHospital *hospital)
+{
+    static const ConfigFieldSchema schema[] = {
+        {FPS_TRAINING_HEALTH_KEY, CONFIG_VALUE_TYPE_INT64, true, FPS_TRAINING_HEALTH_MIN, FPS_TRAINING_HEALTH_MAX}
+    };
+    EngineResult status = config_schema_validate_section(store, schema, sizeof(schema) / sizeof(schema[INDEX_FIRST]));
+    int64_t health = I64_ZERO;
+    if (status == ENGINE_RESULT_OK) {
+        status = config_store_get_int64(store, string_view_from_cstr(FPS_TRAINING_HEALTH_KEY), &health);
+    }
+    if (status == ENGINE_RESULT_OK) { hospital->training_target_health = (uint32_t)health; }
+    return status;
+}
+
 EngineResult fps_level_settings_load(Allocator *allocator, VfsContext *vfs, FpsHospital *out_hospital)
 {
     if (allocator == NULL || vfs == NULL || out_hospital == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -174,6 +188,7 @@ EngineResult fps_level_settings_load(Allocator *allocator, VfsContext *vfs, FpsH
     if (status == ENGINE_RESULT_OK) { status = read_layout(store, &hospital); }
     if (status == ENGINE_RESULT_OK) { status = read_props(store, &hospital); }
     if (status == ENGINE_RESULT_OK) { status = read_navigation(store, &hospital.navigation); }
+    if (status == ENGINE_RESULT_OK) { status = read_training_target(store, &hospital); }
     engine_result_ignore(config_store_destroy(store));
     if (status == ENGINE_RESULT_OK) { *out_hospital = hospital; }
     return status;

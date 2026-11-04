@@ -9,6 +9,7 @@
 #include "game/fps_surface_query.h"
 #include "math/scalar_ops.h"
 #include "game/fps_monster_navigation_defs.h"
+#include "game/fps_training_target_defs.h"
 
 EngineResult fps_hospital_init(FpsHospital *hospital)
 {
@@ -18,6 +19,7 @@ EngineResult fps_hospital_init(FpsHospital *hospital)
     FpsHospital zero_hospital = {0};
     *hospital = zero_hospital;
     hospital->navigation = (FpsNavigationSettings)FPS_MONSTER_NAV_FIXTURE_SETTINGS;
+    hospital->training_target_health = FPS_TRAINING_TARGET_DEFAULT_HEALTH;
     hospital->has_props = false;
     hospital->active_room_index = FPS_U32_ZERO;
     hospital->nav_revision = FPS_U32_ONE;

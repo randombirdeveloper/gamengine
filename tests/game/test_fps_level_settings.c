@@ -15,6 +15,7 @@ static void test_layout(TestCaseContext *context)
     TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
     FpsHospital hospital = {0};
     TEST_CHECK_OK(context, fps_level_settings_load(context->allocator, &fixture.vfs, &hospital));
+    TEST_CHECK_U32_EQ(context, hospital.training_target_health, TEST_FPS_LEVEL_TARGET_HEALTH);
     for (uint32_t door = FPS_U32_ZERO; door < FPS_HOSPITAL_DOOR_COUNT; door += FPS_U32_ONE) {
         hospital.doors[door].is_open = true;
     }
@@ -63,22 +64,45 @@ static void test_failures(TestCaseContext *context)
     TestFpsGpuFixture fixture = {0};
     TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
     FpsHospital hospital = {0};
+    hospital.training_target_health = TEST_FPS_LEVEL_SENTINEL_HEALTH;
     TEST_CHECK_RESULT(context, fps_level_settings_load(NULL, &fixture.vfs, &hospital), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_U32_EQ(context, hospital.training_target_health, TEST_FPS_LEVEL_SENTINEL_HEALTH);
     TEST_CHECK_RESULT(context, fps_level_settings_load(context->allocator, NULL, &hospital), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_U32_EQ(context, hospital.training_target_health, TEST_FPS_LEVEL_SENTINEL_HEALTH);
     TEST_CHECK_RESULT(context, fps_level_settings_load(context->allocator, &fixture.vfs, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     bool succeeded = false;
     for (size_t index = INDEX_STEP; index < TEST_FPS_LEVEL_OOM_LIMIT; index += INDEX_STEP) {
         FailingAllocator failing = {0};
         Allocator *allocator = NULL;
         TEST_CHECK_OK(context, failing_allocator_init(&failing, context->allocator, index, false, &allocator));
-        EngineResult status = fps_level_settings_load(allocator, &fixture.vfs, &hospital);
-        if (status == ENGINE_RESULT_OK) { succeeded = true; break; }
+        FpsHospital oom_hospital = {0};
+        oom_hospital.training_target_health = TEST_FPS_LEVEL_SENTINEL_HEALTH;
+        EngineResult status = fps_level_settings_load(allocator, &fixture.vfs, &oom_hospital);
+        if (status == ENGINE_RESULT_OK) {
+            succeeded = true;
+            TEST_CHECK_U32_EQ(context, oom_hospital.training_target_health, TEST_FPS_LEVEL_TARGET_HEALTH);
+            break;
+        }
         TEST_CHECK_TRUE(context, status == ENGINE_RESULT_ERR_OUT_OF_MEMORY || status == ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
+        TEST_CHECK_U32_EQ(context, oom_hospital.training_target_health, TEST_FPS_LEVEL_SENTINEL_HEALTH);
     }
     TEST_CHECK_TRUE(context, succeeded);
-    TEST_CHECK_OK(context, vfs_context_write_atomic(&fixture.vfs, string_view_from_cstr(FPS_LEVEL_SETTINGS_URI),
-        (ByteSpan){(const uint8_t *)TEST_FPS_LEVEL_INVALID, sizeof(TEST_FPS_LEVEL_INVALID) - INDEX_STEP}));
-    TEST_CHECK_RESULT(context, fps_level_settings_load(context->allocator, &fixture.vfs, &hospital), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
+    static const char *const invalid_payloads[] = {
+        TEST_FPS_LEVEL_INVALID,
+        TEST_FPS_LEVEL_MISSING_HEALTH,
+        TEST_FPS_LEVEL_ZERO_HEALTH,
+        TEST_FPS_LEVEL_NEGATIVE_HEALTH,
+        TEST_FPS_LEVEL_EXCESSIVE_HEALTH
+    };
+    for (size_t index = INDEX_FIRST; index < sizeof(invalid_payloads) / sizeof(invalid_payloads[INDEX_FIRST]); index += INDEX_STEP) {
+        FpsHospital rollback_hospital = {0};
+        rollback_hospital.training_target_health = TEST_FPS_LEVEL_SENTINEL_HEALTH;
+        StringView payload_view = string_view_from_cstr(invalid_payloads[index]);
+        TEST_CHECK_OK(context, vfs_context_write_atomic(&fixture.vfs, string_view_from_cstr(FPS_LEVEL_SETTINGS_URI),
+            (ByteSpan){(const uint8_t *)payload_view.bytes, payload_view.length_bytes}));
+        TEST_CHECK_RESULT(context, fps_level_settings_load(context->allocator, &fixture.vfs, &rollback_hospital), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
+        TEST_CHECK_U32_EQ(context, rollback_hospital.training_target_health, TEST_FPS_LEVEL_SENTINEL_HEALTH);
+    }
     test_fps_gpu_fixture_cleanup(&fixture);
 }
 

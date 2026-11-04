@@ -129,7 +129,7 @@ EngineResult fps_game_spawn_monsters(FpsGame *game)
         FpsMonster target = {0};
         FpsMonsterSpawnRequest request = {FPS_MONSTER_ZOMBIE, inst->position, FPS_F32_ZERO};
         EngineResult status = fps_monster_spawn(game, &target, &request);
-        if (status == ENGINE_RESULT_OK) { status = fps_training_target_configure(&target, inst->persistent_id, FPS_TRAINING_TARGET_DEFAULT_HEALTH); }
+        if (status == ENGINE_RESULT_OK) { status = fps_training_target_configure(&target, inst->persistent_id, game->hospital.training_target_health); }
         if (status != ENGINE_RESULT_OK) { game->next_monster_generation = previous_generation; return status; }
         spawned[spawned_count++] = target;
     }

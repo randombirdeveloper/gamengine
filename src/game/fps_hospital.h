@@ -90,6 +90,7 @@ typedef struct FpsHospitalDoor {
 
 typedef struct FpsHospital {
     FpsNavigationSettings navigation;
+    uint32_t training_target_health;
     FpsHospitalRoom rooms[FPS_HOSPITAL_ROOM_COUNT];
     FpsHospitalDoor doors[FPS_HOSPITAL_DOOR_COUNT];
     FpsHospitalPropProfile props[FPS_HOSPITAL_PROP_KIND_COUNT];

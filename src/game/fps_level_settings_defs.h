@@ -7,5 +7,8 @@
 #define FPS_LEVEL_PROP_PLACEMENTS {"fps.props.gurney.placement","fps.props.vending.placement"}
 #define FPS_LEVEL_PROP_DIMENSIONS {"fps.props.gurney.dimensions","fps.props.vending.dimensions"}
 #define FPS_LEVEL_MAX_PLACEMENT 360.0
+#define FPS_TRAINING_HEALTH_KEY "fps.training_target.health"
+#define FPS_TRAINING_HEALTH_MIN 1.0
+#define FPS_TRAINING_HEALTH_MAX 1000000.0
 
 #endif
