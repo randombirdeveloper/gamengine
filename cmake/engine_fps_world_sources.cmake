@@ -57,4 +57,7 @@ target_sources(engine_game PRIVATE
     src/game/fps_hud_layout_defs.h
     src/game/fps_hud_layout.h
     src/game/fps_hud_layout.c
+    src/game/fps_ui_menu_defs.h
+    src/game/fps_ui_menu.h
+    src/game/fps_ui_menu.c
 )

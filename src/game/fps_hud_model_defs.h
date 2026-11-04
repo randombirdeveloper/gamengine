@@ -15,10 +15,15 @@
 #define FPS_HUD_BAR_DIST_BASE ((float)1.0f)
 #define FPS_HUD_HIT_MARKER_DURATION ((float)0.22f)
 #define FPS_HUD_LOS_CLEARANCE_EPSILON ((float)0.15f)
+#define FPS_HUD_BAR_STACK_GAP ((float)2.0f)
+#define FPS_HUD_BAR_OVERLAP_X_THRESH ((float)0.7f)
+#define FPS_HUD_BAR_OVERLAP_Y_THRESH ((float)2.0f)
+#define FPS_HUD_TRAIL_DECAY_RATE ((float)3.33f)
 
 #define FPS_HUD_COLOR_BAR_BG ((uint32_t)0xFF202020U)
 #define FPS_HUD_COLOR_BAR_BORDER ((uint32_t)0xFF0A0A0AU)
 #define FPS_HUD_COLOR_BAR_FILL_ENEMY ((uint32_t)0xFFCC2222U)
 #define FPS_HUD_COLOR_BAR_FILL_TARGET ((uint32_t)0xFFE0A020U)
+#define FPS_HUD_COLOR_BAR_TRAIL ((uint32_t)0xFFE08020U)
 
 #endif

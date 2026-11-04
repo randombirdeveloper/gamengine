@@ -7,6 +7,7 @@
 #include "game/fps_hud_layout.h"
 #include "game/fps_hud_model.h"
 #include "game/fps_render_snapshot.h"
+#include "game/fps_ui_menu.h"
 #include "game/fps_ui_renderer_defs.h"
 #include "game/fps_ui_theme.h"
 #include "i18n/i18n_context.h"
@@ -50,6 +51,7 @@ typedef struct FpsUiRenderer {
     float canvas_height;
     FpsUiTheme theme;
     FpsHudLayout layout;
+    FpsUiMenu menu;
     bool is_initialized;
 } FpsUiRenderer;
 
@@ -76,6 +78,27 @@ ENGINE_NODISCARD EngineResult fps_ui_renderer_record(
     FpsUiRenderer *renderer,
     RhiCmdList *cmd_list,
     RhiTextureHandle color_target);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_nav_up(
+    FpsUiRenderer *renderer);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_nav_down(
+    FpsUiRenderer *renderer);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_activate(
+    FpsUiRenderer *renderer,
+    FpsMenuAction *out_action);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_mouse_move(
+    FpsUiRenderer *renderer,
+    float mouse_x,
+    float mouse_y);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_menu_mouse_click(
+    FpsUiRenderer *renderer,
+    float mouse_x,
+    float mouse_y,
+    FpsMenuAction *out_action);
 
 uint32_t fps_ui_renderer_get_draw_call_count(const FpsUiRenderer *renderer);
 uint32_t fps_ui_renderer_get_quad_count(const FpsUiRenderer *renderer);

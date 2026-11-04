@@ -25,7 +25,12 @@
 #define FPS_UI_COLOR_CROSSHAIR ((Vec4){ 1.0f, 1.0f, 1.0f, 0.85f })
 #define FPS_UI_COLOR_TOOLTIP_KEY ((Vec4){ 0.95f, 0.85f, 0.25f, 1.0f })
 #define FPS_UI_COLOR_ENEMY_BG ((Vec4){ 0.10f, 0.10f, 0.10f, 0.85f })
+#define FPS_UI_COLOR_ENEMY_TRAIL ((Vec4){ 0.92f, 0.65f, 0.15f, 0.95f })
 #define FPS_UI_COLOR_ENEMY_FILL ((Vec4){ 0.88f, 0.25f, 0.25f, 0.95f })
+#define FPS_UI_COLOR_RELOAD_BG ((Vec4){ 0.15f, 0.12f, 0.05f, 0.85f })
+#define FPS_UI_COLOR_RELOAD_BAR ((Vec4){ 0.95f, 0.75f, 0.20f, 0.95f })
+#define FPS_UI_COLOR_MAG_ABSENT ((Vec4){ 0.95f, 0.20f, 0.20f, 1.0f })
+#define FPS_UI_COLOR_TOOLTIP_LOCKED ((Vec4){ 0.92f, 0.35f, 0.20f, 0.95f })
 #define FPS_UI_COLOR_NOISE ((Vec4){ 0.35f, 0.75f, 0.95f, 0.85f })
 #define FPS_UI_COLOR_NOISE_BG ((Vec4){ 0.08f, 0.12f, 0.18f, 0.75f })
 #define FPS_UI_COLOR_VICTORY ((Vec4){ 0.25f, 0.90f, 0.35f, 1.0f })
@@ -81,6 +86,9 @@
 #define FPS_UI_TEXT_PAUSED "PAUSED"
 #define FPS_UI_TEXT_RELOADING "RELOAD"
 #define FPS_UI_TEXT_MELEE "MELEE"
+#define FPS_UI_TEXT_MAG_ABSENT "NO MAG"
+#define FPS_UI_RELOAD_BAR_H 4.0f
+#define FPS_UI_RELOAD_BAR_PAD 8.0f
 
 #define FPS_UI_FMT_HP "HP %u"
 #define FPS_UI_FMT_AMMO "%u / %u"
@@ -94,6 +102,7 @@
 #define FPS_UI_F32_ZERO 0.0f
 #define FPS_UI_F32_HALF 0.5f
 #define FPS_UI_F32_ONE 1.0f
+#define FPS_UI_F32_TWO 2.0f
 #define FPS_UI_U32_ZERO 0U
 #define FPS_UI_U32_ONE 1U
 #define FPS_UI_U32_TWO 2U

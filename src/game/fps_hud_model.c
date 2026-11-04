@@ -1,5 +1,6 @@
 #include "game/fps_hud_model.h"
 #include <math.h>
+#include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_surface_query.h"
@@ -8,7 +9,7 @@
 EngineResult fps_hud_model_init(FpsHudModel *model)
 {
     if (model == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    *model = (FpsHudModel)CORE_ZERO_INIT;
+    memset(model, (int)FPS_U32_ZERO, sizeof(*model));
     return ENGINE_RESULT_OK;
 }
 
@@ -82,6 +83,19 @@ static EngineResult validate_hud_request(const FpsHudModelRequest *request, cons
     return ENGINE_RESULT_OK;
 }
 
+static void stack_overlapping_bars(FpsHudEnemyBar *bars, uint32_t count)
+{
+    for (uint32_t a = FPS_U32_ZERO; a < count; a += FPS_U32_ONE) {
+        for (uint32_t b = a + FPS_U32_ONE; b < count; b += FPS_U32_ONE) {
+            float dx = fabsf(bars[a].screen_x - bars[b].screen_x);
+            float dy = fabsf(bars[a].screen_y - bars[b].screen_y);
+            if (dx < bars[a].bar_width * FPS_HUD_BAR_OVERLAP_X_THRESH && dy < bars[a].bar_height * FPS_HUD_BAR_OVERLAP_Y_THRESH) {
+                bars[b].screen_y = bars[a].screen_y - bars[b].bar_height - FPS_HUD_BAR_STACK_GAP;
+            }
+        }
+    }
+}
+
 EngineResult fps_hud_model_build(const FpsHudModelRequest *request, FpsHudModel *out_model)
 {
     EngineResult status = validate_hud_request(request, out_model);
@@ -94,6 +108,7 @@ EngineResult fps_hud_model_build(const FpsHudModelRequest *request, FpsHudModel 
     for (uint32_t i = FPS_U32_ZERO; i < request->snapshot->monster_count; i += FPS_U32_ONE) {
         const FpsRenderMonster *monster = &request->snapshot->monsters[i];
         if (!monster->is_active || monster->health == FPS_U32_ZERO || monster->max_health == FPS_U32_ZERO) {
+            out_model->monster_trail_ratio[i] = FPS_F32_ZERO;
             continue;
         }
         Vec3 head = monster->position;
@@ -101,8 +116,7 @@ EngineResult fps_hud_model_build(const FpsHudModelRequest *request, FpsHudModel 
         Vec3 to_head = vec3_sub(head, eye);
         float dist = vec3_length(to_head);
         if (dist < FPS_HUD_BAR_MIN_DISTANCE || dist > FPS_HUD_BAR_MAX_DISTANCE) { continue; }
-        float sx = FPS_F32_ZERO;
-        float sy = FPS_F32_ZERO;
+        float sx = FPS_F32_ZERO, sy = FPS_F32_ZERO;
         if (!project_head_anchor(request->view_projection, head, request->screen_width, request->screen_height, &sx, &sy)) {
             continue;
         }
@@ -111,14 +125,22 @@ EngineResult fps_hud_model_build(const FpsHudModelRequest *request, FpsHudModel 
         float bar_w = math_clamp_f32(scale, FPS_HUD_BAR_MIN_WIDTH, FPS_HUD_BAR_MAX_WIDTH);
         float bar_h = FPS_HUD_BAR_HEIGHT;
         float ratio = math_clamp_f32((float)monster->health / (float)monster->max_health, FPS_F32_ZERO, FPS_F32_ONE);
+        if (out_model->monster_trail_ratio[i] <= FPS_F32_ZERO || out_model->monster_trail_ratio[i] < ratio) {
+            out_model->monster_trail_ratio[i] = ratio;
+        } else if (out_model->monster_trail_ratio[i] > ratio) {
+            float decay = request->delta_time * FPS_HUD_TRAIL_DECAY_RATE;
+            out_model->monster_trail_ratio[i] = math_clamp_f32(out_model->monster_trail_ratio[i] - decay, ratio, FPS_F32_ONE);
+        }
+        float trail_w = math_clamp_f32(bar_w * out_model->monster_trail_ratio[i], bar_w * ratio, bar_w);
         uint32_t fill_color = (monster->role == FPS_MONSTER_ROLE_TRAINING) ?
             FPS_HUD_COLOR_BAR_FILL_TARGET : FPS_HUD_COLOR_BAR_FILL_ENEMY;
         out_model->enemy_bars[out_model->enemy_bar_count++] = (FpsHudEnemyBar){
             .monster_index = i, .role = monster->role, .health = monster->health,
             .max_health = monster->max_health, .screen_x = sx - bar_w * FPS_F32_HALF,
             .screen_y = sy - bar_h - FPS_F32_TWO, .bar_width = bar_w, .bar_height = bar_h,
-            .fill_width = bar_w * ratio, .fill_color = fill_color, .is_visible = true
+            .fill_width = bar_w * ratio, .trail_width = trail_w, .fill_color = fill_color, .is_visible = true
         };
     }
+    stack_overlapping_bars(out_model->enemy_bars, out_model->enemy_bar_count);
     return ENGINE_RESULT_OK;
 }

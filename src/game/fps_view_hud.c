@@ -188,6 +188,9 @@ void fps_view_hud_draw_enemy_bars(
         int32_t fw = (int32_t)bar->fill_width;
         hud_fill_rect(pixels, width, height, bx - (int32_t)COUNT_ONE, by - (int32_t)COUNT_ONE, bw + (int32_t)COUNT_TWO, bh + (int32_t)COUNT_TWO, FPS_HUD_COLOR_BAR_BORDER);
         hud_fill_rect(pixels, width, height, bx, by, bw, bh, FPS_HUD_COLOR_BAR_BG);
+        if (bar->trail_width > bar->fill_width) {
+            hud_fill_rect(pixels, width, height, bx, by, (int32_t)bar->trail_width, bh, FPS_HUD_COLOR_BAR_TRAIL);
+        }
         hud_fill_rect(pixels, width, height, bx, by, fw, bh, bar->fill_color);
     }
 }

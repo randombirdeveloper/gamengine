@@ -62,12 +62,14 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_init(
     res = rhi_device_create_buffer(device, &vb_desc, &pass->vertex_buffer);
     if (engine_result_is_error(res)) {
         engine_result_ignore(allocator_free(allocator, pass->vertex_staging, vb_bytes));
+        memset(pass, (int)UI_U32_ZERO, sizeof(UiCanvasPass));
         return res;
     }
     res = ui_canvas_pass_build_indices(allocator, device, mq, &pass->index_buffer);
     if (engine_result_is_error(res)) {
         engine_result_ignore(rhi_device_destroy_buffer(device, pass->vertex_buffer));
         engine_result_ignore(allocator_free(allocator, pass->vertex_staging, vb_bytes));
+        memset(pass, (int)UI_U32_ZERO, sizeof(UiCanvasPass));
         return res;
     }
     pass->vtable.prepare = ui_canvas_pass_prepare;

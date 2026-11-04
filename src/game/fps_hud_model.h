@@ -17,6 +17,7 @@ typedef struct FpsHudEnemyBar {
     float bar_width;
     float bar_height;
     float fill_width;
+    float trail_width;
     uint32_t fill_color;
     bool is_visible;
 } FpsHudEnemyBar;
@@ -27,6 +28,7 @@ typedef struct FpsHudModel {
     uint32_t recent_damage_number;
     uint32_t enemy_bar_count;
     FpsHudEnemyBar enemy_bars[FPS_HUD_MODEL_MAX_BARS];
+    float monster_trail_ratio[FPS_MONSTER_MAX_COUNT];
     FpsInteractionTooltip tooltip;
 } FpsHudModel;
 

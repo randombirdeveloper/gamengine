@@ -127,9 +127,16 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
     snapshot.weapons.slots[FPS_WEAPON_AK47].current_mag = 30U;
     snapshot.weapons.slots[FPS_WEAPON_AK47].reserve_ammo = 90U;
 
+    snapshot.weapons.slots[FPS_WEAPON_AK47].is_reloading = true;
+    snapshot.weapons.slots[FPS_WEAPON_AK47].reload.is_reloading = true;
+    snapshot.weapons.slots[FPS_WEAPON_AK47].reload.has_magazine = true;
+    snapshot.weapons.slots[FPS_WEAPON_AK47].reload.stage_duration = 2.0f;
+    snapshot.weapons.slots[FPS_WEAPON_AK47].reload.timer = 1.0f;
+
     FpsHudModel hud_model = {0};
     hud_model.crosshair_hit_marker = true;
     hud_model.tooltip.is_visible = true;
+    hud_model.tooltip.is_available = false;
     memcpy(hud_model.tooltip.key_label, "[E]", 4U);
     memcpy(hud_model.tooltip.action_label, "Open Door", 10U);
     hud_model.enemy_bar_count = 1U;
@@ -139,6 +146,7 @@ static void test_fps_ui_nominal_hud(TestCaseContext *ctx)
     hud_model.enemy_bars[0].bar_width = 64.0f;
     hud_model.enemy_bars[0].bar_height = 6.0f;
     hud_model.enemy_bars[0].fill_width = 32.0f;
+    hud_model.enemy_bars[0].trail_width = 48.0f;
 
     TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model));
 
