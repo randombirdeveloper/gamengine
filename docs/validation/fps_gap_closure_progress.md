@@ -25,7 +25,7 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 | R14 | F16, F22 / U27, U28, U34 | HEAD | Geçti | Geçti | Kısmi (R15–R18 açık) | Preallocated UiWidgetTree text_quads pool (1024 quads), linear arena formatting, cached glyph lookups, 100 consecutive frames 0 heap allocations; 373 suite / 1032 vaka geçti | R15–R18 paketleri |
 | R15 | F05, F21 / U32 | HEAD | Geçti | Geçti | Geçti | 16 senaryo integration testleri (376 suite / 1049 vaka / 654.764 assertion), 30 dk stres telemetrisi (108.000 tick, 0 leak, 0 heap alloc, 0 drop), UBSan/ASan doğrulaması | - |
 | R16 | F18, F19 / U33 | HEAD | Geçti | Geçti | Geçti (Ses donanımı açık) | 18 GPU karesi semantik piksel doğrulaması (docs/validation/fps_r16_visual_acceptance.json, >790 HUD glif pikseli, >200 merkez renk), hareket ve VFX doğrulaması (docs/validation/fps_r16_visual_audio_validation.md) | Cihaz ses dinleme kaydı donanım gerektirir |
-| R17 | F20 / U34 | - | Açık | Açık | Açık | - | F20 üç rotada tam frame ve heap bütçesi ölçümü |
+| R17 | F20 / U34 | HEAD | Geçti | Geçti | Geçti | 3 rotada 9 ölçüm (docs/validation/fps_r17_performance_validation.md, full_level/heavy_combat/full_interactions 144 FPS VSync, p99 < 8.12 ms, 0 frame > 16.67 ms, 0 frame > 50 ms, steady-state heap = 0) | - |
 | R18 | F21, F22 / U35 | - | Açık | Açık | Açık | - | F21 bağımsız paket ve editör eşitliği kabulü |
 
 ## 2. R00 Başlangıç Envanteri ve Doğrulama Matrisi
@@ -72,6 +72,6 @@ Durum dili: kod/test, runtime/içerik ve kabul kapıları bağımsız doğrulan�
 17. F17: Yapılandırma Enjeksiyonu — Bazı modüller null config ile header fallback'ine dönüyor.
 18. F18: Senaryo ve Presentation Birleşimi — Çözüldü (R03, R16). Senaryo capture olayları simülasyondan boşaltılıp çizim ve feedback adaptörüne aktarıldı, GPU reset ve senaryo tekrarında temiz durum doğrulandı.
 19. F19: Görsel/İşitsel Kabul Kapsamı — Çözüldü (R16). 18 adet GPU snapshot karesi semantik glif yoğunluğu ve geometri renk varyansı testlerinden geçirildi; BMP hash tekilliği yerine piksel içerik analizi bağlandı.
-20. F20: Performans Ölçüm Süresi — U34 2+6 saniye spawn_rotation ölçümü tam rota bütçesi yerine geçemez.
+20. F20: Performans Ölçüm Süresi — Çözüldü (R17). 3 gerçek rota (full_level, heavy_combat, full_interactions) üzerinde 9 adet ölçüm tamamlandı; ortalama 144 FPS, p99 <= 8.12 ms, 0 frame > 16.67 ms, 0 frame > 50 ms ve steady-state heap = 0 kanıtlandı.
 21. F21: Paket ve Stres Kanıtı — Kısmi (R15 geçti; R18 paket kapanışı açık). 30 dakika native runtime stres telemetrisi, 0 leak, 0 steady-state heap alloc, 0 critical event drop doğrulandı. Bağımsız paket ve temiz dizin teslimi R18'de.
 22. F22: Mimari Sınırlar — Genel 3D render pass'leri oyun header'larına bağımlı, düşen şarjör gameplay snapshot'ında.
