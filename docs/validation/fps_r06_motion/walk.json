@@ -1,0 +1,66 @@
+{
+    "profile":  "walk",
+    "locale":  "tr-TR",
+    "capture":  "scripted fixed-step native GPU snapshots",
+    "normal_runtime_video":  false,
+    "capture_tool_sha256":  "2392B7393CB32F148CF3A642C6069804B79A02736698B8840013EF2CFDC5BD8C",
+    "gif_sha256":  "7BF1925861787B5972F2F422FB1CB8830FB62FFC1E2BFB0FF1668E4214BF53A7",
+    "frames":  [
+                   {
+                       "step":  1,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 1.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "ED27A6A6E77941CE21CA17C47827E3F258F01AA72DFF52E52F25C772EC8821F9",
+                       "frame":  "walk_0001.png",
+                       "frame_sha256":  "C1C57F0808C74C25E79B01EB3B20EC642BE960B53CE6F669DCF89FF44122D40D"
+                   },
+                   {
+                       "step":  5,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 5.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "56AE3EC33AF33324A836DB47362CD8CF425623F4A4A37F18A58E919D9785BCCE",
+                       "frame":  "walk_0005.png",
+                       "frame_sha256":  "EF9A6871F8D0951F1B611A32392B716E537DE2D3CEBEBDF79BDF155C8FA599F0"
+                   },
+                   {
+                       "step":  9,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 9.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "32568CC31E9BBDF04E138B4B5D6FFEB8870312CC424DDF2EE6BC9196957819DF",
+                       "frame":  "walk_0009.png",
+                       "frame_sha256":  "B111C9685B5D2D641FBA5BF93774574A8046911B6396CA5BD7C92D9099223E52"
+                   },
+                   {
+                       "step":  13,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 13.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "0A2FC5F91557AA57F7D1509F176A44E6142A25FD3AE6B2DA1CCBF66551C39094",
+                       "frame":  "walk_0013.png",
+                       "frame_sha256":  "4461D2518849257E9A380980B9EF226498FC6E2181220A4C4DAD6D63E07F740B"
+                   },
+                   {
+                       "step":  17,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 17.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "1E928074DDECB80B4ADE881C7EF2F433DA1A295A2A4E05BFAF18381C285E3FFE",
+                       "frame":  "walk_0017.png",
+                       "frame_sha256":  "6775980E4A28D05F13C69AB3A0272966DA44C462E0AF3031635D20860E683059"
+                   },
+                   {
+                       "step":  21,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 21.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "B97A3D8D1A6CDC5870AE2CCEC885116ADE41585C9A162787AD291039A9EAF053",
+                       "frame":  "walk_0021.png",
+                       "frame_sha256":  "93AA6ADB343FC88BBC7F2F6220093165072C4437CE772256C1ADA3143C2B9A49"
+                   },
+                   {
+                       "step":  25,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 25.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "82CE8511812204D7F4CA573B5A7292EEE1E653B8EA986DDC40DD50B01FA453FA",
+                       "frame":  "walk_0025.png",
+                       "frame_sha256":  "E85CE037158B9CFB70FAFA98B4D48D96EE7DD90F9EE464EDF8665F36B8955B3F"
+                   },
+                   {
+                       "step":  29,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-1.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 29.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = false\n",
+                       "config_sha256":  "DA85E2DD57BF1975AE1C9601F0A20EC184AD54F3B2508BDF4703A362A4E3264B",
+                       "frame":  "walk_0029.png",
+                       "frame_sha256":  "8370779F3F437A6BC9CFDB952C9AF7547DC62D77B7206217CBAF624F96743206"
+                   }
+               ]
+}

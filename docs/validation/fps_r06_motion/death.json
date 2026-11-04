@@ -1,0 +1,94 @@
+{
+    "profile":  "death",
+    "locale":  "tr-TR",
+    "capture":  "scripted fixed-step native GPU snapshots",
+    "normal_runtime_video":  false,
+    "capture_tool_sha256":  "2392B7393CB32F148CF3A642C6069804B79A02736698B8840013EF2CFDC5BD8C",
+    "gif_sha256":  "87C4420CABDBECCFC0562DC30CD5A4AB97A4FCB6853FDCD685600F07D8923F8A",
+    "frames":  [
+                   {
+                       "step":  1,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 1.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "052E6C2BCE741C428A69D5DADF7F58DF168F7779FD68CE84452FE519956A88B5",
+                       "frame":  "death_0001.png",
+                       "frame_sha256":  "4E41A9B55A37FC848B7F79066B7D2CA672919E0C0CD4B8AB21A9C2E1C41E155A"
+                   },
+                   {
+                       "step":  7,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 7.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "C309832D6FBF9C49BA292F069CF3D47284DC94E92C30D063B767C364905EA11F",
+                       "frame":  "death_0007.png",
+                       "frame_sha256":  "6E428E9C081022E38BBC4192943D1D5EE8EF1613D0E458E4C38AF147B4E2D12B"
+                   },
+                   {
+                       "step":  13,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 13.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "6955254716C6B92E33645B810CE4F7139DF9D5DB9A8E91B002E0C0E5AC3AD938",
+                       "frame":  "death_0013.png",
+                       "frame_sha256":  "963A522AEB6B99B75C45917D687AFB4BA8BF48C305D9E7C9539CF5DADCEEE193"
+                   },
+                   {
+                       "step":  19,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 19.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "5471919C919DA2AD55DBEDF79B325E11392C078A61205DAC645D0720E1B68EF8",
+                       "frame":  "death_0019.png",
+                       "frame_sha256":  "BE81BE63B0E054228208F45323EF88527FC5970C474006F98000F5EAB33D27C7"
+                   },
+                   {
+                       "step":  25,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 25.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "05DDF3F307BBB242900BECCB32FD37D35826942C5B998A1FF48C6AC9929E4E55",
+                       "frame":  "death_0025.png",
+                       "frame_sha256":  "465E95C3C94E5DEA5C87EBB3C4D398EC4A112CCCBD764FF024EEF8E945DA9634"
+                   },
+                   {
+                       "step":  31,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 31.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "1012BB7E5682F5784A8E23C7D1AC83D2F840FF5B65B562FB6A90F1746213A924",
+                       "frame":  "death_0031.png",
+                       "frame_sha256":  "F51267B57745E6938A2E5E91BC0F045D6C89E435CF3F4C866F9A610281F65391"
+                   },
+                   {
+                       "step":  37,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 37.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "E0B7A2368BEEFE31FAA7CD225EF8510EB4F6B80735B3A4728466A43EC9C08050",
+                       "frame":  "death_0037.png",
+                       "frame_sha256":  "341476E05F564F6C0FAD36AE7FDFBD983687CFE2784FD4D3C16E4F45D4D3D107"
+                   },
+                   {
+                       "step":  43,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 43.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "8CF3C07E1E3D6431C1221D77889DDDF7C381E460CB43F1EF92903F033D267422",
+                       "frame":  "death_0043.png",
+                       "frame_sha256":  "CD8CBF45E330F64169CD1CD689C27A68A9EEA0EB897FE735538BF1F4F52AF501"
+                   },
+                   {
+                       "step":  49,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 49.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "9533B5B78CE7CC949810ACA2B3AD7B18E7DB4368EFC1D9D771A452E97702BB80",
+                       "frame":  "death_0049.png",
+                       "frame_sha256":  "E0394AD99006198E2FE4B5F16149E8638D775604C3794713CE0ECA390DE69040"
+                   },
+                   {
+                       "step":  55,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 55.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "1D9A29DB572B3F597182BDED980630BB91C0237FD5C4530F5C455DDD12980F52",
+                       "frame":  "death_0055.png",
+                       "frame_sha256":  "96E7BDFD6A6834B2ED8978F2D1C05384CCB4FE35D020ABD76179ECF154FA728F"
+                   },
+                   {
+                       "step":  61,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 61.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "BAEA27A2554C9DA0075BD9A83FB92ECBAD23C38DD8F0F97447102252D98D6484",
+                       "frame":  "death_0061.png",
+                       "frame_sha256":  "4A8E499ED505F50944BDA63CBC8C304EE79BC94C3BB4589675BE82D7AE324103"
+                   },
+                   {
+                       "step":  67,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 1.0)\ntiming = (0.016666667, 67.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 15.0\ntraining_target = true\n",
+                       "config_sha256":  "B4BD52D719215DC41CC54CD5D354B8C9F0AAF5E281FF9683C475D81ADF6912CA",
+                       "frame":  "death_0067.png",
+                       "frame_sha256":  "DF7B09211600AD61B4ED33629042609D0BE9CEFB4132CF59E813FA27E405D738"
+                   }
+               ]
+}

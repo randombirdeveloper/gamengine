@@ -1,0 +1,40 @@
+{
+    "commit":  "f2d6ed649b5a3ebf0e853144976adb424965f863",
+    "executable_sha256":  "DB54942C9E3CB5BE4935A0359E528446B47CF90545F0FB84076E2381B78B7D1C",
+    "skeletal_provenance_sha256":  "FF2A4682C78A43D3994D94C0A0B423473587ADDC939072F1DB9571E58A4C4FE8",
+    "scene_sha256":  "9C9A290DB0DC9A6AE3233DA45A8307EB10E100D45D670415DD1B32947E64674B",
+    "animation_settings_sha256":  "65DFD0E1FC72DD6A01C2078704C094C02B6FDDB4905DD47A32F6E910321B92E2",
+    "selected_adapter_reported":  false,
+    "capture_tool_sha256":  "2392B7393CB32F148CF3A642C6069804B79A02736698B8840013EF2CFDC5BD8C",
+    "source_diff_utf8_sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "source_clean":  true,
+    "catalogs":  [
+                     {
+                         "file":  "assets_models.json",
+                         "sha256":  "FBB16AD170E7883670728DE42401E22F5CC766E2E0EE2F54003C22B42FF9BCFF"
+                     },
+                     {
+                         "file":  "assets_animations.json",
+                         "sha256":  "8394AC988D3331D0E5369D6B7DC0D14B61029875275789C426170ADC31BE8B50"
+                     },
+                     {
+                         "file":  "assets_fonts.json",
+                         "sha256":  "4F30351EA3913386217F63344794019BD4267FFEB4869DE6FA1B0F039DF56EE7"
+                     },
+                     {
+                         "file":  "configs.json",
+                         "sha256":  "5521D19E1BEB0578D04DEADB209A60CA343D52E637751C8008D8C2962CC79AF0"
+                     },
+                     {
+                         "file":  "shaders.json",
+                         "sha256":  "0210DEB5825D6E40A4AB8CE22443A9C12E927CA43BE4CB2BC5A8548B5F8C4A12"
+                     }
+                 ],
+    "profiles":  [
+                     "walk",
+                     "attack",
+                     "hit",
+                     "death",
+                     "crawler"
+                 ]
+}

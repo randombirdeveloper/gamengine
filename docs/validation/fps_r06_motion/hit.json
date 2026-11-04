@@ -1,0 +1,80 @@
+{
+    "profile":  "hit",
+    "locale":  "tr-TR",
+    "capture":  "scripted fixed-step native GPU snapshots",
+    "normal_runtime_video":  false,
+    "capture_tool_sha256":  "2392B7393CB32F148CF3A642C6069804B79A02736698B8840013EF2CFDC5BD8C",
+    "gif_sha256":  "0A9C8C59252B5B90E8C90EAACEE220E1F2AD365E7FBBF1B8BBB3EA064E088EF6",
+    "frames":  [
+                   {
+                       "step":  1,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 1.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "FC3D40B62755C8813949C440706F3524F3AC757D9A247315A5B2DEFEBAA4E15D",
+                       "frame":  "hit_0001.png",
+                       "frame_sha256":  "036940E790A22CF88ECB0872C08382DDA3F1802D26EE34468908C4E2292665E5"
+                   },
+                   {
+                       "step":  3,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 3.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "45A9534BEBDBB4B2472D438595B88948AF243A5CF8E0D289F3FF964674BDD790",
+                       "frame":  "hit_0003.png",
+                       "frame_sha256":  "10FB9A4CDE76CF3F964A547B3CBD1BE4FB419BE92DAEB55E1E3FDE4EBEEEB2B9"
+                   },
+                   {
+                       "step":  5,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 5.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "E3F6CC4BDCAFC5492CFB14A026E2100E24ED52906BADDD6A430C79CE0D562777",
+                       "frame":  "hit_0005.png",
+                       "frame_sha256":  "BC2E350776515392C10F94F2662DC8995367763E9F34206DB1548CD83F772A80"
+                   },
+                   {
+                       "step":  7,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 7.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "789C766A3063D036ECFA1D5156B9957BA8943E9C0593B30C7A89444F42F6F6DE",
+                       "frame":  "hit_0007.png",
+                       "frame_sha256":  "C2946D3EB1F9DE428973EC040D3DF54253D8F08D34C6561693D5761DD26F663A"
+                   },
+                   {
+                       "step":  9,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 9.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "E1C88C3E997006A61175087AB53992924430C1218D459E1AF0FDF267510F57BE",
+                       "frame":  "hit_0009.png",
+                       "frame_sha256":  "5C1FE64062BEDA517FBCF570A22166D7942A6C3E518415BFD8033F35C31B4351"
+                   },
+                   {
+                       "step":  11,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 11.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "901DD3FEDCE1864239726ADE345291E4DB552C928E9487B51AEBC1647041DBA3",
+                       "frame":  "hit_0011.png",
+                       "frame_sha256":  "C47922BF7A8DF52EF4D3D8B0E7C518BA63B8C46D5879205B36AC6EFA52CAC447"
+                   },
+                   {
+                       "step":  13,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 13.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "D6CD8CFABF897A99B1BAE8E1A4A659E8693739B9D44B641EF04CF1D518954953",
+                       "frame":  "hit_0013.png",
+                       "frame_sha256":  "62C8FE364F200BD229FEC65CAE81D3F3540515C89F1B10EEAE5243E9A08EB913"
+                   },
+                   {
+                       "step":  15,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 15.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "FF91391C4B11DF953AE97EDED0AACB0776E2CCD3F113C0D6F7714FD28B274A38",
+                       "frame":  "hit_0015.png",
+                       "frame_sha256":  "E02CE1467173D11595CD7D50AA67692B91CBED8106169D5F1DDFFF026F706263"
+                   },
+                   {
+                       "step":  17,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 17.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "F12BF209C3B0E71993204C4A032146EA0A66FCFD32720C7ADCF41EFB6A277776",
+                       "frame":  "hit_0017.png",
+                       "frame_sha256":  "EFF0A6F0F54C5662039969B634907C8ABD50DD5C2B619348FD05261108E558A8"
+                   },
+                   {
+                       "step":  19,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (0.0, 0.0, -21.0, 500.0)\ntiming = (0.016666667, 19.0, 1.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 0\nlook_pitch_degrees = 10.0\ntraining_target = true\n",
+                       "config_sha256":  "6CDFD1B978DE114AAFAAED7C3F7DA760A4C25F40111C108F61710BD3667DDA5A",
+                       "frame":  "hit_0019.png",
+                       "frame_sha256":  "E8C6567D1E8C554C9190630595CDEDB28CCD3EF340C7B54A068667B6875FDFF4"
+                   }
+               ]
+}

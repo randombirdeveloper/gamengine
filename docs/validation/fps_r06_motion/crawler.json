@@ -1,0 +1,66 @@
+{
+    "profile":  "crawler",
+    "locale":  "tr-TR",
+    "capture":  "scripted fixed-step native GPU snapshots",
+    "normal_runtime_video":  false,
+    "capture_tool_sha256":  "2392B7393CB32F148CF3A642C6069804B79A02736698B8840013EF2CFDC5BD8C",
+    "gif_sha256":  "0C3199A24C3E91817CE9B945C6CC48D5C393A78EE86317A43E82FA1DFAFF2737",
+    "frames":  [
+                   {
+                       "step":  1,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 1.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "0719F8CE44B0F257F888BC478367BD28C80B024CAE391CE08C28FE6220D14F3D",
+                       "frame":  "crawler_0001.png",
+                       "frame_sha256":  "28EBBD0BC15C01E330BA757312CDE3FC963310A5FF7D3CDFCA8CC216445406FA"
+                   },
+                   {
+                       "step":  5,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 5.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "458439F29485141C4A6B6D2922E9711DDF07BA433A9914B73F70A6FD89403829",
+                       "frame":  "crawler_0005.png",
+                       "frame_sha256":  "3FB85F1A7B81C070BA8C5C423DE86F99A592411B06AE5347E63307FCEC8512B9"
+                   },
+                   {
+                       "step":  9,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 9.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "52F116112103F34CF2E77E0FCA1A13CF1321A3E03FCE2F449EFD0B07B4E36F9C",
+                       "frame":  "crawler_0009.png",
+                       "frame_sha256":  "3DBB40A92A4B0BD4E1D048BC6283D8AD8FC18EEB2282C4345F851BC43C26CDB4"
+                   },
+                   {
+                       "step":  13,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 13.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "5BE9330FF2A67951C21C2D7EBECCBDCBB5C069D0D10A8B566DA6DC87FE23046F",
+                       "frame":  "crawler_0013.png",
+                       "frame_sha256":  "45385D1038C167AE92DCB9C390D52B7790B7B5661770EF7A3F0086698D1B3942"
+                   },
+                   {
+                       "step":  17,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 17.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "E1FE89139649BF2D5298B6AC59D248DE5DE43B8CC0A0B34F42978AA4F4CCEF46",
+                       "frame":  "crawler_0017.png",
+                       "frame_sha256":  "E9FE338B15F017218267748E5EF11293E070BDDCDA390AE5AD12FBB444C4F26A"
+                   },
+                   {
+                       "step":  21,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 21.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "6091245BE1540E1B251F64E79FABD61893DD9EAF99397E6F3D6F7D72CEA5648F",
+                       "frame":  "crawler_0021.png",
+                       "frame_sha256":  "CCEE198B676B9D8FD4004E7F0AA50F1012BAF3D712E64EDF073ED07293F541AD"
+                   },
+                   {
+                       "step":  25,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 25.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "7FFF834A3D5013A4A56B2075F881B716F73AEC44CE0052D4FF2BBD2E8DDB41EA",
+                       "frame":  "crawler_0025.png",
+                       "frame_sha256":  "2E02C36A9C678E056F39A5823B92FBD643658F60C6E6CB2A4E3F00A9351689CF"
+                   },
+                   {
+                       "step":  29,
+                       "config":  "[fps.scenario]\npose = (0.0, 0.0, -26.0, 0.0)\ntarget = (-2.5, 0.0, -22.0, 500.0)\ntiming = (0.016666667, 29.0, 0.0, 0.0)\nactions = (2.0, 0.0, 0.0, 0.0)\nmonster_kind = 1\nlook_pitch_degrees = 15.0\ntraining_target = false\n",
+                       "config_sha256":  "27D47B186B9ABC7A84A9FD0A7B01C1225DD91F49F6D726E5334402F49B1B2105",
+                       "frame":  "crawler_0029.png",
+                       "frame_sha256":  "5738ADC8296F3828E112E1CCAD9BA7DE4646E7184AB6D7E1A75EF42E3CD617F2"
+                   }
+               ]
+}
