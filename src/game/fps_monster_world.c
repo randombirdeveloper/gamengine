@@ -11,8 +11,11 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
         !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    FpsMonsterVisualProfile profile = {0};
+    EngineResult profile_status = fps_monster_visuals_get_profile(monster->monster_kind, &profile);
+    if (profile_status != ENGINE_RESULT_OK) { return profile_status; }
     Vec3 eye = monster->position;
-    eye.y += FPS_HEIGHT_CROUCH;
+    eye.y += profile.eye_height;
     Vec3 target = player->position;
     target.y += player->current_eye_height;
     Vec3 difference = vec3_sub(target, eye);
@@ -49,7 +52,7 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
         status = fps_monster_anim_update(&monster->anim_ctrl, monster->ai_state, delta_time, false, &unused_damage, &unused_score);
     }
     if (status == ENGINE_RESULT_OK) {
-        status = fps_hospital_resolve_movement(hospital, previous_position, monster->position, FPS_F32_HALF, &monster->position);
+        status = fps_hospital_resolve_movement(hospital, previous_position, monster->position, profile.body_radius, &monster->position);
     }
     return status;
 }

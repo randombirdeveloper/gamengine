@@ -4,6 +4,7 @@
 #include "framework/test_assertions.h"
 #include "game/fps_defs.h"
 #include "game/fps_monster_visuals.h"
+#include "game/fps_combat.h"
 #include "game/test_fps_monster_visuals_defs.h"
 #include "math/math_defs.h"
 
@@ -38,6 +39,16 @@ static void test_profiles_and_anchors(TestCaseContext *ctx)
 
     TEST_CHECK_OK(ctx, fps_monster_visuals_get_head_anchor(FPS_MONSTER_TANK, base, &anchor));
     TEST_CHECK_FLOAT_NEAR(ctx, anchor.y, TEST_MONSTER_BASE_POS_Y + tank_prof.head_anchor_y, MATH_EPSILON_F32);
+    for (uint32_t kind = U32_ZERO; kind < FPS_MONSTER_KIND_COUNT; kind += U32_ONE) {
+        FpsMonster monster = {0};
+        FpsMonsterVisualProfile profile = {0};
+        TEST_CHECK_OK(ctx, fps_monster_init(&monster, kind, base, FPS_F32_ZERO));
+        TEST_CHECK_OK(ctx, fps_monster_visuals_get_profile(kind, &profile));
+        AABB3 bounds = fps_combat_monster_bounds(&monster);
+        TEST_CHECK_FLOAT_NEAR(ctx, bounds.max.y - bounds.min.y, profile.body_height, MATH_EPSILON_F32);
+        TEST_CHECK_FLOAT_NEAR(ctx, bounds.min.y, base.y, MATH_EPSILON_F32);
+        TEST_CHECK_FLOAT_NEAR(ctx, bounds.max.x - bounds.min.x, profile.body_radius * FPS_F32_TWO, MATH_EPSILON_F32);
+    }
 }
 
 static void test_invalid_argument_guards(TestCaseContext *ctx)

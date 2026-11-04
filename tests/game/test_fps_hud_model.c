@@ -44,6 +44,15 @@ static void test_projects_visible_enemy(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, model.enemy_bars[FPS_U32_ZERO].fill_width > FPS_F32_ZERO);
     float expected_fill = model.enemy_bars[FPS_U32_ZERO].bar_width * FPS_F32_HALF;
     TEST_CHECK_TRUE(ctx, fabsf(model.enemy_bars[FPS_U32_ZERO].fill_width - expected_fill) < FPS_F32_ONE);
+    float zombie_y = model.enemy_bars[FPS_U32_ZERO].screen_y;
+    snapshot.monsters[FPS_U32_ZERO].monster_kind = FPS_MONSTER_TANK;
+    TEST_CHECK_OK(ctx, fps_hud_model_build(&req, &model));
+    TEST_CHECK_U32_EQ(ctx, model.enemy_bar_count, FPS_U32_ONE);
+    TEST_CHECK_TRUE(ctx, model.enemy_bars[FPS_U32_ZERO].screen_y < zombie_y);
+    snapshot.monsters[FPS_U32_ZERO].monster_kind = FPS_MONSTER_CRAWLER;
+    TEST_CHECK_OK(ctx, fps_hud_model_build(&req, &model));
+    TEST_CHECK_U32_EQ(ctx, model.enemy_bar_count, FPS_U32_ONE);
+    TEST_CHECK_TRUE(ctx, model.enemy_bars[FPS_U32_ZERO].screen_y > zombie_y);
 
     TEST_CHECK_OK(ctx, fps_game_destroy(game));
 }

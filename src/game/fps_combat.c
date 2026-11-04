@@ -12,11 +12,13 @@
 
 AABB3 fps_combat_monster_bounds(const FpsMonster *monster)
 {
-    float height = monster->monster_kind == FPS_MONSTER_CRAWLER ? FPS_HEIGHT_CROUCH : FPS_HEIGHT_STAND;
-    float radius = monster->monster_kind == FPS_MONSTER_TANK ? FPS_F32_ONE : FPS_F32_HALF;
+    FpsMonsterVisualProfile profile = {0};
+    if (monster == NULL || fps_monster_visuals_get_profile(monster->monster_kind, &profile) != ENGINE_RESULT_OK) {
+        return aabb3_from_center_extents(vec3_zero(), vec3_zero());
+    }
     Vec3 center = monster->position;
-    center.y += height * FPS_F32_HALF;
-    return aabb3_from_center_extents(center, vec3_create(radius, height * FPS_F32_HALF, radius));
+    center.y += profile.body_height * FPS_F32_HALF;
+    return aabb3_from_center_extents(center, vec3_create(profile.body_radius, profile.body_height * FPS_F32_HALF, profile.body_radius));
 }
 
 bool fps_combat_monster_back_exposed(const FpsMonster *monster, Vec3 player_position)

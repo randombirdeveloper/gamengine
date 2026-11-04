@@ -2,4 +2,5 @@
 #define TEST_GAME_FPS_CHARACTER_ANIMATION_DEFS_H
 #define TEST_CHARACTER_ANIMATION_SUITE "fps_character_animation"
 #define TEST_CHARACTER_ANIMATION_CASE "independent_npc_palettes_and_retained_death_pose"
+#define TEST_CHARACTER_ANIMATION_DRAW "native_draw_model_matches_body_profile_height"
 #endif

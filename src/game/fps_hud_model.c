@@ -112,7 +112,8 @@ EngineResult fps_hud_model_build(const FpsHudModelRequest *request, FpsHudModel 
             continue;
         }
         Vec3 head = monster->position;
-        head.y += FPS_HUD_HEAD_ANCHOR_OFFSET;
+        status = fps_monster_visuals_get_head_anchor(monster->monster_kind, monster->position, &head);
+        if (status != ENGINE_RESULT_OK) { return status; }
         Vec3 to_head = vec3_sub(head, eye);
         float dist = vec3_length(to_head);
         if (dist < FPS_HUD_BAR_MIN_DISTANCE || dist > FPS_HUD_BAR_MAX_DISTANCE) { continue; }

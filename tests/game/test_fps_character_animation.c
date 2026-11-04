@@ -2,6 +2,7 @@
 #include <string.h>
 #include "framework/test_assertions.h"
 #include "game/fps_character_animation.h"
+#include "fixtures/fixture_fps_game.h"
 #include "game/test_fps_character_animation_defs.h"
 #include "game/test_fps_gpu_fixture.h"
 static void test_characters(TestCaseContext *context)
@@ -38,9 +39,44 @@ static void test_characters(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
     test_fps_gpu_fixture_cleanup(&fixture);
 }
+static void test_profile_draw(TestCaseContext *context)
+{
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGpuView *view = NULL;
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &view));
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    game->monster_count = U32_ONE;
+    Vec3 position = game->player.position;
+    position.z += FPS_F32_TWO + FPS_F32_ONE;
+    for (uint32_t kind = U32_ZERO; kind < FPS_MONSTER_KIND_COUNT; kind += U32_ONE) {
+        TEST_CHECK_OK(context, fps_monster_init(&game->monsters[U32_ZERO], kind, position, FPS_F32_ZERO));
+        FpsRenderSnapshot snapshot = {0};
+        TEST_CHECK_OK(context, fps_render_snapshot_capture(game, &snapshot));
+        TEST_CHECK_OK(context, fps_gpu_view_render(view, &snapshot));
+        bool found = false;
+        for (uint32_t index = U32_ZERO; index < view->commands.command_count; index += U32_ONE) {
+            const RhiCommand *command = &view->commands.commands[index];
+            if (command->type != RHI_CMD_PUSH_UNIFORMS || command->as.push_uniforms.size_bytes != sizeof(FpsGpuSkinnedUniforms)) { continue; }
+            FpsGpuSkinnedUniforms uniforms = {0};
+            memcpy(&uniforms, command->as.push_uniforms.data, sizeof(uniforms));
+            FpsMonsterVisualProfile profile = {0};
+            TEST_CHECK_OK(context, fps_monster_visuals_get_profile(kind, &profile));
+            AABB3 bounds = aabb3_transform(view->skinned_meshes[FPS_SKINNED_SLOT_ZOMBIE].bounds, uniforms.model);
+            TEST_CHECK_FLOAT_NEAR(context, bounds.max.y - bounds.min.y, profile.body_height, MATH_EPSILON_F32);
+            found = true;
+            break;
+        }
+        TEST_CHECK_TRUE(context, found);
+    }
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+    TEST_CHECK_OK(context, fps_gpu_view_destroy(view));
+    test_fps_gpu_fixture_cleanup(&fixture);
+}
 void test_fps_character_animation_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_CHARACTER_ANIMATION_CASE, test_characters}};
+    static const TestCaseDesc cases[] = {{TEST_CHARACTER_ANIMATION_CASE, test_characters}, {TEST_CHARACTER_ANIMATION_DRAW, test_profile_draw}};
     TestSuiteDesc suite = {TEST_CHARACTER_ANIMATION_SUITE, cases, sizeof(cases) / sizeof(cases[U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

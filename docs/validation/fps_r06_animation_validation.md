@@ -47,3 +47,10 @@ parents/singular/sheared transforms and caches bind locals during presentation
 startup. General affine decomposition has reflection/rotation roundtrip tests.
 R05 source rig acceptance is reopened: actual source rigs contain 18/49 bones,
 whereas the current cooked content uses five heuristic bones.
+
+Shared dimensions follow-up: GPU source bounds/model scale, combat AABB, melee
+center/radius, NPC sight/movement radius and HUD head anchors now consume the same
+per-kind profile. Actual GPU command model heights are asserted. Old source failed
+2 draw-height, 2 HUD anchor and 6 combat extent assertions. Crawler pose is still
+open; this change does not claim crawling motion acceptance. Full Debug CTest:
+366 suites, 997 cases, 629234 assertions.

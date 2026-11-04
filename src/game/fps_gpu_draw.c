@@ -125,12 +125,16 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         EngineResult animation_status = fps_character_animation_monster(view, monster, index, &visible);
         if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
         if (!visible) { continue; }
-        float scale = FPS_VIEW_MESH_SCALE_ZOMBIE;
-        if (monster->monster_kind == FPS_MONSTER_CRAWLER) { scale = FPS_HEIGHT_CROUCH; }
-        if (monster->monster_kind == FPS_MONSTER_TANK) { scale *= FPS_F32_ONE + FPS_F32_HALF; }
+        FpsMonsterVisualProfile profile = {0};
+        EngineResult profile_status = fps_monster_visuals_get_profile(monster->monster_kind, &profile);
+        if (profile_status != ENGINE_RESULT_OK) { return profile_status; }
+        AABB3 source_bounds = view->skinned_meshes[FPS_SKINNED_SLOT_ZOMBIE].bounds;
+        float source_height = source_bounds.max.y - source_bounds.min.y;
+        if (source_height <= MATH_EPSILON_F32) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+        float scale = profile.body_height / source_height;
         Mat4 model = mat4_from_trs(monster->position, quat_from_euler(FPS_F32_ZERO,
             math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(scale, scale, scale));
-        AABB3 bounds = aabb3_transform(view->meshes[FPS_GPU_ZOMBIE_SLOT].bounds, model);
+        AABB3 bounds = aabb3_transform(source_bounds, model);
         if (!frustum_contains_aabb(&frustum, bounds)) { continue; }
         EngineResult status = ENGINE_RESULT_OK;
         if (view->has_zombie_skinned) {
