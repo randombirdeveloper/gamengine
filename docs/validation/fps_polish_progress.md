@@ -33,6 +33,7 @@ Kullanıcıya ait `data/scenes/editor_autosave.scene` değişikliği korunur.
 | U25 | Dogrulandi | Ic bosluklu/rafli hastane buzdolabi govde ve menteseli kapak varliklari (hospital_fridge.mesh3d/.tex, hospital_fridge_door.mesh3d/.tex), ayrik govde ve donen kapak raycast/collision yuzeyleri, el temasli acma/kapama, coklu bagimsiz buzdolabi instance destegi ve kapak decal takibi; 354 test suite / 922 vaka gecti. |
 | U26 | Dogrulandi | Sedyeye yatma ve guvenli kalkis hatti (fps_gurney_interaction), model uzayi entry/lying/exit soketleri, yaw/pitch bakis acisi sinirlari, STANDING->APPROACH->LOWERING->LYING->RISING durum makinesi, cift cikis soketi collision ve engel denetimi (exit blocked uyarisi), olum/restart aninda guvenli reset ve viewmodel_lower_weight hatti; 355 test suite / 927 vaka gecti. |
 | U27 | Dogrulandi | Noto Sans Regular ve Bold font cook hatti (cook_fps_fonts.py, noto_sans_regular.fnt, noto_sans_bold.fnt), SIL OFL lisansi ve provenance manifesti, font atlas loader NaN/UV/tekillik denetimleri, kelime siniri kirmali ve caller-owned buffer destekli metin bicimlendirici (ui_text_shaper), nesil kontrollu hizli font cache (ui_font_cache); 356 test suite / 932 vaka gecti. |
+| U28 | Dogrulandi | GPU font ve panel batch HUD cizimi (fps_ui_renderer, ui_render_pass, ui_widget_tree, ui_batch vert/frag shader, mesh_pipeline_create_ui), dinamik crosshair/hit-marker/can-zirh barlari/silah karti/tooltip/dusman barlari/banner GPU cizimi, texture batch split/coalesce ve 16k quad siniri; 357 test suite / 939 vaka gecti. |
 
 ## Başlangıç gözlemleri
 

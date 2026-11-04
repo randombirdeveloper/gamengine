@@ -51,6 +51,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_gurney_interaction_defs.h
     tests/game/test_fps_gurney_interaction.h
     tests/game/test_fps_gurney_interaction.c
+    tests/game/test_fps_ui_renderer_defs.h
+    tests/game/test_fps_ui_renderer.h
+    tests/game/test_fps_ui_renderer.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

@@ -1,5 +1,6 @@
 #include "ui/ui_render_pass.h"
 #include <string.h>
+#include "renderer/rhi/rhi_uniforms.h"
 
 static EngineResult ui_canvas_pass_build_indices(
     Allocator *allocator,
@@ -44,11 +45,13 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_init(
     }
     memset(pass, (int)UI_U32_ZERO, sizeof(UiCanvasPass));
     uint32_t mq = desc->max_quads > UI_U32_ZERO ? desc->max_quads : UI_MAX_BATCH_QUADS;
+    if (mq > UI_MAX_QUAD_INDEX_LIMIT) mq = UI_MAX_QUAD_INDEX_LIMIT;
     pass->allocator = allocator;
     pass->device = device;
     pass->pipeline = desc->pipeline;
     pass->sampler = desc->sampler;
     pass->color_target = desc->color_target;
+    pass->default_texture = desc->default_texture;
     pass->max_quads = mq;
 
     size_t vb_bytes = (size_t)mq * (size_t)UI_VERTICES_PER_QUAD * sizeof(SpriteVertex2D);
@@ -223,10 +226,16 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_execute(
     res = rhi_cmd_begin_render_pass(ctx->cmd_list, &pass_desc);
     if (engine_result_is_error(res)) return res;
 
+    Mat4 ortho = mat4_ortho_rh_zo(UI_FLOAT_ZERO, pass->canvas_width, pass->canvas_height, UI_FLOAT_ZERO, -UI_FLOAT_ONE, UI_FLOAT_ONE);
+    engine_result_ignore(rhi_cmd_push_uniforms(ctx->cmd_list, RHI_SHADER_STAGE_VERTEX, UI_U32_ZERO, &ortho, sizeof(Mat4)));
+
     if (engine_result_is_ok(rhi_cmd_bind_pipeline(ctx->cmd_list, pass->pipeline)) &&
         engine_result_is_ok(rhi_cmd_bind_vertex_buffer(ctx->cmd_list, UI_U32_ZERO, pass->vertex_buffer, UI_U32_ZERO)) &&
         engine_result_is_ok(rhi_cmd_bind_index_buffer(ctx->cmd_list, pass->index_buffer, UI_U32_ZERO, RHI_INDEX_16BIT)) &&
         engine_result_is_ok(rhi_cmd_bind_sampler(ctx->cmd_list, UI_U32_ZERO, pass->sampler))) {
+        RhiTextureHandle cur_tex = RHI_TEXTURE_HANDLE_INVALID;
+        uint32_t batch_start = UI_U32_ZERO;
+        uint32_t batch_quads = UI_U32_ZERO;
         uint32_t quad_cursor = UI_U32_ZERO;
         for (size_t i = UI_U32_ZERO; i < cmd_count; ++i) {
             RenderDrawCommand cmd = {0};
@@ -236,14 +245,30 @@ ENGINE_NODISCARD EngineResult ui_canvas_pass_execute(
             const UiWidget *w = &tree->widgets[wi];
             uint32_t w_quads = (w->type == UI_WIDGET_TYPE_TEXT) ? w->shaped.quad_count : UI_U32_ONE;
             if (w_quads == UI_U32_ZERO) continue;
-            if (rhi_texture_handle_is_valid(w->texture)) {
-                engine_result_ignore(rhi_cmd_bind_texture(ctx->cmd_list, UI_U32_ZERO, w->texture));
+            RhiTextureHandle tex = rhi_texture_handle_is_valid(w->texture) ? w->texture : pass->default_texture;
+            bool split = batch_quads > UI_U32_ZERO &&
+                (tex.slot_index != cur_tex.slot_index || tex.generation != cur_tex.generation);
+            if (split) {
+                if (rhi_texture_handle_is_valid(cur_tex)) {
+                    engine_result_ignore(rhi_cmd_bind_texture(ctx->cmd_list, UI_U32_ZERO, cur_tex));
+                }
+                res = rhi_cmd_draw_indexed(ctx->cmd_list, batch_quads * UI_INDICES_PER_QUAD, UI_U32_ONE,
+                    batch_start * UI_INDICES_PER_QUAD, (int32_t)UI_U32_ZERO, UI_U32_ZERO);
+                if (engine_result_is_ok(res)) pass->draw_call_count += UI_U32_ONE;
+                batch_start = quad_cursor;
+                batch_quads = UI_U32_ZERO;
             }
-            res = rhi_cmd_draw_indexed(ctx->cmd_list, w_quads * UI_INDICES_PER_QUAD, UI_U32_ONE, quad_cursor * UI_INDICES_PER_QUAD, (int32_t)UI_U32_ZERO, UI_U32_ZERO);
-            if (engine_result_is_ok(res)) {
-                pass->draw_call_count += UI_U32_ONE;
-            }
+            cur_tex = tex;
+            batch_quads += w_quads;
             quad_cursor += w_quads;
+        }
+        if (batch_quads > UI_U32_ZERO) {
+            if (rhi_texture_handle_is_valid(cur_tex)) {
+                engine_result_ignore(rhi_cmd_bind_texture(ctx->cmd_list, UI_U32_ZERO, cur_tex));
+            }
+            res = rhi_cmd_draw_indexed(ctx->cmd_list, batch_quads * UI_INDICES_PER_QUAD, UI_U32_ONE,
+                batch_start * UI_INDICES_PER_QUAD, (int32_t)UI_U32_ZERO, UI_U32_ZERO);
+            if (engine_result_is_ok(res)) pass->draw_call_count += UI_U32_ONE;
         }
     }
     EngineResult end_res = rhi_cmd_end_render_pass(ctx->cmd_list);

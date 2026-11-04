@@ -64,15 +64,9 @@ static EngineResult ui_widget_tree_alloc_slot(
 }
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_create_panel(
-    UiWidgetTree *tree,
-    uint32_t parent_idx,
-    const UiTransform *transform,
-    Vec4 bg_color,
-    uint32_t *out_idx)
+    UiWidgetTree *tree, uint32_t parent_idx, const UiTransform *transform, Vec4 bg_color, uint32_t *out_idx)
 {
-    if (tree == NULL || transform == NULL || out_idx == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (tree == NULL || transform == NULL || out_idx == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     EngineResult res = ui_widget_tree_alloc_slot(tree, parent_idx, transform, UI_WIDGET_TYPE_PANEL, out_idx);
     if (engine_result_is_error(res)) return res;
     tree->widgets[*out_idx].color = bg_color;
@@ -80,17 +74,10 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_create_panel(
 }
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_create_nine_slice(
-    UiWidgetTree *tree,
-    uint32_t parent_idx,
-    const UiTransform *transform,
-    RhiTextureHandle texture,
-    UiNineSlice slice,
-    Vec4 color,
-    uint32_t *out_idx)
+    UiWidgetTree *tree, uint32_t parent_idx, const UiTransform *transform,
+    RhiTextureHandle texture, UiNineSlice slice, Vec4 color, uint32_t *out_idx)
 {
-    if (tree == NULL || transform == NULL || out_idx == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (tree == NULL || transform == NULL || out_idx == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     EngineResult res = ui_widget_tree_alloc_slot(tree, parent_idx, transform, UI_WIDGET_TYPE_PANEL, out_idx);
     if (engine_result_is_error(res)) return res;
     UiWidget *w = &tree->widgets[*out_idx];
@@ -103,18 +90,10 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_create_nine_slice(
 }
 
 ENGINE_NODISCARD EngineResult ui_widget_tree_create_text(
-    UiWidgetTree *tree,
-    uint32_t parent_idx,
-    const UiTransform *transform,
-    StringId key_id,
-    const AssetFontAtlas *font,
-    Vec4 color,
-    UiTextAlign align,
-    uint32_t *out_idx)
+    UiWidgetTree *tree, uint32_t parent_idx, const UiTransform *transform,
+    StringId key_id, const AssetFontAtlas *font, Vec4 color, UiTextAlign align, uint32_t *out_idx)
 {
-    if (tree == NULL || transform == NULL || out_idx == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (tree == NULL || transform == NULL || out_idx == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     EngineResult res = ui_widget_tree_alloc_slot(tree, parent_idx, transform, UI_WIDGET_TYPE_TEXT, out_idx);
     if (engine_result_is_error(res)) return res;
     UiWidget *w = &tree->widgets[*out_idx];
@@ -122,6 +101,29 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_create_text(
     w->font = font;
     w->color = color;
     w->align = align;
+    return ENGINE_RESULT_OK;
+}
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_create_text_direct(
+    UiWidgetTree *tree, uint32_t parent_idx, const UiTransform *transform,
+    StringView text, const AssetFontAtlas *font, RhiTextureHandle font_texture,
+    Vec4 color, UiTextAlign align, uint32_t *out_idx)
+{
+    if (tree == NULL || transform == NULL || font == NULL || out_idx == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    EngineResult res = ui_widget_tree_alloc_slot(tree, parent_idx, transform, UI_WIDGET_TYPE_TEXT, out_idx);
+    if (engine_result_is_error(res)) return res;
+    UiWidget *w = &tree->widgets[*out_idx];
+    w->locale_key_id = STRING_ID_INVALID;
+    w->font = font;
+    w->texture = font_texture;
+    w->color = color;
+    w->align = align;
+    w->has_direct_text = true;
+    size_t copy_len = text.length_bytes < (UI_MAX_DIRECT_TEXT_LEN - UI_U32_ONE) ? text.length_bytes : (UI_MAX_DIRECT_TEXT_LEN - UI_U32_ONE);
+    if (text.bytes != NULL && copy_len > UI_U32_ZERO) memcpy(w->direct_text, text.bytes, copy_len);
+    w->direct_text[copy_len] = UI_CHAR_NULL;
     return ENGINE_RESULT_OK;
 }
 
@@ -154,7 +156,9 @@ static void ui_widget_tree_reshape_text(UiWidgetTree *tree, UiWidget *w)
     char *fmt_str = NULL;
     size_t fmt_len = UI_U32_ZERO;
 
-    if (tree->i18n != NULL && w->locale_key_id != STRING_ID_INVALID) {
+    if (w->has_direct_text) {
+        text_sv = string_view_from_cstr(w->direct_text);
+    } else if (tree->i18n != NULL && w->locale_key_id != STRING_ID_INVALID) {
         if (w->param_count > UI_U32_ZERO) {
             EngineResult fres = i18n_format_text(tree->i18n, tree->allocator, w->locale_key_id,
                                                 w->params, w->param_count, &fmt_str, &fmt_len);

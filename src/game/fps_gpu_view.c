@@ -1,7 +1,9 @@
 #include "game/fps_gpu_view.h"
 #include <string.h>
+#include "assets/loader_font_atlas.h"
 #include "game/fps_gpu_assets.h"
 #include "game/fps_gpu_frame.h"
+#include "game/fps_ui_renderer.h"
 #include "game/fps_view_hud.h"
 
 void fps_gpu_view_set_hud_texts(FpsGpuView *view, const struct FpsHudTexts *texts)
@@ -24,8 +26,11 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->effect_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->hud_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->skinned_pipeline = RHI_PIPELINE_HANDLE_INVALID;
+    view->ui_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->depth = RHI_TEXTURE_HANDLE_INVALID;
     view->hud = RHI_TEXTURE_HANDLE_INVALID;
+    view->font_texture_regular = RHI_TEXTURE_HANDLE_INVALID;
+    view->font_texture_bold = RHI_TEXTURE_HANDLE_INVALID;
     view->sampler = RHI_SAMPLER_HANDLE_INVALID;
     for (uint32_t index = U32_ZERO; index < FPS_GPU_MESH_COUNT; index += U32_ONE) {
         view->albedos[index] = RHI_TEXTURE_HANDLE_INVALID;
@@ -110,6 +115,26 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
     if (rhi_pipeline_handle_is_valid(view->effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->effect_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->skinned_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->skinned_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->hud_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->hud_pipeline)); }
+    if (rhi_pipeline_handle_is_valid(view->ui_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->ui_pipeline)); }
+    if (view->ui_renderer != NULL) {
+        engine_result_ignore(fps_ui_renderer_cleanup(view->ui_renderer));
+        engine_result_ignore(allocator_free(view->allocator, view->ui_renderer, sizeof(*view->ui_renderer)));
+        view->ui_renderer = NULL;
+    }
+    if (view->font_regular != NULL) {
+        engine_result_ignore(loader_font_atlas_unload(view->allocator, view->font_regular));
+        view->font_regular = NULL;
+    }
+    if (view->font_bold != NULL) {
+        engine_result_ignore(loader_font_atlas_unload(view->allocator, view->font_bold));
+        view->font_bold = NULL;
+    }
+    if (rhi_texture_handle_is_valid(view->font_texture_regular)) {
+        engine_result_ignore(rhi_device_destroy_texture(view->device, view->font_texture_regular));
+    }
+    if (rhi_texture_handle_is_valid(view->font_texture_bold)) {
+        engine_result_ignore(rhi_device_destroy_texture(view->device, view->font_texture_bold));
+    }
     if (rhi_texture_handle_is_valid(view->depth)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->depth)); }
     if (rhi_texture_handle_is_valid(view->hud)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->hud)); }
     if (rhi_sampler_handle_is_valid(view->sampler)) { engine_result_ignore(rhi_device_destroy_sampler(view->device, view->sampler)); }

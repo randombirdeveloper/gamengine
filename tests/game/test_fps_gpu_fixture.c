@@ -37,7 +37,8 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
     }
     static const char *const shader_paths[] = {
         TEST_GPU_SHADER_MESH_VERTEX, TEST_GPU_SHADER_MESH_FRAGMENT, TEST_GPU_SHADER_HUD_VERTEX, TEST_GPU_SHADER_HUD_FRAGMENT,
-        TEST_GPU_SHADER_SKINNED_VERTEX, TEST_GPU_SHADER_SKINNED_FRAGMENT
+        TEST_GPU_SHADER_SKINNED_VERTEX, TEST_GPU_SHADER_SKINNED_FRAGMENT,
+        TEST_GPU_SHADER_UI_VERTEX, TEST_GPU_SHADER_UI_FRAGMENT
     };
     static const uint8_t shader[] = TEST_GPU_SHADER_BYTES;
     if (status == ENGINE_RESULT_OK) {
@@ -59,6 +60,13 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
     }
     for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(texture_paths) / sizeof(texture_paths[INDEX_FIRST]); index += INDEX_STEP) {
         status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(texture_paths[index]), (ByteSpan){texture, sizeof(texture)});
+    }
+    static const uint8_t font_bytes[] = TEST_GPU_FONT_BYTES;
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(TEST_GPU_FONT_REGULAR), (ByteSpan){font_bytes, sizeof(font_bytes)});
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(TEST_GPU_FONT_BOLD), (ByteSpan){font_bytes, sizeof(font_bytes)});
     }
     static const char *const config_paths[] = {TEST_GPU_RENDER_CONFIG_FILE};
     if (status == ENGINE_RESULT_OK) {

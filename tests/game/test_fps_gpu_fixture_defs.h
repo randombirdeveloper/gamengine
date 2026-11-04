@@ -35,6 +35,11 @@
 #define TEST_GPU_SHADER_HUD_FRAGMENT "spirv/fps_hud.frag.spv"
 #define TEST_GPU_SHADER_SKINNED_VERTEX "spirv/fps_skinned.vert.spv"
 #define TEST_GPU_SHADER_SKINNED_FRAGMENT "spirv/fps_skinned.frag.spv"
+#define TEST_GPU_SHADER_UI_VERTEX "spirv/ui_batch.vert.spv"
+#define TEST_GPU_SHADER_UI_FRAGMENT "spirv/ui_batch.frag.spv"
+#define TEST_GPU_FONT_REGULAR "@assets://fonts/noto_sans_regular.fnt"
+#define TEST_GPU_FONT_BOLD "@assets://fonts/noto_sans_bold.fnt"
+#define TEST_GPU_FONT_BYTES {0x54U, 0x4EU, 0x4FU, 0x46U, 1U, 0U, 0U, 0U, 1U, 0U, 0U, 0U, 0U, 0U, 0x80U, 0x41U, 0U, 0U, 0U, 0U, 0U}
 #define TEST_GPU_SHADER_SCHEME "shaders"
 #define TEST_GPU_MODEL_ZOMBIE "models/monster_zombie.mesh3d"
 #define TEST_GPU_MODEL_AK47 "models/fps_ak47.mesh3d"

@@ -28,6 +28,8 @@ typedef struct UiWidget {
     bool is_nine_slice;
     bool has_texture;
     StringId locale_key_id;
+    char direct_text[UI_MAX_DIRECT_TEXT_LEN];
+    bool has_direct_text;
     I18nFormatParam params[UI_MAX_PARAM_COUNT];
     uint32_t param_count;
     const AssetFontAtlas *font;
@@ -73,6 +75,17 @@ ENGINE_NODISCARD EngineResult ui_widget_tree_create_text(
     const UiTransform *transform,
     StringId key_id,
     const AssetFontAtlas *font,
+    Vec4 color,
+    UiTextAlign align,
+    uint32_t *out_idx);
+
+ENGINE_NODISCARD EngineResult ui_widget_tree_create_text_direct(
+    UiWidgetTree *tree,
+    uint32_t parent_idx,
+    const UiTransform *transform,
+    StringView text,
+    const AssetFontAtlas *font,
+    RhiTextureHandle font_texture,
     Vec4 color,
     UiTextAlign align,
     uint32_t *out_idx);

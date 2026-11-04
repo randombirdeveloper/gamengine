@@ -4,6 +4,8 @@
 #define TEST_UI_PASS_SUITE "ui.render_pass"
 #define TEST_UI_PASS_CASE_PANEL "render_pass_panel_draw"
 #define TEST_UI_PASS_CASE_SUBMIT "render_pass_submit_and_clear"
+#define TEST_UI_PASS_CASE_BATCH "render_pass_batch_split"
+#define TEST_UI_PASS_CASE_CAP "render_pass_index_limit_cap"
 
 #define TEST_UIP_VIEWPORT_W 800.0f
 #define TEST_UIP_VIEWPORT_H 600.0f

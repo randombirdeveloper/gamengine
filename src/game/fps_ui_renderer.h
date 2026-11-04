@@ -1,0 +1,79 @@
+#ifndef GAME_FPS_UI_RENDERER_H
+#define GAME_FPS_UI_RENDERER_H
+
+#include "assets/loader_font_atlas.h"
+#include "core/compiler_attributes.h"
+#include "core/engine_result.h"
+#include "game/fps_hud_model.h"
+#include "game/fps_render_snapshot.h"
+#include "game/fps_ui_renderer_defs.h"
+#include "i18n/i18n_context.h"
+#include "memory/allocator.h"
+#include "renderer/core/render_graph.h"
+#include "renderer/rhi/rhi_device.h"
+#include "ui/ui_font_cache.h"
+#include "ui/ui_render_pass.h"
+#include "ui/ui_widget_tree.h"
+#include "vfs/vfs_context.h"
+
+typedef struct FpsUiRendererDesc {
+    RhiTextureHandle white_texture;
+    RhiSamplerHandle sampler;
+    RhiPipelineHandle pipeline;
+    const AssetFontAtlas *font_regular;
+    const AssetFontAtlas *font_bold;
+    RhiTextureHandle font_texture_regular;
+    RhiTextureHandle font_texture_bold;
+    I18nContext *i18n;
+    float canvas_width;
+    float canvas_height;
+} FpsUiRendererDesc;
+
+typedef struct FpsUiRenderer {
+    Allocator *allocator;
+    RhiDevice *device;
+    UiCanvasPass canvas_pass;
+    UiWidgetTree tree;
+    RenderQueue queue;
+    RhiTextureHandle white_texture;
+    RhiTextureHandle font_texture_regular;
+    RhiTextureHandle font_texture_bold;
+    RhiSamplerHandle sampler;
+    RhiPipelineHandle pipeline;
+    const AssetFontAtlas *font_regular;
+    const AssetFontAtlas *font_bold;
+    UiFontCache font_cache;
+    I18nContext *i18n;
+    float canvas_width;
+    float canvas_height;
+    bool is_initialized;
+} FpsUiRenderer;
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_init(
+    FpsUiRenderer *renderer,
+    Allocator *allocator,
+    RhiDevice *device,
+    const FpsUiRendererDesc *desc);
+
+EngineResult fps_ui_renderer_cleanup(
+    FpsUiRenderer *renderer);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_resize(
+    FpsUiRenderer *renderer,
+    float width,
+    float height);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_prepare(
+    FpsUiRenderer *renderer,
+    const FpsRenderSnapshot *snapshot,
+    const FpsHudModel *hud_model);
+
+ENGINE_NODISCARD EngineResult fps_ui_renderer_record(
+    FpsUiRenderer *renderer,
+    RhiCmdList *cmd_list,
+    RhiTextureHandle color_target);
+
+uint32_t fps_ui_renderer_get_draw_call_count(const FpsUiRenderer *renderer);
+uint32_t fps_ui_renderer_get_quad_count(const FpsUiRenderer *renderer);
+
+#endif

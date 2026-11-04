@@ -117,9 +117,109 @@ static void test_ui_render_pass_submit_and_clear(TestCaseContext *ctx)
     TEST_CHECK_NULL(ctx, pass.active_tree);
 }
 
+static void test_ui_render_pass_batch_split(TestCaseContext *ctx)
+{
+    TrackingAllocator tracker = {0};
+    Allocator *tracked = NULL;
+    TEST_CHECK_OK(ctx, tracking_allocator_init(&tracker, ctx->allocator, &tracked));
+
+    MockRhiDevice mock_dev = {0};
+    RhiDevice device = {0};
+    RhiPipelineHandle pipe = {0};
+    RhiSamplerHandle sampler = {0};
+    RhiTextureHandle color_tex = {0};
+    test_setup_common_ui_objects(ctx, tracked, &mock_dev, &device, &pipe, &sampler, &color_tex);
+
+    RhiTextureDesc td = {
+        .dimension = RHI_TEXTURE_DIMENSION_2D, .format = RHI_TEXTURE_FORMAT_RGBA8_UNORM,
+        .width = 64U, .height = 64U, .layer_count = 1U, .mip_levels = 1U, .sample_count = 1U,
+        .usage_flags = RHI_TEXTURE_USAGE_SAMPLING
+    };
+    RhiTextureHandle tex_a = {0}, tex_b = {0};
+    TEST_CHECK_OK(ctx, rhi_device_create_texture(&device, &td, &tex_a));
+    TEST_CHECK_OK(ctx, rhi_device_create_texture(&device, &td, &tex_b));
+
+    UiCanvasPassDesc pass_desc = {
+        .pipeline = pipe, .sampler = sampler, .color_target = color_tex, .max_quads = TEST_UIP_MAX_QUADS
+    };
+    UiCanvasPass pass = {0};
+    TEST_CHECK_OK(ctx, ui_canvas_pass_init(&pass, tracked, &device, &pass_desc));
+
+    UiWidgetTree tree = {0};
+    TEST_CHECK_OK(ctx, ui_widget_tree_init(&tree, tracked, NULL));
+
+    UiTransform tf = {0};
+    TEST_CHECK_OK(ctx, ui_layout_transform_default(&tf));
+    tf.rect = (UiRect){ 0.0f, 0.0f, 50.0f, 50.0f };
+    Vec4 col = vec4_create(1.0f, 1.0f, 1.0f, 1.0f);
+    uint32_t i0 = 0U, i1 = 0U, i2 = 0U, i3 = 0U;
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_panel(&tree, UI_WIDGET_INVALID_INDEX, &tf, col, &i0));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_panel(&tree, UI_WIDGET_INVALID_INDEX, &tf, col, &i1));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_panel(&tree, UI_WIDGET_INVALID_INDEX, &tf, col, &i2));
+    TEST_CHECK_OK(ctx, ui_widget_tree_create_panel(&tree, UI_WIDGET_INVALID_INDEX, &tf, col, &i3));
+    tree.widgets[i0].texture = tex_a;
+    tree.widgets[i1].texture = tex_a;
+    tree.widgets[i2].texture = tex_b;
+    tree.widgets[i3].texture = tex_b;
+
+    TEST_CHECK_OK(ctx, ui_widget_tree_update_layout(&tree, TEST_UIP_VIEWPORT_W, TEST_UIP_VIEWPORT_H));
+    TEST_CHECK_OK(ctx, ui_canvas_pass_submit(&pass, &tree, TEST_UIP_VIEWPORT_W, TEST_UIP_VIEWPORT_H));
+
+    RenderQueue queue = {0};
+    TEST_CHECK_OK(ctx, render_queue_init(&queue, tracked, TEST_UIP_QUEUE_CAP));
+    RhiCmdList cmd_list = {0};
+    TEST_CHECK_OK(ctx, rhi_cmd_list_init(&cmd_list, tracked, TEST_UIP_CMD_CAP));
+
+    RenderGraphContext graph_ctx = { .device = &device, .cmd_list = &cmd_list, .queue = &queue };
+    TEST_CHECK_OK(ctx, ui_canvas_pass_prepare(&pass, &graph_ctx));
+    TEST_CHECK_OK(ctx, ui_canvas_pass_execute(&pass, &graph_ctx));
+
+    TEST_CHECK_U32_EQ(ctx, ui_canvas_pass_get_draw_call_count(&pass), 2U);
+    TEST_CHECK_U32_EQ(ctx, ui_canvas_pass_get_quad_count(&pass), 4U);
+
+    TEST_CHECK_OK(ctx, rhi_cmd_list_cleanup(&cmd_list));
+    TEST_CHECK_OK(ctx, render_queue_cleanup(&queue));
+    TEST_CHECK_OK(ctx, ui_widget_tree_cleanup(&tree));
+    TEST_CHECK_OK(ctx, ui_canvas_pass_cleanup(&pass));
+
+    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, tex_a));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, tex_b));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, color_tex));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_sampler(&device, sampler));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_pipeline(&device, pipe));
+    TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock_dev));
+
+    TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);
+}
+
+static void test_ui_render_pass_max_quads_cap(TestCaseContext *ctx)
+{
+    MockRhiDevice mock_dev = {0};
+    RhiDevice device = {0};
+    RhiPipelineHandle pipe = {0};
+    RhiSamplerHandle sampler = {0};
+    RhiTextureHandle color_tex = {0};
+    test_setup_common_ui_objects(ctx, ctx->allocator, &mock_dev, &device, &pipe, &sampler, &color_tex);
+
+    UiCanvasPassDesc pass_desc = {
+        .pipeline = pipe, .sampler = sampler, .color_target = color_tex, .max_quads = 20000U
+    };
+    UiCanvasPass pass = {0};
+    TEST_CHECK_OK(ctx, ui_canvas_pass_init(&pass, ctx->allocator, &device, &pass_desc));
+    TEST_CHECK_U32_EQ(ctx, pass.max_quads, UI_MAX_QUAD_INDEX_LIMIT);
+
+    TEST_CHECK_OK(ctx, ui_canvas_pass_cleanup(&pass));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_texture(&device, color_tex));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_sampler(&device, sampler));
+    TEST_CHECK_OK(ctx, rhi_device_destroy_pipeline(&device, pipe));
+    TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock_dev));
+}
+
 static const TestCaseDesc UI_PASS_CASES[] = {
     { TEST_UI_PASS_CASE_PANEL, test_ui_render_pass_panel_draw },
-    { TEST_UI_PASS_CASE_SUBMIT, test_ui_render_pass_submit_and_clear }
+    { TEST_UI_PASS_CASE_SUBMIT, test_ui_render_pass_submit_and_clear },
+    { TEST_UI_PASS_CASE_BATCH, test_ui_render_pass_batch_split },
+    { TEST_UI_PASS_CASE_CAP, test_ui_render_pass_max_quads_cap }
 };
 
 void test_ui_render_pass_register_suite(TestRunner *runner)

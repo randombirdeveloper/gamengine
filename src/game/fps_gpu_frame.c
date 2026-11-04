@@ -3,6 +3,7 @@
 #include "game/fps_gpu_draw.h"
 #include "game/fps_hud_model.h"
 #include "game/fps_recoil.h"
+#include "game/fps_ui_renderer.h"
 #include "game/fps_view_hud.h"
 #include "renderer/passes_3d/decal_pass.h"
 #include "renderer/passes_3d/tracer_pass.h"
@@ -65,28 +66,41 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
     if (status == ENGINE_RESULT_OK) { status = begin_pass(view, target, false, true, true, view->pipeline); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_weapon(view, game); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
-    if (status == ENGINE_RESULT_OK) { status = begin_pass(view, target, false, false, false, view->hud_pipeline); }
-    if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_hud(view, game); }
-    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
+    if (status == ENGINE_RESULT_OK) {
+        if (view->ui_renderer != NULL) {
+            status = fps_ui_renderer_record(view->ui_renderer, &view->commands, target);
+        } else {
+            status = begin_pass(view, target, false, false, false, view->hud_pipeline);
+            if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_hud(view, game); }
+            if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
+        }
+    }
     return status;
 }
 
 EngineResult fps_gpu_frame_prepare_hud(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
-    if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT ||
-        view->hud_pixels == NULL || view->hud_width == U32_ZERO || view->hud_height == U32_ZERO) {
+    if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(view->hud_pixels, BYTE_ZERO, (size_t)view->hud_width * view->hud_height * sizeof(uint32_t));
     Mat4 vp = (view->width > U32_ZERO && view->height > U32_ZERO) ?
         fps_gpu_camera_matrix_recoil(&game->player, (float)view->width / (float)view->height,
             &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees) : view->view_projection;
     FpsHudModel hud_model = {0};
+    uint32_t sw = (view->ui_renderer != NULL) ? view->width : view->hud_width;
+    uint32_t sh = (view->ui_renderer != NULL) ? view->height : view->hud_height;
     FpsHudModelRequest hud_req = {
-        .snapshot = game, .view_projection = vp, .screen_width = view->hud_width,
-        .screen_height = view->hud_height, .delta_time = FPS_F32_ZERO
+        .snapshot = game, .view_projection = vp, .screen_width = sw,
+        .screen_height = sh, .delta_time = FPS_F32_ZERO
     };
     engine_result_ignore(fps_hud_model_build(&hud_req, &hud_model));
+    if (view->ui_renderer != NULL) {
+        return fps_ui_renderer_prepare(view->ui_renderer, game, &hud_model);
+    }
+    if (view->hud_pixels == NULL || view->hud_width == U32_ZERO || view->hud_height == U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    memset(view->hud_pixels, BYTE_ZERO, (size_t)view->hud_width * view->hud_height * sizeof(uint32_t));
     float eff_spread = fps_recoil_compute_effective_spread(
         &game->weapons.recoil, &game->weapons.settings.weapons[game->weapons.active_slot], &game->player);
     int32_t gap = fps_recoil_crosshair_gap(eff_spread);

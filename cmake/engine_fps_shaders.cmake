@@ -2,7 +2,7 @@ find_program(ENGINE_GLSLANG_EXECUTABLE NAMES glslang glslangValidator
     HINTS "${CMAKE_SOURCE_DIR}/build/tools/glslang/bin")
 if(ENGINE_GLSLANG_EXECUTABLE)
     set(FPS_SHADER_OUTPUTS "")
-    foreach(SHADER fps_mesh fps_hud fps_skinned)
+    foreach(SHADER fps_mesh fps_hud fps_skinned ui_batch)
       foreach(STAGE vert frag)
         set(FPS_SHADER_SOURCE "${CMAKE_SOURCE_DIR}/data/shaders/${SHADER}.${STAGE}.glsl")
         set(FPS_SHADER_OUTPUT "${CMAKE_SOURCE_DIR}/data/shaders/spirv/${SHADER}.${STAGE}.spv")

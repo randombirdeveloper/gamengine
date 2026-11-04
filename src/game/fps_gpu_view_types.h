@@ -11,6 +11,9 @@
 #include "renderer/passes_3d/skinned_mesh_pass_defs.h"
 #include "math/mat4.h"
 
+typedef struct AssetFontAtlas AssetFontAtlas;
+typedef struct FpsUiRenderer FpsUiRenderer;
+
 struct FpsGpuView {
     Allocator *allocator;
     RhiDevice *device;
@@ -20,10 +23,16 @@ struct FpsGpuView {
     RhiPipelineHandle effect_pipeline;
     RhiPipelineHandle hud_pipeline;
     RhiPipelineHandle skinned_pipeline;
+    RhiPipelineHandle ui_pipeline;
     RhiTextureHandle depth;
     RhiTextureHandle hud;
     RhiSamplerHandle sampler;
     RhiTextureHandle albedos[FPS_GPU_MESH_COUNT];
+    RhiTextureHandle font_texture_regular;
+    RhiTextureHandle font_texture_bold;
+    AssetFontAtlas *font_regular;
+    AssetFontAtlas *font_bold;
+    FpsUiRenderer *ui_renderer;
     MeshGpu meshes[FPS_GPU_MESH_COUNT];
     MeshGpu skinned_meshes[FPS_SKINNED_MESH_COUNT];
     Mat4 arms_palette[SKINNED_MESH_MAX_JOINTS];

@@ -30,6 +30,7 @@
 - U25: Interactive hospital refrigerator asset and dual-surface hinge pipeline (cooked hospital_fridge.mesh3d/.tex with hollow interior, shelves and gasket + hospital_fridge_door.mesh3d/.tex; split body/door surface emission in fps_surface_query; U24 hand contact fridge open/close exposing interior body to raycasts; multi-fridge instance independence, closing obstruction stop, and door-leaf decal rotation) pass. 354 suites, 922 cases, 609552 assertions.
 - U26: Gurney lying and collision-safe exit interactions (fps_gurney_interaction with model-space entry/lying/exit sockets, yaw/pitch look limits, STANDING->APPROACH->LOWERING->LYING->RISING state machine, viewmodel lowering weight, dual exit socket collision & LOS clearance verification, blocked-exit warning, and damage/death/pause release guards) pass. 355 suites, 927 cases, 609715 assertions.
 - U27: Localized font cooking and reusable text layouts (cook_fps_fonts.py, noto_sans_regular.fnt and noto_sans_bold.fnt with 114 codepoints including full Turkish character set and OFL license, loader_font_atlas NaN/UV/codepoint uniqueness validation, ui_text_shaper word-boundary wrapping, long token breaking, UTF-8 safety, caller-owned quad buffer support via ui_text_shaper_shape_into_buffer, and generational ui_font_cache with O(1) ASCII/Turkish fast table) pass. 356 suites, 932 cases, 609757 assertions.
+- U28: Native FPS HUD rendering with GPU font and panel batches (fps_ui_renderer, ui_render_pass, ui_widget_tree, ui_batch vert/frag shaders, mesh_pipeline_create_ui, dynamic crosshair/hit-marker/health-armor bars/weapon card/tooltip/enemy bars/victory-gameover banners, batch texture splitting and coalescing, 16k quad safety limits, eliminating 540p CPU bitmap clear/draw/upload in GPU frame loop) pass. 357 suites, 939 cases, 610116 assertions.
 - Planned features and decisions remain in docs/plan/11*. Runtime changes will be recorded only after their tests pass.
 - User-owned data/scenes/editor_autosave.scene must be preserved and excluded from task commits.
 ## FPS Native Runtime Delivery — 2026-11-03
@@ -63,7 +64,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 356 suites, 932 cases, 609,757 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 357 suites, 939 cases, 610,116 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.

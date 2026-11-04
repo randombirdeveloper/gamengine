@@ -14,6 +14,7 @@ typedef struct UiCanvasPassDesc {
     RhiPipelineHandle pipeline;
     RhiSamplerHandle sampler;
     RhiTextureHandle color_target;
+    RhiTextureHandle default_texture;
     uint32_t max_quads;
 } UiCanvasPassDesc;
 
@@ -23,6 +24,7 @@ typedef struct UiCanvasPass {
     RhiPipelineHandle pipeline;
     RhiSamplerHandle sampler;
     RhiTextureHandle color_target;
+    RhiTextureHandle default_texture;
     RhiBufferHandle vertex_buffer;
     RhiBufferHandle index_buffer;
     SpriteVertex2D *vertex_staging;

@@ -17,6 +17,7 @@
 #include "game/test_fps_hinged_object.h"
 #include "game/test_fps_hand_interaction.h"
 #include "game/test_fps_gurney_interaction.h"
+#include "game/test_fps_ui_renderer.h"
 
 void test_suites_fps_world_register(TestRunner *runner)
 {
@@ -38,4 +39,5 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_hinged_object_register_suite(runner);
     test_fps_hand_interaction_register_suite(runner);
     test_fps_gurney_interaction_register_suite(runner);
+    test_fps_ui_renderer_register_suite(runner);
 }
