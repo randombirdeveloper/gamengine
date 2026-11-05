@@ -1,4 +1,9 @@
 # Game Engine Project Memory Bank
+## FPS Throwables, Pickup and Trick Repair Plan - 2026-11-05
+- Documentation-only turn: docs/plan/15_fps_throwables_pickup_trick_repair_plan.md plans packages A00-A07; no gameplay code changed.
+- Root causes: detonation emits no audio/VFX/camera event; flashbang flies about 25 m (12 m/s x 2.4 s) beyond its 11 m radius; pickups sit 4 m ahead with 3 m reach, all weapons start unlocked with full ammo, and pickup keeps a separate interact_held edge; one 720-degree rotation drives both weapon and arms, with simultaneous X/Z rotation.
+- Plan: single detonation event feeding sound/VFX/shake/damage/flash, per-kind throw tuning, monster blindness, pickups in the shared focus + central E dispatch, AK-47/knife-only loadout with TAKE WEAPON/TAKE AMMO/AMMO FULL tooltips (en-US/tr-TR), five-phase smoothstep trick timeline with separate weapon/arm transforms, 30/60/144 FPS determinism, then package rebuild.
+- Implementation starts only on a new apply instruction. User-owned validation and sanitizer-probe diffs stay excluded from the commit.
 ## FPS Viewmodel Alignment and Complete Controls - 2026-11-05
 - AK47, P90, Glock and shotgun camera-local presentation anchors moved toward the sight axis; the packaged AK47 native 1280x720 GPU snapshot confirms the muzzle now sits close to the crosshair instead of leaning from the far right.
 - The controls help card is now a responsive 720-wide two-column catalog with all 18 runtime/menu actions: movement, look, sprint, jump, fire, reload, interaction, stances, weapon slots, grenade, flashbang, weapon trick, pause, locale, restart and menu navigation/selection.
