@@ -1,5 +1,5 @@
 #include "game/dungeon_ui.h"
-#include "game/dungeon_font.h"
+#include "ui/bitmap_font.h"
 #include "game/dungeon_weapon.h"
 
 static void ui_fill_rect(uint32_t *pixels, uint32_t sw, uint32_t sh, int32_t rx, int32_t ry, int32_t rw, int32_t rh, uint32_t col)
@@ -76,33 +76,33 @@ void dungeon_ui_render_hud(uint32_t *pixels, uint32_t screen_w, uint32_t screen_
         ui_fill_rect(pixels, screen_w, screen_h, DUNGEON_UI_HP_X, DUNGEON_UI_HP_Y, fill_w, DUNGEON_UI_HP_H, DUNGEON_UI_HEX_HP_GREEN);
         ui_fill_rect(pixels, screen_w, screen_h, DUNGEON_UI_HP_X, DUNGEON_UI_HP_Y, fill_w, DUNGEON_UI_INT_2, DUNGEON_UI_HEX_HP_SHINE);
     }
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_HP, DUNGEON_UI_HP_X + DUNGEON_UI_INT_4, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_HP, DUNGEON_UI_HP_X + DUNGEON_UI_INT_4, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
     uint32_t hp_val = (game->player.health > DUNGEON_UI_F32_ZERO) ? (uint32_t)game->player.health : DUNGEON_UI_U32_0;
-    dungeon_font_draw_uint32(pixels, screen_w, screen_h, hp_val, DUNGEON_UI_HP_X + DUNGEON_UI_INT_28, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_SLASH, DUNGEON_UI_HP_X + DUNGEON_UI_INT_52, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_uint32(pixels, screen_w, screen_h, (uint32_t)game->player.max_health, DUNGEON_UI_HP_X + DUNGEON_UI_INT_60, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_uint32(pixels, screen_w, screen_h, hp_val, DUNGEON_UI_HP_X + DUNGEON_UI_INT_28, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_SLASH, DUNGEON_UI_HP_X + DUNGEON_UI_INT_52, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_uint32(pixels, screen_w, screen_h, (uint32_t)game->player.max_health, DUNGEON_UI_HP_X + DUNGEON_UI_INT_60, DUNGEON_UI_HP_Y + DUNGEON_UI_INT_3, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
 
     ui_draw_coin_icon(pixels, screen_w, screen_h, DUNGEON_UI_GOLD_X, DUNGEON_UI_GOLD_Y);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_GOLD, DUNGEON_UI_GOLD_X + DUNGEON_UI_INT_14, DUNGEON_UI_GOLD_Y + DUNGEON_UI_INT_1, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_uint32(pixels, screen_w, screen_h, game->inventory.gold, DUNGEON_UI_GOLD_X + DUNGEON_UI_INT_60, DUNGEON_UI_GOLD_Y + DUNGEON_UI_INT_1, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_GOLD, DUNGEON_UI_GOLD_X + DUNGEON_UI_INT_14, DUNGEON_UI_GOLD_Y + DUNGEON_UI_INT_1, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_uint32(pixels, screen_w, screen_h, game->inventory.gold, DUNGEON_UI_GOLD_X + DUNGEON_UI_INT_60, DUNGEON_UI_GOLD_Y + DUNGEON_UI_INT_1, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
 
     ui_draw_card_frame(pixels, screen_w, screen_h, DUNGEON_UI_WEAPON_X, DUNGEON_UI_WEAPON_Y, DUNGEON_UI_WEAPON_W, DUNGEON_UI_WEAPON_H);
     uint32_t badge_col = ui_get_enchant_hex(game->inventory.weapon.enchantment);
     ui_fill_rect(pixels, screen_w, screen_h, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_8, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_8, DUNGEON_UI_BADGE_SIZE, DUNGEON_UI_BADGE_SIZE, badge_col);
     ui_stroke_rect(pixels, screen_w, screen_h, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_8, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_8, DUNGEON_UI_BADGE_SIZE, DUNGEON_UI_BADGE_SIZE, DUNGEON_UI_HEX_WHITE);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_WEAPON, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_30, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, get_weapon_tier_name(game->inventory.weapon.tier), DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_70, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_DMG, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_30, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_20, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_WEAPON, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_30, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, get_weapon_tier_name(game->inventory.weapon.tier), DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_70, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_DMG, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_30, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_20, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
     uint32_t dmg_val = (uint32_t)dungeon_weapon_get_total_damage(&game->inventory.weapon);
-    dungeon_font_draw_uint32(pixels, screen_w, screen_h, dmg_val, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_70, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_20, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_uint32(pixels, screen_w, screen_h, dmg_val, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_70, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_20, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
 
     if (dungeon_weapon_can_upgrade(&game->inventory.weapon, game->inventory.gold)) {
-        dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_UPGRADE, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_8, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
+        bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_UPGRADE, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_8, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
         uint32_t up_cost = dungeon_weapon_get_upgrade_cost(&game->inventory.weapon);
-        dungeon_font_draw_uint32(pixels, screen_w, screen_h, up_cost, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_90, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
-        dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_ALTIN, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_110, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
+        bitmap_font_draw_uint32(pixels, screen_w, screen_h, up_cost, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_90, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
+        bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_ALTIN, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_110, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
     } else if (game->inventory.weapon.tier >= DUNGEON_UI_U32_4) {
-        dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_UPGRADE_MAX, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_8, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_CYAN, DUNGEON_UI_FONT_SCALE_1);
+        bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_UPGRADE_MAX, DUNGEON_UI_WEAPON_X + DUNGEON_UI_INT_8, DUNGEON_UI_WEAPON_Y + DUNGEON_UI_INT_36, DUNGEON_UI_HEX_CYAN, DUNGEON_UI_FONT_SCALE_1);
     }
 
     uint32_t potion_count = DUNGEON_UI_U32_0;
@@ -112,9 +112,9 @@ void dungeon_ui_render_hud(uint32_t *pixels, uint32_t screen_w, uint32_t screen_
         }
     }
     ui_draw_card_frame(pixels, screen_w, screen_h, DUNGEON_UI_POTION_X, DUNGEON_UI_POTION_Y, DUNGEON_UI_INT_140, DUNGEON_UI_INT_24);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_POTION, DUNGEON_UI_POTION_X + DUNGEON_UI_INT_6, DUNGEON_UI_POTION_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_CRIMSON, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_uint32(pixels, screen_w, screen_h, potion_count, DUNGEON_UI_POTION_X + DUNGEON_UI_INT_70, DUNGEON_UI_POTION_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_ADET, DUNGEON_UI_POTION_X + DUNGEON_UI_INT_86, DUNGEON_UI_POTION_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_POTION, DUNGEON_UI_POTION_X + DUNGEON_UI_INT_6, DUNGEON_UI_POTION_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_CRIMSON, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_uint32(pixels, screen_w, screen_h, potion_count, DUNGEON_UI_POTION_X + DUNGEON_UI_INT_70, DUNGEON_UI_POTION_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_ADET, DUNGEON_UI_POTION_X + DUNGEON_UI_INT_86, DUNGEON_UI_POTION_Y + DUNGEON_UI_INT_8, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
 }
 
 void dungeon_ui_render_victory(uint32_t *pixels, uint32_t screen_w, uint32_t screen_h, const DungeonGame *game, float elapsed_time)
@@ -137,25 +137,25 @@ void dungeon_ui_render_victory(uint32_t *pixels, uint32_t screen_w, uint32_t scr
     int32_t cy = ((int32_t)screen_h - DUNGEON_UI_VICTORY_H) / DUNGEON_UI_INT_2;
     ui_draw_card_frame(pixels, screen_w, screen_h, cx, cy, DUNGEON_UI_VICTORY_W, DUNGEON_UI_VICTORY_H);
 
-    int32_t bw = dungeon_font_string_width(DUNGEON_UI_STR_VICTORY, DUNGEON_UI_FONT_SCALE_2);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_VICTORY, cx + ((DUNGEON_UI_VICTORY_W - bw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_18, DUNGEON_UI_HEX_VICTORY_BANNER, DUNGEON_UI_FONT_SCALE_2);
+    int32_t bw = bitmap_font_string_width(DUNGEON_UI_STR_VICTORY, DUNGEON_UI_FONT_SCALE_2);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_VICTORY, cx + ((DUNGEON_UI_VICTORY_W - bw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_18, DUNGEON_UI_HEX_VICTORY_BANNER, DUNGEON_UI_FONT_SCALE_2);
 
-    int32_t sw1 = dungeon_font_string_width(DUNGEON_UI_STR_VICTORY_SUB, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_VICTORY_SUB, cx + ((DUNGEON_UI_VICTORY_W - sw1) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_52, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
+    int32_t sw1 = bitmap_font_string_width(DUNGEON_UI_STR_VICTORY_SUB, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_VICTORY_SUB, cx + ((DUNGEON_UI_VICTORY_W - sw1) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_52, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
 
-    int32_t sw2 = dungeon_font_string_width(DUNGEON_UI_STR_VICTORY_CLEARED, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_VICTORY_CLEARED, cx + ((DUNGEON_UI_VICTORY_W - sw2) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_70, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
+    int32_t sw2 = bitmap_font_string_width(DUNGEON_UI_STR_VICTORY_CLEARED, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_VICTORY_CLEARED, cx + ((DUNGEON_UI_VICTORY_W - sw2) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_70, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
 
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_FINAL_GOLD, cx + DUNGEON_UI_INT_80, cy + DUNGEON_UI_INT_100, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_uint32(pixels, screen_w, screen_h, game->inventory.gold, cx + DUNGEON_UI_INT_180, cy + DUNGEON_UI_INT_100, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_FINAL_GOLD, cx + DUNGEON_UI_INT_80, cy + DUNGEON_UI_INT_100, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_uint32(pixels, screen_w, screen_h, game->inventory.gold, cx + DUNGEON_UI_INT_180, cy + DUNGEON_UI_INT_100, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
 
     uint32_t blink = (uint32_t)(elapsed_time * DUNGEON_UI_F32_FOUR) % DUNGEON_UI_U32_2;
     if (blink == DUNGEON_UI_U32_0) {
-        int32_t pw = dungeon_font_string_width(DUNGEON_UI_STR_PROMPT_RESTART, DUNGEON_UI_FONT_SCALE_1);
-        dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_RESTART, cx + ((DUNGEON_UI_VICTORY_W - pw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_140, DUNGEON_UI_HEX_CYAN, DUNGEON_UI_FONT_SCALE_1);
+        int32_t pw = bitmap_font_string_width(DUNGEON_UI_STR_PROMPT_RESTART, DUNGEON_UI_FONT_SCALE_1);
+        bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_RESTART, cx + ((DUNGEON_UI_VICTORY_W - pw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_140, DUNGEON_UI_HEX_CYAN, DUNGEON_UI_FONT_SCALE_1);
     }
-    int32_t mw = dungeon_font_string_width(DUNGEON_UI_STR_PROMPT_MENU, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_MENU, cx + ((DUNGEON_UI_VICTORY_W - mw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_165, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    int32_t mw = bitmap_font_string_width(DUNGEON_UI_STR_PROMPT_MENU, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_MENU, cx + ((DUNGEON_UI_VICTORY_W - mw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_165, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
 }
 
 void dungeon_ui_render_game_over(uint32_t *pixels, uint32_t screen_w, uint32_t screen_h, const DungeonGame *game, float elapsed_time)
@@ -172,20 +172,20 @@ void dungeon_ui_render_game_over(uint32_t *pixels, uint32_t screen_w, uint32_t s
     int32_t cy = ((int32_t)screen_h - DUNGEON_UI_GAMEOVER_H) / DUNGEON_UI_INT_2;
     ui_draw_card_frame(pixels, screen_w, screen_h, cx, cy, DUNGEON_UI_GAMEOVER_W, DUNGEON_UI_GAMEOVER_H);
 
-    int32_t bw = dungeon_font_string_width(DUNGEON_UI_STR_GAMEOVER, DUNGEON_UI_FONT_SCALE_2);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_GAMEOVER, cx + ((DUNGEON_UI_GAMEOVER_W - bw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_18, DUNGEON_UI_HEX_CRIMSON, DUNGEON_UI_FONT_SCALE_2);
+    int32_t bw = bitmap_font_string_width(DUNGEON_UI_STR_GAMEOVER, DUNGEON_UI_FONT_SCALE_2);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_GAMEOVER, cx + ((DUNGEON_UI_GAMEOVER_W - bw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_18, DUNGEON_UI_HEX_CRIMSON, DUNGEON_UI_FONT_SCALE_2);
 
-    int32_t sw = dungeon_font_string_width(DUNGEON_UI_STR_GAMEOVER_SUB, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_GAMEOVER_SUB, cx + ((DUNGEON_UI_GAMEOVER_W - sw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_55, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
+    int32_t sw = bitmap_font_string_width(DUNGEON_UI_STR_GAMEOVER_SUB, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_GAMEOVER_SUB, cx + ((DUNGEON_UI_GAMEOVER_W - sw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_55, DUNGEON_UI_HEX_WHITE, DUNGEON_UI_FONT_SCALE_1);
 
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_FINAL_GOLD, cx + DUNGEON_UI_INT_70, cy + DUNGEON_UI_INT_90, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_uint32(pixels, screen_w, screen_h, game->inventory.gold, cx + DUNGEON_UI_INT_170, cy + DUNGEON_UI_INT_90, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_FINAL_GOLD, cx + DUNGEON_UI_INT_70, cy + DUNGEON_UI_INT_90, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_uint32(pixels, screen_w, screen_h, game->inventory.gold, cx + DUNGEON_UI_INT_170, cy + DUNGEON_UI_INT_90, DUNGEON_UI_HEX_GOLD_LIGHT, DUNGEON_UI_FONT_SCALE_1);
 
     uint32_t blink = (uint32_t)(elapsed_time * DUNGEON_UI_F32_FOUR) % DUNGEON_UI_U32_2;
     if (blink == DUNGEON_UI_U32_0) {
-        int32_t pw = dungeon_font_string_width(DUNGEON_UI_STR_PROMPT_RETRY, DUNGEON_UI_FONT_SCALE_1);
-        dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_RETRY, cx + ((DUNGEON_UI_GAMEOVER_W - pw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_130, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
+        int32_t pw = bitmap_font_string_width(DUNGEON_UI_STR_PROMPT_RETRY, DUNGEON_UI_FONT_SCALE_1);
+        bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_RETRY, cx + ((DUNGEON_UI_GAMEOVER_W - pw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_130, DUNGEON_UI_HEX_GOLD, DUNGEON_UI_FONT_SCALE_1);
     }
-    int32_t mw = dungeon_font_string_width(DUNGEON_UI_STR_PROMPT_MENU, DUNGEON_UI_FONT_SCALE_1);
-    dungeon_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_MENU, cx + ((DUNGEON_UI_GAMEOVER_W - mw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_155, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
+    int32_t mw = bitmap_font_string_width(DUNGEON_UI_STR_PROMPT_MENU, DUNGEON_UI_FONT_SCALE_1);
+    bitmap_font_draw_string(pixels, screen_w, screen_h, DUNGEON_UI_STR_PROMPT_MENU, cx + ((DUNGEON_UI_GAMEOVER_W - mw) / DUNGEON_UI_INT_2), cy + DUNGEON_UI_INT_155, DUNGEON_UI_HEX_GRAY, DUNGEON_UI_FONT_SCALE_1);
 }

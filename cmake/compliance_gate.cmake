@@ -10,3 +10,14 @@ add_custom_target(compliance_audit ALL
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     VERBATIM
 )
+
+add_custom_target(example_isolation_audit ALL
+    COMMAND ${POWERSHELL_EXECUTABLE}
+        -NoProfile
+        -NonInteractive
+        -ExecutionPolicy Bypass
+        -File "${CMAKE_SOURCE_DIR}/scripts/verify_example_isolation.ps1"
+        -WorkspaceRoot "${CMAKE_SOURCE_DIR}"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    VERBATIM
+)

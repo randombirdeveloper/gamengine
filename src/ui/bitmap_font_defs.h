@@ -1,0 +1,61 @@
+#ifndef GAME_BITMAP_FONT_DEFS_H
+#define GAME_BITMAP_FONT_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define BITMAP_FONT_CHAR_WIDTH ((int32_t)4)
+#define BITMAP_FONT_CHAR_HEIGHT ((int32_t)6)
+#define BITMAP_FONT_SPACING_X ((int32_t)1)
+#define BITMAP_FONT_TOTAL_ADVANCE ((int32_t)5)
+#define BITMAP_FONT_BIT_MASK_BASE ((uint8_t)0x01U)
+#define BITMAP_FONT_SCALE_ONE ((int32_t)1)
+#define BITMAP_FONT_SCALE_TWO ((int32_t)2)
+#define BITMAP_FONT_LETTERS_COUNT ((size_t)26U)
+#define BITMAP_FONT_DIGITS_COUNT ((size_t)10U)
+#define BITMAP_FONT_GLYPH_ROWS ((size_t)6U)
+
+#define BITMAP_FONT_HEX_0 ((uint8_t)0x00U)
+#define BITMAP_FONT_HEX_1 ((uint8_t)0x01U)
+#define BITMAP_FONT_HEX_2 ((uint8_t)0x02U)
+#define BITMAP_FONT_HEX_3 ((uint8_t)0x03U)
+#define BITMAP_FONT_HEX_4 ((uint8_t)0x04U)
+#define BITMAP_FONT_HEX_5 ((uint8_t)0x05U)
+#define BITMAP_FONT_HEX_6 ((uint8_t)0x06U)
+#define BITMAP_FONT_HEX_7 ((uint8_t)0x07U)
+#define BITMAP_FONT_HEX_8 ((uint8_t)0x08U)
+#define BITMAP_FONT_HEX_9 ((uint8_t)0x09U)
+#define BITMAP_FONT_HEX_A ((uint8_t)0x0AU)
+#define BITMAP_FONT_HEX_B ((uint8_t)0x0BU)
+#define BITMAP_FONT_HEX_C ((uint8_t)0x0CU)
+#define BITMAP_FONT_HEX_D ((uint8_t)0x0DU)
+#define BITMAP_FONT_HEX_E ((uint8_t)0x0EU)
+#define BITMAP_FONT_HEX_F ((uint8_t)0x0FU)
+
+#define BITMAP_FONT_ASCII_SPACE ((char)' ')
+#define BITMAP_FONT_ASCII_A ((char)'A')
+#define BITMAP_FONT_ASCII_Z ((char)'Z')
+#define BITMAP_FONT_ASCII_LOWER_A ((char)'a')
+#define BITMAP_FONT_ASCII_LOWER_Z ((char)'z')
+#define BITMAP_FONT_ASCII_0 ((char)'0')
+#define BITMAP_FONT_ASCII_9 ((char)'9')
+#define BITMAP_FONT_ASCII_COLON ((char)':')
+#define BITMAP_FONT_ASCII_MINUS ((char)'-')
+#define BITMAP_FONT_ASCII_GT ((char)'>')
+#define BITMAP_FONT_ASCII_LT ((char)'<')
+#define BITMAP_FONT_ASCII_SLASH ((char)'/')
+#define BITMAP_FONT_ASCII_DOT ((char)'.')
+#define BITMAP_FONT_ASCII_EXCLAMATION ((char)'!')
+#define BITMAP_FONT_ASCII_BRACKET_LEFT ((char)'[')
+#define BITMAP_FONT_ASCII_BRACKET_RIGHT ((char)']')
+#define BITMAP_FONT_ASCII_PERCENT ((char)'%')
+#define BITMAP_FONT_ASCII_PIPE ((char)'|')
+#define BITMAP_FONT_ASCII_ASTERISK ((char)'*')
+#define BITMAP_FONT_ASCII_PLUS ((char)'+')
+#define BITMAP_FONT_CASE_DIFF ((char)('a' - 'A'))
+
+#define BITMAP_FONT_UINT_BUF_SIZE ((size_t)16U)
+#define BITMAP_FONT_UINT_BUF_MAX ((size_t)15U)
+#define BITMAP_FONT_BASE_TEN ((uint32_t)10U)
+
+#endif

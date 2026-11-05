@@ -1,42 +1,42 @@
 target_sources(engine_test_runner PRIVATE
-    tests/game/test_fps_character_animation.h
-    tests/game/test_fps_character_animation.c
-    tests/game/test_fps_character_animation_defs.h
-    tests/game/test_fps_animation_presentation.h
-    tests/game/test_fps_animation_presentation.c
-    tests/game/test_fps_animation_presentation_defs.h
-    tests/game/test_fps_render_snapshot.h
-    tests/game/test_fps_render_snapshot.c
-    tests/game/test_fps_render_snapshot_defs.h
-    tests/game/test_fps_hud_texts.h
-    tests/game/test_fps_hud_texts.c
-    tests/game/test_fps_gpu_frame.h
-    tests/game/test_fps_gpu_frame.c
-    tests/game/test_fps_gpu_snapshot.h
-    tests/game/test_fps_gpu_snapshot.c
-    tests/game/test_fps_gpu_mesh_assets.h
-    tests/game/test_fps_gpu_mesh_assets.c
-    tests/game/test_fps_skeletal_assets_defs.h
-    tests/game/test_fps_skeletal_assets.h
-    tests/game/test_fps_skeletal_assets.c
-    tests/game/test_fps_view_buffers_defs.h
-    tests/game/test_fps_view_buffers.h
-    tests/game/test_fps_view_buffers.c
-    tests/game/test_fps_render_settings_defs.h
-    tests/game/test_fps_render_settings.h
-    tests/game/test_fps_render_settings.c
-    tests/game/test_fps_gpu_fixture_defs.h
-    tests/game/test_fps_gpu_fixture.h
-    tests/game/test_fps_gpu_fixture.c
-    tests/game/test_fps_gpu_view.h
-    tests/game/test_fps_gpu_view.c
-    tests/game/test_fps_gpu_assets.h
-    tests/game/test_fps_gpu_assets.c
-    tests/game/test_fps_gpu_draw.h
-    tests/game/test_fps_gpu_draw.c
-    tests/game/test_fps_gpu_draw_items_defs.h
-    tests/game/test_fps_gpu_draw_items.h
-    tests/game/test_fps_gpu_draw_items.c
+    examples/fps/tests/game/test_fps_character_animation.h
+    examples/fps/tests/game/test_fps_character_animation.c
+    examples/fps/tests/game/test_fps_character_animation_defs.h
+    examples/fps/tests/game/test_fps_animation_presentation.h
+    examples/fps/tests/game/test_fps_animation_presentation.c
+    examples/fps/tests/game/test_fps_animation_presentation_defs.h
+    examples/fps/tests/game/test_fps_render_snapshot.h
+    examples/fps/tests/game/test_fps_render_snapshot.c
+    examples/fps/tests/game/test_fps_render_snapshot_defs.h
+    examples/fps/tests/game/test_fps_hud_texts.h
+    examples/fps/tests/game/test_fps_hud_texts.c
+    examples/fps/tests/game/test_fps_gpu_frame.h
+    examples/fps/tests/game/test_fps_gpu_frame.c
+    examples/fps/tests/game/test_fps_gpu_snapshot.h
+    examples/fps/tests/game/test_fps_gpu_snapshot.c
+    examples/fps/tests/game/test_fps_gpu_mesh_assets.h
+    examples/fps/tests/game/test_fps_gpu_mesh_assets.c
+    examples/fps/tests/game/test_fps_skeletal_assets_defs.h
+    examples/fps/tests/game/test_fps_skeletal_assets.h
+    examples/fps/tests/game/test_fps_skeletal_assets.c
+    examples/fps/tests/game/test_fps_view_buffers_defs.h
+    examples/fps/tests/game/test_fps_view_buffers.h
+    examples/fps/tests/game/test_fps_view_buffers.c
+    examples/fps/tests/game/test_fps_render_settings_defs.h
+    examples/fps/tests/game/test_fps_render_settings.h
+    examples/fps/tests/game/test_fps_render_settings.c
+    examples/fps/tests/game/test_fps_gpu_fixture_defs.h
+    examples/fps/tests/game/test_fps_gpu_fixture.h
+    examples/fps/tests/game/test_fps_gpu_fixture.c
+    examples/fps/tests/game/test_fps_gpu_view.h
+    examples/fps/tests/game/test_fps_gpu_view.c
+    examples/fps/tests/game/test_fps_gpu_assets.h
+    examples/fps/tests/game/test_fps_gpu_assets.c
+    examples/fps/tests/game/test_fps_gpu_draw.h
+    examples/fps/tests/game/test_fps_gpu_draw.c
+    examples/fps/tests/game/test_fps_gpu_draw_items_defs.h
+    examples/fps/tests/game/test_fps_gpu_draw_items.h
+    examples/fps/tests/game/test_fps_gpu_draw_items.c
     tests/renderer/rhi/test_rhi_uniforms.h
     tests/renderer/rhi/test_rhi_uniforms.c
     tests/renderer/passes_3d/test_mesh_gpu.h
@@ -52,18 +52,18 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/passes_3d/test_skinned_mesh_pass_defs.h
     tests/renderer/passes_3d/test_skinned_mesh_pass.h
     tests/renderer/passes_3d/test_skinned_mesh_pass.c
-    tests/game/test_fps_view_defs.h
-    tests/game/test_fps_view.h
-    tests/game/test_fps_view.c
-    tests/game/test_fps_view_mesh_defs.h
-    tests/game/test_fps_view_mesh.h
-    tests/game/test_fps_view_mesh.c
-    tests/game/test_fps_view_hud_defs.h
-    tests/game/test_fps_view_hud.h
-    tests/game/test_fps_view_hud.c
-    tests/game/test_fps_view_raster_defs.h
-    tests/game/test_fps_view_raster.h
-    tests/game/test_fps_view_raster.c
+    examples/fps/tests/game/test_fps_view_defs.h
+    examples/fps/tests/game/test_fps_view.h
+    examples/fps/tests/game/test_fps_view.c
+    examples/fps/tests/game/test_fps_view_mesh_defs.h
+    examples/fps/tests/game/test_fps_view_mesh.h
+    examples/fps/tests/game/test_fps_view_mesh.c
+    examples/fps/tests/game/test_fps_view_hud_defs.h
+    examples/fps/tests/game/test_fps_view_hud.h
+    examples/fps/tests/game/test_fps_view_hud.c
+    examples/fps/tests/game/test_fps_view_raster_defs.h
+    examples/fps/tests/game/test_fps_view_raster.h
+    examples/fps/tests/game/test_fps_view_raster.c
     tests/test_suites_fps_view.h
     tests/test_suites_fps_view.c
 )

@@ -257,7 +257,7 @@ EngineResult dungeon_scene_bridge_apply_text(DungeonGame *game, const char *json
     return ENGINE_RESULT_OK;
 }
 
-bool dungeon_scene_bridge_is_fps_scene(const char *json_text, size_t text_length)
+bool dungeon_scene_bridge_is_external_scene(const char *json_text, size_t text_length)
 {
     if (json_text == NULL || text_length == DUNGEON_SCENE_ZERO_SZ) { return false; }
     return slice_contains(json_text, text_length, DUNGEON_SCENE_VAL_FPS3D) || slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_HOSPITAL) || slice_contains(json_text, text_length, DUNGEON_SCENE_KEY_FPSPLAYER);

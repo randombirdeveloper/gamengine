@@ -1,6 +1,6 @@
 #include "game/dungeon_text.h"
 #include "game/dungeon_defs.h"
-#include "game/dungeon_font.h"
+#include "ui/bitmap_font.h"
 
 EngineResult dungeon_text_init(DungeonFloatingTextPool *pool)
 {
@@ -83,7 +83,7 @@ EngineResult dungeon_text_render(
             sy < -DUNGEON_TEXT_CHAR_SPACE || sy >= (int32_t)height) {
             continue;
         }
-        dungeon_font_draw_uint32(pixels, width, height, pool->texts[i].value, sx, sy, pool->texts[i].color, DUNGEON_TEXT_FONT_SCALE);
+        bitmap_font_draw_uint32(pixels, width, height, pool->texts[i].value, sx, sy, pool->texts[i].color, DUNGEON_TEXT_FONT_SCALE);
     }
     return ENGINE_RESULT_OK;
 }

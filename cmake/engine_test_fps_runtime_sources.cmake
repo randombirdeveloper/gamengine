@@ -1,49 +1,49 @@
 target_sources(engine_test_runner PRIVATE
-    tests/game/test_fps_scenario.h
-    tests/game/test_fps_scenario.c
-    tests/game/test_fps_scenario_defs.h
-    tests/game/test_fps_feedback_events.h
-    tests/game/test_fps_feedback_events.c
+    examples/fps/tests/game/test_fps_scenario.h
+    examples/fps/tests/game/test_fps_scenario.c
+    examples/fps/tests/game/test_fps_scenario_defs.h
+    examples/fps/tests/game/test_fps_feedback_events.h
+    examples/fps/tests/game/test_fps_feedback_events.c
     tests/input/test_input_binding_state.h
     tests/input/test_input_binding_state.c
     tests/input/test_input_binding_prompt.h
     tests/input/test_input_binding_prompt.c
-    tests/game/test_fps_input.h
-    tests/game/test_fps_input.c
-    tests/game/test_fps_audio_load.h
-    tests/game/test_fps_audio_load.c
-    tests/game/test_fps_game_lifecycle.h
-    tests/game/test_fps_game_lifecycle.c
-    tests/game/test_fps_game_module_presentation.h
-    tests/game/test_fps_game_module_presentation.c
-    tests/game/test_fps_game_module_presentation_defs.h
-    tests/game/test_fps_game_module_bootstrap.h
-    tests/game/test_fps_game_module_bootstrap.c
+    examples/fps/tests/game/test_fps_input.h
+    examples/fps/tests/game/test_fps_input.c
+    examples/fps/tests/game/test_fps_audio_load.h
+    examples/fps/tests/game/test_fps_audio_load.c
+    examples/fps/tests/game/test_fps_game_lifecycle.h
+    examples/fps/tests/game/test_fps_game_lifecycle.c
+    examples/fps/tests/game/test_fps_game_module_presentation.h
+    examples/fps/tests/game/test_fps_game_module_presentation.c
+    examples/fps/tests/game/test_fps_game_module_presentation_defs.h
+    examples/fps/tests/game/test_fps_game_module_bootstrap.h
+    examples/fps/tests/game/test_fps_game_module_bootstrap.c
     tests/audio/test_audio_clip_convert.h
     tests/audio/test_audio_clip_convert.c
     tests/fixtures/fixture_fps_game.h
     tests/fixtures/fixture_fps_game.c
-    tests/game/test_fps_audio_playback.h
-    tests/game/test_fps_audio_playback.c
-    tests/game/test_fps_game_interpolation.h
-    tests/game/test_fps_game_interpolation.c
-    tests/game/test_fps_game_events.h
-    tests/game/test_fps_game_events.c
-    tests/game/test_fps_player_defs.h
-    tests/game/test_fps_player.h
-    tests/game/test_fps_player.c
-    tests/game/test_fps_equipment_defs.h
-    tests/game/test_fps_equipment.h
-    tests/game/test_fps_equipment.c
-    tests/game/test_fps_audio_defs.h
-    tests/game/test_fps_audio.h
-    tests/game/test_fps_audio.c
-    tests/game/test_fps_game_defs.h
-    tests/game/test_fps_game.h
-    tests/game/test_fps_game.c
-    tests/game/test_fps_game_module_defs.h
-    tests/game/test_fps_game_module.h
-    tests/game/test_fps_game_module.c
+    examples/fps/tests/game/test_fps_audio_playback.h
+    examples/fps/tests/game/test_fps_audio_playback.c
+    examples/fps/tests/game/test_fps_game_interpolation.h
+    examples/fps/tests/game/test_fps_game_interpolation.c
+    examples/fps/tests/game/test_fps_game_events.h
+    examples/fps/tests/game/test_fps_game_events.c
+    examples/fps/tests/game/test_fps_player_defs.h
+    examples/fps/tests/game/test_fps_player.h
+    examples/fps/tests/game/test_fps_player.c
+    examples/fps/tests/game/test_fps_equipment_defs.h
+    examples/fps/tests/game/test_fps_equipment.h
+    examples/fps/tests/game/test_fps_equipment.c
+    examples/fps/tests/game/test_fps_audio_defs.h
+    examples/fps/tests/game/test_fps_audio.h
+    examples/fps/tests/game/test_fps_audio.c
+    examples/fps/tests/game/test_fps_game_defs.h
+    examples/fps/tests/game/test_fps_game.h
+    examples/fps/tests/game/test_fps_game.c
+    examples/fps/tests/game/test_fps_game_module_defs.h
+    examples/fps/tests/game/test_fps_game_module.h
+    examples/fps/tests/game/test_fps_game_module.c
     tests/integration/test_fps_combined_safety_defs.h
     tests/integration/test_fps_combined_safety.h
     tests/integration/test_fps_combined_safety.c

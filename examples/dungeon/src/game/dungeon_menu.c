@@ -1,5 +1,5 @@
 #include "game/dungeon_menu.h"
-#include "game/dungeon_font.h"
+#include "ui/bitmap_font.h"
 #include "memory/memory_defs.h"
 #include "platform/platform_defs.h"
 
@@ -169,36 +169,36 @@ static void render_main_screen(const DungeonMenu *menu, uint32_t *pixels, uint32
         DUNGEON_MENU_STR_RESUME, DUNGEON_MENU_STR_CONTROLS, DUNGEON_MENU_STR_GRAPHICS,
         DUNGEON_MENU_STR_RESTART, DUNGEON_MENU_STR_QUIT
     };
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_TITLE, px + DUNGEON_MENU_I40, py + DUNGEON_MENU_I20, DUNGEON_MENU_COLOR_TITLE, (int32_t)DUNGEON_MENU_FONT_SCALE_TITLE);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_TITLE, px + DUNGEON_MENU_I40, py + DUNGEON_MENU_I20, DUNGEON_MENU_COLOR_TITLE, (int32_t)DUNGEON_MENU_FONT_SCALE_TITLE);
     for (uint32_t i = DUNGEON_MENU_U0; i < DUNGEON_MENU_MAIN_COUNT; i += DUNGEON_MENU_U1) {
         int32_t iy = py + DUNGEON_MENU_I60 + ((int32_t)i * DUNGEON_MENU_I32);
         bool sel = (i == menu->selected_index);
         uint32_t col = sel ? DUNGEON_MENU_COLOR_SELECT : DUNGEON_MENU_COLOR_TEXT;
         if (sel) {
-            dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CURSOR, px + DUNGEON_MENU_I40, iy, DUNGEON_MENU_COLOR_CURSOR, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+            bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CURSOR, px + DUNGEON_MENU_I40, iy, DUNGEON_MENU_COLOR_CURSOR, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
         }
-        dungeon_font_draw_string(pixels, width, height, labels[i], px + DUNGEON_MENU_I60, iy, col, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+        bitmap_font_draw_string(pixels, width, height, labels[i], px + DUNGEON_MENU_I60, iy, col, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
     }
 }
 
 static void render_controls_screen(const DungeonMenu *menu, uint32_t *pixels, uint32_t width, uint32_t height, int32_t px, int32_t py)
 {
     (void)menu;
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_TITLE_CTRL, px + DUNGEON_MENU_I40, py + DUNGEON_MENU_I16, DUNGEON_MENU_COLOR_TITLE, (int32_t)DUNGEON_MENU_FONT_SCALE_TITLE);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_TITLE_CTRL, px + DUNGEON_MENU_I40, py + DUNGEON_MENU_I16, DUNGEON_MENU_COLOR_TITLE, (int32_t)DUNGEON_MENU_FONT_SCALE_TITLE);
     int32_t cy = py + DUNGEON_MENU_I40;
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_MOVE, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I16, DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_ATK, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I32, DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_UPG, px + DUNGEON_MENU_I20, cy + ((int32_t)DUNGEON_MENU_I24 * DUNGEON_MENU_I2), DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_ENC, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I60 + DUNGEON_MENU_I4, DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_ESC, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I60 + DUNGEON_MENU_I20, DUNGEON_MENU_COLOR_DIM, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_MOVE, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I16, DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_ATK, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I32, DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_UPG, px + DUNGEON_MENU_I20, cy + ((int32_t)DUNGEON_MENU_I24 * DUNGEON_MENU_I2), DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_ENC, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I60 + DUNGEON_MENU_I4, DUNGEON_MENU_COLOR_TEXT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CTRL_ESC, px + DUNGEON_MENU_I20, cy + DUNGEON_MENU_I60 + DUNGEON_MENU_I20, DUNGEON_MENU_COLOR_DIM, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
     int32_t by = py + DUNGEON_MENU_PANEL_H - DUNGEON_MENU_I32;
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CURSOR, px + DUNGEON_MENU_I40, by, DUNGEON_MENU_COLOR_CURSOR, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_BACK, px + DUNGEON_MENU_I60, by, DUNGEON_MENU_COLOR_SELECT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CURSOR, px + DUNGEON_MENU_I40, by, DUNGEON_MENU_COLOR_CURSOR, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_BACK, px + DUNGEON_MENU_I60, by, DUNGEON_MENU_COLOR_SELECT, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
 }
 
 static void render_graphics_screen(const DungeonMenu *menu, uint32_t *pixels, uint32_t width, uint32_t height, int32_t px, int32_t py)
 {
-    dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_TITLE_GFX, px + DUNGEON_MENU_I20, py + DUNGEON_MENU_I16, DUNGEON_MENU_COLOR_TITLE, (int32_t)DUNGEON_MENU_FONT_SCALE_TITLE);
+    bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_TITLE_GFX, px + DUNGEON_MENU_I20, py + DUNGEON_MENU_I16, DUNGEON_MENU_COLOR_TITLE, (int32_t)DUNGEON_MENU_FONT_SCALE_TITLE);
     static const char *labels[] = {
         DUNGEON_MENU_STR_GFX_SCAN, DUNGEON_MENU_STR_GFX_GLOW, DUNGEON_MENU_STR_GFX_BRT, DUNGEON_MENU_STR_BACK
     };
@@ -207,14 +207,14 @@ static void render_graphics_screen(const DungeonMenu *menu, uint32_t *pixels, ui
         bool sel = (i == menu->selected_index);
         uint32_t col = sel ? DUNGEON_MENU_COLOR_SELECT : DUNGEON_MENU_COLOR_TEXT;
         if (sel) {
-            dungeon_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CURSOR, px + DUNGEON_MENU_I20, iy, DUNGEON_MENU_COLOR_CURSOR, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+            bitmap_font_draw_string(pixels, width, height, DUNGEON_MENU_STR_CURSOR, px + DUNGEON_MENU_I20, iy, DUNGEON_MENU_COLOR_CURSOR, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
         }
-        dungeon_font_draw_string(pixels, width, height, labels[i], px + DUNGEON_MENU_I40, iy, col, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+        bitmap_font_draw_string(pixels, width, height, labels[i], px + DUNGEON_MENU_I40, iy, col, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
         const char *v = (i == DUNGEON_MENU_GFX_SCANLINES) ? (menu->scanlines_enabled ? DUNGEON_MENU_STR_ON : DUNGEON_MENU_STR_OFF) :
                         (i == DUNGEON_MENU_GFX_GLOW) ? (menu->glow_boost ? DUNGEON_MENU_STR_HIGH : DUNGEON_MENU_STR_NORM) :
                         (i == DUNGEON_MENU_GFX_BRIGHTNESS) ? (menu->brightness_high ? DUNGEON_MENU_STR_HIGH : DUNGEON_MENU_STR_NORM) : NULL;
         if (v != NULL) {
-            dungeon_font_draw_string(pixels, width, height, v, px + DUNGEON_MENU_I40 + DUNGEON_MENU_I100 + DUNGEON_MENU_I100, iy, col, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
+            bitmap_font_draw_string(pixels, width, height, v, px + DUNGEON_MENU_I40 + DUNGEON_MENU_I100 + DUNGEON_MENU_I100, iy, col, (int32_t)DUNGEON_MENU_FONT_SCALE_ITEM);
         }
     }
 }

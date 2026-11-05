@@ -1,9 +1,9 @@
-#ifndef TESTS_GAME_TEST_DUNGEON_FONT_DEFS_H
-#define TESTS_GAME_TEST_DUNGEON_FONT_DEFS_H
+#ifndef TESTS_GAME_TEST_BITMAP_FONT_DEFS_H
+#define TESTS_GAME_TEST_BITMAP_FONT_DEFS_H
 
 #include <stdint.h>
 
-#define TEST_FONT_SUITE_NAME "test_dungeon_font"
+#define TEST_FONT_SUITE_NAME "test_bitmap_font"
 #define TEST_FONT_CASE_NOMINAL "nominal_draw_and_width"
 #define TEST_FONT_CASE_BOUNDS "null_and_bounds_guards"
 #define TEST_FONT_CASE_UINT "draw_uint32"

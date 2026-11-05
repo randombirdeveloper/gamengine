@@ -30,7 +30,7 @@ ENGINE_NODISCARD EngineResult dungeon_scene_bridge_populate_ecs(
     size_t text_length,
     bool *out_is_dungeon_scene);
 
-ENGINE_NODISCARD bool dungeon_scene_bridge_is_fps_scene(
+ENGINE_NODISCARD bool dungeon_scene_bridge_is_external_scene(
     const char *json_text,
     size_t text_length);
 

@@ -30,13 +30,13 @@ static EngineResult load_scene(EngineApp *app, StringView uri)
     if (status != ENGINE_RESULT_OK) {
         return status;
     }
-    bool is_fps = dungeon_scene_bridge_is_fps_scene((const char *)bytes, byte_count);
-    if (!is_fps) {
+    bool is_external = dungeon_scene_bridge_is_external_scene((const char *)bytes, byte_count);
+    if (!is_external) {
         status = scene_json_loader_populate_ecs(&app->subsystems.ecs, app->subsystems.transform_type,
             app->subsystems.sprite_type, (const char *)bytes, byte_count);
     }
     engine_result_ignore(allocator_free(app->allocator, bytes, byte_count));
-    return is_fps ? start_fps_scene(app, uri) : status;
+    return is_external ? start_fps_scene(app, uri) : status;
 }
 
 EngineResult engine_app_load_startup_scene(EngineApp *app, int argc, char **argv)

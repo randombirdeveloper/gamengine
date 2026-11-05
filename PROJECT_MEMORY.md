@@ -1,4 +1,10 @@
 # Game Engine Project Memory Bank
+## Example Source Isolation Foundation - 2026-11-05
+- Moved all FPS implementation and unit-test modules to examples/fps and all Dungeon implementation and unit-test modules to examples/dungeon.
+- Split compilation into example_fps_module and example_dungeon_module targets while retaining engine_game as the temporary runtime compatibility registry.
+- Extracted the shared software bitmap font from Dungeon into src/ui/bitmap_font, removing the discovered FPS-to-Dungeon include leak.
+- Added example_isolation_audit to every Ninja build; it rejects FPS references in Dungeon and Dungeon references in FPS.
+- Debug Ninja and complete CTest pass with compliance and example isolation reporting zero violations.
 ## FPS Right-Click Scope and Desktop Sniper Rifle Implementation — 2026-11-05
 - Full implementation of right-click aiming and scope system across packages K00–K09 per master plan docs/plan/17_fps_scope_sniper_plan.md and sub-plans 17a, 17b, 17c.
 - K00 & K04 (Sniper Asset Cooking): Imported Desktop Anti+Mat+Rifle.fbx into data/assets/models/fps_sniper.obj and fps_sniper_mag.obj with license attribution data/licenses/fps_sniper_source.txt and inventory docs/validation/fps_sniper_fbx_inventory.md. Sockets authored in data/manifests/fps_weapon_sockets.json: muzzle [0, 0.113, -0.5], grip [0, 0.042, 0.288], magwell [0, 0.097, 0.167], sight [0, 0.162, 0.263]. Normalized static cook produced fps_sniper.mesh3d (3.47 MB), fps_sniper.tex, fps_sniper_mag.mesh3d (502 KB), fps_sniper_mag.tex.

@@ -3,9 +3,9 @@
 #include "test_suites_fps_combat.h"
 #include "test_suites_fps_world.h"
 #include "test_suites_fps_view.h"
-#include "game/test_dungeon_font_unicode.h"
+#include "ui/test_bitmap_font_unicode.h"
 #include "game/test_dungeon_enemy.h"
-#include "game/test_dungeon_font.h"
+#include "ui/test_bitmap_font.h"
 #include "game/test_dungeon_game.h"
 #include "game/test_dungeon_gen.h"
 #include "game/test_dungeon_inventory.h"
@@ -44,7 +44,7 @@ void test_suites_game_register(TestRunner *runner)
     test_suites_fps_combat_register(runner);
     test_suites_fps_world_register(runner);
     test_suites_fps_view_register(runner);
-    test_dungeon_font_unicode_register_suite(runner);
+    test_bitmap_font_unicode_register_suite(runner);
     test_dungeon_tile_register_suite(runner);
     test_dungeon_matrix_register_suite(runner);
     test_dungeon_gen_register_suite(runner);
@@ -55,7 +55,7 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_minimap_register_suite(runner);
     test_dungeon_game_register_suite(runner);
     test_dungeon_renderer_register_suite(runner);
-    test_dungeon_font_register_suite(runner);
+    test_bitmap_font_register_suite(runner);
     test_dungeon_sprite_register_suite(runner);
     test_dungeon_menu_register_suite(runner);
     test_dungeon_ui_register_suite(runner);

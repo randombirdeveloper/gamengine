@@ -164,6 +164,12 @@ target_link_libraries(engine_passes_2d
 )
 
 add_library(engine_ui STATIC
+    src/ui/bitmap_font_defs.h
+    src/ui/bitmap_font.h
+    src/ui/bitmap_font.c
+    src/ui/bitmap_font_unicode_defs.h
+    src/ui/bitmap_font_unicode.h
+    src/ui/bitmap_font_unicode.c
     src/ui/ui_defs.h
     src/ui/ui_font_cache_defs.h
     src/ui/ui_font_cache.h

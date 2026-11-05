@@ -4,7 +4,7 @@
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "game/fps_player.h"
-#include "game/dungeon_font.h"
+#include "ui/bitmap_font.h"
 #include "game/fps_view_hud.h"
 #include "game/fps_weapon.h"
 #include "game/test_fps_view_hud_defs.h"
@@ -37,8 +37,8 @@ static void test_fps_view_hud_draw_case(TestCaseContext *ctx)
     uint32_t label_pixels = U32_ZERO;
     uint32_t label_top = FPS_VIEW_HUD_MARGIN + FPS_VIEW_HUD_TXT_NAME_Y;
     uint32_t label_left = FPS_VIEW_HUD_MARGIN + FPS_VIEW_HUD_TXT_STANCE_X;
-    for (uint32_t row = label_top; row < label_top + (uint32_t)DUNGEON_FONT_CHAR_HEIGHT; row += U32_ONE) {
-        for (uint32_t column = label_left; column < label_left + (uint32_t)DUNGEON_FONT_CHAR_WIDTH; column += U32_ONE) {
+    for (uint32_t row = label_top; row < label_top + (uint32_t)BITMAP_FONT_CHAR_HEIGHT; row += U32_ONE) {
+        for (uint32_t column = label_left; column < label_left + (uint32_t)BITMAP_FONT_CHAR_WIDTH; column += U32_ONE) {
             if (layout[row * TEST_HUD_LAYOUT_WIDTH + column] == FPS_VIEW_COLOR_STANCE_STAND) { label_pixels += U32_ONE; }
         }
     }

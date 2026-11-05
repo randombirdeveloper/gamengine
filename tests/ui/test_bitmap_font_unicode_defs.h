@@ -1,6 +1,6 @@
-#ifndef TEST_GAME_DUNGEON_FONT_UNICODE_DEFS_H
-#define TEST_GAME_DUNGEON_FONT_UNICODE_DEFS_H
-#define TEST_FONT_UNICODE_SUITE "dungeon_font_unicode"
+#ifndef TEST_GAME_BITMAP_FONT_UNICODE_DEFS_H
+#define TEST_GAME_BITMAP_FONT_UNICODE_DEFS_H
+#define TEST_FONT_UNICODE_SUITE "bitmap_font_unicode"
 #define TEST_FONT_UNICODE_CASE "turkish_glyphs_utf8_width_and_extreme_clipping"
 #define TEST_FONT_UNICODE_TEXT "ÇçĞğİıÖöŞşÜü"
 #define TEST_FONT_UNICODE_INVALID "\xC3"
