@@ -1,4 +1,5 @@
 #include "game/fps_character_animation.h"
+#include "game/fps_weapon_pose.h"
 #include <string.h>
 #include <math.h>
 #include "core/core_defs.h"
@@ -87,14 +88,21 @@ EngineResult fps_character_animation_arms(FpsGpuView *view, const FpsRenderSnaps
         time = math_clamp_f32(norm_t, FPS_F32_ZERO, FPS_F32_ONE) * asset->duration_seconds;
     }
     FpsAnimationSample sample = {clip, FPS_CLIP_ARMS_IDLE, time, snapshot->elapsed_seconds, clip == FPS_CLIP_ARMS_IDLE};
+    if (clip == FPS_CLIP_ARMS_KNIFE && state->state == FPS_VM_ANIM_STATE_IDLE) {
+        sample.previous_clip = clip;
+        sample.previous_time_seconds = time;
+    }
     const SkeletonPose *pose = NULL;
     status = fps_animation_presentation_sample(view->animation, &sample, &pose);
     if (status == ENGINE_RESULT_OK && hand->has_active_target && hand->ik_weight > FPS_F32_ZERO) {
-        Vec3 eye = snapshot->player.position;
-        eye.y += snapshot->player.current_eye_height;
-        Mat4 arms_transform = mat4_from_trs(eye, snapshot->camera_orientation, vec3_one());
-        status = fps_animation_presentation_solve_arms_ik(view->animation, hand->handle_world_target,
-            hand->handle_world_rotation, arms_transform, hand->ik_weight);
+        FpsWeaponPoseRequest request = {&snapshot->player, &snapshot->weapons, snapshot->elapsed_seconds,
+            snapshot->viewmodel_lower_weight, snapshot->camera_orientation};
+        FpsWeaponPose weapon_pose = {0};
+        status = fps_weapon_pose_resolve(&request, &weapon_pose);
+        if (status == ENGINE_RESULT_OK) {
+            status = fps_animation_presentation_solve_arms_ik(view->animation, hand->handle_world_target,
+                hand->handle_world_rotation, weapon_pose.arms, hand->ik_weight);
+        }
     }
     if (status == ENGINE_RESULT_OK) {
         view->arms_joint_count = pose->joint_count;

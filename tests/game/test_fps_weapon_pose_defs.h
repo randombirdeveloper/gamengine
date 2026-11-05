@@ -5,4 +5,5 @@
 #define TEST_POSE_CASE_CAMERA_AUTHORITY "authoritative_camera_orientation_overrides_raw_player_angles"
 #define TEST_POSE_ANGLE_NINETY_DEG 90.0f
 #define TEST_POSE_ANGLE_ONE_EIGHTY_DEG 180.0f
+#define TEST_POSE_CASE_GRIP "animation_rotates_about_shared_hand_grip"
 #endif

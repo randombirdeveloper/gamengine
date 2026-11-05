@@ -3,6 +3,7 @@
 #include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
 #include "game/fps_weapon_pose.h"
+#include "game/fps_viewmodel_anim.h"
 #include "game/test_fps_weapon_pose_defs.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
@@ -55,11 +56,40 @@ static void test_camera_authority(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
 
+static void test_grip_pivot(TestCaseContext *context)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    Quat camera = quat_from_euler(FPS_F32_HALF, FPS_F32_ONE, FPS_F32_HALF);
+    FpsWeaponPoseRequest request = {&game->player, &game->weapons, FPS_F32_ZERO, FPS_F32_ZERO, camera};
+    for (uint32_t slot = FPS_U32_ZERO; slot < FPS_WEAPON_COUNT; slot += FPS_U32_ONE) {
+        game->weapons.active_slot = slot;
+        const FpsViewmodelProfile *profile = &game->weapons.settings.presentation.weapons[slot];
+        for (uint32_t state = FPS_VM_ANIM_STATE_IDLE; state <= FPS_VM_ANIM_STATE_RELOAD; state += FPS_U32_ONE) {
+            TEST_CHECK_OK(context, fps_viewmodel_anim_play(&game->weapons.vm_anim, state, slot, FPS_F32_ONE));
+            TEST_CHECK_OK(context, fps_viewmodel_anim_update(&game->weapons.vm_anim, FPS_F32_HALF));
+            Vec3 offset = vec3_zero();
+            Quat rotation = quat_identity();
+            TEST_CHECK_OK(context, fps_viewmodel_anim_get_transform(&game->weapons.vm_anim, &offset, &rotation));
+            FpsWeaponPose pose = {0};
+            TEST_CHECK_OK(context, fps_weapon_pose_resolve(&request, &pose));
+            Vec3 eye = game->player.position;
+            eye.y += game->player.current_eye_height;
+            Vec3 expected = vec3_add(eye, quat_rotate_vec3(camera, vec3_add(profile->offset, offset)));
+            TEST_CHECK_FLOAT_NEAR(context, vec3_length(vec3_sub(pose.grip, expected)), FPS_F32_ZERO, MATH_EPSILON_F32);
+            Vec3 hand = mat4_transform_vec3(pose.arms, profile->offset);
+            TEST_CHECK_FLOAT_NEAR(context, vec3_length(vec3_sub(pose.grip, hand)), FPS_F32_ZERO, MATH_EPSILON_F32);
+        }
+    }
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+}
+
 void test_fps_weapon_pose_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         {TEST_POSE_CASE, test_pose},
-        {TEST_POSE_CASE_CAMERA_AUTHORITY, test_camera_authority}
+        {TEST_POSE_CASE_CAMERA_AUTHORITY, test_camera_authority},
+        {TEST_POSE_CASE_GRIP, test_grip_pivot}
     };
     TestSuiteDesc suite = {TEST_POSE_SUITE, cases, sizeof(cases) / sizeof(cases[FPS_U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

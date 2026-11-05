@@ -13,6 +13,7 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     const FpsPlayer *player = request->player;
     const FpsRenderSettings *settings = &weapons->settings.presentation;
     const FpsViewmodelProfile *profile = &settings->weapons[weapons->active_slot];
+    const FpsWeaponProfile *weapon = &weapons->settings.weapons[weapons->active_slot];
     if (!isfinite(profile->scale) || profile->scale <= FPS_F32_ZERO || !isfinite(player->yaw_degrees) ||
         !isfinite(player->pitch_degrees) || !isfinite(weapons->recoil_kick)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Quat camera_rotation = quat_identity();
@@ -46,13 +47,15 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     }
     eye = vec3_add(eye, quat_rotate_vec3(camera_rotation, movement));
     FpsWeaponPose pose = {0};
-    pose.arms = mat4_from_trs(eye, weapon_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
-    Vec3 position = vec3_add(eye, quat_rotate_vec3(weapon_rotation, vec3_add(profile->offset, vm_offset)));
+    Vec3 grip_position = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(profile->offset, vm_offset)));
+    Vec3 arms_position = vec3_sub(grip_position, quat_rotate_vec3(weapon_rotation, profile->offset));
+    pose.arms = mat4_from_trs(arms_position, weapon_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
     Quat asset_rotation = quat_from_euler(math_deg_to_rad_f32(profile->rotation_degrees.x),
         math_deg_to_rad_f32(profile->rotation_degrees.y), math_deg_to_rad_f32(profile->rotation_degrees.z));
-    pose.model = mat4_from_trs(position, quat_mul(weapon_rotation, asset_rotation),
+    Quat model_rotation = quat_mul(weapon_rotation, asset_rotation);
+    Vec3 position = vec3_sub(grip_position, quat_rotate_vec3(model_rotation, vec3_scale(weapon->grip_socket, profile->scale)));
+    pose.model = mat4_from_trs(position, model_rotation,
         vec3_create(profile->scale, profile->scale, profile->scale));
-    const FpsWeaponProfile *weapon = &weapons->settings.weapons[weapons->active_slot];
     pose.muzzle = mat4_transform_vec3(pose.model, weapon->muzzle_offset);
     pose.grip = mat4_transform_vec3(pose.model, weapon->grip_socket);
     pose.magwell = mat4_transform_vec3(pose.model, weapon->magwell_socket);

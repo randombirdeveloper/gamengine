@@ -20,7 +20,7 @@ def bounds(vertices):
     return tuple(min(v[axis] for v in vertices) for axis in range(3)) + tuple(max(v[axis] for v in vertices) for axis in range(3))
 
 
-def cook(source, destination, palette, normalize, texture_files):
+def cook(source, destination, palette, normalize, texture_files, normalization_reference=None):
     tile = 128 if texture_files else 8
     positions, normals, coordinates, faces = [], [], [], []
     materials = ["default"]
@@ -48,7 +48,10 @@ def cook(source, destination, palette, normalize, texture_files):
                 corners.append(corner)
             for index in range(1, len(corners) - 1):
                 faces.append((material, (corners[0], corners[index], corners[index + 1])))
-    minimum, maximum = bounds(positions)[:3], bounds(positions)[3:]
+    reference = positions
+    if normalization_reference is not None:
+        reference = [tuple(map(float, line.split()[1:4])) for line in normalization_reference.read_text().splitlines() if line.startswith("v ")]
+    minimum, maximum = bounds(reference)[:3], bounds(reference)[3:]
     extent = max(b - a for a, b in zip(minimum, maximum))
     if normalize:
         center = ((minimum[0] + maximum[0]) / 2, minimum[1], (minimum[2] + maximum[2]) / 2)
@@ -169,7 +172,8 @@ def main():
     reports = []
     for asset in profile["assets"]:
         directory = root / "data/assets/models"
-        reports.append(cook(directory / asset["source"], directory / asset["output"], asset["palette"], asset["normalize"], asset.get("textures", {})))
+        reference = directory / asset["normalization_reference"] if "normalization_reference" in asset else None
+        reports.append(cook(directory / asset["source"], directory / asset["output"], asset["palette"], asset["normalize"], asset.get("textures", {}), reference))
     (root / "data/manifests/fps_static_cook_report.json").write_text(json.dumps(reports, indent=2) + "\n")
 
 

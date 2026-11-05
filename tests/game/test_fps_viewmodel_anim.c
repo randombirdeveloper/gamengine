@@ -85,13 +85,26 @@ static void test_invalid_argument_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_get_transform(&anim, &offset, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_fire_pitch(TestCaseContext *context)
+{
+    FpsViewmodelAnimState anim = {0};
+    TEST_CHECK_OK(context, fps_viewmodel_anim_play(&anim, FPS_VM_ANIM_STATE_FIRE, FPS_WEAPON_AK47, MATH_ZERO_F32));
+    Vec3 offset = vec3_zero();
+    Quat rotation = quat_identity();
+    TEST_CHECK_OK(context, fps_viewmodel_anim_get_transform(&anim, &offset, &rotation));
+    Vec3 barrel = quat_rotate_vec3(rotation, vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, MATH_ONE_F32));
+    TEST_CHECK_TRUE(context, barrel.y > MATH_ZERO_F32);
+    TEST_CHECK_TRUE(context, offset.z < MATH_ZERO_F32);
+}
+
 void test_fps_viewmodel_anim_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         {TEST_VM_ANIM_CASE_LIFECYCLE, test_vm_anim_lifecycle},
         {TEST_VM_ANIM_CASE_SWING, test_vm_anim_swing},
         {TEST_VM_ANIM_CASE_EQUIP, test_vm_anim_equip_and_reload},
-        {TEST_VM_ANIM_CASE_GUARDS, test_invalid_argument_guards}
+        {TEST_VM_ANIM_CASE_GUARDS, test_invalid_argument_guards},
+        {TEST_VM_ANIM_CASE_FIRE, test_fire_pitch}
     };
     TestSuiteDesc suite = {TEST_VM_ANIM_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

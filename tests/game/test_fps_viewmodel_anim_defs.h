@@ -8,6 +8,7 @@
 #define TEST_VM_ANIM_CASE_SWING "viewmodel_anim_swing_transformation"
 #define TEST_VM_ANIM_CASE_EQUIP "viewmodel_anim_equip_and_reload"
 #define TEST_VM_ANIM_CASE_GUARDS "viewmodel_anim_invalid_argument_guards"
+#define TEST_VM_ANIM_CASE_FIRE "fire_kick_raises_forward_barrel"
 
 #define TEST_VM_ANIM_DT 0.05f
 #define TEST_VM_ANIM_DT_INVALID (-0.01f)

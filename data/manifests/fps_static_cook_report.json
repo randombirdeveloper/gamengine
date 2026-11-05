@@ -52,9 +52,9 @@
   },
   {
     "source": "fps_ak47_mag.obj",
-    "source_sha256": "17c27bcc1702ba452e3713963f6102abc2a24390978e1c4ca615f11982a2b003",
+    "source_sha256": "cd87051d5b4cbf4b897adc6282ba27ebbee27f38a539f3063071a5dd6849aa61",
     "file": "fps_ak47_mag.mesh3d",
-    "sha256": "355aaf08e04104f3f36af9d74fc356cc48de36061f9ea0790081aed34edae3f3",
+    "sha256": "05c6dee1d7e1ebc848f30b6f4ee0734ba3abecd381eb4ac8e8ac74ec2a5c33e8",
     "vertices": 1308,
     "materials": [
       "default"
@@ -64,9 +64,9 @@
   },
   {
     "source": "fps_p90_mag.obj",
-    "source_sha256": "ba2cc2dbe864be76711be15090f540ba64e12dfd7b8f6237229a71c2e677ff37",
+    "source_sha256": "4b8b532b81197804f4759e28615e9d1c4744fa5d3861c217593f9352792c7602",
     "file": "fps_p90_mag.mesh3d",
-    "sha256": "94bb1bed5f51204151fe1ea958dbad9677d8552f7a8a538a2526e9711e6fa9ca",
+    "sha256": "1b662fe7ddf711d70842eb86fdc3a7cd69308dd892d3d63f6ae3975a19a21a70",
     "vertices": 2856,
     "materials": [
       "default"
@@ -76,9 +76,9 @@
   },
   {
     "source": "fps_glock_mag.obj",
-    "source_sha256": "559ed6fbf1c01dc567afafc3cd714a12d9b9b37243181ec97b4439529fe0bd83",
+    "source_sha256": "df8936152002fb23cc47269b2eb75992720fb61de3cc4d0609f81ca9ea60460d",
     "file": "fps_glock_mag.mesh3d",
-    "sha256": "ea332825ea90c83700be4e0ecaa1c1dd58b8f03e3efd62749ff0090f1fbeb157",
+    "sha256": "1e2dcd766ad3d0357c85ad2ae6b18425942b31e6c6c529daecdb748fe78c72c4",
     "vertices": 3630,
     "materials": [
       "default"

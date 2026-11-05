@@ -139,6 +139,10 @@ static void test_knife_grip(TestCaseContext *context)
     TEST_CHECK_TRUE(context, memcmp(view->arms_palette, ak47_palette, bytes) != I32_ZERO);
     Mat4 knife_idle_palette[SKINNED_MESH_MAX_JOINTS];
     memcpy(knife_idle_palette, view->arms_palette, sizeof(knife_idle_palette));
+    FpsAnimationSample sample = {FPS_CLIP_ARMS_KNIFE, FPS_CLIP_ARMS_KNIFE, FPS_F32_ZERO, FPS_F32_ZERO, false};
+    const SkeletonPose *knife_pose = NULL;
+    TEST_CHECK_OK(context, fps_animation_presentation_sample(view->animation, &sample, &knife_pose));
+    TEST_CHECK_TRUE(context, memcmp(knife_idle_palette, knife_pose->palette_matrices, bytes) == I32_ZERO);
     snapshot.weapons.vm_anim.state = FPS_VM_ANIM_STATE_SWING;
     snapshot.weapons.vm_anim.duration = FPS_F32_HALF;
     snapshot.weapons.vm_anim.anim_time = TEST_CHARACTER_SWING_TIME;

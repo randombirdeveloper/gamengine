@@ -1,4 +1,10 @@
 # Game Engine Project Memory Bank
+## FPS Weapon Grip Correction — 2026-11-05
+- fps_weapon_pose treats presentation offset as a camera-local grip anchor; weapon root subtracts the rotated/scaled grip socket, and arms rotate around the same anchor. Hand interaction IK uses this arms transform.
+- Fire kick raises the +Z barrel. Knife idle blends against the knife clip instead of the rifle idle clip; fps_renderer.cfg supplies its upright rotation and weapon grip anchors. fps_weapons.cfg and fps_weapon_sockets.json use corrected model-space sockets.
+- Magazine export preserves the parent body origin through parent_file; static cooking uses normalization_reference for the body scale. AK/P90/Glock magazine OBJ/mesh3d assets and static cook report are regenerated.
+- Validation: compliance 0 violations; Debug/Release/ASan-UBSan full CTest pass. Debug: 382 suites, 1099 cases, 661279 assertions. New grip/fire tests and knife palette assertion cover the regressions; scripts/test_fps_weapon_frames.py verifies three magazine source/cooked bounds in parent frames. Five native 1280x720 weapon captures inspected. Details: docs/validation/fps_weapon_grip_validation.md.
+- Existing unrelated validation and sanitizer-probe edits remain user-owned and excluded from this task commit.
 ## FPS Verified Completion Implementation - 2026-11-04
 - Q00 is implemented: scripts/validate_fps_completion_evidence.ps1 validates full source identity, file hashes, timing, environment and ten independent acceptance gates. Its negative fixture rejects historical blanket closure and `-RequireClosed` rejects incomplete evidence.
 - Q01 is implemented: FpsUiRenderer owns separate regular/bold UiFontCache instances; UiWidgetTree selects cache by exact font identity; UiTextShaper rejects capacity overflow; widget text formatting/shaping/layout errors propagate without clearing dirty state. New ui_widget_text_layout module and 3-case suite keep files below 300 lines.

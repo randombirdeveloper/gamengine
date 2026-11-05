@@ -17,6 +17,7 @@ def prepare(source_root, profile_path, destination):
     destination.mkdir(parents=True, exist_ok=True)
     loaded_source = None
     reports = []
+    centers = {}
     for asset in profile["assets"]:
         source = source_root / asset["source"]
         if source != loaded_source:
@@ -59,6 +60,9 @@ def prepare(source_root, profile_path, destination):
         minimum = [min(v[axis] for v in vertices) for axis in range(3)]
         maximum = [max(v[axis] for v in vertices) for axis in range(3)]
         center = [(minimum[0] + maximum[0]) * 0.5, minimum[1], (minimum[2] + maximum[2]) * 0.5]
+        if "parent_file" in asset:
+            center = centers[asset["parent_file"]]
+        centers[asset["file"]] = center
         temporary = destination / (asset["file"] + ".tmp")
         try:
             with temporary.open("w", encoding="utf-8", newline="\n") as output:

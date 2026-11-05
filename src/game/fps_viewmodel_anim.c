@@ -141,7 +141,7 @@ EngineResult fps_viewmodel_anim_get_transform(
     } else if (anim->state == FPS_VM_ANIM_STATE_FIRE) {
         float u = MATH_ONE_F32 - math_clamp_f32(progress, MATH_ZERO_F32, MATH_ONE_F32);
         *out_offset = vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, FPS_VM_FIRE_KICK_Z * u);
-        *out_rotation = quat_from_euler(math_deg_to_rad_f32(FPS_VM_FIRE_PITCH_DEG * u), MATH_ZERO_F32, MATH_ZERO_F32);
+        *out_rotation = quat_from_euler(-math_deg_to_rad_f32(FPS_VM_FIRE_PITCH_DEG * u), MATH_ZERO_F32, MATH_ZERO_F32);
     }
     return ENGINE_RESULT_OK;
 }

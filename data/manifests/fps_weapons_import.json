@@ -9,6 +9,7 @@
     {
       "source": "Ak47.blend",
       "file": "fps_ak47_mag.obj",
+      "parent_file": "fps_ak47.obj",
       "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
       "objects": ["Cube"]
     },
@@ -22,6 +23,7 @@
     {
       "source": "FPS_Starter_Pack_Free/FPS_pack_free.blend",
       "file": "fps_p90_mag.obj",
+      "parent_file": "fps_p90.obj",
       "root": "P90_rig",
       "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
       "objects": ["Mag"]
@@ -36,6 +38,7 @@
     {
       "source": "FPS_Starter_Pack_Free/FPS_pack_free.blend",
       "file": "fps_glock_mag.obj",
+      "parent_file": "fps_glock.obj",
       "root": "Glock_Rig",
       "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
       "objects": ["glock_mag_LP_export"]
