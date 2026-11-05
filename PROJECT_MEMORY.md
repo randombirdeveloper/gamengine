@@ -1,4 +1,10 @@
 # Game Engine Project Memory Bank
+## FPS Arsenal, World and Difficulty Expansion Plan - 2026-11-05
+- Documentation-only turn: docs/plan/16_fps_arsenal_world_expansion_plan.md (master) with 16a (gurney exit, weapon swap/drop, projectiles), 16b (assets, NPCs, breakable reed walls) and 16c (palette, difficulty, level length); packages W00-W10; no gameplay code changed. Base commit 6cc4e3e.
+- Verified facts: gurney exit calls fps_gurney_check_exit_clear with ignore_prop UINT32_MAX (own collision box likely blocks both exit sockets, hypothesis H1 to confirm in W00); FPS_WEAPON_PICKUP_CAPACITY is 3 and pickup only unlocks/adds ammo; throwables only GRENADE/FLASH with no monster-hit test; FPS_MONSTER_MAX_COUNT is 32 and level room spawn counts sum to 22; R is bound to both reload and restart.
+- Desktop kayaadam package: Stone.obj (1425 vertices, 2264 faces, STONE+EYES materials, about 8.8 units tall), diffuso.tif, normal.png, rough.tif, ICE.blend, Stonefbx.fbx; armature presence unknown until W05.
+- free3d.com downloads need a user account and per-model licenses: plan keeps user-session downloads and a mandatory per-model license record in data/licenses; no access restriction is bypassed.
+- Implementation starts only on a new apply instruction. User-owned validation and sanitizer-probe diffs stay excluded from commits.
 ## FPS Throwable Feedback, Central Pickups and Decoupled Weapon Trick — 2026-11-05
 - Root causes resolved: throwable detonations produce audio, impact particles, camera pitch shake, and monster blindness; flashbang fuse and travel balance keeps detonation within effective radius; throwables are acknowledged and removed only after presentation dispatch.
 - Ground weapon pickups unified into central interaction focus and E rising-edge dispatch; gameplay starts with meaningful loadout (AK-47 and Knife unlocked; P90, Glock, Shotgun placed within reach at 2.0m forward); pickups support UNLOCKED, AMMO, and FULL states with localized EN/TR tooltips without consuming full ammo.
