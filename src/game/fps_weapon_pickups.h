@@ -23,8 +23,10 @@ typedef struct FpsWeaponPickupTuning {
 typedef struct FpsWeaponPickup {
     Vec3 position;
     uint32_t weapon_type;
+    uint32_t current_mag;
     uint32_t ammo_amount;
     uint32_t generation;
+    bool has_custom_mag;
     bool is_active;
 } FpsWeaponPickup;
 
@@ -37,6 +39,14 @@ ENGINE_NODISCARD EngineResult fps_weapon_pickups_init(
     FpsWeaponPickupWorld *world,
     const FpsWeaponPickupTuning *tuning,
     Vec3 player_spawn);
+
+ENGINE_NODISCARD EngineResult fps_weapon_pickups_spawn_dropped(
+    FpsWeaponPickupWorld *world,
+    Vec3 position,
+    uint32_t weapon_type,
+    uint32_t current_mag,
+    uint32_t reserve_ammo,
+    uint32_t *out_index);
 
 ENGINE_NODISCARD EngineResult fps_weapon_pickups_evaluate(
     const FpsWeaponPickupWorld *world,

@@ -6,7 +6,7 @@
 #include "math/ray3.h"
 #include "math/scalar_ops.h"
 
-static const uint32_t PICKUP_TYPES[FPS_WEAPON_PICKUP_CAPACITY] = {
+static const uint32_t PICKUP_TYPES[FPS_WEAPON_PICKUP_INITIAL_COUNT] = {
     FPS_WEAPON_P90,
     FPS_WEAPON_GLOCK,
     FPS_WEAPON_SHOTGUN
@@ -32,18 +32,52 @@ EngineResult fps_weapon_pickups_init(
     }
     FpsWeaponPickupWorld initialized = {0};
     initialized.tuning = *tuning;
-    for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_CAPACITY; index += FPS_U32_ONE) {
-        float centered = (float)index - (float)(FPS_WEAPON_PICKUP_CAPACITY - FPS_U32_ONE) * FPS_F32_HALF;
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_INITIAL_COUNT; index += FPS_U32_ONE) {
+        float centered = (float)index - (float)(FPS_WEAPON_PICKUP_INITIAL_COUNT - FPS_U32_ONE) * FPS_F32_HALF;
         FpsWeaponPickup pickup = {0};
         pickup.position = vec3_create(player_spawn.x + centered * tuning->lateral_spacing,
             tuning->floor_y, player_spawn.z + tuning->forward_offset);
         pickup.weapon_type = PICKUP_TYPES[index];
         pickup.ammo_amount = tuning->ammo_amount;
         pickup.generation = FPS_WEAPON_PICKUP_GENERATION;
+        pickup.has_custom_mag = false;
         pickup.is_active = true;
         initialized.items[index] = pickup;
     }
     *world = initialized;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_weapon_pickups_spawn_dropped(
+    FpsWeaponPickupWorld *world, Vec3 position, uint32_t weapon_type,
+    uint32_t current_mag, uint32_t reserve_ammo, uint32_t *out_index)
+{
+    if (world == NULL || weapon_type >= FPS_WEAPON_COUNT || weapon_type == FPS_WEAPON_KNIFE ||
+        !isfinite(position.x) || !isfinite(position.y) || !isfinite(position.z)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    uint32_t target = FPS_WEAPON_PICKUP_CAPACITY;
+    for (uint32_t idx = FPS_WEAPON_PICKUP_INITIAL_COUNT; idx < FPS_WEAPON_PICKUP_CAPACITY; idx += FPS_U32_ONE) {
+        if (!world->items[idx].is_active) { target = idx; break; }
+    }
+    if (target == FPS_WEAPON_PICKUP_CAPACITY) {
+        for (uint32_t idx = FPS_U32_ZERO; idx < FPS_WEAPON_PICKUP_INITIAL_COUNT; idx += FPS_U32_ONE) {
+            if (!world->items[idx].is_active) { target = idx; break; }
+        }
+    }
+    if (target == FPS_WEAPON_PICKUP_CAPACITY) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+    uint32_t prev_gen = world->items[target].generation;
+    uint32_t next_gen = prev_gen == UINT32_MAX ? FPS_WEAPON_PICKUP_GENERATION : prev_gen + FPS_U32_ONE;
+    FpsWeaponPickup dropped = {0};
+    dropped.position = position;
+    dropped.weapon_type = weapon_type;
+    dropped.current_mag = current_mag;
+    dropped.ammo_amount = reserve_ammo;
+    dropped.generation = next_gen;
+    dropped.has_custom_mag = true;
+    dropped.is_active = true;
+    world->items[target] = dropped;
+    if (out_index != NULL) { *out_index = target; }
     return ENGINE_RESULT_OK;
 }
 
@@ -156,11 +190,43 @@ EngineResult fps_weapon_pickups_interact(
     const FpsWeaponProfile *profile = &inventory->settings.weapons[pickup->weapon_type];
 
     if (!slot->is_unlocked) {
-        slot->is_unlocked = true;
-        slot->current_mag = profile->magazine_capacity;
-        slot->reserve_ammo = pickup->ammo_amount;
-        inventory->active_slot = pickup->weapon_type;
+        FpsWeaponPickup picked = *pickup;
         pickup->is_active = false;
+        engine_result_ignore(fps_weapon_cancel_attacks(inventory));
+        uint32_t drop_type = FPS_WEAPON_COUNT;
+        if (inventory->active_slot < FPS_WEAPON_COUNT && inventory->active_slot != FPS_WEAPON_KNIFE &&
+            inventory->active_slot != picked.weapon_type && inventory->slots[inventory->active_slot].is_unlocked) {
+            drop_type = inventory->active_slot;
+        } else {
+            for (uint32_t w = FPS_U32_ZERO; w < FPS_WEAPON_COUNT; w += FPS_U32_ONE) {
+                if (w != FPS_WEAPON_KNIFE && w != picked.weapon_type && inventory->slots[w].is_unlocked) {
+                    drop_type = w;
+                    break;
+                }
+            }
+        }
+        if (drop_type < FPS_WEAPON_COUNT) {
+            FpsWeaponSlot *drop_slot = &inventory->slots[drop_type];
+            engine_result_ignore(fps_reload_state_cancel(&drop_slot->reload));
+            uint32_t drop_idx = FPS_WEAPON_PICKUP_CAPACITY;
+            EngineResult drop_res = fps_weapon_pickups_spawn_dropped(
+                world, picked.position, drop_type, drop_slot->current_mag, drop_slot->reserve_ammo, &drop_idx);
+            if (drop_res == ENGINE_RESULT_OK) {
+                drop_slot->is_unlocked = false;
+                drop_slot->current_mag = FPS_U32_ZERO;
+                drop_slot->reserve_ammo = FPS_U32_ZERO;
+                drop_slot->is_reloading = false;
+                drop_slot->reload_timer = FPS_F32_ZERO;
+            }
+        }
+        slot->is_unlocked = true;
+        uint32_t mag_val = picked.has_custom_mag ? picked.current_mag : profile->magazine_capacity;
+        slot->current_mag = mag_val < profile->magazine_capacity ? mag_val : profile->magazine_capacity;
+        slot->reserve_ammo = picked.ammo_amount < profile->reserve_ammo ? picked.ammo_amount : profile->reserve_ammo;
+        slot->is_reloading = false;
+        slot->reload_timer = FPS_F32_ZERO;
+        engine_result_ignore(fps_reload_state_cancel(&slot->reload));
+        inventory->active_slot = picked.weapon_type;
         *out_result = FPS_PICKUP_RESULT_UNLOCKED;
         return ENGINE_RESULT_OK;
     }
