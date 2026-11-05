@@ -50,6 +50,8 @@
 #define FPS_LOCALE_KEY_ACT_GURNEY_BLOCKED "fps.interact.gurney_exit_blocked"
 #define FPS_LOCALE_KEY_ACT_TARGET_RESET "fps.interact.target_reset"
 #define FPS_LOCALE_KEY_ACT_WEAPON_PICKUP "fps.interact.weapon_pickup"
+#define FPS_LOCALE_KEY_ACT_AMMO_PICKUP "fps.interact.ammo_pickup"
+#define FPS_LOCALE_KEY_ACT_AMMO_FULL "fps.interact.ammo_full"
 
 #define FPS_INTERACT_DEFAULT_TEMPLATE "[{key}] {action}"
 
@@ -75,7 +77,9 @@ typedef enum FpsInteractActionKind {
     FPS_INTERACT_ACTION_TARGET_RESET = 8,
     FPS_INTERACT_ACTION_GURNEY_BLOCKED = 9,
     FPS_INTERACT_ACTION_WEAPON_PICKUP = 10,
-    FPS_INTERACT_ACTION_COUNT = 11
+    FPS_INTERACT_ACTION_AMMO_PICKUP = 11,
+    FPS_INTERACT_ACTION_AMMO_FULL = 12,
+    FPS_INTERACT_ACTION_COUNT = 13
 } FpsInteractActionKind;
 
 typedef enum FpsInteractReasonCode {

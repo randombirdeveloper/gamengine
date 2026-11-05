@@ -43,6 +43,9 @@ target_sources(engine_game PRIVATE
     src/game/fps_reload_timeline.c
     src/game/fps_weapon.h
     src/game/fps_weapon.c
+    src/game/fps_throwable_tuning_defs.h
+    src/game/fps_throwable_tuning.h
+    src/game/fps_throwable_tuning.c
     src/game/fps_throwables_defs.h
     src/game/fps_throwables.h
     src/game/fps_throwables.c

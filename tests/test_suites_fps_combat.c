@@ -15,6 +15,7 @@
 #include "game/test_fps_reload_timeline.h"
 #include "game/test_fps_viewmodel_anim.h"
 #include "game/test_fps_weapon.h"
+#include "game/test_fps_throwable_tuning.h"
 #include "game/test_fps_throwables.h"
 #include "game/test_fps_game_items.h"
 
@@ -36,6 +37,7 @@ void test_suites_fps_combat_register(TestRunner *runner)
     test_fps_reload_timeline_register_suite(runner);
     test_fps_viewmodel_anim_register_suite(runner);
     test_fps_weapon_register_suite(runner);
+    test_fps_throwable_tuning_register_suite(runner);
     test_fps_throwables_register_suite(runner);
     test_fps_game_items_register_suite(runner);
 }

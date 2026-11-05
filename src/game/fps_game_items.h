@@ -14,9 +14,4 @@ ENGINE_NODISCARD EngineResult fps_game_items_step_actions(
     float delta_time,
     FpsFeedbackWriter *feedback);
 
-ENGINE_NODISCARD EngineResult fps_game_items_step_pickups(
-    struct FpsGame *game,
-    bool interact_down,
-    FpsFeedbackWriter *feedback);
-
 #endif

@@ -5,6 +5,8 @@
 #include "game/fps_combat.h"
 #include "game/fps_game.h"
 #include "game/fps_game_items_defs.h"
+#include "game/fps_monster.h"
+#include "game/fps_player_defs.h"
 #include "game/fps_surface_query.h"
 #include "math/ray3.h"
 #include "math/scalar_ops.h"
@@ -22,6 +24,16 @@ static bool line_visible(const FpsHospital *hospital, Vec3 origin, Vec3 target)
 static EngineResult apply_grenade(
     FpsGame *game, const FpsThrowableExplosion *explosion, FpsFeedbackWriter *feedback)
 {
+    if (feedback != NULL) {
+        engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_EXPLOSION, explosion->position));
+        FpsFeedbackEvent impact = {
+            .kind = FPS_FEEDBACK_IMPACT,
+            .shot_id = FPS_THROWABLE_PARTICLE_SHOT_ID,
+            .position = explosion->position,
+            .normal = vec3_create(FPS_F32_ZERO, FPS_GRENADE_PARTICLE_NORMAL_Y, FPS_F32_ZERO)
+        };
+        engine_result_ignore(fps_feedback_emit(feedback, &impact));
+    }
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         FpsMonster *monster = &game->monsters[index];
         float distance = vec3_distance(explosion->position, monster->position);
@@ -56,16 +68,42 @@ static EngineResult apply_grenade(
         if (status != ENGINE_RESULT_OK) { return status; }
         if (game->player.health == FPS_U32_ZERO) { game->is_game_over = true; }
     }
+    float shake_rad = game->interaction_tuning.throwable.feedback.grenade_shake_radius;
+    if (player_distance <= shake_rad && shake_rad > FPS_F32_ZERO) {
+        float shake_ratio = FPS_F32_ONE - player_distance / shake_rad;
+        float shake_amp = game->interaction_tuning.throwable.feedback.grenade_shake_amplitude_degrees * shake_ratio;
+        game->player.pitch_degrees = math_clamp_f32(game->player.pitch_degrees - shake_amp,
+            FPS_PLAYER_PITCH_MIN, FPS_PLAYER_PITCH_MAX);
+    }
     return ENGINE_RESULT_OK;
 }
 
-static void apply_flash(FpsGame *game, const FpsThrowableExplosion *explosion)
+static void apply_flash(FpsGame *game, const FpsThrowableExplosion *explosion, FpsFeedbackWriter *feedback)
 {
+    if (feedback != NULL) {
+        engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_FLASHBANG, explosion->position));
+    }
+    for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
+        FpsMonster *monster = &game->monsters[index];
+        if (!monster->is_active) { continue; }
+        float distance = vec3_distance(explosion->position, monster->position);
+        if (distance <= explosion->radius && line_visible(&game->hospital, explosion->position, monster->position)) {
+            engine_result_ignore(fps_monster_apply_blindness(monster,
+                game->interaction_tuning.throwable.flash.monster_blind_seconds));
+        }
+    }
     Vec3 eye = game->player.position;
     eye.y += game->player.current_eye_height;
     float distance = vec3_distance(explosion->position, eye);
     if (distance > explosion->radius || !line_visible(&game->hospital, explosion->position, eye)) { return; }
-    float strength = math_clamp_f32(FPS_F32_ONE - distance / explosion->radius, FPS_F32_ZERO, FPS_F32_ONE);
+    float dist_ratio = math_clamp_f32(FPS_F32_ONE - distance / explosion->radius, FPS_F32_ZERO, FPS_F32_ONE);
+    Vec3 to_exp = vec3_normalize(vec3_sub(explosion->position, eye));
+    float yr = math_deg_to_rad_f32(game->player.yaw_degrees);
+    float pr = math_deg_to_rad_f32(game->player.pitch_degrees);
+    Vec3 fwd = vec3_normalize(vec3_create(sinf(yr) * cosf(pr), -sinf(pr), cosf(yr) * cosf(pr)));
+    float dot = vec3_dot(fwd, to_exp);
+    float facing = (dot > FPS_F32_ZERO) ? (FPS_F32_HALF + FPS_F32_HALF * dot) : FPS_FLASH_MIN_FACING;
+    float strength = dist_ratio * facing;
     if (strength > game->throwables.flash_alpha) { game->throwables.flash_alpha = strength; }
 }
 
@@ -76,17 +114,18 @@ EngineResult fps_game_items_step_actions(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (!game->has_interaction_tuning) { return ENGINE_RESULT_OK; }
+    bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
     bool hand_busy = game->interaction.active_hand_action != FPS_HAND_ACTION_NONE ||
-        game->weapons.slots[game->weapons.active_slot].is_reloading;
+        game->weapons.slots[game->weapons.active_slot].is_reloading || trick_playing;
     bool thrown = false;
     EngineResult status = ENGINE_RESULT_OK;
     if (!hand_busy && input->throw_grenade) {
         status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_GRENADE, &thrown);
     } else if (!hand_busy && input->throw_flash) {
         status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_FLASH, &thrown);
-    } else if (!hand_busy && input->weapon_trick) {
-        status = fps_viewmodel_anim_play(&game->weapons.vm_anim, FPS_VM_ANIM_STATE_TRICK,
-            game->weapons.active_slot, game->interaction_tuning.weapon_trick_seconds);
+    } else if (!hand_busy && input->weapon_trick && game->weapons.active_slot != FPS_WEAPON_KNIFE) {
+        status = fps_viewmodel_anim_play_trick(&game->weapons.vm_anim,
+            game->weapons.active_slot, &game->interaction_tuning.weapon_trick);
     }
     FpsThrowableExplosionBatch explosions = {0};
     if (status == ENGINE_RESULT_OK) {
@@ -97,40 +136,11 @@ EngineResult fps_game_items_step_actions(
         if (explosion->kind == FPS_THROWABLE_KIND_GRENADE) {
             status = apply_grenade(game, explosion, feedback);
         } else {
-            apply_flash(game, explosion);
+            apply_flash(game, explosion, feedback);
         }
-    }
-    return status;
-}
-
-EngineResult fps_game_items_step_pickups(
-    FpsGame *game, bool interact_down, FpsFeedbackWriter *feedback)
-{
-    if (game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    if (!game->has_interaction_tuning) { return ENGINE_RESULT_OK; }
-    if (game->interaction.current_focus.has_focus) {
-        game->weapon_pickups.interact_held = interact_down;
-        return ENGINE_RESULT_OK;
-    }
-    FpsInteractionFocus focus = {0};
-    EngineResult status = fps_weapon_pickups_evaluate(&game->weapon_pickups, &game->player, &game->hospital, &focus);
-    if (status != ENGINE_RESULT_OK || !focus.has_focus) {
-        game->weapon_pickups.interact_held = interact_down;
-        return status;
-    }
-    game->interaction.current_focus = focus;
-    status = fps_interaction_tooltip_format(&focus, NULL, NULL, &game->interaction.tooltip);
-    bool taken = false;
-    if (status == ENGINE_RESULT_OK) {
-        status = fps_weapon_pickups_interact(&game->weapon_pickups, &game->weapons,
-            focus.target_index, interact_down, &taken);
-    }
-    if (status == ENGINE_RESULT_OK && taken && feedback != NULL) {
-        status = fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_EQUIP, game->player.position);
-    }
-    if (status == ENGINE_RESULT_OK && taken) {
-        game->interaction.current_focus = (FpsInteractionFocus)CORE_ZERO_INIT;
-        game->interaction.tooltip = (FpsInteractionTooltip)CORE_ZERO_INIT;
+        if (status == ENGINE_RESULT_OK) {
+            status = fps_throwables_acknowledge(&game->throwables, explosion);
+        }
     }
     return status;
 }

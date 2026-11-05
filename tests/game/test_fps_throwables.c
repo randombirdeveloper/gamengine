@@ -8,12 +8,39 @@
 
 static FpsThrowableTuning tuning(void)
 {
-    return (FpsThrowableTuning){
-        TEST_THROWABLE_GRAVITY, TEST_THROWABLE_DRAG, TEST_THROWABLE_BOUNCE, TEST_THROWABLE_FLOOR,
-        TEST_THROWABLE_SPEED, TEST_THROWABLE_UP, TEST_THROWABLE_FUSE, TEST_THROWABLE_RADIUS,
-        TEST_THROWABLE_FLASH_RADIUS, TEST_THROWABLE_FLASH_SECONDS, TEST_THROWABLE_SCALE,
-        TEST_THROWABLE_DAMAGE, TEST_THROWABLE_COUNT, TEST_THROWABLE_COUNT
-    };
+    FpsThrowableTuning t = {0};
+    t.gravity = TEST_THROWABLE_GRAVITY;
+    t.drag = TEST_THROWABLE_DRAG;
+    t.bounce = TEST_THROWABLE_BOUNCE;
+    t.floor_y = TEST_THROWABLE_FLOOR;
+    t.kinds[FPS_THROWABLE_KIND_GRENADE].throw_speed = TEST_THROWABLE_GRENADE_SPEED;
+    t.kinds[FPS_THROWABLE_KIND_GRENADE].upward_speed = TEST_THROWABLE_GRENADE_UP;
+    t.kinds[FPS_THROWABLE_KIND_GRENADE].fuse_seconds = TEST_THROWABLE_GRENADE_FUSE;
+    t.kinds[FPS_THROWABLE_KIND_FLASH].throw_speed = TEST_THROWABLE_FLASH_SPEED;
+    t.kinds[FPS_THROWABLE_KIND_FLASH].upward_speed = TEST_THROWABLE_FLASH_UP;
+    t.kinds[FPS_THROWABLE_KIND_FLASH].fuse_seconds = TEST_THROWABLE_FLASH_FUSE;
+    t.grenade_radius = TEST_THROWABLE_RADIUS;
+    t.flash_radius = TEST_THROWABLE_FLASH_RADIUS;
+    t.flash_seconds = TEST_THROWABLE_FLASH_SECONDS;
+    t.model_scale = TEST_THROWABLE_SCALE;
+    t.grenade_damage = TEST_THROWABLE_DAMAGE;
+    t.initial_grenades = TEST_THROWABLE_COUNT;
+    t.initial_flashes = TEST_THROWABLE_COUNT;
+    t.flash.occluded_factor = 0.2f;
+    t.flash.facing_weight = 0.6f;
+    t.flash.monster_blind_seconds = 4.0f;
+    t.flash.monster_blind_speed_factor = 0.35f;
+    t.flash.monster_blind_min_falloff = 0.1f;
+    t.feedback.grenade_light_radius = 12.0f;
+    t.feedback.grenade_light_seconds = 0.3f;
+    t.feedback.grenade_shake_amplitude_degrees = 4.5f;
+    t.feedback.grenade_shake_seconds = 0.4f;
+    t.feedback.grenade_shake_radius = 10.0f;
+    t.feedback.flash_light_radius = 15.0f;
+    t.feedback.flash_sphere_seconds = 0.25f;
+    t.feedback.audible_radius = 35.0f;
+    t.feedback.grenade_particle_count = 24U;
+    return t;
 }
 
 static void test_throwables(TestCaseContext *context)
@@ -32,9 +59,13 @@ static void test_throwables(TestCaseContext *context)
     TEST_CHECK_U32_EQ(context, world.inventory[FPS_THROWABLE_KIND_GRENADE], TEST_THROWABLE_COUNT - FPS_U32_ONE);
     TEST_CHECK_OK(context, fps_throwables_step(&world, &hospital, TEST_THROWABLE_STEP, &batch));
     TEST_CHECK_U32_EQ(context, batch.count, FPS_U32_ONE);
+    TEST_CHECK_TRUE(context, world.items[batch.entries[INDEX_FIRST].slot].is_active);
+    TEST_CHECK_OK(context, fps_throwables_acknowledge(&world, &batch.entries[INDEX_FIRST]));
+    TEST_CHECK_FALSE(context, world.items[batch.entries[INDEX_FIRST].slot].is_active);
     TEST_CHECK_RESULT(context, fps_throwables_init(NULL, &config), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_throwables_throw(&world, NULL, FPS_THROWABLE_KIND_GRENADE, &thrown), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_throwables_step(&world, &hospital, -TEST_THROWABLE_STEP, &batch), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_throwables_acknowledge(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 void test_fps_throwables_register_suite(TestRunner *runner)

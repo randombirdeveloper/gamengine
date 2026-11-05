@@ -72,3 +72,14 @@ gain = 0.75
 type = "audio_wav"
 uri = "@assets://audio/sfx_equip.wav"
 gain = 0.75
+
+[asset.fps_audio_explosion]
+type = "audio_wav"
+uri = "@assets://audio/sfx_explosion.wav"
+gain = 1.0
+
+[asset.fps_audio_flashbang]
+type = "audio_wav"
+uri = "@assets://audio/sfx_flashbang.wav"
+gain = 1.0
+

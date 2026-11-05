@@ -30,6 +30,10 @@ EngineResult fps_monster_init(
     monster->attack_cooldown = FPS_ATTACK_COOLDOWN_DEFAULT;
     monster->ai_state = (patrol_radius > FPS_F32_ZERO) ? FPS_AI_STATE_PATROL : FPS_AI_STATE_IDLE;
     monster->is_active = true;
+    monster->blindness.is_blind = false;
+    monster->blindness.remaining_seconds = FPS_F32_ZERO;
+    monster->blindness.total_seconds = FPS_F32_ZERO;
+    monster->blindness.generation = FPS_U32_ZERO;
 
     EngineResult status = fps_monster_anim_init(&monster->anim_ctrl);
     if (status == ENGINE_RESULT_OK) {
@@ -93,6 +97,14 @@ EngineResult fps_monster_update_ai_visible(
 
     if (!monster->is_active || monster->ai_state == FPS_AI_STATE_DEAD) {
         return ENGINE_RESULT_OK;
+    }
+    if (monster->blindness.is_blind) {
+        has_line_of_sight = false;
+        player_noise_radius = FPS_F32_ZERO;
+        if (monster->ai_state == FPS_AI_STATE_ATTACK) {
+            monster->ai_state = FPS_AI_STATE_ALERT;
+            monster->attack_timer = FPS_F32_ZERO;
+        }
     }
 
     if (monster->attack_timer > FPS_F32_ZERO) {
@@ -207,6 +219,21 @@ EngineResult fps_monster_apply_damage(
         engine_result_ignore(fps_monster_anim_update(
             &monster->anim_ctrl, FPS_AI_STATE_DEAD, FPS_F32_ZERO, false, &deal_dmg, &score_dead));
     }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_monster_apply_blindness(FpsMonster *monster, float duration_seconds)
+{
+    if (monster == NULL || !isfinite(duration_seconds) || duration_seconds < FPS_F32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (!monster->is_active || monster->ai_state == FPS_AI_STATE_DEAD) {
+        return ENGINE_RESULT_OK;
+    }
+    monster->blindness.is_blind = (duration_seconds > FPS_F32_ZERO);
+    monster->blindness.remaining_seconds = duration_seconds;
+    monster->blindness.total_seconds = duration_seconds;
+    monster->blindness.generation += FPS_U32_ONE;
     return ENGINE_RESULT_OK;
 }
 

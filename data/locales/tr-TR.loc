@@ -151,6 +151,8 @@ gurney_stand = "KALK"
 gurney_exit_blocked = "ÇIKIŞ KAPALI"
 target_reset = "HEDEFİ SIFIRLA"
 weapon_pickup = "SİLAHI AL"
+ammo_pickup = "CEPHANE AL"
+ammo_full = "CEPHANE DOLU"
 
 [input.keys]
 unknown = "Atanmamış"

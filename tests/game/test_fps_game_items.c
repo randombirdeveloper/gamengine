@@ -11,10 +11,9 @@ static void test_items(TestCaseContext *context)
     FpsGameInput input = {0};
     TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
     TEST_CHECK_OK(context, fps_game_items_step_actions(game, &input, TEST_GAME_ITEMS_STEP, NULL));
-    TEST_CHECK_OK(context, fps_game_items_step_pickups(game, false, NULL));
     TEST_CHECK_RESULT(context, fps_game_items_step_actions(NULL, &input, TEST_GAME_ITEMS_STEP, NULL),
         ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(context, fps_game_items_step_pickups(NULL, false, NULL),
+    TEST_CHECK_RESULT(context, fps_game_items_step_actions(game, NULL, TEST_GAME_ITEMS_STEP, NULL),
         ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }

@@ -7,25 +7,9 @@
 #include "core/engine_result.h"
 #include "game/fps_hospital.h"
 #include "game/fps_player.h"
+#include "game/fps_throwable_tuning.h"
 #include "game/fps_throwables_defs.h"
 #include "math/quat.h"
-
-typedef struct FpsThrowableTuning {
-    float gravity;
-    float drag;
-    float bounce;
-    float floor_y;
-    float throw_speed;
-    float upward_speed;
-    float fuse_seconds;
-    float grenade_radius;
-    float flash_radius;
-    float flash_seconds;
-    float model_scale;
-    uint32_t grenade_damage;
-    uint32_t initial_grenades;
-    uint32_t initial_flashes;
-} FpsThrowableTuning;
 
 typedef struct FpsThrowable {
     Vec3 position;
@@ -43,6 +27,8 @@ typedef struct FpsThrowableExplosion {
     uint64_t source_id;
     uint32_t kind;
     uint32_t damage;
+    uint32_t slot;
+    uint32_t generation;
 } FpsThrowableExplosion;
 
 typedef struct FpsThrowableExplosionBatch {
@@ -73,5 +59,9 @@ ENGINE_NODISCARD EngineResult fps_throwables_step(
     const FpsHospital *hospital,
     float delta_time,
     FpsThrowableExplosionBatch *out_explosions);
+
+ENGINE_NODISCARD EngineResult fps_throwables_acknowledge(
+    FpsThrowableWorld *world,
+    const FpsThrowableExplosion *explosion);
 
 #endif

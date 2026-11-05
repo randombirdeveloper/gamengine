@@ -6,24 +6,11 @@
 #include "math/ray3.h"
 #include "math/scalar_ops.h"
 
-static bool tuning_valid(const FpsThrowableTuning *tuning)
-{
-    return tuning != NULL && isfinite(tuning->gravity) && tuning->gravity >= FPS_F32_ZERO &&
-        isfinite(tuning->drag) && tuning->drag >= FPS_F32_ZERO && tuning->drag <= FPS_F32_ONE &&
-        isfinite(tuning->bounce) && tuning->bounce >= FPS_F32_ZERO && tuning->bounce <= FPS_F32_ONE &&
-        isfinite(tuning->floor_y) && isfinite(tuning->throw_speed) && tuning->throw_speed > FPS_F32_ZERO &&
-        isfinite(tuning->upward_speed) && isfinite(tuning->fuse_seconds) && tuning->fuse_seconds > FPS_F32_ZERO &&
-        isfinite(tuning->grenade_radius) && tuning->grenade_radius > FPS_F32_ZERO &&
-        isfinite(tuning->flash_radius) && tuning->flash_radius > FPS_F32_ZERO &&
-        isfinite(tuning->flash_seconds) && tuning->flash_seconds > FPS_F32_ZERO &&
-        isfinite(tuning->model_scale) && tuning->model_scale > FPS_F32_ZERO &&
-        tuning->grenade_damage > FPS_U32_ZERO && tuning->initial_grenades <= FPS_THROWABLE_CAPACITY &&
-        tuning->initial_flashes <= FPS_THROWABLE_CAPACITY;
-}
-
 EngineResult fps_throwables_init(FpsThrowableWorld *world, const FpsThrowableTuning *tuning)
 {
-    if (world == NULL || !tuning_valid(tuning)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (world == NULL || fps_throwable_tuning_validate(tuning) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
     FpsThrowableWorld initialized = {0};
     initialized.tuning = *tuning;
     initialized.inventory[FPS_THROWABLE_KIND_GRENADE] = tuning->initial_grenades;
@@ -37,7 +24,9 @@ EngineResult fps_throwables_throw(
     FpsThrowableWorld *world, const FpsPlayer *player, uint32_t kind, bool *out_thrown)
 {
     if (world == NULL || player == NULL || out_thrown == NULL || kind >= FPS_THROWABLE_KIND_COUNT ||
-        !tuning_valid(&world->tuning)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+        fps_throwable_tuning_validate(&world->tuning) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
     *out_thrown = false;
     if (world->inventory[kind] == FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
     uint32_t slot = FPS_THROWABLE_CAPACITY;
@@ -51,12 +40,13 @@ EngineResult fps_throwables_throw(
     Vec3 forward = quat_rotate_vec3(view, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE));
     Vec3 eye = player->position;
     eye.y += player->current_eye_height;
+    const FpsThrowableKindTuning *kt = &world->tuning.kinds[kind];
     FpsThrowable item = {0};
     item.position = vec3_add(eye, vec3_scale(forward, FPS_F32_HALF));
-    item.velocity = vec3_add(vec3_scale(forward, world->tuning.throw_speed),
-        vec3_create(FPS_F32_ZERO, world->tuning.upward_speed, FPS_F32_ZERO));
+    item.velocity = vec3_add(vec3_scale(forward, kt->throw_speed),
+        vec3_create(FPS_F32_ZERO, kt->upward_speed, FPS_F32_ZERO));
     item.rotation = quat_identity();
-    item.fuse_remaining = world->tuning.fuse_seconds;
+    item.fuse_remaining = kt->fuse_seconds;
     item.kind = kind;
     item.generation = world->next_generation;
     item.is_active = true;
@@ -89,7 +79,9 @@ EngineResult fps_throwables_step(
     FpsThrowableExplosionBatch *out_explosions)
 {
     if (world == NULL || hospital == NULL || out_explosions == NULL || !isfinite(delta_time) ||
-        delta_time < FPS_F32_ZERO || !tuning_valid(&world->tuning)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+        delta_time < FPS_F32_ZERO || fps_throwable_tuning_validate(&world->tuning) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
     FpsThrowableExplosionBatch batch = {0};
     world->flash_alpha = math_clamp_f32(world->flash_alpha - delta_time / world->tuning.flash_seconds,
         FPS_F32_ZERO, FPS_F32_ONE);
@@ -116,9 +108,23 @@ EngineResult fps_throwables_step(
             world->tuning.grenade_radius : world->tuning.flash_radius;
         explosion.damage = item->kind == FPS_THROWABLE_KIND_GRENADE ? world->tuning.grenade_damage : FPS_U32_ZERO;
         explosion.source_id = FPS_THROWABLE_SOURCE_BASE + item->generation;
+        explosion.slot = index;
+        explosion.generation = item->generation;
         batch.entries[batch.count++] = explosion;
-        item->is_active = false;
     }
     *out_explosions = batch;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_throwables_acknowledge(
+    FpsThrowableWorld *world, const FpsThrowableExplosion *explosion)
+{
+    if (world == NULL || explosion == NULL || explosion->slot >= FPS_THROWABLE_CAPACITY) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsThrowable *item = &world->items[explosion->slot];
+    if (item->is_active && item->generation == explosion->generation) {
+        item->is_active = false;
+    }
     return ENGINE_RESULT_OK;
 }

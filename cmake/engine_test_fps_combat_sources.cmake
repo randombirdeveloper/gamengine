@@ -46,6 +46,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_weapon_defs.h
     tests/game/test_fps_weapon.h
     tests/game/test_fps_weapon.c
+    tests/game/test_fps_throwable_tuning_defs.h
+    tests/game/test_fps_throwable_tuning.h
+    tests/game/test_fps_throwable_tuning.c
     tests/game/test_fps_throwables_defs.h
     tests/game/test_fps_throwables.h
     tests/game/test_fps_throwables.c

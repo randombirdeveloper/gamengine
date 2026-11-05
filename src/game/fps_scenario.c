@@ -146,6 +146,13 @@ EngineResult fps_scenario_run(const FpsScenarioContext *context, const FpsScenar
     monster->move_speed = FLOAT_ZERO;
     monster->damage = U32_ZERO;
     game->weapons.active_slot = (uint32_t)scenario->actions.x;
+    game->weapons.slots[game->weapons.active_slot].is_unlocked = true;
+    game->weapons.slots[game->weapons.active_slot].current_mag = game->weapons.settings.weapons[game->weapons.active_slot].magazine_capacity;
+    uint32_t switch_slot = (uint32_t)scenario->actions.z;
+    if (switch_slot < FPS_WEAPON_COUNT) {
+        game->weapons.slots[switch_slot].is_unlocked = true;
+        game->weapons.slots[switch_slot].current_mag = game->weapons.settings.weapons[switch_slot].magazine_capacity;
+    }
     FpsScenarioResult result = {0};
     result.event_hash = FPS_SCENARIO_HASH_BASE;
     for (uint32_t tick = U32_ONE; tick <= (uint32_t)scenario->timing.y; tick += U32_ONE) {

@@ -11,6 +11,13 @@ EngineResult fps_monster_step_world(FpsMonster *monster, const FpsHospital *hosp
         !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (monster->blindness.is_blind) {
+        monster->blindness.remaining_seconds -= delta_time;
+        if (monster->blindness.remaining_seconds <= FPS_F32_ZERO) {
+            monster->blindness.is_blind = false;
+            monster->blindness.remaining_seconds = FPS_F32_ZERO;
+        }
+    }
     FpsMonsterVisualProfile profile = {0};
     EngineResult profile_status = fps_monster_visuals_get_profile(monster->monster_kind, &profile);
     if (profile_status != ENGINE_RESULT_OK) { return profile_status; }

@@ -78,12 +78,14 @@ static void test_invalid_argument_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_init(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_play(NULL, FPS_VM_ANIM_STATE_SWING, FPS_WEAPON_KNIFE, MATH_ZERO_F32), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_play(&anim, TEST_VM_ANIM_INVALID_STATE, FPS_WEAPON_KNIFE, MATH_ZERO_F32), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_play_trick(NULL, FPS_WEAPON_AK47, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_cancel(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_update(NULL, TEST_VM_ANIM_DT), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_update(&anim, TEST_VM_ANIM_DT_INVALID), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_get_transform(NULL, &offset, &rot), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_get_transform(&anim, NULL, &rot), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_get_transform(&anim, &offset, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_viewmodel_anim_get_transforms(NULL, &offset, &rot, &offset, &rot), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 static void test_fire_pitch(TestCaseContext *context)
@@ -101,15 +103,42 @@ static void test_fire_pitch(TestCaseContext *context)
 static void test_weapon_trick(TestCaseContext *context)
 {
     FpsViewmodelAnimState anim = {0};
-    Vec3 offset = vec3_zero();
-    Quat rotation = quat_identity();
+    Vec3 w_offset = vec3_zero();
+    Quat w_rotation = quat_identity();
+    Vec3 a_offset = vec3_zero();
+    Quat a_rotation = quat_identity();
     TEST_CHECK_OK(context, fps_viewmodel_anim_play(&anim, FPS_VM_ANIM_STATE_TRICK,
-        FPS_WEAPON_AK47, FPS_VM_EQUIP_DURATION_DEFAULT));
-    TEST_CHECK_OK(context, fps_viewmodel_anim_update(&anim, TEST_VM_ANIM_TRICK_MID));
-    TEST_CHECK_OK(context, fps_viewmodel_anim_get_transform(&anim, &offset, &rotation));
-    TEST_CHECK_TRUE(context, offset.y > MATH_ZERO_F32);
-    TEST_CHECK_TRUE(context, offset.z > MATH_ZERO_F32);
-    TEST_CHECK_TRUE(context, fabsf(rotation.w) < MATH_ONE_F32);
+        FPS_WEAPON_AK47, FPS_VM_TRICK_DURATION_DEFAULT));
+    TEST_CHECK_OK(context, fps_viewmodel_anim_update(&anim, TEST_VM_ANIM_TRICK_STEP_LIFT));
+    TEST_CHECK_OK(context, fps_viewmodel_anim_get_transforms(&anim, &w_offset, &w_rotation, &a_offset, &a_rotation));
+    TEST_CHECK_TRUE(context, w_offset.y > MATH_ZERO_F32);
+    TEST_CHECK_OK(context, fps_viewmodel_anim_update(&anim, TEST_VM_ANIM_TRICK_STEP_SPIN));
+    TEST_CHECK_OK(context, fps_viewmodel_anim_get_transforms(&anim, &w_offset, &w_rotation, &a_offset, &a_rotation));
+    TEST_CHECK_TRUE(context, fabsf(w_rotation.z) > MATH_ZERO_F32 || fabsf(w_rotation.w) < MATH_ONE_F32);
+    TEST_CHECK_TRUE(context, fabsf(w_rotation.x) < TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_TRUE(context, fabsf(w_rotation.y) < TEST_VM_ANIM_EPSILON);
+}
+
+static void test_trick_zero_deviation(TestCaseContext *context)
+{
+    FpsViewmodelAnimState anim = {0};
+    Vec3 w_offset = vec3_zero();
+    Quat w_rotation = quat_identity();
+    Vec3 a_offset = vec3_zero();
+    Quat a_rotation = quat_identity();
+    TEST_CHECK_OK(context, fps_viewmodel_anim_play(&anim, FPS_VM_ANIM_STATE_TRICK,
+        FPS_WEAPON_AK47, FPS_VM_TRICK_DURATION_DEFAULT));
+    TEST_CHECK_OK(context, fps_viewmodel_anim_update(&anim, FPS_VM_TRICK_DURATION_DEFAULT + TEST_VM_ANIM_EPSILON));
+    TEST_CHECK_FALSE(context, anim.is_playing);
+    TEST_CHECK_OK(context, fps_viewmodel_anim_get_transforms(&anim, &w_offset, &w_rotation, &a_offset, &a_rotation));
+    TEST_CHECK_FLOAT_NEAR(context, w_offset.x, MATH_ZERO_F32, TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, w_offset.y, MATH_ZERO_F32, TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, w_offset.z, MATH_ZERO_F32, TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, a_offset.x, MATH_ZERO_F32, TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, a_offset.y, MATH_ZERO_F32, TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, a_offset.z, MATH_ZERO_F32, TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, w_rotation.w, MATH_ONE_F32, TEST_VM_ANIM_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, a_rotation.w, MATH_ONE_F32, TEST_VM_ANIM_EPSILON);
 }
 
 void test_fps_viewmodel_anim_register_suite(TestRunner *runner)
@@ -120,7 +149,8 @@ void test_fps_viewmodel_anim_register_suite(TestRunner *runner)
         {TEST_VM_ANIM_CASE_EQUIP, test_vm_anim_equip_and_reload},
         {TEST_VM_ANIM_CASE_GUARDS, test_invalid_argument_guards},
         {TEST_VM_ANIM_CASE_FIRE, test_fire_pitch},
-        {TEST_VM_ANIM_CASE_TRICK, test_weapon_trick}
+        {TEST_VM_ANIM_CASE_TRICK, test_weapon_trick},
+        {TEST_VM_ANIM_CASE_ZERO_DEV, test_trick_zero_deviation}
     };
     TestSuiteDesc suite = {TEST_VM_ANIM_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

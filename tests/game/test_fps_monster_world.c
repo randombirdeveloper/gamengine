@@ -36,9 +36,38 @@ static void test_occluded_attack(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_monster_step_world(&monster, &hospital, &player, NAN, &audio, &damage), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_blindness(TestCaseContext *context)
+{
+    FpsHospital hospital = {0};
+    FpsPlayer player = {0};
+    FpsMonster monster = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    Vec3 player_position = hospital.doors[FPS_U32_ZERO].position;
+    Vec3 monster_position = hospital.doors[FPS_U32_ZERO].position;
+    TEST_CHECK_OK(context, fps_player_init(&player, player_position));
+    TEST_CHECK_OK(context, fps_monster_init(&monster, FPS_MONSTER_ZOMBIE, monster_position, FPS_F32_ZERO));
+    hospital.doors[FPS_U32_ZERO].is_open = true;
+    monster.ai_state = FPS_AI_STATE_ATTACK;
+    monster.anim_ctrl.anim_state = FPS_MONSTER_ANIM_STATE_ATTACK;
+    monster.anim_ctrl.anim_time = monster.anim_ctrl.attack_marker_time;
+    monster.blindness.is_blind = true;
+    monster.blindness.remaining_seconds = TEST_MONSTER_BLIND_DURATION;
+    monster.blindness.total_seconds = TEST_MONSTER_BLIND_DURATION;
+    uint32_t audio = FPS_AUDIO_EVENT_NONE;
+    uint32_t damage = FPS_U32_ZERO;
+    TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage));
+    TEST_CHECK_U32_EQ(context, damage, FPS_U32_ZERO);
+    TEST_CHECK_TRUE(context, monster.blindness.is_blind);
+    TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_BLIND_DURATION + TEST_MONSTER_WORLD_DELTA, &audio, &damage));
+    TEST_CHECK_FALSE(context, monster.blindness.is_blind);
+}
+
 void test_fps_monster_world_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_MONSTER_WORLD_CASE, test_occluded_attack}};
+    static const TestCaseDesc cases[] = {
+        {TEST_MONSTER_WORLD_CASE, test_occluded_attack},
+        {TEST_MONSTER_WORLD_CASE_BLIND, test_blindness}
+    };
     TestSuiteDesc suite = {TEST_MONSTER_WORLD_SUITE, cases, sizeof(cases) / sizeof(cases[FPS_U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

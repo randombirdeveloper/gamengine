@@ -38,6 +38,10 @@ EngineResult fps_audio_get_event_asset_path(
         *out_path = FPS_WAV_RELOAD;
     } else if (audio_event == FPS_AUDIO_EVENT_EQUIP) {
         *out_path = FPS_WAV_EQUIP;
+    } else if (audio_event == FPS_AUDIO_EVENT_EXPLOSION) {
+        *out_path = FPS_WAV_EXPLOSION;
+    } else if (audio_event == FPS_AUDIO_EVENT_FLASHBANG) {
+        *out_path = FPS_WAV_FLASHBANG;
     } else {
         return ENGINE_RESULT_ERR_NOT_FOUND;
     }
@@ -51,7 +55,8 @@ EngineResult fps_audio_get_event_volume(
     if (out_volume == NULL || audio_event == FPS_AUDIO_EVENT_NONE || audio_event >= FPS_AUDIO_EVENT_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (audio_event == FPS_AUDIO_EVENT_RIFLE_SHOT || audio_event == FPS_AUDIO_EVENT_MONSTER_ATTACK) {
+    if (audio_event == FPS_AUDIO_EVENT_RIFLE_SHOT || audio_event == FPS_AUDIO_EVENT_MONSTER_ATTACK ||
+        audio_event == FPS_AUDIO_EVENT_EXPLOSION || audio_event == FPS_AUDIO_EVENT_FLASHBANG) {
         *out_volume = FPS_VOL_LOUD;
     } else if (audio_event == FPS_AUDIO_EVENT_STEP_SNEAK || audio_event == FPS_AUDIO_EVENT_PRONE) {
         *out_volume = FPS_VOL_SUBTLE;

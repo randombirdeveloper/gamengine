@@ -26,13 +26,20 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     }
     Vec4 motion = settings->viewmodel_motion;
     float recoil = math_clamp_f32(weapons->recoil_kick * motion.z, FPS_F32_ZERO, FPS_F32_HALF);
-    Vec3 vm_offset = vec3_zero();
-    Quat vm_rotation = quat_identity();
-    engine_result_ignore(fps_viewmodel_anim_get_transform(&weapons->vm_anim, &vm_offset, &vm_rotation));
-    Quat weapon_rotation = quat_mul(camera_rotation, quat_mul(quat_from_euler(-recoil, FPS_F32_ZERO, FPS_F32_ZERO), vm_rotation));
+    Vec3 weapon_vm_offset = vec3_zero();
+    Quat weapon_vm_rotation = quat_identity();
+    Vec3 arms_vm_offset = vec3_zero();
+    Quat arms_vm_rotation = quat_identity();
+    engine_result_ignore(fps_viewmodel_anim_get_transforms(&weapons->vm_anim,
+        &weapon_vm_offset, &weapon_vm_rotation, &arms_vm_offset, &arms_vm_rotation));
+    Quat base_rotation = quat_mul(camera_rotation, quat_from_euler(-recoil, FPS_F32_ZERO, FPS_F32_ZERO));
+    Quat weapon_rotation = quat_mul(base_rotation, weapon_vm_rotation);
+    Quat arms_rotation = quat_mul(base_rotation, arms_vm_rotation);
     float lower = math_clamp_f32(request->lower_weight, FPS_F32_ZERO, FPS_F32_ONE);
     if (lower > FPS_F32_ZERO) {
-        weapon_rotation = quat_mul(weapon_rotation, quat_from_euler(math_deg_to_rad_f32(FPS_HAND_LOWER_WEAPON_PITCH_DEG * lower), FPS_F32_ZERO, FPS_F32_ZERO));
+        Quat lower_rot = quat_from_euler(math_deg_to_rad_f32(FPS_HAND_LOWER_WEAPON_PITCH_DEG * lower), FPS_F32_ZERO, FPS_F32_ZERO);
+        weapon_rotation = quat_mul(weapon_rotation, lower_rot);
+        arms_rotation = quat_mul(arms_rotation, lower_rot);
     }
     Vec3 eye = player->position;
     eye.y += player->current_eye_height;
@@ -47,13 +54,14 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     }
     eye = vec3_add(eye, quat_rotate_vec3(camera_rotation, movement));
     FpsWeaponPose pose = {0};
-    Vec3 grip_position = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(profile->offset, vm_offset)));
-    Vec3 arms_position = vec3_sub(grip_position, quat_rotate_vec3(weapon_rotation, profile->offset));
-    pose.arms = mat4_from_trs(arms_position, weapon_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
+    Vec3 arms_grip_pos = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(profile->offset, arms_vm_offset)));
+    Vec3 arms_position = vec3_sub(arms_grip_pos, quat_rotate_vec3(arms_rotation, profile->offset));
+    pose.arms = mat4_from_trs(arms_position, arms_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
+    Vec3 weapon_grip_pos = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(profile->offset, weapon_vm_offset)));
     Quat asset_rotation = quat_from_euler(math_deg_to_rad_f32(profile->rotation_degrees.x),
         math_deg_to_rad_f32(profile->rotation_degrees.y), math_deg_to_rad_f32(profile->rotation_degrees.z));
     Quat model_rotation = quat_mul(weapon_rotation, asset_rotation);
-    Vec3 position = vec3_sub(grip_position, quat_rotate_vec3(model_rotation, vec3_scale(weapon->grip_socket, profile->scale)));
+    Vec3 position = vec3_sub(weapon_grip_pos, quat_rotate_vec3(model_rotation, vec3_scale(weapon->grip_socket, profile->scale)));
     pose.model = mat4_from_trs(position, model_rotation,
         vec3_create(profile->scale, profile->scale, profile->scale));
     pose.muzzle = mat4_transform_vec3(pose.model, weapon->muzzle_offset);

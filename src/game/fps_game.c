@@ -123,8 +123,9 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
 {
     uint32_t event = FPS_AUDIO_EVENT_NONE;
     EngineResult status = ENGINE_RESULT_OK;
+    bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
     bool hand_busy = (game->interaction.active_hand_action == FPS_HAND_ACTION_INTERACT ||
-        game->interaction.is_lying_on_gurney || input->throw_grenade || input->throw_flash || input->weapon_trick);
+        game->interaction.is_lying_on_gurney || input->throw_grenade || input->throw_flash || input->weapon_trick || trick_playing);
     if (!hand_busy && input->switch_slot < FPS_WEAPON_COUNT && input->switch_slot != game->weapons.active_slot) {
         status = fps_weapon_switch_slot(&game->weapons, input->switch_slot, &event);
         if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
@@ -183,9 +184,6 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
     if (status == ENGINE_RESULT_OK) { status = fps_monster_simulation_step(game, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) {
         status = fps_interaction_state_step(&game->interaction, game, input->interact, delta_time, feedback);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = fps_game_items_step_pickups(game, input->interact, feedback);
     }
     return status;
 }

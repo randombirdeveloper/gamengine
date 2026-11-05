@@ -11,6 +11,13 @@
 
 struct FpsHospital;
 
+typedef struct FpsMonsterBlindness {
+    float remaining_seconds;
+    float total_seconds;
+    uint32_t generation;
+    bool is_blind;
+} FpsMonsterBlindness;
+
 typedef struct FpsMonster {
     uint32_t generation;
     uint32_t persistent_id;
@@ -34,6 +41,7 @@ typedef struct FpsMonster {
     bool is_active;
     uint64_t last_hit_shot_id;
     uint32_t last_hit_attack_id;
+    FpsMonsterBlindness blindness;
     FpsMonsterAnimController anim_ctrl;
     FpsMonsterNavPath nav_path;
 } FpsMonster;
@@ -60,6 +68,10 @@ ENGINE_NODISCARD EngineResult fps_monster_apply_damage(
     FpsMonster *monster,
     uint32_t damage,
     uint32_t *out_audio_event);
+
+ENGINE_NODISCARD EngineResult fps_monster_apply_blindness(
+    FpsMonster *monster,
+    float duration_seconds);
 
 ENGINE_NODISCARD EngineResult fps_monster_get_mesh_path(
     const FpsMonster *monster,

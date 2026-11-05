@@ -4,13 +4,14 @@
 #include "game/fps_audio_defs.h"
 #include "game/fps_game.h"
 #include "game/fps_hinged_object.h"
-#include "game/fps_scene_bindings_defs.h"
 #include "game/fps_monster_defs.h"
+#include "game/fps_scene_bindings_defs.h"
 #include "game/fps_training_target.h"
+#include "game/fps_weapon_pickups.h"
 
 EngineResult fps_interaction_state_init(FpsInteractionState *state, const FpsInteractionFocusConfig *optional_config)
 {
-    if (state == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (state == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     FpsInteractionTuning tuning = {0};
     engine_result_ignore(fps_hand_interaction_init(&state->hand));
     engine_result_ignore(fps_gurney_interaction_init(&state->gurney));
@@ -21,14 +22,14 @@ EngineResult fps_interaction_state_init(FpsInteractionState *state, const FpsInt
 
 EngineResult fps_interaction_state_init_with_tuning(FpsInteractionState *state, const FpsInteractionFocusConfig *optional_config, const FpsInteractionTuning *tuning)
 {
-    if (state == NULL || tuning == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (state == NULL || tuning == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     FpsInteractionState zero_state = {0};
     *state = zero_state;
     EngineResult result = fps_hand_interaction_init_with_tuning(&state->hand, &tuning->hand);
     if (engine_result_is_ok(result)) {
         result = fps_gurney_interaction_init_with_tuning(&state->gurney, &tuning->gurney);
     }
-    if (engine_result_is_error(result)) return result;
+    if (engine_result_is_error(result)) { return result; }
     if (optional_config != NULL) {
         if (!isfinite(optional_config->reach_distance) || optional_config->reach_distance <= FPS_F32_ZERO ||
             !isfinite(optional_config->cone_half_angle_degrees) || optional_config->cone_half_angle_degrees <= FPS_F32_ZERO) {
@@ -42,45 +43,26 @@ EngineResult fps_interaction_state_init_with_tuning(FpsInteractionState *state, 
 
 bool fps_action_arbiter_can_start(const FpsInteractionState *state, const FpsWeaponInventory *weapons, uint32_t requested_hand_action)
 {
-    if (state == NULL || weapons == NULL || requested_hand_action == FPS_HAND_ACTION_NONE ||
-        requested_hand_action >= FPS_HAND_ACTION_COUNT) {
+    if (state == NULL || weapons == NULL || requested_hand_action == FPS_HAND_ACTION_NONE || requested_hand_action >= FPS_HAND_ACTION_COUNT) {
         return false;
     }
-    if (state->is_lying_on_gurney) {
-        return (requested_hand_action == FPS_HAND_ACTION_INTERACT);
-    }
-    if (state->active_hand_action == FPS_HAND_ACTION_INTERACT) {
-        return false;
-    }
+    if (state->is_lying_on_gurney) { return (requested_hand_action == FPS_HAND_ACTION_INTERACT); }
+    if (state->active_hand_action == FPS_HAND_ACTION_INTERACT) { return false; }
     if (requested_hand_action == FPS_HAND_ACTION_INTERACT) {
-        if (weapons->melee.phase == FPS_MELEE_PHASE_WINDUP || weapons->melee.phase == FPS_MELEE_PHASE_ACTIVE) {
-            return false;
-        }
-        return true;
+        return (weapons->melee.phase != FPS_MELEE_PHASE_WINDUP && weapons->melee.phase != FPS_MELEE_PHASE_ACTIVE);
     }
-    if (requested_hand_action == FPS_HAND_ACTION_RELOAD) {
-        return (weapons->melee.phase == FPS_MELEE_PHASE_IDLE);
-    }
-    if (requested_hand_action == FPS_HAND_ACTION_MELEE) {
-        return (weapons->melee.phase == FPS_MELEE_PHASE_IDLE);
-    }
-    return true;
+    return (weapons->melee.phase == FPS_MELEE_PHASE_IDLE);
 }
 
 EngineResult fps_action_arbiter_acquire(
-    FpsInteractionState *state,
-    FpsWeaponInventory *weapons,
-    uint32_t requested_hand_action,
-    float duration,
-    bool *out_granted)
+    FpsInteractionState *state, FpsWeaponInventory *weapons,
+    uint32_t requested_hand_action, float duration, bool *out_granted)
 {
     if (state == NULL || weapons == NULL || out_granted == NULL || !isfinite(duration) || duration < FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     *out_granted = false;
-    if (!fps_action_arbiter_can_start(state, weapons, requested_hand_action)) {
-        return ENGINE_RESULT_OK;
-    }
+    if (!fps_action_arbiter_can_start(state, weapons, requested_hand_action)) { return ENGINE_RESULT_OK; }
     if (requested_hand_action == FPS_HAND_ACTION_INTERACT || requested_hand_action == FPS_HAND_ACTION_GURNEY) {
         engine_result_ignore(fps_weapon_cancel_attacks(weapons));
         state->active_hand_action = requested_hand_action;
@@ -93,13 +75,11 @@ EngineResult fps_action_arbiter_acquire(
     return ENGINE_RESULT_OK;
 }
 
-void fps_action_arbiter_cancel_all(
-    FpsInteractionState *state,
-    FpsWeaponInventory *weapons,
-    bool clear_gurney)
+void fps_action_arbiter_cancel_all(FpsInteractionState *state, FpsWeaponInventory *weapons, bool clear_gurney)
 {
     if (weapons != NULL) {
         engine_result_ignore(fps_weapon_cancel_attacks(weapons));
+        engine_result_ignore(fps_viewmodel_anim_cancel(&weapons->vm_anim));
     }
     if (state == NULL) { return; }
     fps_hand_interaction_cancel(&state->hand);
@@ -116,25 +96,19 @@ void fps_action_arbiter_cancel_all(
 }
 
 static EngineResult execute_focused_action(
-    FpsInteractionState *state,
-    FpsGame *game,
-    const FpsInteractionFocus *focus,
-    FpsFeedbackWriter *optional_feedback)
+    FpsInteractionState *state, FpsGame *game,
+    const FpsInteractionFocus *focus, FpsFeedbackWriter *optional_feedback)
 {
     uint32_t audio_event = FPS_AUDIO_EVENT_NONE;
     EngineResult status = ENGINE_RESULT_OK;
     if (focus->action_kind == FPS_INTERACT_ACTION_DOOR_OPEN || focus->action_kind == FPS_INTERACT_ACTION_DOOR_CLOSE) {
         bool accepted = false;
         status = fps_hand_interaction_start_door(&state->hand, &game->player, &game->hospital, focus->target_index, &accepted);
-        if (status == ENGINE_RESULT_OK && accepted) {
-            audio_event = FPS_AUDIO_EVENT_EQUIP;
-        }
+        if (status == ENGINE_RESULT_OK && accepted) { audio_event = FPS_AUDIO_EVENT_EQUIP; }
     } else if (focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_OPEN || focus->action_kind == FPS_INTERACT_ACTION_FRIDGE_CLOSE) {
         bool accepted = false;
         status = fps_hand_interaction_start_prop(&state->hand, &game->player, &game->hospital, focus->target_index, &accepted);
-        if (status == ENGINE_RESULT_OK && accepted) {
-            audio_event = FPS_AUDIO_EVENT_EQUIP;
-        }
+        if (status == ENGINE_RESULT_OK && accepted) { audio_event = FPS_AUDIO_EVENT_EQUIP; }
     } else if (focus->action_kind == FPS_INTERACT_ACTION_GURNEY_LIE) {
         bool accepted = false;
         status = fps_gurney_interaction_start_lie(&state->gurney, &game->player, &game->hospital,
@@ -152,18 +126,22 @@ static EngineResult execute_focused_action(
         bool accepted = false;
         status = fps_gurney_interaction_request_stand(&state->gurney, &game->player, &game->hospital,
             game->monsters, game->monster_count, &accepted);
-        if (status == ENGINE_RESULT_OK && accepted) {
-            audio_event = FPS_AUDIO_EVENT_STEP_WALK;
-        }
+        if (status == ENGINE_RESULT_OK && accepted) { audio_event = FPS_AUDIO_EVENT_STEP_WALK; }
     } else if (focus->action_kind == FPS_INTERACT_ACTION_TARGET_RESET) {
         if (focus->target_index >= game->monster_count) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
         FpsMonster *monster = &game->monsters[focus->target_index];
-        uint32_t expected_pid = monster->persistent_id != FPS_U32_ZERO ? monster->persistent_id : (FPS_PERSISTENT_ID_PROP_BASE + FPS_HOSPITAL_PROP_INSTANCE_CAPACITY + focus->target_index);
-        if (monster->role != FPS_MONSTER_ROLE_TRAINING || monster->generation != focus->target_generation || focus->persistent_id != expected_pid) {
+        uint32_t exp_pid = monster->persistent_id != FPS_U32_ZERO ? monster->persistent_id : (FPS_PERSISTENT_ID_PROP_BASE + FPS_HOSPITAL_PROP_INSTANCE_CAPACITY + focus->target_index);
+        if (monster->role != FPS_MONSTER_ROLE_TRAINING || monster->generation != focus->target_generation || focus->persistent_id != exp_pid) {
             return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
         }
         status = fps_training_target_reset(monster);
         audio_event = FPS_AUDIO_EVENT_EQUIP;
+    } else if (focus->target_kind == FPS_FOCUS_TARGET_WEAPON_PICKUP) {
+        uint32_t pickup_result = FPS_PICKUP_RESULT_NONE;
+        status = fps_weapon_pickups_interact(&game->weapon_pickups, &game->weapons, focus->target_index, &pickup_result);
+        if (status == ENGINE_RESULT_OK && (pickup_result == FPS_PICKUP_RESULT_UNLOCKED || pickup_result == FPS_PICKUP_RESULT_AMMO)) {
+            audio_event = FPS_AUDIO_EVENT_EQUIP;
+        }
     }
     if (status == ENGINE_RESULT_OK) {
         state->last_executed_action = focus->action_kind;
@@ -177,12 +155,28 @@ static EngineResult execute_focused_action(
     return status;
 }
 
+static EngineResult evaluate_all_focus(
+    const FpsInteractionState *state, const FpsGame *game,
+    float delta_time, FpsInteractionFocus *out_focus)
+{
+    EngineResult status = fps_interaction_focus_evaluate(&state->config, &game->player, &game->hospital,
+        game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
+        &state->current_focus, delta_time, out_focus);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    if (!state->is_lying_on_gurney) {
+        FpsInteractionFocus pickup_focus = {0};
+        if (fps_weapon_pickups_evaluate(&game->weapon_pickups, &game->weapons, &game->player, &game->hospital, &pickup_focus) == ENGINE_RESULT_OK && pickup_focus.has_focus) {
+            if (!out_focus->has_focus || pickup_focus.score < out_focus->score) {
+                *out_focus = pickup_focus;
+            }
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
+
 EngineResult fps_interaction_state_step(
-    FpsInteractionState *state,
-    FpsGame *game,
-    bool interact_input,
-    float delta_time,
-    FpsFeedbackWriter *optional_feedback)
+    FpsInteractionState *state, FpsGame *game,
+    bool interact_input, float delta_time, FpsFeedbackWriter *optional_feedback)
 {
     if (state == NULL || game == NULL || !isfinite(delta_time) || delta_time < FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -208,9 +202,7 @@ EngineResult fps_interaction_state_step(
         }
     }
     FpsInteractionFocus next_focus = {0};
-    EngineResult status = fps_interaction_focus_evaluate(&state->config, &game->player, &game->hospital,
-        game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
-        &state->current_focus, delta_time, &next_focus);
+    EngineResult status = evaluate_all_focus(state, game, delta_time, &next_focus);
     if (status != ENGINE_RESULT_OK) { return status; }
     state->current_focus = next_focus;
 
@@ -221,6 +213,9 @@ EngineResult fps_interaction_state_step(
         status = fps_interaction_focus_revalidate(&state->config, &game->player, &game->hospital,
             game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
             &state->current_focus, &valid);
+        if (status == ENGINE_RESULT_OK && valid && state->current_focus.target_kind == FPS_FOCUS_TARGET_WEAPON_PICKUP) {
+            engine_result_ignore(fps_weapon_pickups_revalidate(&game->weapon_pickups, &game->player, &state->current_focus, &valid));
+        }
         if (status == ENGINE_RESULT_OK && valid) {
             if (!state->current_focus.is_available) {
                 state->last_executed_action = state->current_focus.action_kind;
@@ -239,9 +234,7 @@ EngineResult fps_interaction_state_step(
                 if (status == ENGINE_RESULT_OK && granted) {
                     status = execute_focused_action(state, game, &state->current_focus, optional_feedback);
                     if (status == ENGINE_RESULT_OK) {
-                        status = fps_interaction_focus_evaluate(&state->config, &game->player, &game->hospital,
-                            game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
-                            NULL, FPS_F32_ZERO, &state->current_focus);
+                        status = evaluate_all_focus(state, game, FPS_F32_ZERO, &state->current_focus);
                     }
                 }
             }
@@ -280,9 +273,7 @@ EngineResult fps_interaction_state_step(
         }
     }
     if (status == ENGINE_RESULT_OK) {
-        status = fps_interaction_focus_evaluate(&state->config, &game->player, &game->hospital,
-            game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
-            &state->current_focus, FPS_F32_ZERO, &state->current_focus);
+        status = evaluate_all_focus(state, game, FPS_F32_ZERO, &state->current_focus);
         if (status == ENGINE_RESULT_OK && state->is_lying_on_gurney && state->gurney.exit_blocked) {
             state->current_focus.is_available = false;
             state->current_focus.action_kind = FPS_INTERACT_ACTION_GURNEY_BLOCKED;

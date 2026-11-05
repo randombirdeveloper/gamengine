@@ -85,7 +85,13 @@ public sealed class BuildService
         if (Directory.Exists(projectData) && !string.Equals(projectData, engineData, StringComparison.OrdinalIgnoreCase))
             CopyDirectory(projectData, dataDest);
         LogReceived?.Invoke($"[PACKAGED] Copied VFS asset tree to {dataDest}");
-        Directory.CreateDirectory(Path.Combine(dataDest, "user"));
+        string userDest = Path.Combine(dataDest, "user");
+        if (Directory.Exists(userDest))
+        {
+            foreach (var userFile in Directory.GetFiles(userDest)) File.Delete(userFile);
+            foreach (var userSubDir in Directory.GetDirectories(userDest)) Directory.Delete(userSubDir, true);
+        }
+        else Directory.CreateDirectory(userDest);
 
         string manifestSrc = Path.Combine(workspaceRoot, "project.manifest");
         if (File.Exists(manifestSrc))

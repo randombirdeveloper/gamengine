@@ -4,6 +4,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_throwables.h"
+#include "game/fps_viewmodel_anim.h"
 #include "game/fps_weapon_pickups.h"
 #include "memory/allocator.h"
 #include "vfs/vfs_context.h"
@@ -38,7 +39,7 @@ typedef struct FpsInteractionTuning {
     FpsGurneyTuning gurney;
     FpsThrowableTuning throwable;
     FpsWeaponPickupTuning pickup;
-    float weapon_trick_seconds;
+    FpsWeaponTrickTuning weapon_trick;
 } FpsInteractionTuning;
 
 ENGINE_NODISCARD EngineResult fps_interaction_tuning_load(

@@ -4,6 +4,7 @@
 #include "config/config_parser.h"
 #include "config/config_store.h"
 #include "core/core_defs.h"
+#include "game/fps_defs.h"
 #include "game/fps_interaction_tuning_defs.h"
 
 typedef struct FpsTuningField {
@@ -40,25 +41,50 @@ static const FpsTuningField FIELDS[FPS_TUNING_FIELD_COUNT] = {
     {FPS_TUNING_KEY_THROW_DRAG, FPS_TUNING_MIN_DRAG, FPS_TUNING_MAX_DRAG, offsetof(FpsInteractionTuning, throwable.drag)},
     {FPS_TUNING_KEY_THROW_BOUNCE, FPS_TUNING_MIN_BOUNCE, FPS_TUNING_MAX_BOUNCE, offsetof(FpsInteractionTuning, throwable.bounce)},
     {FPS_TUNING_KEY_THROW_FLOOR, FPS_TUNING_MIN_POSITION, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, throwable.floor_y)},
-    {FPS_TUNING_KEY_THROW_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.throw_speed)},
-    {FPS_TUNING_KEY_THROW_UP, FPS_TUNING_MIN_POSITION, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, throwable.upward_speed)},
-    {FPS_TUNING_KEY_THROW_FUSE, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.fuse_seconds)},
-    {FPS_TUNING_KEY_THROW_GRENADE_RADIUS, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.grenade_radius)},
-    {FPS_TUNING_KEY_THROW_FLASH_RADIUS, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.flash_radius)},
-    {FPS_TUNING_KEY_THROW_FLASH_SECONDS, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.flash_seconds)},
+    {FPS_TUNING_KEY_GRENADE_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.kinds[FPS_THROWABLE_KIND_GRENADE].throw_speed)},
+    {FPS_TUNING_KEY_GRENADE_UP, FPS_TUNING_MIN_POSITION, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, throwable.kinds[FPS_THROWABLE_KIND_GRENADE].upward_speed)},
+    {FPS_TUNING_KEY_GRENADE_FUSE, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.kinds[FPS_THROWABLE_KIND_GRENADE].fuse_seconds)},
+    {FPS_TUNING_KEY_FLASH_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.kinds[FPS_THROWABLE_KIND_FLASH].throw_speed)},
+    {FPS_TUNING_KEY_FLASH_UP, FPS_TUNING_MIN_POSITION, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, throwable.kinds[FPS_THROWABLE_KIND_FLASH].upward_speed)},
+    {FPS_TUNING_KEY_FLASH_FUSE, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.kinds[FPS_THROWABLE_KIND_FLASH].fuse_seconds)},
+    {FPS_TUNING_KEY_GRENADE_RADIUS, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.grenade_radius)},
+    {FPS_TUNING_KEY_FLASH_RADIUS, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.flash_radius)},
+    {FPS_TUNING_KEY_FLASH_SECONDS, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.flash_seconds)},
     {FPS_TUNING_KEY_THROW_SCALE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.model_scale)},
+    {FPS_TUNING_KEY_FLASH_OCCLUDED, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, throwable.flash.occluded_factor)},
+    {FPS_TUNING_KEY_FLASH_FACING, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, throwable.flash.facing_weight)},
+    {FPS_TUNING_KEY_MONSTER_BLIND_SEC, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.flash.monster_blind_seconds)},
+    {FPS_TUNING_KEY_MONSTER_BLIND_SPD, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, throwable.flash.monster_blind_speed_factor)},
+    {FPS_TUNING_KEY_MONSTER_BLIND_MIN, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, throwable.flash.monster_blind_min_falloff)},
+    {FPS_TUNING_KEY_GRENADE_LIGHT_RAD, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.feedback.grenade_light_radius)},
+    {FPS_TUNING_KEY_GRENADE_LIGHT_SEC, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.feedback.grenade_light_seconds)},
+    {FPS_TUNING_KEY_GRENADE_SHAKE_AMP, FPS_TUNING_MIN_ANGLE, FPS_TUNING_MAX_ANGLE, offsetof(FpsInteractionTuning, throwable.feedback.grenade_shake_amplitude_degrees)},
+    {FPS_TUNING_KEY_GRENADE_SHAKE_SEC, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.feedback.grenade_shake_seconds)},
+    {FPS_TUNING_KEY_GRENADE_SHAKE_RAD, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.feedback.grenade_shake_radius)},
+    {FPS_TUNING_KEY_FLASH_LIGHT_RAD, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.feedback.flash_light_radius)},
+    {FPS_TUNING_KEY_FLASH_SPHERE_SEC, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, throwable.feedback.flash_sphere_seconds)},
+    {FPS_TUNING_KEY_AUDIBLE_RAD, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, throwable.feedback.audible_radius)},
     {FPS_TUNING_KEY_PICKUP_REACH, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, pickup.reach_distance)},
     {FPS_TUNING_KEY_PICKUP_CONE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, pickup.cone_half_angle_degrees)},
     {FPS_TUNING_KEY_PICKUP_FORWARD, FPS_TUNING_MIN_POSITION, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, pickup.forward_offset)},
     {FPS_TUNING_KEY_PICKUP_SPACING, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, pickup.lateral_spacing)},
     {FPS_TUNING_KEY_PICKUP_FLOOR, FPS_TUNING_MIN_POSITION, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, pickup.floor_y)},
-    {FPS_TUNING_KEY_TRICK_SECONDS, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, weapon_trick_seconds)}
+    {FPS_TUNING_KEY_TRICK_DURATION, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, weapon_trick.duration_seconds)},
+    {FPS_TUNING_KEY_TRICK_LIFT, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, weapon_trick.lift_height)},
+    {FPS_TUNING_KEY_TRICK_TURNS, FPS_TUNING_MIN_TURNS, FPS_TUNING_MAX_TURNS, offsetof(FpsInteractionTuning, weapon_trick.spin_turns)},
+    {FPS_TUNING_KEY_TRICK_RELAX, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, weapon_trick.relax_ratio)},
+    {FPS_TUNING_KEY_TRICK_LIFT_R, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, weapon_trick.lift_ratio)},
+    {FPS_TUNING_KEY_TRICK_SPIN_R, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, weapon_trick.spin_ratio)},
+    {FPS_TUNING_KEY_TRICK_CATCH_R, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, weapon_trick.catch_ratio)},
+    {FPS_TUNING_KEY_TRICK_SETTLE_R, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, weapon_trick.settle_ratio)},
+    {FPS_TUNING_KEY_TRICK_WRIST, FPS_TUNING_MIN_ANGLE, FPS_TUNING_MAX_ANGLE, offsetof(FpsInteractionTuning, weapon_trick.wrist_pitch_degrees)}
 };
 
 static const FpsTuningU32Field U32_FIELDS[FPS_TUNING_U32_FIELD_COUNT] = {
-    {FPS_TUNING_KEY_THROW_DAMAGE, FPS_TUNING_MIN_DAMAGE, FPS_TUNING_MAX_DAMAGE, offsetof(FpsInteractionTuning, throwable.grenade_damage)},
-    {FPS_TUNING_KEY_THROW_GRENADE_COUNT, FPS_TUNING_MIN_COUNT, FPS_TUNING_MAX_COUNT, offsetof(FpsInteractionTuning, throwable.initial_grenades)},
-    {FPS_TUNING_KEY_THROW_FLASH_COUNT, FPS_TUNING_MIN_COUNT, FPS_TUNING_MAX_COUNT, offsetof(FpsInteractionTuning, throwable.initial_flashes)},
+    {FPS_TUNING_KEY_GRENADE_DAMAGE, FPS_TUNING_MIN_DAMAGE, FPS_TUNING_MAX_DAMAGE, offsetof(FpsInteractionTuning, throwable.grenade_damage)},
+    {FPS_TUNING_KEY_GRENADE_COUNT, FPS_TUNING_MIN_COUNT, FPS_TUNING_MAX_COUNT, offsetof(FpsInteractionTuning, throwable.initial_grenades)},
+    {FPS_TUNING_KEY_FLASH_COUNT, FPS_TUNING_MIN_COUNT, FPS_TUNING_MAX_COUNT, offsetof(FpsInteractionTuning, throwable.initial_flashes)},
+    {FPS_TUNING_KEY_GRENADE_PARTICLES, FPS_TUNING_MIN_PARTICLES, FPS_TUNING_MAX_PARTICLES, offsetof(FpsInteractionTuning, throwable.feedback.grenade_particle_count)},
     {FPS_TUNING_KEY_PICKUP_AMMO, FPS_TUNING_MIN_AMMO, FPS_TUNING_MAX_AMMO, offsetof(FpsInteractionTuning, pickup.ammo_amount)}
 };
 
@@ -78,6 +104,17 @@ EngineResult fps_interaction_tuning_validate(const FpsInteractionTuning *tuning)
         if ((int64_t)value < U32_FIELDS[index].minimum || (int64_t)value > U32_FIELDS[index].maximum) {
             return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
         }
+    }
+    if (fps_throwable_tuning_validate(&tuning->throwable) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
+    if (tuning->pickup.forward_offset >= tuning->pickup.reach_distance || tuning->pickup.forward_offset <= FPS_F32_ZERO) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
+    float trick_sum = tuning->weapon_trick.relax_ratio + tuning->weapon_trick.lift_ratio +
+        tuning->weapon_trick.spin_ratio + tuning->weapon_trick.catch_ratio + tuning->weapon_trick.settle_ratio;
+    if (fabsf(trick_sum - FPS_F32_ONE) > FPS_THROWABLE_COLLISION_EPSILON) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
     }
     return ENGINE_RESULT_OK;
 }

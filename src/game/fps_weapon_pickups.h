@@ -7,6 +7,7 @@
 #include "core/engine_result.h"
 #include "game/fps_hospital.h"
 #include "game/fps_interaction_focus.h"
+#include "game/fps_player.h"
 #include "game/fps_weapon.h"
 #include "game/fps_weapon_pickups_defs.h"
 
@@ -30,7 +31,6 @@ typedef struct FpsWeaponPickup {
 typedef struct FpsWeaponPickupWorld {
     FpsWeaponPickupTuning tuning;
     FpsWeaponPickup items[FPS_WEAPON_PICKUP_CAPACITY];
-    bool interact_held;
 } FpsWeaponPickupWorld;
 
 ENGINE_NODISCARD EngineResult fps_weapon_pickups_init(
@@ -40,15 +40,21 @@ ENGINE_NODISCARD EngineResult fps_weapon_pickups_init(
 
 ENGINE_NODISCARD EngineResult fps_weapon_pickups_evaluate(
     const FpsWeaponPickupWorld *world,
+    const FpsWeaponInventory *inventory,
     const FpsPlayer *player,
     const FpsHospital *hospital,
     FpsInteractionFocus *out_focus);
+
+ENGINE_NODISCARD EngineResult fps_weapon_pickups_revalidate(
+    const FpsWeaponPickupWorld *world,
+    const FpsPlayer *player,
+    const FpsInteractionFocus *focus,
+    bool *out_valid);
 
 ENGINE_NODISCARD EngineResult fps_weapon_pickups_interact(
     FpsWeaponPickupWorld *world,
     FpsWeaponInventory *inventory,
     uint32_t pickup_index,
-    bool interact_down,
-    bool *out_taken);
+    uint32_t *out_result);
 
 #endif

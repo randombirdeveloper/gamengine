@@ -1,4 +1,9 @@
 # Game Engine Project Memory Bank
+## FPS Throwable Feedback, Central Pickups and Decoupled Weapon Trick — 2026-11-05
+- Root causes resolved: throwable detonations produce audio, impact particles, camera pitch shake, and monster blindness; flashbang fuse and travel balance keeps detonation within effective radius; throwables are acknowledged and removed only after presentation dispatch.
+- Ground weapon pickups unified into central interaction focus and E rising-edge dispatch; gameplay starts with meaningful loadout (AK-47 and Knife unlocked; P90, Glock, Shotgun placed within reach at 2.0m forward); pickups support UNLOCKED, AMMO, and FULL states with localized EN/TR tooltips without consuming full ammo.
+- Weapon trick timeline completely overhauled: 5-phase smoothstep timeline (RELAX, LIFT, SPIN, CATCH, SETTLE) separates weapon and arm transforms; arms perform subtle wrist IK while weapon spins 720 degrees on local Z; returns with exact 0.0f grip deviation; fire, reload, slot switch, and trick restart are deterministically blocked during animation.
+- Metrics & verification: Debug and Release full CTest pass: 384 suites, 1103 cases, 663000 assertions; compliance auditor reports 0 violations; standalone package build/fps-playable/HospitalFPS.exe regenerated and verified with native GPU readback; SHA256 is 45D10E80315615D94C90C6D2E98C4BCF7FED01DF00E5D9B248F8F4D15BD56571.
 ## FPS Throwables, Pickup and Trick Repair Plan - 2026-11-05
 - Documentation-only turn: docs/plan/15_fps_throwables_pickup_trick_repair_plan.md plans packages A00-A07; no gameplay code changed.
 - Root causes: detonation emits no audio/VFX/camera event; flashbang flies about 25 m (12 m/s x 2.4 s) beyond its 11 m radius; pickups sit 4 m ahead with 3 m reach, all weapons start unlocked with full ammo, and pickup keeps a separate interact_held edge; one 720-degree rotation drives both weapon and arms, with simultaneous X/Z rotation.
@@ -120,7 +125,7 @@
 - **Dimensional Strategy**: 2D-First launch with 100% dimension-agnostic core (`Vec3`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `RhiDevice`, `Transform3D`).
 - **Subsystem Milestone**: Phases 1 through 18 complete. Full Game Engine Editor, Scripting, Project & Scene Management operational:
   - Detailed editor and legacy milestone history: [docs/architecture/10_editor_memory_history.md](docs/architecture/10_editor_memory_history.md).
-- **Test Metrics**: 382 suites, 1097 cases, 660,613 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
+- **Test Metrics**: 384 suites, 1103 cases, 663,000 assertions passing (0 failures, 0 leaked bytes, 0 compiler warnings) + 12/12 headless C# Editor self-test suites.
 ---
 ## 2. Toolchain, Presets, and Operational Commands
 - **Toolchain**: MinGW-w64 GCC 15.2.0 (`x86_64-w64-mingw32`, POSIX threads, UCRT) at WinLibs path.
