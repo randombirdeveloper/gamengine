@@ -19,6 +19,7 @@ typedef enum FpsInputAction {
     FPS_INPUT_SLOT3,
     FPS_INPUT_SLOT4,
     FPS_INPUT_SLOT5,
+    FPS_INPUT_SLOT6,
     FPS_INPUT_LOOK_LEFT,
     FPS_INPUT_LOOK_RIGHT,
     FPS_INPUT_LOOK_UP,
@@ -31,10 +32,13 @@ typedef enum FpsInputAction {
     FPS_INPUT_WEAPON_TRICK,
     FPS_INPUT_THROW_WEAPON,
     FPS_INPUT_THROW_ROCK,
+    FPS_INPUT_AIM,
+    FPS_INPUT_ZOOM_CYCLE,
+    FPS_INPUT_HOLD_BREATH,
     FPS_INPUT_ACTION_COUNT
 } FpsInputAction;
 
-#define FPS_INPUT_ACTION_NAMES {"fps_forward", "fps_back", "fps_left", "fps_right", "fps_sprint", "fps_sprint_right", "jump", "fire", "reload", "interact", "fps_crouch", "fps_prone", "fps_slot1", "fps_slot2", "fps_slot3", "fps_slot4", "fps_slot5", "fps_look_left", "fps_look_right", "fps_look_up", "fps_look_down", "pause", "fps_locale", "fps_restart", "fps_throw_grenade", "fps_throw_flash", "fps_weapon_trick", "fps_throw_weapon", "fps_throw_rock"}
+#define FPS_INPUT_ACTION_NAMES {"fps_forward", "fps_back", "fps_left", "fps_right", "fps_sprint", "fps_sprint_right", "jump", "fire", "reload", "interact", "fps_crouch", "fps_prone", "fps_slot1", "fps_slot2", "fps_slot3", "fps_slot4", "fps_slot5", "fps_slot6", "fps_look_left", "fps_look_right", "fps_look_up", "fps_look_down", "pause", "fps_locale", "fps_restart", "fps_throw_grenade", "fps_throw_flash", "fps_weapon_trick", "fps_throw_weapon", "fps_throw_rock", "fps_aim", "fps_zoom_cycle", "fps_hold_breath"}
 #define FPS_INPUT_SETTINGS_URI "@config://fps_interactions.cfg"
 #define FPS_INPUT_BINDINGS_URI "@config://input_bindings.cfg"
 #define FPS_INPUT_SENSITIVITY_KEY "fps.input.mouse_sensitivity"
@@ -44,5 +48,9 @@ typedef enum FpsInputAction {
 #define FPS_INPUT_MAX_SENSITIVITY (10.0)
 #define FPS_INPUT_MAX_TURN (360.0)
 #define FPS_INPUT_MAX_DISTANCE (10.0)
+#define FPS_INPUT_WHEEL_DEADZONE (0.05f)
+#define FPS_INPUT_ZOOM_STEP_IN ((int32_t)1)
+#define FPS_INPUT_ZOOM_STEP_OUT ((int32_t)-1)
+#define FPS_INPUT_ZOOM_STEP_NONE ((int32_t)0)
 
 #endif

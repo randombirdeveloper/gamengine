@@ -1,0 +1,9 @@
+#ifndef TESTS_GAME_TEST_FPS_AIM_MODIFIERS_DEFS_H
+#define TESTS_GAME_TEST_FPS_AIM_MODIFIERS_DEFS_H
+
+#define TEST_FPS_AIM_MODIFIERS_SUITE "game.fps_aim_modifiers"
+#define TEST_FPS_AIM_MODIFIERS_CASE_CALCULATE "calculate_modifiers"
+#define TEST_FPS_AIM_MODIFIERS_CASE_DISABLED "disabled_scope"
+#define TEST_FPS_AIM_MODIFIERS_CASE_MOVEMENT "movement_spread"
+
+#endif

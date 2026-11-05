@@ -93,5 +93,29 @@
       0.1,
       -0.1
     ]
+  },
+  {
+    "weapon": "sniper",
+    "space": "normalized model root",
+    "muzzle": [
+      0,
+      0.113,
+      -0.5
+    ],
+    "grip": [
+      0,
+      0.042,
+      0.288
+    ],
+    "magwell": [
+      0,
+      0.097,
+      0.167
+    ],
+    "sight_socket": [
+      0,
+      0.162,
+      0.263
+    ]
   }
-]
+]

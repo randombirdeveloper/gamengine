@@ -9,6 +9,7 @@ static const char *hud_weapon_name(uint32_t weapon_type, const FpsHudTexts *text
     if (weapon_type == FPS_WEAPON_GLOCK) { return fps_hud_text(texts, FPS_HUD_GLOCK); }
     if (weapon_type == FPS_WEAPON_KNIFE) { return fps_hud_text(texts, FPS_HUD_KNIFE); }
     if (weapon_type == FPS_WEAPON_SHOTGUN) { return fps_hud_text(texts, FPS_HUD_SHOTGUN); }
+    if (weapon_type == FPS_WEAPON_SNIPER) { return fps_hud_text(texts, FPS_HUD_SNIPER); }
     return fps_hud_text(texts, FPS_HUD_AK47);
 }
 
@@ -114,7 +115,7 @@ void fps_view_hud_draw_status(
     hud_stroke_rect(pixels, width, height, rx, ry, FPS_VIEW_HUD_RIGHT_W, FPS_VIEW_HUD_RIGHT_H, FPS_VIEW_COLOR_CARD_BORDER);
 
     const FpsWeaponSlot *active_w = &weapons->slots[weapons->active_slot];
-    uint32_t mag_cap = (weapons->active_slot == FPS_WEAPON_P90) ? FPS_P90_MAG_CAP : ((weapons->active_slot == FPS_WEAPON_GLOCK) ? FPS_GLOCK_MAG_CAP : ((weapons->active_slot == FPS_WEAPON_SHOTGUN) ? FPS_SHOTGUN_MAG_CAP : FPS_AK47_MAG_CAP));
+    uint32_t mag_cap = (weapons->active_slot == FPS_WEAPON_P90) ? FPS_P90_MAG_CAP : ((weapons->active_slot == FPS_WEAPON_GLOCK) ? FPS_GLOCK_MAG_CAP : ((weapons->active_slot == FPS_WEAPON_SHOTGUN) ? FPS_SHOTGUN_MAG_CAP : ((weapons->active_slot == FPS_WEAPON_SNIPER) ? FPS_SNIPER_MAG_CAP : FPS_AK47_MAG_CAP)));
     int32_t mag_w = (int32_t)((float)(FPS_VIEW_HUD_RIGHT_W - FPS_VIEW_HUD_PAD_24) * ((float)active_w->current_mag / (float)mag_cap));
     hud_fill_rect(pixels, width, height, rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_AMMO_Y, FPS_VIEW_HUD_RIGHT_W - FPS_VIEW_HUD_PAD_24, FPS_VIEW_HUD_AMMO_H, FPS_VIEW_COLOR_BAR_BG);
     hud_fill_rect(pixels, width, height, rx + FPS_VIEW_HUD_PAD_12, ry + FPS_VIEW_HUD_AMMO_Y, mag_w, FPS_VIEW_HUD_AMMO_H, FPS_VIEW_COLOR_ARMOR_BAR);

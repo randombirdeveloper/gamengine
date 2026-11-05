@@ -1,0 +1,18 @@
+#ifndef TESTS_GAME_TEST_FPS_HIT_ZONE_DEFS_H
+#define TESTS_GAME_TEST_FPS_HIT_ZONE_DEFS_H
+
+#define TEST_FPS_HIT_ZONE_SUITE "game.fps_hit_zone"
+#define TEST_FPS_HIT_ZONE_CASE_INVALID "invalid"
+#define TEST_FPS_HIT_ZONE_CASE_HEAD "head"
+#define TEST_FPS_HIT_ZONE_CASE_BODY "body"
+#define TEST_FPS_HIT_ZONE_CASE_MULT "mult"
+
+#define TEST_HIT_ZONE_BOUNDS_MIN_Y (-1.0f)
+#define TEST_HIT_ZONE_BOUNDS_MAX_Y (1.0f)
+#define TEST_HIT_ZONE_BOUNDS_SPAN (2.0f)
+#define TEST_HIT_ZONE_FRACTION (0.25f)
+#define TEST_HIT_ZONE_HEAD_Y (0.8f)
+#define TEST_HIT_ZONE_BODY_Y (0.2f)
+#define TEST_HIT_ZONE_SCALE (2.5f)
+
+#endif

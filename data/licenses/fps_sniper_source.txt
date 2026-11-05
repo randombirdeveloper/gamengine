@@ -1,0 +1,10 @@
+Asset Package: Anti-Materiel Sniper Rifle (Anti+Mat+Rifle.fbx)
+Source Path: Desktop/Anti+Mat+Rifle.fbx
+Author / Origin: User-provided local FBX model asset
+License Status: User-supplied local 3D model asset for educational and prototype game integration in HospitalFPS (unverified license).
+Files Included:
+- data/assets/models/fps_sniper.obj
+- data/assets/models/fps_sniper.mesh3d
+- data/assets/models/fps_sniper.tex
+- data/assets/models/fps_sniper_mag.obj
+- data/assets/models/fps_sniper_mag.mesh3d

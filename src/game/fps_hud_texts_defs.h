@@ -8,7 +8,7 @@
     "fps.ui.hp","fps.ui.stand","fps.ui.crouch","fps.ui.prone","fps.ui.sneak",\
     "fps.ui.kills","fps.ui.score","fps.ui.ammo","fps.ui.slash","fps.ui.reloading",\
     "fps.ui.melee","fps.ui.ak47","fps.ui.p90","fps.ui.glock","fps.ui.knife",\
-    "fps.ui.shotgun","fps.ui.controls_hint","fps.ui.victory_title","fps.ui.victory_sub",\
+    "fps.ui.shotgun","fps.ui.sniper","fps.ui.controls_hint","fps.ui.victory_title","fps.ui.victory_sub",\
     "fps.ui.gameover_title","fps.ui.gameover_sub","fps.ui.pause_title","fps.ui.pause_resume",\
     "fps.ui.pause_restart","fps.ui.pause_slots",\
     "fps.ui.no_mag","fps.ui.noise",\
@@ -19,7 +19,8 @@
     "fps.ui.act_fire","fps.ui.act_reload","fps.ui.act_interact","fps.ui.act_crouch",\
     "fps.ui.act_prone","fps.ui.act_weapons","fps.ui.act_grenade","fps.ui.act_flash",\
     "fps.ui.act_trick","fps.ui.act_pause","fps.ui.act_lang","fps.ui.act_restart",\
-    "fps.ui.act_menu_nav","fps.ui.act_menu_select"\
+    "fps.ui.act_menu_nav","fps.ui.act_menu_select",\
+    "fps.ui.act_aim","fps.ui.act_zoom","fps.ui.act_breath","fps.ui.headshot"\
 }
 
 typedef enum FpsHudTextId {
@@ -39,6 +40,7 @@ typedef enum FpsHudTextId {
     FPS_HUD_GLOCK,
     FPS_HUD_KNIFE,
     FPS_HUD_SHOTGUN,
+    FPS_HUD_SNIPER,
     FPS_HUD_CONTROLS_HINT,
     FPS_HUD_VICTORY_TITLE,
     FPS_HUD_VICTORY_SUB,
@@ -77,6 +79,10 @@ typedef enum FpsHudTextId {
     FPS_HUD_ACT_RESTART,
     FPS_HUD_ACT_MENU_NAV,
     FPS_HUD_ACT_MENU_SELECT,
+    FPS_HUD_ACT_AIM,
+    FPS_HUD_ACT_ZOOM,
+    FPS_HUD_ACT_BREATH,
+    FPS_HUD_HEADSHOT,
     FPS_HUD_TEXT_COUNT
 } FpsHudTextId;
 

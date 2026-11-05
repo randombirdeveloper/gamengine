@@ -20,8 +20,8 @@
 #define FPS_RENDER_MAX_MODEL_SCALE 10.0
 #define FPS_RENDER_MAX_OFFSET 5.0
 #define FPS_RENDER_MAX_ROTATION 360.0
-#define FPS_RENDER_KEY_OFFSETS {"fps.ak47.offset", "fps.p90.offset", "fps.glock.offset", "fps.knife.offset", "fps.shotgun.offset"}
-#define FPS_RENDER_KEY_ROTATIONS {"fps.ak47.rotation", "fps.p90.rotation", "fps.glock.rotation", "fps.knife.rotation", "fps.shotgun.rotation"}
-#define FPS_RENDER_KEY_SCALES {"fps.ak47.scale", "fps.p90.scale", "fps.glock.scale", "fps.knife.scale", "fps.shotgun.scale"}
+#define FPS_RENDER_KEY_OFFSETS {"fps.ak47.offset", "fps.p90.offset", "fps.glock.offset", "fps.knife.offset", "fps.shotgun.offset", "fps.sniper.offset"}
+#define FPS_RENDER_KEY_ROTATIONS {"fps.ak47.rotation", "fps.p90.rotation", "fps.glock.rotation", "fps.knife.rotation", "fps.shotgun.rotation", "fps.sniper.rotation"}
+#define FPS_RENDER_KEY_SCALES {"fps.ak47.scale", "fps.p90.scale", "fps.glock.scale", "fps.knife.scale", "fps.shotgun.scale", "fps.sniper.scale"}
 
 #endif

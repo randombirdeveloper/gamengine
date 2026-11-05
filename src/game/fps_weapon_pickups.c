@@ -34,29 +34,25 @@ EngineResult fps_weapon_pickups_init(
     initialized.tuning = *tuning;
     for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_INITIAL_COUNT; index += FPS_U32_ONE) {
         float centered = (float)index - (float)(FPS_WEAPON_PICKUP_INITIAL_COUNT - FPS_U32_ONE) * FPS_F32_HALF;
-        FpsWeaponPickup pickup = {0};
-        pickup.position = vec3_create(player_spawn.x + centered * tuning->lateral_spacing,
-            tuning->floor_y, player_spawn.z + tuning->forward_offset);
-        pickup.weapon_type = PICKUP_TYPES[index];
-        pickup.ammo_amount = tuning->ammo_amount;
-        pickup.generation = FPS_WEAPON_PICKUP_GENERATION;
-        pickup.has_custom_mag = false;
-        pickup.is_active = true;
-        initialized.items[index] = pickup;
+        initialized.items[index] = (FpsWeaponPickup){
+            .position = vec3_create(player_spawn.x + centered * tuning->lateral_spacing, tuning->floor_y, player_spawn.z + tuning->forward_offset),
+            .weapon_type = PICKUP_TYPES[index], .ammo_amount = tuning->ammo_amount,
+            .generation = FPS_WEAPON_PICKUP_GENERATION, .is_active = true};
     }
+    initialized.items[FPS_SNIPER_PICKUP_SLOT] = (FpsWeaponPickup){
+        .position = vec3_create(player_spawn.x, tuning->floor_y, FPS_SNIPER_PICKUP_ROOM1_Z),
+        .weapon_type = FPS_WEAPON_SNIPER, .ammo_amount = FPS_SNIPER_PICKUP_RESERVE,
+        .current_mag = FPS_SNIPER_PICKUP_MAG, .generation = FPS_WEAPON_PICKUP_GENERATION,
+        .has_custom_mag = true, .is_active = true};
     for (uint32_t r = FPS_U32_ZERO; r < FPS_ROCK_PICKUP_INITIAL_COUNT; r += FPS_U32_ONE) {
         uint32_t slot_idx = FPS_ROCK_PICKUP_START_SLOT + r;
         if (slot_idx >= FPS_WEAPON_PICKUP_CAPACITY) { break; }
         float side = (r % FPS_ROCK_PICKUP_SIDE_DIVISOR == FPS_U32_ZERO) ? -FPS_ROCK_PICKUP_OFFSET_X : FPS_ROCK_PICKUP_OFFSET_X;
-        FpsWeaponPickup rock = {0};
-        rock.position = vec3_create(player_spawn.x + side, tuning->floor_y,
-            player_spawn.z + tuning->forward_offset + FPS_ROCK_PICKUP_OFFSET_Z +
-            (float)(r / FPS_ROCK_PICKUP_SIDE_DIVISOR) * FPS_ROCK_PICKUP_ROOM_STEP_Z);
-        rock.ammo_amount = FPS_U32_ONE;
-        rock.generation = FPS_WEAPON_PICKUP_GENERATION;
-        rock.is_rock = true;
-        rock.is_active = true;
-        initialized.items[slot_idx] = rock;
+        initialized.items[slot_idx] = (FpsWeaponPickup){
+            .position = vec3_create(player_spawn.x + side, tuning->floor_y,
+                player_spawn.z + tuning->forward_offset + FPS_ROCK_PICKUP_OFFSET_Z + (float)(r / FPS_ROCK_PICKUP_SIDE_DIVISOR) * FPS_ROCK_PICKUP_ROOM_STEP_Z),
+            .ammo_amount = FPS_U32_ONE, .generation = FPS_WEAPON_PICKUP_GENERATION,
+            .is_rock = true, .is_active = true};
     }
     *world = initialized;
     return ENGINE_RESULT_OK;
@@ -262,11 +258,7 @@ EngineResult fps_weapon_pickups_interact(
             EngineResult drop_res = fps_weapon_pickups_spawn_dropped(
                 world, picked.position, drop_type, drop_slot->current_mag, drop_slot->reserve_ammo, &drop_idx);
             if (drop_res == ENGINE_RESULT_OK) {
-                drop_slot->is_unlocked = false;
-                drop_slot->current_mag = FPS_U32_ZERO;
-                drop_slot->reserve_ammo = FPS_U32_ZERO;
-                drop_slot->is_reloading = false;
-                drop_slot->reload_timer = FPS_F32_ZERO;
+                *drop_slot = (FpsWeaponSlot){.weapon_type = drop_type};
             }
         }
         slot->is_unlocked = true;

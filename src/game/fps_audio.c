@@ -42,6 +42,18 @@ EngineResult fps_audio_get_event_asset_path(
         *out_path = FPS_WAV_EXPLOSION;
     } else if (audio_event == FPS_AUDIO_EVENT_FLASHBANG) {
         *out_path = FPS_WAV_FLASHBANG;
+    } else if (audio_event == FPS_AUDIO_EVENT_SNIPER_SHOT) {
+        *out_path = FPS_WAV_SNIPER_SHOT;
+    } else if (audio_event == FPS_AUDIO_EVENT_BOLT) {
+        *out_path = FPS_WAV_SNIPER_BOLT;
+    } else if (audio_event == FPS_AUDIO_EVENT_SCOPE_IN) {
+        *out_path = FPS_WAV_SCOPE_IN;
+    } else if (audio_event == FPS_AUDIO_EVENT_SCOPE_OUT) {
+        *out_path = FPS_WAV_SCOPE_OUT;
+    } else if (audio_event == FPS_AUDIO_EVENT_BREATH_IN) {
+        *out_path = FPS_WAV_BREATH_IN;
+    } else if (audio_event == FPS_AUDIO_EVENT_BREATH_OUT) {
+        *out_path = FPS_WAV_BREATH_OUT;
     } else {
         return ENGINE_RESULT_ERR_NOT_FOUND;
     }
@@ -56,11 +68,14 @@ EngineResult fps_audio_get_event_volume(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (audio_event == FPS_AUDIO_EVENT_RIFLE_SHOT || audio_event == FPS_AUDIO_EVENT_MONSTER_ATTACK ||
-        audio_event == FPS_AUDIO_EVENT_EXPLOSION || audio_event == FPS_AUDIO_EVENT_FLASHBANG) {
+        audio_event == FPS_AUDIO_EVENT_EXPLOSION || audio_event == FPS_AUDIO_EVENT_FLASHBANG ||
+        audio_event == FPS_AUDIO_EVENT_SNIPER_SHOT) {
         *out_volume = FPS_VOL_LOUD;
     } else if (audio_event == FPS_AUDIO_EVENT_STEP_SNEAK || audio_event == FPS_AUDIO_EVENT_PRONE) {
         *out_volume = FPS_VOL_SUBTLE;
-    } else if (audio_event == FPS_AUDIO_EVENT_CROUCH || audio_event == FPS_AUDIO_EVENT_STEP_WALK) {
+    } else if (audio_event == FPS_AUDIO_EVENT_CROUCH || audio_event == FPS_AUDIO_EVENT_STEP_WALK ||
+               audio_event == FPS_AUDIO_EVENT_SCOPE_IN || audio_event == FPS_AUDIO_EVENT_SCOPE_OUT ||
+               audio_event == FPS_AUDIO_EVENT_BREATH_IN || audio_event == FPS_AUDIO_EVENT_BREATH_OUT) {
         *out_volume = FPS_VOL_QUIET;
     } else {
         *out_volume = FPS_VOL_NORMAL;

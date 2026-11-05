@@ -29,7 +29,7 @@
 
 #define TEST_GPU_CONFIG_SCHEME "config"
 #define TEST_GPU_RENDER_CONFIG_FILE "fps_renderer.cfg"
-#define TEST_GPU_RENDER_SETTINGS "[fps.camera]\nfov_degrees = 65.0\nnear_plane = 0.08\nfar_plane = 250.0\n\n[fps.viewmodel]\nmotion = (8.0, 0.012, 0.006, 30.0)\n\n[fps.hud]\nreference_height = 540\n\n[fps.ak47]\noffset = (0.18, -0.22, 0.65)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.85\n\n[fps.p90]\noffset = (0.18, -0.24, 0.60)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.50\n\n[fps.glock]\noffset = (0.16, -0.20, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.25\n\n[fps.knife]\noffset = (0.20, -0.20, 0.45)\nrotation = (0.0, 0.0, 0.0)\nscale = 0.32\n\n[fps.shotgun]\noffset = (0.20, -0.24, 0.70)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.95\n"
+#define TEST_GPU_RENDER_SETTINGS "[fps.camera]\nfov_degrees = 65.0\nnear_plane = 0.08\nfar_plane = 250.0\n\n[fps.viewmodel]\nmotion = (8.0, 0.012, 0.006, 30.0)\n\n[fps.hud]\nreference_height = 540\n\n[fps.ak47]\noffset = (0.18, -0.22, 0.65)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.85\n\n[fps.p90]\noffset = (0.18, -0.24, 0.60)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.50\n\n[fps.glock]\noffset = (0.16, -0.20, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.25\n\n[fps.knife]\noffset = (0.20, -0.20, 0.45)\nrotation = (0.0, 0.0, 0.0)\nscale = 0.32\n\n[fps.shotgun]\noffset = (0.20, -0.24, 0.70)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.95\n\n[fps.sniper]\noffset = (0.08, -0.06, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 1.05\n"
 #define TEST_GPU_SHADER_MESH_VERTEX "spirv/fps_mesh.vert.spv"
 #define TEST_GPU_SHADER_MESH_FRAGMENT "spirv/fps_mesh.frag.spv"
 #define TEST_GPU_SHADER_DECAL_VERTEX "spirv/fps_decal.vert.spv"
@@ -71,6 +71,8 @@
 #define TEST_GPU_MODEL_AK47_MAG "models/fps_ak47_mag.mesh3d"
 #define TEST_GPU_MODEL_P90_MAG "models/fps_p90_mag.mesh3d"
 #define TEST_GPU_MODEL_GLOCK_MAG "models/fps_glock_mag.mesh3d"
+#define TEST_GPU_MODEL_SNIPER "models/fps_sniper.mesh3d"
+#define TEST_GPU_MODEL_SNIPER_MAG "models/fps_sniper_mag.mesh3d"
 #define TEST_GPU_MODEL_GRENADE "models/fps_grenade.mesh3d"
 #define TEST_GPU_MODEL_FLASHBANG "models/fps_flashbang.mesh3d"
 #define TEST_GPU_MODEL_KAYAADAM "models/monster_kayaadam.mesh3d"
@@ -78,7 +80,7 @@
 #define TEST_GPU_MODEL_BRUTE "models/enemy_bot.mesh3d"
 #define TEST_GPU_COOKED_MESH {77U,69U,83U,72U,51U,68U,48U,49U,1U,0U,0U,0U,3U,0U,0U,0U,3U,0U,0U,0U,1U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,1U,0U,0U,0U,2U,0U,0U,0U,0U,0U,0U,0U,3U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,128U,63U}
 #define TEST_GPU_ALBEDO_TEXTURE {84U,69U,88U,84U,1U,0U,0U,0U,1U,0U,0U,0U,4U,0U,0U,0U,255U,255U,255U,255U}
-#define TEST_GPU_ALBEDO_PATHS {"@assets://models/monster_zombie.tex","@assets://models/fps_ak47.tex","@assets://models/fps_p90.tex","@assets://models/fps_glock.tex","@assets://models/fps_knife.tex","@assets://models/spas12_shotgun.tex","@assets://models/fps_arms_ak47.tex","@assets://models/fps_arms_p90.tex","@assets://models/fps_arms_glock.tex","@assets://models/fps_arms_knife.tex","@assets://models/fps_arms_shotgun.tex","@assets://models/hospital_gurney.tex","@assets://models/hospital_vending.tex","@assets://models/hospital_fridge.tex","@assets://models/hospital_fridge_door.tex","@assets://models/polygon_target.tex","@assets://models/fps_ak47_mag.tex","@assets://models/fps_p90_mag.tex","@assets://models/fps_glock_mag.tex","@assets://models/fps_grenade.tex","@assets://models/fps_flashbang.tex","@assets://models/monster_kayaadam.tex","@assets://models/character_full.tex","@assets://models/enemy_bot.tex"}
+#define TEST_GPU_ALBEDO_PATHS {"@assets://models/monster_zombie.tex","@assets://models/fps_ak47.tex","@assets://models/fps_p90.tex","@assets://models/fps_glock.tex","@assets://models/fps_knife.tex","@assets://models/spas12_shotgun.tex","@assets://models/fps_sniper.tex","@assets://models/fps_arms_ak47.tex","@assets://models/fps_arms_p90.tex","@assets://models/fps_arms_glock.tex","@assets://models/fps_arms_knife.tex","@assets://models/fps_arms_shotgun.tex","@assets://models/hospital_gurney.tex","@assets://models/hospital_vending.tex","@assets://models/hospital_fridge.tex","@assets://models/hospital_fridge_door.tex","@assets://models/polygon_target.tex","@assets://models/fps_ak47_mag.tex","@assets://models/fps_p90_mag.tex","@assets://models/fps_glock_mag.tex","@assets://models/fps_sniper_mag.tex","@assets://models/fps_grenade.tex","@assets://models/fps_flashbang.tex","@assets://models/monster_kayaadam.tex","@assets://models/character_full.tex","@assets://models/enemy_bot.tex"}
 #define TEST_GPU_ANIMATION_SETTINGS "[fps.animation]\nblend_seconds = 0.12\ncrawler_pitch_degrees = 60.0\ncrawler_lift = 0.2\n"
 #define FPS_TEST_PALETTE_ELEMENTS 16U
 #endif

@@ -52,4 +52,29 @@ target_sources(engine_game PRIVATE
     src/game/fps_game_items_defs.h
     src/game/fps_game_items.h
     src/game/fps_game_items.c
+    src/game/fps_aim_defs.h
+    src/game/fps_aim.h
+    src/game/fps_aim.c
+    src/game/fps_aim_rules.h
+    src/game/fps_aim_rules.c
+    src/game/fps_aim_tuning.h
+    src/game/fps_aim_tuning.c
+    src/game/fps_aim_optics_defs.h
+    src/game/fps_aim_optics.h
+    src/game/fps_aim_optics.c
+    src/game/fps_aim_modifiers_defs.h
+    src/game/fps_aim_modifiers.h
+    src/game/fps_aim_modifiers.c
+    src/game/fps_hit_zone_defs.h
+    src/game/fps_hit_zone.h
+    src/game/fps_hit_zone.c
+    src/game/fps_viewmodel_ads_defs.h
+    src/game/fps_viewmodel_ads.h
+    src/game/fps_viewmodel_ads.c
+    src/game/fps_scope_overlay_defs.h
+    src/game/fps_scope_overlay.h
+    src/game/fps_scope_overlay.c
+    src/game/fps_scope_sway_defs.h
+    src/game/fps_scope_sway.h
+    src/game/fps_scope_sway.c
 )

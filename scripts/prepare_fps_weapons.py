@@ -21,7 +21,16 @@ def prepare(source_root, profile_path, destination):
     for asset in profile["assets"]:
         source = source_root / asset["source"]
         if source != loaded_source:
-            bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False)
+            if source.suffix.lower() == ".fbx":
+                bpy.ops.wm.read_factory_settings(use_empty=True)
+                if hasattr(bpy.ops.wm, "fbx_import"):
+                    bpy.ops.wm.fbx_import(filepath=str(source))
+                elif hasattr(bpy.ops.import_scene, "fbx"):
+                    bpy.ops.import_scene.fbx(filepath=str(source))
+                else:
+                    raise RuntimeError("No FBX import operator in Blender")
+            else:
+                bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False)
             loaded_source = source
         root = bpy.data.objects.get(asset.get("root", ""))
         if root is not None and root.type == "ARMATURE":

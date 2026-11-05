@@ -62,6 +62,27 @@
       "normalize": true
     },
     {
+      "source": "fps_sniper.obj",
+      "output": "fps_sniper.mesh3d",
+      "palette": {
+        "default": [45, 45, 45],
+        "Rifle.001": [50, 52, 54],
+        "scope.001": [30, 32, 35],
+        "camo tape": [60, 68, 55]
+      },
+      "normalize": true
+    },
+    {
+      "source": "fps_sniper_mag.obj",
+      "normalization_reference": "fps_sniper.obj",
+      "output": "fps_sniper_mag.mesh3d",
+      "palette": {
+        "default": [45, 45, 45],
+        "Rifle.001": [50, 52, 54]
+      },
+      "normalize": true
+    },
+    {
       "source": "spas12_shotgun.obj",
       "output": "spas12_shotgun.mesh3d",
       "palette": { "default": [210, 210, 210] },

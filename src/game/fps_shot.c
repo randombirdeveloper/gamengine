@@ -5,6 +5,7 @@
 #include "game/fps_combat.h"
 #include "game/fps_game.h"
 #include "game/fps_game_defs.h"
+#include "game/fps_hit_zone.h"
 #include "game/fps_hospital_props.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_recoil.h"
@@ -20,16 +21,15 @@ static void accumulate_damage(FpsShotResult *out_result, const FpsDamageAccumPar
             out_result->monster_damages[index].total_damage += param->damage;
             out_result->monster_damages[index].hit_count += U32_ONE;
             if (param->is_backstab) { out_result->monster_damages[index].is_backstab = true; }
+            if (param->is_headshot) { out_result->monster_damages[index].is_headshot = true; }
             return;
         }
     }
     if (out_result->damage_count < out_result->damage_capacity) {
-        size_t index = out_result->damage_count;
-        out_result->monster_damages[index] = (FpsDamageAccum){
+        out_result->monster_damages[out_result->damage_count++] = (FpsDamageAccum){
             .monster_index = param->monster_index, .target_generation = param->target_generation,
             .session_generation = param->session_generation, .total_damage = param->damage,
-            .hit_count = U32_ONE, .is_backstab = param->is_backstab};
-        out_result->damage_count += SIZE_ONE;
+            .hit_count = U32_ONE, .is_backstab = param->is_backstab, .is_headshot = param->is_headshot};
     }
 }
 
@@ -92,30 +92,35 @@ static EngineResult trace_single_pellet(
     FpsAimResult m_hit = {0};
     find_closest_monster_hit(request, ray, limit, &m_hit);
     FpsPelletHit *pellet = &out_result->pellet_hits[out_result->pellet_count];
-    *pellet = (FpsPelletHit){.pellet_index = trace_req->pellet_index, .ray = ray};
     if (m_hit.monster_index >= FPS_I32_ZERO) {
         const FpsMonster *m = &request->monsters[(uint32_t)m_hit.monster_index];
         uint32_t dmg = m_hit.is_backstab ? profile->backstab_damage : profile->damage;
-        pellet->is_monster = true;
-        pellet->monster_index = m_hit.monster_index;
-        pellet->is_backstab = m_hit.is_backstab;
-        pellet->damage = dmg;
-        pellet->surface_hit = (FpsSurfaceHit){
-            .hit = true, .distance = m_hit.distance, .position = ray3_at(ray, m_hit.distance),
-            .normal = m_hit.contact.normal, .surface = {
-                .kind = FPS_SURFACE_NPC, .material = FPS_MATERIAL_FLESH,
-                .receiver = {FPS_SURFACE_NPC, (uint32_t)m_hit.monster_index, m->generation, request->session_generation}
+        Vec3 hit_pt = ray3_at(ray, m_hit.distance);
+        uint32_t zone = FPS_HIT_ZONE_BODY;
+        engine_result_ignore(fps_hit_zone_classify(fps_combat_monster_bounds(m), hit_pt, FPS_HIT_ZONE_DEFAULT_HEAD_FRACTION, &zone));
+        bool is_head = (zone == FPS_HIT_ZONE_HEAD);
+        if (is_head && request->weapons->active_slot == FPS_WEAPON_SNIPER) {
+            dmg = (uint32_t)((float)dmg * FPS_HIT_ZONE_HEADSHOT_SCALE_DEFAULT);
+        }
+        *pellet = (FpsPelletHit){.pellet_index = trace_req->pellet_index, .ray = ray,
+            .monster_index = m_hit.monster_index, .is_monster = true, .is_backstab = m_hit.is_backstab,
+            .is_headshot = is_head, .damage = dmg, .surface_hit = {
+                .hit = true, .distance = m_hit.distance, .position = hit_pt,
+                .normal = m_hit.contact.normal, .surface = {
+                    .kind = FPS_SURFACE_NPC, .material = FPS_MATERIAL_FLESH,
+                    .receiver = {FPS_SURFACE_NPC, (uint32_t)m_hit.monster_index, m->generation, request->session_generation}
+                }
             }
         };
-        FpsDamageAccumParam param = {
-            .monster_index = m_hit.monster_index, .target_generation = m->generation,
+        FpsDamageAccumParam param = {.monster_index = m_hit.monster_index, .target_generation = m->generation,
             .session_generation = request->session_generation, .damage = dmg,
-            .is_backstab = m_hit.is_backstab};
+            .is_backstab = m_hit.is_backstab, .is_headshot = is_head};
         accumulate_damage(out_result, &param);
     } else if (world_hit.hit) {
-        pellet->surface_hit = world_hit;
+        *pellet = (FpsPelletHit){.pellet_index = trace_req->pellet_index, .ray = ray, .surface_hit = world_hit};
     } else {
-        pellet->surface_hit.position = ray3_at(ray, profile->range);
+        *pellet = (FpsPelletHit){.pellet_index = trace_req->pellet_index, .ray = ray,
+            .surface_hit = {.position = ray3_at(ray, profile->range)}};
     }
     out_result->pellet_count += SIZE_ONE;
     return ENGINE_RESULT_OK;
@@ -128,25 +133,19 @@ static EngineResult validate_shot_args(
         request->hospital == NULL || (request->monster_count > FPS_U32_ZERO && request->monsters == NULL) ||
         request->monster_count > FPS_MONSTER_MAX_COUNT || request->weapons->active_slot >= FPS_WEAPON_COUNT ||
         request->shot_id == UINT64_MAX || profile->range <= FPS_F32_ZERO || !isfinite(profile->range) ||
-        !isfinite(request->player->yaw_degrees) || !isfinite(request->player->pitch_degrees) ||
-        !isfinite(request->player->position.x) || !isfinite(request->player->position.y) ||
-        !isfinite(request->player->position.z) || !isfinite(request->player->current_eye_height) ||
-        !isfinite(request->elapsed_seconds)) {
+        !isfinite(request->player->yaw_degrees) || !isfinite(request->player->pitch_degrees) || !isfinite(request->elapsed_seconds) ||
+        !isfinite(request->player->position.x) || !isfinite(request->player->position.y) || !isfinite(request->player->position.z) || !isfinite(request->player->current_eye_height)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (out_result->damage_capacity < (size_t)request->monster_count) {
+    if (out_result->damage_capacity < (size_t)request->monster_count ||
+        (request->weapons->active_slot != FPS_WEAPON_KNIFE &&
+         out_result->pellet_capacity < (size_t)profile->pellet_count)) {
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
-    if (request->monster_count > FPS_U32_ZERO && out_result->monster_damages == NULL) {
+    if ((request->monster_count > FPS_U32_ZERO && out_result->monster_damages == NULL) ||
+        (request->weapons->active_slot != FPS_WEAPON_KNIFE && profile->pellet_count > FPS_U32_ZERO &&
+         out_result->pellet_hits == NULL)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    if (request->weapons->active_slot != FPS_WEAPON_KNIFE) {
-        if (out_result->pellet_capacity < (size_t)profile->pellet_count) {
-            return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
-        }
-        if (profile->pellet_count > FPS_U32_ZERO && out_result->pellet_hits == NULL) {
-            return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-        }
     }
     return ENGINE_RESULT_OK;
 }
@@ -176,9 +175,10 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     Vec3 cam_origin = vec3_create(request->player->position.x, request->player->position.y + request->player->current_eye_height, request->player->position.z);
     if (knife) {
         status = fps_melee_start_attack(&request->weapons->melee, &out_result->audio_event);
-        if (status != ENGINE_RESULT_OK) { return status; }
-        status = fps_viewmodel_anim_play(&request->weapons->vm_anim, FPS_VM_ANIM_STATE_SWING,
-            FPS_WEAPON_KNIFE, profile->fire_interval_seconds);
+        if (status == ENGINE_RESULT_OK) {
+            status = fps_viewmodel_anim_play(&request->weapons->vm_anim, FPS_VM_ANIM_STATE_SWING,
+                FPS_WEAPON_KNIFE, profile->fire_interval_seconds);
+        }
         if (status != ENGINE_RESULT_OK) { return status; }
         slot->fire_timer = profile->fire_interval_seconds;
         out_result->accepted = true;
@@ -227,13 +227,14 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     slot->fire_timer = profile->fire_interval_seconds;
     slot->current_mag -= FPS_U32_ONE;
     status = fps_recoil_on_shot(&request->weapons->recoil, profile, request->weapons->active_slot, request->player);
-    if (status != ENGINE_RESULT_OK) { return status; }
-    request->weapons->recoil_kick = request->weapons->recoil.pitch_degrees;
-    status = fps_viewmodel_anim_play(&request->weapons->vm_anim, FPS_VM_ANIM_STATE_FIRE,
-        request->weapons->active_slot, FPS_VM_FIRE_DURATION_DEFAULT);
+    if (status == ENGINE_RESULT_OK) {
+        request->weapons->recoil_kick = request->weapons->recoil.pitch_degrees;
+        status = fps_viewmodel_anim_play(&request->weapons->vm_anim, FPS_VM_ANIM_STATE_FIRE,
+            request->weapons->active_slot, FPS_VM_FIRE_DURATION_DEFAULT);
+    }
     if (status != ENGINE_RESULT_OK) { return status; }
     static const uint32_t sounds[] = {FPS_AUDIO_EVENT_RIFLE_SHOT, FPS_AUDIO_EVENT_SMG_SHOT,
-        FPS_AUDIO_EVENT_PISTOL_SHOT, FPS_AUDIO_EVENT_KNIFE_SLASH, FPS_AUDIO_EVENT_RIFLE_SHOT};
+        FPS_AUDIO_EVENT_PISTOL_SHOT, FPS_AUDIO_EVENT_KNIFE_SLASH, FPS_AUDIO_EVENT_RIFLE_SHOT, FPS_AUDIO_EVENT_SNIPER_SHOT};
     out_result->audio_event = sounds[request->weapons->active_slot];
     out_result->accepted = true;
     out_result->shot_id = request->shot_id;
@@ -250,17 +251,16 @@ static EngineResult emit_feedback_events(const FpsShotResult *shot_result, FpsFe
     if (status != ENGINE_RESULT_OK) { return status; }
     for (size_t p = INDEX_FIRST; p < shot_result->pellet_count; p += INDEX_STEP) {
         const FpsPelletHit *hit = &shot_result->pellet_hits[p];
-        FpsFeedbackEvent shot_ev = {.kind = FPS_FEEDBACK_SHOT, .shot_id = shot_result->shot_id,
+        FpsFeedbackEvent ev = {.kind = FPS_FEEDBACK_SHOT, .shot_id = shot_result->shot_id,
             .weapon = shot_result->weapon, .origin = shot_result->muzzle_position,
             .position = hit->surface_hit.position, .normal = hit->surface_hit.normal,
             .material = (uint32_t)hit->surface_hit.surface.material, .target = hit->surface_hit.surface.receiver};
-        status = fps_feedback_emit(feedback, &shot_ev);
+        status = fps_feedback_emit(feedback, &ev);
         if (status != ENGINE_RESULT_OK) { return status; }
         if (hit->surface_hit.hit) {
-            FpsFeedbackEvent impact = {.kind = FPS_FEEDBACK_IMPACT, .shot_id = shot_result->shot_id,
-                .weapon = shot_result->weapon, .position = hit->surface_hit.position, .normal = hit->surface_hit.normal,
-                .material = (uint32_t)hit->surface_hit.surface.material, .target = hit->surface_hit.surface.receiver};
-            status = fps_feedback_emit(feedback, &impact);
+            ev.kind = FPS_FEEDBACK_IMPACT;
+            ev.origin = vec3_zero();
+            status = fps_feedback_emit(feedback, &ev);
             if (status != ENGINE_RESULT_OK) { return status; }
         }
     }
@@ -291,7 +291,7 @@ EngineResult fps_shot_apply_to_game(FpsGame *game, const FpsShotResult *shot_res
         FpsDamageRequest dmg_req = {.source_id = shot_result->shot_id, .weapon = shot_result->weapon,
             .monster_index = (uint32_t)accum->monster_index, .target_generation = accum->target_generation,
             .session_generation = accum->session_generation, .damage = accum->total_damage,
-            .is_backstab = accum->is_backstab, .hit_position = target->position,
+            .is_backstab = accum->is_backstab, .is_headshot = accum->is_headshot, .hit_position = target->position,
             .hit_normal = vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO)};
         EngineResult status = fps_combat_apply_damage(game, &dmg_req, feedback);
         if (status != ENGINE_RESULT_OK) { return status; }

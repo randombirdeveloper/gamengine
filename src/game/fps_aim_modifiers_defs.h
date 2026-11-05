@@ -1,0 +1,9 @@
+#ifndef GAME_FPS_AIM_MODIFIERS_DEFS_H
+#define GAME_FPS_AIM_MODIFIERS_DEFS_H
+
+#define FPS_AIM_MOD_IDENTITY (1.0f)
+#define FPS_AIM_MOD_MIN_SPREAD (0.01f)
+#define FPS_AIM_MOD_THREE (3.0f)
+#define FPS_AIM_MOD_TWO (2.0f)
+
+#endif

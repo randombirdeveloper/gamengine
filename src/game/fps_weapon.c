@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <math.h>
 #include "core/core_defs.h"
+#include "game/fps_aim.h"
 #include "game/fps_recoil.h"
 #include "game/fps_weapon_defs.h"
 #include "math/scalar_ops.h"
@@ -27,6 +28,8 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
     engine_result_ignore(fps_recoil_init(&initialized.recoil));
     engine_result_ignore(fps_melee_init(&initialized.melee));
     engine_result_ignore(fps_viewmodel_anim_init(&initialized.vm_anim));
+    engine_result_ignore(fps_aim_state_init(&initialized.aim));
+    initialized.sway = (FpsScopeSwayState)CORE_ZERO_INIT;
     *inventory = initialized;
     return ENGINE_RESULT_OK;
 }
@@ -52,6 +55,8 @@ EngineResult fps_weapon_switch_slot(
     inventory->slots[inventory->active_slot].reload_timer = FPS_F32_ZERO;
     engine_result_ignore(fps_recoil_reset(&inventory->recoil));
     inventory->recoil_kick = FPS_F32_ZERO;
+    engine_result_ignore(fps_aim_state_reset(&inventory->aim));
+    inventory->sway = (FpsScopeSwayState)CORE_ZERO_INIT;
     inventory->active_slot = target_slot;
     engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_EQUIP, target_slot, FPS_VM_EQUIP_DURATION_DEFAULT));
 
@@ -214,6 +219,8 @@ EngineResult fps_weapon_get_model_asset_path(
         *out_asset_path = FPS_PATH_KNIFE;
     } else if (active == FPS_WEAPON_SHOTGUN) {
         *out_asset_path = FPS_PATH_SHOTGUN;
+    } else if (active == FPS_WEAPON_SNIPER) {
+        *out_asset_path = FPS_PATH_SNIPER;
     } else {
         *out_asset_path = FPS_PATH_AK47;
     }

@@ -108,7 +108,7 @@ EngineResult fps_combat_apply_damage(
             .kind = FPS_FEEDBACK_DAMAGE, .shot_id = request->source_id, .weapon = request->weapon,
             .target = (FpsObjectRef){FPS_SURFACE_NPC, request->monster_index, target->generation, game->session_generation},
             .position = request->hit_position, .damage = request->damage, .health = target->health,
-            .killed = !target->is_active};
+            .killed = !target->is_active, .is_headshot = request->is_headshot};
         status = fps_feedback_emit(feedback, &dmg_ev);
         if (status != ENGINE_RESULT_OK) { return status; }
         if (request->weapon == FPS_WEAPON_KNIFE) {

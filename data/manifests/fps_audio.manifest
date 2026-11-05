@@ -83,3 +83,33 @@ type = "audio_wav"
 uri = "@assets://audio/sfx_flashbang.wav"
 gain = 1.0
 
+
+[asset.fps_audio_sniper_shot]
+type = "audio_wav"
+uri = "@assets://audio/sfx_sniper_shot.wav"
+gain = 1.0
+
+[asset.fps_audio_sniper_bolt]
+type = "audio_wav"
+uri = "@assets://audio/sfx_sniper_bolt.wav"
+gain = 0.75
+
+[asset.fps_audio_scope_in]
+type = "audio_wav"
+uri = "@assets://audio/sfx_scope_in.wav"
+gain = 0.50
+
+[asset.fps_audio_scope_out]
+type = "audio_wav"
+uri = "@assets://audio/sfx_scope_out.wav"
+gain = 0.50
+
+[asset.fps_audio_breath_in]
+type = "audio_wav"
+uri = "@assets://audio/sfx_breath_in.wav"
+gain = 0.50
+
+[asset.fps_audio_breath_out]
+type = "audio_wav"
+uri = "@assets://audio/sfx_breath_out.wav"
+gain = 0.50

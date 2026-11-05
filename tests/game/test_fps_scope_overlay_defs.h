@@ -1,0 +1,31 @@
+#ifndef TESTS_GAME_TEST_FPS_SCOPE_OVERLAY_DEFS_H
+#define TESTS_GAME_TEST_FPS_SCOPE_OVERLAY_DEFS_H
+
+#define TEST_FPS_SCOPE_OVERLAY_SUITE "game.fps_scope_overlay"
+#define TEST_FPS_SCOPE_OVERLAY_CASE_GEOM "geometry_coverage_and_aspect_ratios"
+#define TEST_FPS_SCOPE_OVERLAY_CASE_TRANS "transitions_and_viewmodel_hide"
+#define TEST_FPS_SCOPE_OVERLAY_CASE_CROSSHAIR "crosshair_alpha_by_weapon"
+#define TEST_FPS_SCOPE_OVERLAY_CASE_INVALID "invalid_arguments"
+
+#define TEST_SCOPE_RES_COUNT (7U)
+#define TEST_SCOPE_RES_640_W (640U)
+#define TEST_SCOPE_RES_640_H (360U)
+#define TEST_SCOPE_RES_720_W (1280U)
+#define TEST_SCOPE_RES_720_H (720U)
+#define TEST_SCOPE_RES_1080_W (1920U)
+#define TEST_SCOPE_RES_1080_H (1080U)
+#define TEST_SCOPE_RES_1440_W (2560U)
+#define TEST_SCOPE_RES_1440_H (1440U)
+#define TEST_SCOPE_RES_UW_W (3440U)
+#define TEST_SCOPE_RES_UW_H (1440U)
+#define TEST_SCOPE_RES_43_W (1024U)
+#define TEST_SCOPE_RES_43_H (768U)
+#define TEST_SCOPE_RES_ODD_W (641U)
+#define TEST_SCOPE_RES_ODD_H (361U)
+
+#define TEST_SCOPE_BLEND_BELOW (0.84f)
+#define TEST_SCOPE_BLEND_MID (0.92f)
+#define TEST_SCOPE_BLEND_FULL (1.00f)
+#define TEST_SCOPE_TOLERANCE (0.001f)
+
+#endif

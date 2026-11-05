@@ -48,6 +48,19 @@
       "file": "fps_knife.obj",
       "basis": [[0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]],
       "objects": ["BLADE_LOW", "GRIP_LOW"]
+    },
+    {
+      "source": "Anti+Mat+Rifle.fbx",
+      "file": "fps_sniper.obj",
+      "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
+      "objects": ["rifle", "barrel", "bolt", "camo net", "scope", "switch", "trigger"]
+    },
+    {
+      "source": "Anti+Mat+Rifle.fbx",
+      "file": "fps_sniper_mag.obj",
+      "parent_file": "fps_sniper.obj",
+      "basis": [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]],
+      "objects": ["magazine", "polySurface389", "polySurface389.001", "polySurface389.002", "polySurface390", "polySurface390.001", "polySurface390.002"]
     }
   ]
 }

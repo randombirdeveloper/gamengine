@@ -1,0 +1,11 @@
+#ifndef GAME_FPS_VIEWMODEL_ADS_DEFS_H
+#define GAME_FPS_VIEWMODEL_ADS_DEFS_H
+
+#define FPS_ADS_OVERLAY_HIDE_THRESHOLD ((float)0.85f)
+#define FPS_ADS_OVERLAY_LOWER_OFFSET_Y ((-0.5f))
+#define FPS_ADS_AK47_SIGHT_Y ((float)0.160f)
+#define FPS_ADS_P90_SIGHT_Y ((float)0.220f)
+#define FPS_ADS_GLOCK_SIGHT_Y ((float)0.350f)
+#define FPS_ADS_SNIPER_SIGHT_Y ((float)0.162f)
+
+#endif

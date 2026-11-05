@@ -229,3 +229,18 @@ uri = "@assets://models/enemy_bot.mesh3d"
 [asset.fps_brute_albedo]
 type = "texture"
 uri = "@assets://models/enemy_bot.tex"
+[asset.fps_sniper]
+type = "mesh_3d"
+uri = "@assets://models/fps_sniper.mesh3d"
+[asset.fps_sniper_albedo]
+type = "texture"
+uri = "@assets://models/fps_sniper.tex"
+[asset.fps_sniper_mag]
+type = "mesh_3d"
+uri = "@assets://models/fps_sniper_mag.mesh3d"
+[asset.fps_sniper_mag_albedo]
+type = "texture"
+uri = "@assets://models/fps_sniper_mag.tex"
+[asset.fps_scope_reticle]
+type = "texture"
+uri = "@assets://textures/fps_scope_reticle.tex"

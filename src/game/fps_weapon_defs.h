@@ -8,6 +8,7 @@
 #define FPS_PATH_GLOCK "@assets://models/glock_pistol.obj"
 #define FPS_PATH_KNIFE "@assets://models/combat_knife.obj"
 #define FPS_PATH_SHOTGUN "@assets://models/spas12_shotgun.obj"
+#define FPS_PATH_SNIPER "@assets://models/fps_sniper.obj"
 
 #define FPS_RECOIL_RECOVERY_SPEED ((float)6.5f)
 #define FPS_RESERVE_AMMO_DEFAULT ((uint32_t)120U)

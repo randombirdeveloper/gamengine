@@ -3,6 +3,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_recoil.h"
+#include "game/fps_scope_overlay.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_ui_renderer.h"
 #include "game/fps_weapon_defs.h"
@@ -29,7 +30,12 @@ EngineResult fps_ui_hud_widgets_build_crosshair(const FpsUiHudWidgetsContext *ct
         { cx - hth, cy - gap - hl, th, hl }, { cx - hth, cy + gap, th, hl },
         { cx - gap - hl, cy - hth, hl, th }, { cx + gap, cy - hth, hl, th }
     };
-    EngineResult res = add_panels_4(r, ch_rects, FPS_UI_COLOR_CROSSHAIR);
+    float cha = fps_scope_overlay_crosshair_alpha(s->weapons.active_slot, s->weapons.aim.blend);
+    Vec4 ch_col = FPS_UI_COLOR_CROSSHAIR;
+    ch_col.w *= cha;
+    EngineResult res = (ch_col.w > FPS_UI_WIDGETS_F32_ZERO) ? add_panels_4(r, ch_rects, ch_col) : ENGINE_RESULT_OK;
+    if (engine_result_is_error(res)) return res;
+    res = fps_scope_overlay_build_widgets(r, s);
     if (engine_result_is_error(res)) return res;
     bool hm_active = false;
     Vec4 hm_col = FPS_UI_COLOR_HIT_MARKER;
@@ -83,12 +89,9 @@ EngineResult fps_ui_hud_widgets_build_player(const FpsUiHudWidgetsContext *ctx)
 
 static const char *resolve_wname(const FpsHudTexts *texts, uint32_t slot)
 {
-    static const FpsHudTextId wids[] = { FPS_HUD_AK47, FPS_HUD_P90, FPS_HUD_GLOCK, FPS_HUD_KNIFE, FPS_HUD_SHOTGUN };
-    if (slot < (sizeof(wids) / sizeof(wids[INDEX_FIRST]))) {
-        const char *t = fps_hud_text(texts, wids[slot]);
-        if (t != NULL) return t;
-    }
-    return FPS_UI_WEAPON_NAME_UNKNOWN;
+    static const FpsHudTextId wids[] = { FPS_HUD_AK47, FPS_HUD_P90, FPS_HUD_GLOCK, FPS_HUD_KNIFE, FPS_HUD_SHOTGUN, FPS_HUD_SNIPER };
+    const char *t = slot < (sizeof(wids) / sizeof(wids[INDEX_FIRST])) ? fps_hud_text(texts, wids[slot]) : NULL;
+    return t != NULL ? t : FPS_UI_WEAPON_NAME_UNKNOWN;
 }
 
 static float compute_reload_progress(const FpsWeaponSlot *cur, uint32_t active_slot)
@@ -227,8 +230,7 @@ EngineResult fps_ui_hud_widgets_build_header(const FpsUiHudWidgetsContext *ctx)
     float sc = r->layout.scale > FPS_UI_WIDGETS_F32_ZERO ? r->layout.scale : FPS_UI_WIDGETS_F32_ONE;
     float gap = (r->theme.gap_spacing > FPS_UI_WIDGETS_F32_ZERO ? r->theme.gap_spacing : FPS_UI_RELOAD_BAR_PAD) * sc;
     float col_w = (hdr->width - gap) * FPS_UI_WIDGETS_F32_HALF;
-    UiRect krect = { hdr->x, hdr->y, col_w, hdr->height };
-    UiRect srect = { hdr->x + col_w + gap, hdr->y, col_w, hdr->height };
+    UiRect krect = { hdr->x, hdr->y, col_w, hdr->height }, srect = { hdr->x + col_w + gap, hdr->y, col_w, hdr->height };
     EngineResult res = fps_ui_renderer_add_text_box(r, krect, string_view_from_cstr(kbuf), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, true, NULL);
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_text_box(r, srect, string_view_from_cstr(sbuf), r->font_regular, r->font_texture_regular, FPS_MENU_COLOR_TITLE, UI_TEXT_ALIGN_LEFT, true, NULL);
     return res;

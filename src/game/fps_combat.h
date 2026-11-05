@@ -19,6 +19,7 @@ typedef struct FpsDamageRequest {
     uint32_t session_generation;
     uint32_t damage;
     bool is_backstab;
+    bool is_headshot;
     Vec3 hit_position;
     Vec3 hit_normal;
 } FpsDamageRequest;

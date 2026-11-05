@@ -32,9 +32,9 @@ def verify(root):
             if not math.isclose(expected_min, actual_min, abs_tol=1e-6) or not math.isclose(expected_max, actual_max, abs_tol=1e-6):
                 raise ValueError("Magazine does not share its weapon frame: " + asset["output"])
         checked += 1
-    if checked != 3:
+    if checked != 4:
         raise ValueError("Missing detachable magazine frame checks")
-    print("FPS_WEAPON_FRAMES_PASSED: three magazines share body origin and scale")
+    print("FPS_WEAPON_FRAMES_PASSED: four magazines share body origin and scale")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,8 @@
 #include "config/config_parser.h"
 #include "config/config_schema.h"
 #include "core/core_defs.h"
+#include "game/fps_aim.h"
+#include "game/fps_aim_optics.h"
 #include "game/fps_audio_playback.h"
 #include "game/fps_game_events.h"
 #include "game/fps_game_module_types.h"
@@ -173,10 +175,14 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
     input->weapon_trick = pressed(module, FPS_INPUT_WEAPON_TRICK);
     input->throw_weapon = pressed(module, FPS_INPUT_THROW_WEAPON);
     input->throw_rock = pressed(module, FPS_INPUT_THROW_ROCK);
+    input->aim_held = down(module, FPS_INPUT_AIM);
+    input->aim_pressed_edge = pressed(module, FPS_INPUT_AIM);
+    input->zoom_cycle_edge = pressed(module, FPS_INPUT_ZOOM_CYCLE);
+    input->hold_breath = down(module, FPS_INPUT_HOLD_BREATH);
     for (uint32_t index = U32_ZERO; index < FPS_WEAPON_COUNT; index += U32_ONE) {
         if (pressed(module, (FpsInputAction)((uint32_t)FPS_INPUT_SLOT1 + index))) { input->switch_slot = index; }
     }
-    input->fire = input->switch_slot == FPS_WEAPON_GLOCK ? pressed(module, FPS_INPUT_FIRE) : down(module, FPS_INPUT_FIRE);
+    input->fire = (input->switch_slot == FPS_WEAPON_GLOCK || input->switch_slot == FPS_WEAPON_SNIPER) ? pressed(module, FPS_INPUT_FIRE) : down(module, FPS_INPUT_FIRE);
     bool crouch = pressed(module, FPS_INPUT_CROUCH);
     bool prone = pressed(module, FPS_INPUT_PRONE);
     if (crouch || prone) {
@@ -185,10 +191,22 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
         input->stance = module->game->player.stance == requested ? FPS_STANCE_STAND : requested;
     }
     const InputDeviceState *device = input_manager_device_state(module->input_mgr);
-    float turn = module->input_settings.turn_speed_degrees * delta_time;
-    input->look_yaw_degrees = device->mouse_dx * module->input_settings.mouse_sensitivity +
+    input->zoom_step = FPS_INPUT_ZOOM_STEP_NONE;
+    if (device != NULL && fabsf(device->mouse_wheel_y) > FPS_INPUT_WHEEL_DEADZONE) {
+        input->zoom_step = device->mouse_wheel_y > FLOAT_ZERO ? FPS_INPUT_ZOOM_STEP_IN : FPS_INPUT_ZOOM_STEP_OUT;
+    }
+    float look_scale = FPS_F32_ONE;
+    if (module->game != NULL && module->game->weapons.aim.blend > FLOAT_ZERO) {
+        FpsAimWeaponScope scope = (FpsAimWeaponScope)CORE_ZERO_INIT;
+        engine_result_ignore(fps_aim_get_default_weapon_scope(module->game->weapons.active_slot, &scope));
+        float mag = fps_aim_optics_magnification(&module->game->weapons.aim, &scope);
+        look_scale = fps_aim_optics_look_scale(mag, scope.scope_sensitivity);
+    }
+    float mouse_sens = module->input_settings.mouse_sensitivity * look_scale;
+    float turn = module->input_settings.turn_speed_degrees * delta_time * look_scale;
+    input->look_yaw_degrees = device->mouse_dx * mouse_sens +
         (down(module, FPS_INPUT_LOOK_RIGHT) ? turn : FPS_F32_ZERO) - (down(module, FPS_INPUT_LOOK_LEFT) ? turn : FPS_F32_ZERO);
-    input->look_pitch_degrees = device->mouse_dy * module->input_settings.mouse_sensitivity +
+    input->look_pitch_degrees = device->mouse_dy * mouse_sens +
         (down(module, FPS_INPUT_LOOK_DOWN) ? turn : FPS_F32_ZERO) - (down(module, FPS_INPUT_LOOK_UP) ? turn : FPS_F32_ZERO);
 }
 

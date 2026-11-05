@@ -2,17 +2,20 @@
 #include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/fps_aim.h"
+#include "game/fps_aim_rules.h"
+#include "game/fps_combat.h"
+#include "game/fps_feedback_events_defs.h"
 #include "game/fps_game_defs.h"
 #include "game/fps_game_items.h"
-#include "game/fps_feedback_events_defs.h"
-#include "game/fps_combat.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
 #include "game/fps_hospital_props.h"
 #include "game/fps_magazine_props_defs.h"
 #include "game/fps_monster_defs.h"
-#include "game/fps_monster_world.h"
 #include "game/fps_monster_simulation.h"
+#include "game/fps_monster_world.h"
+#include "game/fps_scope_sway.h"
 #include "game/fps_shot.h"
 #include "game/fps_weapon_pose.h"
 #include "math/quat.h"
@@ -24,7 +27,9 @@ static Quat game_camera_orientation(const FpsGame *game)
     if (game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING) {
         return game->interaction.gurney.camera_orientation;
     }
-    return quat_from_euler(math_deg_to_rad_f32(game->player.pitch_degrees), math_deg_to_rad_f32(game->player.yaw_degrees), FPS_F32_ZERO);
+    float pitch = game->player.pitch_degrees + game->weapons.sway.last_sway_degrees.y;
+    float yaw = game->player.yaw_degrees + game->weapons.sway.last_sway_degrees.x;
+    return quat_from_euler(math_deg_to_rad_f32(pitch), math_deg_to_rad_f32(yaw), FPS_F32_ZERO);
 }
 
 static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
@@ -68,9 +73,10 @@ static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float 
     if (game->interaction.is_lying_on_gurney) { return status; }
     uint32_t event = FPS_AUDIO_EVENT_NONE;
     Vec3 previous = game->player.position;
+    bool can_sprint = input->sprint && (game->weapons.aim.blend < FPS_AIM_AIMED_THRESHOLD);
     if (status == ENGINE_RESULT_OK) {
         status = fps_player_update_movement(&game->player, input->move_forward, input->move_strafe,
-            input->sprint, input->jump, delta_time, &event);
+            can_sprint, input->jump, delta_time, &event);
     }
     if (status != ENGINE_RESULT_OK) { return status; }
     status = fps_hospital_resolve_movement(&game->hospital, previous, game->player.position, FPS_F32_HALF, &game->player.position);
@@ -126,6 +132,70 @@ static EngineResult step_melee(FpsGame *game, float delta_time, FpsFeedbackWrite
     return ENGINE_RESULT_OK;
 }
 
+static void step_aim_and_sway(FpsGame *game, const FpsGameInput *input, float delta_time, bool hand_busy, FpsFeedbackWriter *feedback)
+{
+    FpsAimWeaponScope scope = (FpsAimWeaponScope)CORE_ZERO_INIT;
+    engine_result_ignore(fps_aim_get_default_weapon_scope(game->weapons.active_slot, &scope));
+    bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
+    FpsAimRuleContext actx = {
+        .is_dead = (game->player.health == U32_ZERO),
+        .is_paused = game->is_paused,
+        .is_game_over = game->is_game_over,
+        .is_victory = game->is_victory,
+        .gurney_phase = game->interaction.gurney.phase,
+        .hand_interaction_phase = game->interaction.active_hand_action,
+        .weapon_trick_active = trick_playing,
+        .reload_active = game->weapons.slots[game->weapons.active_slot].is_reloading,
+        .slot_switch_active = false,
+        .melee_active = (game->weapons.melee.phase != FPS_MELEE_PHASE_IDLE),
+        .is_airborne = !game->player.is_grounded
+    };
+    FpsAimRuleAction rule_act = fps_aim_rules_evaluate(&actx, &scope);
+    bool force_exit = (rule_act == FPS_AIM_RULE_FORCE_EXIT) || hand_busy;
+    bool deny_enter = (rule_act != FPS_AIM_RULE_ALLOW) || hand_busy;
+    FpsAimInput aim_in = {
+        .aim_held = input->aim_held,
+        .aim_pressed = input->aim_pressed_edge,
+        .zoom_step = input->zoom_step,
+        .zoom_cycle = input->zoom_cycle_edge,
+        .hold_breath = input->hold_breath
+    };
+    FpsAimSettings aim_settings = {
+        .mode = FPS_AIM_MODE_HOLD,
+        .wheel_deadzone = FPS_AIM_DEFAULT_WHEEL_DEADZONE,
+        .stage_blend_seconds = FPS_AIM_DEFAULT_STAGE_BLEND_SECONDS,
+        .look_sensitivity_scale = FPS_AIM_DEFAULT_SENSITIVITY_SCALE
+    };
+    FpsAimPhase prev_phase = game->weapons.aim.phase;
+    engine_result_ignore(fps_aim_update(&game->weapons.aim, &aim_in, &scope, &aim_settings, game->weapons.active_slot, force_exit, deny_enter, delta_time));
+    if (prev_phase != game->weapons.aim.phase) {
+        if (game->weapons.aim.phase == FPS_AIM_PHASE_ENTERING && scope.overlay) {
+            engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_SCOPE_IN, game->player.position));
+        } else if (game->weapons.aim.phase == FPS_AIM_PHASE_EXITING && scope.overlay) {
+            engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_SCOPE_OUT, game->player.position));
+        }
+    }
+    FpsScopeSwayInput sway_in = {
+        .aim_active = (game->weapons.aim.blend > FLOAT_ZERO),
+        .breath_enabled = (game->weapons.active_slot == FPS_WEAPON_SNIPER),
+        .hold_breath_down = input->hold_breath,
+        .stance = game->player.stance,
+        .is_moving = game->player.is_moving,
+        .blend = game->weapons.aim.blend,
+        .base_sway_degrees = (game->weapons.active_slot == FPS_WEAPON_SNIPER) ? FPS_SWAY_SNIPER_BASE_DEG : FLOAT_ZERO,
+        .elapsed_seconds = game->elapsed_seconds,
+        .delta_time = delta_time
+    };
+    FpsScopeSwayOutput sway_out = (FpsScopeSwayOutput)CORE_ZERO_INIT;
+    engine_result_ignore(fps_scope_sway_update(&game->weapons.sway, &sway_in, &sway_out));
+    if (sway_out.event_breath_in) {
+        engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_BREATH_IN, game->player.position));
+    }
+    if (sway_out.event_breath_out) {
+        engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_BREATH_OUT, game->player.position));
+    }
+}
+
 static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
 {
     uint32_t event = FPS_AUDIO_EVENT_NONE;
@@ -133,6 +203,7 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
     bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
     bool hand_busy = (game->interaction.active_hand_action == FPS_HAND_ACTION_INTERACT ||
         game->interaction.is_lying_on_gurney || input->throw_grenade || input->throw_flash || input->weapon_trick || trick_playing);
+    step_aim_and_sway(game, input, delta_time, hand_busy, feedback);
     if (!hand_busy && input->switch_slot < FPS_WEAPON_COUNT && input->switch_slot != game->weapons.active_slot) {
         status = fps_weapon_switch_slot(&game->weapons, input->switch_slot, &event);
         if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }

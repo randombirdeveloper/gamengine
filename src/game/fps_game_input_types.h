@@ -21,6 +21,11 @@ typedef struct FpsGameInput {
     bool throw_rock;
     bool change_stance;
     uint32_t stance;
+    bool aim_held;
+    bool aim_pressed_edge;
+    int32_t zoom_step;
+    bool zoom_cycle_edge;
+    bool hold_breath;
 } FpsGameInput;
 
 #endif

@@ -45,6 +45,7 @@ typedef struct FpsFeedbackEvent {
     uint32_t damage;
     uint32_t health;
     bool killed;
+    bool is_headshot;
 } FpsFeedbackEvent;
 
 typedef struct FpsFeedbackConfig {

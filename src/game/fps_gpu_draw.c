@@ -1,4 +1,7 @@
 #include "game/fps_gpu_draw.h"
+#include "game/fps_aim.h"
+#include "game/fps_aim_optics.h"
+#include "game/fps_scope_overlay_defs.h"
 #include "game/fps_character_animation.h"
 #include "game/fps_weapon_pose.h"
 #include "game/fps_monster_defs.h"
@@ -39,6 +42,15 @@ EngineResult fps_gpu_draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint
         status = rhi_cmd_draw_indexed(&view->commands, mesh->index_count, U32_ONE, U32_ZERO, I32_ZERO, U32_ZERO);
     }
     return status;
+}
+
+static uint32_t weapon_mag_slot(uint32_t weapon_type)
+{
+    if (weapon_type == FPS_WEAPON_AK47) { return FPS_GPU_MAG_AK47_SLOT; }
+    if (weapon_type == FPS_WEAPON_P90) { return FPS_GPU_MAG_P90_SLOT; }
+    if (weapon_type == FPS_WEAPON_GLOCK) { return FPS_GPU_MAG_GLOCK_SLOT; }
+    if (weapon_type == FPS_WEAPON_SNIPER) { return FPS_GPU_MAG_SNIPER_SLOT; }
+    return FPS_GPU_CUBE_SLOT;
 }
 
 static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
@@ -102,7 +114,14 @@ Mat4 fps_gpu_camera_matrix_snapshot(
         float pr = math_deg_to_rad_f32(game->player.pitch_degrees);
         ori = quat_from_euler(pr, yr, FPS_F32_ZERO);
     }
-    return fps_gpu_camera_matrix_from_pose(eye, ori, aspect, settings, recoil_pitch, recoil_yaw);
+    FpsRenderSettings eff = *settings;
+    if (game->weapons.aim.blend > FLOAT_ZERO) {
+        FpsAimWeaponScope scope = (FpsAimWeaponScope)CORE_ZERO_INIT;
+        engine_result_ignore(fps_aim_get_default_weapon_scope(game->weapons.active_slot, &scope));
+        float mag = fps_aim_optics_magnification(&game->weapons.aim, &scope);
+        eff.fov_degrees = fps_aim_optics_effective_fov(settings->fov_degrees, mag);
+    }
+    return fps_gpu_camera_matrix_from_pose(eye, ori, aspect, &eff, recoil_pitch, recoil_yaw);
 }
 
 Mat4 fps_gpu_camera_matrix_recoil(
@@ -213,16 +232,8 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
     for (uint32_t i = U32_ZERO; i < FPS_MAGAZINE_POOL_CAPACITY; i += U32_ONE) {
         const FpsDroppedMagazine *mag = &view->magazine_pool.magazines[i];
         if (!mag->is_active) { continue; }
-        uint32_t mesh_slot = FPS_GPU_CUBE_SLOT;
-        if (mag->weapon_type == FPS_WEAPON_AK47) {
-            mesh_slot = FPS_GPU_MAG_AK47_SLOT;
-        } else if (mag->weapon_type == FPS_WEAPON_P90) {
-            mesh_slot = FPS_GPU_MAG_P90_SLOT;
-        } else if (mag->weapon_type == FPS_WEAPON_GLOCK) {
-            mesh_slot = FPS_GPU_MAG_GLOCK_SLOT;
-        }
-        Mat4 mag_model = mat4_from_trs(mag->position, mag->rotation,
-            vec3_create(FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE));
+        uint32_t mesh_slot = weapon_mag_slot(mag->weapon_type);
+        Mat4 mag_model = mat4_from_trs(mag->position, mag->rotation, vec3_create(FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE));
         EngineResult mag_status = draw_mesh(view, mesh_slot, mag_model, FPS_MAGAZINE_PROP_COLOR);
         if (mag_status != ENGINE_RESULT_OK) { return mag_status; }
     }
@@ -234,17 +245,22 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (game->weapons.active_slot == FPS_WEAPON_SNIPER && game->weapons.aim.blend >= FPS_SCOPE_VIEWMODEL_HIDE_BLEND) {
+        return ENGINE_RESULT_OK;
+    }
     EngineResult animation_status = fps_character_animation_arms(view, game);
     if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
     FpsWeaponPoseRequest request = {&game->player, &game->weapons, game->elapsed_seconds, game->viewmodel_lower_weight, game->camera_orientation};
     FpsWeaponPose pose = {0};
     EngineResult status = fps_weapon_pose_resolve(&request, &pose);
     if (status == ENGINE_RESULT_OK) {
+        uint32_t arms_w = (game->weapons.active_slot == FPS_WEAPON_SNIPER) ? FPS_WEAPON_AK47 : game->weapons.active_slot;
+        uint32_t arms_slot = FPS_GPU_ARMS_SLOT + arms_w;
         if (view->has_arms_skinned) {
-            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ARMS, FPS_GPU_ARMS_SLOT + game->weapons.active_slot,
+            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ARMS, arms_slot,
                 pose.arms, FPS_GPU_ARMS_COLOR, view->arms_palette, view->arms_joint_count);
         } else {
-            status = draw_mesh(view, FPS_GPU_ARMS_SLOT + game->weapons.active_slot, pose.arms, FPS_GPU_ARMS_COLOR);
+            status = draw_mesh(view, arms_slot, pose.arms, FPS_GPU_ARMS_COLOR);
         }
     }
     if (status == ENGINE_RESULT_OK) {
@@ -253,14 +269,7 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     if (status == ENGINE_RESULT_OK && game->weapons.active_slot != FPS_WEAPON_KNIFE &&
         game->weapons.active_slot != FPS_WEAPON_SHOTGUN) {
         const FpsWeaponSlot *active_slot = &game->weapons.slots[game->weapons.active_slot];
-        uint32_t mag_slot = FPS_GPU_CUBE_SLOT;
-        if (game->weapons.active_slot == FPS_WEAPON_AK47) {
-            mag_slot = FPS_GPU_MAG_AK47_SLOT;
-        } else if (game->weapons.active_slot == FPS_WEAPON_P90) {
-            mag_slot = FPS_GPU_MAG_P90_SLOT;
-        } else if (game->weapons.active_slot == FPS_WEAPON_GLOCK) {
-            mag_slot = FPS_GPU_MAG_GLOCK_SLOT;
-        }
+        uint32_t mag_slot = weapon_mag_slot(game->weapons.active_slot);
         if (active_slot->reload.has_magazine) {
             status = draw_mesh(view, mag_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47);
         }

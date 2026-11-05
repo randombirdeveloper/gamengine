@@ -1,0 +1,10 @@
+#ifndef GAME_FPS_HIT_ZONE_DEFS_H
+#define GAME_FPS_HIT_ZONE_DEFS_H
+
+#define FPS_HIT_ZONE_BODY 0U
+#define FPS_HIT_ZONE_HEAD 1U
+#define FPS_HIT_ZONE_DEFAULT_HEAD_FRACTION ((float)0.20f)
+#define FPS_HIT_ZONE_HEADSHOT_SCALE_DEFAULT ((float)2.0f)
+#define FPS_HIT_ZONE_BODY_SCALE ((float)1.0f)
+
+#endif

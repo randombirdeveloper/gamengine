@@ -12,7 +12,8 @@
     {"fps.p90.stats", "fps.p90.timing", "fps.p90.recoil", "fps.p90.spread", "fps.p90.muzzle", "fps.p90.grip", "fps.p90.magwell"}, \
     {"fps.glock.stats", "fps.glock.timing", "fps.glock.recoil", "fps.glock.spread", "fps.glock.muzzle", "fps.glock.grip", "fps.glock.magwell"}, \
     {"fps.knife.stats", "fps.knife.timing", "fps.knife.recoil", "fps.knife.spread", "fps.knife.muzzle", "fps.knife.grip", "fps.knife.magwell"}, \
-    {"fps.shotgun.stats", "fps.shotgun.timing", "fps.shotgun.recoil", "fps.shotgun.spread", "fps.shotgun.muzzle", "fps.shotgun.grip", "fps.shotgun.magwell"} \
+    {"fps.shotgun.stats", "fps.shotgun.timing", "fps.shotgun.recoil", "fps.shotgun.spread", "fps.shotgun.muzzle", "fps.shotgun.grip", "fps.shotgun.magwell"}, \
+    {"fps.sniper.stats", "fps.sniper.timing", "fps.sniper.recoil", "fps.sniper.spread", "fps.sniper.muzzle", "fps.sniper.grip", "fps.sniper.magwell"} \
 }
 
 #endif

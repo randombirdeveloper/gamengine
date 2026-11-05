@@ -21,6 +21,7 @@ typedef struct FpsPelletHit {
     int32_t monster_index;
     bool is_monster;
     bool is_backstab;
+    bool is_headshot;
     uint32_t damage;
 } FpsPelletHit;
 
@@ -30,6 +31,7 @@ typedef struct FpsDamageAccum {
     uint32_t session_generation;
     uint32_t total_damage;
     bool is_backstab;
+    bool is_headshot;
     uint32_t hit_count;
 } FpsDamageAccum;
 
@@ -39,6 +41,7 @@ typedef struct FpsDamageAccumParam {
     uint32_t session_generation;
     uint32_t damage;
     bool is_backstab;
+    bool is_headshot;
 } FpsDamageAccumParam;
 
 typedef struct FpsAimResult {

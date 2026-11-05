@@ -16,12 +16,21 @@ static void test_fps_audio_assets_case(TestCaseContext *ctx)
 
     TEST_CHECK_OK(ctx, fps_audio_get_event_asset_path(FPS_AUDIO_EVENT_STEP_SNEAK, &path));
     TEST_CHECK_NOT_NULL(ctx, path);
+
+    TEST_CHECK_OK(ctx, fps_audio_get_event_asset_path(FPS_AUDIO_EVENT_SNIPER_SHOT, &path));
+    TEST_CHECK_NOT_NULL(ctx, path);
+
+    TEST_CHECK_OK(ctx, fps_audio_get_event_asset_path(FPS_AUDIO_EVENT_SCOPE_IN, &path));
+    TEST_CHECK_NOT_NULL(ctx, path);
 }
 
 static void test_fps_audio_volumes_case(TestCaseContext *ctx)
 {
     float vol = 0.0f;
     TEST_CHECK_OK(ctx, fps_audio_get_event_volume(FPS_AUDIO_EVENT_RIFLE_SHOT, &vol));
+    TEST_CHECK_FLOAT_NEAR(ctx, vol, 1.0f, MATH_EPSILON_F32);
+
+    TEST_CHECK_OK(ctx, fps_audio_get_event_volume(FPS_AUDIO_EVENT_SNIPER_SHOT, &vol));
     TEST_CHECK_FLOAT_NEAR(ctx, vol, 1.0f, MATH_EPSILON_F32);
 
     TEST_CHECK_OK(ctx, fps_audio_get_event_volume(FPS_AUDIO_EVENT_STEP_SNEAK, &vol));

@@ -66,7 +66,8 @@
 #define FPS_WEAPON_GLOCK ((uint32_t)2U)
 #define FPS_WEAPON_KNIFE ((uint32_t)3U)
 #define FPS_WEAPON_SHOTGUN ((uint32_t)4U)
-#define FPS_WEAPON_COUNT ((uint32_t)5U)
+#define FPS_WEAPON_SNIPER ((uint32_t)5U)
+#define FPS_WEAPON_COUNT ((uint32_t)6U)
 
 #define FPS_AK47_DAMAGE ((uint32_t)38U)
 #define FPS_AK47_FIRE_RATE ((float)0.105f)
@@ -98,6 +99,12 @@
 #define FPS_SHOTGUN_MAG_CAP ((uint32_t)8U)
 #define FPS_SHOTGUN_RELOAD_TIME ((float)2.4f)
 #define FPS_SHOTGUN_RECOIL ((float)1.35f)
+
+#define FPS_SNIPER_DAMAGE ((uint32_t)220U)
+#define FPS_SNIPER_FIRE_RATE ((float)1.35f)
+#define FPS_SNIPER_MAG_CAP ((uint32_t)5U)
+#define FPS_SNIPER_RELOAD_TIME ((float)2.9f)
+#define FPS_SNIPER_RECOIL ((float)4.5f)
 
 #define FPS_EQUIP_HELMET ((uint32_t)0U)
 #define FPS_EQUIP_JACKET ((uint32_t)1U)
@@ -149,7 +156,13 @@
 #define FPS_AUDIO_EVENT_EQUIP ((uint32_t)14U)
 #define FPS_AUDIO_EVENT_EXPLOSION ((uint32_t)15U)
 #define FPS_AUDIO_EVENT_FLASHBANG ((uint32_t)16U)
-#define FPS_AUDIO_EVENT_COUNT ((uint32_t)17U)
+#define FPS_AUDIO_EVENT_SNIPER_SHOT ((uint32_t)17U)
+#define FPS_AUDIO_EVENT_BOLT ((uint32_t)18U)
+#define FPS_AUDIO_EVENT_SCOPE_IN ((uint32_t)19U)
+#define FPS_AUDIO_EVENT_SCOPE_OUT ((uint32_t)20U)
+#define FPS_AUDIO_EVENT_BREATH_IN ((uint32_t)21U)
+#define FPS_AUDIO_EVENT_BREATH_OUT ((uint32_t)22U)
+#define FPS_AUDIO_EVENT_COUNT ((uint32_t)23U)
 
 #define FPS_PLAYER_INITIAL_HEALTH ((uint32_t)100U)
 #define FPS_PLAYER_MAX_HEALTH ((uint32_t)100U)

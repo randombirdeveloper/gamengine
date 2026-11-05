@@ -55,6 +55,33 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_game_items_defs.h
     tests/game/test_fps_game_items.h
     tests/game/test_fps_game_items.c
+    tests/game/test_fps_aim_defs.h
+    tests/game/test_fps_aim.h
+    tests/game/test_fps_aim.c
+    tests/game/test_fps_aim_rules_defs.h
+    tests/game/test_fps_aim_rules.h
+    tests/game/test_fps_aim_rules.c
+    tests/game/test_fps_aim_tuning_defs.h
+    tests/game/test_fps_aim_tuning.h
+    tests/game/test_fps_aim_tuning.c
+    tests/game/test_fps_aim_optics_defs.h
+    tests/game/test_fps_aim_optics.h
+    tests/game/test_fps_aim_optics.c
+    tests/game/test_fps_aim_modifiers_defs.h
+    tests/game/test_fps_aim_modifiers.h
+    tests/game/test_fps_aim_modifiers.c
+    tests/game/test_fps_hit_zone_defs.h
+    tests/game/test_fps_hit_zone.h
+    tests/game/test_fps_hit_zone.c
+    tests/game/test_fps_viewmodel_ads_defs.h
+    tests/game/test_fps_viewmodel_ads.h
+    tests/game/test_fps_viewmodel_ads.c
+    tests/game/test_fps_scope_overlay_defs.h
+    tests/game/test_fps_scope_overlay.h
+    tests/game/test_fps_scope_overlay.c
+    tests/game/test_fps_scope_sway_defs.h
+    tests/game/test_fps_scope_sway.h
+    tests/game/test_fps_scope_sway.c
     tests/test_suites_fps_combat.h
     tests/test_suites_fps_combat.c
 )

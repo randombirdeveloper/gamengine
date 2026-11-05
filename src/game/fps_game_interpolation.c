@@ -21,6 +21,7 @@ EngineResult fps_game_interpolate_state(const FpsRenderSnapshot *previous, const
     out_render->player.yaw_degrees = interpolate_yaw(previous->player.yaw_degrees, current->player.yaw_degrees, alpha);
     out_render->player.pitch_degrees = math_lerp_f32(previous->player.pitch_degrees, current->player.pitch_degrees, alpha);
     out_render->player.current_eye_height = math_lerp_f32(previous->player.current_eye_height, current->player.current_eye_height, alpha);
+    out_render->weapons.aim.blend = math_lerp_f32(previous->weapons.aim.blend, current->weapons.aim.blend, alpha);
     out_render->elapsed_seconds = math_lerp_f32(previous->elapsed_seconds, current->elapsed_seconds, alpha);
     for (uint32_t d = FPS_U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += FPS_U32_ONE) {
         if (previous->hospital.doors[d].generation == current->hospital.doors[d].generation &&

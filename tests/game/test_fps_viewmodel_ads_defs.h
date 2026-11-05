@@ -1,0 +1,17 @@
+#ifndef TESTS_GAME_TEST_FPS_VIEWMODEL_ADS_DEFS_H
+#define TESTS_GAME_TEST_FPS_VIEWMODEL_ADS_DEFS_H
+
+#define TEST_FPS_VIEWMODEL_ADS_SUITE "game.fps_viewmodel_ads"
+#define TEST_FPS_VIEWMODEL_ADS_CASE_ZERO "zero_blend"
+#define TEST_FPS_VIEWMODEL_ADS_CASE_FULL "full_blend_iron"
+#define TEST_FPS_VIEWMODEL_ADS_CASE_OVERLAY "overlay_lower"
+#define TEST_FPS_VIEWMODEL_ADS_CASE_INVALID "invalid"
+
+#define TEST_ADS_BASE_X (0.08f)
+#define TEST_ADS_BASE_Y (-0.06f)
+#define TEST_ADS_BASE_Z (0.48f)
+#define TEST_ADS_SIGHT_Y (0.16f)
+#define TEST_ADS_SCALE (0.85f)
+#define TEST_ADS_TOLERANCE (0.001f)
+
+#endif
