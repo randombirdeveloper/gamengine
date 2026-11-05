@@ -9,7 +9,7 @@
 #define TEST_GPU_DISPLAY_HEIGHT 1080U
 #define TEST_GPU_HUD_WIDTH 960U
 #define TEST_GPU_HUD_HEIGHT 540U
-#define TEST_GPU_FIXTURE_OOM_LIMIT 2048U
+#define TEST_GPU_FIXTURE_OOM_LIMIT 4096U
 #define TEST_GPU_VIEW_SUITE "fps_gpu_view"
 #define TEST_GPU_VIEW_CASE "render_mesh_hud_and_minimized"
 #define TEST_GPU_VIEW_OOM "initialization_failure_rollback"
@@ -56,7 +56,7 @@
 #define TEST_GPU_MODEL_ARMS_KNIFE "models/fps_arms_knife.mesh3d"
 #define TEST_GPU_MODEL_ARMS_SHOTGUN "models/fps_arms_shotgun.mesh3d"
 #define TEST_GPU_ASSET_SCHEME "assets"
-#define TEST_GPU_LEVEL_BASE "[fps.level]\nroom0 = (0.0, -24.0, 0.0)\nroom1 = (0.0, -8.0, 2.0)\nroom2 = (-20.0, -8.0, 3.0)\nroom3 = (-20.0, 8.0, 3.0)\nroom4 = (0.0, 8.0, 4.0)\nroom5 = (20.0, 8.0, 2.0)\nroom6 = (20.0, 24.0, 3.0)\nroom7 = (0.0, 24.0, 5.0)\ndoor0 = (0.0, -16.0)\ndoor1 = (-10.0, -8.0)\ndoor2 = (-20.0, 0.0)\ndoor3 = (-10.0, 8.0)\ndoor4 = (0.0, 0.0)\ndoor5 = (10.0, 8.0)\ndoor6 = (20.0, 16.0)\ndoor7 = (10.0, 24.0)\n\n[fps.props.gurney]\nplacement = (-3.0, 4.0, 90.0, 1.0)\ndimensions = (1.11048474, 0.87473073, 2.34114358)\n\n[fps.props.vending]\nplacement = (5.0, 6.0, 180.0, 1.0)\ndimensions = (1.09840240, 2.16093459, 1.18581657)\n"
+#define TEST_GPU_LEVEL_BASE "[fps.level]\nroom0 = (0.0, -24.0, 0.0)\nroom1 = (0.0, -8.0, 4.0)\nroom2 = (-20.0, -8.0, 5.0)\nroom3 = (-20.0, 8.0, 6.0)\nroom4 = (0.0, 8.0, 6.0)\nroom5 = (20.0, 8.0, 5.0)\nroom6 = (20.0, 24.0, 6.0)\nroom7 = (0.0, 24.0, 8.0)\ndoor0 = (0.0, -16.0)\ndoor1 = (-10.0, -8.0)\ndoor2 = (-20.0, 0.0)\ndoor3 = (-10.0, 8.0)\ndoor4 = (0.0, 0.0)\ndoor5 = (10.0, 8.0)\ndoor6 = (20.0, 16.0)\ndoor7 = (10.0, 24.0)\n\n[fps.props.gurney]\nplacement = (-3.0, 4.0, 90.0, 1.0)\ndimensions = (1.11048474, 0.87473073, 2.34114358)\n\n[fps.props.vending]\nplacement = (5.0, 6.0, 180.0, 1.0)\ndimensions = (1.09840240, 2.16093459, 1.18581657)\n"
 #define TEST_GPU_NAV_SETTINGS "[fps.navigation]\nwaypoint_reach = 0.35\ntarget_displacement = 1.5\nstuck_timeout = 1.0\nstuck_speed = 0.1\navoidance_force = 1.2\nclearance = 0.6\npath_queries_per_tick = 2\n"
 #define TEST_GPU_TARGET_SETTINGS "[fps.training_target]\nhealth = 500\n"
 #define TEST_GPU_LEVEL_SETTINGS TEST_GPU_LEVEL_BASE TEST_GPU_NAV_SETTINGS TEST_GPU_TARGET_SETTINGS
@@ -73,9 +73,12 @@
 #define TEST_GPU_MODEL_GLOCK_MAG "models/fps_glock_mag.mesh3d"
 #define TEST_GPU_MODEL_GRENADE "models/fps_grenade.mesh3d"
 #define TEST_GPU_MODEL_FLASHBANG "models/fps_flashbang.mesh3d"
+#define TEST_GPU_MODEL_KAYAADAM "models/monster_kayaadam.mesh3d"
+#define TEST_GPU_MODEL_MUTANT "models/character_full.mesh3d"
+#define TEST_GPU_MODEL_BRUTE "models/enemy_bot.mesh3d"
 #define TEST_GPU_COOKED_MESH {77U,69U,83U,72U,51U,68U,48U,49U,1U,0U,0U,0U,3U,0U,0U,0U,3U,0U,0U,0U,1U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,0U,0U,1U,0U,0U,0U,2U,0U,0U,0U,0U,0U,0U,0U,3U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,0U,128U,63U,0U,0U,128U,63U,0U,0U,128U,63U}
 #define TEST_GPU_ALBEDO_TEXTURE {84U,69U,88U,84U,1U,0U,0U,0U,1U,0U,0U,0U,4U,0U,0U,0U,255U,255U,255U,255U}
-#define TEST_GPU_ALBEDO_PATHS {"@assets://models/monster_zombie.tex","@assets://models/fps_ak47.tex","@assets://models/fps_p90.tex","@assets://models/fps_glock.tex","@assets://models/fps_knife.tex","@assets://models/spas12_shotgun.tex","@assets://models/fps_arms_ak47.tex","@assets://models/fps_arms_p90.tex","@assets://models/fps_arms_glock.tex","@assets://models/fps_arms_knife.tex","@assets://models/fps_arms_shotgun.tex","@assets://models/hospital_gurney.tex","@assets://models/hospital_vending.tex","@assets://models/hospital_fridge.tex","@assets://models/hospital_fridge_door.tex","@assets://models/polygon_target.tex","@assets://models/fps_ak47_mag.tex","@assets://models/fps_p90_mag.tex","@assets://models/fps_glock_mag.tex","@assets://models/fps_grenade.tex","@assets://models/fps_flashbang.tex"}
+#define TEST_GPU_ALBEDO_PATHS {"@assets://models/monster_zombie.tex","@assets://models/fps_ak47.tex","@assets://models/fps_p90.tex","@assets://models/fps_glock.tex","@assets://models/fps_knife.tex","@assets://models/spas12_shotgun.tex","@assets://models/fps_arms_ak47.tex","@assets://models/fps_arms_p90.tex","@assets://models/fps_arms_glock.tex","@assets://models/fps_arms_knife.tex","@assets://models/fps_arms_shotgun.tex","@assets://models/hospital_gurney.tex","@assets://models/hospital_vending.tex","@assets://models/hospital_fridge.tex","@assets://models/hospital_fridge_door.tex","@assets://models/polygon_target.tex","@assets://models/fps_ak47_mag.tex","@assets://models/fps_p90_mag.tex","@assets://models/fps_glock_mag.tex","@assets://models/fps_grenade.tex","@assets://models/fps_flashbang.tex","@assets://models/monster_kayaadam.tex","@assets://models/character_full.tex","@assets://models/enemy_bot.tex"}
 #define TEST_GPU_ANIMATION_SETTINGS "[fps.animation]\nblend_seconds = 0.12\ncrawler_pitch_degrees = 60.0\ncrawler_lift = 0.2\n"
 #define FPS_TEST_PALETTE_ELEMENTS 16U
 #endif

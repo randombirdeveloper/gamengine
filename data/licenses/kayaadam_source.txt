@@ -1,0 +1,12 @@
+Asset Package: kayaadam (Stone Golem / ICE.blend / Stone.obj)
+Source Path: Desktop/kayaadam/Stone.obj
+Author / Origin: Free3D / Blender Community (Blender v2.82 ICE.blend export)
+License Status: User-supplied local 3D model asset for non-commercial educational and prototype integration in HospitalFPS.
+Files Included:
+- data/assets/models/monster_kayaadam.obj
+- data/assets/models/monster_kayaadam.mesh3d
+- data/assets/models/monster_kayaadam.tex
+- data/assets/models/character_full.mesh3d
+- data/assets/models/character_full.tex
+- data/assets/models/enemy_bot.mesh3d
+- data/assets/models/enemy_bot.tex

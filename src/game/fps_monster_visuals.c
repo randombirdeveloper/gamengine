@@ -33,6 +33,42 @@ EngineResult fps_monster_visuals_get_profile(
             FPS_MONSTER_CLIP_IDLE,
             FPS_MONSTER_CLIP_WALK
         };
+    } else if (kind == FPS_MONSTER_GOLEM) {
+        *out_profile = (FpsMonsterVisualProfile){
+            FPS_MONSTER_GOLEM_EYE_HEIGHT,
+            FPS_MONSTER_GOLEM_BODY_RADIUS,
+            FPS_MONSTER_GOLEM_BODY_HEIGHT,
+            FPS_MONSTER_GOLEM_SCALE,
+            FPS_MONSTER_GOLEM_HEAD_Y,
+            FPS_MONSTER_SMESH_KEY,
+            FPS_MONSTER_SKEL_KEY,
+            FPS_MONSTER_CLIP_IDLE,
+            FPS_MONSTER_CLIP_WALK
+        };
+    } else if (kind == FPS_MONSTER_MUTANT) {
+        *out_profile = (FpsMonsterVisualProfile){
+            FPS_MONSTER_MUTANT_EYE_HEIGHT,
+            FPS_MONSTER_MUTANT_BODY_RADIUS,
+            FPS_MONSTER_MUTANT_BODY_HEIGHT,
+            FPS_MONSTER_MUTANT_SCALE,
+            FPS_MONSTER_MUTANT_HEAD_Y,
+            FPS_MONSTER_SMESH_KEY,
+            FPS_MONSTER_SKEL_KEY,
+            FPS_MONSTER_CLIP_IDLE,
+            FPS_MONSTER_CLIP_WALK
+        };
+    } else if (kind == FPS_MONSTER_BRUTE) {
+        *out_profile = (FpsMonsterVisualProfile){
+            FPS_MONSTER_BRUTE_EYE_HEIGHT,
+            FPS_MONSTER_BRUTE_BODY_RADIUS,
+            FPS_MONSTER_BRUTE_BODY_HEIGHT,
+            FPS_MONSTER_BRUTE_SCALE,
+            FPS_MONSTER_BRUTE_HEAD_Y,
+            FPS_MONSTER_SMESH_KEY,
+            FPS_MONSTER_SKEL_KEY,
+            FPS_MONSTER_CLIP_IDLE,
+            FPS_MONSTER_CLIP_WALK
+        };
     } else {
         *out_profile = (FpsMonsterVisualProfile){
             FPS_MONSTER_ZOMBIE_EYE_HEIGHT,

@@ -2,23 +2,36 @@
 #include <stddef.h>
 #include "framework/test_assertions.h"
 #include "game/fps_monster.h"
+#include "game/fps_monster_defs.h"
 #include "game/test_fps_monster_defs.h"
 
 static void test_fps_monster_init_case(TestCaseContext *ctx)
 {
     FpsMonster zombie;
     TEST_CHECK_OK(ctx, fps_monster_init(&zombie, FPS_MONSTER_ZOMBIE, vec3_zero(), 0.0f));
-    TEST_CHECK_U32_EQ(ctx, zombie.health, 120U);
+    TEST_CHECK_U32_EQ(ctx, zombie.health, FPS_ZOMBIE_HP);
     TEST_CHECK_U32_EQ(ctx, zombie.ai_state, FPS_AI_STATE_IDLE);
 
     FpsMonster crawler;
     TEST_CHECK_OK(ctx, fps_monster_init(&crawler, FPS_MONSTER_CRAWLER, vec3_zero(), 5.0f));
-    TEST_CHECK_U32_EQ(ctx, crawler.health, 75U);
+    TEST_CHECK_U32_EQ(ctx, crawler.health, FPS_CRAWLER_HP);
     TEST_CHECK_U32_EQ(ctx, crawler.ai_state, FPS_AI_STATE_PATROL);
 
     FpsMonster tank;
     TEST_CHECK_OK(ctx, fps_monster_init(&tank, FPS_MONSTER_TANK, vec3_zero(), 0.0f));
-    TEST_CHECK_U32_EQ(ctx, tank.health, 320U);
+    TEST_CHECK_U32_EQ(ctx, tank.health, FPS_TANK_HP);
+
+    FpsMonster golem;
+    TEST_CHECK_OK(ctx, fps_monster_init(&golem, FPS_MONSTER_GOLEM, vec3_zero(), 0.0f));
+    TEST_CHECK_U32_EQ(ctx, golem.health, FPS_GOLEM_HP);
+
+    FpsMonster mutant;
+    TEST_CHECK_OK(ctx, fps_monster_init(&mutant, FPS_MONSTER_MUTANT, vec3_zero(), 0.0f));
+    TEST_CHECK_U32_EQ(ctx, mutant.health, FPS_MUTANT_HP);
+
+    FpsMonster brute;
+    TEST_CHECK_OK(ctx, fps_monster_init(&brute, FPS_MONSTER_BRUTE, vec3_zero(), 0.0f));
+    TEST_CHECK_U32_EQ(ctx, brute.health, FPS_BRUTE_HP);
 }
 
 static void test_fps_monster_ai_case(TestCaseContext *ctx)

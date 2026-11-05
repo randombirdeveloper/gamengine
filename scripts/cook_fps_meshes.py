@@ -174,7 +174,7 @@ def main():
         directory = root / "data/assets/models"
         reference = directory / asset["normalization_reference"] if "normalization_reference" in asset else None
         reports.append(cook(directory / asset["source"], directory / asset["output"], asset["palette"], asset["normalize"], asset.get("textures", {}), reference))
-    (root / "data/manifests/fps_static_cook_report.json").write_text(json.dumps(reports, indent=2) + "\n")
+    (root / "data/manifests/fps_static_cook_report.json").write_text("[\n  " + ",\n  ".join(json.dumps(r) for r in reports) + "\n]\n")
 
 
 if __name__ == "__main__":

@@ -120,15 +120,17 @@ EngineResult fps_game_spawn_monsters(FpsGame *game)
         uint32_t columns = (uint32_t)ceilf(sqrtf((float)to_spawn));
         uint32_t rows = (to_spawn + columns - FPS_U32_ONE) / columns;
         float spacing_x = math_min_f32(FPS_SPAWN_OFFSET_X, room->extents.x * FPS_F32_TWO / (float)(columns + FPS_U32_ONE));
-        float spacing_z = math_min_f32(FPS_SPAWN_OFFSET_Z * FPS_F32_TWO, room->extents.z * FPS_F32_TWO / (float)(rows + FPS_U32_ONE));
+        float spacing_z = math_min_f32(FPS_SPAWN_OFFSET_Z, room->extents.z * FPS_F32_TWO / (float)(rows + FPS_U32_ONE));
         for (uint32_t m = FPS_U32_ZERO; m < to_spawn; m += FPS_U32_ONE) {
             Vec3 pos = room->center;
             pos.x += ((float)(m % columns) - (float)(columns - FPS_U32_ONE) * FPS_F32_HALF) * spacing_x;
             pos.z += ((float)(m / columns) - (float)(rows - FPS_U32_ONE) * FPS_F32_HALF) * spacing_z;
             EngineResult status = fps_hospital_check_wall_collision(&game->hospital, pos, FPS_F32_HALF, &pos);
             if (status != ENGINE_RESULT_OK) { game->next_monster_generation = previous_generation; return status; }
-            uint32_t kind = (r == FPS_U32_FOUR || r == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE)) ?
-                FPS_MONSTER_TANK : ((m % FPS_U32_TWO == FPS_U32_ONE) ? FPS_MONSTER_CRAWLER : FPS_MONSTER_ZOMBIE);
+            uint32_t kind = (r + m) % FPS_MONSTER_KIND_COUNT;
+            if ((r == FPS_U32_FOUR || r == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE)) && m == FPS_U32_ZERO) {
+                kind = FPS_MONSTER_GOLEM;
+            }
             FpsMonsterSpawnRequest request = {kind, pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT};
             status = fps_monster_spawn(game, &spawned[spawned_count], &request);
             if (status != ENGINE_RESULT_OK) { game->next_monster_generation = previous_generation; return status; }

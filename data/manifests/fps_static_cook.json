@@ -157,10 +157,41 @@
     {
       "source": "polygon_target.obj",
       "output": "polygon_target.mesh3d",
-      "palette": {
-        "default": [245, 158, 11]
-      },
+      "palette": { "default": [245, 158, 11] },
       "normalize": false
+    },
+    {
+      "source": "monster_kayaadam.obj",
+      "output": "monster_kayaadam.mesh3d",
+      "palette": {
+        "default": [124, 112, 102],
+        "STONE": [124, 112, 102],
+        "EYES": [255, 172, 40]
+      },
+      "normalize": true
+    },
+    {
+      "source": "character_full.obj",
+      "output": "character_full.mesh3d",
+      "palette": {
+        "default": [142, 168, 132],
+        "Arms": [142, 168, 132],
+        "Body2": [132, 158, 124],
+        "Head": [148, 174, 136],
+        "Hair3": [42, 36, 32],
+        "Jacket1": [156, 54, 64],
+        "Jeans1": [54, 76, 104],
+        "Backpack2": [88, 98, 62],
+        "Gloves1": [58, 54, 52],
+        "Shoes1": [46, 44, 42]
+      },
+      "normalize": true
+    },
+    {
+      "source": "enemy_bot.obj",
+      "output": "enemy_bot.mesh3d",
+      "palette": { "default": [88, 124, 146] },
+      "normalize": true
     }
   ]
 }

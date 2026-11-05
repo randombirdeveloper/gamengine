@@ -117,9 +117,12 @@
 #define FPS_MONSTER_ZOMBIE ((uint32_t)0U)
 #define FPS_MONSTER_CRAWLER ((uint32_t)1U)
 #define FPS_MONSTER_TANK ((uint32_t)2U)
-#define FPS_MONSTER_KIND_COUNT ((uint32_t)3U)
+#define FPS_MONSTER_GOLEM ((uint32_t)3U)
+#define FPS_MONSTER_MUTANT ((uint32_t)4U)
+#define FPS_MONSTER_BRUTE ((uint32_t)5U)
+#define FPS_MONSTER_KIND_COUNT ((uint32_t)6U)
 
-#define FPS_MONSTER_MAX_COUNT ((uint32_t)32U)
+#define FPS_MONSTER_MAX_COUNT ((uint32_t)48U)
 
 #define FPS_AI_STATE_IDLE ((uint32_t)0U)
 #define FPS_AI_STATE_PATROL ((uint32_t)1U)

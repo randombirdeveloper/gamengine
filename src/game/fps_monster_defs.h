@@ -27,6 +27,24 @@
 #define FPS_TANK_DETECT ((float)16.0f)
 #define FPS_TANK_HEARING ((float)0.9f)
 
+#define FPS_GOLEM_HP ((uint32_t)420U)
+#define FPS_GOLEM_SPEED ((float)2.3f)
+#define FPS_GOLEM_DMG ((uint32_t)46U)
+#define FPS_GOLEM_DETECT ((float)22.0f)
+#define FPS_GOLEM_HEARING ((float)1.1f)
+
+#define FPS_MUTANT_HP ((uint32_t)155U)
+#define FPS_MUTANT_SPEED ((float)4.8f)
+#define FPS_MUTANT_DMG ((uint32_t)28U)
+#define FPS_MUTANT_DETECT ((float)25.0f)
+#define FPS_MUTANT_HEARING ((float)1.4f)
+
+#define FPS_BRUTE_HP ((uint32_t)250U)
+#define FPS_BRUTE_SPEED ((float)2.9f)
+#define FPS_BRUTE_DMG ((uint32_t)34U)
+#define FPS_BRUTE_DETECT ((float)21.0f)
+#define FPS_BRUTE_HEARING ((float)1.2f)
+
 #define FPS_ATTACK_DIST_DEFAULT ((float)2.2f)
 #define FPS_ATTACK_COOLDOWN_DEFAULT ((float)1.35f)
 #define FPS_ALERT_DURATION ((float)2.5f)

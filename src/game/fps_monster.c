@@ -62,6 +62,27 @@ EngineResult fps_monster_init(
         monster->move_speed = FPS_TANK_SPEED;
         monster->detection_radius = FPS_TANK_DETECT;
         monster->hearing_sensitivity = FPS_TANK_HEARING;
+    } else if (kind == FPS_MONSTER_GOLEM) {
+        monster->health = FPS_GOLEM_HP;
+        monster->max_health = FPS_GOLEM_HP;
+        monster->damage = FPS_GOLEM_DMG;
+        monster->move_speed = FPS_GOLEM_SPEED;
+        monster->detection_radius = FPS_GOLEM_DETECT;
+        monster->hearing_sensitivity = FPS_GOLEM_HEARING;
+    } else if (kind == FPS_MONSTER_MUTANT) {
+        monster->health = FPS_MUTANT_HP;
+        monster->max_health = FPS_MUTANT_HP;
+        monster->damage = FPS_MUTANT_DMG;
+        monster->move_speed = FPS_MUTANT_SPEED;
+        monster->detection_radius = FPS_MUTANT_DETECT;
+        monster->hearing_sensitivity = FPS_MUTANT_HEARING;
+    } else if (kind == FPS_MONSTER_BRUTE) {
+        monster->health = FPS_BRUTE_HP;
+        monster->max_health = FPS_BRUTE_HP;
+        monster->damage = FPS_BRUTE_DMG;
+        monster->move_speed = FPS_BRUTE_SPEED;
+        monster->detection_radius = FPS_BRUTE_DETECT;
+        monster->hearing_sensitivity = FPS_BRUTE_HEARING;
     } else {
         monster->health = FPS_ZOMBIE_HP;
         monster->max_health = FPS_ZOMBIE_HP;

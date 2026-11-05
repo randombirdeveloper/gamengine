@@ -183,12 +183,24 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
             math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(scale, scale, scale));
         AABB3 bounds = aabb3_transform(source_bounds, mat4_mul(model, view->monster_postures[index]));
         if (!frustum_contains_aabb(&frustum, bounds)) { continue; }
+        static const uint32_t m_colors[FPS_MONSTER_KIND_COUNT] = {
+            FPS_VIEW_MESH_COLOR_ZOMBIE, FPS_VIEW_MESH_COLOR_CRAWLER, FPS_VIEW_MESH_COLOR_TANK,
+            FPS_VIEW_MESH_COLOR_GOLEM, FPS_VIEW_MESH_COLOR_MUTANT, FPS_VIEW_MESH_COLOR_BRUTE};
+        static const uint32_t m_slots[FPS_MONSTER_KIND_COUNT] = {
+            FPS_GPU_ZOMBIE_SLOT, FPS_GPU_ZOMBIE_SLOT, FPS_GPU_ZOMBIE_SLOT,
+            FPS_GPU_KAYAADAM_SLOT, FPS_GPU_MUTANT_SLOT, FPS_GPU_BRUTE_SLOT};
+        uint32_t m_kind = monster->monster_kind < FPS_MONSTER_KIND_COUNT ? monster->monster_kind : FPS_MONSTER_ZOMBIE;
+        uint32_t m_col = m_colors[m_kind];
+        uint32_t m_slot = m_slots[m_kind];
         EngineResult status = ENGINE_RESULT_OK;
         if (view->has_zombie_skinned) {
-            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ZOMBIE, FPS_GPU_ZOMBIE_SLOT, model,
-                FPS_VIEW_MESH_COLOR_ZOMBIE, view->monster_palettes[index], view->zombie_joint_count);
+            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ZOMBIE, m_slot, model,
+                m_col, view->monster_palettes[index], view->zombie_joint_count);
+            if (status == ENGINE_RESULT_OK && m_slot != FPS_GPU_ZOMBIE_SLOT) {
+                status = draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
+            }
         } else {
-            status = draw_mesh(view, FPS_GPU_ZOMBIE_SLOT, model, FPS_VIEW_MESH_COLOR_ZOMBIE);
+            status = draw_mesh(view, m_slot, model, m_col);
         }
         if (status != ENGINE_RESULT_OK) { return status; }
     }
