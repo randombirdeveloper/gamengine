@@ -5,6 +5,7 @@
 #include "game/fps_combat.h"
 #include "game/fps_game.h"
 #include "game/fps_game_items_defs.h"
+#include "game/fps_hospital_props.h"
 #include "game/fps_monster.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_player_defs.h"
@@ -35,6 +36,8 @@ static EngineResult apply_grenade(
         };
         engine_result_ignore(fps_feedback_emit(feedback, &impact));
     }
+    engine_result_ignore(fps_hospital_damage_props_in_radius(
+        &game->hospital, explosion->position, explosion->radius, explosion->damage, NULL));
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         FpsMonster *monster = &game->monsters[index];
         float distance = vec3_distance(explosion->position, monster->position);
@@ -147,6 +150,10 @@ static EngineResult apply_kinetic_throwable(
             .normal = vec3_create(FPS_F32_ZERO, FPS_GAME_ITEMS_HIT_NORMAL_Y, FPS_F32_ZERO)
         };
         engine_result_ignore(fps_feedback_emit(feedback, &impact));
+    }
+    if (explosion->damage > FPS_U32_ZERO) {
+        engine_result_ignore(fps_hospital_damage_props_in_radius(
+            &game->hospital, explosion->position, FPS_THROWABLE_MONSTER_HIT_RADIUS, explosion->damage, NULL));
     }
     uint32_t hit_monster = game->monster_count;
     float best_dist = FPS_THROWABLE_MONSTER_HIT_RADIUS;

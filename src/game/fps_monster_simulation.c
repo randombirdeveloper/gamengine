@@ -3,6 +3,7 @@
 #include "core/core_defs.h"
 #include "game/fps_monster_world.h"
 #include "game/fps_monster_defs.h"
+#include "game/fps_hospital_props.h"
 #include "game/fps_training_target.h"
 #include "game/fps_interaction_state.h"
 static bool valid_step(const FpsGame *game, float delta_time)
@@ -43,6 +44,11 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     monster->nav_path.query_used = false;
     EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
     if (status != ENGINE_RESULT_OK) { return status; }
+    if (monster->monster_kind >= FPS_MONSTER_TANK &&
+        (monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK)) {
+        engine_result_ignore(fps_hospital_damage_props_in_radius(
+            &game->hospital, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, NULL));
+    }
     if (monster->nav_path.query_used && *step->path_budget > U32_ZERO) { *step->path_budget -= U32_ONE; }
     status = fps_feedback_emit_audio(feedback, event, monster->position);
     if (status != ENGINE_RESULT_OK) { return status; }
@@ -104,4 +110,3 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
     if (active_count == FPS_U32_ZERO && mission_monster_count > FPS_U32_ZERO) { game->is_victory = true; }
     return status;
 }
-

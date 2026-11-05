@@ -142,6 +142,10 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
                 drawn_doors[door] = true;
                 model = mat4_mul(surface->transform, mat4_from_scale(aabb3_extents(surface->local_bounds)));
                 color = game->hospital.doors[door].is_locked ? FPS_GPU_LOCKED_DOOR_COLOR : FPS_GPU_DOOR_COLOR;
+            } else if (surface->kind == FPS_SURFACE_PROP && surface->model_kind == FPS_HOSPITAL_PROP_REED_WALL) {
+                slot = FPS_GPU_CUBE_SLOT;
+                model = mat4_from_trs(aabb3_center(surface->bounds), quat_identity(), aabb3_extents(surface->bounds));
+                color = FPS_GPU_REED_WALL_COLOR;
             } else if (surface->kind == FPS_SURFACE_PROP) {
                 uint32_t prop_slot = FPS_GPU_PROP_START + (surface->model_kind % FPS_HOSPITAL_PROP_MODEL_COUNT);
                 slot = (prop_slot < FPS_GPU_MESH_COUNT) ? prop_slot : FPS_GPU_CUBE_SLOT;

@@ -8,6 +8,7 @@
 #include "game/fps_combat.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
+#include "game/fps_hospital_props.h"
 #include "game/fps_magazine_props_defs.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_monster_world.h"
@@ -94,6 +95,12 @@ static EngineResult step_melee(FpsGame *game, float delta_time, FpsFeedbackWrite
         pose.grip, pose.muzzle, &game->player, game->monsters, game->monster_count,
         kprof->backstab_damage, kprof->damage, &melee_audio, hits, &hit_count);
     if (status != ENGINE_RESULT_OK) { return status; }
+    if (game->weapons.melee.phase == FPS_MELEE_PHASE_ACTIVE &&
+        game->last_applied_attack_id != game->weapons.melee.attack_id) {
+        game->last_applied_attack_id = game->weapons.melee.attack_id;
+        engine_result_ignore(fps_hospital_damage_props_in_radius(
+            &game->hospital, pose.muzzle, FPS_MELEE_REACH_RADIUS, kprof->damage, NULL));
+    }
     if (melee_audio != FPS_AUDIO_EVENT_NONE && feedback != NULL) {
         status = fps_feedback_emit_audio(feedback, melee_audio, pose.muzzle);
         if (status != ENGINE_RESULT_OK) { return status; }

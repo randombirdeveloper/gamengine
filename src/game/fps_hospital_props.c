@@ -107,3 +107,112 @@ EngineResult fps_hospital_prop_fridge_body_geometry(
     *out_world_bounds = aabb3_transform(*out_local_bounds, *out_model);
     return ENGINE_RESULT_OK;
 }
+
+EngineResult fps_hospital_prop_init_reed_wall(
+    FpsHospitalPropInstance *out_instance, uint32_t room_index, Vec3 position, float yaw_degrees)
+{
+    if (out_instance == NULL || room_index >= FPS_HOSPITAL_ROOM_COUNT ||
+        !isfinite(position.x) || !isfinite(position.y) || !isfinite(position.z) || !isfinite(yaw_degrees)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsHospitalPropInstance inst = {0};
+    inst.generation = FPS_U32_ONE;
+    inst.persistent_id = FPS_PERSISTENT_ID_REED_WALL_BASE + room_index;
+    inst.room_index = room_index;
+    inst.model_kind = FPS_HOSPITAL_PROP_REED_WALL;
+    inst.position = position;
+    inst.yaw_degrees = yaw_degrees;
+    inst.rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(yaw_degrees), FPS_F32_ZERO);
+    inst.scale = vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE);
+    inst.dimensions = vec3_create(
+        FPS_REED_WALL_DEFAULT_DIM_X, FPS_REED_WALL_DEFAULT_DIM_Y, FPS_REED_WALL_DEFAULT_DIM_Z);
+    inst.health = FPS_REED_WALL_DEFAULT_HEALTH;
+    inst.max_health = FPS_REED_WALL_DEFAULT_HEALTH;
+    inst.is_breakable = true;
+    *out_instance = inst;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_hospital_spawn_default_reed_walls(FpsHospital *hospital)
+{
+    if (hospital == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    for (uint32_t r = FPS_U32_ZERO; r < FPS_HOSPITAL_ROOM_COUNT; r += FPS_U32_ONE) {
+        bool exists = false;
+        for (uint32_t i = FPS_U32_ZERO; i < hospital->prop_instance_count; i += FPS_U32_ONE) {
+            FpsHospitalPropInstance *inst = &hospital->prop_instances[i];
+            if (inst->room_index == r && inst->model_kind == FPS_HOSPITAL_PROP_REED_WALL) {
+                inst->health = inst->max_health > FPS_U32_ZERO ? inst->max_health : FPS_REED_WALL_DEFAULT_HEALTH;
+                inst->max_health = inst->health;
+                inst->is_breakable = true;
+                inst->is_despawned = false;
+                exists = true;
+                break;
+            }
+        }
+        if (exists) { continue; }
+        if (hospital->prop_instance_count >= FPS_HOSPITAL_PROP_INSTANCE_CAPACITY) {
+            return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+        }
+        Vec3 pos = vec3_create(
+            hospital->rooms[r].center.x + FPS_REED_WALL_OFFSET_X,
+            FPS_F32_ZERO,
+            hospital->rooms[r].center.z + FPS_REED_WALL_OFFSET_Z);
+        EngineResult status = fps_hospital_prop_init_reed_wall(
+            &hospital->prop_instances[hospital->prop_instance_count], r, pos, FPS_REED_WALL_YAW_DEG);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        hospital->prop_instance_count += FPS_U32_ONE;
+    }
+    hospital->has_props = true;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_hospital_damage_prop(
+    FpsHospital *hospital, uint32_t prop_index, uint32_t damage, bool *out_broken)
+{
+    if (out_broken != NULL) { *out_broken = false; }
+    if (hospital == NULL || prop_index >= hospital->prop_instance_count || damage == FPS_U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsHospitalPropInstance *inst = &hospital->prop_instances[prop_index];
+    if (!inst->is_breakable || inst->is_despawned) {
+        return ENGINE_RESULT_OK;
+    }
+    if (damage >= inst->health) {
+        inst->health = FPS_U32_ZERO;
+        inst->is_despawned = true;
+        inst->generation += FPS_U32_ONE;
+        hospital->nav_revision += FPS_U32_ONE;
+        if (out_broken != NULL) { *out_broken = true; }
+    } else {
+        inst->health -= damage;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_hospital_damage_props_in_radius(
+    FpsHospital *hospital, Vec3 center, float radius, uint32_t damage, uint32_t *out_broken_count)
+{
+    if (out_broken_count != NULL) { *out_broken_count = FPS_U32_ZERO; }
+    if (hospital == NULL || !isfinite(center.x) || !isfinite(center.y) || !isfinite(center.z) ||
+        !isfinite(radius) || radius <= FPS_F32_ZERO || damage == FPS_U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    uint32_t broken_total = FPS_U32_ZERO;
+    for (uint32_t i = FPS_U32_ZERO; i < hospital->prop_instance_count; i += FPS_U32_ONE) {
+        const FpsHospitalPropInstance *inst = &hospital->prop_instances[i];
+        if (!inst->is_breakable || inst->is_despawned) { continue; }
+        float dx = center.x - inst->position.x;
+        float dz = center.z - inst->position.z;
+        float reach = radius + math_max_f32(inst->dimensions.x, inst->dimensions.z) * FPS_F32_HALF;
+        if (dx * dx + dz * dz <= reach * reach) {
+            bool broken = false;
+            EngineResult status = fps_hospital_damage_prop(hospital, i, damage, &broken);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            if (broken) { broken_total += FPS_U32_ONE; }
+        }
+    }
+    if (out_broken_count != NULL) { *out_broken_count = broken_total; }
+    return ENGINE_RESULT_OK;
+}

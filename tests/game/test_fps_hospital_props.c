@@ -195,12 +195,61 @@ static void test_multi_fridge_obstruction_and_decal(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_impact_pool_destroy(&decals));
 }
 
+static void test_breakable_reed_wall_blocks_and_breaks(TestCaseContext *context)
+{
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    TEST_CHECK_OK(context, fps_hospital_spawn_default_reed_walls(&hospital));
+    TEST_CHECK_U32_EQ(context, hospital.prop_instance_count, FPS_HOSPITAL_ROOM_COUNT);
+
+    const FpsHospitalPropInstance *wall0 = &hospital.prop_instances[INDEX_FIRST];
+    TEST_CHECK_TRUE(context, wall0->is_breakable);
+    TEST_CHECK_FALSE(context, wall0->is_despawned);
+    TEST_CHECK_U32_EQ(context, wall0->health, FPS_REED_WALL_DEFAULT_HEALTH);
+
+    Ray3 ray = ray3_create(
+        vec3_create(wall0->position.x, TEST_FRIDGE_EYE_HEIGHT, wall0->position.z - TEST_REED_BLAST_RADIUS),
+        vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE));
+    FpsSurfaceHit hit = {0};
+    TEST_CHECK_OK(context, fps_surface_query_ray(&hospital, ray, TEST_FRIDGE_RAY_DIST, &hit));
+    TEST_CHECK_TRUE(context, hit.hit);
+    TEST_CHECK_U32_EQ(context, hit.surface.model_kind, FPS_HOSPITAL_PROP_REED_WALL);
+    TEST_CHECK_U32_EQ(context, (uint32_t)hit.surface.material, (uint32_t)FPS_MATERIAL_WOOD);
+
+    uint32_t nav_before = hospital.nav_revision;
+    bool broken = false;
+    TEST_CHECK_OK(context, fps_hospital_damage_prop(&hospital, FPS_U32_ZERO, TEST_REED_DAMAGE_PARTIAL, &broken));
+    TEST_CHECK_FALSE(context, broken);
+    TEST_CHECK_FALSE(context, wall0->is_despawned);
+
+    TEST_CHECK_OK(context, fps_hospital_damage_prop(&hospital, FPS_U32_ZERO, TEST_REED_DAMAGE_LETHAL, &broken));
+    TEST_CHECK_TRUE(context, broken);
+    TEST_CHECK_TRUE(context, wall0->is_despawned);
+    TEST_CHECK_U32_EQ(context, hospital.nav_revision, nav_before + FPS_U32_ONE);
+
+    FpsSurfaceHit after_hit = {0};
+    TEST_CHECK_OK(context, fps_surface_query_ray(&hospital, ray, TEST_FRIDGE_RAY_DIST, &after_hit));
+    TEST_CHECK_TRUE(context, !after_hit.hit || after_hit.surface.model_kind != FPS_HOSPITAL_PROP_REED_WALL);
+
+    uint32_t broken_count = FPS_U32_ZERO;
+    Vec3 wall1_pos = hospital.prop_instances[FPS_U32_ONE].position;
+    TEST_CHECK_OK(context, fps_hospital_damage_props_in_radius(
+        &hospital, wall1_pos, TEST_REED_BLAST_RADIUS, FPS_REED_WALL_DEFAULT_HEALTH, &broken_count));
+    TEST_CHECK_U32_EQ(context, broken_count, FPS_U32_ONE);
+    TEST_CHECK_TRUE(context, hospital.prop_instances[FPS_U32_ONE].is_despawned);
+
+    TEST_CHECK_OK(context, fps_hospital_spawn_default_reed_walls(&hospital));
+    TEST_CHECK_FALSE(context, hospital.prop_instances[INDEX_FIRST].is_despawned);
+    TEST_CHECK_U32_EQ(context, hospital.prop_instances[INDEX_FIRST].health, FPS_REED_WALL_DEFAULT_HEALTH);
+}
+
 void test_fps_hospital_props_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         {TEST_HOSPITAL_PROPS_CASE, test_props},
         {TEST_HOSPITAL_FRIDGE_OPEN_CASE, test_fridge_hand_open_and_tooltip},
-        {TEST_HOSPITAL_FRIDGE_MULTI_DECAL_CASE, test_multi_fridge_obstruction_and_decal}
+        {TEST_HOSPITAL_FRIDGE_MULTI_DECAL_CASE, test_multi_fridge_obstruction_and_decal},
+        {TEST_HOSPITAL_REED_WALL_CASE, test_breakable_reed_wall_blocks_and_breaks}
     };
     TestSuiteDesc suite = {TEST_HOSPITAL_PROPS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

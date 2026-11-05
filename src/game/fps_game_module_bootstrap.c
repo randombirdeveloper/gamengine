@@ -2,6 +2,7 @@
 #include "game/fps_audio_playback.h"
 #include "game/fps_input.h"
 #include "game/fps_game_module_types.h"
+#include "game/fps_hospital_props.h"
 #include "game/fps_level_settings.h"
 #include "game/fps_animation_presentation.h"
 
@@ -57,6 +58,8 @@ static EngineResult create_world(FpsGameModule *mod)
             r = fps_scene_bindings_apply_to_hospital(mod->ecs, &mod->scene_types, &mod->game->level_hospital);
             if (r != ENGINE_RESULT_OK) { return r; }
         }
+        r = fps_hospital_spawn_default_reed_walls(&mod->game->level_hospital);
+        if (r != ENGINE_RESULT_OK) { return r; }
         r = fps_game_restart(mod->game);
         if (r != ENGINE_RESULT_OK) { return r; }
     }

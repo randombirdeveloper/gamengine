@@ -47,6 +47,9 @@ typedef struct FpsHospitalPropInstance {
     uint32_t obstruction_policy;
     uint32_t generation;
     uint32_t occupant_generation;
+    uint32_t health;
+    uint32_t max_health;
+    bool is_breakable;
     bool is_open;
     bool is_occupied;
     bool is_despawned;

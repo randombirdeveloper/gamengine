@@ -147,7 +147,7 @@ static void append_prop_surface(
     surface->receiver.session = sub;
     surface->transform = model;
     surface->local_bounds = local;
-    surface->material = FPS_MATERIAL_METAL;
+    surface->material = (mkind == FPS_HOSPITAL_PROP_REED_WALL) ? FPS_MATERIAL_WOOD : FPS_MATERIAL_METAL;
     surface->model_kind = mkind;
 }
 
