@@ -1,9 +1,9 @@
 {
   "deliveryPackage": "HospitalFPS-Windows-x64",
   "executablePath": "build/fps-playable/HospitalFPS.exe",
-  "executableSha256": "BB6902480747E85B04AAE0C49A5443374E2985CDEE413B8EB5E3589E21B50A47",
-  "commit": "9dfc86658af7342f402a410ef675a4c0c5d4e537",
-  "timestampUtc": "2026-11-04T16:30:00Z",
+  "executableSha256": "2350DF5916569259E1C37E47DEE6A6E5089ADBD6B242166AE05AFC3EA2617138",
+  "commit": "7d2f51334c762239513fa536d26b7763ee9ef351",
+  "timestampUtc": "2026-11-05T00:30:00Z",
   "targetPlatform": "windows-x64",
   "dependencies": {
     "sdl3": "SDL3.dll",

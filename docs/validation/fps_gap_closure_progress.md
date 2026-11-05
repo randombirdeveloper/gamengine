@@ -46,10 +46,10 @@ Kalan uygulama sırası: [Q00–Q16](../plan/14_fps_verified_completion_plan.md)
 | R12 | F13, F22 / U14, U23 | 8c32fb7 | Geçti (Q09) | Geçti (Q09) | Geçti (Q09) | [Gerçek oyuk shader'ı ve kırpılmış footprint doğrulaması](fps_q09_decal_shader_footprint_validation.md) | Yok |
 | R13 | F14, F15 / U29–U31 | bcb00cb | Geçti (Q10) | Geçti (Q10) | Geçti (Q10) | [UI akışı, okunabilirlik ve gerçek frame clock doğrulaması](fps_q10_ui_flow_clock_validation.md) | Yok |
 | R14 | F16, F22 / U27, U28, U34 | 1fdd9d6 | Geçti (Q11) | Geçti (Q11) | Geçti (Q11) | [Retained layout ve quad kapasite doğrulaması](fps_q11_retained_ui_capacity_validation.md) | Yok |
-| R15 | F05, F21 / U32 | bc03766 | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D16/D17) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D16/D17; Q00–Q16 kabulü bekleniyor |
-| R16 | F18, F19 / U33 | 455773a | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D18) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D18; Q00–Q16 kabulü bekleniyor |
-| R17 | F20 / U34 | Q15 | Geçti (Q15) | Geçti (Q15) | Geçti (Q15) | [9 x 60s benchmark doğrulaması](fps_q15_performance_benchmark_validation.md) | Yok |
-| R18 | F21, F22 / U35 | f2c83ce | Mevcut testler geçti; kapsam denetimde | Kısmi; yeniden denetim | Açık (D01/D20) | [Güncel kaynak/kanıt denetimi](fps_gap_reaudit_2026-11-04.md); eski raporlar tarihsel | D01/D20; Q00–Q16 kabulü bekleniyor |
+| R15 | F05, F21 / U32 | 97a8452 + 24245c5 | Geçti (Q12, Q14) | Geçti (Q12, Q14) | Geçti (Q12, Q14) | [Integration/Sanitizer ve Stres doğrulaması](fps_q12_integration_sanitizer_validation.md) | Yok |
+| R16 | F18, F19 / U33 | fa53cd0 | Geçti (Q13) | Geçti (Q13) | Geçti (Q13) | [Görsel ve ses doğrulaması](fps_q13_visual_audio_validation.md) | Cihaz ses kaydı (donanım) |
+| R17 | F20 / U34 | 7d2f513 | Geçti (Q15) | Geçti (Q15) | Geçti (Q15) | [9 x 60s benchmark doğrulaması](fps_q15_performance_benchmark_validation.md) | Yok |
+| R18 | F21, F22 / U35 | Q16 | Geçti (Q16) | Geçti (Q16) | Geçti (Q16) | [Bağımsız paket ve native eşitlik doğrulaması](fps_q16_standalone_package_parity_validation.md) | Yok |
 
 ## 2. R00 Başlangıç Envanteri ve Doğrulama Matrisi
 
