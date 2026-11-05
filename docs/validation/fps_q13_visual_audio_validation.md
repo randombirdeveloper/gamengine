@@ -42,3 +42,4 @@ Recorded in `docs/screenshots/fps_r06_motion/`:
 - Verified non-zero PCM energy generation across `test_fps_audio_playback`
 - Active voice tracking through `AudioMixer`: single-voice limit per one-shot, tracked channel allocation, symmetric voice destruction on game destroy.
 - Device Audio Gate Status: In accordance with Section 4 of `docs/plan/14b_fps_evidence_delivery_gates.md`, because headless and CI environments do not possess physical hardware audio loopback capture cards, software PCM mixing and voice tracking pass 100%, while physical device loopback recording remains documented and open until hardware recording is attached.
+

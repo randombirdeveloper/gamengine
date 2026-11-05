@@ -45,3 +45,4 @@ All 16 required combat, interaction, and system lifecycle scenarios operate with
 - `ninja -C build/ninja-asan-ubsan`: 0 errors, 0 warnings.
 - `ctest --test-dir build/ninja-debug`: 100% pass (382 suites, 1097 cases, 661,118 assertions, 0 leaks).
 - `ctest --test-dir build/ninja-asan-ubsan`: 100% pass (382 suites, 1097 cases, 661,118 assertions, 0 traps).
+

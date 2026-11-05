@@ -43,3 +43,4 @@ Updated `scripts/measure_performance.ps1`:
 - Passes `--route $Route` directly to `engine_app.exe`.
 - Ingests `draw_calls` and `alloc_bytes` directly from real telemetry CSV rows rather than hardcoded constants.
 - Validates measured frames, p50/p95/p99 percentiles, and zero frames exceeding 50ms.
+
