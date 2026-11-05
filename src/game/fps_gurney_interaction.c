@@ -63,7 +63,7 @@ bool fps_gurney_check_exit_clear(const FpsHospital *hospital, uint32_t gurney_in
     if (fps_hospital_get_room_by_position(hospital, candidate_pos, &room_idx) != ENGINE_RESULT_OK || room_idx >= FPS_HOSPITAL_ROOM_COUNT) { return false; }
     const FpsHospitalRoom *room = &hospital->rooms[room_idx];
     if (fabsf(candidate_pos.x - room->center.x) > room->extents.x - radius || fabsf(candidate_pos.z - room->center.z) > room->extents.z - radius) { return false; }
-    if (surface_blocks_point(hospital, room_idx, candidate_pos, radius, UINT32_MAX)) { return false; }
+    if (surface_blocks_point(hospital, room_idx, candidate_pos, radius, gurney_index)) { return false; }
     if (monsters != NULL) {
         float min_d = radius + FPS_GURNEY_MONSTER_RADIUS_M, min_sq = min_d * min_d;
         for (uint32_t m = FPS_U32_ZERO; m < monster_count; m += FPS_U32_ONE) {
@@ -91,6 +91,12 @@ EngineResult fps_gurney_interaction_start_lie(FpsGurneyInteraction *state, FpsPl
     if (state->phase != FPS_GURNEY_PHASE_STANDING || inst->is_occupied) {
         state->last_reason = FPS_INTERACT_REASON_OCCUPIED; return ENGINE_RESULT_OK;
     }
+    if (state->profile.max_reach_distance <= FPS_F32_ZERO) {
+        engine_result_ignore(fps_gurney_profile_default(&state->profile, inst->yaw_degrees));
+        if (state->tuning.approach_seconds > FPS_F32_ZERO) { state->profile.approach_duration = state->tuning.approach_seconds; }
+        if (state->tuning.lowering_seconds > FPS_F32_ZERO) { state->profile.lowering_duration = state->tuning.lowering_seconds; }
+        if (state->tuning.rising_seconds > FPS_F32_ZERO) { state->profile.rising_duration = state->tuning.rising_seconds; }
+    }
     if (inst->has_gurney_profile) {
         state->profile.entry_offset = inst->entry_offset; state->profile.lying_offset = inst->lying_offset;
         state->profile.exit_offsets[FPS_GURNEY_EXIT_PRIMARY_IDX] = inst->exit_offset_primary;
@@ -98,11 +104,6 @@ EngineResult fps_gurney_interaction_start_lie(FpsGurneyInteraction *state, FpsPl
         state->profile.look_yaw_deg = inst->look_yaw_deg;
         state->profile.max_yaw_delta_deg = (inst->max_yaw_delta_deg > FPS_F32_ZERO) ? inst->max_yaw_delta_deg : state->profile.max_yaw_delta_deg;
         state->profile.max_pitch_deg = (inst->max_pitch_delta_deg > FPS_F32_ZERO) ? inst->max_pitch_delta_deg : state->profile.max_pitch_deg;
-    } else if (state->profile.max_reach_distance <= FPS_F32_ZERO) {
-        engine_result_ignore(fps_gurney_profile_default(&state->profile, inst->yaw_degrees));
-        state->profile.approach_duration = state->tuning.approach_seconds;
-        state->profile.lowering_duration = state->tuning.lowering_seconds;
-        state->profile.rising_duration = state->tuning.rising_seconds;
     } else {
         state->profile.look_yaw_deg = inst->yaw_degrees;
     }
@@ -120,7 +121,7 @@ EngineResult fps_gurney_interaction_start_lie(FpsGurneyInteraction *state, FpsPl
     Vec3 entry_world = gurney_socket_to_world(inst, state->profile.entry_offset);
     uint32_t occ_gen = occupant_generation > FPS_U32_ZERO ? occupant_generation : FPS_U32_ONE;
     inst->is_occupied = true; inst->occupant_generation = occ_gen;
-    *state = (FpsGurneyInteraction){.profile = state->profile, .phase = FPS_GURNEY_PHASE_APPROACH,
+    *state = (FpsGurneyInteraction){.tuning = state->tuning, .profile = state->profile, .phase = FPS_GURNEY_PHASE_APPROACH,
         .gurney_index = gurney_index, .gurney_generation = inst->generation > FPS_U32_ZERO ? inst->generation : FPS_U32_ONE,
         .occupant_generation = occ_gen, .saved_standing_position = player->position,
         .saved_stance = player->stance, .saved_eye_height = player->current_eye_height,

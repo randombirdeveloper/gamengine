@@ -41,14 +41,10 @@ static void test_gurney_rejects_invalid_and_out_of_reach(TestCaseContext *contex
     TEST_CHECK_RESULT(context, fps_gurney_interaction_init(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_gurney_interaction_init(&gurney));
     TEST_CHECK_FALSE(context, fps_gurney_check_exit_clear(NULL, FPS_U32_ZERO, NULL, FPS_U32_ZERO, vec3_zero(), FPS_F32_HALF));
-    TEST_CHECK_RESULT(context, fps_gurney_interaction_start_lie(NULL, &player, &hospital, FPS_U32_ZERO, TEST_GURNEY_GEN_1, &accepted),
-        ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(context, fps_gurney_interaction_request_stand(NULL, &player, &hospital, NULL, FPS_U32_ZERO, &accepted),
-        ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(context, fps_gurney_interaction_apply_look(NULL, &player, FPS_F32_ZERO, FPS_F32_ZERO),
-        ENGINE_RESULT_ERR_INVALID_ARGUMENT);
-    TEST_CHECK_RESULT(context, fps_gurney_interaction_step(NULL, &player, &hospital, NULL, FPS_U32_ZERO, false, false, TEST_GURNEY_DT_TICK, NULL),
-        ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_gurney_interaction_start_lie(NULL, &player, &hospital, FPS_U32_ZERO, TEST_GURNEY_GEN_1, &accepted), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_gurney_interaction_request_stand(NULL, &player, &hospital, NULL, FPS_U32_ZERO, &accepted), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_gurney_interaction_apply_look(NULL, &player, FPS_F32_ZERO, FPS_F32_ZERO), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(context, fps_gurney_interaction_step(NULL, &player, &hospital, NULL, FPS_U32_ZERO, false, false, TEST_GURNEY_DT_TICK, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_OK(context, fps_hospital_init(&hospital));
     setup_room0_gurney(&hospital);
@@ -102,6 +98,13 @@ static void test_gurney_phases_look_and_snapshot(TestCaseContext *context)
     FpsGame *game = NULL;
     TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
     setup_room0_gurney(&game->hospital);
+    FpsHospitalPropInstance *scene_g = &game->hospital.prop_instances[INDEX_FIRST];
+    scene_g->dimensions = vec3_create(FPS_GURNEY_DEFAULT_DIM_X, FPS_GURNEY_DEFAULT_DIM_Y, FPS_GURNEY_DEFAULT_DIM_Z);
+    scene_g->has_gurney_profile = true;
+    scene_g->entry_offset = vec3_create(-FPS_GURNEY_EXIT_OFFSET_X, FPS_F32_ZERO, FPS_F32_ZERO);
+    scene_g->lying_offset = vec3_create(FPS_F32_ZERO, FPS_GURNEY_LYING_EYE_Y, FPS_F32_ZERO);
+    scene_g->exit_offset_primary = vec3_create(-FPS_GURNEY_EXIT_OFFSET_X, FPS_F32_ZERO, FPS_F32_ZERO);
+    scene_g->exit_offset_secondary = vec3_create(FPS_GURNEY_EXIT_OFFSET_X, FPS_F32_ZERO, FPS_F32_ZERO);
     game->player.position = vec3_create(TEST_GURNEY_PLAYER_NEAR_X, FPS_F32_ZERO, TEST_GURNEY_PLAYER_NEAR_Z);
     game->player.yaw_degrees = FPS_GURNEY_HALF_TURN_DEG * FPS_F32_HALF;
     uint32_t st_ev = FPS_U32_ZERO;

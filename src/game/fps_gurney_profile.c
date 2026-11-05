@@ -50,9 +50,9 @@ EngineResult fps_gurney_interaction_init_with_tuning(
     EngineResult result = fps_gurney_profile_default(
         &state->profile, FPS_F32_ZERO);
     if (engine_result_is_ok(result)) {
-        state->profile.approach_duration = tuning->approach_seconds;
-        state->profile.lowering_duration = tuning->lowering_seconds;
-        state->profile.rising_duration = tuning->rising_seconds;
+        if (tuning->approach_seconds > FPS_F32_ZERO) { state->profile.approach_duration = tuning->approach_seconds; }
+        if (tuning->lowering_seconds > FPS_F32_ZERO) { state->profile.lowering_duration = tuning->lowering_seconds; }
+        if (tuning->rising_seconds > FPS_F32_ZERO) { state->profile.rising_duration = tuning->rising_seconds; }
     }
     return result;
 }

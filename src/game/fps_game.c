@@ -183,7 +183,7 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
     if (status == ENGINE_RESULT_OK) { status = step_weapons(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_monster_simulation_step(game, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) {
-        status = fps_interaction_state_step(&game->interaction, game, input->interact, delta_time, feedback);
+        status = fps_interaction_state_step(&game->interaction, game, input->interact || (game->interaction.gurney.phase == FPS_GURNEY_PHASE_LYING && input->jump), delta_time, feedback);
     }
     return status;
 }
