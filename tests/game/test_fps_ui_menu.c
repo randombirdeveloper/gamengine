@@ -103,6 +103,9 @@ static void test_menu_screen_help(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_HELP);
     TEST_CHECK_U32_EQ(ctx, menu.item_count, FPS_MENU_U32_ONE);
     TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.items[FPS_MENU_U32_ZERO].action, (uint32_t)FPS_MENU_ACTION_BACK);
+    TEST_CHECK_OK(ctx, fps_ui_menu_layout(&menu, TEST_FPS_MENU_WIDTH, TEST_FPS_MENU_HEIGHT));
+    TEST_CHECK_FLOAT_NEAR(ctx, menu.card_rect.width, FPS_MENU_HELP_CARD_W, TEST_FPS_MENU_EPSILON);
+    TEST_CHECK_U32_EQ(ctx, FPS_MENU_CTRL_ROW_COUNT, TEST_FPS_MENU_CONTROL_COUNT);
 }
 
 static void test_menu_prefs_load_save(TestCaseContext *ctx)

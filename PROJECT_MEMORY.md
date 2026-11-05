@@ -1,4 +1,10 @@
 # Game Engine Project Memory Bank
+## FPS Viewmodel Alignment and Complete Controls - 2026-11-05
+- AK47, P90, Glock and shotgun camera-local presentation anchors moved toward the sight axis; the packaged AK47 native 1280x720 GPU snapshot confirms the muzzle now sits close to the crosshair instead of leaning from the far right.
+- The controls help card is now a responsive 720-wide two-column catalog with all 18 runtime/menu actions: movement, look, sprint, jump, fire, reload, interaction, stances, weapon slots, grenade, flashbang, weapon trick, pause, locale, restart and menu navigation/selection.
+- All new action labels exist in en-US and tr-TR catalogs; runtime-bound single-key prompts still resolve through InputActionMap and i18n.
+- Debug, Release and ASan/UBSan full CTest pass: 384 suites, 1100 cases, 662725 assertions; compliance reports 0 violations. Standalone packaging and packaged native GPU readback pass; HospitalFPS.exe SHA256 is 79271C87C825429FB586426FB9B93367EBF4D09D7B4B09C1EC40DFED3E21D8CF.
+- Existing unrelated validation and sanitizer-probe edits remain user-owned and excluded from this task commit.
 ## FPS Throwables, Weapon Trick and Pickups - 2026-11-05
 - Desktop MK13 flashbang and grenade OBJ packages are normalized into VFS-managed source/cooked mesh and texture assets, registered in the FPS manifest and reproducible static-cook profile.
 - G/H throw grenade/flashbang with fixed-pool ballistic motion, collision bounce and timed detonation. Grenades apply LOS/falloff damage including self-damage; flashbangs apply a LOS/distance-scaled fading white overlay.

@@ -34,6 +34,7 @@ static void test_locales(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_hud_texts_refresh(i18n, &texts));
     TEST_CHECK_TRUE(context, strcmp(fps_hud_text(&texts, FPS_HUD_HP), TEST_FPS_HUD_HP_TR) == I32_ZERO);
     TEST_CHECK_TRUE(context, strcmp(fps_hud_text(&texts, FPS_HUD_KNIFE), TEST_FPS_HUD_KNIFE_TR) == I32_ZERO);
+    TEST_CHECK_TRUE(context, strcmp(fps_hud_text(&texts, FPS_HUD_ACT_GRENADE), TEST_FPS_HUD_GRENADE_TR) == I32_ZERO);
     TEST_CHECK_OK(context, fps_hud_texts_refresh(i18n, &texts));
     TEST_CHECK_TRUE(context, fps_hud_text(NULL, FPS_HUD_HP) == NULL);
     TEST_CHECK_TRUE(context, fps_hud_text(&texts, FPS_HUD_TEXT_COUNT) == NULL);

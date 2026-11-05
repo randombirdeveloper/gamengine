@@ -77,7 +77,8 @@ static float compute_card_scale(const FpsUiMenu *m)
 {
     float raw_sc = m->prefs.text_scale > FPS_MENU_F32_ZERO ? m->prefs.text_scale : FPS_MENU_DEFAULT_SCALE;
     if (m->card_rect.width <= FPS_MENU_F32_ZERO || m->card_rect.height <= FPS_MENU_F32_ZERO) return raw_sc;
-    float sx = m->card_rect.width / FPS_MENU_CARD_W, sy = m->card_rect.height / FPS_MENU_CARD_H;
+    float ref_w = m->active_screen == FPS_MENU_SCREEN_HELP ? FPS_MENU_HELP_CARD_W : FPS_MENU_CARD_W;
+    float sx = m->card_rect.width / ref_w, sy = m->card_rect.height / FPS_MENU_CARD_H;
     return sx < sy ? sx : sy;
 }
 
@@ -94,7 +95,8 @@ EngineResult fps_ui_menu_layout(FpsUiMenu *m, float w, float h)
     m->canvas_height = h;
     if (m->active_screen == FPS_MENU_SCREEN_NONE || w <= FPS_MENU_F32_ZERO || h <= FPS_MENU_F32_ZERO) return ENGINE_RESULT_OK;
     float raw_sc = m->prefs.text_scale > FPS_MENU_F32_ZERO ? m->prefs.text_scale : FPS_MENU_DEFAULT_SCALE;
-    float cw = (FPS_MENU_CARD_W * raw_sc > w - FPS_MENU_CARD_PAD) ? (w - FPS_MENU_CARD_PAD) : (FPS_MENU_CARD_W * raw_sc);
+    float ref_w = m->active_screen == FPS_MENU_SCREEN_HELP ? FPS_MENU_HELP_CARD_W : FPS_MENU_CARD_W;
+    float cw = (ref_w * raw_sc > w - FPS_MENU_CARD_PAD) ? (w - FPS_MENU_CARD_PAD) : (ref_w * raw_sc);
     float ch = (FPS_MENU_CARD_H * raw_sc > h - FPS_MENU_CARD_PAD) ? (h - FPS_MENU_CARD_PAD) : (FPS_MENU_CARD_H * raw_sc);
     float cx = (w - cw) * FPS_MENU_F32_HALF, cy = (h - ch) * FPS_MENU_F32_HALF;
     m->card_rect = (UiRect){ cx, cy, cw, ch };
@@ -217,16 +219,18 @@ static EngineResult add_menu_text(
 
 static EngineResult draw_help_table(const FpsUiMenu *m, UiWidgetTree *t, const FpsUiMenuDrawContext *ctx)
 {
-    static const char *const def_k[FPS_MENU_CTRL_ROW_COUNT] = { FPS_MENU_CTRL_KEY_MOVE, FPS_MENU_CTRL_KEY_FIRE, FPS_MENU_CTRL_KEY_RELOAD, FPS_MENU_CTRL_KEY_INTERACT, FPS_MENU_CTRL_KEY_PAUSE, FPS_MENU_CTRL_KEY_LANG };
-    static const char *const act_names[FPS_MENU_CTRL_ROW_COUNT] = { FPS_MENU_ACT_NAME_MOVE, FPS_MENU_ACT_NAME_FIRE, FPS_MENU_ACT_NAME_RELOAD, FPS_MENU_ACT_NAME_INTERACT, FPS_MENU_ACT_NAME_PAUSE, FPS_MENU_ACT_NAME_LANG };
-    static const FpsHudTextId act_ids[FPS_MENU_CTRL_ROW_COUNT] = { FPS_HUD_ACT_MOVE, FPS_HUD_ACT_FIRE, FPS_HUD_ACT_RELOAD, FPS_HUD_ACT_INTERACT, FPS_HUD_ACT_PAUSE, FPS_HUD_ACT_LANG };
+    static const char *const def_k[FPS_MENU_CTRL_ROW_COUNT] = { FPS_MENU_CTRL_KEY_MOVE, FPS_MENU_CTRL_KEY_LOOK, FPS_MENU_CTRL_KEY_SPRINT, FPS_MENU_CTRL_KEY_JUMP, FPS_MENU_CTRL_KEY_FIRE, FPS_MENU_CTRL_KEY_RELOAD, FPS_MENU_CTRL_KEY_INTERACT, FPS_MENU_CTRL_KEY_CROUCH, FPS_MENU_CTRL_KEY_PRONE, FPS_MENU_CTRL_KEY_WEAPONS, FPS_MENU_CTRL_KEY_GRENADE, FPS_MENU_CTRL_KEY_FLASH, FPS_MENU_CTRL_KEY_TRICK, FPS_MENU_CTRL_KEY_PAUSE, FPS_MENU_CTRL_KEY_LANG, FPS_MENU_CTRL_KEY_RESTART, FPS_MENU_CTRL_KEY_NAV, FPS_MENU_CTRL_KEY_SELECT };
+    static const char *const act_names[FPS_MENU_CTRL_ROW_COUNT] = { FPS_MENU_ACT_NAME_MOVE, FPS_MENU_ACT_NAME_NONE, FPS_MENU_ACT_NAME_SPRINT, FPS_MENU_ACT_NAME_JUMP, FPS_MENU_ACT_NAME_FIRE, FPS_MENU_ACT_NAME_RELOAD, FPS_MENU_ACT_NAME_INTERACT, FPS_MENU_ACT_NAME_CROUCH, FPS_MENU_ACT_NAME_PRONE, FPS_MENU_ACT_NAME_NONE, FPS_MENU_ACT_NAME_GRENADE, FPS_MENU_ACT_NAME_FLASH, FPS_MENU_ACT_NAME_TRICK, FPS_MENU_ACT_NAME_PAUSE, FPS_MENU_ACT_NAME_LANG, FPS_MENU_ACT_NAME_RESTART, FPS_MENU_ACT_NAME_NONE, FPS_MENU_ACT_NAME_NONE };
+    static const FpsHudTextId act_ids[FPS_MENU_CTRL_ROW_COUNT] = { FPS_HUD_ACT_MOVE, FPS_HUD_ACT_LOOK, FPS_HUD_ACT_SPRINT, FPS_HUD_ACT_JUMP, FPS_HUD_ACT_FIRE, FPS_HUD_ACT_RELOAD, FPS_HUD_ACT_INTERACT, FPS_HUD_ACT_CROUCH, FPS_HUD_ACT_PRONE, FPS_HUD_ACT_WEAPONS, FPS_HUD_ACT_GRENADE, FPS_HUD_ACT_FLASH, FPS_HUD_ACT_TRICK, FPS_HUD_ACT_PAUSE, FPS_HUD_ACT_LANG, FPS_HUD_ACT_RESTART, FPS_HUD_ACT_MENU_NAV, FPS_HUD_ACT_MENU_SELECT };
     float sc = compute_card_scale(m), sy = m->card_rect.y + (FPS_MENU_CTRL_TABLE_Y * sc), rh = FPS_MENU_CTRL_ROW_H * sc, bh = FPS_MENU_CTRL_ROW_BOX_H * sc;
-    float pad = FPS_MENU_CARD_PAD * sc, kw = FPS_MENU_CTRL_COL_KEY_W * sc, cgap = FPS_MENU_CTRL_COL_GAP * sc;
-    float kx = m->card_rect.x + pad, ax = kx + kw + cgap, aw = m->card_rect.width - (pad * FPS_MENU_F32_TWO) - kw - cgap;
+    float pad = FPS_MENU_CARD_PAD * sc, kw = FPS_MENU_CTRL_COL_KEY_W * sc, cgap = FPS_MENU_CTRL_COL_GAP * sc, column_gap = FPS_MENU_CTRL_COLUMN_GAP * sc;
+    float column_w = (m->card_rect.width - (pad * FPS_MENU_F32_TWO) - column_gap) / (float)FPS_MENU_CTRL_COLUMN_COUNT;
     const AssetFontAtlas *kfont = ctx->font_bold != NULL ? ctx->font_bold : ctx->font_regular;
     RhiTextureHandle ktex = rhi_texture_handle_is_valid(ctx->font_texture_bold) ? ctx->font_texture_bold : ctx->font_texture_regular;
     for (uint32_t i = FPS_MENU_U32_ZERO; i < FPS_MENU_CTRL_ROW_COUNT; ++i) {
-        float ry = sy + ((float)i * rh);
+        uint32_t column = i / FPS_MENU_CTRL_ROWS_PER_COLUMN, row = i % FPS_MENU_CTRL_ROWS_PER_COLUMN;
+        float kx = m->card_rect.x + pad + ((float)column * (column_w + column_gap));
+        float ax = kx + kw + cgap, aw = column_w - kw - cgap, ry = sy + ((float)row * rh);
         StringView ksv = string_view_from_cstr(def_k[i]), psv = {0};
         if (ctx->action_map != NULL && ctx->i18n != NULL && input_binding_prompt_get(ctx->action_map, ctx->i18n, string_view_from_cstr(act_names[i]), &psv) == ENGINE_RESULT_OK && psv.length_bytes > SIZE_ZERO) ksv = psv;
         StringView asv = string_view_from_cstr(txt(ctx->texts, act_ids[i], act_names[i]));

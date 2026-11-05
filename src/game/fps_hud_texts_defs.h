@@ -15,8 +15,11 @@
     "fps.ui.menu_resume","fps.ui.menu_restart","fps.ui.menu_help","fps.ui.menu_back",\
     "fps.ui.menu_lang_en","fps.ui.menu_lang_tr",\
     "fps.ui.menu_scale_100","fps.ui.menu_scale_125","fps.ui.menu_scale_150",\
-    "fps.ui.act_move","fps.ui.act_fire","fps.ui.act_reload","fps.ui.act_interact",\
-    "fps.ui.act_pause","fps.ui.act_lang"\
+    "fps.ui.act_move","fps.ui.act_look","fps.ui.act_sprint","fps.ui.act_jump",\
+    "fps.ui.act_fire","fps.ui.act_reload","fps.ui.act_interact","fps.ui.act_crouch",\
+    "fps.ui.act_prone","fps.ui.act_weapons","fps.ui.act_grenade","fps.ui.act_flash",\
+    "fps.ui.act_trick","fps.ui.act_pause","fps.ui.act_lang","fps.ui.act_restart",\
+    "fps.ui.act_menu_nav","fps.ui.act_menu_select"\
 }
 
 typedef enum FpsHudTextId {
@@ -57,11 +60,23 @@ typedef enum FpsHudTextId {
     FPS_HUD_MENU_SCALE_125,
     FPS_HUD_MENU_SCALE_150,
     FPS_HUD_ACT_MOVE,
+    FPS_HUD_ACT_LOOK,
+    FPS_HUD_ACT_SPRINT,
+    FPS_HUD_ACT_JUMP,
     FPS_HUD_ACT_FIRE,
     FPS_HUD_ACT_RELOAD,
     FPS_HUD_ACT_INTERACT,
+    FPS_HUD_ACT_CROUCH,
+    FPS_HUD_ACT_PRONE,
+    FPS_HUD_ACT_WEAPONS,
+    FPS_HUD_ACT_GRENADE,
+    FPS_HUD_ACT_FLASH,
+    FPS_HUD_ACT_TRICK,
     FPS_HUD_ACT_PAUSE,
     FPS_HUD_ACT_LANG,
+    FPS_HUD_ACT_RESTART,
+    FPS_HUD_ACT_MENU_NAV,
+    FPS_HUD_ACT_MENU_SELECT,
     FPS_HUD_TEXT_COUNT
 } FpsHudTextId;
 
