@@ -227,6 +227,34 @@
     "generated_uv": true
   },
   {
+    "source": "fps_grenade.obj",
+    "source_sha256": "41ca19ab9329274eab9d008f6bf5506f06c609d7d65ec936806cb64d383a370b",
+    "file": "fps_grenade.mesh3d",
+    "sha256": "5bdd69f4bd4b22730d80af56710d24319b8c8ff0c60105060a7c70fbba7294d5",
+    "vertices": 30621,
+    "materials": [
+      "default",
+      "pCube5SG2",
+      "pCube5SG",
+      "pCube5SG1"
+    ],
+    "generated_normals": false,
+    "generated_uv": false
+  },
+  {
+    "source": "fps_flashbang.obj",
+    "source_sha256": "ce96273183d1ddf84bab4d52a42c092da8160feaadd8cda52f309103658f28f8",
+    "file": "fps_flashbang.mesh3d",
+    "sha256": "1e22116864e70f663d3abd74f1e82be94058570593d172d796248084eaa831c3",
+    "vertices": 18324,
+    "materials": [
+      "default",
+      "MK13_Flash_Bang"
+    ],
+    "generated_normals": false,
+    "generated_uv": false
+  },
+  {
     "source": "polygon_target.obj",
     "source_sha256": "d20710150428305c02a117115ea816c64d2a54cc0679c51be0c6fee761e5741c",
     "file": "polygon_target.mesh3d",

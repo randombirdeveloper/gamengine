@@ -111,5 +111,6 @@
 #define FPS_UI_U32_FOUR 4U
 #define FPS_UI_U32_HUNDRED 100U
 #define FPS_UI_U64_ZERO 0ULL
+#define FPS_UI_COLOR_FLASHBANG (Vec4){1.0f, 1.0f, 1.0f, 1.0f}
 
 #endif

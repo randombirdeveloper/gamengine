@@ -266,3 +266,19 @@ uri = "@assets://models/fps_glock_mag.mesh3d"
 [asset.fps_glock_mag_albedo]
 type = "texture"
 uri = "@assets://models/fps_glock_mag.tex"
+
+[asset.fps_grenade]
+type = "mesh_3d"
+uri = "@assets://models/fps_grenade.mesh3d"
+
+[asset.fps_grenade_albedo]
+type = "texture"
+uri = "@assets://models/fps_grenade.tex"
+
+[asset.fps_flashbang]
+type = "mesh_3d"
+uri = "@assets://models/fps_flashbang.mesh3d"
+
+[asset.fps_flashbang_albedo]
+type = "texture"
+uri = "@assets://models/fps_flashbang.tex"

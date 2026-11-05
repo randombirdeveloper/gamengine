@@ -168,6 +168,9 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
     input->jump = pressed(module, FPS_INPUT_JUMP);
     input->reload = pressed(module, FPS_INPUT_RELOAD);
     input->interact = down(module, FPS_INPUT_INTERACT);
+    input->throw_grenade = pressed(module, FPS_INPUT_THROW_GRENADE);
+    input->throw_flash = pressed(module, FPS_INPUT_THROW_FLASH);
+    input->weapon_trick = pressed(module, FPS_INPUT_WEAPON_TRICK);
     for (uint32_t index = U32_ZERO; index < FPS_WEAPON_COUNT; index += U32_ONE) {
         if (pressed(module, (FpsInputAction)((uint32_t)FPS_INPUT_SLOT1 + index))) { input->switch_slot = index; }
     }

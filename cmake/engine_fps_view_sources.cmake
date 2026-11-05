@@ -28,6 +28,9 @@ target_sources(engine_game PRIVATE
     src/game/fps_gpu_view.c
     src/game/fps_gpu_draw.h
     src/game/fps_gpu_draw.c
+    src/game/fps_gpu_draw_items_defs.h
+    src/game/fps_gpu_draw_items.h
+    src/game/fps_gpu_draw_items.c
     src/game/fps_gpu_assets.h
     src/game/fps_gpu_assets.c
     src/game/fps_view_defs.h

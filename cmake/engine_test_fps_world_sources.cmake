@@ -57,6 +57,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_interaction_state_defs.h
     tests/game/test_fps_interaction_state.h
     tests/game/test_fps_interaction_state.c
+    tests/game/test_fps_weapon_pickups_defs.h
+    tests/game/test_fps_weapon_pickups.h
+    tests/game/test_fps_weapon_pickups.c
     tests/game/test_fps_hinged_object_defs.h
     tests/game/test_fps_hinged_object.h
     tests/game/test_fps_hinged_object.c

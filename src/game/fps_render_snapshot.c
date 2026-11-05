@@ -11,6 +11,9 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.hospital = game->hospital;
     snapshot.focus = game->interaction.current_focus;
     snapshot.tooltip = game->interaction.tooltip;
+    snapshot.throwables = game->throwables;
+    snapshot.weapon_pickups = game->weapon_pickups;
+    snapshot.flash_alpha = game->throwables.flash_alpha;
     if (game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING) {
         snapshot.camera_orientation = game->interaction.gurney.camera_orientation;
     } else {

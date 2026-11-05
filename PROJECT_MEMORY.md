@@ -1,4 +1,10 @@
 # Game Engine Project Memory Bank
+## FPS Throwables, Weapon Trick and Pickups - 2026-11-05
+- Desktop MK13 flashbang and grenade OBJ packages are normalized into VFS-managed source/cooked mesh and texture assets, registered in the FPS manifest and reproducible static-cook profile.
+- G/H throw grenade/flashbang with fixed-pool ballistic motion, collision bounce and timed detonation. Grenades apply LOS/falloff damage including self-damage; flashbangs apply a LOS/distance-scaled fading white overlay.
+- F starts the configurable 720-degree airborne weapon trick. Ground weapons use the existing interaction focus/tooltip contract and E rising-edge pickup, granting reserve ammo, unlocking and equipping the selected weapon.
+- New throwables, pickup, integration and GPU draw modules have paired tests. Debug, Release and ASan/UBSan full CTest pass: 384 suites, 1100 cases, 662649 assertions; compliance reports 0 violations. A native 960x540 Turkish GPU snapshot was inspected.
+- Existing unrelated validation and sanitizer-probe edits remain user-owned and excluded from this task commit.
 ## FPS Weapon Grip Correction — 2026-11-05
 - fps_weapon_pose treats presentation offset as a camera-local grip anchor; weapon root subtracts the rotated/scaled grip socket, and arms rotate around the same anchor. Hand interaction IK uses this arms transform.
 - Fire kick raises the +Z barrel. Knife idle blends against the knife clip instead of the rifle idle clip; fps_renderer.cfg supplies its upright rotation and weapon grip anchors. fps_weapons.cfg and fps_weapon_sockets.json use corrected model-space sockets.

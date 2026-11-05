@@ -138,6 +138,7 @@ gurney_lie = "LIE DOWN"
 gurney_stand = "GET UP"
 gurney_exit_blocked = "EXIT BLOCKED"
 target_reset = "RESET TARGET"
+weapon_pickup = "PICK UP WEAPON"
 
 [input.keys]
 unknown = "Unbound"

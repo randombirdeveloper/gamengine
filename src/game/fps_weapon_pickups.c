@@ -1,0 +1,108 @@
+#include "game/fps_weapon_pickups.h"
+#include <math.h>
+#include "core/core_defs.h"
+#include "game/fps_surface_query.h"
+#include "math/ray3.h"
+#include "math/scalar_ops.h"
+
+static bool tuning_valid(const FpsWeaponPickupTuning *tuning)
+{
+    return tuning != NULL && isfinite(tuning->reach_distance) && tuning->reach_distance > FPS_F32_ZERO &&
+        isfinite(tuning->cone_half_angle_degrees) && tuning->cone_half_angle_degrees > FPS_F32_ZERO &&
+        tuning->cone_half_angle_degrees < FPS_WEAPON_PICKUP_MAX_CONE_DEGREES && isfinite(tuning->forward_offset) &&
+        isfinite(tuning->lateral_spacing) && tuning->lateral_spacing > FPS_F32_ZERO &&
+        isfinite(tuning->floor_y) && tuning->ammo_amount > FPS_U32_ZERO;
+}
+
+EngineResult fps_weapon_pickups_init(
+    FpsWeaponPickupWorld *world, const FpsWeaponPickupTuning *tuning, Vec3 player_spawn)
+{
+    if (world == NULL || !tuning_valid(tuning) || !isfinite(player_spawn.x) ||
+        !isfinite(player_spawn.y) || !isfinite(player_spawn.z)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsWeaponPickupWorld initialized = {0};
+    initialized.tuning = *tuning;
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_CAPACITY; index += FPS_U32_ONE) {
+        float centered = (float)index - (float)(FPS_WEAPON_PICKUP_CAPACITY - FPS_U32_ONE) * FPS_F32_HALF;
+        FpsWeaponPickup pickup = {0};
+        pickup.position = vec3_create(player_spawn.x + centered * tuning->lateral_spacing,
+            tuning->floor_y, player_spawn.z + tuning->forward_offset);
+        pickup.weapon_type = index;
+        pickup.ammo_amount = tuning->ammo_amount;
+        pickup.generation = FPS_WEAPON_PICKUP_GENERATION;
+        pickup.is_active = true;
+        initialized.items[index] = pickup;
+    }
+    *world = initialized;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_weapon_pickups_evaluate(
+    const FpsWeaponPickupWorld *world, const FpsPlayer *player, const FpsHospital *hospital,
+    FpsInteractionFocus *out_focus)
+{
+    if (world == NULL || player == NULL || hospital == NULL || out_focus == NULL || !tuning_valid(&world->tuning)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    FpsInteractionFocus focus = {0};
+    Vec3 eye = player->position;
+    eye.y += player->current_eye_height;
+    Quat view = quat_from_euler(math_deg_to_rad_f32(player->pitch_degrees),
+        math_deg_to_rad_f32(player->yaw_degrees), FPS_F32_ZERO);
+    Vec3 forward = quat_rotate_vec3(view, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE));
+    float cone_cos = cosf(math_deg_to_rad_f32(world->tuning.cone_half_angle_degrees));
+    float best_distance = world->tuning.reach_distance;
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_CAPACITY; index += FPS_U32_ONE) {
+        const FpsWeaponPickup *pickup = &world->items[index];
+        if (!pickup->is_active) { continue; }
+        Vec3 delta = vec3_sub(pickup->position, eye);
+        float distance = vec3_length(delta);
+        if (distance <= FPS_F32_ZERO || distance > best_distance) { continue; }
+        Vec3 direction = vec3_scale(delta, FPS_F32_ONE / distance);
+        if (vec3_dot(forward, direction) < cone_cos) { continue; }
+        FpsSurfaceHit hit = {0};
+        EngineResult status = fps_surface_query_ray(hospital, ray3_create(eye, direction), distance, &hit);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        if (hit.hit && hit.distance + FPS_WEAPON_PICKUP_LOS_EPSILON < distance) { continue; }
+        best_distance = distance;
+        focus.has_focus = true;
+        focus.target_kind = FPS_FOCUS_TARGET_WEAPON_PICKUP;
+        focus.target_index = index;
+        focus.target_generation = pickup->generation;
+        focus.persistent_id = FPS_WEAPON_PICKUP_PERSISTENT_BASE + index;
+        focus.action_kind = FPS_INTERACT_ACTION_WEAPON_PICKUP;
+        focus.reason_code = FPS_INTERACT_REASON_OK;
+        focus.is_available = true;
+        focus.target_point = pickup->position;
+        focus.distance = distance;
+        focus.score = distance;
+    }
+    *out_focus = focus;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_weapon_pickups_interact(
+    FpsWeaponPickupWorld *world, FpsWeaponInventory *inventory, uint32_t pickup_index,
+    bool interact_down, bool *out_taken)
+{
+    if (world == NULL || inventory == NULL || out_taken == NULL || pickup_index >= FPS_WEAPON_PICKUP_CAPACITY) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_taken = false;
+    bool rising = interact_down && !world->interact_held;
+    world->interact_held = interact_down;
+    FpsWeaponPickup *pickup = &world->items[pickup_index];
+    if (!rising || !pickup->is_active || pickup->weapon_type >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_OK; }
+    FpsWeaponSlot *slot = &inventory->slots[pickup->weapon_type];
+    const FpsWeaponProfile *profile = &inventory->settings.weapons[pickup->weapon_type];
+    uint32_t room = profile->reserve_ammo > slot->reserve_ammo ? profile->reserve_ammo - slot->reserve_ammo : FPS_U32_ZERO;
+    if (slot->is_unlocked && room == FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
+    uint32_t transfer = pickup->ammo_amount < room ? pickup->ammo_amount : room;
+    slot->is_unlocked = true;
+    slot->reserve_ammo += transfer;
+    inventory->active_slot = pickup->weapon_type;
+    pickup->is_active = false;
+    *out_taken = true;
+    return ENGINE_RESULT_OK;
+}

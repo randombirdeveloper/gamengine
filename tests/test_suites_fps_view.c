@@ -12,6 +12,7 @@
 #include "game/test_fps_gpu_view.h"
 #include "game/test_fps_gpu_assets.h"
 #include "game/test_fps_gpu_draw.h"
+#include "game/test_fps_gpu_draw_items.h"
 #include "renderer/rhi/test_rhi_uniforms.h"
 #include "renderer/passes_3d/test_mesh_gpu.h"
 #include "renderer/passes_3d/test_mesh_pipeline.h"
@@ -38,6 +39,7 @@ void test_suites_fps_view_register(TestRunner *runner)
     test_fps_gpu_view_register_suite(runner);
     test_fps_gpu_assets_register_suite(runner);
     test_fps_gpu_draw_register_suite(runner);
+    test_fps_gpu_draw_items_register_suite(runner);
     test_rhi_uniforms_register_suite(runner);
     test_mesh_gpu_register_suite(runner);
     test_mesh_pipeline_register_suite(runner);

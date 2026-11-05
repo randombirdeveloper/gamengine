@@ -14,6 +14,9 @@ typedef struct FpsGameInput {
     bool reload;
     uint32_t switch_slot;
     bool interact;
+    bool throw_grenade;
+    bool throw_flash;
+    bool weapon_trick;
     bool change_stance;
     uint32_t stance;
 } FpsGameInput;

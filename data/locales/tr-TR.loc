@@ -138,6 +138,7 @@ gurney_lie = "UZAN"
 gurney_stand = "KALK"
 gurney_exit_blocked = "ÇIKIŞ KAPALI"
 target_reset = "HEDEFİ SIFIRLA"
+weapon_pickup = "SİLAHI AL"
 
 [input.keys]
 unknown = "Atanmamış"

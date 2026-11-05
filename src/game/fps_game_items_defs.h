@@ -1,0 +1,6 @@
+#ifndef GAME_FPS_GAME_ITEMS_DEFS_H
+#define GAME_FPS_GAME_ITEMS_DEFS_H
+
+#define FPS_GAME_ITEMS_HIT_NORMAL_Y 1.0f
+
+#endif

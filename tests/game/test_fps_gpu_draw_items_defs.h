@@ -1,0 +1,7 @@
+#ifndef TESTS_GAME_TEST_FPS_GPU_DRAW_ITEMS_DEFS_H
+#define TESTS_GAME_TEST_FPS_GPU_DRAW_ITEMS_DEFS_H
+
+#define TEST_GPU_DRAW_ITEMS_SUITE "game.fps_gpu_draw_items"
+#define TEST_GPU_DRAW_ITEMS_CASE "gpu_draw_items_empty_and_guards"
+
+#endif

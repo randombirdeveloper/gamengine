@@ -32,6 +32,9 @@ typedef struct FpsRenderSnapshot {
     FpsHospital hospital;
     FpsInteractionFocus focus;
     FpsInteractionTooltip tooltip;
+    FpsThrowableWorld throwables;
+    FpsWeaponPickupWorld weapon_pickups;
+    float flash_alpha;
     Quat camera_orientation;
     float viewmodel_lower_weight;
     FpsRenderHandInteraction hand_interaction;

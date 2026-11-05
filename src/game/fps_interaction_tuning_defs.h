@@ -21,6 +21,29 @@
 #define FPS_TUNING_KEY_GURNEY_LOWER "fps.gurney.lowering_seconds"
 #define FPS_TUNING_KEY_GURNEY_RISE "fps.gurney.rising_seconds"
 
+#define FPS_TUNING_KEY_THROW_GRAVITY "fps.throwable.gravity"
+#define FPS_TUNING_KEY_THROW_DRAG "fps.throwable.drag"
+#define FPS_TUNING_KEY_THROW_BOUNCE "fps.throwable.bounce"
+#define FPS_TUNING_KEY_THROW_FLOOR "fps.throwable.floor_y"
+#define FPS_TUNING_KEY_THROW_SPEED "fps.throwable.throw_speed"
+#define FPS_TUNING_KEY_THROW_UP "fps.throwable.upward_speed"
+#define FPS_TUNING_KEY_THROW_FUSE "fps.throwable.fuse_seconds"
+#define FPS_TUNING_KEY_THROW_GRENADE_RADIUS "fps.throwable.grenade_radius"
+#define FPS_TUNING_KEY_THROW_FLASH_RADIUS "fps.throwable.flash_radius"
+#define FPS_TUNING_KEY_THROW_FLASH_SECONDS "fps.throwable.flash_seconds"
+#define FPS_TUNING_KEY_THROW_SCALE "fps.throwable.model_scale"
+#define FPS_TUNING_KEY_THROW_DAMAGE "fps.throwable.grenade_damage"
+#define FPS_TUNING_KEY_THROW_GRENADE_COUNT "fps.throwable.initial_grenades"
+#define FPS_TUNING_KEY_THROW_FLASH_COUNT "fps.throwable.initial_flashes"
+
+#define FPS_TUNING_KEY_PICKUP_REACH "fps.pickup.reach_distance"
+#define FPS_TUNING_KEY_PICKUP_CONE "fps.pickup.cone_half_angle_degrees"
+#define FPS_TUNING_KEY_PICKUP_FORWARD "fps.pickup.forward_offset"
+#define FPS_TUNING_KEY_PICKUP_SPACING "fps.pickup.lateral_spacing"
+#define FPS_TUNING_KEY_PICKUP_FLOOR "fps.pickup.floor_y"
+#define FPS_TUNING_KEY_PICKUP_AMMO "fps.pickup.ammo_amount"
+#define FPS_TUNING_KEY_TRICK_SECONDS "fps.weapon_trick.duration_seconds"
+
 #define FPS_TUNING_MIN_DURATION 0.01
 #define FPS_TUNING_MAX_DURATION 60.0
 #define FPS_TUNING_MIN_GRAVITY 0.0
@@ -34,6 +57,13 @@
 #define FPS_TUNING_MIN_DISTANCE 0.01
 #define FPS_TUNING_MAX_DISTANCE 100.0
 
-#define FPS_TUNING_FIELD_COUNT 15U
+#define FPS_TUNING_FIELD_COUNT 32U
+#define FPS_TUNING_U32_FIELD_COUNT 4U
+#define FPS_TUNING_MIN_COUNT 0
+#define FPS_TUNING_MAX_COUNT 8
+#define FPS_TUNING_MIN_DAMAGE 1
+#define FPS_TUNING_MAX_DAMAGE 1000
+#define FPS_TUNING_MIN_AMMO 1
+#define FPS_TUNING_MAX_AMMO 1000
 
 #endif

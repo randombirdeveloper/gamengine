@@ -34,6 +34,9 @@ target_sources(engine_test_runner PRIVATE
     tests/game/test_fps_gpu_assets.c
     tests/game/test_fps_gpu_draw.h
     tests/game/test_fps_gpu_draw.c
+    tests/game/test_fps_gpu_draw_items_defs.h
+    tests/game/test_fps_gpu_draw_items.h
+    tests/game/test_fps_gpu_draw_items.c
     tests/renderer/rhi/test_rhi_uniforms.h
     tests/renderer/rhi/test_rhi_uniforms.c
     tests/renderer/passes_3d/test_mesh_gpu.h

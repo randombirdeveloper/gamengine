@@ -1,4 +1,5 @@
 #include "game/test_fps_viewmodel_anim.h"
+#include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
@@ -97,6 +98,20 @@ static void test_fire_pitch(TestCaseContext *context)
     TEST_CHECK_TRUE(context, offset.z < MATH_ZERO_F32);
 }
 
+static void test_weapon_trick(TestCaseContext *context)
+{
+    FpsViewmodelAnimState anim = {0};
+    Vec3 offset = vec3_zero();
+    Quat rotation = quat_identity();
+    TEST_CHECK_OK(context, fps_viewmodel_anim_play(&anim, FPS_VM_ANIM_STATE_TRICK,
+        FPS_WEAPON_AK47, FPS_VM_EQUIP_DURATION_DEFAULT));
+    TEST_CHECK_OK(context, fps_viewmodel_anim_update(&anim, TEST_VM_ANIM_TRICK_MID));
+    TEST_CHECK_OK(context, fps_viewmodel_anim_get_transform(&anim, &offset, &rotation));
+    TEST_CHECK_TRUE(context, offset.y > MATH_ZERO_F32);
+    TEST_CHECK_TRUE(context, offset.z > MATH_ZERO_F32);
+    TEST_CHECK_TRUE(context, fabsf(rotation.w) < MATH_ONE_F32);
+}
+
 void test_fps_viewmodel_anim_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
@@ -104,7 +119,8 @@ void test_fps_viewmodel_anim_register_suite(TestRunner *runner)
         {TEST_VM_ANIM_CASE_SWING, test_vm_anim_swing},
         {TEST_VM_ANIM_CASE_EQUIP, test_vm_anim_equip_and_reload},
         {TEST_VM_ANIM_CASE_GUARDS, test_invalid_argument_guards},
-        {TEST_VM_ANIM_CASE_FIRE, test_fire_pitch}
+        {TEST_VM_ANIM_CASE_FIRE, test_fire_pitch},
+        {TEST_VM_ANIM_CASE_TRICK, test_weapon_trick}
     };
     TestSuiteDesc suite = {TEST_VM_ANIM_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

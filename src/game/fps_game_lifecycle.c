@@ -74,6 +74,9 @@ EngineResult fps_game_restart(FpsGame *game)
     if (game->has_interaction_tuning) {
         engine_result_ignore(fps_interaction_state_init_with_tuning(
             &game->interaction, cfg_ptr, &game->interaction_tuning));
+        engine_result_ignore(fps_throwables_init(&game->throwables, &game->interaction_tuning.throwable));
+        engine_result_ignore(fps_weapon_pickups_init(
+            &game->weapon_pickups, &game->interaction_tuning.pickup, spawn_pos));
     } else {
         engine_result_ignore(fps_interaction_state_init(&game->interaction, cfg_ptr));
     }

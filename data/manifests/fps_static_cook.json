@@ -133,6 +133,28 @@
       "normalize": false
     },
     {
+      "source": "fps_grenade.obj",
+      "output": "fps_grenade.mesh3d",
+      "palette": {
+        "default": [72, 82, 62],
+        "blinn2SG": [42, 58, 38],
+        "blinn3SG": [96, 58, 42],
+        "pCube5SG": [74, 74, 70],
+        "pCube5SG1": [42, 58, 38],
+        "pCube5SG2": [128, 128, 122]
+      },
+      "normalize": true
+    },
+    {
+      "source": "fps_flashbang.obj",
+      "output": "fps_flashbang.mesh3d",
+      "palette": { "default": [220, 218, 205] },
+      "normalize": true,
+      "textures": {
+        "MK13_Flash_Bang": "fps_flashbang_source.tex"
+      }
+    },
+    {
       "source": "polygon_target.obj",
       "output": "polygon_target.mesh3d",
       "palette": {

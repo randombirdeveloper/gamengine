@@ -25,7 +25,7 @@ EngineResult fps_viewmodel_anim_play(
     uint32_t weapon_type,
     float duration)
 {
-    if (anim == NULL || state > FPS_VM_ANIM_STATE_RELOAD) {
+    if (anim == NULL || state > FPS_VM_ANIM_STATE_TRICK) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     anim->state = state;
@@ -42,6 +42,8 @@ EngineResult fps_viewmodel_anim_play(
             anim->duration = FPS_VM_FIRE_DURATION_DEFAULT;
         } else if (state == FPS_VM_ANIM_STATE_RELOAD) {
             anim->duration = FPS_VM_RELOAD_DURATION_DEFAULT;
+        } else if (state == FPS_VM_ANIM_STATE_TRICK) {
+            anim->duration = FPS_VM_EQUIP_DURATION_DEFAULT;
         } else {
             anim->duration = MATH_ZERO_F32;
         }
@@ -142,6 +144,12 @@ EngineResult fps_viewmodel_anim_get_transform(
         float u = MATH_ONE_F32 - math_clamp_f32(progress, MATH_ZERO_F32, MATH_ONE_F32);
         *out_offset = vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, FPS_VM_FIRE_KICK_Z * u);
         *out_rotation = quat_from_euler(-math_deg_to_rad_f32(FPS_VM_FIRE_PITCH_DEG * u), MATH_ZERO_F32, MATH_ZERO_F32);
+    } else if (anim->state == FPS_VM_ANIM_STATE_TRICK) {
+        float u = math_clamp_f32(progress, MATH_ZERO_F32, MATH_ONE_F32);
+        float arc = sinf(MATH_PI_F32 * FPS_VM_TRICK_ARC_PI_SCALE * u);
+        *out_offset = vec3_create(MATH_ZERO_F32, FPS_VM_TRICK_LIFT_Y * arc, FPS_VM_TRICK_FORWARD_Z * arc);
+        *out_rotation = quat_from_euler(math_deg_to_rad_f32(FPS_VM_TRICK_ROTATION_DEGREES * u),
+            MATH_ZERO_F32, math_deg_to_rad_f32(FPS_VM_TRICK_ROTATION_DEGREES * u));
     }
     return ENGINE_RESULT_OK;
 }

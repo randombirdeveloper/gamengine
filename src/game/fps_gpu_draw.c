@@ -5,6 +5,7 @@
 #include <math.h>
 #include "game/fps_surface_query.h"
 #include "game/fps_hospital_props.h"
+#include "game/fps_gpu_draw_items.h"
 #include "game/fps_magazine_props_defs.h"
 #include "game/fps_view_hud.h"
 #include "game/fps_view_mesh_defs.h"
@@ -15,7 +16,7 @@
 #include "renderer/passes_3d/skinned_mesh_pass.h"
 #include "renderer/rhi/rhi_uniforms.h"
 
-static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
+EngineResult fps_gpu_draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
 {
     const MeshGpu *mesh = &view->meshes[slot];
     FpsGpuObjectUniforms uniforms = {0};
@@ -38,6 +39,11 @@ static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint3
         status = rhi_cmd_draw_indexed(&view->commands, mesh->index_count, U32_ONE, U32_ZERO, I32_ZERO, U32_ZERO);
     }
     return status;
+}
+
+static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
+{
+    return fps_gpu_draw_mesh(view, slot, model, color);
 }
 
 static EngineResult draw_skinned_mesh(
@@ -198,7 +204,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         EngineResult mag_status = draw_mesh(view, mesh_slot, mag_model, FPS_MAGAZINE_PROP_COLOR);
         if (mag_status != ENGINE_RESULT_OK) { return mag_status; }
     }
-    return ENGINE_RESULT_OK;
+    return fps_gpu_draw_items(view, game);
 }
 
 EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game)

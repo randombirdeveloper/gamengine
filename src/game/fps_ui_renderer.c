@@ -2,7 +2,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_ui_hud_widgets.h"
-
+#include "math/scalar_ops.h"
 EngineResult fps_ui_renderer_add_panel(
     FpsUiRenderer *r, float x, float y, float w, float h, Vec4 col, uint32_t *out_idx)
 {
@@ -15,7 +15,6 @@ EngineResult fps_ui_renderer_add_panel(
     }
     return res;
 }
-
 EngineResult fps_ui_renderer_add_text_box(
     FpsUiRenderer *r, UiRect box, StringView text, const AssetFontAtlas *font,
     RhiTextureHandle font_tex, Vec4 color, UiTextAlign align, bool shadow, uint32_t *out_idx)
@@ -50,7 +49,6 @@ EngineResult fps_ui_renderer_add_text_box(
     }
     return res;
 }
-
 EngineResult fps_ui_renderer_add_text(
     FpsUiRenderer *r, float x, float y, StringView text, const AssetFontAtlas *font,
     RhiTextureHandle font_tex, Vec4 color, UiTextAlign align, bool shadow, uint32_t *out_idx)
@@ -197,7 +195,6 @@ EngineResult fps_ui_renderer_prepare(
             r->last_consumed_frame_id = r->current_frame_id;
         }
     }
-
     ui_widget_tree_begin_frame(&r->tree);
     res = fps_ui_feedback_update(&r->feedback, snapshot, eff_dt, snapshot->is_paused);
     if (engine_result_is_error(res)) return res;
@@ -208,7 +205,12 @@ EngineResult fps_ui_renderer_prepare(
         res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
         if (engine_result_is_error(res)) return res;
     }
-
+    if (snapshot->flash_alpha > FPS_UI_F32_ZERO) {
+        Vec4 flash_col = FPS_UI_COLOR_FLASHBANG;
+        flash_col.w = math_clamp_f32(snapshot->flash_alpha, FPS_UI_F32_ZERO, FPS_UI_F32_ONE);
+        res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
+        if (engine_result_is_error(res)) return res;
+    }
     FpsUiHudWidgetsContext hctx = { .renderer = r, .snapshot = snapshot, .hud_model = hud_model, .texts = r->hud_texts, .delta_time = eff_dt };
     res = fps_ui_hud_widgets_build_crosshair(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_player(&hctx);

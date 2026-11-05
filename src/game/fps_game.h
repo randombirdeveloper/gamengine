@@ -13,6 +13,8 @@
 #include "game/fps_monster.h"
 #include "game/fps_player.h"
 #include "game/fps_weapon.h"
+#include "game/fps_throwables.h"
+#include "game/fps_weapon_pickups.h"
 #include "memory/allocator.h"
 
 typedef struct FpsGame {
@@ -25,6 +27,8 @@ typedef struct FpsGame {
     FpsHospital level_hospital;
     bool has_level_hospital;
     FpsInteractionState interaction;
+    FpsThrowableWorld throwables;
+    FpsWeaponPickupWorld weapon_pickups;
     FpsInteractionTuning interaction_tuning;
     bool has_interaction_tuning;
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];

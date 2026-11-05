@@ -13,5 +13,10 @@ Mat4 fps_gpu_camera_matrix_snapshot(
 ENGINE_NODISCARD EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game);
 ENGINE_NODISCARD EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game);
 ENGINE_NODISCARD EngineResult fps_gpu_draw_hud(FpsGpuView *view, const FpsRenderSnapshot *game);
+ENGINE_NODISCARD EngineResult fps_gpu_draw_mesh(
+    FpsGpuView *view,
+    uint32_t slot,
+    Mat4 model,
+    uint32_t color);
 
 #endif
