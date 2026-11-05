@@ -1,0 +1,83 @@
+{
+    "timestampUtc":  "2026-11-05T00:21:33.6021143+00:00",
+    "commit":  "24245c5",
+    "workingTreeDirty":  true,
+    "preset":  "ninja-release",
+    "route":  "heavy_combat",
+    "coverage":  {
+                     "shotsFired":  320,
+                     "tracersSpawned":  320,
+                     "pelletsSimulated":  512,
+                     "kills":  12
+                 },
+    "renderPath":  "SDL_GPU mesh rendering with real window presentation",
+    "resolution":  "1920x1080",
+    "warmupSeconds":  10,
+    "measureSeconds":  60,
+    "adapters":  [
+                     {
+                         "Name":  "NVIDIA GeForce RTX 4050 Laptop GPU",
+                         "DriverVersion":  "32.0.16.2101"
+                     },
+                     {
+                         "Name":  "Intel(R) UHD Graphics",
+                         "DriverVersion":  "31.0.101.4255"
+                     }
+                 ],
+    "runs":  [
+                 {
+                     "iteration":  1,
+                     "sampleFile":  "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_d1465d14384f4563bd106f357d41041e_heavy_combat_1.csv",
+                     "measuredFrames":  8636,
+                     "measuredSeconds":  59.998765100000178,
+                     "averageFps":  143.93629578219392,
+                     "averageFrameMs":  6.9475179597035872,
+                     "p50FrameMs":  6.9405,
+                     "p95FrameMs":  7.2392,
+                     "p99FrameMs":  7.8508,
+                     "worstFrameMs":  24.3637,
+                     "framesOver16Ms":  1,
+                     "framesOver50Ms":  0,
+                     "averageWorkIncludingPresentMs":  6.9470408985641452,
+                     "gpuTimeMs":  "unavailable",
+                     "drawCalls":  48,
+                     "steadyStateHeapAllocations":  0
+                 },
+                 {
+                     "iteration":  2,
+                     "sampleFile":  "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_d1465d14384f4563bd106f357d41041e_heavy_combat_2.csv",
+                     "measuredFrames":  8636,
+                     "measuredSeconds":  59.999109900000015,
+                     "averageFps":  143.93546861601021,
+                     "averageFrameMs":  6.9475578855951854,
+                     "p50FrameMs":  6.9413,
+                     "p95FrameMs":  7.2673,
+                     "p99FrameMs":  7.9443,
+                     "worstFrameMs":  26.6272,
+                     "framesOver16Ms":  1,
+                     "framesOver50Ms":  0,
+                     "averageWorkIncludingPresentMs":  6.9470585456229887,
+                     "gpuTimeMs":  "unavailable",
+                     "drawCalls":  48,
+                     "steadyStateHeapAllocations":  0
+                 },
+                 {
+                     "iteration":  3,
+                     "sampleFile":  "C:\\Users\\Syrox\\Desktop\\gamengine\\data\\user\\reports\\frames_d1465d14384f4563bd106f357d41041e_heavy_combat_3.csv",
+                     "measuredFrames":  8639,
+                     "measuredSeconds":  60.005987899999923,
+                     "averageFps":  143.96896547052785,
+                     "averageFrameMs":  6.9459414168306424,
+                     "p50FrameMs":  6.9397,
+                     "p95FrameMs":  10.1486,
+                     "p99FrameMs":  13.2474,
+                     "worstFrameMs":  20.0999,
+                     "framesOver16Ms":  3,
+                     "framesOver50Ms":  0,
+                     "averageWorkIncludingPresentMs":  6.9454866303970384,
+                     "gpuTimeMs":  "unavailable",
+                     "drawCalls":  48,
+                     "steadyStateHeapAllocations":  0
+                 }
+             ]
+}
