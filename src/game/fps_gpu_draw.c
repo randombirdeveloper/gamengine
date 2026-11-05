@@ -126,6 +126,10 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         &view->settings, game->weapons.recoil.pitch_degrees, game->weapons.recoil.yaw_degrees);
     Frustum frustum = frustum_from_view_proj(view->view_projection);
     bool drawn_doors[FPS_HOSPITAL_DOOR_COUNT] = {0};
+    static const uint32_t room_floors[FPS_HOSPITAL_ROOM_COUNT] = FPS_GPU_ROOM_FLOOR_COLORS;
+    static const uint32_t room_walls[FPS_HOSPITAL_ROOM_COUNT] = FPS_GPU_ROOM_WALL_COLORS;
+    static const uint32_t room_ceilings[FPS_HOSPITAL_ROOM_COUNT] = FPS_GPU_ROOM_CEILING_COLORS;
+    static const uint32_t prop_colors[FPS_HOSPITAL_PROP_MODEL_COUNT] = FPS_GPU_PROP_MODEL_COLORS;
     for (uint32_t room_index = U32_ZERO; room_index < FPS_HOSPITAL_ROOM_COUNT; room_index += U32_ONE) {
         FpsSurfaceList list = {0};
         EngineResult status = fps_surface_query_room(&game->hospital, room_index, &list);
@@ -133,7 +137,8 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         for (size_t index = INDEX_FIRST; index < list.count; index += INDEX_STEP) {
             const FpsWorldSurface *surface = &list.entries[index];
             if (!frustum_contains_aabb(&frustum, surface->bounds)) { continue; }
-            uint32_t color = surface->kind == FPS_SURFACE_FLOOR ? FPS_VIEW_COLOR_FLOOR_A : FPS_VIEW_COLOR_WALL_BASE;
+            uint32_t color = surface->kind == FPS_SURFACE_FLOOR ? room_floors[room_index] :
+                (surface->kind == FPS_SURFACE_CEILING ? room_ceilings[room_index] : room_walls[room_index]);
             uint32_t slot = FPS_GPU_CUBE_SLOT;
             Mat4 model = mat4_from_trs(aabb3_center(surface->bounds), quat_identity(), aabb3_extents(surface->bounds));
             if (surface->kind == FPS_SURFACE_DOOR) {
@@ -147,10 +152,11 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
                 model = mat4_from_trs(aabb3_center(surface->bounds), quat_identity(), aabb3_extents(surface->bounds));
                 color = FPS_GPU_REED_WALL_COLOR;
             } else if (surface->kind == FPS_SURFACE_PROP) {
-                uint32_t prop_slot = FPS_GPU_PROP_START + (surface->model_kind % FPS_HOSPITAL_PROP_MODEL_COUNT);
+                uint32_t prop_kind = surface->model_kind % FPS_HOSPITAL_PROP_MODEL_COUNT;
+                uint32_t prop_slot = FPS_GPU_PROP_START + prop_kind;
                 slot = (prop_slot < FPS_GPU_MESH_COUNT) ? prop_slot : FPS_GPU_CUBE_SLOT;
                 model = surface->transform;
-                color = FPS_GPU_PROP_COLOR;
+                color = prop_colors[prop_kind];
             }
             status = draw_mesh(view, slot, model, color);
             if (status != ENGINE_RESULT_OK) { return status; }

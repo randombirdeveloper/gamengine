@@ -91,10 +91,32 @@ static void test_guards(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
+static void test_reinforcement_wave(TestCaseContext *context)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    game->waves_enabled = true;
+    game->monster_count = U32_ONE;
+    game->player.position = game->hospital.rooms[TEST_MONSTER_SIMULATION_TO_ROOM].center;
+    FpsMonster *monster = &game->monsters[U32_ZERO];
+    TEST_CHECK_OK(context, fps_monster_init(monster, FPS_MONSTER_ZOMBIE, game->player.position, FPS_F32_ZERO));
+    uint32_t audio = U32_ZERO;
+    TEST_CHECK_OK(context, fps_monster_apply_damage(monster, monster->health, &audio));
+    TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
+    TEST_CHECK_U32_EQ(context, game->monster_count, U32_TWO);
+    TEST_CHECK_FALSE(context, game->is_victory);
+    TEST_CHECK_TRUE(context, game->monsters[U32_ONE].is_active);
+    TEST_CHECK_U32_EQ(context, game->monsters[U32_ONE].monster_kind, FPS_MONSTER_GOLEM);
+    TEST_CHECK_U32_EQ(context, game->monsters[U32_ONE].ai_state, FPS_AI_STATE_CHASE);
+    TEST_CHECK_OK(context, fps_monster_apply_damage(&game->monsters[U32_ONE], game->monsters[U32_ONE].health, &audio));
+    TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
+    TEST_CHECK_TRUE(context, game->is_victory);
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+}
 void test_fps_monster_simulation_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {{TEST_MONSTER_SIMULATION_DEATH, test_last_death}, {TEST_MONSTER_SIMULATION_GUARDS, test_guards},
-        {TEST_MONSTER_SIMULATION_BUDGET, test_budget}};
+        {TEST_MONSTER_SIMULATION_BUDGET, test_budget}, {TEST_MONSTER_SIMULATION_WAVE, test_reinforcement_wave}};
     TestSuiteDesc suite = {TEST_MONSTER_SIMULATION_SUITE, cases, sizeof(cases) / sizeof(cases[U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

@@ -46,6 +46,8 @@ typedef struct FpsGame {
     uint64_t next_shot_id;
     uint64_t last_applied_shot_id;
     uint32_t last_applied_attack_id;
+    uint32_t wave_spawned_mask;
+    bool waves_enabled;
     Allocator *allocator;
 } FpsGame;
 

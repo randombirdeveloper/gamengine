@@ -1,8 +1,10 @@
 #include "game/fps_monster_simulation.h"
 #include <math.h>
 #include "core/core_defs.h"
+#include "game/fps_game_defs.h"
 #include "game/fps_monster_world.h"
 #include "game/fps_monster_defs.h"
+#include "game/fps_monster_spawn.h"
 #include "game/fps_hospital_props.h"
 #include "game/fps_training_target.h"
 #include "game/fps_interaction_state.h"
@@ -105,8 +107,27 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
     }
     game->nav_query_cursor = game->monster_count > U32_ZERO ?
         (start + game->hospital.navigation.path_queries_per_tick) % game->monster_count : U32_ZERO;
-    if (outer_cleared) { game->hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked = false; }
     status = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &game->hospital.active_room_index);
+    uint32_t cur_room = game->hospital.active_room_index;
+    uint32_t room_bit = FPS_U32_ONE << cur_room;
+    if (game->waves_enabled && cur_room >= FPS_U32_ONE && cur_room < FPS_HOSPITAL_ROOM_COUNT &&
+        game->hospital.rooms[cur_room].is_cleared && (game->wave_spawned_mask & room_bit) == FPS_U32_ZERO &&
+        game->monster_count < FPS_MONSTER_MAX_COUNT) {
+        uint32_t wave_kind = (cur_room % FPS_U32_TWO == FPS_U32_ZERO) ? FPS_MONSTER_GOLEM :
+            ((cur_room % FPS_U32_THREE == FPS_U32_ZERO) ? FPS_MONSTER_BRUTE : FPS_MONSTER_MUTANT);
+        Vec3 spawn_pos = game->hospital.rooms[cur_room].center;
+        engine_result_ignore(fps_hospital_check_wall_collision(&game->hospital, spawn_pos, FPS_F32_HALF, &spawn_pos));
+        FpsMonsterSpawnRequest req = {wave_kind, spawn_pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT};
+        if (fps_monster_spawn(game, &game->monsters[game->monster_count], &req) == ENGINE_RESULT_OK) {
+            game->monsters[game->monster_count].ai_state = FPS_AI_STATE_CHASE;
+            game->monster_count += FPS_U32_ONE;
+            game->wave_spawned_mask |= room_bit;
+            game->hospital.rooms[cur_room].is_cleared = false;
+            active_count += FPS_U32_ONE;
+            if (cur_room != FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE) { outer_cleared = false; }
+        }
+    }
+    if (outer_cleared) { game->hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked = false; }
     if (active_count == FPS_U32_ZERO && mission_monster_count > FPS_U32_ZERO) { game->is_victory = true; }
     return status;
 }

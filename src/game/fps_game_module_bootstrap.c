@@ -57,6 +57,7 @@ static EngineResult create_world(FpsGameModule *mod)
             }
             r = fps_scene_bindings_apply_to_hospital(mod->ecs, &mod->scene_types, &mod->game->level_hospital);
             if (r != ENGINE_RESULT_OK) { return r; }
+            mod->game->waves_enabled = true;
         }
         r = fps_hospital_spawn_default_reed_walls(&mod->game->level_hospital);
         if (r != ENGINE_RESULT_OK) { return r; }

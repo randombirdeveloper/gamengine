@@ -60,6 +60,7 @@ EngineResult fps_game_restart(FpsGame *game)
     game->next_shot_id = U64_ONE;
     game->last_applied_shot_id = U64_ZERO;
     game->last_applied_attack_id = U32_ZERO;
+    game->wave_spawned_mask = FPS_U32_ZERO;
     game->session_generation = game->session_generation == UINT32_MAX ? U32_ONE : game->session_generation + U32_ONE;
 
     if (game->has_level_hospital) { game->hospital = game->level_hospital; }
