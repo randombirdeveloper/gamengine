@@ -9,6 +9,7 @@
 #include "game/fps_player.h"
 #include "game/fps_throwable_tuning.h"
 #include "game/fps_throwables_defs.h"
+#include "game/fps_weapon.h"
 #include "math/quat.h"
 
 typedef struct FpsThrowable {
@@ -17,6 +18,9 @@ typedef struct FpsThrowable {
     Quat rotation;
     float fuse_remaining;
     uint32_t kind;
+    uint32_t weapon_type;
+    uint32_t current_mag;
+    uint32_t reserve_ammo;
     uint32_t generation;
     bool is_active;
 } FpsThrowable;
@@ -27,6 +31,9 @@ typedef struct FpsThrowableExplosion {
     uint64_t source_id;
     uint32_t kind;
     uint32_t damage;
+    uint32_t weapon_type;
+    uint32_t current_mag;
+    uint32_t reserve_ammo;
     uint32_t slot;
     uint32_t generation;
 } FpsThrowableExplosion;
@@ -39,7 +46,7 @@ typedef struct FpsThrowableExplosionBatch {
 typedef struct FpsThrowableWorld {
     FpsThrowableTuning tuning;
     FpsThrowable items[FPS_THROWABLE_CAPACITY];
-    uint32_t inventory[FPS_THROWABLE_KIND_COUNT];
+    uint32_t inventory[FPS_THROWABLE_TOTAL_KIND_COUNT];
     uint32_t next_generation;
     float flash_alpha;
 } FpsThrowableWorld;
@@ -52,6 +59,12 @@ ENGINE_NODISCARD EngineResult fps_throwables_throw(
     FpsThrowableWorld *world,
     const FpsPlayer *player,
     uint32_t kind,
+    bool *out_thrown);
+
+ENGINE_NODISCARD EngineResult fps_throwables_throw_weapon(
+    FpsThrowableWorld *world,
+    const FpsPlayer *player,
+    FpsWeaponInventory *weapons,
     bool *out_thrown);
 
 ENGINE_NODISCARD EngineResult fps_throwables_step(

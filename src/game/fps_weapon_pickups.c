@@ -44,8 +44,33 @@ EngineResult fps_weapon_pickups_init(
         pickup.is_active = true;
         initialized.items[index] = pickup;
     }
+    for (uint32_t r = FPS_U32_ZERO; r < FPS_ROCK_PICKUP_INITIAL_COUNT; r += FPS_U32_ONE) {
+        uint32_t slot_idx = FPS_ROCK_PICKUP_START_SLOT + r;
+        if (slot_idx >= FPS_WEAPON_PICKUP_CAPACITY) { break; }
+        float side = (r % FPS_ROCK_PICKUP_SIDE_DIVISOR == FPS_U32_ZERO) ? -FPS_ROCK_PICKUP_OFFSET_X : FPS_ROCK_PICKUP_OFFSET_X;
+        FpsWeaponPickup rock = {0};
+        rock.position = vec3_create(player_spawn.x + side, tuning->floor_y,
+            player_spawn.z + tuning->forward_offset + FPS_ROCK_PICKUP_OFFSET_Z +
+            (float)(r / FPS_ROCK_PICKUP_SIDE_DIVISOR) * FPS_ROCK_PICKUP_ROOM_STEP_Z);
+        rock.ammo_amount = FPS_U32_ONE;
+        rock.generation = FPS_WEAPON_PICKUP_GENERATION;
+        rock.is_rock = true;
+        rock.is_active = true;
+        initialized.items[slot_idx] = rock;
+    }
     *world = initialized;
     return ENGINE_RESULT_OK;
+}
+
+static bool find_free_pickup_slot(const FpsWeaponPickupWorld *world, uint32_t *out_target)
+{
+    for (uint32_t idx = FPS_WEAPON_PICKUP_INITIAL_COUNT; idx < FPS_WEAPON_PICKUP_CAPACITY; idx += FPS_U32_ONE) {
+        if (!world->items[idx].is_active) { *out_target = idx; return true; }
+    }
+    for (uint32_t idx = FPS_U32_ZERO; idx < FPS_WEAPON_PICKUP_INITIAL_COUNT; idx += FPS_U32_ONE) {
+        if (!world->items[idx].is_active) { *out_target = idx; return true; }
+    }
+    return false;
 }
 
 EngineResult fps_weapon_pickups_spawn_dropped(
@@ -57,15 +82,7 @@ EngineResult fps_weapon_pickups_spawn_dropped(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     uint32_t target = FPS_WEAPON_PICKUP_CAPACITY;
-    for (uint32_t idx = FPS_WEAPON_PICKUP_INITIAL_COUNT; idx < FPS_WEAPON_PICKUP_CAPACITY; idx += FPS_U32_ONE) {
-        if (!world->items[idx].is_active) { target = idx; break; }
-    }
-    if (target == FPS_WEAPON_PICKUP_CAPACITY) {
-        for (uint32_t idx = FPS_U32_ZERO; idx < FPS_WEAPON_PICKUP_INITIAL_COUNT; idx += FPS_U32_ONE) {
-            if (!world->items[idx].is_active) { target = idx; break; }
-        }
-    }
-    if (target == FPS_WEAPON_PICKUP_CAPACITY) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+    if (!find_free_pickup_slot(world, &target)) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
     uint32_t prev_gen = world->items[target].generation;
     uint32_t next_gen = prev_gen == UINT32_MAX ? FPS_WEAPON_PICKUP_GENERATION : prev_gen + FPS_U32_ONE;
     FpsWeaponPickup dropped = {0};
@@ -77,6 +94,27 @@ EngineResult fps_weapon_pickups_spawn_dropped(
     dropped.has_custom_mag = true;
     dropped.is_active = true;
     world->items[target] = dropped;
+    if (out_index != NULL) { *out_index = target; }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_weapon_pickups_spawn_rock(
+    FpsWeaponPickupWorld *world, Vec3 position, uint32_t *out_index)
+{
+    if (world == NULL || !isfinite(position.x) || !isfinite(position.y) || !isfinite(position.z)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    uint32_t target = FPS_WEAPON_PICKUP_CAPACITY;
+    if (!find_free_pickup_slot(world, &target)) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+    uint32_t prev_gen = world->items[target].generation;
+    uint32_t next_gen = prev_gen == UINT32_MAX ? FPS_WEAPON_PICKUP_GENERATION : prev_gen + FPS_U32_ONE;
+    FpsWeaponPickup rock = {0};
+    rock.position = position;
+    rock.ammo_amount = FPS_U32_ONE;
+    rock.generation = next_gen;
+    rock.is_rock = true;
+    rock.is_active = true;
+    world->items[target] = rock;
     if (out_index != NULL) { *out_index = target; }
     return ENGINE_RESULT_OK;
 }
@@ -102,7 +140,7 @@ EngineResult fps_weapon_pickups_evaluate(
 
     for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_CAPACITY; index += FPS_U32_ONE) {
         const FpsWeaponPickup *pickup = &world->items[index];
-        if (!pickup->is_active || pickup->weapon_type >= FPS_WEAPON_COUNT) { continue; }
+        if (!pickup->is_active || (!pickup->is_rock && pickup->weapon_type >= FPS_WEAPON_COUNT)) { continue; }
         Vec3 delta = vec3_sub(pickup->position, eye);
         float distance = vec3_length(delta);
         if (distance <= FPS_F32_ZERO || distance > best_distance) { continue; }
@@ -128,25 +166,31 @@ EngineResult fps_weapon_pickups_evaluate(
 
     if (best_index < FPS_WEAPON_PICKUP_CAPACITY) {
         const FpsWeaponPickup *pickup = &world->items[best_index];
-        const FpsWeaponSlot *slot = &inventory->slots[pickup->weapon_type];
-        const FpsWeaponProfile *profile = &inventory->settings.weapons[pickup->weapon_type];
         focus.has_focus = true;
         focus.target_kind = FPS_FOCUS_TARGET_WEAPON_PICKUP;
         focus.target_index = best_index;
         focus.target_generation = pickup->generation;
         focus.persistent_id = FPS_WEAPON_PICKUP_PERSISTENT_BASE + best_index;
-        if (!slot->is_unlocked) {
-            focus.action_kind = FPS_INTERACT_ACTION_WEAPON_PICKUP;
-            focus.reason_code = FPS_INTERACT_REASON_OK;
-            focus.is_available = true;
-        } else if (slot->reserve_ammo < profile->reserve_ammo) {
-            focus.action_kind = FPS_INTERACT_ACTION_AMMO_PICKUP;
+        if (pickup->is_rock) {
+            focus.action_kind = FPS_INTERACT_ACTION_ROCK_PICKUP;
             focus.reason_code = FPS_INTERACT_REASON_OK;
             focus.is_available = true;
         } else {
-            focus.action_kind = FPS_INTERACT_ACTION_AMMO_FULL;
-            focus.reason_code = FPS_INTERACT_REASON_OCCUPIED;
-            focus.is_available = false;
+            const FpsWeaponSlot *slot = &inventory->slots[pickup->weapon_type];
+            const FpsWeaponProfile *profile = &inventory->settings.weapons[pickup->weapon_type];
+            if (!slot->is_unlocked) {
+                focus.action_kind = FPS_INTERACT_ACTION_WEAPON_PICKUP;
+                focus.reason_code = FPS_INTERACT_REASON_OK;
+                focus.is_available = true;
+            } else if (slot->reserve_ammo < profile->reserve_ammo) {
+                focus.action_kind = FPS_INTERACT_ACTION_AMMO_PICKUP;
+                focus.reason_code = FPS_INTERACT_REASON_OK;
+                focus.is_available = true;
+            } else {
+                focus.action_kind = FPS_INTERACT_ACTION_AMMO_FULL;
+                focus.reason_code = FPS_INTERACT_REASON_OCCUPIED;
+                focus.is_available = false;
+            }
         }
         focus.target_point = pickup->position;
         focus.distance = best_distance;
@@ -185,7 +229,13 @@ EngineResult fps_weapon_pickups_interact(
     }
     *out_result = FPS_PICKUP_RESULT_NONE;
     FpsWeaponPickup *pickup = &world->items[pickup_index];
-    if (!pickup->is_active || pickup->weapon_type >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_OK; }
+    if (!pickup->is_active) { return ENGINE_RESULT_OK; }
+    if (pickup->is_rock) {
+        pickup->is_active = false;
+        *out_result = FPS_PICKUP_RESULT_ROCK;
+        return ENGINE_RESULT_OK;
+    }
+    if (pickup->weapon_type >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_OK; }
     FpsWeaponSlot *slot = &inventory->slots[pickup->weapon_type];
     const FpsWeaponProfile *profile = &inventory->settings.weapons[pickup->weapon_type];
 

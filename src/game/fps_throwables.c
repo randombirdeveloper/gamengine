@@ -15,44 +15,114 @@ EngineResult fps_throwables_init(FpsThrowableWorld *world, const FpsThrowableTun
     initialized.tuning = *tuning;
     initialized.inventory[FPS_THROWABLE_KIND_GRENADE] = tuning->initial_grenades;
     initialized.inventory[FPS_THROWABLE_KIND_FLASH] = tuning->initial_flashes;
+    initialized.inventory[FPS_THROWABLE_KIND_ROCK] = FPS_THROWABLE_INITIAL_ROCKS;
     initialized.next_generation = FPS_U32_ONE;
     *world = initialized;
     return ENGINE_RESULT_OK;
 }
 
-EngineResult fps_throwables_throw(
-    FpsThrowableWorld *world, const FpsPlayer *player, uint32_t kind, bool *out_thrown)
+static bool allocate_slot(const FpsThrowableWorld *world, uint32_t *out_slot)
 {
-    if (world == NULL || player == NULL || out_thrown == NULL || kind >= FPS_THROWABLE_KIND_COUNT ||
-        fps_throwable_tuning_validate(&world->tuning) != ENGINE_RESULT_OK) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    *out_thrown = false;
-    if (world->inventory[kind] == FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
-    uint32_t slot = FPS_THROWABLE_CAPACITY;
     for (uint32_t index = FPS_U32_ZERO; index < FPS_THROWABLE_CAPACITY; index += FPS_U32_ONE) {
-        if (!world->items[index].is_active) { slot = index; break; }
+        if (!world->items[index].is_active) {
+            *out_slot = index;
+            return true;
+        }
     }
-    if (slot == FPS_THROWABLE_CAPACITY) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+    return false;
+}
+
+static void launch_projectile(
+    FpsThrowableWorld *world, const FpsPlayer *player, uint32_t slot, uint32_t kind,
+    float speed, float upward_speed, float fuse_seconds, FpsThrowable *out_item)
+{
     float yaw = math_deg_to_rad_f32(player->yaw_degrees);
     float pitch = math_deg_to_rad_f32(player->pitch_degrees);
     Quat view = quat_from_euler(pitch, yaw, FPS_F32_ZERO);
     Vec3 forward = quat_rotate_vec3(view, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE));
     Vec3 eye = player->position;
     eye.y += player->current_eye_height;
-    const FpsThrowableKindTuning *kt = &world->tuning.kinds[kind];
     FpsThrowable item = {0};
     item.position = vec3_add(eye, vec3_scale(forward, FPS_F32_HALF));
-    item.velocity = vec3_add(vec3_scale(forward, kt->throw_speed),
-        vec3_create(FPS_F32_ZERO, kt->upward_speed, FPS_F32_ZERO));
+    item.velocity = vec3_add(vec3_scale(forward, speed),
+        vec3_create(FPS_F32_ZERO, upward_speed, FPS_F32_ZERO));
     item.rotation = quat_identity();
-    item.fuse_remaining = kt->fuse_seconds;
+    item.fuse_remaining = fuse_seconds;
     item.kind = kind;
     item.generation = world->next_generation;
     item.is_active = true;
     world->next_generation = world->next_generation == UINT32_MAX ? FPS_U32_ONE : world->next_generation + FPS_U32_ONE;
+    *out_item = item;
+    (void)slot;
+}
+
+EngineResult fps_throwables_throw(
+    FpsThrowableWorld *world, const FpsPlayer *player, uint32_t kind, bool *out_thrown)
+{
+    if (world == NULL || player == NULL || out_thrown == NULL ||
+        kind >= FPS_THROWABLE_KIND_WEAPON ||
+        fps_throwable_tuning_validate(&world->tuning) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_thrown = false;
+    if (world->inventory[kind] == FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
+    uint32_t slot = FPS_THROWABLE_CAPACITY;
+    if (!allocate_slot(world, &slot)) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+    float speed = FPS_THROWABLE_ROCK_THROW_SPEED;
+    float upward = FPS_THROWABLE_ROCK_UPWARD_SPEED;
+    float fuse = FPS_THROWABLE_ROCK_FUSE_SECONDS;
+    if (kind < FPS_THROWABLE_KIND_COUNT) {
+        const FpsThrowableKindTuning *kt = &world->tuning.kinds[kind];
+        speed = kt->throw_speed;
+        upward = kt->upward_speed;
+        fuse = kt->fuse_seconds;
+    }
+    FpsThrowable item = {0};
+    launch_projectile(world, player, slot, kind, speed, upward, fuse, &item);
     world->items[slot] = item;
     world->inventory[kind] -= FPS_U32_ONE;
+    *out_thrown = true;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_throwables_throw_weapon(
+    FpsThrowableWorld *world, const FpsPlayer *player, FpsWeaponInventory *weapons, bool *out_thrown)
+{
+    if (world == NULL || player == NULL || weapons == NULL || out_thrown == NULL ||
+        fps_throwable_tuning_validate(&world->tuning) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_thrown = false;
+    uint32_t wtype = weapons->active_slot;
+    if (wtype >= FPS_WEAPON_COUNT || wtype == FPS_WEAPON_KNIFE || !weapons->slots[wtype].is_unlocked) {
+        return ENGINE_RESULT_OK;
+    }
+    uint32_t slot = FPS_THROWABLE_CAPACITY;
+    if (!allocate_slot(world, &slot)) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+    FpsWeaponSlot *wslot = &weapons->slots[wtype];
+    engine_result_ignore(fps_weapon_cancel_attacks(weapons));
+    engine_result_ignore(fps_reload_state_cancel(&wslot->reload));
+    FpsThrowable item = {0};
+    launch_projectile(world, player, slot, FPS_THROWABLE_KIND_WEAPON,
+        FPS_THROWABLE_WEAPON_THROW_SPEED, FPS_THROWABLE_WEAPON_UPWARD_SPEED,
+        FPS_THROWABLE_WEAPON_FUSE_SECONDS, &item);
+    item.weapon_type = wtype;
+    item.current_mag = wslot->current_mag;
+    item.reserve_ammo = wslot->reserve_ammo;
+    world->items[slot] = item;
+    wslot->is_unlocked = false;
+    wslot->current_mag = FPS_U32_ZERO;
+    wslot->reserve_ammo = FPS_U32_ZERO;
+    wslot->is_reloading = false;
+    wslot->reload_timer = FPS_F32_ZERO;
+    uint32_t next_slot = FPS_WEAPON_KNIFE;
+    for (uint32_t candidate = FPS_U32_ZERO; candidate < FPS_WEAPON_COUNT; candidate += FPS_U32_ONE) {
+        if (candidate != FPS_WEAPON_KNIFE && weapons->slots[candidate].is_unlocked) {
+            next_slot = candidate;
+            break;
+        }
+    }
+    weapons->active_slot = next_slot;
     *out_thrown = true;
     return ENGINE_RESULT_OK;
 }
@@ -104,9 +174,22 @@ EngineResult fps_throwables_step(
         FpsThrowableExplosion explosion = {0};
         explosion.position = item->position;
         explosion.kind = item->kind;
-        explosion.radius = item->kind == FPS_THROWABLE_KIND_GRENADE ?
-            world->tuning.grenade_radius : world->tuning.flash_radius;
-        explosion.damage = item->kind == FPS_THROWABLE_KIND_GRENADE ? world->tuning.grenade_damage : FPS_U32_ZERO;
+        explosion.weapon_type = item->weapon_type;
+        explosion.current_mag = item->current_mag;
+        explosion.reserve_ammo = item->reserve_ammo;
+        if (item->kind == FPS_THROWABLE_KIND_GRENADE) {
+            explosion.radius = world->tuning.grenade_radius;
+            explosion.damage = world->tuning.grenade_damage;
+        } else if (item->kind == FPS_THROWABLE_KIND_FLASH) {
+            explosion.radius = world->tuning.flash_radius;
+            explosion.damage = FPS_U32_ZERO;
+        } else if (item->kind == FPS_THROWABLE_KIND_WEAPON) {
+            explosion.radius = FPS_THROWABLE_WEAPON_NOISE_RADIUS;
+            explosion.damage = FPS_THROWABLE_WEAPON_IMPACT_DAMAGE;
+        } else {
+            explosion.radius = FPS_THROWABLE_ROCK_NOISE_RADIUS;
+            explosion.damage = FPS_THROWABLE_ROCK_IMPACT_DAMAGE;
+        }
         explosion.source_id = FPS_THROWABLE_SOURCE_BASE + item->generation;
         explosion.slot = index;
         explosion.generation = item->generation;

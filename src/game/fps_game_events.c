@@ -82,4 +82,6 @@ void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
         mod->pending_input.switch_slot = scancode - PLATFORM_SCANCODE_1;
     }
     if (scancode == PLATFORM_SCANCODE_E) { mod->pending_input.interact = true; }
+    if (scancode == PLATFORM_SCANCODE_T) { mod->pending_input.throw_weapon = true; }
+    if (scancode == PLATFORM_SCANCODE_V) { mod->pending_input.throw_rock = true; }
 }

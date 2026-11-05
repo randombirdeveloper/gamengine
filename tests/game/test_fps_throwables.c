@@ -68,9 +68,52 @@ static void test_throwables(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_throwables_acknowledge(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_throw_rock_and_weapon(TestCaseContext *context)
+{
+    FpsThrowableWorld world = {0};
+    FpsThrowableTuning config = tuning();
+    FpsPlayer player = {0};
+    FpsHospital hospital = {0};
+    FpsWeaponInventory weapons = {0};
+    FpsThrowableExplosionBatch batch = {0};
+    bool thrown = false;
+    TEST_CHECK_OK(context, fps_player_init(&player, vec3_zero()));
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    TEST_CHECK_OK(context, fps_throwables_init(&world, &config));
+    TEST_CHECK_U32_EQ(context, world.inventory[FPS_THROWABLE_KIND_ROCK], FPS_THROWABLE_INITIAL_ROCKS);
+    TEST_CHECK_OK(context, fps_throwables_throw(&world, &player, FPS_THROWABLE_KIND_ROCK, &thrown));
+    TEST_CHECK_TRUE(context, thrown);
+    TEST_CHECK_U32_EQ(context, world.inventory[FPS_THROWABLE_KIND_ROCK], FPS_THROWABLE_INITIAL_ROCKS - FPS_U32_ONE);
+    TEST_CHECK_OK(context, fps_throwables_step(&world, &hospital, TEST_THROWABLE_LONG_STEP, &batch));
+    TEST_CHECK_U32_EQ(context, batch.count, FPS_U32_ONE);
+    TEST_CHECK_U32_EQ(context, batch.entries[INDEX_FIRST].kind, FPS_THROWABLE_KIND_ROCK);
+    TEST_CHECK_OK(context, fps_throwables_acknowledge(&world, &batch.entries[INDEX_FIRST]));
+
+    weapons.active_slot = FPS_WEAPON_AK47;
+    weapons.slots[FPS_WEAPON_AK47].is_unlocked = true;
+    weapons.slots[FPS_WEAPON_AK47].current_mag = TEST_THROWABLE_WEAPON_MAG;
+    weapons.slots[FPS_WEAPON_AK47].reserve_ammo = TEST_THROWABLE_WEAPON_RESERVE;
+    weapons.slots[FPS_WEAPON_KNIFE].is_unlocked = true;
+    TEST_CHECK_OK(context, fps_throwables_throw_weapon(&world, &player, &weapons, &thrown));
+    TEST_CHECK_TRUE(context, thrown);
+    TEST_CHECK_FALSE(context, weapons.slots[FPS_WEAPON_AK47].is_unlocked);
+    TEST_CHECK_U32_EQ(context, weapons.active_slot, FPS_WEAPON_KNIFE);
+    TEST_CHECK_OK(context, fps_throwables_throw_weapon(&world, &player, &weapons, &thrown));
+    TEST_CHECK_FALSE(context, thrown);
+    TEST_CHECK_OK(context, fps_throwables_step(&world, &hospital, TEST_THROWABLE_LONG_STEP, &batch));
+    TEST_CHECK_U32_EQ(context, batch.count, FPS_U32_ONE);
+    TEST_CHECK_U32_EQ(context, batch.entries[INDEX_FIRST].kind, FPS_THROWABLE_KIND_WEAPON);
+    TEST_CHECK_U32_EQ(context, batch.entries[INDEX_FIRST].weapon_type, FPS_WEAPON_AK47);
+    TEST_CHECK_U32_EQ(context, batch.entries[INDEX_FIRST].current_mag, TEST_THROWABLE_WEAPON_MAG);
+    TEST_CHECK_U32_EQ(context, batch.entries[INDEX_FIRST].reserve_ammo, TEST_THROWABLE_WEAPON_RESERVE);
+}
+
 void test_fps_throwables_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_THROWABLES_CASE, test_throwables}};
+    static const TestCaseDesc cases[] = {
+        {TEST_THROWABLES_CASE, test_throwables},
+        {TEST_THROWABLES_WEAPON_ROCK_CASE, test_throw_rock_and_weapon}
+    };
     TestSuiteDesc suite = {TEST_THROWABLES_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

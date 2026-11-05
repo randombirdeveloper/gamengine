@@ -27,6 +27,7 @@ typedef struct FpsWeaponPickup {
     uint32_t ammo_amount;
     uint32_t generation;
     bool has_custom_mag;
+    bool is_rock;
     bool is_active;
 } FpsWeaponPickup;
 
@@ -46,6 +47,11 @@ ENGINE_NODISCARD EngineResult fps_weapon_pickups_spawn_dropped(
     uint32_t weapon_type,
     uint32_t current_mag,
     uint32_t reserve_ammo,
+    uint32_t *out_index);
+
+ENGINE_NODISCARD EngineResult fps_weapon_pickups_spawn_rock(
+    FpsWeaponPickupWorld *world,
+    Vec3 position,
     uint32_t *out_index);
 
 ENGINE_NODISCARD EngineResult fps_weapon_pickups_evaluate(

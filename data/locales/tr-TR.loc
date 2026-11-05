@@ -153,6 +153,7 @@ target_reset = "HEDEFİ SIFIRLA"
 weapon_pickup = "SİLAHI AL"
 ammo_pickup = "CEPHANE AL"
 ammo_full = "CEPHANE DOLU"
+rock_pickup = "TAŞ AL"
 
 [input.keys]
 unknown = "Atanmamış"

@@ -139,7 +139,10 @@ static EngineResult execute_focused_action(
     } else if (focus->target_kind == FPS_FOCUS_TARGET_WEAPON_PICKUP) {
         uint32_t pickup_result = FPS_PICKUP_RESULT_NONE;
         status = fps_weapon_pickups_interact(&game->weapon_pickups, &game->weapons, focus->target_index, &pickup_result);
-        if (status == ENGINE_RESULT_OK && (pickup_result == FPS_PICKUP_RESULT_UNLOCKED || pickup_result == FPS_PICKUP_RESULT_AMMO)) {
+        if (status == ENGINE_RESULT_OK && pickup_result == FPS_PICKUP_RESULT_ROCK) {
+            game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] += FPS_U32_ONE;
+            audio_event = FPS_AUDIO_EVENT_EQUIP;
+        } else if (status == ENGINE_RESULT_OK && (pickup_result == FPS_PICKUP_RESULT_UNLOCKED || pickup_result == FPS_PICKUP_RESULT_AMMO)) {
             audio_event = FPS_AUDIO_EVENT_EQUIP;
         }
     }

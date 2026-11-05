@@ -153,6 +153,7 @@ target_reset = "RESET TARGET"
 weapon_pickup = "TAKE WEAPON"
 ammo_pickup = "TAKE AMMO"
 ammo_full = "AMMO FULL"
+rock_pickup = "TAKE ROCK"
 
 [input.keys]
 unknown = "Unbound"
