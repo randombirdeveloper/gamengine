@@ -62,7 +62,8 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
         bool telemetry = strcmp(argument, ENGINE_RUN_FLAG_TELEMETRY) == I32_ZERO;
         bool snapshot = strcmp(argument, ENGINE_RUN_FLAG_SNAPSHOT) == I32_ZERO;
         bool locale = strcmp(argument, ENGINE_RUN_FLAG_LOCALE) == I32_ZERO;
-        if (numeric == NULL && !telemetry && !snapshot && !locale) {
+        bool route = strcmp(argument, ENGINE_RUN_FLAG_ROUTE) == I32_ZERO;
+        if (numeric == NULL && !telemetry && !snapshot && !locale && !route) {
             continue;
         }
         argument_index += ENGINE_RUN_ARGUMENT_STEP;
@@ -74,6 +75,14 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
             if (status != ENGINE_RESULT_OK) {
                 return status;
             }
+        } else if (route) {
+            if (strcmp(argv[argument_index], ENGINE_RUN_ROUTE_FULL_LEVEL) != I32_ZERO &&
+                strcmp(argv[argument_index], ENGINE_RUN_ROUTE_HEAVY_COMBAT) != I32_ZERO &&
+                strcmp(argv[argument_index], ENGINE_RUN_ROUTE_FULL_INTERACTIONS) != I32_ZERO &&
+                strcmp(argv[argument_index], ENGINE_RUN_ROUTE_SPAWN_ROTATION) != I32_ZERO) {
+                return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+            }
+            options.route_name = string_view_from_cstr(argv[argument_index]);
         } else {
             StringView uri = string_view_from_cstr(argv[argument_index]);
             VfsParsedUri path = {0};

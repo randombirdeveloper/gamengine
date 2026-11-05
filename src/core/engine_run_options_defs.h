@@ -10,6 +10,11 @@
 #define ENGINE_RUN_FLAG_SNAPSHOT "--snapshot"
 #define ENGINE_RUN_FLAG_VARIANT "--variant"
 #define ENGINE_RUN_FLAG_LOCALE "--locale"
+#define ENGINE_RUN_FLAG_ROUTE "--route"
+#define ENGINE_RUN_ROUTE_FULL_LEVEL "full_level"
+#define ENGINE_RUN_ROUTE_HEAVY_COMBAT "heavy_combat"
+#define ENGINE_RUN_ROUTE_FULL_INTERACTIONS "full_interactions"
+#define ENGINE_RUN_ROUTE_SPAWN_ROTATION "spawn_rotation"
 #define ENGINE_RUN_MAX_SECONDS 3600U
 #define ENGINE_RUN_MAX_FRAMES 1000000U
 #define ENGINE_RUN_MAX_DIMENSION 16384U

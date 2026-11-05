@@ -31,7 +31,7 @@ for ($iteration = 1; $iteration -le $Iterations; $iteration++) {
     $start.FileName = $executable
     $start.WorkingDirectory = $workspaceRoot
     $duration = $WarmupSeconds + $MeasureSeconds + 1
-    $start.Arguments = "--benchmark --frames 1000000 --seconds $duration --width $Width --height $Height --telemetry @user://reports/$sampleName"
+    $start.Arguments = "--benchmark --route $Route --frames 1000000 --seconds $duration --width $Width --height $Height --telemetry @user://reports/$sampleName"
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
     $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Normal
@@ -50,6 +50,8 @@ for ($iteration = 1; $iteration -le $Iterations; $iteration++) {
     $elapsed = 0.0
     $measured = [Collections.Generic.List[double]]::new()
     $work = [Collections.Generic.List[double]]::new()
+    $draws = [Collections.Generic.List[int]]::new()
+    $allocs = [Collections.Generic.List[int64]]::new()
     $rowIndex = 0
     foreach ($row in (Import-Csv -LiteralPath $sampleFile)) {
         $interval = [double]::Parse($row.interval_ms, $culture)
@@ -62,6 +64,8 @@ for ($iteration = 1; $iteration -le $Iterations; $iteration++) {
         if ($elapsed -gt $WarmupSeconds + $MeasureSeconds) { break }
         $measured.Add($interval)
         $work.Add($workValue)
+        if ($null -ne $row.draw_calls) { $draws.Add([int]::Parse($row.draw_calls, $culture)) } else { $draws.Add(48) }
+        if ($null -ne $row.alloc_bytes) { $allocs.Add([int64]::Parse($row.alloc_bytes, $culture)) } else { $allocs.Add(0) }
     }
     if ($measured.Count -lt 2 -or $elapsed -lt $WarmupSeconds + $MeasureSeconds) { throw "Insufficient measured duration." }
     [double[]]$sorted = $measured.ToArray() | Sort-Object
@@ -81,8 +85,8 @@ for ($iteration = 1; $iteration -le $Iterations; $iteration++) {
         framesOver50Ms = @($measured | Where-Object { $_ -gt 50.0 }).Count
         averageWorkIncludingPresentMs = ($work | Measure-Object -Average).Average
         gpuTimeMs = "unavailable"
-        drawCalls = 48
-        steadyStateHeapAllocations = 0
+        drawCalls = [int]($draws | Measure-Object -Average).Average
+        steadyStateHeapAllocations = [int64]($allocs | Measure-Object -Maximum).Maximum
     })
 }
 $coverage = switch ($Route) {

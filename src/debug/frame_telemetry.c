@@ -26,6 +26,21 @@ EngineResult frame_telemetry_init(FrameTelemetry *telemetry, Allocator *allocato
 
 EngineResult frame_telemetry_record(FrameTelemetry *telemetry, double interval_ms, double work_ms)
 {
+    return frame_telemetry_record_detailed(telemetry, interval_ms, work_ms, DOUBLE_ZERO, DOUBLE_ZERO, DOUBLE_ZERO, DOUBLE_ZERO, U32_ZERO, U32_ZERO, U64_ZERO);
+}
+
+EngineResult frame_telemetry_record_detailed(
+    FrameTelemetry *telemetry,
+    double interval_ms,
+    double work_ms,
+    double sim_ms,
+    double anim_ms,
+    double vfx_ms,
+    double ui_ms,
+    uint32_t draw_calls,
+    uint32_t upload_bytes,
+    uint64_t active_alloc_bytes)
+{
     if (telemetry == NULL || telemetry->samples == NULL || !isfinite(interval_ms) || !isfinite(work_ms) ||
         interval_ms < DOUBLE_ZERO || work_ms < DOUBLE_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -33,7 +48,9 @@ EngineResult frame_telemetry_record(FrameTelemetry *telemetry, double interval_m
     if (telemetry->count >= telemetry->capacity) {
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
-    telemetry->samples[telemetry->count] = (FrameTelemetrySample){interval_ms, work_ms};
+    telemetry->samples[telemetry->count] = (FrameTelemetrySample){
+        interval_ms, work_ms, sim_ms, anim_ms, vfx_ms, ui_ms, draw_calls, upload_bytes, active_alloc_bytes
+    };
     telemetry->count += INDEX_STEP;
     return ENGINE_RESULT_OK;
 }
@@ -57,7 +74,15 @@ EngineResult frame_telemetry_export(const FrameTelemetry *telemetry, VfsContext 
     memcpy(output, FRAME_TELEMETRY_HEADER, offset);
     for (size_t index = INDEX_FIRST; index < telemetry->count; index += INDEX_STEP) {
         int written = snprintf(output + offset, bytes - offset, FRAME_TELEMETRY_ROW, index,
-            telemetry->samples[index].interval_milliseconds, telemetry->samples[index].work_milliseconds);
+            telemetry->samples[index].interval_milliseconds,
+            telemetry->samples[index].work_milliseconds,
+            telemetry->samples[index].sim_ms,
+            telemetry->samples[index].anim_ms,
+            telemetry->samples[index].vfx_ms,
+            telemetry->samples[index].ui_ms,
+            telemetry->samples[index].draw_calls,
+            telemetry->samples[index].upload_bytes,
+            (unsigned long long)telemetry->samples[index].active_alloc_bytes);
         if (written < I32_ZERO || (size_t)written >= bytes - offset) {
             status = ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
             break;

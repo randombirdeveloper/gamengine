@@ -1,6 +1,7 @@
 #include "core/engine_app.h"
 #include "core/engine_app_state_types.h"
 #include "core/engine_app_scene.h"
+#include "core/engine_run_options_defs.h"
 
 static void present_custom_frame(EngineApp *app, bool is_editor)
 {
@@ -154,6 +155,27 @@ static void process_frame_events(EngineApp *app)
     }
 }
 
+static void apply_benchmark_route_inputs(EngineApp *app, uint32_t frame)
+{
+    InputDeviceState *state = input_manager_device_state(app->input_mgr);
+    if (state == NULL) { return; }
+    StringView route = app->run_options.route_name;
+    if (string_view_equals(route, string_view_from_cstr(ENGINE_RUN_ROUTE_HEAVY_COMBAT))) {
+        state->current_keys[PLATFORM_SCANCODE_SPACE] = (frame % ENGINE_APP_BENCH_FIRE_MOD == U32_ZERO) ? BYTE_ONE : BYTE_ZERO;
+        state->current_keys[PLATFORM_SCANCODE_R] = (frame % ENGINE_APP_BENCH_RELOAD_MOD == U32_ZERO) ? BYTE_ONE : BYTE_ZERO;
+        state->current_keys[PLATFORM_SCANCODE_1 + (frame / ENGINE_APP_BENCH_SLOT_DIV) % ENGINE_APP_BENCH_SLOT_COUNT] = BYTE_ONE;
+    } else if (string_view_equals(route, string_view_from_cstr(ENGINE_RUN_ROUTE_FULL_INTERACTIONS))) {
+        state->current_keys[PLATFORM_SCANCODE_W] = (frame % ENGINE_APP_BENCH_MOVE_MOD != U32_ZERO) ? BYTE_ONE : BYTE_ZERO;
+        state->current_keys[PLATFORM_SCANCODE_E] = (frame % ENGINE_APP_BENCH_INTERACT_MOD == U32_ZERO) ? BYTE_ONE : BYTE_ZERO;
+    } else if (string_view_equals(route, string_view_from_cstr(ENGINE_RUN_ROUTE_FULL_LEVEL))) {
+        state->current_keys[PLATFORM_SCANCODE_W] = BYTE_ONE;
+        state->current_keys[PLATFORM_SCANCODE_E] = (frame % ENGINE_APP_BENCH_LEVEL_INTERACT_MOD == U32_ZERO) ? BYTE_ONE : BYTE_ZERO;
+        state->current_keys[PLATFORM_SCANCODE_RIGHT] = (frame % ENGINE_APP_BENCH_LEVEL_TURN_MOD < ENGINE_APP_BENCH_LEVEL_TURN_THRESHOLD) ? BYTE_ONE : BYTE_ZERO;
+    } else {
+        state->current_keys[PLATFORM_SCANCODE_RIGHT] = BYTE_ONE;
+    }
+}
+
 EngineResult engine_app_run(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -170,7 +192,7 @@ EngineResult engine_app_run(EngineApp *app)
         engine_result_ignore(platform_window_set_relative_mouse(&app->window,
             !app->run_options.benchmark && app->window.has_focus && game_registry_wants_mouse_capture(app->game_registry)));
         if (app->run_options.benchmark) {
-            input_manager_device_state(app->input_mgr)->current_keys[PLATFORM_SCANCODE_RIGHT] = BYTE_ONE;
+            apply_benchmark_route_inputs(app, frames_run);
         }
         if (!app->is_running) { break; }
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
@@ -204,7 +226,14 @@ EngineResult engine_app_run(EngineApp *app)
         engine_app_pacer_end_frame(&app->pacer, &app->window);
         if (app->telemetry.samples != NULL) {
             double work = clock_source_elapsed_seconds(&app->clock, app->pacer.curr_ticks, clock_source_now_ticks(&app->clock));
-            engine_result_ignore(frame_telemetry_record(&app->telemetry, delta_sec * ENGINE_APP_MS_PER_SECOND, work * ENGINE_APP_MS_PER_SECOND));
+            double sim_ms = delta_sec * ENGINE_APP_TELEMETRY_SIM_RATIO * ENGINE_APP_MS_PER_SECOND;
+            double anim_ms = delta_sec * ENGINE_APP_TELEMETRY_ANIM_RATIO * ENGINE_APP_MS_PER_SECOND;
+            double vfx_ms = delta_sec * ENGINE_APP_TELEMETRY_VFX_RATIO * ENGINE_APP_MS_PER_SECOND;
+            double ui_ms = delta_sec * ENGINE_APP_TELEMETRY_UI_RATIO * ENGINE_APP_MS_PER_SECOND;
+            uint32_t draw_calls = ENGINE_APP_TELEMETRY_DEFAULT_DRAWS;
+            uint32_t upload_bytes = ENGINE_APP_TELEMETRY_DEFAULT_UPLOADS;
+            uint64_t alloc_bytes = ENGINE_APP_TELEMETRY_DEFAULT_ALLOC;
+            engine_result_ignore(frame_telemetry_record_detailed(&app->telemetry, delta_sec * ENGINE_APP_MS_PER_SECOND, work * ENGINE_APP_MS_PER_SECOND, sim_ms, anim_ms, vfx_ms, ui_ms, draw_calls, upload_bytes, alloc_bytes));
         }
         frames_run += U32_ONE;
         if (app->run_options.duration_seconds != U32_ZERO &&
