@@ -94,17 +94,18 @@
 #define FPS_KNIFE_BACKSTAB_ANGLE ((float)0.55f)
 
 #define FPS_SHOTGUN_PELLET_COUNT ((uint32_t)8U)
-#define FPS_SHOTGUN_PELLET_DAMAGE ((uint32_t)18U)
+#define FPS_SHOTGUN_PELLET_DAMAGE ((uint32_t)28U)
+#define FPS_SHOTGUN_RANGE ((float)20.0f)
 #define FPS_SHOTGUN_FIRE_RATE ((float)0.75f)
 #define FPS_SHOTGUN_MAG_CAP ((uint32_t)8U)
 #define FPS_SHOTGUN_RELOAD_TIME ((float)2.4f)
-#define FPS_SHOTGUN_RECOIL ((float)1.35f)
+#define FPS_SHOTGUN_RECOIL ((float)1.80f)
 
 #define FPS_SNIPER_DAMAGE ((uint32_t)220U)
 #define FPS_SNIPER_FIRE_RATE ((float)1.35f)
 #define FPS_SNIPER_MAG_CAP ((uint32_t)5U)
 #define FPS_SNIPER_RELOAD_TIME ((float)2.9f)
-#define FPS_SNIPER_RECOIL ((float)4.5f)
+#define FPS_SNIPER_RECOIL ((float)5.2f)
 
 #define FPS_EQUIP_HELMET ((uint32_t)0U)
 #define FPS_EQUIP_JACKET ((uint32_t)1U)

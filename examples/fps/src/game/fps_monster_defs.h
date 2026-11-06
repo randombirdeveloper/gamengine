@@ -46,6 +46,7 @@
 #define FPS_BRUTE_HEARING ((float)1.3f)
 
 #define FPS_ATTACK_DIST_DEFAULT ((float)2.2f)
+#define FPS_ATTACK_LEEWAY ((float)1.45f)
 #define FPS_ATTACK_COOLDOWN_DEFAULT ((float)1.05f)
 #define FPS_ALERT_DURATION ((float)2.5f)
 #define FPS_GROWL_INTERVAL ((float)5.0f)

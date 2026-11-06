@@ -155,6 +155,33 @@ static void test_invalid(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, fabsf(fps_recoil_compute_effective_spread(NULL, NULL, NULL)) <= TEST_FPS_RECOIL_STANCE_EPSILON);
 }
 
+static void test_profiles_distinct(TestCaseContext *ctx)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &game));
+    FpsWeaponSettings *s = &game->weapons.settings;
+    FpsRecoilState r_ak = {0};
+    FpsRecoilState r_p90 = {0};
+    FpsRecoilState r_glock = {0};
+    FpsRecoilState r_shot = {0};
+    FpsRecoilState r_snip = {0};
+    TEST_CHECK_OK(ctx, fps_recoil_init(&r_ak));
+    TEST_CHECK_OK(ctx, fps_recoil_init(&r_p90));
+    TEST_CHECK_OK(ctx, fps_recoil_init(&r_glock));
+    TEST_CHECK_OK(ctx, fps_recoil_init(&r_shot));
+    TEST_CHECK_OK(ctx, fps_recoil_init(&r_snip));
+    TEST_CHECK_OK(ctx, fps_recoil_on_shot(&r_ak, &s->weapons[FPS_WEAPON_AK47], FPS_WEAPON_AK47, &game->player));
+    TEST_CHECK_OK(ctx, fps_recoil_on_shot(&r_p90, &s->weapons[FPS_WEAPON_P90], FPS_WEAPON_P90, &game->player));
+    TEST_CHECK_OK(ctx, fps_recoil_on_shot(&r_glock, &s->weapons[FPS_WEAPON_GLOCK], FPS_WEAPON_GLOCK, &game->player));
+    TEST_CHECK_OK(ctx, fps_recoil_on_shot(&r_shot, &s->weapons[FPS_WEAPON_SHOTGUN], FPS_WEAPON_SHOTGUN, &game->player));
+    TEST_CHECK_OK(ctx, fps_recoil_on_shot(&r_snip, &s->weapons[FPS_WEAPON_SNIPER], FPS_WEAPON_SNIPER, &game->player));
+    TEST_CHECK_TRUE(ctx, r_p90.pitch_degrees < r_ak.pitch_degrees);
+    TEST_CHECK_TRUE(ctx, r_ak.pitch_degrees < r_shot.pitch_degrees);
+    TEST_CHECK_TRUE(ctx, r_shot.pitch_degrees < r_snip.pitch_degrees);
+    TEST_CHECK_TRUE(ctx, fabsf(r_snip.yaw_degrees) > TEST_FPS_RECOIL_STANCE_EPSILON);
+    TEST_CHECK_OK(ctx, fps_game_destroy(game));
+}
+
 void test_fps_recoil_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
@@ -165,7 +192,8 @@ void test_fps_recoil_register_suite(TestRunner *runner)
         {TEST_FPS_RECOIL_CASE_DETERMINISTIC, test_deterministic},
         {TEST_FPS_RECOIL_CASE_RECOVERY, test_recovery},
         {TEST_FPS_RECOIL_CASE_CROSSHAIR, test_crosshair},
-        {TEST_FPS_RECOIL_CASE_INVALID, test_invalid}
+        {TEST_FPS_RECOIL_CASE_INVALID, test_invalid},
+        {TEST_FPS_RECOIL_CASE_PROFILES, test_profiles_distinct}
     };
     TestSuiteDesc suite = {TEST_FPS_RECOIL_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

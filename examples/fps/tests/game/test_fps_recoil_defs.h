@@ -10,6 +10,7 @@
 #define TEST_FPS_RECOIL_CASE_RECOVERY "recoil_recovery_over_time"
 #define TEST_FPS_RECOIL_CASE_CROSSHAIR "crosshair_gap_scaling"
 #define TEST_FPS_RECOIL_CASE_INVALID "invalid_arguments"
+#define TEST_FPS_RECOIL_CASE_PROFILES "profiles_distinct"
 
 #define TEST_FPS_RECOIL_BURST_SHOTS (30U)
 #define TEST_FPS_RECOIL_TEN_SHOTS (10U)

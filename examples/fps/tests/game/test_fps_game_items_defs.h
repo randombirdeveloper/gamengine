@@ -4,6 +4,7 @@
 #define TEST_GAME_ITEMS_SUITE "game.fps_game_items"
 #define TEST_GAME_ITEMS_CASE "game_items_inactive_and_guards"
 #define TEST_GAME_ITEMS_KINETIC_CASE "throw_weapon_and_rock_damage_and_recover"
+#define TEST_GAME_ITEMS_GRENADE_CASE "grenade_damage_and_self_damage"
 #define TEST_GAME_ITEMS_STEP 0.016f
 #define TEST_GAME_ITEMS_LONG_STEP 0.05f
 #define TEST_GAME_ITEMS_MONSTER_Z (-16.5f)
@@ -21,6 +22,10 @@
 #define TEST_GAME_ITEMS_FLASH_SEC 2.0f
 #define TEST_GAME_ITEMS_SCALE 0.35f
 #define TEST_GAME_ITEMS_DAMAGE 100U
+#define TEST_GAME_ITEMS_GRENADE_DMG 280U
+#define TEST_GAME_ITEMS_GRENADE_RAD 8.5f
+#define TEST_GAME_ITEMS_GRENADE_FUSE 0.05f
+#define TEST_GAME_ITEMS_STEPS_COUNT 4U
 #define TEST_GAME_ITEMS_INIT_CNT 2U
 #define TEST_GAME_ITEMS_REACH 3.0f
 #define TEST_GAME_ITEMS_CONE 30.0f

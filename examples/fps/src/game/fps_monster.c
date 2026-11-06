@@ -182,7 +182,12 @@ EngineResult fps_monster_update_ai_visible(
             *out_audio_event = FPS_AUDIO_EVENT_MONSTER_GROWL;
         }
     } else if (monster->ai_state == FPS_AI_STATE_ATTACK) {
-        bool in_range = has_line_of_sight && dist <= monster->attack_range;
+        if (dist > FPS_F32_ZERO) {
+            float angle_rad = atan2f(dx, dz);
+            monster->yaw_degrees = math_rad_to_deg_f32(angle_rad);
+        }
+        float attack_reach = monster->attack_range * FPS_ATTACK_LEEWAY;
+        bool in_range = has_line_of_sight && dist <= attack_reach;
         bool deal_dmg = false;
         bool score_dead = false;
         EngineResult anim_status = fps_monster_anim_update(

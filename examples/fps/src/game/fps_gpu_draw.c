@@ -1,4 +1,4 @@
-﻿#include "game/fps_gpu_draw.h"
+#include "game/fps_gpu_draw.h"
 #include "game/fps_aim.h"
 #include "game/fps_aim_optics.h"
 #include "game/fps_scope_overlay_defs.h"

@@ -4,9 +4,13 @@
 #define TEST_COMBAT_SUITE "fps_combat"
 #define TEST_COMBAT_TRACE_CASE "aim_occlusion_and_backstab"
 #define TEST_COMBAT_INVALID_CASE "guards"
+#define TEST_COMBAT_SHOTGUN_CASE "shotgun_damage_and_range_cutoff"
 #define TEST_COMBAT_TARGET_DISTANCE 4.0f
 #define TEST_COMBAT_OFF_AXIS 3.0f
 #define TEST_COMBAT_BEHIND_WALL_DISTANCE 12.0f
 #define TEST_COMBAT_OPPOSITE_YAW 180.0f
+#define TEST_COMBAT_CLOSE_Z 2.0f
+#define TEST_COMBAT_FAR_Z 25.0f
+#define TEST_COMBAT_EXPECTED_SHOTGUN_DMG 224U
 
 #endif

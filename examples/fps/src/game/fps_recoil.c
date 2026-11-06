@@ -55,6 +55,9 @@ static float compute_yaw_kick(uint32_t weapon_type, uint32_t shot, float base_ya
     if (weapon_type == FPS_WEAPON_SHOTGUN) {
         return (shot % FPS_U32_TWO == FPS_U32_ZERO) ? (base_yaw * FPS_RECOIL_SHOTGUN_FACTOR) : (-base_yaw * FPS_RECOIL_SHOTGUN_FACTOR);
     }
+    if (weapon_type == FPS_WEAPON_SNIPER) {
+        return (shot % FPS_U32_TWO == FPS_U32_ZERO) ? base_yaw : -base_yaw;
+    }
     return FPS_F32_ZERO;
 }
 

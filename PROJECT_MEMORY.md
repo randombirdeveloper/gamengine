@@ -1,4 +1,10 @@
 ﻿# Game Engine Project Memory Bank
+## FPS Combat Rebalance, Grenade Self-Damage and Monster Difficulty (B00-B03) - 2026-11-06
+- Rebalanced shotgun: range cutoff reduced to 20m, point-blank pellet damage boosted to 28 (x8 = 224 max).
+- Retuned recoil curves and spread distinct across AK47, P90, Glock, Shotgun, and Sniper with yaw kicks.
+- Boosted grenade damage to 280, explosion radius to 8.5m, shake amplitude to 6.0 deg, and verified player self-damage.
+- Boosted monster difficulty: HP (Zombie 150, Crawler 90, Tank 450, Golem 550, Mutant 190, Brute 320), damage (28 to 70), attack distance (2.4m), leeway (1.45m), and cooldown (0.75s).
+- 392/392 FPS unit tests pass, 1,173/1,173 across runners, 0 compliance violations, 0 memory leaks.
 ## FPS 2-Firearm Loadout, Floor Weapon Spawns and Cube Fix (L00, L01, C00) - 2026-11-06
 - Implemented 2-firearm carrying limit (loadout[2], ctive_loadout_slot) with knife always bound to key 3.
 - Key 1 switches to Primary firearm (loadout[0]), Key 2 switches to Secondary firearm (loadout[1]), Key 3 switches to Knife.
