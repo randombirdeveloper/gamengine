@@ -82,6 +82,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_scope_overlay_defs.h
     tests/game/test_fps_scope_overlay.h
     tests/game/test_fps_scope_overlay.c
+    tests/game/test_fps_scope_reticle_defs.h
+    tests/game/test_fps_scope_reticle.h
+    tests/game/test_fps_scope_reticle.c
     tests/game/test_fps_scope_sway_defs.h
     tests/game/test_fps_scope_sway.h
     tests/game/test_fps_scope_sway.c

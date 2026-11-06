@@ -3,6 +3,7 @@
 #include "core/core_defs.h"
 #include "game/fps_defs.h"
 #include "game/fps_render_snapshot.h"
+#include "game/fps_scope_reticle.h"
 #include "game/fps_ui_renderer.h"
 #include "math/scalar_ops.h"
 
@@ -132,5 +133,9 @@ EngineResult fps_scope_overlay_build_widgets(
             }
         }
     }
-    return ENGINE_RESULT_OK;
+    FpsScopeReticleDesc rdesc = {0};
+    rdesc.lens_rect = (UiRect){ geom.lens_rect.x, geom.lens_rect.y, geom.lens_rect.width, geom.lens_rect.height };
+    rdesc.alpha = geom.alpha;
+    rdesc.illuminated = true;
+    return fps_scope_reticle_draw(renderer, &rdesc);
 }

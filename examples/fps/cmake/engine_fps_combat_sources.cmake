@@ -76,6 +76,9 @@ target_sources(example_fps PRIVATE
     src/game/fps_scope_overlay_defs.h
     src/game/fps_scope_overlay.h
     src/game/fps_scope_overlay.c
+    src/game/fps_scope_reticle_defs.h
+    src/game/fps_scope_reticle.h
+    src/game/fps_scope_reticle.c
     src/game/fps_scope_sway_defs.h
     src/game/fps_scope_sway.h
     src/game/fps_scope_sway.c
