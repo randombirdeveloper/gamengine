@@ -26,6 +26,8 @@ typedef struct FpsGameInput {
     int32_t zoom_step;
     bool zoom_cycle_edge;
     bool hold_breath;
+    bool binoculars_toggle;
+    bool binoculars_mode;
 } FpsGameInput;
 
 #endif

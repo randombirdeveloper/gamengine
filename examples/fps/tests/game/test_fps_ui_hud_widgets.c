@@ -240,7 +240,14 @@ static void test_hud_widgets_reload_and_clock(TestCaseContext *ctx)
         sg->reload.shells_inserted = sh;
         sg->reload.elapsed = TEST_HUD_WIDGETS_STAGE_LOWER_T + (((float)sh + TEST_HUD_WIDGETS_F32_HALF) * TEST_HUD_WIDGETS_STAGE_INSERT_T);
         TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(r, &snapshot, &hud_model, TEST_HUD_WIDGETS_DT_60FPS));
-        float cur_bar_w = r->tree.widgets[r->tree.widget_count - TEST_HUD_WIDGETS_RELOAD_BAR_OFFSET].computed_rect.width;
+        float cur_bar_w = TEST_HUD_WIDGETS_F32_ZERO;
+        for (uint32_t index = INDEX_FIRST; index < r->tree.widget_count; index += INDEX_STEP) {
+            const UiWidget *widget = &r->tree.widgets[index];
+            if (widget->type == UI_WIDGET_TYPE_PANEL && widget->color.x == r->theme.palette.accent.x &&
+                widget->computed_rect.height == FPS_UI_RELOAD_BAR_H * r->layout.scale) {
+                cur_bar_w = widget->computed_rect.width;
+            }
+        }
         TEST_CHECK_TRUE(ctx, cur_bar_w > prev_bar_w);
         prev_bar_w = cur_bar_w;
     }

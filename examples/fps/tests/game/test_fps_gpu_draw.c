@@ -46,6 +46,11 @@ static void test_commands(TestCaseContext *context)
     TEST_CHECK_TRUE(context, hand_mag_commands > no_mag_commands);
     snapshot.weapons.slots[snapshot.weapons.active_slot].reload.has_magazine = true;
     snapshot.weapons.slots[snapshot.weapons.active_slot].reload.mag_in_hand = false;
+    snapshot.binoculars.state = FPS_BINOCULARS_STATE_ACTIVE;
+    snapshot.binoculars.raise_blend = FPS_F32_ONE;
+    uint32_t before_binoculars = view->commands.command_count;
+    TEST_CHECK_OK(context, fps_gpu_draw_weapon(view, game));
+    TEST_CHECK_U32_EQ(context, view->commands.command_count, before_binoculars);
     TEST_CHECK_OK(context, fps_gpu_draw_hud(view, game));
     TEST_CHECK_OK(context, rhi_cmd_end_render_pass(&view->commands));
     TEST_CHECK_RESULT(context, fps_gpu_draw_world(NULL, game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

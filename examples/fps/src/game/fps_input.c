@@ -151,6 +151,8 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
     input->aim_pressed_edge = pressed(module, FPS_INPUT_AIM);
     input->zoom_cycle_edge = pressed(module, FPS_INPUT_ZOOM_CYCLE);
     input->hold_breath = down(module, FPS_INPUT_HOLD_BREATH);
+    input->binoculars_toggle = pressed(module, FPS_INPUT_BINOCULARS);
+    input->binoculars_mode = pressed(module, FPS_INPUT_BINOCULARS_MODE);
     if (pressed(module, FPS_INPUT_SLOT1) && module->game != NULL) {
         input->switch_slot = module->game->weapons.loadout[FPS_LOADOUT_SLOT_PRIMARY];
     } else if (pressed(module, FPS_INPUT_SLOT2) && module->game != NULL) {

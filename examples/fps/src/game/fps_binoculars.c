@@ -1,7 +1,9 @@
 #include "game/fps_binoculars.h"
 #include <string.h>
+#include <math.h>
 #include "core/core_defs.h"
 #include "math/scalar_ops.h"
+#include "game/fps_weapon_defs.h"
 
 static const float k_zoom_levels[FPS_BINOCULARS_ZOOM_STEP_COUNT] = {
     FPS_BINOCULARS_ZOOM_1X,
@@ -63,7 +65,7 @@ EngineResult fps_binoculars_cycle_zoom(FpsBinoculars *b)
 
 EngineResult fps_binoculars_update(FpsBinoculars *b, float delta_time)
 {
-    if (b == NULL || delta_time < FPS_BINOCULARS_F32_ZERO) {
+    if (b == NULL || !isfinite(delta_time) || delta_time < FPS_BINOCULARS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
@@ -125,4 +127,38 @@ uint32_t fps_binoculars_get_mode(const FpsBinoculars *b)
         return FPS_BINOCULARS_MODE_WHITE_HOT;
     }
     return b->thermal_mode;
+}
+
+EngineResult fps_binoculars_step(FpsBinoculars *binoculars, FpsGameInput *input, bool blocked, float delta_time)
+{
+    if (binoculars == NULL || input == NULL || !isfinite(delta_time) || delta_time < FLOAT_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (blocked) {
+        if (binoculars->state == FPS_BINOCULARS_STATE_ACTIVE || binoculars->state == FPS_BINOCULARS_STATE_EQUIPPING) {
+            engine_result_ignore(fps_binoculars_toggle(binoculars));
+        }
+    } else if (input->binoculars_toggle) {
+        engine_result_ignore(fps_binoculars_toggle(binoculars));
+    }
+    bool occupied = binoculars->state != FPS_BINOCULARS_STATE_STOWED;
+    if (occupied) {
+        if (input->binoculars_mode) { engine_result_ignore(fps_binoculars_cycle_mode(binoculars)); }
+        if (input->zoom_cycle_edge || input->zoom_step != I32_ZERO) {
+            engine_result_ignore(fps_binoculars_cycle_zoom(binoculars));
+        }
+        input->fire = false;
+        input->reload = false;
+        input->aim_held = false;
+        input->aim_pressed_edge = false;
+        input->zoom_cycle_edge = false;
+        input->zoom_step = I32_ZERO;
+        input->throw_grenade = false;
+        input->throw_flash = false;
+        input->throw_rock = false;
+        input->throw_weapon = false;
+        input->weapon_trick = false;
+        input->switch_slot = FPS_WEAPON_COUNT;
+    }
+    return fps_binoculars_update(binoculars, delta_time);
 }

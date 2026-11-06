@@ -1,6 +1,5 @@
 #include "game/fps_gpu_draw.h"
 #include "game/fps_aim.h"
-#include "game/fps_aim_optics.h"
 #include "game/fps_scope_overlay_defs.h"
 #include "game/fps_character_animation.h"
 #include "game/fps_weapon_pose.h"
@@ -53,11 +52,6 @@ static uint32_t weapon_mag_slot(uint32_t weapon_type)
     return FPS_GPU_CUBE_SLOT;
 }
 
-static EngineResult draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
-{
-    return fps_gpu_draw_mesh(view, slot, model, color);
-}
-
 static EngineResult draw_skinned_mesh(
     FpsGpuView *view, uint32_t skinned_slot, uint32_t albedo_slot, Mat4 model, uint32_t color,
     const Mat4 *palette, uint32_t joint_count)
@@ -82,57 +76,6 @@ static EngineResult draw_skinned_mesh(
         status = rhi_cmd_bind_pipeline(&view->commands, view->pipeline);
     }
     return status;
-}
-
-Mat4 fps_gpu_camera_matrix(const FpsPlayer *player, float aspect, const FpsRenderSettings *settings)
-{
-    return fps_gpu_camera_matrix_recoil(player, aspect, settings, FPS_F32_ZERO, FPS_F32_ZERO);
-}
-
-Mat4 fps_gpu_camera_matrix_from_pose(
-    Vec3 eye, Quat orientation, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
-{
-    Quat recoil_q = quat_from_euler(math_deg_to_rad_f32(recoil_pitch), math_deg_to_rad_f32(recoil_yaw), FPS_F32_ZERO);
-    Quat final_orientation = quat_normalize(quat_mul(orientation, recoil_q));
-    Vec3 forward = quat_rotate_vec3(final_orientation, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE));
-    Vec3 up = quat_rotate_vec3(final_orientation, vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO));
-    Mat4 camera = mat4_look_at_rh(eye, vec3_add(eye, forward), up);
-    Mat4 projection = mat4_perspective_rh_zo(math_deg_to_rad_f32(settings->fov_degrees), aspect,
-        settings->near_plane, settings->far_plane);
-    projection.m[MAT4_IDX_0] = -projection.m[MAT4_IDX_0];
-    return mat4_mul(projection, camera);
-}
-
-Mat4 fps_gpu_camera_matrix_snapshot(
-    const FpsRenderSnapshot *game, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
-{
-    Vec3 eye = game->player.position;
-    eye.y += game->player.current_eye_height;
-    Quat ori = game->camera_orientation;
-    if (quat_length_sq(ori) < FPS_F32_HALF) {
-        float yr = math_deg_to_rad_f32(game->player.yaw_degrees);
-        float pr = math_deg_to_rad_f32(game->player.pitch_degrees);
-        ori = quat_from_euler(pr, yr, FPS_F32_ZERO);
-    }
-    FpsRenderSettings eff = *settings;
-    if (game->weapons.aim.blend > FLOAT_ZERO) {
-        FpsAimWeaponScope scope = (FpsAimWeaponScope)CORE_ZERO_INIT;
-        engine_result_ignore(fps_aim_get_default_weapon_scope(game->weapons.active_slot, &scope));
-        float mag = fps_aim_optics_magnification(&game->weapons.aim, &scope);
-        eff.fov_degrees = fps_aim_optics_effective_fov(settings->fov_degrees, mag);
-    }
-    return fps_gpu_camera_matrix_from_pose(eye, ori, aspect, &eff, recoil_pitch, recoil_yaw);
-}
-
-Mat4 fps_gpu_camera_matrix_recoil(
-    const FpsPlayer *player, float aspect, const FpsRenderSettings *settings, float recoil_pitch, float recoil_yaw)
-{
-    Vec3 eye = player->position;
-    eye.y += player->current_eye_height;
-    float yr = math_deg_to_rad_f32(player->yaw_degrees);
-    float pr = math_deg_to_rad_f32(player->pitch_degrees);
-    Quat ori = quat_from_euler(pr, yr, FPS_F32_ZERO);
-    return fps_gpu_camera_matrix_from_pose(eye, ori, aspect, settings, recoil_pitch, recoil_yaw);
 }
 
 EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
@@ -177,7 +120,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
                 model = surface->transform;
                 color = prop_colors[prop_kind];
             }
-            status = draw_mesh(view, slot, model, color);
+            status = fps_gpu_draw_mesh(view, slot, model, color);
             if (status != ENGINE_RESULT_OK) { return status; }
         }
     }
@@ -189,7 +132,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
                 math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
             AABB3 bounds = aabb3_transform(view->meshes[FPS_GPU_TARGET_SLOT].bounds, model);
             if (!frustum_contains_aabb(&frustum, bounds)) { continue; }
-            EngineResult status = draw_mesh(view, FPS_GPU_TARGET_SLOT, model, FPS_GPU_TARGET_COLOR);
+            EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_TARGET_SLOT, model, FPS_GPU_TARGET_COLOR);
             if (status != ENGINE_RESULT_OK) { return status; }
             continue;
         }
@@ -222,10 +165,10 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
             status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ZOMBIE, m_slot, model,
                 m_col, view->monster_palettes[index], view->zombie_joint_count);
             if (status == ENGINE_RESULT_OK && m_slot != FPS_GPU_ZOMBIE_SLOT) {
-                status = draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
+                status = fps_gpu_draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
             }
         } else {
-            status = draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
+            status = fps_gpu_draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
         }
         if (status != ENGINE_RESULT_OK) { return status; }
     }
@@ -234,7 +177,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         if (!mag->is_active) { continue; }
         uint32_t mesh_slot = weapon_mag_slot(mag->weapon_type);
         Mat4 mag_model = mat4_from_trs(mag->position, mag->rotation, vec3_create(FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE, FPS_MAGAZINE_PROP_SCALE));
-        EngineResult mag_status = draw_mesh(view, mesh_slot, mag_model, FPS_MAGAZINE_PROP_COLOR);
+        EngineResult mag_status = fps_gpu_draw_mesh(view, mesh_slot, mag_model, FPS_MAGAZINE_PROP_COLOR);
         if (mag_status != ENGINE_RESULT_OK) { return mag_status; }
     }
     return fps_gpu_draw_items(view, game);
@@ -245,7 +188,7 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (game->weapons.active_slot == FPS_WEAPON_SNIPER && game->weapons.aim.blend >= FPS_SCOPE_VIEWMODEL_HIDE_BLEND) {
+    if (fps_binoculars_is_active(&game->binoculars) || (game->weapons.active_slot == FPS_WEAPON_SNIPER && game->weapons.aim.blend >= FPS_SCOPE_VIEWMODEL_HIDE_BLEND)) {
         return ENGINE_RESULT_OK;
     }
     EngineResult animation_status = fps_character_animation_arms(view, game);
@@ -260,23 +203,23 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
             status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ARMS, arms_slot,
                 pose.arms, FPS_GPU_ARMS_COLOR, view->arms_palette, view->arms_joint_count);
         } else {
-            status = draw_mesh(view, arms_slot, pose.arms, FPS_GPU_ARMS_COLOR);
+            status = fps_gpu_draw_mesh(view, arms_slot, pose.arms, FPS_GPU_ARMS_COLOR);
         }
     }
     if (status == ENGINE_RESULT_OK) {
-        status = draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47);
+        status = fps_gpu_draw_mesh(view, FPS_GPU_WEAPON_START + game->weapons.active_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47);
     }
     if (status == ENGINE_RESULT_OK && game->weapons.active_slot != FPS_WEAPON_KNIFE &&
         game->weapons.active_slot != FPS_WEAPON_SHOTGUN) {
         const FpsWeaponSlot *active_slot = &game->weapons.slots[game->weapons.active_slot];
         uint32_t mag_slot = weapon_mag_slot(game->weapons.active_slot);
         if (active_slot->reload.has_magazine) {
-            status = draw_mesh(view, mag_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47);
+            status = fps_gpu_draw_mesh(view, mag_slot, pose.model, FPS_VIEW_MESH_COLOR_AK47);
         }
         if (status == ENGINE_RESULT_OK && active_slot->reload.mag_in_hand) {
             Mat4 hand_mag = mat4_mul(pose.model, mat4_from_translation(vec3_create(
                 FPS_F32_ZERO, -FPS_HAND_MAG_OFFSET_Y, -FPS_HAND_MAG_OFFSET_Z)));
-            status = draw_mesh(view, mag_slot, hand_mag, FPS_MAGAZINE_PROP_COLOR);
+            status = fps_gpu_draw_mesh(view, mag_slot, hand_mag, FPS_MAGAZINE_PROP_COLOR);
         }
     }
     return status;

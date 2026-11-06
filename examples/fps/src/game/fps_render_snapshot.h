@@ -28,6 +28,7 @@ typedef struct FpsRenderHandInteraction {
 } FpsRenderHandInteraction;
 typedef struct FpsRenderSnapshot {
     FpsPlayer player;
+    FpsBinoculars binoculars;
     FpsWeaponInventory weapons;
     FpsHospital hospital;
     FpsInteractionFocus focus;

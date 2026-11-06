@@ -248,7 +248,7 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
 {
     if (game == NULL || input == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO ||
         !isfinite(input->move_forward) || !isfinite(input->move_strafe) || !isfinite(input->look_yaw_degrees) ||
-        !isfinite(input->look_pitch_degrees) || game->monster_count > FPS_MONSTER_MAX_COUNT) {
+        !isfinite(input->look_pitch_degrees) || game->monster_count > FPS_MONSTER_MAX_COUNT || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (game->is_game_over || game->is_victory || game->is_paused) {
@@ -260,7 +260,13 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
     if (validation != ENGINE_RESULT_OK) { return validation; }
     game->tick += U64_ONE;
     game->elapsed_seconds += delta_time;
-    EngineResult status = step_player(game, input, delta_time, feedback);
+    FpsGameInput effective_input = *input;
+    bool blocked = game->interaction.active_hand_action != FPS_HAND_ACTION_NONE ||
+        game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING ||
+        game->weapons.slots[game->weapons.active_slot].is_reloading;
+    EngineResult status = fps_binoculars_step(&game->binoculars, &effective_input, blocked, delta_time);
+    input = &effective_input;
+    if (status == ENGINE_RESULT_OK) { status = step_player(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_game_items_step_actions(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = step_weapons(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_monster_simulation_step(game, delta_time, feedback); }

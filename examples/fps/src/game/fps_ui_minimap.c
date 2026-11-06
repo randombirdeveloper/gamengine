@@ -42,7 +42,8 @@ EngineResult fps_ui_minimap_build(const FpsUiHudWidgetsContext *ctx)
 
     FpsMinimapFloorplan fp = {0};
     if (engine_result_is_ok(fps_minimap_floorplan_compute(ctx->snapshot, &ctx->snapshot->hospital, *mr, FPS_MINIMAP_RADAR_RADIUS, &fp))) {
-        engine_result_ignore(fps_minimap_floorplan_draw(r, &fp));
+        res = fps_minimap_floorplan_draw(r, &fp);
+        if (engine_result_is_error(res)) return res;
     }
 
     res = draw_rect_outline(r, *mr, FPS_UI_MINIMAP_BORDER_WIDTH, FPS_UI_MINIMAP_BORDER_COLOR);

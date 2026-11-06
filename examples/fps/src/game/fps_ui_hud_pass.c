@@ -1,8 +1,41 @@
 #include "game/fps_ui_hud_pass.h"
 #include "game/fps_ui_renderer.h"
+#include "game/fps_thermal_pass.h"
 #include "game/fps_ui_loadout.h"
 #include "game/fps_ui_minimap.h"
 #include "math/scalar_ops.h"
+#include "core/core_defs.h"
+
+static EngineResult build_optics(FpsUiRenderer *renderer, const FpsBinoculars *binoculars)
+{
+    EngineResult status = fps_thermal_pass_draw_optics(renderer, renderer->canvas_width, renderer->canvas_height,
+        binoculars->raise_blend, binoculars->thermal_mode);
+    FpsThermalTelemetry telemetry = {binoculars->zoom_factor, binoculars->core_temp_c,
+        binoculars->thermal_mode, binoculars->battery_level, FLOAT_ZERO};
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_thermal_pass_draw_reticle(renderer, renderer->canvas_width, renderer->canvas_height,
+            binoculars->raise_blend, &telemetry);
+    }
+    return status;
+}
+
+static EngineResult build_optional_widgets(const FpsUiHudWidgetsContext *context)
+{
+    static EngineResult (*const builders[])(const FpsUiHudWidgetsContext *) = {
+        fps_ui_minimap_build, fps_ui_hud_widgets_build_enemy_bars
+    };
+    UiWidgetTree *tree = &context->renderer->tree;
+    for (size_t index = INDEX_FIRST; index < sizeof(builders) / sizeof(builders[INDEX_FIRST]); index += INDEX_STEP) {
+        uint32_t first = tree->widget_count;
+        EngineResult status = builders[index](context);
+        if (status == ENGINE_RESULT_ERR_CAPACITY_EXCEEDED) {
+            tree->widget_count = first;
+        } else if (status != ENGINE_RESULT_OK) {
+            return status;
+        }
+    }
+    return ENGINE_RESULT_OK;
+}
 
 EngineResult fps_ui_hud_pass_build(const FpsUiHudWidgetsContext *context)
 {
@@ -25,14 +58,15 @@ EngineResult fps_ui_hud_pass_build(const FpsUiHudWidgetsContext *context)
         res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
         if (engine_result_is_error(res)) return res;
     }
+    if (fps_binoculars_is_active(&snapshot->binoculars)) {
+        return build_optics(r, &snapshot->binoculars);
+    }
     FpsUiHudWidgetsContext hctx = *context;
     res = fps_ui_hud_widgets_build_crosshair(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_loadout_build(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_minimap_build(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_player(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_weapon(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_tooltip(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_enemy_bars(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_header(&hctx);
     if (engine_result_is_error(res)) return res;
     if (r->menu.settings_view.current_settings.general.show_fps && r->font_regular != NULL) {
@@ -45,5 +79,5 @@ EngineResult fps_ui_hud_pass_build(const FpsUiHudWidgetsContext *context)
             r->tree.widgets[index].transform.rect.y = r->layout.status_rect.y - FPS_PERF_OVERLAY_BOX_H * r->theme.text_scale - r->layout.safe_margin;
         }
     }
-    return res;
+    return res == ENGINE_RESULT_OK ? build_optional_widgets(context) : res;
 }

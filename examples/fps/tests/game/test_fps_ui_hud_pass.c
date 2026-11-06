@@ -48,6 +48,20 @@ static void test_hud_pass(TestCaseContext *ctx)
     }
     TEST_CHECK_U64_EQ(ctx, tracking_allocator_total_alloc_calls(&tracker), allocations);
     TEST_CHECK_TRUE(ctx, renderer.performance.fps > FLOAT_ZERO);
+    model.enemy_bar_count = FPS_HUD_MODEL_MAX_BARS;
+    for (uint32_t index = U32_ZERO; index < model.enemy_bar_count; index += U32_ONE) {
+        model.enemy_bars[index] = (FpsHudEnemyBar){.is_visible = true, .bar_width = TEST_HUD_PASS_GLYPH_SIZE,
+            .bar_height = TEST_HUD_PASS_GLYPH_SIZE, .fill_width = TEST_HUD_PASS_GLYPH_SIZE};
+    }
+    ui_widget_tree_begin_frame(&renderer.tree);
+    TEST_CHECK_OK(ctx, fps_ui_hud_pass_build(&context));
+    TEST_CHECK_TRUE(ctx, renderer.tree.widget_count <= UI_MAX_WIDGETS);
+    snapshot.binoculars.state = FPS_BINOCULARS_STATE_ACTIVE;
+    snapshot.binoculars.raise_blend = FPS_F32_ONE;
+    snapshot.binoculars.zoom_factor = FPS_BINOCULARS_ZOOM_2X;
+    ui_widget_tree_begin_frame(&renderer.tree);
+    TEST_CHECK_OK(ctx, fps_ui_hud_pass_build(&context));
+    TEST_CHECK_U32_EQ(ctx, renderer.tree.widget_count, TEST_HUD_PASS_OPTICS_WIDGETS);
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&renderer));
     TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock));
     TEST_CHECK_SIZE_EQ(ctx, tracking_allocator_active_bytes(&tracker), SIZE_ZERO);

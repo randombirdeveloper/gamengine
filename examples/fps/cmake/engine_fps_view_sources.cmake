@@ -29,6 +29,8 @@ target_sources(example_fps PRIVATE
     src/game/fps_gpu_view_types.h
     src/game/fps_gpu_view.h
     src/game/fps_gpu_view.c
+    src/game/fps_gpu_camera.h
+    src/game/fps_gpu_camera.c
     src/game/fps_gpu_draw.h
     src/game/fps_gpu_draw.c
     src/game/fps_gpu_draw_items_defs.h

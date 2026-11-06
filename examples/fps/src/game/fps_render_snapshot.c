@@ -7,6 +7,7 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
         game->weapons.active_slot >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     FpsRenderSnapshot snapshot = {0};
     snapshot.player = game->player;
+    snapshot.binoculars = game->binoculars;
     snapshot.weapons = game->weapons;
     snapshot.hospital = game->hospital;
     snapshot.focus = game->interaction.current_focus;

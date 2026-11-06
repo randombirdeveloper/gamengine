@@ -4,6 +4,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_audio.h"
+#include "game/fps_binoculars.h"
 #include "game/fps_defs.h"
 #include "game/fps_game_input_types.h"
 #include "game/fps_feedback_events.h"
@@ -21,6 +22,7 @@ typedef struct FpsGame {
     FpsMonsterAnimationTiming animation_timing;
     bool has_animation_timing;
     FpsPlayer player;
+    FpsBinoculars binoculars;
     FpsWeaponInventory weapons;
     FpsEquipment equipment;
     FpsHospital hospital;

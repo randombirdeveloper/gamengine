@@ -4,6 +4,10 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_binoculars_defs.h"
+#include "game/fps_game_input_types.h"
+
+ENGINE_NODISCARD EngineResult fps_binoculars_step(
+    FpsBinoculars *binoculars, FpsGameInput *input, bool blocked, float delta_time);
 
 ENGINE_NODISCARD EngineResult fps_binoculars_init(
     FpsBinoculars *b);

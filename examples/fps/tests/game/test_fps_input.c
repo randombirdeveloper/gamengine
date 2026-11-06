@@ -59,6 +59,14 @@ static void test_actions(TestCaseContext *context)
     TEST_CHECK_RESULT(context, fps_input_read(&module, NAN, &input), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_input_apply(NULL, &input), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_input_initialize(NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    event.type = PLATFORM_EVENT_KEY_DOWN;
+    event.data.key.scancode = PLATFORM_SCANCODE_Q;
+    input_manager_process_event(module.input_mgr, &event);
+    TEST_CHECK_OK(context, fps_input_read(&module, TEST_FPS_INPUT_DELTA, &input));
+    TEST_CHECK_TRUE(context, input.binoculars_toggle);
+    input_manager_consume_step(module.input_mgr);
+    TEST_CHECK_OK(context, fps_input_read(&module, TEST_FPS_INPUT_DELTA, &input));
+    TEST_CHECK_FALSE(context, input.binoculars_toggle);
     destroy_input_fixture(context, &fixture, &module);
 }
 

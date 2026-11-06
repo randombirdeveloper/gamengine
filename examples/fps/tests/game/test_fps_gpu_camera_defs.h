@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_GPU_CAMERA_DEFS_H
+#define TEST_GAME_FPS_GPU_CAMERA_DEFS_H
+#define TEST_GPU_CAMERA_SUITE "fps_gpu_camera"
+#define TEST_GPU_CAMERA_CASE "binocular_zoom_and_camera_pose_projection"
+#endif

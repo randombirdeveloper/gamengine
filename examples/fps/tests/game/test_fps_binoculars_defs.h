@@ -2,6 +2,7 @@
 #define TESTS_GAME_TEST_FPS_BINOCULARS_DEFS_H
 
 #define TEST_FPS_BINOCULARS_SUITE "game.fps_binoculars"
+#define TEST_FPS_BINOCULARS_CASE_GAMEPLAY "gameplay_input_snapshot_restart_and_blocking"
 #define TEST_FPS_BINOCULARS_CASE_INIT "fps_binoculars_init"
 #define TEST_FPS_BINOCULARS_CASE_TOGGLE "fps_binoculars_toggle"
 #define TEST_FPS_BINOCULARS_CASE_ZOOM "fps_binoculars_zoom"
