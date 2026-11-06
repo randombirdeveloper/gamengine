@@ -14,7 +14,7 @@
 - Current Verified State:
   - Canonical Project Manifest Schema v3 unified across engine C and editor C# with deterministic v1->v2->v3 migration and independent validation.
   - Project-rooted VFS mounts operational via `engine_app --project <root> [--scene <vfs-uri>]` with read-only `@engine://` mount.
-  - Dynamic game module loading decoupled with clean build isolation.
+  - Game Module Dynamic ABI v3 implemented with `EngineGameModuleDescriptor` validation prior to instance creation, full 15-method lifecycle sequence (`query`, `create`, `initialize`, `load_scene`, `handle_event`, `fixed_update`, `render_extract`, `render`, `resize`, `focus_changed`, `save_state`, `load_state`, `query_capability`, `shutdown`, `destroy`), guaranteed instance cleanup before DLL unload, and single runtime authority in `EngineGameRuntime`.
   - Controls fully rebindable with atomic config persistence in `@user://input_bindings.cfg`.
   - HospitalFPS packaging cleanly isolates runtime binaries (engine.dll, example_fps.dll, SDL3.dll) with zero Dungeon leakage.
   - Active test suite passes 1,196/1,196 tests across 3 runners (699 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.

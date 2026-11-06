@@ -32,6 +32,7 @@ typedef struct EngineGameHostServices {
     VfsContext *vfs;
     bool is_headless;
     uint64_t seed;
+    uint64_t capabilities;
 } EngineGameHostServices;
 
 typedef struct EngineGameFrameContext {
@@ -68,19 +69,33 @@ typedef struct EngineGameModuleQuery {
     uint32_t host_abi_minor;
 } EngineGameModuleQuery;
 
+typedef struct EngineGameModuleDescriptor {
+    uint32_t struct_size;
+    uint32_t abi_major;
+    uint32_t abi_minor;
+    const char *module_id;
+    const char *game_version;
+    const char *required_engine_version;
+    uint64_t required_capabilities;
+} EngineGameModuleDescriptor;
+
 typedef struct EngineGameModuleApi {
     uint32_t struct_size;
     uint32_t abi_major;
     uint32_t abi_minor;
     const char *module_id;
+    EngineResult (*query)(EngineGameModuleDescriptor *out_descriptor);
     EngineResult (*create)(const EngineGameHostServices *services, void **out_instance);
     EngineResult (*initialize)(void *instance);
     EngineResult (*load_scene)(void *instance, const char *scene_uri);
     EngineResult (*handle_event)(void *instance, const EngineGameEvent *event);
     EngineResult (*fixed_update)(void *instance, const EngineGameFrameContext *frame);
+    EngineResult (*render_extract)(void *instance, const EngineGameFrameContext *frame);
     EngineResult (*render)(void *instance, const EngineGameFrameContext *frame);
     EngineResult (*resize)(void *instance, uint32_t width, uint32_t height);
     EngineResult (*focus_changed)(void *instance, bool has_focus);
+    EngineResult (*save_state)(void *instance, const char *save_uri);
+    EngineResult (*load_state)(void *instance, const char *save_uri);
     EngineResult (*query_capability)(void *instance, EngineGameCapability capability, void *out_data, size_t out_size);
     EngineResult (*shutdown)(void *instance);
     EngineResult (*destroy)(void *instance);

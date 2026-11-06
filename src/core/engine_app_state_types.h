@@ -45,7 +45,6 @@ struct EngineApp {
     CameraController2D camera_ctrl;
     EngineBootstrap bootstrap;
     EngineSubsystems subsystems;
-    GameModuleRegistry game_modules;
     EngineGameRuntime *game_runtime;
     EngineRunOptions run_options;
     FrameTelemetry telemetry;

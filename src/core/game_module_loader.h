@@ -8,6 +8,7 @@
 typedef struct GameModuleLoader {
     DynamicLibrary library;
     EngineGameModuleApi api;
+    EngineGameModuleDescriptor descriptor;
     bool is_loaded;
 } GameModuleLoader;
 
@@ -18,6 +19,9 @@ ENGINE_NODISCARD EngineResult game_module_loader_open(
     const char *library_path);
 
 ENGINE_NODISCARD const EngineGameModuleApi *game_module_loader_api(
+    const GameModuleLoader *loader);
+
+ENGINE_NODISCARD const EngineGameModuleDescriptor *game_module_loader_descriptor(
     const GameModuleLoader *loader);
 
 ENGINE_NODISCARD EngineResult game_module_loader_close(GameModuleLoader *loader);

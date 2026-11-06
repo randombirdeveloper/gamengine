@@ -1,6 +1,7 @@
 #include "game/dungeon_game_module_entry.h"
 #include <string.h>
 #include "core/core_defs.h"
+#include "core/game_module_loader_defs.h"
 #include "game/dungeon_game.h"
 #include "game/dungeon_game_module.h"
 #include "game/dungeon_game_module_defs.h"
@@ -19,6 +20,20 @@ typedef struct DungeonEntryContext {
     bool is_initialized;
 } DungeonEntryContext;
 
+static EngineResult entry_query(EngineGameModuleDescriptor *out_desc)
+{
+    if (out_desc == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    *out_desc = (EngineGameModuleDescriptor){0};
+    out_desc->struct_size = sizeof(EngineGameModuleDescriptor);
+    out_desc->abi_major = DUNGEON_ENTRY_ABI_MAJOR;
+    out_desc->abi_minor = DUNGEON_ENTRY_ABI_MINOR;
+    out_desc->module_id = DUNGEON_ENTRY_MODULE_ID;
+    out_desc->game_version = DUNGEON_ENTRY_GAME_VERSION;
+    out_desc->required_engine_version = DUNGEON_ENTRY_REQUIRED_ENGINE_VERSION;
+    out_desc->required_capabilities = GAME_MODULE_CAPABILITY_NONE;
+    return ENGINE_RESULT_OK;
+}
+
 static EngineResult entry_create(const EngineGameHostServices *services, void **out_instance)
 {
     if (services == NULL || services->allocator == NULL || out_instance == NULL) {
@@ -28,9 +43,7 @@ static EngineResult entry_create(const EngineGameHostServices *services, void **
     DungeonEntryContext *ctx = NULL;
     EngineResult res = allocator_alloc_zeroed(services->allocator, sizeof(DungeonEntryContext),
         MEMORY_PTR_ALIGNMENT_BYTES, (void **)&ctx);
-    if (res != ENGINE_RESULT_OK) {
-        return res;
-    }
+    if (res != ENGINE_RESULT_OK) { return res; }
     ctx->allocator = services->allocator;
     ctx->services = *services;
     uint64_t seed = (services->seed != U64_ZERO) ? services->seed : DUNGEON_ENTRY_DEFAULT_SEED;
@@ -53,9 +66,7 @@ static EngineResult entry_initialize(void *instance)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     EngineResult res = ctx->desc.vtable.init(ctx->desc.user_data);
-    if (res == ENGINE_RESULT_OK) {
-        ctx->is_initialized = true;
-    }
+    if (res == ENGINE_RESULT_OK) { ctx->is_initialized = true; }
     return res;
 }
 
@@ -99,6 +110,12 @@ static EngineResult entry_fixed_update(void *instance, const EngineGameFrameCont
     return ctx->desc.vtable.update(ctx->desc.user_data, frame->fixed_delta_seconds);
 }
 
+static EngineResult entry_render_extract(void *instance, const EngineGameFrameContext *frame)
+{
+    (void)frame;
+    return (instance != NULL) ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+}
+
 static EngineResult entry_render(void *instance, const EngineGameFrameContext *frame)
 {
     (void)frame;
@@ -122,6 +139,20 @@ static EngineResult entry_focus_changed(void *instance, bool has_focus)
     return (instance != NULL) ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_INVALID_ARGUMENT;
 }
 
+static EngineResult entry_save_state(void *instance, const char *save_uri)
+{
+    DungeonEntryContext *ctx = (DungeonEntryContext *)instance;
+    if (ctx == NULL || save_uri == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    return ENGINE_RESULT_OK;
+}
+
+static EngineResult entry_load_state(void *instance, const char *save_uri)
+{
+    DungeonEntryContext *ctx = (DungeonEntryContext *)instance;
+    if (ctx == NULL || save_uri == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    return ENGINE_RESULT_OK;
+}
+
 static EngineResult entry_query_capability(
     void *instance, EngineGameCapability capability, void *out_data, size_t out_size)
 {
@@ -134,9 +165,7 @@ static EngineResult entry_query_capability(
 static EngineResult entry_shutdown(void *instance)
 {
     DungeonEntryContext *ctx = (DungeonEntryContext *)instance;
-    if (ctx == NULL || ctx->dungeon_mod == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (ctx == NULL || ctx->dungeon_mod == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (ctx->is_initialized && ctx->desc.vtable.shutdown != NULL) {
         ctx->desc.vtable.shutdown(ctx->desc.user_data);
         ctx->is_initialized = false;
@@ -147,9 +176,7 @@ static EngineResult entry_shutdown(void *instance)
 static EngineResult entry_destroy(void *instance)
 {
     DungeonEntryContext *ctx = (DungeonEntryContext *)instance;
-    if (ctx == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (ctx == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Allocator *allocator = ctx->allocator;
     if (ctx->dungeon_mod != NULL) {
         engine_result_ignore(dungeon_game_module_destroy(ctx->dungeon_mod));
@@ -158,12 +185,9 @@ static EngineResult entry_destroy(void *instance)
     return allocator_free(allocator, ctx, sizeof(DungeonEntryContext));
 }
 
-EngineResult dungeon_game_module_query(
-    const EngineGameModuleQuery *query,
-    EngineGameModuleApi *out_api)
+EngineResult dungeon_game_module_query(const EngineGameModuleQuery *query, EngineGameModuleApi *out_api)
 {
-    if (query == NULL || out_api == NULL ||
-        query->host_abi_major != DUNGEON_ENTRY_ABI_MAJOR) {
+    if (query == NULL || out_api == NULL || query->host_abi_major != DUNGEON_ENTRY_ABI_MAJOR) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     *out_api = (EngineGameModuleApi){0};
@@ -171,14 +195,18 @@ EngineResult dungeon_game_module_query(
     out_api->abi_major = DUNGEON_ENTRY_ABI_MAJOR;
     out_api->abi_minor = DUNGEON_ENTRY_ABI_MINOR;
     out_api->module_id = DUNGEON_ENTRY_MODULE_ID;
+    out_api->query = entry_query;
     out_api->create = entry_create;
     out_api->initialize = entry_initialize;
     out_api->load_scene = entry_load_scene;
     out_api->handle_event = entry_handle_event;
     out_api->fixed_update = entry_fixed_update;
+    out_api->render_extract = entry_render_extract;
     out_api->render = entry_render;
     out_api->resize = entry_resize;
     out_api->focus_changed = entry_focus_changed;
+    out_api->save_state = entry_save_state;
+    out_api->load_state = entry_load_state;
     out_api->query_capability = entry_query_capability;
     out_api->shutdown = entry_shutdown;
     out_api->destroy = entry_destroy;
@@ -186,9 +214,7 @@ EngineResult dungeon_game_module_query(
 }
 
 #if defined(ENGINE_BUILD_DYNAMIC_GAME_MODULE)
-EngineResult engine_game_module_query(
-    const EngineGameModuleQuery *query,
-    EngineGameModuleApi *out_api)
+EngineResult engine_game_module_query(const EngineGameModuleQuery *query, EngineGameModuleApi *out_api)
 {
     return dungeon_game_module_query(query, out_api);
 }

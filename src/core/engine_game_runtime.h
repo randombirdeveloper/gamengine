@@ -56,6 +56,10 @@ ENGINE_API ENGINE_NODISCARD EngineResult engine_game_runtime_fixed_update(
     EngineGameRuntime *runtime,
     float fixed_delta_seconds);
 
+ENGINE_API ENGINE_NODISCARD EngineResult engine_game_runtime_render_extract(
+    EngineGameRuntime *runtime,
+    float fixed_delta_seconds);
+
 ENGINE_API ENGINE_NODISCARD EngineResult engine_game_runtime_render(
     EngineGameRuntime *runtime,
     uint64_t frame_id,
@@ -66,6 +70,17 @@ ENGINE_API ENGINE_NODISCARD EngineResult engine_game_runtime_save_snapshot(
     EngineGameRuntime *runtime,
     StringView uri,
     uint32_t variant);
+
+ENGINE_API ENGINE_NODISCARD EngineResult engine_game_runtime_save_state(
+    EngineGameRuntime *runtime,
+    const char *save_uri);
+
+ENGINE_API ENGINE_NODISCARD EngineResult engine_game_runtime_load_state(
+    EngineGameRuntime *runtime,
+    const char *save_uri);
+
+ENGINE_API ENGINE_NODISCARD const EngineGameModuleDescriptor *engine_game_runtime_descriptor(
+    const EngineGameRuntime *runtime);
 
 ENGINE_API ENGINE_NODISCARD EngineResult engine_game_runtime_shutdown(
     EngineGameRuntime *runtime);

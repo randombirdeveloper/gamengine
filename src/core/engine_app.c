@@ -208,9 +208,6 @@ EngineResult engine_app_run(EngineApp *app)
             if (engine_game_runtime_is_loaded(app->game_runtime)) {
                 EngineResult update_status = engine_game_runtime_fixed_update(app->game_runtime, step_dt);
                 if (update_status != ENGINE_RESULT_OK) { return update_status; }
-            } else if (engine_game_runtime_is_loaded(app->game_runtime)) {
-                EngineResult update_status = game_module_update_active(&app->game_modules, step_dt);
-                if (update_status != ENGINE_RESULT_OK) { return update_status; }
             }
             engine_result_ignore(physics_ecs_bridge_step_2d(&app->subsystems.world2d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
             engine_result_ignore(physics_ecs_bridge_step_3d(&app->subsystems.world3d, &app->subsystems.ecs, app->subsystems.transform_type, step_dt));
@@ -261,7 +258,6 @@ EngineResult engine_app_run(EngineApp *app)
 bool engine_app_is_running(const EngineApp *app) { return (app != NULL) && app->is_running; }
 CameraController2D *engine_app_get_camera_controller(EngineApp *app) { return (app != NULL) ? &app->camera_ctrl : NULL; }
 EditorOverlay *engine_app_get_editor_overlay(EngineApp *app) { return (app != NULL) ? app->editor_overlay : NULL; }
-GameModuleRegistry *engine_app_get_game_modules(EngineApp *app) { return (app != NULL) ? &app->game_modules : NULL; }
 EngineGameRuntime *engine_app_get_game_runtime(EngineApp *app) { return (app != NULL) ? app->game_runtime : NULL; }
 
 int engine_app_main(int argc, char **argv)

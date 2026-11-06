@@ -7,6 +7,20 @@
 #include "framework/test_assertions.h"
 #include "platform/backend_mock/mock_dynamic_library.h"
 
+static EngineResult module_query(EngineGameModuleDescriptor *out_desc)
+{
+    if (out_desc == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    *out_desc = (EngineGameModuleDescriptor){0};
+    out_desc->struct_size = sizeof(EngineGameModuleDescriptor);
+    out_desc->abi_major = GAME_MODULE_LOADER_ABI_MAJOR;
+    out_desc->abi_minor = GAME_MODULE_LOADER_ABI_MINOR;
+    out_desc->module_id = TEST_GAME_MODULE_ID;
+    out_desc->game_version = TEST_GAME_MODULE_VERSION;
+    out_desc->required_engine_version = TEST_GAME_MODULE_ENGINE_VERSION;
+    out_desc->required_capabilities = GAME_MODULE_CAPABILITY_NONE;
+    return ENGINE_RESULT_OK;
+}
+
 static EngineResult module_create(const EngineGameHostServices *services, void **out_instance)
 {
     (void)services;
@@ -47,6 +61,11 @@ static EngineResult module_focus(void *instance, bool has_focus)
     return module_instance(instance);
 }
 
+static EngineResult module_state(void *instance, const char *uri)
+{
+    return (instance != NULL && uri != NULL) ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+}
+
 static EngineResult module_capability(
     void *instance, EngineGameCapability capability, void *out_data, size_t out_size)
 {
@@ -68,14 +87,18 @@ static EngineResult valid_query(
     out_api->abi_major = GAME_MODULE_LOADER_ABI_MAJOR;
     out_api->abi_minor = GAME_MODULE_LOADER_ABI_MINOR;
     out_api->module_id = TEST_GAME_MODULE_ID;
+    out_api->query = module_query;
     out_api->create = module_create;
     out_api->initialize = module_instance;
     out_api->load_scene = module_load_scene;
     out_api->handle_event = module_event;
     out_api->fixed_update = module_frame;
+    out_api->render_extract = module_frame;
     out_api->render = module_frame;
     out_api->resize = module_resize;
     out_api->focus_changed = module_focus;
+    out_api->save_state = module_state;
+    out_api->load_state = module_state;
     out_api->query_capability = module_capability;
     out_api->shutdown = module_instance;
     out_api->destroy = module_instance;
@@ -113,8 +136,12 @@ static void test_loads_valid_abi_and_closes(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, game_module_loader_api(&loader) != NULL);
     TEST_CHECK_TRUE(ctx, game_module_loader_api(&loader)->abi_major ==
         GAME_MODULE_LOADER_ABI_MAJOR);
+    TEST_CHECK_TRUE(ctx, game_module_loader_descriptor(&loader) != NULL);
+    TEST_CHECK_TRUE(ctx, game_module_loader_descriptor(&loader)->abi_major ==
+        GAME_MODULE_LOADER_ABI_MAJOR);
     TEST_CHECK_OK(ctx, game_module_loader_close(&loader));
     TEST_CHECK_TRUE(ctx, game_module_loader_api(&loader) == NULL);
+    TEST_CHECK_TRUE(ctx, game_module_loader_descriptor(&loader) == NULL);
 }
 
 static void test_rejects_incomplete_abi(TestCaseContext *ctx)

@@ -3,9 +3,11 @@
 
 #include <stdint.h>
 
-#define FPS_ENTRY_ABI_MAJOR 2U
+#define FPS_ENTRY_ABI_MAJOR 3U
 #define FPS_ENTRY_ABI_MINOR 0U
 #define FPS_ENTRY_MODULE_ID "fps3d"
+#define FPS_ENTRY_GAME_VERSION "0.1.0"
+#define FPS_ENTRY_REQUIRED_ENGINE_VERSION "0.1.0"
 
 #define FPS_ENTRY_ZERO_U32 0U
 #define FPS_ENTRY_ONE_U32 1U
