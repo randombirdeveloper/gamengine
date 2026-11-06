@@ -81,6 +81,15 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_hud_layout_defs.h
     tests/game/test_fps_hud_layout.h
     tests/game/test_fps_hud_layout.c
+    tests/game/test_fps_minimap_defs.h
+    tests/game/test_fps_minimap.h
+    tests/game/test_fps_minimap.c
+    tests/game/test_fps_ui_minimap_defs.h
+    tests/game/test_fps_ui_minimap.h
+    tests/game/test_fps_ui_minimap.c
+    tests/game/test_fps_ui_loadout_defs.h
+    tests/game/test_fps_ui_loadout.h
+    tests/game/test_fps_ui_loadout.c
     tests/game/test_fps_ui_menu_defs.h
     tests/game/test_fps_ui_menu.h
     tests/game/test_fps_ui_menu.c

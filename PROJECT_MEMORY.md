@@ -1,4 +1,10 @@
 # Game Engine Project Memory Bank
+## FPS Top Loadout Strip & Minimap HUD Implementation (L02, M00-M01) - 2026-11-06
+- Implemented top HUD loadout strip (`fps_ui_loadout`, `fps_ui_loadout_defs`): renders slots 1 and 2 cards with active highlight border, digital key badges, and weapon silhouette vector thumbnails (AK47, P90, Glock, Shotgun, Sniper) or empty dash placeholder.
+- Implemented dimension-agnostic 2D HUD minimap (`fps_minimap`, `fps_ui_minimap`): projects rooms, doors, player orientation heading arrow, monster positions, and ground weapon pickups within radar range.
+- Resolved top HUD layout and ink bound validation: vertically stacked kills and score in `build_header` (`header_rect` 180x52) and reordered widget preparation before reload bars.
+- Added 7 new unit test cases across `test_fps_minimap`, `test_fps_ui_minimap`, and `test_fps_ui_loadout`.
+- 104 suites, 404/404 FPS unit tests pass, 1,185/1,185 across runners (688 engine, 93 dungeon, 404 fps), 0 compliance violations, 0 memory leaks.
 ## FPS Monster Attack Tracking Leeway, Procedural Postures and Death Fall - 2026-11-06
 - Resolved monster melee attacks missing when player moves: added continuous yaw orientation tracking in `fps_monster.c` while in `FPS_AI_STATE_ATTACK` and added `FPS_ATTACK_LEEWAY` (1.45x) so attack swings connect reliably without premature aborts.
 - Implemented `fps_monster_anim_procedural` (`.h`, `_defs.h`, `.c`) computing dynamic spatial postures for all monsters:

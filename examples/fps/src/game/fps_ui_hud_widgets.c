@@ -229,8 +229,8 @@ EngineResult fps_ui_hud_widgets_build_header(const FpsUiHudWidgetsContext *ctx)
     snprintf(sbuf, sizeof(sbuf), FPS_UI_WIDGETS_FMT_SCORE, slbl != NULL ? slbl : FPS_UI_FMT_STR, s->score);
     float sc = r->layout.scale > FPS_UI_WIDGETS_F32_ZERO ? r->layout.scale : FPS_UI_WIDGETS_F32_ONE;
     float gap = (r->theme.gap_spacing > FPS_UI_WIDGETS_F32_ZERO ? r->theme.gap_spacing : FPS_UI_RELOAD_BAR_PAD) * sc;
-    float col_w = (hdr->width - gap) * FPS_UI_WIDGETS_F32_HALF;
-    UiRect krect = { hdr->x, hdr->y, col_w, hdr->height }, srect = { hdr->x + col_w + gap, hdr->y, col_w, hdr->height };
+    float row_h = (hdr->height - gap) * FPS_UI_WIDGETS_F32_HALF;
+    UiRect krect = { hdr->x, hdr->y, hdr->width, row_h }, srect = { hdr->x, hdr->y + row_h + gap, hdr->width, row_h };
     EngineResult res = fps_ui_renderer_add_text_box(r, krect, string_view_from_cstr(kbuf), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, true, NULL);
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_text_box(r, srect, string_view_from_cstr(sbuf), r->font_regular, r->font_texture_regular, FPS_MENU_COLOR_TITLE, UI_TEXT_ALIGN_LEFT, true, NULL);
     return res;

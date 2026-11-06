@@ -48,6 +48,13 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_compute(
     float header_w = FPS_HUD_HEADER_BASE_W * scale;
     float header_h = FPS_HUD_HEADER_BASE_H * scale;
 
+    float loadout_w = FPS_HUD_LOADOUT_BASE_W * scale;
+    float loadout_h = FPS_HUD_LOADOUT_BASE_H * scale;
+    float card_gap = FPS_HUD_LOADOUT_CARD_GAP * scale;
+    float card_w = (loadout_w - card_gap) * FPS_HUD_LAYOUT_F32_HALF;
+
+    float minimap_dim = FPS_HUD_MINIMAP_BASE_DIM * scale;
+
     float tooltip_w = FPS_HUD_TOOLTIP_BASE_W * scale;
     float tooltip_h = FPS_HUD_TOOLTIP_BASE_H * scale;
 
@@ -56,6 +63,10 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_compute(
     out_layout->status_rect = (UiRect){ margin, screen_h - margin - status_h, status_w, status_h };
     out_layout->weapon_rect = (UiRect){ screen_w - margin - weapon_w, screen_h - margin - weapon_h, weapon_w, weapon_h };
     out_layout->header_rect = (UiRect){ margin, margin, header_w, header_h };
+    out_layout->loadout_rect = (UiRect){ (screen_w - loadout_w) * FPS_HUD_LAYOUT_F32_HALF, margin, loadout_w, loadout_h };
+    out_layout->loadout_card_rects[0] = (UiRect){ out_layout->loadout_rect.x, margin, card_w, loadout_h };
+    out_layout->loadout_card_rects[1] = (UiRect){ out_layout->loadout_rect.x + card_w + card_gap, margin, card_w, loadout_h };
+    out_layout->minimap_rect = (UiRect){ screen_w - margin - minimap_dim, margin, minimap_dim, minimap_dim };
     out_layout->crosshair_rect = (UiRect){
         (screen_w - cross_dim) * FPS_HUD_LAYOUT_F32_HALF,
         (screen_h - cross_dim) * FPS_HUD_LAYOUT_F32_HALF,
@@ -102,49 +113,51 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_compute(
         out_layout->weapon_rect.y + pad,
         weapon_inner_w, row_h
     };
-    float weapon_row2_y = out_layout->weapon_name_rect.y + out_layout->weapon_name_rect.height + (gap * FPS_HUD_LAYOUT_F32_HALF);
-    out_layout->ammo_mag_rect = (UiRect){
-        out_layout->weapon_rect.x + pad,
-        weapon_row2_y,
-        FPS_HUD_AMMO_COL_W * scale, row_h
-    };
-    float reserve_w = weapon_inner_w - out_layout->ammo_mag_rect.width - gap;
+
+    float ammo_y = out_layout->weapon_rect.y + status_h - pad - row_h;
+    float ammo_right = out_layout->weapon_rect.x + weapon_w - pad;
+    float col_w = FPS_HUD_AMMO_COL_W * scale;
+
     out_layout->ammo_reserve_rect = (UiRect){
-        out_layout->ammo_mag_rect.x + out_layout->ammo_mag_rect.width + gap,
-        weapon_row2_y,
-        reserve_w, row_h
+        ammo_right - col_w,
+        ammo_y,
+        col_w, row_h
+    };
+    out_layout->ammo_mag_rect = (UiRect){
+        out_layout->ammo_reserve_rect.x - col_w - (gap * FPS_HUD_LAYOUT_F32_HALF),
+        ammo_y,
+        col_w, row_h
     };
 
-    float tooltip_inner_w = tooltip_w - (pad * FPS_HUD_LAYOUT_F32_TWO);
-    float tooltip_inner_h = tooltip_h - (pad * FPS_HUD_LAYOUT_F32_TWO);
+    float tool_inner_w = tooltip_w - (pad * FPS_HUD_LAYOUT_F32_TWO);
+    float key_w = FPS_HUD_TOOLTIP_KEY_W * scale;
     out_layout->tooltip_keycap_rect = (UiRect){
         out_layout->tooltip_rect.x + pad,
         out_layout->tooltip_rect.y + pad,
-        FPS_HUD_TOOLTIP_KEY_W * scale, tooltip_inner_h
+        key_w, tooltip_h - (pad * FPS_HUD_LAYOUT_F32_TWO)
     };
-    float action_w = tooltip_inner_w - out_layout->tooltip_keycap_rect.width - gap;
     out_layout->tooltip_action_rect = (UiRect){
-        out_layout->tooltip_keycap_rect.x + out_layout->tooltip_keycap_rect.width + gap,
+        out_layout->tooltip_keycap_rect.x + key_w + gap,
         out_layout->tooltip_rect.y + pad,
-        action_w, tooltip_inner_h
+        tool_inner_w - key_w - gap, tooltip_h - (pad * FPS_HUD_LAYOUT_F32_TWO)
     };
 
     return ENGINE_RESULT_OK;
 }
 
-static bool rect_contained_in(UiRect child, UiRect parent)
+static bool rect_contained_in(UiRect inner, UiRect outer)
 {
-    if (child.width <= FPS_HUD_LAYOUT_EPSILON || child.height <= FPS_HUD_LAYOUT_EPSILON) return false;
-    if (child.x < parent.x - FPS_HUD_LAYOUT_EPSILON || child.y < parent.y - FPS_HUD_LAYOUT_EPSILON) return false;
-    if (child.x + child.width > parent.x + parent.width + FPS_HUD_LAYOUT_EPSILON) return false;
-    if (child.y + child.height > parent.y + parent.height + FPS_HUD_LAYOUT_EPSILON) return false;
+    if (inner.x < outer.x - FPS_HUD_LAYOUT_EPSILON) return false;
+    if (inner.y < outer.y - FPS_HUD_LAYOUT_EPSILON) return false;
+    if (inner.x + inner.width > outer.x + outer.width + FPS_HUD_LAYOUT_EPSILON) return false;
+    if (inner.y + inner.height > outer.y + outer.height + FPS_HUD_LAYOUT_EPSILON) return false;
     return true;
 }
 
 ENGINE_NODISCARD EngineResult fps_hud_layout_validate_no_overlap(
     const FpsHudLayout *l, float screen_w, float screen_h)
 {
-    if (l == NULL || screen_w <= FPS_HUD_LAYOUT_EPSILON || screen_h <= FPS_HUD_LAYOUT_EPSILON) {
+    if (l == NULL || screen_w < FPS_HUD_MIN_SCREEN_DIM || screen_h < FPS_HUD_MIN_SCREEN_DIM) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
@@ -160,14 +173,32 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_validate_no_overlap(
         l->header_rect.y < l->safe_margin - FPS_HUD_LAYOUT_EPSILON) {
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
+    if (l->loadout_rect.x < l->safe_margin - FPS_HUD_LAYOUT_EPSILON ||
+        l->loadout_rect.x + l->loadout_rect.width > screen_w - l->safe_margin + FPS_HUD_LAYOUT_EPSILON) {
+        return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    }
+    if (l->minimap_rect.x + l->minimap_rect.width > screen_w - l->safe_margin + FPS_HUD_LAYOUT_EPSILON ||
+        l->minimap_rect.y < l->safe_margin - FPS_HUD_LAYOUT_EPSILON) {
+        return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    }
 
     if (fps_hud_rects_overlap(l->status_rect, l->weapon_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     if (fps_hud_rects_overlap(l->status_rect, l->tooltip_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     if (fps_hud_rects_overlap(l->weapon_rect, l->tooltip_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     if (fps_hud_rects_overlap(l->header_rect, l->status_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     if (fps_hud_rects_overlap(l->header_rect, l->weapon_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    if (fps_hud_rects_overlap(l->header_rect, l->loadout_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    if (fps_hud_rects_overlap(l->loadout_rect, l->minimap_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     if (fps_hud_rects_overlap(l->header_rect, l->crosshair_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    if (fps_hud_rects_overlap(l->loadout_rect, l->crosshair_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    if (fps_hud_rects_overlap(l->minimap_rect, l->crosshair_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     if (fps_hud_rects_overlap(l->tooltip_rect, l->crosshair_rect)) return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+
+    if (!rect_contained_in(l->loadout_card_rects[0], l->loadout_rect) ||
+        !rect_contained_in(l->loadout_card_rects[1], l->loadout_rect) ||
+        fps_hud_rects_overlap(l->loadout_card_rects[0], l->loadout_card_rects[1])) {
+        return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
+    }
 
     if (!rect_contained_in(l->health_num_rect, l->status_rect) ||
         !rect_contained_in(l->stance_rect, l->status_rect) ||

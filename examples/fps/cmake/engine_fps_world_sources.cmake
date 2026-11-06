@@ -77,6 +77,15 @@ target_sources(example_fps PRIVATE
     src/game/fps_hud_layout_defs.h
     src/game/fps_hud_layout.h
     src/game/fps_hud_layout.c
+    src/game/fps_minimap_defs.h
+    src/game/fps_minimap.h
+    src/game/fps_minimap.c
+    src/game/fps_ui_minimap_defs.h
+    src/game/fps_ui_minimap.h
+    src/game/fps_ui_minimap.c
+    src/game/fps_ui_loadout_defs.h
+    src/game/fps_ui_loadout.h
+    src/game/fps_ui_loadout.c
     src/game/fps_ui_menu_defs.h
     src/game/fps_ui_menu.h
     src/game/fps_ui_menu.c

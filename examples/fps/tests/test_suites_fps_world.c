@@ -26,6 +26,9 @@
 #include "game/test_fps_ui_hud_widgets.h"
 #include "game/test_fps_ui_theme.h"
 #include "game/test_fps_hud_layout.h"
+#include "game/test_fps_minimap.h"
+#include "game/test_fps_ui_minimap.h"
+#include "game/test_fps_ui_loadout.h"
 #include "game/test_fps_ui_menu.h"
 #include "game/test_fps_ui_preferences.h"
 #include "game/test_fps_interaction_tuning.h"
@@ -62,6 +65,9 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_ui_hud_widgets_register_suite(runner);
     test_fps_ui_theme_register_suite(runner);
     test_fps_hud_layout_register_suite(runner);
+    test_fps_minimap_register_suite(runner);
+    test_fps_ui_minimap_register_suite(runner);
+    test_fps_ui_loadout_register_suite(runner);
     test_fps_ui_menu_register_suite(runner);
     test_fps_ui_preferences_register_suite(runner);
     test_fps_interaction_tuning_register_suite(runner);

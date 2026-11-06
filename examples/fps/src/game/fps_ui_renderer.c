@@ -2,6 +2,8 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_ui_hud_widgets.h"
+#include "game/fps_ui_loadout.h"
+#include "game/fps_ui_minimap.h"
 #include "math/scalar_ops.h"
 EngineResult fps_ui_renderer_add_panel(
     FpsUiRenderer *r, float x, float y, float w, float h, Vec4 col, uint32_t *out_idx)
@@ -87,10 +89,9 @@ EngineResult fps_ui_renderer_init(
 {
     if (r == NULL || allocator == NULL || device == NULL || desc == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     *r = (FpsUiRenderer){
-        .allocator = allocator, .device = device, .white_texture = desc->white_texture,
-        .font_texture_regular = desc->font_texture_regular, .font_texture_bold = desc->font_texture_bold,
-        .sampler = desc->sampler, .pipeline = desc->pipeline,
-        .font_regular = desc->font_regular, .font_bold = desc->font_bold, .i18n = desc->i18n,
+        .allocator = allocator, .device = device, .white_texture = desc->white_texture, .sampler = desc->sampler, .pipeline = desc->pipeline,
+        .font_texture_regular = desc->font_texture_regular, .font_texture_bold = desc->font_texture_bold, .font_regular = desc->font_regular,
+        .font_bold = desc->font_bold, .i18n = desc->i18n,
         .canvas_width = desc->canvas_width > FPS_UI_F32_ZERO ? desc->canvas_width : (float)UI_DEFAULT_SCREEN_W,
         .canvas_height = desc->canvas_height > FPS_UI_F32_ZERO ? desc->canvas_height : (float)UI_DEFAULT_SCREEN_H
     };
@@ -102,18 +103,11 @@ EngineResult fps_ui_renderer_init(
     EngineResult res = ui_widget_tree_init(&r->tree, allocator, desc->i18n);
     if (engine_result_is_error(res)) return res;
 
-    UiCanvasPassDesc pdesc = {
-        .pipeline = desc->pipeline, .sampler = desc->sampler, .color_target = RHI_TEXTURE_HANDLE_INVALID,
-        .default_texture = desc->white_texture, .max_quads = FPS_UI_MAX_BATCH_QUADS
-    };
+    UiCanvasPassDesc pdesc = { .pipeline = desc->pipeline, .sampler = desc->sampler, .color_target = RHI_TEXTURE_HANDLE_INVALID, .default_texture = desc->white_texture, .max_quads = FPS_UI_MAX_BATCH_QUADS };
     res = ui_canvas_pass_init(&r->canvas_pass, allocator, device, &pdesc);
     if (engine_result_is_ok(res)) res = render_queue_init(&r->queue, allocator, FPS_UI_QUEUE_CAP);
-    if (engine_result_is_ok(res) && desc->font_regular != NULL) {
-        res = ui_font_cache_init(&r->font_cache_regular, desc->font_regular, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
-    }
-    if (engine_result_is_ok(res) && desc->font_bold != NULL) {
-        res = ui_font_cache_init(&r->font_cache_bold, desc->font_bold, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
-    }
+    if (engine_result_is_ok(res) && desc->font_regular != NULL) res = ui_font_cache_init(&r->font_cache_regular, desc->font_regular, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
+    if (engine_result_is_ok(res) && desc->font_bold != NULL) res = ui_font_cache_init(&r->font_cache_bold, desc->font_bold, FPS_UI_U32_ONE, FPS_UI_U32_ZERO);
     if (engine_result_is_ok(res)) {
         const UiFontCache *regular_cache = desc->font_regular != NULL ? &r->font_cache_regular : NULL;
         const UiFontCache *bold_cache = desc->font_bold != NULL ? &r->font_cache_bold : NULL;
@@ -213,6 +207,8 @@ EngineResult fps_ui_renderer_prepare(
     }
     FpsUiHudWidgetsContext hctx = { .renderer = r, .snapshot = snapshot, .hud_model = hud_model, .texts = r->hud_texts, .delta_time = eff_dt };
     res = fps_ui_hud_widgets_build_crosshair(&hctx);
+    if (engine_result_is_ok(res)) res = fps_ui_loadout_build(&hctx);
+    if (engine_result_is_ok(res)) res = fps_ui_minimap_build(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_player(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_weapon(&hctx);
     if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_tooltip(&hctx);
@@ -232,8 +228,7 @@ EngineResult fps_ui_renderer_prepare(
     if (r->menu.active_screen != FPS_MENU_SCREEN_NONE) {
         FpsUiMenuDrawContext mctx = {
             .white_texture = r->white_texture, .font_texture_regular = r->font_texture_regular, .font_texture_bold = r->font_texture_bold,
-            .font_regular = r->font_regular, .font_bold = r->font_bold, .snapshot = snapshot,
-            .texts = r->hud_texts, .action_map = r->action_map, .i18n = r->i18n
+            .font_regular = r->font_regular, .font_bold = r->font_bold, .snapshot = snapshot, .texts = r->hud_texts, .action_map = r->action_map, .i18n = r->i18n
         };
         res = fps_ui_menu_build_widgets(&r->menu, &r->tree, &mctx);
         if (engine_result_is_error(res)) return res;

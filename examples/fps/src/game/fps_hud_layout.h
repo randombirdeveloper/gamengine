@@ -12,6 +12,9 @@ typedef struct FpsHudLayout {
     UiRect status_rect;
     UiRect weapon_rect;
     UiRect header_rect;
+    UiRect loadout_rect;
+    UiRect loadout_card_rects[FPS_HUD_LOADOUT_CARD_COUNT];
+    UiRect minimap_rect;
     UiRect tooltip_rect;
     UiRect crosshair_rect;
 
