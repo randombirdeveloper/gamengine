@@ -15,9 +15,10 @@
   - Canonical Project Manifest Schema v3 unified across engine C and editor C# with deterministic v1->v2->v3 migration and independent validation.
   - Project-rooted VFS mounts operational via `engine_app --project <root> [--scene <vfs-uri>]` with read-only `@engine://` mount.
   - Game Module Dynamic ABI v3 implemented with `EngineGameModuleDescriptor` validation prior to instance creation, full 15-method lifecycle sequence (`query`, `create`, `initialize`, `load_scene`, `handle_event`, `fixed_update`, `render_extract`, `render`, `resize`, `focus_changed`, `save_state`, `load_state`, `query_capability`, `shutdown`, `destroy`), guaranteed instance cleanup before DLL unload, and single runtime authority in `EngineGameRuntime`.
+  - Canonical Scene System Schema v3 implemented with `SceneMigrationRegistry` (v1/v2 to v3 deterministic migration), `SceneValidationReport` (error/warning reporting), `SceneOpaqueComponentStore` (lossless unknown component preservation roundtrip), and `SceneJsonWriter` with atomic VFS backup and strict validation.
   - Controls fully rebindable with atomic config persistence in `@user://input_bindings.cfg`.
   - HospitalFPS packaging cleanly isolates runtime binaries (engine.dll, example_fps.dll, SDL3.dll) with zero Dungeon leakage.
-  - Active test suite passes 1,196/1,196 tests across 3 runners (699 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
+  - Active test suite passes 1,213/1,213 tests across 3 runners (716 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -55,7 +56,7 @@
 | `src/ui` | 4/5 | `UiWidgetTree`, `UiLayout`, `UiTextShaper`, `UiRenderPass` | Flex/anchor layout, font glyph shaping, Turkish Unicode, batch draw |
 | `src/physics` | 13/16 | `World2D`, `World3D`, `PhysicsEcsBridge`, `Collider2D/3D`, `BroadphaseGrid2D/BVH3D` | 2D/3D dual simulation, collision matrix, raycasts, impulse solvers |
 | `src/ecs` | 7/8 | `EcsWorld`, `EcsSparseSet`, `EcsEntityPool`, `EcsQuery`, `EcsScheduler`, `TransformSystem` | Cache-friendly archetype/sparse-set ECS, deferred command buffers |
-| `src/scene` | 6/7 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection`, `SceneCommands`, `SceneTemplate` | Node trees, parent-child transforms, command pattern manipulation, templates |
+| `src/scene` | 10/11 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection`, `SceneCommands`, `SceneTemplate`, `SceneValidationReport`, `SceneOpaqueComponentStore`, `SceneMigrationRegistry`, `SceneJsonWriter` | Node trees, parent-child transforms, schema v3 JSON load/write, migration, opaque component preservation, validation |
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
 | `src/game` | 45/53 | `DungeonGame`, `DungeonView`, `FpsGame`, `FpsView`, `GameModuleRegistry`, `DungeonGameModule`, `FpsGameModule`, items | Procedural dungeon, 3D FPS horror hospital outbreak, sw3d integration, decoupled GameModule VTable registry |
@@ -132,7 +133,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 274 engine suites, 1,196 cases across 3 runners (699 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 278 engine suites, 1,213 cases across 3 runners (716 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

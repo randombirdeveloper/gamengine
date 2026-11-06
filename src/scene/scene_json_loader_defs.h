@@ -72,7 +72,16 @@
 #define SCENE_JSON_KEY_GAME_MODULE       "GameModule"
 #define SCENE_JSON_KEY_ENTITIES_UPPER    "Entities"
 #define SCENE_JSON_KEY_ENTITIES_LOWER    "entities"
-#define SCENE_JSON_KEY_CHILDREN           "Children"
+#define SCENE_JSON_KEY_CHILDREN          "Children"
+
+#define SCENE_JSON_KEY_SCHEMA_VER        "SchemaVersion"
+#define SCENE_JSON_KEY_SCENE_ID          "SceneId"
+#define SCENE_JSON_KEY_ENTITY_ID         "EntityId"
+#define SCENE_JSON_KEY_PARENT_ID         "ParentId"
+#define SCENE_JSON_KEY_COMPONENTS        "Components"
+#define SCENE_JSON_KEY_TYPE              "Type"
+#define SCENE_JSON_KEY_DATA              "Data"
+#define SCENE_JSON_MAX_CANONICAL_ENTITIES 256U
 
 #define SCENE_JSON_VAL_DYNAMIC           "Dynamic"
 #define SCENE_JSON_VAL_KINEMATIC         "Kinematic"

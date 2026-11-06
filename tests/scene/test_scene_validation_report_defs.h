@@ -1,0 +1,9 @@
+#ifndef TESTS_SCENE_TEST_SCENE_VALIDATION_REPORT_DEFS_H
+#define TESTS_SCENE_TEST_SCENE_VALIDATION_REPORT_DEFS_H
+
+#define TEST_SCENE_VALIDATION_SUITE "scene.validation_report"
+#define TEST_SCENE_VALIDATION_INIT "initialization_and_defaults"
+#define TEST_SCENE_VALIDATION_ERRORS "records_errors_and_warnings"
+#define TEST_SCENE_VALIDATION_INVALID "handles_invalid_arguments"
+
+#endif

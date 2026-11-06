@@ -9,6 +9,7 @@
 #define TEST_CASE_SCN_JSON_ENTITIES      "scene_json_loader_entities"
 #define TEST_CASE_SCN_JSON_VFS           "scene_json_loader_vfs"
 #define TEST_CASE_SCN_JSON_NESTED        "scene_json_loader_nested_transform"
+#define TEST_CASE_SCN_JSON_CANONICAL     "scene_json_loader_canonical"
 
 #define TEST_SCN_JSON_INITIAL_CAP        ((size_t)64U)
 #define TEST_SCN_JSON_EMPTY_ENTITIES     "{\"entities\": []}"
@@ -29,5 +30,7 @@
 #define TEST_SCN_JSON_EXPECTED_MASS      2.0f
 #define TEST_SCN_JSON_EXPECTED_FOV       60.0f
 #define TEST_SCN_JSON_VFS_FILE_PATH      "@memory://test_scene.scene"
+
+#define TEST_SCN_JSON_CANONICAL_V3 "{\n  \"SchemaVersion\": 3,\n  \"SceneId\": \"test_slice\",\n  \"Entities\": [\n    {\n      \"EntityId\": 1,\n      \"ParentId\": 0,\n      \"Components\": [\n        {\n          \"Type\": \"Transform3D\",\n          \"Data\": {\"PosX\": 1.0}\n        },\n        {\n          \"Type\": \"UnknownCustom\",\n          \"Data\": {\"power\": 50}\n        }\n      ]\n    },\n    {\n      \"EntityId\": 2,\n      \"ParentId\": 999,\n      \"Components\": []\n    }\n  ]\n}"
 
 #endif

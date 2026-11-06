@@ -83,6 +83,18 @@ target_sources(engine_test_runner PRIVATE
     tests/scene/test_scene_json_reader_defs.h
     tests/scene/test_scene_json_reader.h
     tests/scene/test_scene_json_reader.c
+    tests/scene/test_scene_validation_report_defs.h
+    tests/scene/test_scene_validation_report.h
+    tests/scene/test_scene_validation_report.c
+    tests/scene/test_scene_opaque_component_store_defs.h
+    tests/scene/test_scene_opaque_component_store.h
+    tests/scene/test_scene_opaque_component_store.c
+    tests/scene/test_scene_migration_registry_defs.h
+    tests/scene/test_scene_migration_registry.h
+    tests/scene/test_scene_migration_registry.c
+    tests/scene/test_scene_json_writer_defs.h
+    tests/scene/test_scene_json_writer.h
+    tests/scene/test_scene_json_writer.c
     tests/assets/test_asset_manifest_defs.h
     tests/assets/test_asset_manifest.h
     tests/assets/test_asset_manifest.c

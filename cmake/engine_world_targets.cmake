@@ -90,6 +90,18 @@ add_library(engine_scene STATIC
     src/scene/scene_json_reader_defs.h
     src/scene/scene_json_reader.h
     src/scene/scene_json_reader.c
+    src/scene/scene_validation_report_defs.h
+    src/scene/scene_validation_report.h
+    src/scene/scene_validation_report.c
+    src/scene/scene_opaque_component_store_defs.h
+    src/scene/scene_opaque_component_store.h
+    src/scene/scene_opaque_component_store.c
+    src/scene/scene_migration_registry_defs.h
+    src/scene/scene_migration_registry.h
+    src/scene/scene_migration_registry.c
+    src/scene/scene_json_writer_defs.h
+    src/scene/scene_json_writer.h
+    src/scene/scene_json_writer.c
 )
 
 add_dependencies(engine_scene compliance_audit)

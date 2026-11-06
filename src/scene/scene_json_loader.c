@@ -132,3 +132,102 @@ EngineResult scene_json_loader_load_vfs(EcsWorld *ecs, ComponentTypeId transform
     engine_result_ignore(allocator_free(scratch_allocator, buffer, size));
     return res;
 }
+
+EngineResult scene_json_loader_load_canonical(
+    EcsWorld *ecs,
+    const PropertyReflectionRegistry *reflection,
+    SceneOpaqueComponentStore *out_opaque_store,
+    SceneValidationReport *out_report,
+    const SceneLoadOptions *options,
+    const char *json_text,
+    size_t text_length)
+{
+    if (ecs == NULL || json_text == NULL || text_length == SCENE_JSON_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (out_report != NULL) { engine_result_ignore(scene_validation_report_init(out_report)); }
+    bool partial = (options != NULL) && options->allow_partial_load;
+    bool preserve_op = (options == NULL) || options->preserve_unknown_components;
+    uint32_t exp_ver = (options != NULL && options->expected_schema_version != SCENE_JSON_U32_ZERO) ? options->expected_schema_version : SCENE_JSON_U32_THREE;
+
+    SceneJsonSlice root = {json_text, text_length}, ver_slice = {0};
+    uint32_t ver = SCENE_JSON_U32_ZERO;
+    if (scene_json_find_value(root, SCENE_JSON_KEY_SCHEMA_VER, &ver_slice)) {
+        engine_result_ignore(scene_json_parse_u32(ver_slice, &ver));
+    }
+    if (ver != exp_ver) {
+        if (out_report != NULL) { scene_validation_report_add_error(out_report); }
+        if (!partial) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
+    }
+
+    SceneJsonSlice entities = {0};
+    if (!scene_json_find_array(root, SCENE_JSON_KEY_ENTITIES_UPPER, &entities) &&
+        !scene_json_find_array(root, SCENE_JSON_KEY_ENTITIES_LOWER, &entities)) {
+        if (out_report != NULL) { scene_validation_report_add_error(out_report); }
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
+
+    uint32_t local_ids[SCENE_JSON_MAX_CANONICAL_ENTITIES] = {0};
+    uint32_t parent_ids[SCENE_JSON_MAX_CANONICAL_ENTITIES] = {0};
+    uint32_t count = SCENE_JSON_U32_ZERO;
+    size_t cursor = SCENE_JSON_ZERO_SZ;
+    SceneJsonSlice entity_obj = {0};
+    EngineResult res = scene_json_next_object(entities, &cursor, &entity_obj);
+
+    while (res == ENGINE_RESULT_OK && count < SCENE_JSON_MAX_CANONICAL_ENTITIES) {
+        uint32_t ent_id = count + SCENE_JSON_U32_ONE, parent_id = SCENE_JSON_U32_ZERO;
+        SceneJsonSlice id_s = {0}, parent_s = {0};
+        if (scene_json_find_value(entity_obj, SCENE_JSON_KEY_ENTITY_ID, &id_s)) {
+            engine_result_ignore(scene_json_parse_u32(id_s, &ent_id));
+        }
+        if (scene_json_find_value(entity_obj, SCENE_JSON_KEY_PARENT_ID, &parent_s)) {
+            engine_result_ignore(scene_json_parse_u32(parent_s, &parent_id));
+        }
+        EntityId e = {0};
+        EngineResult spawn_res = ecs_world_spawn(ecs, &e);
+        if (spawn_res != ENGINE_RESULT_OK) { return spawn_res; }
+        local_ids[count] = ent_id;
+        parent_ids[count] = parent_id;
+        count += SCENE_JSON_U32_ONE;
+        if (out_report != NULL) { scene_validation_report_record_entity(out_report); }
+
+        SceneJsonSlice comps = {0};
+        if (scene_json_find_array(entity_obj, SCENE_JSON_KEY_COMPONENTS, &comps)) {
+            size_t c_cursor = SCENE_JSON_ZERO_SZ;
+            SceneJsonSlice comp_obj = {0};
+            EngineResult c_res = scene_json_next_object(comps, &c_cursor, &comp_obj);
+            while (c_res == ENGINE_RESULT_OK) {
+                SceneJsonSlice type_s = {0};
+                if (scene_json_find_value(comp_obj, SCENE_JSON_KEY_TYPE, &type_s)) {
+                    char type_name[SCENE_OPAQUE_TYPE_NAME_MAX] = {0};
+                    size_t t_len = type_s.length, t_start = SCENE_JSON_ZERO_SZ;
+                    if (type_s.data[SCENE_JSON_ZERO_SZ] == SCENE_JSON_CHAR_QUOTE && type_s.data[t_len - SCENE_JSON_U32_ONE] == SCENE_JSON_CHAR_QUOTE && t_len >= SCENE_JSON_U32_TWO) {
+                        t_start = SCENE_JSON_ONE_SZ; t_len -= SCENE_JSON_U32_TWO;
+                    }
+                    if (t_len < sizeof(type_name)) {
+                        memcpy(type_name, type_s.data + t_start, t_len);
+                        type_name[t_len] = CHAR_NULL_TERMINATOR;
+                        const ComponentReflectionDesc *desc = (reflection != NULL) ? property_reflection_find_by_name(reflection, type_name) : NULL;
+                        if (desc == NULL) {
+                            if (out_opaque_store != NULL && preserve_op) {
+                                engine_result_ignore(scene_opaque_store_add(out_opaque_store, ent_id, type_name, comp_obj.data, comp_obj.length));
+                            }
+                            if (out_report != NULL) { scene_validation_report_add_unknown_component(out_report); }
+                        }
+                    }
+                }
+                c_res = scene_json_next_object(comps, &c_cursor, &comp_obj);
+            }
+        }
+        res = scene_json_next_object(entities, &cursor, &entity_obj);
+    }
+
+    for (uint32_t p = SCENE_JSON_U32_ZERO; p < count; p += SCENE_JSON_U32_ONE) {
+        if (parent_ids[p] != SCENE_JSON_U32_ZERO) {
+            bool found_parent = false;
+            for (uint32_t q = SCENE_JSON_U32_ZERO; q < count; q += SCENE_JSON_U32_ONE) {
+                if (local_ids[q] == parent_ids[p]) { found_parent = true; break; }
+            }
+            if (!found_parent && out_report != NULL) { scene_validation_report_add_missing_parent(out_report); }
+        }
+    }
+    return ENGINE_RESULT_OK;
+}

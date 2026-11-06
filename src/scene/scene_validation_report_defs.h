@@ -1,0 +1,10 @@
+#ifndef SCENE_SCENE_VALIDATION_REPORT_DEFS_H
+#define SCENE_SCENE_VALIDATION_REPORT_DEFS_H
+
+#include <stdint.h>
+
+#define SCENE_VALIDATION_COUNT_ZERO ((uint32_t)0U)
+#define SCENE_VALIDATION_COUNT_ONE ((uint32_t)1U)
+#define SCENE_VALIDATION_SCHEMA_V3 ((uint32_t)3U)
+
+#endif

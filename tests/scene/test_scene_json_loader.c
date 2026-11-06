@@ -7,6 +7,7 @@
 #include "physics/physics_2d/collider_2d_component.h"
 #include "renderer/core/camera_defs.h"
 #include "renderer/passes_2d/sprite_component.h"
+#include "scene/property_reflection.h"
 #include "scene/scene_json_loader.h"
 #include "scene/test_scene_json_loader_defs.h"
 #include "vfs/vfs_backend_mock.h"
@@ -183,12 +184,53 @@ static void test_scene_json_loader_nested(TestCaseContext *ctx)
     ecs_world_cleanup(&world);
 }
 
+static void test_scene_json_loader_canonical(TestCaseContext *ctx)
+{
+    EcsWorld world = {0};
+    ComponentTypeId tf_id = 0U, sp_id = 0U;
+    TEST_CHECK_OK(ctx, setup_test_ecs_world(ctx->allocator, &world, &tf_id, &sp_id));
+
+    PropertyReflectionRegistry refl = {0};
+    TEST_CHECK_OK(ctx, property_reflection_registry_init(&refl, ctx->allocator));
+    ComponentReflectionDesc t_rdesc = {
+        .component_type_name = "Transform3D",
+        .schema_version = 1U,
+        .component_size_bytes = sizeof(Transform3D),
+        .component_alignment_bytes = alignof(Transform3D)
+    };
+    TEST_CHECK_OK(ctx, property_reflection_register(&refl, tf_id, &t_rdesc));
+
+    SceneOpaqueComponentStore opaque = {0};
+    TEST_CHECK_OK(ctx, scene_opaque_store_init(&opaque));
+
+    SceneValidationReport report = {0};
+    SceneLoadOptions opts = {
+        .allow_partial_load = true,
+        .preserve_unknown_components = true,
+        .expected_schema_version = 3U
+    };
+
+    const char *canon_json = TEST_SCN_JSON_CANONICAL_V3;
+    TEST_CHECK_OK(ctx, scene_json_loader_load_canonical(
+        &world, &refl, &opaque, &report, &opts, canon_json, strlen(canon_json)));
+
+    TEST_CHECK_U32_EQ(ctx, report.entities_processed, 2U);
+    TEST_CHECK_U32_EQ(ctx, report.unknown_component_count, 1U);
+    TEST_CHECK_U32_EQ(ctx, report.missing_parent_count, 1U);
+    TEST_CHECK_U32_EQ(ctx, scene_opaque_store_count(&opaque), 1U);
+    TEST_CHECK_SIZE_EQ(ctx, world.entity_pool.active_count, 2U);
+
+    property_reflection_registry_shutdown(&refl);
+    ecs_world_cleanup(&world);
+}
+
 static const TestCaseDesc JSON_LOADER_TEST_CASES[] = {
     { TEST_CASE_SCN_JSON_INVALID_ARGS, test_scene_json_loader_invalid_args },
     { TEST_CASE_SCN_JSON_EMPTY, test_scene_json_loader_empty },
     { TEST_CASE_SCN_JSON_ENTITIES, test_scene_json_loader_entities },
     { TEST_CASE_SCN_JSON_VFS, test_scene_json_loader_vfs },
-    { TEST_CASE_SCN_JSON_NESTED, test_scene_json_loader_nested }
+    { TEST_CASE_SCN_JSON_NESTED, test_scene_json_loader_nested },
+    { TEST_CASE_SCN_JSON_CANONICAL, test_scene_json_loader_canonical }
 };
 
 void test_scene_json_loader_register_suite(TestRunner *runner)
