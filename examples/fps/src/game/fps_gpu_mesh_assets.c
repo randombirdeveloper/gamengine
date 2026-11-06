@@ -180,11 +180,6 @@ static EngineResult upload_named_texture(FpsGpuView *view, AssetRegistry *regist
     return status == ENGINE_RESULT_OK ? release_status : status;
 }
 
-static EngineResult upload_albedo(FpsGpuView *view, AssetRegistry *registry, const char *key, uint32_t slot)
-{
-    return upload_named_texture(view, registry, key, &view->albedos[slot]);
-}
-
 EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
 {
     if (view == NULL || view->allocator == NULL || view->device == NULL || vfs == NULL) {
@@ -210,7 +205,7 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
     static const char *const albedo_keys[] = FPS_GPU_ALBEDO_KEYS;
     for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < count; index += INDEX_STEP) {
         status = upload_asset(view, &registry, keys[index], (uint32_t)(index + INDEX_STEP));
-        if (status == ENGINE_RESULT_OK) { status = upload_albedo(view, &registry, albedo_keys[index], (uint32_t)(index + INDEX_STEP)); }
+        if (status == ENGINE_RESULT_OK) { status = upload_named_texture(view, &registry, albedo_keys[index], &view->albedos[index + INDEX_STEP]); }
     }
     if (status == ENGINE_RESULT_OK) {
         status = upload_skinned_asset(view, &registry, FPS_GPU_ASSET_ARMS_SMESH, FPS_SKINNED_SLOT_ARMS);
@@ -226,6 +221,11 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
                 engine_result_ignore(upload_named_texture(view, &registry, decal_normals[d], &view->decal_normals[d]));
             }
         }
+    }
+    if (status == ENGINE_RESULT_OK) { status = upload_named_texture(view, &registry, FPS_GPU_LANDING_KEY, &view->landing_bg_texture); }
+    static const char *const shop_keys[] = FPS_GPU_SHOP_KEYS;
+    for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < FPS_SHOP_ITEM_COUNT; index += U32_ONE) {
+        status = upload_named_texture(view, &registry, shop_keys[index], &view->shop_images[index]);
     }
     if (registry.allocator != NULL) { engine_result_ignore(asset_registry_destroy(&registry)); }
     engine_result_ignore(asset_manifest_destroy(&manifest));

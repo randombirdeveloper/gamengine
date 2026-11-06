@@ -10,4 +10,6 @@
 #define FPS_GPU_DECAL_NORMAL_KEYS {"fps_decal_concrete_norm","fps_decal_metal_norm","fps_decal_wood_norm","fps_decal_flesh_norm"}
 #define FPS_GPU_DECAL_COUNT 4U
 
+#define FPS_GPU_LANDING_KEY "fps_landing_bg"
+#define FPS_GPU_SHOP_KEYS {"fps_shop_glock", "fps_shop_shotgun", "fps_shop_ak47", "fps_shop_sniper", "fps_shop_ammo_pistol", "fps_shop_ammo_shotgun", "fps_shop_ammo_rifle", "fps_shop_ammo_sniper", "fps_shop_armor_light", "fps_shop_armor_heavy", "fps_shop_medkit"}
 #endif

@@ -244,3 +244,40 @@ uri = "@assets://models/fps_sniper_mag.tex"
 [asset.fps_scope_reticle]
 type = "texture"
 uri = "@assets://textures/fps_scope_reticle.tex"
+
+[asset.fps_landing_bg]
+type = "texture"
+uri = "@assets://textures/fps_landing_bg.tex"
+[asset.fps_shop_glock]
+type = "texture"
+uri = "@assets://textures/fps_shop_glock.tex"
+[asset.fps_shop_shotgun]
+type = "texture"
+uri = "@assets://textures/fps_shop_shotgun.tex"
+[asset.fps_shop_ak47]
+type = "texture"
+uri = "@assets://textures/fps_shop_ak47.tex"
+[asset.fps_shop_sniper]
+type = "texture"
+uri = "@assets://textures/fps_shop_sniper.tex"
+[asset.fps_shop_ammo_pistol]
+type = "texture"
+uri = "@assets://textures/fps_shop_ammo_pistol.tex"
+[asset.fps_shop_ammo_shotgun]
+type = "texture"
+uri = "@assets://textures/fps_shop_ammo_shotgun.tex"
+[asset.fps_shop_ammo_rifle]
+type = "texture"
+uri = "@assets://textures/fps_shop_ammo_rifle.tex"
+[asset.fps_shop_ammo_sniper]
+type = "texture"
+uri = "@assets://textures/fps_shop_ammo_sniper.tex"
+[asset.fps_shop_armor_light]
+type = "texture"
+uri = "@assets://textures/fps_shop_armor_light.tex"
+[asset.fps_shop_armor_heavy]
+type = "texture"
+uri = "@assets://textures/fps_shop_armor_heavy.tex"
+[asset.fps_shop_medkit]
+type = "texture"
+uri = "@assets://textures/fps_shop_medkit.tex"

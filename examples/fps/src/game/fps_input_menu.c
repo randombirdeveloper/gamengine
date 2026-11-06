@@ -113,6 +113,7 @@ static void apply_menu_actions(FpsGameModule *module, FpsUiRenderer *uir, FpsMen
         module->current_snapshot.player = module->game->player;
         module->current_snapshot.weapons = module->game->weapons;
         engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_SHOP, &module->hud_texts));
+        uir->menu.selected_index = (int32_t)item_id;
     } else if (act == FPS_MENU_ACTION_EXIT_GAME) {
         if (module->window != NULL) { module->window->is_open = false; }
     } else if (act == FPS_MENU_ACTION_TOGGLE_LANGUAGE && module->i18n != NULL) {
@@ -166,7 +167,7 @@ EngineResult fps_input_menu_process(FpsGameModule *module)
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_DOWN)) engine_result_ignore(fps_ui_renderer_menu_nav_down(uir));
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_LEFT)) engine_result_ignore(fps_ui_menu_adjust_left(&uir->menu));
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RIGHT)) engine_result_ignore(fps_ui_menu_adjust_right(&uir->menu));
-    engine_result_ignore(fps_ui_renderer_menu_mouse_move(uir, mx, my));
+    if (dev->mouse_dx != FLOAT_ZERO || dev->mouse_dy != FLOAT_ZERO) { engine_result_ignore(fps_ui_renderer_menu_mouse_move(uir, mx, my)); }
 
     FpsMenuAction act = FPS_MENU_ACTION_NONE;
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RETURN) || input_device_is_key_pressed(dev, PLATFORM_SCANCODE_SPACE)) {

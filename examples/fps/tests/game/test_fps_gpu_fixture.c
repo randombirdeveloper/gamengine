@@ -119,6 +119,10 @@ EngineResult test_fps_gpu_fixture_init(TestFpsGpuFixture *fixture, Allocator *al
     for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(texture_paths) / sizeof(texture_paths[INDEX_FIRST]); index += INDEX_STEP) {
         status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(texture_paths[index]), (ByteSpan){texture, sizeof(texture)});
     }
+    static const char *const ui_texture_paths[] = TEST_GPU_UI_TEXTURE_PATHS;
+    for (size_t index = INDEX_FIRST; status == ENGINE_RESULT_OK && index < sizeof(ui_texture_paths) / sizeof(ui_texture_paths[INDEX_FIRST]); index += INDEX_STEP) {
+        status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(ui_texture_paths[index]), (ByteSpan){texture, sizeof(texture)});
+    }
     static const uint8_t font_bytes[] = TEST_GPU_FONT_BYTES;
     if (status == ENGINE_RESULT_OK) {
         status = vfs_context_write_atomic(&fixture->vfs, string_view_from_cstr(TEST_GPU_FONT_REGULAR), (ByteSpan){font_bytes, sizeof(font_bytes)});

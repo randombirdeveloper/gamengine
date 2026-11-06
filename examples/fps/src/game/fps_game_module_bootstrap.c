@@ -5,6 +5,9 @@
 #include "game/fps_hospital_props.h"
 #include "game/fps_level_settings.h"
 #include "game/fps_animation_presentation.h"
+#include "game/fps_gpu_view_types.h"
+#include "game/fps_ui_renderer.h"
+#include "game/fps_save_slots.h"
 
 static EngineResult load_animation_timing(FpsGameModule *mod)
 {
@@ -108,6 +111,13 @@ EngineResult fps_game_module_bootstrap(FpsGameModule *mod)
     fps_view_set_hud_texts(mod->view, &mod->hud_texts);
     EngineResult audio_status = fps_audio_playback_load(mod);
     if (audio_status != ENGINE_RESULT_OK) { return audio_status; }
+    if (mod->gpu_view != NULL && mod->gpu_view->ui_renderer != NULL && mod->window->config.focusable) {
+        FpsUiMenu *menu = &mod->gpu_view->ui_renderer->menu;
+        menu->has_save = fps_save_slots_has_any(mod->vfs, mod->allocator);
+        EngineResult status = fps_ui_menu_set_screen_localized(menu, FPS_MENU_SCREEN_LANDING, &mod->hud_texts);
+        if (status != ENGINE_RESULT_OK) { return status; }
+        mod->game->is_paused = true;
+    }
     mod->is_initialized = true;
     mod->render_alpha = FPS_F32_ONE;
     mod->has_previous_state = false;

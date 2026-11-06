@@ -227,7 +227,7 @@ EngineResult fps_ui_renderer_prepare(
         if (engine_result_is_error(res)) return res;
     }
     if (r->menu.active_screen != FPS_MENU_SCREEN_NONE) {
-        FpsUiMenuDrawContext mctx = { .white_texture = r->white_texture, .font_texture_regular = r->font_texture_regular, .font_texture_bold = r->font_texture_bold, .landing_bg_texture = r->landing_bg_texture, .font_regular = r->font_regular, .font_bold = r->font_bold, .snapshot = snapshot, .texts = r->hud_texts, .action_map = r->action_map, .i18n = r->i18n };
+        FpsUiMenuDrawContext mctx = { .shop_images = r->shop_images, .white_texture = r->white_texture, .font_texture_regular = r->font_texture_regular, .font_texture_bold = r->font_texture_bold, .landing_bg_texture = r->landing_bg_texture, .font_regular = r->font_regular, .font_bold = r->font_bold, .snapshot = snapshot, .texts = r->hud_texts, .action_map = r->action_map, .i18n = r->i18n };
         res = fps_ui_menu_build_widgets(&r->menu, &r->tree, &mctx);
         if (engine_result_is_error(res)) return res;
     }

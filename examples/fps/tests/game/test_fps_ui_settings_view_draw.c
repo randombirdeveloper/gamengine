@@ -113,6 +113,19 @@ static void test_localized_footer(TestCaseContext *ctx)
         }
     }
     TEST_CHECK_TRUE(ctx, save_visible);
+    TEST_CHECK_OK(ctx, fps_ui_renderer_resize(&renderer, TEST_DRAW_COMPACT_WIDTH, TEST_DRAW_COMPACT_HEIGHT));
+    TEST_CHECK_OK(ctx, fps_ui_menu_set_screen(&renderer.menu, FPS_MENU_SCREEN_SHOP));
+    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&renderer, &snapshot, &model, FLOAT_ZERO));
+    bool full_price = false;
+    for (uint32_t index = U32_ZERO; index < renderer.tree.widget_count; index += U32_ONE) {
+        const UiWidget *widget = &renderer.tree.widgets[index];
+        if (widget->type == UI_WIDGET_TYPE_TEXT && strcmp(widget->direct_text, TEST_DRAW_LONG_PRICE) == I32_ZERO) {
+            full_price = true;
+            TEST_CHECK_TRUE(ctx, widget->shaped.quad_count > U32_ZERO);
+            TEST_CHECK_TRUE(ctx, widget->shaped.bounds_width * widget->text_scale <= widget->computed_rect.width);
+        }
+    }
+    TEST_CHECK_TRUE(ctx, full_price);
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&renderer));
     TEST_CHECK_OK(ctx, mock_rhi_device_cleanup(&mock));
     TEST_CHECK_OK(ctx, loader_font_atlas_unload(ctx->allocator, font));

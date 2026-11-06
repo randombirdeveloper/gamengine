@@ -1,5 +1,6 @@
 #include "game/fps_gpu_assets.h"
 #include <math.h>
+#include <string.h>
 #include "assets/loader_font_atlas.h"
 #include "core/core_defs.h"
 #include "game/fps_gpu_mesh_assets.h"
@@ -113,6 +114,7 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
         status = allocator_alloc_zeroed(view->allocator, sizeof(*uir), _Alignof(FpsUiRenderer), (void **)&uir);
         if (status == ENGINE_RESULT_OK) {
             FpsUiRendererDesc udesc = {
+                .landing_bg_texture = view->landing_bg_texture,
                 .pipeline = view->ui_pipeline,
                 .sampler = view->sampler,
                 .white_texture = view->albedos[FPS_GPU_CUBE_SLOT],
@@ -126,6 +128,7 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
             status = fps_ui_renderer_init(uir, view->allocator, view->device, &udesc);
             if (status == ENGINE_RESULT_OK) {
                 view->ui_renderer = uir;
+                memcpy(uir->shop_images, view->shop_images, sizeof(uir->shop_images));
                 fps_ui_renderer_set_vfs(uir, vfs);
                 fps_ui_renderer_set_action_map(uir, view->action_map);
                 uir->i18n = view->i18n;

@@ -7,4 +7,5 @@
 #define TEST_FPS_BOOTSTRAP_CASE "explicit_headless_settings_and_init_failure"
 #define TEST_FPS_BOOTSTRAP_TIMING "production_clip_timing_restart_and_hit_recovery"
 
+#define TEST_FPS_LANDING_STARTUP "interactive_startup_landing_background_and_shop_images"
 #endif

@@ -4,6 +4,7 @@
 #include "game/fps_gpu_view.h"
 #include "game/fps_gpu_view_defs.h"
 #include "game/fps_render_settings.h"
+#include "game/fps_shop_defs.h"
 #include "game/fps_animation_presentation.h"
 #include "game/fps_hud_model.h"
 #include "game/fps_hud_texts.h"
@@ -39,6 +40,8 @@ struct FpsGpuView {
     RhiTextureHandle flat_normal_texture;
     RhiTextureHandle decal_albedos[DECAL_PASS_MATERIAL_COUNT];
     RhiTextureHandle decal_normals[DECAL_PASS_MATERIAL_COUNT];
+    RhiTextureHandle landing_bg_texture;
+    RhiTextureHandle shop_images[FPS_SHOP_ITEM_COUNT];
     RhiTextureHandle font_texture_regular;
     RhiTextureHandle font_texture_bold;
     AssetFontAtlas *font_regular;

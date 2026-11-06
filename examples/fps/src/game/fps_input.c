@@ -110,7 +110,7 @@ EngineResult fps_input_application(FpsGameModule *module)
     }
     if (module->gpu_view != NULL && module->gpu_view->ui_renderer != NULL) {
         FpsMenuScreen screen = module->gpu_view->ui_renderer->menu.active_screen;
-        if (screen == FPS_MENU_SCREEN_SHOP || (screen == FPS_MENU_SCREEN_NONE && pressed(module, FPS_INPUT_SHOP))) {
+        if (screen == FPS_MENU_SCREEN_LANDING || screen == FPS_MENU_SCREEN_SHOP || (screen == FPS_MENU_SCREEN_NONE && pressed(module, FPS_INPUT_SHOP))) {
             return fps_input_menu_process(module);
         }
     }

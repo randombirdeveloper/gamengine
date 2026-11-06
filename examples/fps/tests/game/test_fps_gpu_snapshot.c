@@ -3,6 +3,9 @@
 #include "framework/test_assertions.h"
 #include "debug/test_frame_snapshot_defs.h"
 #include "game/fps_gpu_snapshot.h"
+#include "game/fps_gpu_snapshot_defs.h"
+#include "game/fps_game_module_types.h"
+#include "game/fps_ui_renderer.h"
 #include "game/fps_gpu_view_types.h"
 #include "game/test_fps_gpu_fixture.h"
 #include "game/test_fps_gpu_fixture_defs.h"
@@ -29,6 +32,19 @@ static void test_snapshot(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_snapshot_save(view, game, &fixture.vfs, uri, TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION));
     VfsEntryStat stat = {0};
     TEST_CHECK_OK(context, vfs_context_stat(&fixture.vfs, uri, &stat));
+    PlatformWindow window = CORE_ZERO_INIT;
+    window.config.width = TEST_GPU_FIXTURE_DIMENSION;
+    window.config.height = TEST_GPU_FIXTURE_DIMENSION;
+    FpsGameModule module = CORE_ZERO_INIT;
+    module.allocator = context->allocator;
+    module.game = source;
+    module.gpu_view = view;
+    module.window = &window;
+    module.vfs = &fixture.vfs;
+    FpsMenuScreen prior_screen = view->ui_renderer->menu.active_screen;
+    TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_SHOP_VARIANT));
+    TEST_CHECK_U32_EQ(context, (uint32_t)view->ui_renderer->menu.active_screen, (uint32_t)prior_screen);
+    TEST_CHECK_RESULT(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_SHOP_VARIANT + U32_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     uint32_t resource_count = mock_rhi_device_get_total_active_resources(&fixture.backend);
     fixture.backend.fail_texture_alloc = true;
     TEST_CHECK_RESULT(context, fps_gpu_snapshot_save(view, game, &fixture.vfs, uri,

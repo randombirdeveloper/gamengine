@@ -108,6 +108,9 @@ target_sources(example_fps PRIVATE
     src/game/fps_ui_menu.c
     src/game/fps_ui_menu_draw.h
     src/game/fps_ui_menu_draw.c
+    src/game/fps_ui_shop_view.h
+    src/game/fps_ui_shop_view.c
+    src/game/fps_ui_shop_view_defs.h
     src/game/fps_ui_preferences.c
     src/game/fps_settings_defs.h
     src/game/fps_settings.h

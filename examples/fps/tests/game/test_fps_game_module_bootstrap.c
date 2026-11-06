@@ -1,5 +1,9 @@
 #include "game/test_fps_game_module_bootstrap.h"
 #include "core/core_defs.h"
+#include "core/engine_bootstrap.h"
+#include "core/engine_app_defs.h"
+#include "game/fps_gpu_view_types.h"
+#include "game/fps_ui_renderer.h"
 #include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
 #include "game/fps_game_module_bootstrap.h"
@@ -81,9 +85,36 @@ static void test_clip_timing(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_game_module_destroy(module));
     test_fps_gpu_fixture_cleanup(&fixture);
 }
+static void test_landing_startup(TestCaseContext *context)
+{
+    EngineBootstrap bootstrap = CORE_ZERO_INIT;
+    TEST_CHECK_OK(context, engine_bootstrap_init(&bootstrap, context->allocator, false));
+    TestFpsGpuFixture fixture = CORE_ZERO_INIT;
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    PlatformWindow window = CORE_ZERO_INIT;
+    window.config.width = ENGINE_APP_DEFAULT_WINDOW_WIDTH;
+    window.config.height = ENGINE_APP_DEFAULT_WINDOW_HEIGHT;
+    window.config.focusable = true;
+    window.render_device = &fixture.device;
+    FpsGameModule *module = NULL;
+    TEST_CHECK_OK(context, fixture_fps_module_create(context->allocator, &window, NULL, &module));
+    module->vfs = &fixture.vfs;
+    module->i18n = bootstrap.i18n;
+    TEST_CHECK_OK(context, fps_game_module_bootstrap(module));
+    TEST_CHECK_TRUE(context, module->game->is_paused);
+    TEST_CHECK_U32_EQ(context, (uint32_t)module->gpu_view->ui_renderer->menu.active_screen, (uint32_t)FPS_MENU_SCREEN_LANDING);
+    TEST_CHECK_TRUE(context, rhi_texture_handle_is_valid(module->gpu_view->ui_renderer->landing_bg_texture));
+    for (uint32_t index = U32_ZERO; index < FPS_SHOP_ITEM_COUNT; index += U32_ONE) {
+        TEST_CHECK_TRUE(context, rhi_texture_handle_is_valid(module->gpu_view->ui_renderer->shop_images[index]));
+    }
+    TEST_CHECK_OK(context, fps_game_module_destroy(module));
+    test_fps_gpu_fixture_cleanup(&fixture);
+    TEST_CHECK_OK(context, engine_bootstrap_cleanup(&bootstrap));
+}
+
 void test_fps_game_module_bootstrap_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_FPS_BOOTSTRAP_CASE, test_bootstrap}, {TEST_FPS_BOOTSTRAP_TIMING, test_clip_timing}};
+    static const TestCaseDesc cases[] = {{TEST_FPS_LANDING_STARTUP, test_landing_startup},{TEST_FPS_BOOTSTRAP_CASE, test_bootstrap}, {TEST_FPS_BOOTSTRAP_TIMING, test_clip_timing}};
     TestSuiteDesc suite = {TEST_FPS_BOOTSTRAP_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

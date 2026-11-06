@@ -6,6 +6,7 @@
 #include "game/fps_control_bindings_defs.h"
 #include "game/fps_hud_texts.h"
 #include "game/fps_shop.h"
+#include "game/fps_ui_shop_view.h"
 #include "game/fps_ui_menu_draw.h"
 #include "game/fps_ui_settings_view_draw.h"
 #include "input/input_binding_prompt.h"
@@ -116,6 +117,7 @@ EngineResult fps_ui_menu_layout(FpsUiMenu *m, float w, float h)
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     m->canvas_width = w;
     m->canvas_height = h;
+    if (m->active_screen == FPS_MENU_SCREEN_SHOP && w > FPS_MENU_F32_ZERO && h > FPS_MENU_F32_ZERO) { return fps_ui_shop_view_layout(m, w, h); }
     if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) {
         return fps_ui_settings_view_layout(&m->settings_view, w, h);
     }
@@ -167,6 +169,7 @@ EngineResult fps_ui_menu_nav_down(FpsUiMenu *m)
 EngineResult fps_ui_menu_adjust_left(FpsUiMenu *m)
 {
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SHOP) return fps_ui_shop_view_navigate(m, false);
     if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) return fps_ui_settings_view_adjust_left(&m->settings_view);
     return ENGINE_RESULT_OK;
 }
@@ -174,6 +177,7 @@ EngineResult fps_ui_menu_adjust_left(FpsUiMenu *m)
 EngineResult fps_ui_menu_adjust_right(FpsUiMenu *m)
 {
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SHOP) return fps_ui_shop_view_navigate(m, true);
     if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) return fps_ui_settings_view_adjust_right(&m->settings_view);
     return ENGINE_RESULT_OK;
 }

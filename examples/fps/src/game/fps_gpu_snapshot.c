@@ -1,5 +1,7 @@
 #include "game/fps_gpu_snapshot.h"
 #include "game/fps_scenario.h"
+#include "game/fps_gpu_snapshot_defs.h"
+#include "game/fps_ui_renderer.h"
 #include "debug/frame_snapshot.h"
 #include "game/fps_gpu_assets.h"
 #include "game/fps_gpu_frame.h"
@@ -43,10 +45,10 @@ EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsRenderSnapshot *ga
 EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri, uint32_t variant)
 {
     if (module == NULL || module->gpu_view == NULL || module->game == NULL || module->window == NULL ||
-        module->vfs == NULL || variant > FPS_SCENARIO_LAST_VARIANT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+        module->vfs == NULL || variant > FPS_GPU_SNAPSHOT_SHOP_VARIANT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult status = fps_render_snapshot_capture(module->game, &module->render_snapshot);
     if (status != ENGINE_RESULT_OK) { return status; }
-    if (variant >= FPS_SCENARIO_FIRST_VARIANT) {
+    if (variant >= FPS_SCENARIO_FIRST_VARIANT && variant <= FPS_SCENARIO_LAST_VARIANT) {
         FpsScenario scenario = {0};
         FpsScenarioResult result = {0};
         status = fps_scenario_load(module->allocator, module->vfs, variant, &scenario);
@@ -56,7 +58,20 @@ EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri
         }
         if (status != ENGINE_RESULT_OK) { return status; }
         module->render_snapshot = result.snapshot;
-    } else if (variant != U32_ZERO) { module->render_snapshot.weapons.active_slot = variant - U32_ONE; }
-    return fps_gpu_snapshot_save(module->gpu_view, &module->render_snapshot, module->vfs, uri,
-        module->window->config.width, module->window->config.height);
+    } else if (variant != U32_ZERO && variant < FPS_SCENARIO_FIRST_VARIANT) { module->render_snapshot.weapons.active_slot = variant - U32_ONE; }
+    FpsUiMenu *menu = module->gpu_view->ui_renderer != NULL ? &module->gpu_view->ui_renderer->menu : NULL;
+    FpsUiMenu prior_menu = CORE_ZERO_INIT;
+    if (menu != NULL) {
+        prior_menu = *menu;
+        if (variant != U32_ZERO) {
+            status = fps_ui_menu_set_screen(menu, variant == FPS_GPU_SNAPSHOT_SHOP_VARIANT ? FPS_MENU_SCREEN_SHOP : FPS_MENU_SCREEN_NONE);
+            module->render_snapshot.is_paused = variant == FPS_GPU_SNAPSHOT_SHOP_VARIANT;
+        }
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_gpu_snapshot_save(module->gpu_view, &module->render_snapshot, module->vfs, uri,
+            module->window->config.width, module->window->config.height);
+    }
+    if (menu != NULL) { *menu = prior_menu; }
+    return status;
 }

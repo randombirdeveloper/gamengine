@@ -177,7 +177,7 @@ EngineResult engine_app_run(EngineApp *app)
     uint32_t frames_run = U32_ZERO;
     engine_app_pacer_reset_reference(&app->pacer);
     uint64_t run_start = clock_source_now_ticks(&app->clock);
-    while (app->is_running && engine_app_pacer_is_running(&app->pacer)) {
+    while (app->is_running && app->window.is_open && engine_app_pacer_is_running(&app->pacer)) {
         double delta_sec = engine_app_pacer_begin_frame(&app->pacer);
         engine_result_ignore(frame_arena_begin_frame(&app->subsystems.frame_arena));
         process_frame_events(app);
@@ -233,6 +233,7 @@ EngineResult engine_app_run(EngineApp *app)
         if (app->run_options.frame_limit != U32_ZERO && frames_run >= app->run_options.frame_limit) { app->is_running = false; }
         if (!engine_app_pacer_is_running(&app->pacer)) { app->is_running = false; }
     }
+    if (!app->window.is_open) { app->is_running = false; }
     if (app->telemetry.samples != NULL) {
         return frame_telemetry_export(&app->telemetry, &app->bootstrap.vfs, app->run_options.telemetry_uri);
     }

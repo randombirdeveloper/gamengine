@@ -2,6 +2,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "core/engine_app.h"
+#include "core/engine_app_state_types.h"
 #include "core/test_engine_app_defs.h"
 #include "fixtures/fixture_memory.h"
 #include "framework/test_assertions.h"
@@ -28,6 +29,11 @@ static void test_lifecycle_and_headless_run(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, engine_app_create(ctx->allocator, argc, argv, &app));
     TEST_CHECK_NOT_NULL(ctx, app);
     TEST_CHECK_TRUE(ctx, engine_app_is_running(app));
+    TEST_CHECK_OK(ctx, engine_app_run(app));
+    TEST_CHECK_FALSE(ctx, engine_app_is_running(app));
+    TEST_CHECK_OK(ctx, engine_app_destroy(app));
+    TEST_CHECK_OK(ctx, engine_app_create(ctx->allocator, argc, argv, &app));
+    app->window.is_open = false;
     TEST_CHECK_OK(ctx, engine_app_run(app));
     TEST_CHECK_FALSE(ctx, engine_app_is_running(app));
     TEST_CHECK_OK(ctx, engine_app_destroy(app));

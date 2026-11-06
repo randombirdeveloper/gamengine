@@ -12,6 +12,7 @@
 #include "game/fps_ui_menu.h"
 #include "game/fps_ui_renderer_defs.h"
 #include "game/fps_ui_theme.h"
+#include "game/fps_shop_defs.h"
 #include "i18n/i18n_context.h"
 #include "input/input_action_map.h"
 #include "memory/allocator.h"
@@ -67,6 +68,7 @@ typedef struct FpsUiRenderer {
     float canvas_height;
     FpsUiTheme theme;
     FpsHudLayout layout;
+    RhiTextureHandle shop_images[FPS_SHOP_ITEM_COUNT];
     FpsUiMenu menu;
     FpsUiFeedbackState feedback;
     bool is_initialized;

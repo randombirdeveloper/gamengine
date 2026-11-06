@@ -112,6 +112,7 @@ typedef struct FpsUiMenuDrawContext {
     RhiTextureHandle white_texture;
     RhiTextureHandle font_texture_regular;
     RhiTextureHandle font_texture_bold;
+    const RhiTextureHandle *shop_images;
     RhiTextureHandle landing_bg_texture;
     const AssetFontAtlas *font_regular;
     const AssetFontAtlas *font_bold;

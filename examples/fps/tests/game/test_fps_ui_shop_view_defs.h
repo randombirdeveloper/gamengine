@@ -1,0 +1,7 @@
+#ifndef TESTS_GAME_TEST_FPS_UI_SHOP_VIEW_DEFS_H
+#define TESTS_GAME_TEST_FPS_UI_SHOP_VIEW_DEFS_H
+#define TEST_SHOP_VIEW_SUITE "fps_ui_shop_view"
+#define TEST_SHOP_VIEW_LAYOUT "responsive_cards_hit_testing_and_images"
+#define TEST_SHOP_VIEW_SIZES {{640.0F,360.0F},{1280.0F,720.0F},{2560.0F,1080.0F},{600.0F,900.0F},{320.0F,600.0F}}
+#define TEST_SHOP_VIEW_CENTER (0.5F)
+#endif
