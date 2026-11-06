@@ -139,11 +139,56 @@ static void test_apply_and_capture(TestCaseContext *ctx)
     destroy_fixture(ctx, &module);
 }
 
+static void test_shop(TestCaseContext *ctx)
+{
+    FpsGameModule module = CORE_ZERO_INIT;
+    PlatformWindow window = CORE_ZERO_INIT;
+    create_fixture(ctx, &module, &window);
+    InputActionMap *map = input_manager_action_map(module.input_mgr);
+    TEST_CHECK_OK(ctx, input_binding_loader_load_text(map, string_view_from_cstr(TEST_FPS_INPUT_BINDINGS)));
+    InputActionDesc action = CORE_ZERO_INIT;
+    TEST_CHECK_OK(ctx, input_action_map_find_action(map, string_view_from_cstr(TEST_INPUT_SETTINGS_SHOP_NAME), &action));
+    module.input_actions[FPS_INPUT_SHOP] = action.action_id;
+    TEST_CHECK_OK(ctx, input_action_map_find_action(map, string_view_from_cstr(TEST_INPUT_SETTINGS_PAUSE_NAME), &action));
+    module.input_actions[FPS_INPUT_PAUSE] = action.action_id;
+    FpsUiMenu *menu = &module.gpu_view->ui_renderer->menu;
+    TEST_CHECK_OK(ctx, fps_ui_menu_set_screen(menu, FPS_MENU_SCREEN_NONE));
+    module.game->is_paused = false;
+    press_key(&module, PLATFORM_SCANCODE_B);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu->active_screen, (uint32_t)FPS_MENU_SCREEN_SHOP);
+    TEST_CHECK_TRUE(ctx, module.game->is_paused);
+    press_key(&module, PLATFORM_SCANCODE_ESCAPE);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu->active_screen, (uint32_t)FPS_MENU_SCREEN_NONE);
+    TEST_CHECK_FALSE(ctx, module.game->is_paused);
+    press_key(&module, PLATFORM_SCANCODE_B);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    menu->selected_index = (int32_t)(menu->item_count - U32_ONE);
+    press_key(&module, PLATFORM_SCANCODE_RETURN);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu->active_screen, (uint32_t)FPS_MENU_SCREEN_NONE);
+    TEST_CHECK_FALSE(ctx, module.game->is_paused);
+    InputBinding binding = {INPUT_BINDING_KEY, U32_ZERO, PLATFORM_SCANCODE_P, INPUT_AXIS_MAX};
+    TEST_CHECK_OK(ctx, fps_control_bindings_rebind(map, FPS_INPUT_SHOP, &binding));
+    press_key(&module, PLATFORM_SCANCODE_B);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu->active_screen, (uint32_t)FPS_MENU_SCREEN_NONE);
+    press_key(&module, PLATFORM_SCANCODE_P);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu->active_screen, (uint32_t)FPS_MENU_SCREEN_SHOP);
+    press_key(&module, PLATFORM_SCANCODE_P);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    TEST_CHECK_FALSE(ctx, module.game->is_paused);
+    destroy_fixture(ctx, &module);
+}
+
 void test_fps_input_settings_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         {TEST_INPUT_SETTINGS_NAV, test_navigation},
-        {TEST_INPUT_SETTINGS_APPLY, test_apply_and_capture}
+        {TEST_INPUT_SETTINGS_APPLY, test_apply_and_capture},
+        {TEST_INPUT_SETTINGS_SHOP, test_shop}
     };
     TestSuiteDesc suite = {TEST_INPUT_SETTINGS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

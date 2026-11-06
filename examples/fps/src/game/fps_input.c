@@ -108,6 +108,12 @@ EngineResult fps_input_application(FpsGameModule *module)
         module->gpu_view->ui_renderer->menu.active_screen == FPS_MENU_SCREEN_SETTINGS) {
         return fps_input_settings_process(module);
     }
+    if (module->gpu_view != NULL && module->gpu_view->ui_renderer != NULL) {
+        FpsMenuScreen screen = module->gpu_view->ui_renderer->menu.active_screen;
+        if (screen == FPS_MENU_SCREEN_SHOP || (screen == FPS_MENU_SCREEN_NONE && pressed(module, FPS_INPUT_SHOP))) {
+            return fps_input_menu_process(module);
+        }
+    }
     if (module->game->is_paused || module->game->is_game_over || module->game->is_victory) {
         module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
         module->pending_input.switch_slot = FPS_WEAPON_COUNT;

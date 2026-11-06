@@ -181,7 +181,10 @@ EngineResult fps_ui_menu_adjust_right(FpsUiMenu *m)
 static EngineResult apply_menu_action(FpsUiMenu *m, FpsMenuAction act)
 {
     if (act == FPS_MENU_ACTION_OPEN_SETTINGS) return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SETTINGS, m->texts);
-    if (act == FPS_MENU_ACTION_OPEN_HELP) return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_HELP, m->texts);
+    if (act == FPS_MENU_ACTION_OPEN_HELP) {
+        EngineResult status = fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SETTINGS, m->texts);
+        return status == ENGINE_RESULT_OK ? fps_ui_settings_view_set_tab(&m->settings_view, FPS_SETTINGS_TAB_CONTROLS) : status;
+    }
     if (act == FPS_MENU_ACTION_OPEN_SHOP) return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SHOP, m->texts);
     if (act == FPS_MENU_ACTION_OPEN_LOAD_SLOTS) {
         m->is_saving_slots = false;
@@ -192,6 +195,7 @@ static EngineResult apply_menu_action(FpsUiMenu *m, FpsMenuAction act)
         return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SAVE_SLOTS, m->texts);
     }
     if (act == FPS_MENU_ACTION_BACK) {
+        if (m->active_screen == FPS_MENU_SCREEN_SHOP) { return fps_ui_menu_set_screen(m, FPS_MENU_SCREEN_NONE); }
         FpsMenuScreen target = (m->return_screen != FPS_MENU_SCREEN_NONE && m->return_screen != FPS_MENU_SCREEN_HELP && m->return_screen != FPS_MENU_SCREEN_SETTINGS && m->return_screen != FPS_MENU_SCREEN_SAVE_SLOTS && m->return_screen != FPS_MENU_SCREEN_SHOP) ? m->return_screen : FPS_MENU_SCREEN_PAUSE;
         return fps_ui_menu_set_screen_localized(m, target, m->texts);
     }

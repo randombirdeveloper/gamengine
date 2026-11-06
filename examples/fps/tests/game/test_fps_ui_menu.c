@@ -192,11 +192,12 @@ static void test_menu_flow_help_settings(TestCaseContext *ctx)
     FpsMenuAction act = FPS_MENU_ACTION_NONE;
     TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
     TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_OPEN_HELP);
-    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_HELP);
-    TEST_CHECK_U32_EQ(ctx, menu.item_count, FPS_MENU_U32_ONE);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_SETTINGS);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.settings_view.active_tab, (uint32_t)FPS_SETTINGS_TAB_CONTROLS);
+    menu.settings_view.selected_row = menu.settings_view.row_count;
 
     TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
-    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_BACK);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_NONE);
     TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_PAUSE);
     TEST_CHECK_U32_EQ(ctx, menu.item_count, TEST_FPS_MENU_PAUSE_ITEMS);
 

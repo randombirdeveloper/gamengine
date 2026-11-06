@@ -82,11 +82,14 @@ static void apply_slot_action(FpsGameModule *module, FpsUiRenderer *uir, FpsMenu
 
 static void apply_menu_actions(FpsGameModule *module, FpsUiRenderer *uir, FpsMenuAction act)
 {
-    if (act == FPS_MENU_ACTION_OPEN_SETTINGS) {
+    if (act == FPS_MENU_ACTION_OPEN_SETTINGS || act == FPS_MENU_ACTION_OPEN_HELP) {
         FpsSettings settings = uir->menu.settings_view.current_settings;
         engine_result_ignore(fps_settings_store_load(&settings, module->vfs, module->allocator));
         engine_result_ignore(fps_ui_settings_view_init(&uir->menu.settings_view, &settings));
+        if (act == FPS_MENU_ACTION_OPEN_HELP) { engine_result_ignore(fps_ui_settings_view_set_tab(&uir->menu.settings_view, FPS_SETTINGS_TAB_CONTROLS)); }
         engine_result_ignore(fps_ui_settings_view_layout(&uir->menu.settings_view, uir->canvas_width, uir->canvas_height));
+    } else if (act == FPS_MENU_ACTION_BACK && uir->menu.active_screen == FPS_MENU_SCREEN_NONE) {
+        module->game->is_paused = false;
     } else if (act == FPS_MENU_ACTION_RESUME) {
         engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_PAUSE));
     } else if (act == FPS_MENU_ACTION_RESTART) {
@@ -136,7 +139,7 @@ EngineResult fps_input_menu_process(FpsGameModule *module)
     if (dev == NULL) return ENGINE_RESULT_OK;
     if (uir->menu.active_screen == FPS_MENU_SCREEN_SETTINGS) { return fps_input_settings_process(module); }
     if (handle_control_input(module, dev)) return ENGINE_RESULT_OK;
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_B)) {
+    if (input_manager_is_action_pressed(module->input_mgr, module->input_actions[FPS_INPUT_SHOP])) {
         if (uir->menu.active_screen == FPS_MENU_SCREEN_SHOP) {
             engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_NONE, &module->hud_texts));
             module->game->is_paused = false;

@@ -192,34 +192,36 @@ EngineResult fps_ui_renderer_prepare(
     ui_widget_tree_begin_frame(&r->tree);
     res = fps_ui_feedback_update(&r->feedback, snapshot, eff_dt, snapshot->is_paused);
     if (engine_result_is_error(res)) return res;
-    float flash_a = FPS_UI_F32_ZERO;
-    if (fps_ui_feedback_get_damage_flash_alpha(&r->feedback, &flash_a) == ENGINE_RESULT_OK && flash_a > FPS_UI_F32_ZERO) {
-        Vec4 flash_col = FPS_UI_FEEDBACK_COLOR_DAMAGE_VIGNETTE;
-        flash_col.w *= flash_a;
-        res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
+    if (!snapshot->is_paused && !snapshot->is_game_over && !snapshot->is_victory && r->menu.active_screen == FPS_MENU_SCREEN_NONE) {
+        float flash_a = FPS_UI_F32_ZERO;
+        if (fps_ui_feedback_get_damage_flash_alpha(&r->feedback, &flash_a) == ENGINE_RESULT_OK && flash_a > FPS_UI_F32_ZERO) {
+            Vec4 flash_col = FPS_UI_FEEDBACK_COLOR_DAMAGE_VIGNETTE;
+            flash_col.w *= flash_a;
+            res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
+            if (engine_result_is_error(res)) return res;
+        }
+        if (snapshot->flash_alpha > FPS_UI_F32_ZERO) {
+            Vec4 flash_col = FPS_UI_COLOR_FLASHBANG;
+            flash_col.w = math_clamp_f32(snapshot->flash_alpha, FPS_UI_F32_ZERO, FPS_UI_F32_ONE);
+            res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
+            if (engine_result_is_error(res)) return res;
+        }
+        FpsUiHudWidgetsContext hctx = { .renderer = r, .snapshot = snapshot, .hud_model = hud_model, .texts = r->hud_texts, .delta_time = eff_dt };
+        res = fps_ui_hud_widgets_build_crosshair(&hctx);
+        if (engine_result_is_ok(res)) res = fps_ui_loadout_build(&hctx);
+        if (engine_result_is_ok(res)) res = fps_ui_minimap_build(&hctx);
+        if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_player(&hctx);
+        if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_weapon(&hctx);
+        if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_tooltip(&hctx);
+        if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_enemy_bars(&hctx);
+        if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_header(&hctx);
         if (engine_result_is_error(res)) return res;
-    }
-    if (snapshot->flash_alpha > FPS_UI_F32_ZERO) {
-        Vec4 flash_col = FPS_UI_COLOR_FLASHBANG;
-        flash_col.w = math_clamp_f32(snapshot->flash_alpha, FPS_UI_F32_ZERO, FPS_UI_F32_ONE);
-        res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
-        if (engine_result_is_error(res)) return res;
-    }
-    FpsUiHudWidgetsContext hctx = { .renderer = r, .snapshot = snapshot, .hud_model = hud_model, .texts = r->hud_texts, .delta_time = eff_dt };
-    res = fps_ui_hud_widgets_build_crosshair(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_loadout_build(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_minimap_build(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_player(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_weapon(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_tooltip(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_enemy_bars(&hctx);
-    if (engine_result_is_ok(res)) res = fps_ui_hud_widgets_build_header(&hctx);
-    if (engine_result_is_error(res)) return res;
 
+    }
     r->menu_widget_start_index = r->tree.widget_count;
     FpsMenuScreen target_screen = snapshot->is_paused ? FPS_MENU_SCREEN_PAUSE : (snapshot->is_game_over ? FPS_MENU_SCREEN_GAME_OVER : (snapshot->is_victory ? FPS_MENU_SCREEN_VICTORY : FPS_MENU_SCREEN_NONE));
     bool is_sub = (r->menu.active_screen == FPS_MENU_SCREEN_HELP || r->menu.active_screen == FPS_MENU_SCREEN_SETTINGS ||
-                   r->menu.active_screen == FPS_MENU_SCREEN_LANDING || r->menu.active_screen == FPS_MENU_SCREEN_SAVE_SLOTS);
+                   r->menu.active_screen == FPS_MENU_SCREEN_LANDING || r->menu.active_screen == FPS_MENU_SCREEN_SAVE_SLOTS || r->menu.active_screen == FPS_MENU_SCREEN_SHOP);
     if (!is_sub && r->menu.active_screen != target_screen) {
         res = fps_ui_menu_set_screen_localized(&r->menu, target_screen, r->hud_texts);
         if (engine_result_is_error(res)) return res;
