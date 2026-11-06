@@ -16,7 +16,8 @@ static UiRect group_rect(const FpsUiMenu *menu, uint32_t group)
     uint32_t columns = column_count(menu);
     float gap = menu->canvas_width * FPS_SHOP_VIEW_GAP;
     float width = (menu->card_rect.width - (float)(columns - U32_ONE) * gap) / (float)columns;
-    float block = menu->card_rect.height * FPS_SHOP_VIEW_CONTENT / (float)(FPS_SHOP_CAT_COUNT / columns);
+    uint32_t row_count = (FPS_SHOP_CAT_COUNT + columns - U32_ONE) / columns;
+    float block = menu->card_rect.height * FPS_SHOP_VIEW_CONTENT / (float)row_count;
     return (UiRect){menu->card_rect.x + (float)(group % columns) * (width + gap),
         menu->card_rect.y + menu->card_rect.height * FPS_SHOP_VIEW_HEADER + (float)(group / columns) * block,
         width, block};
@@ -168,7 +169,7 @@ EngineResult fps_ui_shop_view_build(const FpsUiMenu *menu, UiWidgetTree *tree, c
     title.x += title.width * (FPS_MENU_F32_ONE - FPS_SHOP_VIEW_CLOSE_WIDTH);
     title.width *= FPS_SHOP_VIEW_CLOSE_WIDTH;
     if (status == ENGINE_RESULT_OK) { status = fps_ui_menu_draw_text(menu, tree, &(FpsUiMenuTextDesc){.box = title, .text = string_view_from_cstr(funds), .font = context->font_regular, .texture = context->font_texture_regular, .color = palette->teal, .align = UI_TEXT_ALIGN_RIGHT, .target_size = FPS_SHOP_VIEW_TEXT_SIZE}); }
-    static const char *const groups[] = {FPS_SHOP_VIEW_KEY_WEAPONS, FPS_SHOP_VIEW_KEY_AMMO, FPS_SHOP_VIEW_KEY_ARMOR, FPS_SHOP_VIEW_KEY_MEDICAL};
+    static const char *const groups[] = {FPS_SHOP_VIEW_KEY_WEAPONS, FPS_SHOP_VIEW_KEY_AMMO, FPS_SHOP_VIEW_KEY_ARMOR, FPS_SHOP_VIEW_KEY_MEDICAL, FPS_SHOP_VIEW_KEY_THROWABLES};
     for (uint32_t group = U32_ZERO; status == ENGINE_RESULT_OK && group < FPS_SHOP_CAT_COUNT; group += U32_ONE) {
         UiRect header = group_rect(menu, group);
         header.height = menu->card_rect.height * FPS_SHOP_VIEW_GROUP_HEADER;

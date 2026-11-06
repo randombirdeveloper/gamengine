@@ -40,12 +40,15 @@ item_7 = ".338 Magnum Box"
 item_8 = "Light Kevlar (+50)"
 item_9 = "Assault Vest (+100)"
 item_10 = "First Aid Medkit (+50)"
+item_11 = "M67 Frag Grenade"
+item_12 = "M84 Stun Grenade"
+item_13 = "M18 Smoke Grenade"
 shop_weapons = "WEAPONS"
 shop_ammo = "AMMUNITION"
 
 [fps.ui]
 menu_save = "SAVE GAME"
-
+shop_throwables = "THROWABLES"
 
 [fps.interact]
 light_toggle = "TOGGLE LIGHT"

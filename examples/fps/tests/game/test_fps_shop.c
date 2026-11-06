@@ -23,6 +23,8 @@ static void test_purchase(TestCaseContext *ctx)
     player.armor = 0U;
     player.health = 50U;
 
+    FpsThrowableWorld throwables = {0};
+
     FpsWeaponSettings settings = FIXTURE_FPS_SETTINGS;
     FpsWeaponInventory inv = {0};
     TEST_CHECK_OK(ctx, fps_weapon_inventory_init(&inv, &settings));
@@ -30,24 +32,28 @@ static void test_purchase(TestCaseContext *ctx)
         inv.slots[i].is_unlocked = (i == FPS_WEAPON_KNIFE);
     }
 
-    TEST_CHECK_TRUE(ctx, fps_shop_can_purchase(&player, &inv, FPS_SHOP_ITEM_GLOCK));
-    TEST_CHECK_OK(ctx, fps_shop_purchase(&player, &inv, FPS_SHOP_ITEM_GLOCK));
+    TEST_CHECK_TRUE(ctx, fps_shop_can_purchase(&player, &inv, &throwables, FPS_SHOP_ITEM_GLOCK));
+    TEST_CHECK_OK(ctx, fps_shop_purchase(&player, &inv, &throwables, FPS_SHOP_ITEM_GLOCK));
     TEST_CHECK_U32_EQ(ctx, player.cash, 1000U - FPS_SHOP_PRICE_GLOCK);
     TEST_CHECK_TRUE(ctx, inv.slots[FPS_WEAPON_GLOCK].is_unlocked);
 
-    TEST_CHECK_FALSE(ctx, fps_shop_can_purchase(&player, &inv, FPS_SHOP_ITEM_GLOCK));
+    TEST_CHECK_FALSE(ctx, fps_shop_can_purchase(&player, &inv, &throwables, FPS_SHOP_ITEM_GLOCK));
 
-    TEST_CHECK_OK(ctx, fps_shop_purchase(&player, &inv, FPS_SHOP_ITEM_ARMOR_LIGHT));
+    TEST_CHECK_OK(ctx, fps_shop_purchase(&player, &inv, &throwables, FPS_SHOP_ITEM_ARMOR_LIGHT));
     TEST_CHECK_U32_EQ(ctx, player.armor, 50U);
 
-    TEST_CHECK_OK(ctx, fps_shop_purchase(&player, &inv, FPS_SHOP_ITEM_MEDKIT));
+    TEST_CHECK_OK(ctx, fps_shop_purchase(&player, &inv, &throwables, FPS_SHOP_ITEM_MEDKIT));
     TEST_CHECK_U32_EQ(ctx, player.health, 100U);
+
+    TEST_CHECK_TRUE(ctx, fps_shop_can_purchase(&player, &inv, &throwables, FPS_SHOP_ITEM_GRENADE));
+    TEST_CHECK_OK(ctx, fps_shop_purchase(&player, &inv, &throwables, FPS_SHOP_ITEM_GRENADE));
+    TEST_CHECK_U32_EQ(ctx, throwables.inventory[FPS_THROWABLE_KIND_GRENADE], 1U);
 }
 
 static void test_guards(TestCaseContext *ctx)
 {
-    TEST_CHECK_FALSE(ctx, fps_shop_can_purchase(NULL, NULL, FPS_SHOP_ITEM_GLOCK));
-    TEST_CHECK_RESULT(ctx, fps_shop_purchase(NULL, NULL, FPS_SHOP_ITEM_GLOCK), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_FALSE(ctx, fps_shop_can_purchase(NULL, NULL, NULL, FPS_SHOP_ITEM_GLOCK));
+    TEST_CHECK_RESULT(ctx, fps_shop_purchase(NULL, NULL, NULL, FPS_SHOP_ITEM_GLOCK), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
 void test_fps_shop_register_suite(TestRunner *runner)

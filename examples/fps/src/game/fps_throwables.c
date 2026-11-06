@@ -76,6 +76,10 @@ EngineResult fps_throwables_throw(
         speed = kt->throw_speed;
         upward = kt->upward_speed;
         fuse = kt->fuse_seconds;
+    } else if (kind == FPS_THROWABLE_KIND_SMOKE) {
+        speed = FPS_THROWABLE_SMOKE_THROW_SPEED;
+        upward = FPS_THROWABLE_SMOKE_UPWARD_SPEED;
+        fuse = FPS_THROWABLE_SMOKE_FUSE_SECONDS;
     }
     FpsThrowable item = {0};
     launch_projectile(world, player, slot, kind, speed, upward, fuse, &item);
@@ -193,6 +197,9 @@ EngineResult fps_throwables_step(
         } else if (item->kind == FPS_THROWABLE_KIND_FLASH) {
             explosion.radius = world->tuning.flash_radius;
             explosion.damage = FPS_U32_ZERO;
+        } else if (item->kind == FPS_THROWABLE_KIND_SMOKE) {
+            explosion.radius = FPS_THROWABLE_SMOKE_RADIUS;
+            explosion.damage = FPS_U32_ZERO;
         } else if (item->kind == FPS_THROWABLE_KIND_WEAPON) {
             explosion.radius = FPS_THROWABLE_WEAPON_NOISE_RADIUS;
             explosion.damage = FPS_THROWABLE_WEAPON_IMPACT_DAMAGE;
@@ -204,6 +211,13 @@ EngineResult fps_throwables_step(
         explosion.slot = index;
         explosion.generation = item->generation;
         batch.entries[batch.count++] = explosion;
+    }
+    for (uint32_t i = FPS_U32_ZERO; i < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; i += FPS_U32_ONE) {
+        if (!world->clouds[i].is_active) { continue; }
+        world->clouds[i].remaining_seconds -= delta_time;
+        if (world->clouds[i].remaining_seconds <= FPS_F32_ZERO) {
+            world->clouds[i].is_active = false;
+        }
     }
     *out_explosions = batch;
     return ENGINE_RESULT_OK;
@@ -220,4 +234,59 @@ EngineResult fps_throwables_acknowledge(
         item->is_active = false;
     }
     return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_throwables_spawn_smoke(
+    FpsThrowableWorld *world, Vec3 position, float radius, float duration_seconds)
+{
+    if (world == NULL || radius <= FPS_F32_ZERO || duration_seconds <= FPS_F32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    uint32_t target_slot = FPS_THROWABLE_SMOKE_CLOUD_CAPACITY;
+    for (uint32_t i = FPS_U32_ZERO; i < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; i += FPS_U32_ONE) {
+        if (!world->clouds[i].is_active) { target_slot = i; break; }
+    }
+    if (target_slot == FPS_THROWABLE_SMOKE_CLOUD_CAPACITY) {
+        target_slot = FPS_U32_ZERO;
+    }
+    world->clouds[target_slot] = (FpsSmokeCloud){
+        .position = position,
+        .radius = radius,
+        .remaining_seconds = duration_seconds,
+        .total_seconds = duration_seconds,
+        .is_active = true
+    };
+    return ENGINE_RESULT_OK;
+}
+
+bool fps_throwables_is_point_in_smoke(const FpsThrowableWorld *world, Vec3 point)
+{
+    if (world == NULL) { return false; }
+    for (uint32_t i = FPS_U32_ZERO; i < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; i += FPS_U32_ONE) {
+        if (!world->clouds[i].is_active) { continue; }
+        if (vec3_distance(world->clouds[i].position, point) <= world->clouds[i].radius) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool fps_throwables_is_line_in_smoke(const FpsThrowableWorld *world, Vec3 start, Vec3 end)
+{
+    if (world == NULL) { return false; }
+    Vec3 d = vec3_sub(end, start);
+    float len_sq = vec3_dot(d, d);
+    for (uint32_t i = FPS_U32_ZERO; i < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; i += FPS_U32_ONE) {
+        if (!world->clouds[i].is_active) { continue; }
+        Vec3 c = world->clouds[i].position;
+        float r = world->clouds[i].radius;
+        if (len_sq <= FPS_THROWABLE_COLLISION_EPSILON) {
+            if (vec3_distance(start, c) <= r) { return true; }
+            continue;
+        }
+        float t = math_clamp_f32(vec3_dot(vec3_sub(c, start), d) / len_sq, FPS_F32_ZERO, FPS_F32_ONE);
+        Vec3 projection = vec3_add(start, vec3_scale(d, t));
+        if (vec3_distance(projection, c) <= r) { return true; }
+    }
+    return false;
 }

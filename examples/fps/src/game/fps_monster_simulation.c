@@ -50,6 +50,9 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
         !fps_room_light_is_lit(&game->room_lights, player_room)) {
         monster->detection_radius = orig_detect * FPS_F32_HALF;
     }
+    if (fps_throwables_is_line_in_smoke(&game->throwables, monster->position, game->player.position)) {
+        monster->detection_radius = orig_detect * 0.1f;
+    }
     EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
     monster->detection_radius = orig_detect;
     if (status != ENGINE_RESULT_OK) { return status; }

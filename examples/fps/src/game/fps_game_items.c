@@ -215,6 +215,8 @@ EngineResult fps_game_items_step_actions(
         status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_GRENADE, &thrown);
     } else if (!hand_busy && input->throw_flash) {
         status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_FLASH, &thrown);
+    } else if (!hand_busy && input->throw_smoke) {
+        status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_SMOKE, &thrown);
     } else if (!hand_busy && input->throw_rock) {
         status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_ROCK, &thrown);
     } else if (!hand_busy && input->throw_weapon) {
@@ -234,6 +236,11 @@ EngineResult fps_game_items_step_actions(
             status = apply_grenade(game, explosion, feedback);
         } else if (explosion->kind == FPS_THROWABLE_KIND_FLASH) {
             apply_flash(game, explosion, feedback);
+        } else if (explosion->kind == FPS_THROWABLE_KIND_SMOKE) {
+            status = fps_throwables_spawn_smoke(&game->throwables, explosion->position, explosion->radius, FPS_THROWABLE_SMOKE_DURATION);
+            if (feedback != NULL) {
+                engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_EQUIP, explosion->position));
+            }
         } else {
             status = apply_kinetic_throwable(game, explosion, feedback);
         }

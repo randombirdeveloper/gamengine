@@ -7,6 +7,7 @@
 #include "core/engine_result.h"
 #include "game/fps_player.h"
 #include "game/fps_shop_defs.h"
+#include "game/fps_throwables.h"
 #include "game/fps_weapon.h"
 
 typedef struct FpsShopEntry {
@@ -24,11 +25,13 @@ ENGINE_NODISCARD const FpsShopEntry *fps_shop_get_entry(
 ENGINE_NODISCARD bool fps_shop_can_purchase(
     const FpsPlayer *player,
     const FpsWeaponInventory *weapons,
+    const FpsThrowableWorld *throwables,
     FpsShopItemId item_id);
 
 ENGINE_NODISCARD EngineResult fps_shop_purchase(
     FpsPlayer *player,
     FpsWeaponInventory *weapons,
+    FpsThrowableWorld *throwables,
     FpsShopItemId item_id);
 
 #endif

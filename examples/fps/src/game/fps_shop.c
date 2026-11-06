@@ -13,7 +13,10 @@ static const FpsShopEntry s_shop_catalog[FPS_SHOP_ITEM_COUNT] = {
     {FPS_SHOP_ITEM_AMMO_SNIPER, FPS_SHOP_CAT_AMMO, FPS_SHOP_PRICE_AMMO_SNIPER, FPS_SHOP_AMMO_SNIPER_AMOUNT, FPS_WEAPON_SNIPER, ".338 Magnum Box"},
     {FPS_SHOP_ITEM_ARMOR_LIGHT, FPS_SHOP_CAT_ARMOR, FPS_SHOP_PRICE_ARMOR_LIGHT, FPS_SHOP_ARMOR_LIGHT_AMOUNT, FPS_WEAPON_COUNT, "Light Kevlar (+50)"},
     {FPS_SHOP_ITEM_ARMOR_HEAVY, FPS_SHOP_CAT_ARMOR, FPS_SHOP_PRICE_ARMOR_HEAVY, FPS_SHOP_ARMOR_HEAVY_AMOUNT, FPS_WEAPON_COUNT, "Assault Vest (+100)"},
-    {FPS_SHOP_ITEM_MEDKIT, FPS_SHOP_CAT_MEDKIT, FPS_SHOP_PRICE_MEDKIT, FPS_SHOP_MEDKIT_AMOUNT, FPS_WEAPON_COUNT, "First Aid Medkit (+50)"}
+    {FPS_SHOP_ITEM_MEDKIT, FPS_SHOP_CAT_MEDKIT, FPS_SHOP_PRICE_MEDKIT, FPS_SHOP_MEDKIT_AMOUNT, FPS_WEAPON_COUNT, "First Aid Medkit (+50)"},
+    {FPS_SHOP_ITEM_GRENADE, FPS_SHOP_CAT_THROWABLE, FPS_SHOP_PRICE_GRENADE, FPS_SHOP_GRENADE_AMOUNT, FPS_THROWABLE_KIND_GRENADE, "M67 Frag Grenade"},
+    {FPS_SHOP_ITEM_FLASH, FPS_SHOP_CAT_THROWABLE, FPS_SHOP_PRICE_FLASH, FPS_SHOP_FLASH_AMOUNT, FPS_THROWABLE_KIND_FLASH, "M84 Stun Grenade"},
+    {FPS_SHOP_ITEM_SMOKE, FPS_SHOP_CAT_THROWABLE, FPS_SHOP_PRICE_SMOKE, FPS_SHOP_SMOKE_AMOUNT, FPS_THROWABLE_KIND_SMOKE, "M18 Smoke Grenade"}
 };
 
 const FpsShopEntry *fps_shop_get_entry(FpsShopItemId item_id)
@@ -27,6 +30,7 @@ const FpsShopEntry *fps_shop_get_entry(FpsShopItemId item_id)
 bool fps_shop_can_purchase(
     const FpsPlayer *player,
     const FpsWeaponInventory *weapons,
+    const FpsThrowableWorld *throwables,
     FpsShopItemId item_id)
 {
     const FpsShopEntry *entry = fps_shop_get_entry(item_id);
@@ -47,6 +51,13 @@ bool fps_shop_can_purchase(
     }
     if (entry->category == FPS_SHOP_CAT_MEDKIT) {
         return player->health < player->max_health;
+    }
+    if (entry->category == FPS_SHOP_CAT_THROWABLE) {
+        if (throwables == NULL) { return false; }
+        uint32_t max_cap = FPS_SHOP_MAX_GRENADES;
+        if (entry->weapon_type == FPS_THROWABLE_KIND_FLASH) { max_cap = FPS_SHOP_MAX_FLASHES; }
+        else if (entry->weapon_type == FPS_THROWABLE_KIND_SMOKE) { max_cap = FPS_SHOP_MAX_SMOKES; }
+        return throwables->inventory[entry->weapon_type] < max_cap;
     }
     return true;
 }
@@ -74,12 +85,13 @@ static void equip_purchased_weapon(FpsWeaponInventory *weapons, uint32_t wtype, 
 EngineResult fps_shop_purchase(
     FpsPlayer *player,
     FpsWeaponInventory *weapons,
+    FpsThrowableWorld *throwables,
     FpsShopItemId item_id)
 {
     if (player == NULL || weapons == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (!fps_shop_can_purchase(player, weapons, item_id)) {
+    if (!fps_shop_can_purchase(player, weapons, throwables, item_id)) {
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
     const FpsShopEntry *entry = fps_shop_get_entry(item_id);
@@ -97,6 +109,10 @@ EngineResult fps_shop_purchase(
     } else if (entry->category == FPS_SHOP_CAT_MEDKIT) {
         uint32_t new_hp = player->health + entry->amount;
         player->health = new_hp > player->max_health ? player->max_health : new_hp;
+    } else if (entry->category == FPS_SHOP_CAT_THROWABLE) {
+        if (throwables != NULL && entry->weapon_type < FPS_THROWABLE_TOTAL_KIND_COUNT) {
+            throwables->inventory[entry->weapon_type] += entry->amount;
+        }
     }
     return ENGINE_RESULT_OK;
 }

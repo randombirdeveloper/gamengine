@@ -1,6 +1,6 @@
 #ifndef GAME_FPS_UI_SHOP_VIEW_DEFS_H
 #define GAME_FPS_UI_SHOP_VIEW_DEFS_H
-#define FPS_SHOP_VIEW_WIDE_COLUMNS 4U
+#define FPS_SHOP_VIEW_WIDE_COLUMNS 5U
 #define FPS_SHOP_VIEW_NARROW_COLUMNS 2U
 #define FPS_SHOP_VIEW_ROWS 4U
 #define FPS_SHOP_VIEW_WIDE_ASPECT (1.5F)
@@ -31,6 +31,7 @@
 #define FPS_SHOP_VIEW_KEY_AMMO "fps.frontend.shop_ammo"
 #define FPS_SHOP_VIEW_KEY_ARMOR "fps.ui.shop_armor"
 #define FPS_SHOP_VIEW_KEY_MEDICAL "fps.ui.shop_medical"
+#define FPS_SHOP_VIEW_KEY_THROWABLES "fps.ui.shop_throwables"
 #define FPS_LANDING_KEY_TITLE "fps.ui.landing_title"
 #define FPS_SHOP_VIEW_BACKGROUND ((Vec4){0.015F, 0.045F, 0.065F, 0.98F})
 #define FPS_SHOP_VIEW_CARD ((Vec4){0.045F, 0.105F, 0.135F, 0.98F})
@@ -48,5 +49,5 @@
 #define FPS_SHOP_VIEW_DETAIL_NAME_Y (0.82F)
 #define FPS_SHOP_VIEW_DETAIL_KEY "fps.frontend.shop_selected"
 #define FPS_SHOP_VIEW_HINT_KEY "fps.frontend.shop_hint"
-#define FPS_SHOP_VIEW_ITEM_KEYS {"fps.frontend.item_0", "fps.frontend.item_1", "fps.frontend.item_2", "fps.frontend.item_3", "fps.frontend.item_4", "fps.frontend.item_5", "fps.frontend.item_6", "fps.frontend.item_7", "fps.frontend.item_8", "fps.frontend.item_9", "fps.frontend.item_10"}
+#define FPS_SHOP_VIEW_ITEM_KEYS {"fps.frontend.item_0", "fps.frontend.item_1", "fps.frontend.item_2", "fps.frontend.item_3", "fps.frontend.item_4", "fps.frontend.item_5", "fps.frontend.item_6", "fps.frontend.item_7", "fps.frontend.item_8", "fps.frontend.item_9", "fps.frontend.item_10", "fps.frontend.item_11", "fps.frontend.item_12", "fps.frontend.item_13"}
 #endif

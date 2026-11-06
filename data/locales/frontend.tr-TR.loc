@@ -40,12 +40,15 @@ item_7 = ".338 Magnum"
 item_8 = "Kevlar Yelek (+50)"
 item_9 = "Ağır Zırh (+100)"
 item_10 = "İlk Yardım Kiti (+50)"
+item_11 = "M67 El Bombasi"
+item_12 = "M84 Flash Bombasi"
+item_13 = "M18 Sis Bombasi"
 shop_weapons = "SİLAHLAR"
 shop_ammo = "MÜHİMMAT"
 
 [fps.ui]
 menu_save = "OYUNU KAYDET"
-
+shop_throwables = "BOMBALAR"
 
 [fps.interact]
 light_toggle = "ISIKLARI AC/KAPAT"

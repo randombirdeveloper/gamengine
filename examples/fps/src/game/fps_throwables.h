@@ -43,9 +43,18 @@ typedef struct FpsThrowableExplosionBatch {
     uint32_t count;
 } FpsThrowableExplosionBatch;
 
+typedef struct FpsSmokeCloud {
+    Vec3 position;
+    float radius;
+    float remaining_seconds;
+    float total_seconds;
+    bool is_active;
+} FpsSmokeCloud;
+
 typedef struct FpsThrowableWorld {
     FpsThrowableTuning tuning;
     FpsThrowable items[FPS_THROWABLE_CAPACITY];
+    FpsSmokeCloud clouds[FPS_THROWABLE_SMOKE_CLOUD_CAPACITY];
     uint32_t inventory[FPS_THROWABLE_TOTAL_KIND_COUNT];
     uint32_t next_generation;
     float flash_alpha;
@@ -76,5 +85,20 @@ ENGINE_NODISCARD EngineResult fps_throwables_step(
 ENGINE_NODISCARD EngineResult fps_throwables_acknowledge(
     FpsThrowableWorld *world,
     const FpsThrowableExplosion *explosion);
+
+ENGINE_NODISCARD EngineResult fps_throwables_spawn_smoke(
+    FpsThrowableWorld *world,
+    Vec3 position,
+    float radius,
+    float duration_seconds);
+
+ENGINE_NODISCARD bool fps_throwables_is_point_in_smoke(
+    const FpsThrowableWorld *world,
+    Vec3 point);
+
+ENGINE_NODISCARD bool fps_throwables_is_line_in_smoke(
+    const FpsThrowableWorld *world,
+    Vec3 start,
+    Vec3 end);
 
 #endif

@@ -112,7 +112,7 @@ static void apply_menu_actions(FpsGameModule *module, FpsUiRenderer *uir, FpsMen
         apply_slot_action(module, uir, act);
     } else if (act >= FPS_MENU_ACTION_SHOP_BUY_BASE && act < FPS_MENU_ACTION_SHOP_BUY_BASE + FPS_SHOP_ITEM_COUNT) {
         FpsShopItemId item_id = (FpsShopItemId)(act - FPS_MENU_ACTION_SHOP_BUY_BASE);
-        engine_result_ignore(fps_shop_purchase(&module->game->player, &module->game->weapons, item_id));
+        engine_result_ignore(fps_shop_purchase(&module->game->player, &module->game->weapons, &module->game->throwables, item_id));
         module->current_snapshot.player = module->game->player;
         module->current_snapshot.weapons = module->game->weapons;
         engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_SHOP, &module->hud_texts));

@@ -24,5 +24,6 @@
 #define TEST_THROWABLE_WEAPON_RESERVE 55U
 #define TEST_THROWABLE_LONG_STEP 1.5f
 #define TEST_THROWABLES_WEAPON_ROCK_CASE "throw_rock_and_weapon_preserves_state"
+#define TEST_THROWABLES_SMOKE_CASE "smoke_grenade_and_cloud_occlusion"
 
 #endif
