@@ -81,13 +81,21 @@ if (Test-Path -LiteralPath $fpsData) {
 
 $engineData = Join-Path $WorkspaceRoot "data"
 if (Test-Path -LiteralPath $engineData) {
-    $engineSubdirs = @("shaders", "locales", "configs")
+    $engineSubdirs = @("shaders", "locales", "configs", "assets", "manifests", "licenses")
     foreach ($sub in $engineSubdirs) {
         $srcSub = Join-Path $engineData $sub
         $dstSub = Join-Path $stagingData $sub
         if (Test-Path -LiteralPath $srcSub) {
             New-Item -ItemType Directory -Path $dstSub -Force | Out-Null
             Copy-Item -Path "$srcSub\*" -Destination $dstSub -Recurse -Force
+        }
+    }
+    $srcScenes = Join-Path $engineData "scenes"
+    $dstScenes = Join-Path $stagingData "scenes"
+    if (Test-Path -LiteralPath $srcScenes) {
+        New-Item -ItemType Directory -Path $dstScenes -Force | Out-Null
+        Get-ChildItem -Path $srcScenes -File | Where-Object { $_.Name -notmatch "dungeon" } | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination $dstScenes -Force
         }
     }
 }
