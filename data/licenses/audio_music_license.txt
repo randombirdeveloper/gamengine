@@ -19,3 +19,5 @@ Provenance:
 Procedurally generated mathematical synthesis via Python wave engine.
 Licensed under Creative Commons Zero v1.0 Universal (CC0 1.0 Public Domain Dedication).
 Royalty-free for commercial and non-commercial use with zero attribution requirement.
+
+Comfort pass: scripts/soften_fps_audio.py applies low-pass filtering, soft saturation, edge fades, and peak limiting to the remaining recorded foley and weapon clips; zombie vocal clips are re-synthesized by cook_fps_horror_audio.py.

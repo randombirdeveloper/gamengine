@@ -70,29 +70,34 @@ def build_horror_ambience():
         samples[count - fade_len + i] = samples[i]
     return normalize(samples, 0.88)
 
+def lowpass(samples, cutoff_hz, passes=2):
+    factor = 1.0 - math.exp(-2.0 * math.pi * cutoff_hz / SAMPLE_RATE)
+    output = samples
+    for _ in range(passes):
+        output = smooth(output, factor)
+    return output
+
 def build_zombie_growl():
     generator = random.Random(4040)
-    duration = 1.25
+    duration = 1.4
     count = int(duration * SAMPLE_RATE)
-    noise = [generator.uniform(-1.0, 1.0) for _ in range(count)]
+    noise = lowpass([generator.uniform(-1.0, 1.0) for _ in range(count)], 700.0)
     samples = []
-    base_f0 = 48.0
+    phase = 0.0
     for index in range(count):
         t = index / SAMPLE_RATE
         rel = t / duration
-        env = math.sin(math.pi * math.pow(rel, 0.65))
-        jitter = 1.0 + 0.12 * generator.uniform(-1.0, 1.0)
-        f0 = (base_f0 - 8.0 * rel) * jitter
-        gargle = 0.5 + 0.5 * math.sin(2.0 * math.pi * 22.0 * t)
-        vocal = math.sin(2.0 * math.pi * f0 * t)
-        f1 = math.sin(2.0 * math.pi * 320.0 * t) * 0.60
-        f2 = math.sin(2.0 * math.pi * 820.0 * t) * 0.35
-        f3 = math.sin(2.0 * math.pi * 2150.0 * t) * 0.15
-        glottal = (vocal + f1 + f2 + f3) * gargle
-        rasp = noise[index] * 0.35 * (0.4 + 0.6 * gargle)
-        samples.append((glottal + rasp) * env)
-    return normalize(samples, 0.90)
-
+        attack = min(1.0, t / 0.18)
+        env = attack * math.pow(1.0 - rel, 1.3)
+        vibrato = 1.0 + 0.035 * math.sin(2.0 * math.pi * 4.5 * t)
+        f0 = (74.0 - 16.0 * rel) * vibrato
+        phase += 2.0 * math.pi * f0 / SAMPLE_RATE
+        rough = 0.72 + 0.28 * math.sin(2.0 * math.pi * 17.0 * t)
+        body = math.sin(phase) + 0.55 * math.sin(2.0 * phase) + 0.32 * math.sin(3.0 * phase) + 0.18 * math.sin(4.0 * phase)
+        vowel = 0.30 * math.sin(2.0 * math.pi * 280.0 * t) + 0.16 * math.sin(2.0 * math.pi * 540.0 * t)
+        breath = noise[index] * 0.9 * (0.5 + 0.5 * rough)
+        samples.append((body * rough + vowel * rough + breath) * env)
+    return normalize(lowpass(samples, 1500.0, 3), 0.78)
 def build_zombie_attack():
     generator = random.Random(5050)
     duration = 0.85
@@ -108,7 +113,7 @@ def build_zombie_attack():
             env = math.pow(rel, 1.8)
             f0 = 55.0 + 40.0 * rel
             snarl = math.sin(2.0 * math.pi * f0 * t) * 0.55
-            formant = math.sin(2.0 * math.pi * 950.0 * t) * 0.40
+            formant = math.sin(2.0 * math.pi * 600.0 * t) * 0.40
             hiss = noise[index] * 0.45 * rel
             val = (snarl + formant + hiss) * env
         else:
@@ -122,7 +127,7 @@ def build_zombie_attack():
             growl_tail = math.sin(2.0 * math.pi * 50.0 * t) * decay * 0.60
             val = (jaw_snap + crunch + growl_tail)
         samples.append(val)
-    return normalize(samples, 0.94)
+    return normalize(lowpass(samples, 2200.0, 2), 0.82)
 
 def build_zombie_hit():
     generator = random.Random(6060)
@@ -145,7 +150,7 @@ def build_zombie_hit():
         grunt = math.sin(2.0 * math.pi * grunt_f * t) * 0.70 * decay
         rasp = noise[index] * 0.25 * decay
         samples.append(thud + bone_crunch + grunt + rasp)
-    return normalize(samples, 0.92)
+    return normalize(lowpass(samples, 2500.0, 2), 0.82)
 
 def main():
     print(write_wave("sfx_hospital_ambience.wav", build_horror_ambience()))

@@ -30,6 +30,7 @@ static void test_menu_set_screen_pause(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, menu.selected_index == (int32_t)FPS_MENU_U32_ZERO);
     TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.items[FPS_MENU_U32_ZERO].action, (uint32_t)FPS_MENU_ACTION_RESUME);
     TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.items[FPS_MENU_U32_ONE].action, (uint32_t)FPS_MENU_ACTION_RESTART);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.items[TEST_FPS_MENU_LAST_PAUSE_INDEX].action, (uint32_t)FPS_MENU_ACTION_EXIT_GAME);
 }
 
 static void test_menu_nav_up_down(TestCaseContext *ctx)

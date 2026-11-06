@@ -20,7 +20,7 @@ static void test_frontend(TestCaseContext *ctx)
         for (size_t screen = INDEX_FIRST; screen < sizeof(screens) / sizeof(screens[INDEX_FIRST]); screen += INDEX_STEP) {
             TEST_CHECK_OK(ctx, fps_ui_menu_set_screen(&menu, screens[screen]));
             if (screens[screen] == FPS_MENU_SCREEN_PAUSE) {
-                TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.items[menu.item_count - U32_ONE].action, (uint32_t)FPS_MENU_ACTION_OPEN_SAVE_SLOTS);
+                TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.items[menu.item_count - U32_ONE].action, (uint32_t)FPS_MENU_ACTION_EXIT_GAME);
             }
             TEST_CHECK_OK(ctx, fps_ui_menu_layout(&menu, sizes[size].x, sizes[size].y));
             for (uint32_t item = U32_ZERO; item < menu.item_count; item += U32_ONE) {

@@ -58,6 +58,7 @@ EngineResult fps_ui_menu_set_screen_localized(FpsUiMenu *m, FpsMenuScreen sc, co
         add_item(m, FPS_MENU_ITEM_SETTINGS, FPS_MENU_ACTION_OPEN_SETTINGS, txt(at, FPS_HUD_MENU_SETTINGS, FPS_MENU_TEXT_SETTINGS));
         add_item(m, FPS_MENU_ITEM_HELP, FPS_MENU_ACTION_OPEN_HELP, txt(at, FPS_HUD_MENU_HELP, FPS_MENU_TEXT_HELP));
         add_item(m, FPS_MENU_ITEM_SAVE_GAME, FPS_MENU_ACTION_OPEN_SAVE_SLOTS, txt(at, FPS_HUD_MENU_SAVE, FPS_MENU_TEXT_SAVE_GAME));
+        add_item(m, FPS_MENU_ITEM_EXIT, FPS_MENU_ACTION_EXIT_GAME, txt(at, FPS_HUD_LANDING_EXIT, FPS_MENU_TEXT_EXIT));
     } else if (sc == FPS_MENU_SCREEN_LANDING) {
         if (m->has_save) {
             add_item(m, FPS_MENU_ITEM_CONTINUE, FPS_MENU_ACTION_CONTINUE, txt(at, FPS_HUD_LANDING_CONTINUE, FPS_MENU_TEXT_CONTINUE));

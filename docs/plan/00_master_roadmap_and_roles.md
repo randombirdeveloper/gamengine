@@ -42,6 +42,7 @@ flowchart TD
 | M4 | Phase D: HospitalFPS Vertical Slice Flow | M3 | Completed |
 | M5 | Phase E: Combat, AI and Presentation Polish | M4 | Completed |
 | M6 | Phase F: Performance, Testing and Release | M5 | Completed |
+| M7 | Phase G: Horror Atmosphere, Tactical Gear and Building (`07_horror_atmosphere_gear_and_building.md`) | M6 | In Progress |
 
 ## 5. Definition of Done
 

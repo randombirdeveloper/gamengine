@@ -25,10 +25,10 @@
 #define TEST_FPS_MENU_CORRUPT_FILE "corrupt_ui_prefs.cfg"
 #define TEST_FPS_MENU_CORRUPT_URI "@user://corrupt_ui_prefs.cfg"
 #define TEST_FPS_MENU_CORRUPT_DATA "[ui_preferences]\nversion = 99\nlocale = \"unknown\"\ntext_scale = 9.0\nreduced_motion = false\n"
-#define TEST_FPS_MENU_PAUSE_ITEMS 5U
+#define TEST_FPS_MENU_PAUSE_ITEMS 6U
 #define TEST_FPS_MENU_LANDING_ITEMS_NO_SAVE 4U
 #define TEST_FPS_MENU_LANDING_ITEMS_WITH_SAVE 5U
-#define TEST_FPS_MENU_LAST_PAUSE_INDEX 4
+#define TEST_FPS_MENU_LAST_PAUSE_INDEX 5
 #define TEST_FPS_MENU_SETTINGS_INDEX 2
 #define TEST_FPS_MENU_HELP_INDEX 3
 #define TEST_FPS_MENU_CONTROL_COUNT 18U
