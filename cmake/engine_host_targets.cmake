@@ -2,6 +2,8 @@ add_library(engine_host STATIC
     src/host/host_defs.h
     src/host/host_log.h
     src/host/host_log.c
+    src/host/host_internal.h
+    src/host/host_internal.c
     src/host/engine_host.h
     src/host/engine_host.c
     src/host/host_scene.h

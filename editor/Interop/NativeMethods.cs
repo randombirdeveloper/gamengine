@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GameEngine.Editor.Interop;
 
-internal static class NativeMethods
+internal static partial class NativeMethods
 {
     private const string DllName = "engine.dll";
 
@@ -47,13 +47,37 @@ internal static class NativeMethods
     public static extern uint host_get_physics_body_count(IntPtr host);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr host_get_ecs_world(IntPtr host);
+    public static extern HostResult host_project_open(
+        IntPtr host,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string projectPath,
+        nuint pathLen);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr host_get_scene_manager(IntPtr host);
+    public static extern HostResult host_project_close(IntPtr host);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr host_get_history(IntPtr host);
+    public static extern HostResult host_metrics_read(
+        IntPtr host,
+        out HostMetrics outMetrics);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_change_poll(
+        IntPtr host,
+        out ulong outChangeFlags);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_input_submit(
+        IntPtr host,
+        ref HostInputEvent ev);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_pick(
+        IntPtr host,
+        float screenX,
+        float screenY,
+        uint viewWidth,
+        uint viewHeight,
+        out HostPickResult outPick);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern HostResult host_scene_new(
@@ -85,6 +109,18 @@ internal static class NativeMethods
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern HostResult host_entity_destroy(IntPtr host, ulong entityHandle);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_entity_duplicate(
+        IntPtr host,
+        ulong sourceHandle,
+        out ulong outNewHandle);
+
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern HostResult host_entity_reparent(
+        IntPtr host,
+        ulong childHandle,
+        ulong newParentHandle);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
@@ -198,72 +234,6 @@ internal static class NativeMethods
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
     public static extern bool host_play_is_playing(IntPtr host);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern uint host_reflect_component_count(IntPtr host);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr host_reflect_component_name(IntPtr host, uint index);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern uint host_reflect_field_count(IntPtr host, uint componentIndex);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr host_reflect_field_name(
-        IntPtr host, uint componentIndex, uint fieldIndex);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    [return: MarshalAs(UnmanagedType.I1)]
-    public static extern bool host_reflect_has_component(
-        IntPtr host,
-        ulong entityHandle,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern HostResult host_reflect_add_component(
-        IntPtr host,
-        ulong entityHandle,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern HostResult host_reflect_remove_component(
-        IntPtr host,
-        ulong entityHandle,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern HostResult host_reflect_set_field_floats(
-        IntPtr host,
-        ulong entityHandle,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
-        [In] float[] values,
-        uint floatCount);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern HostResult host_reflect_set_field_int(
-        IntPtr host,
-        ulong entityHandle,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
-        int value);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern HostResult host_reflect_get_field_floats(
-        IntPtr host,
-        ulong entityHandle,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
-        [Out] float[] outValues,
-        uint floatCount);
-
-    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern HostResult host_reflect_get_field_int(
-        IntPtr host,
-        ulong entityHandle,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string componentName,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string fieldName,
-        out int outValue);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void host_input_key(

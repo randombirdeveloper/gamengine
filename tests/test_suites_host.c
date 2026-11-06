@@ -7,6 +7,7 @@
 #include "host/test_host_scene.h"
 #include "host/test_host_viewport.h"
 #include "host/test_host_play.h"
+#include "host/test_host_internal.h"
 
 void test_suites_host_register(TestRunner *runner)
 {
@@ -18,4 +19,5 @@ void test_suites_host_register(TestRunner *runner)
     test_host_reflect_register_suite(runner);
     test_host_viewport_register_suite(runner);
     test_host_play_register_suite(runner);
+    test_host_internal_register_suite(runner);
 }

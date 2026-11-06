@@ -1,5 +1,6 @@
 #include "host/host_play.h"
 #include "core/core_defs.h"
+#include "host/host_internal.h"
 #include "math/transform3d.h"
 #include "physics/common/physics_ecs_bridge.h"
 #include "physics/physics_2d/collider_2d_component.h"
@@ -32,8 +33,8 @@ void host_play_tick_simulation(EngineHost *host, float delta_time_seconds)
     if (host == NULL || host_get_play_state(host) != HOST_PLAY_PLAYING) {
         return;
     }
-    EngineSubsystems *sub = host_get_subsystems(host);
-    EcsWorld *world = host_get_ecs_world(host);
+    EngineSubsystems *sub = host_internal_get_subsystems(host);
+    EcsWorld *world = host_internal_get_ecs_world(host);
     if (sub != NULL && world != NULL && sub->has_ecs) {
         apply_ecs_player_input(host, sub, delta_time_seconds);
         if (sub->has_world2d) {

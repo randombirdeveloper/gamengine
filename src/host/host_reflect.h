@@ -10,6 +10,9 @@
 #include "host/engine_host.h"
 #include "host/host_defs.h"
 
+void host_reflect_register_builtin(
+    EngineHost *host);
+
 ENGINE_API uint32_t host_reflect_component_count(
     const EngineHost *host);
 

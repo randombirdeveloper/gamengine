@@ -5,15 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "core/compiler_attributes.h"
-#include "core/engine_bootstrap.h"
 #include "core/engine_export_defs.h"
 #include "core/engine_result.h"
-#include "core/engine_subsystems.h"
-#include "editor/editor_history.h"
 #include "host/host_defs.h"
 #include "host/host_log.h"
 #include "memory/allocator.h"
-#include "scene/scene_manager.h"
 
 typedef struct HostConfig {
     const char *project_path;
@@ -61,20 +57,33 @@ ENGINE_API uint64_t host_get_frame_arena_capacity(
 ENGINE_API uint32_t host_get_physics_body_count(
     const EngineHost *host);
 
-ENGINE_API EcsWorld *host_get_ecs_world(
+ENGINE_API ENGINE_NODISCARD EngineResult host_project_open(
+    EngineHost *host,
+    const char *project_path,
+    size_t path_len);
+
+ENGINE_API ENGINE_NODISCARD EngineResult host_project_close(
     EngineHost *host);
 
-ENGINE_API SceneManager *host_get_scene_manager(
-    EngineHost *host);
+ENGINE_API ENGINE_NODISCARD EngineResult host_metrics_read(
+    const EngineHost *host,
+    HostMetrics *out_metrics);
 
-ENGINE_API EditorHistory *host_get_history(
-    EngineHost *host);
+ENGINE_API ENGINE_NODISCARD EngineResult host_change_poll(
+    EngineHost *host,
+    uint64_t *out_change_flags);
 
-ENGINE_API EngineBootstrap *host_get_bootstrap(
-    EngineHost *host);
+ENGINE_API ENGINE_NODISCARD EngineResult host_input_submit(
+    EngineHost *host,
+    const HostInputEvent *event);
 
-ENGINE_API EngineSubsystems *host_get_subsystems(
-    EngineHost *host);
+ENGINE_API ENGINE_NODISCARD EngineResult host_pick(
+    EngineHost *host,
+    float screen_x,
+    float screen_y,
+    uint32_t view_width,
+    uint32_t view_height,
+    HostPickResult *out_pick);
 
 ENGINE_API HostPlayState host_get_play_state(
     const EngineHost *host);

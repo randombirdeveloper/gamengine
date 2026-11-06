@@ -1,0 +1,9 @@
+#ifndef TESTS_HOST_TEST_HOST_INTERNAL_DEFS_H
+#define TESTS_HOST_TEST_HOST_INTERNAL_DEFS_H
+
+#define TEST_HOST_INTERNAL_SUITE "host.internal"
+#define TEST_HOST_INTERNAL_ACCESSORS "internal_accessors"
+#define TEST_HOST_INTERNAL_NULL_GUARDS "null_guards"
+#define TEST_HOST_INTERNAL_FIRST_INDEX 0u
+
+#endif

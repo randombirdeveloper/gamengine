@@ -9,6 +9,7 @@
 #include "core/engine_result.h"
 #include "host/engine_host.h"
 #include "host/host_defs.h"
+#include "scene/scene_validation_report.h"
 
 ENGINE_API ENGINE_NODISCARD EngineResult host_scene_new(
     EngineHost *host,
@@ -21,6 +22,11 @@ ENGINE_API ENGINE_NODISCARD EngineResult host_scene_load(
 ENGINE_API ENGINE_NODISCARD EngineResult host_scene_save(
     EngineHost *host,
     const char *scene_vfs_path);
+
+ENGINE_API ENGINE_NODISCARD EngineResult host_scene_validate(
+    EngineHost *host,
+    const char *scene_vfs_path,
+    SceneValidationReport *out_report);
 
 ENGINE_API ENGINE_NODISCARD const char *host_scene_get_name(
     const EngineHost *host);

@@ -4,10 +4,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define HOST_ABI_VERSION_MAJOR 1u
+#define HOST_ABI_VERSION_MAJOR 2u
 #define HOST_ABI_VERSION_MINOR 0u
 #define HOST_ABI_VERSION_PATCH 0u
-#define HOST_ABI_VERSION 10000u
+#define HOST_ABI_VERSION 20000u
 
 #define HOST_LOG_LEVEL_DEBUG 0
 #define HOST_LOG_LEVEL_INFO 1
@@ -19,6 +19,52 @@ typedef enum HostPlayState {
     HOST_PLAY_PLAYING = 1,
     HOST_PLAY_PAUSED = 2
 } HostPlayState;
+
+typedef struct HostMetrics {
+    uint64_t tick_count;
+    uint64_t frame_arena_used_bytes;
+    uint64_t frame_arena_capacity_bytes;
+    uint32_t active_entity_count;
+    uint32_t physics_body_count;
+    float last_delta_time;
+    float fps;
+} HostMetrics;
+
+typedef enum HostInputEventKind {
+    HOST_INPUT_EVENT_NONE = 0,
+    HOST_INPUT_EVENT_KEY_DOWN = 1,
+    HOST_INPUT_EVENT_KEY_UP = 2,
+    HOST_INPUT_EVENT_MOUSE_MOVE = 3,
+    HOST_INPUT_EVENT_MOUSE_BUTTON_DOWN = 4,
+    HOST_INPUT_EVENT_MOUSE_BUTTON_UP = 5,
+    HOST_INPUT_EVENT_MOUSE_WHEEL = 6
+} HostInputEventKind;
+
+typedef struct HostInputEvent {
+    uint32_t kind;
+    uint32_t scancode;
+    uint32_t mouse_button;
+    float mouse_x;
+    float mouse_y;
+    float wheel_delta;
+    uint32_t modifiers;
+} HostInputEvent;
+
+typedef struct HostPickResult {
+    uint64_t hit_entity;
+    float hit_x;
+    float hit_y;
+    float hit_z;
+    float distance;
+    bool has_hit;
+} HostPickResult;
+
+#define HOST_CHANGE_NONE 0x00000000ULL
+#define HOST_CHANGE_SCENE 0x00000001ULL
+#define HOST_CHANGE_ENTITY 0x00000002ULL
+#define HOST_CHANGE_COMPONENT 0x00000004ULL
+#define HOST_CHANGE_SELECTION 0x00000008ULL
+#define HOST_CHANGE_PLAY_STATE 0x00000010ULL
 
 #define HOST_MAX_ERROR_LEN 256u
 #define HOST_LOG_MSG_MAX 1024u

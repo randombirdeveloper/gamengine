@@ -25,6 +25,9 @@ target_sources(engine_test_runner PRIVATE
     tests/host/test_host_play_defs.h
     tests/host/test_host_play.h
     tests/host/test_host_play.c
+    tests/host/test_host_internal_defs.h
+    tests/host/test_host_internal.h
+    tests/host/test_host_internal.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

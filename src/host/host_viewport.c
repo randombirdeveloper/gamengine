@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "host/host_internal.h"
 #include "math/transform3d.h"
 #include "memory/memory_defs.h"
 #include "physics/physics_2d/collider_2d_component.h"
@@ -68,7 +69,7 @@ static void draw_scene_grid(HostViewport *vp, int32_t ox, int32_t oy)
 void host_viewport_update_camera_follow(HostViewport *vp, float delta_time_seconds)
 {
     if (vp == NULL || vp->kind != HOST_VIEW_GAME || delta_time_seconds <= HOST_F32_ZERO) { return; }
-    EngineSubsystems *sub = host_get_subsystems(vp->host);
+    EngineSubsystems *sub = host_internal_get_subsystems(vp->host);
     if (sub == NULL) { return; }
     float player_x = HOST_F32_ZERO;
     if (engine_subsystems_find_player_x(sub, &player_x)) {
@@ -91,7 +92,7 @@ EngineResult host_viewport_create(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
-    EngineBootstrap *boot = host_get_bootstrap(host);
+    EngineBootstrap *boot = host_internal_get_bootstrap(host);
     if (boot == NULL || boot->allocator == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Allocator *allocator = boot->allocator;
 
@@ -160,8 +161,8 @@ EngineResult host_viewport_render(HostViewport *viewport, HostFrame *out_frame)
 {
     if (viewport == NULL || out_frame == NULL || viewport->pixels == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
 
-    EcsWorld *world = host_get_ecs_world(viewport->host);
-    EngineSubsystems *sub = host_get_subsystems(viewport->host);
+    EcsWorld *world = host_internal_get_ecs_world(viewport->host);
+    EngineSubsystems *sub = host_internal_get_subsystems(viewport->host);
 
     uint32_t bg_color = (viewport->kind == HOST_VIEW_SCENE) ? HOST_COLOR_BG_SCENE : HOST_COLOR_BG_GAME;
     size_t total_px = (size_t)viewport->width * (size_t)viewport->height;

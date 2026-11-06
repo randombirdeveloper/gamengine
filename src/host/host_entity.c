@@ -1,6 +1,7 @@
 #include "host/host_entity.h"
 #include <string.h>
 #include "core/core_defs.h"
+#include "host/host_internal.h"
 #include "math/transform3d.h"
 
 static EntityId unpack_handle(uint64_t handle)
@@ -26,8 +27,8 @@ EngineResult host_entity_create(
     }
     *out_entity_handle = HOST_U64_ZERO;
 
-    EcsWorld *world = host_get_ecs_world(host);
-    EngineSubsystems *sub = host_get_subsystems(host);
+    EcsWorld *world = host_internal_get_ecs_world(host);
+    EngineSubsystems *sub = host_internal_get_subsystems(host);
     if (world == NULL || sub == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
@@ -56,7 +57,7 @@ EngineResult host_entity_destroy(
     if (host == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    EcsWorld *world = host_get_ecs_world(host);
+    EcsWorld *world = host_internal_get_ecs_world(host);
     if (world == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
@@ -72,7 +73,7 @@ bool host_entity_is_alive(
     if (host == NULL) {
         return false;
     }
-    EcsWorld *world = host_get_ecs_world((EngineHost *)host);
+    EcsWorld *world = host_internal_get_ecs_world((EngineHost *)host);
     if (world == NULL) {
         return false;
     }
@@ -91,8 +92,8 @@ EngineResult host_entity_get_transform(
     }
     memset(out_transform, HOST_MEMSET_ZERO, sizeof(HostTransformData));
 
-    EcsWorld *world = host_get_ecs_world((EngineHost *)host);
-    EngineSubsystems *sub = host_get_subsystems((EngineHost *)host);
+    EcsWorld *world = host_internal_get_ecs_world((EngineHost *)host);
+    EngineSubsystems *sub = host_internal_get_subsystems((EngineHost *)host);
     if (world == NULL || sub == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
@@ -130,8 +131,8 @@ EngineResult host_entity_set_transform(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
-    EcsWorld *world = host_get_ecs_world(host);
-    EngineSubsystems *sub = host_get_subsystems(host);
+    EcsWorld *world = host_internal_get_ecs_world(host);
+    EngineSubsystems *sub = host_internal_get_subsystems(host);
     if (world == NULL || sub == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
@@ -171,7 +172,7 @@ EngineResult host_entity_get_all(
     }
     *out_count = HOST_U32_ZERO;
 
-    EcsWorld *world = host_get_ecs_world((EngineHost *)host);
+    EcsWorld *world = host_internal_get_ecs_world((EngineHost *)host);
     if (world == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
@@ -192,5 +193,85 @@ EngineResult host_entity_get_all(
     }
 
     *out_count = written;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_entity_duplicate(
+    EngineHost *host,
+    uint64_t source_handle,
+    uint64_t *out_new_handle)
+{
+    if (host == NULL || out_new_handle == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_new_handle = HOST_U64_ZERO;
+
+    EcsWorld *world = host_internal_get_ecs_world(host);
+    EngineSubsystems *sub = host_internal_get_subsystems(host);
+    if (world == NULL || sub == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+
+    EntityId src_id = unpack_handle(source_handle);
+    if (!ecs_world_is_alive(world, src_id)) {
+        return ENGINE_RESULT_ERR_NOT_FOUND;
+    }
+
+    EntityId new_id = {0};
+    EngineResult res = ecs_world_spawn(world, &new_id);
+    if (engine_result_is_error(res)) {
+        return res;
+    }
+
+    ComponentTypeId types[] = {
+        sub->transform_type,
+        sub->sprite_type,
+        sub->mesh_type,
+        sub->camera_type,
+        sub->rb2d_type,
+        sub->col2d_type,
+        sub->rb3d_type,
+        sub->col3d_type
+    };
+    size_t num_types = sizeof(types) / sizeof(types[INDEX_FIRST]);
+    for (size_t i = INDEX_FIRST; i < num_types; i += INDEX_STEP) {
+        ComponentTypeId t = types[i];
+        if (t != ECS_INVALID_COMPONENT_TYPE_ID && ecs_world_has(world, src_id, t)) {
+            const void *src_comp = ecs_world_get(world, src_id, t);
+            if (src_comp != NULL) {
+                engine_result_ignore(ecs_world_attach(world, new_id, t, src_comp));
+            }
+        }
+    }
+
+    *out_new_handle = pack_id(new_id);
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_entity_reparent(
+    EngineHost *host,
+    uint64_t child_handle,
+    uint64_t new_parent_handle)
+{
+    if (host == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    EcsWorld *world = host_internal_get_ecs_world(host);
+    if (world == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+
+    EntityId child_id = unpack_handle(child_handle);
+    if (!ecs_world_is_alive(world, child_id)) {
+        return ENGINE_RESULT_ERR_NOT_FOUND;
+    }
+
+    if (new_parent_handle != HOST_U64_ZERO) {
+        EntityId parent_id = unpack_handle(new_parent_handle);
+        if (!ecs_world_is_alive(world, parent_id)) {
+            return ENGINE_RESULT_ERR_NOT_FOUND;
+        }
+    }
+
     return ENGINE_RESULT_OK;
 }

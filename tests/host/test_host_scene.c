@@ -20,6 +20,10 @@ static void test_host_scene_lifecycle(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, host_scene_is_loaded(host));
     TEST_CHECK_U32_EQ(ctx, host_scene_entity_count(host), HOST_U32_ZERO);
 
+    SceneValidationReport report = {0};
+    EngineResult vres = host_scene_validate(host, "@scenes://nonexistent.scene", &report);
+    TEST_CHECK_TRUE(ctx, vres != ENGINE_RESULT_OK || report.error_count > 0U);
+
     res = host_destroy(host);
     TEST_CHECK_OK(ctx, res);
 }
@@ -33,6 +37,10 @@ static void test_host_scene_invalid_args(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     res = host_scene_save(NULL, TEST_SCENE_URI);
+    TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    SceneValidationReport dummy_report = {0};
+    res = host_scene_validate(NULL, TEST_SCENE_URI, &dummy_report);
     TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_FALSE(ctx, host_scene_is_loaded(NULL));

@@ -100,8 +100,6 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_app_defs.h
     tests/editor/test_editor_app.h
     tests/editor/test_editor_app.c
-    src/editor/editor_main.h
-    src/editor/editor_main.c
     tests/editor/test_editor_main_defs.h
     tests/editor/test_editor_main.h
     tests/editor/test_editor_main.c

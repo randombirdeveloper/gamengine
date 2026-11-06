@@ -2,6 +2,7 @@
 #include "framework/test_assertions.h"
 #include "host/engine_host.h"
 #include "host/host_entity.h"
+#include "host/host_internal.h"
 #include "host/host_reflect.h"
 #include "host/test_host_reflect_defs.h"
 
@@ -19,8 +20,8 @@ static void test_host_reflect_catalog(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, res);
     TEST_CHECK_NOT_NULL(ctx, host);
 
-    EcsWorld *world = host_get_ecs_world(host);
-    SceneManager *mgr = host_get_scene_manager(host);
+    EcsWorld *world = host_internal_get_ecs_world(host);
+    SceneManager *mgr = host_internal_get_scene_manager(host);
     TEST_CHECK_NOT_NULL(ctx, world);
     TEST_CHECK_NOT_NULL(ctx, mgr);
 

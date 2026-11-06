@@ -16,9 +16,11 @@
   - Project-rooted VFS mounts operational via `engine_app --project <root> [--scene <vfs-uri>]` with read-only `@engine://` mount.
   - Game Module Dynamic ABI v3 implemented with `EngineGameModuleDescriptor` validation prior to instance creation, full 15-method lifecycle sequence (`query`, `create`, `initialize`, `load_scene`, `handle_event`, `fixed_update`, `render_extract`, `render`, `resize`, `focus_changed`, `save_state`, `load_state`, `query_capability`, `shutdown`, `destroy`), guaranteed instance cleanup before DLL unload, and single runtime authority in `EngineGameRuntime`.
   - Canonical Scene System Schema v3 implemented with `SceneMigrationRegistry` (v1/v2 to v3 deterministic migration), `SceneValidationReport` (error/warning reporting), `SceneOpaqueComponentStore` (lossless unknown component preservation roundtrip), and `SceneJsonWriter` with atomic VFS backup and strict validation.
+  - Host ABI v2 implemented with `HOST_ABI_VERSION` 20000, unexported internal engine isolation in `host_internal`, dynamic reflection registration, project open/close, change polling, input event submission, raycast picking, entity duplication/reparenting, and scene validation.
+  - WPF Editor established as single official runtime authority with C# partial projection classes strictly under 300 lines; native `engine_editor.exe` target removed in favor of headless `engine_editor` library.
   - Controls fully rebindable with atomic config persistence in `@user://input_bindings.cfg`.
   - HospitalFPS packaging cleanly isolates runtime binaries (engine.dll, example_fps.dll, SDL3.dll) with zero Dungeon leakage.
-  - Active test suite passes 1,213/1,213 tests across 3 runners (716 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
+  - Active test suite passes 1,215/1,215 tests across 3 runners (718 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -133,7 +135,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 278 engine suites, 1,213 cases across 3 runners (716 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 279 engine suites, 1,215 cases across 3 runners (718 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 
 namespace GameEngine.Editor.Interop;
 
-public sealed class EngineHost : IDisposable
+public sealed partial class EngineHost : IDisposable
 {
-    public const uint ExpectedAbiVersion = 10000;
+    public const uint ExpectedAbiVersion = 20000;
     private static bool s_resolverConfigured;
 
     private IntPtr _handle;
@@ -93,84 +93,6 @@ public sealed class EngineHost : IDisposable
         }
     }
 
-    public void CreateScene(string sceneName)
-    {
-        ThrowIfDisposed();
-        HostResult res = NativeMethods.host_scene_new(_handle, sceneName);
-        if (res != HostResult.Ok) throw new EngineHostException(res, "Failed to create new scene");
-    }
-
-    public void LoadScene(string vfsPath)
-    {
-        ThrowIfDisposed();
-        HostResult res = NativeMethods.host_scene_load(_handle, vfsPath);
-        if (res != HostResult.Ok) throw new EngineHostException(res, $"Failed to load scene from '{vfsPath}'");
-    }
-
-    public void SaveScene(string vfsPath)
-    {
-        ThrowIfDisposed();
-        HostResult res = NativeMethods.host_scene_save(_handle, vfsPath);
-        if (res != HostResult.Ok) throw new EngineHostException(res, $"Failed to save scene to '{vfsPath}'");
-    }
-
-    public string GetSceneName()
-    {
-        if (_handle == IntPtr.Zero) return "";
-        IntPtr ptr = NativeMethods.host_scene_get_name(_handle);
-        return ptr != IntPtr.Zero ? (Marshal.PtrToStringAnsi(ptr) ?? "") : "";
-    }
-
-    public bool IsSceneLoaded => _handle != IntPtr.Zero && NativeMethods.host_scene_is_loaded(_handle);
-    public uint EntityCount => _handle != IntPtr.Zero ? NativeMethods.host_scene_entity_count(_handle) : 0;
-
-    public ulong CreateEntity()
-    {
-        ThrowIfDisposed();
-        HostResult res = NativeMethods.host_entity_create(_handle, out ulong handle);
-        if (res != HostResult.Ok) throw new EngineHostException(res, "Failed to create entity");
-        return handle;
-    }
-
-    public void DestroyEntity(ulong entityHandle)
-    {
-        ThrowIfDisposed();
-        HostResult res = NativeMethods.host_entity_destroy(_handle, entityHandle);
-        if (res != HostResult.Ok) throw new EngineHostException(res, $"Failed to destroy entity {entityHandle}");
-    }
-
-    public bool IsEntityAlive(ulong entityHandle)
-    {
-        return _handle != IntPtr.Zero && NativeMethods.host_entity_is_alive(_handle, entityHandle);
-    }
-
-    public HostTransformData GetTransform(ulong entityHandle)
-    {
-        ThrowIfDisposed();
-        HostResult res = NativeMethods.host_entity_get_transform(_handle, entityHandle, out HostTransformData tf);
-        if (res != HostResult.Ok) throw new EngineHostException(res, $"Failed to get transform for entity {entityHandle}");
-        return tf;
-    }
-
-    public void SetTransform(ulong entityHandle, HostTransformData transform)
-    {
-        ThrowIfDisposed();
-        HostResult res = NativeMethods.host_entity_set_transform(_handle, entityHandle, ref transform);
-        if (res != HostResult.Ok) throw new EngineHostException(res, $"Failed to set transform for entity {entityHandle}");
-    }
-
-    public ulong[] GetAllEntities()
-    {
-        ThrowIfDisposed();
-        uint count = EntityCount;
-        if (count == 0) return Array.Empty<ulong>();
-        var handles = new ulong[count + 16];
-        HostResult res = NativeMethods.host_entity_get_all(_handle, handles, (uint)handles.Length, out uint actualCount);
-        if (res != HostResult.Ok) throw new EngineHostException(res, "Failed to get entities");
-        Array.Resize(ref handles, (int)actualCount);
-        return handles;
-    }
-
     public void Undo()
     {
         ThrowIfDisposed();
@@ -249,6 +171,42 @@ public sealed class EngineHost : IDisposable
         if (_handle != IntPtr.Zero && !_isDisposed)
         {
             NativeMethods.host_input_key(_handle, scancode, isDown);
+        }
+    }
+
+    public void OpenProject(string projectPath)
+    {
+        ThrowIfDisposed();
+        HostResult res = NativeMethods.host_project_open(_handle, projectPath, (nuint)projectPath.Length);
+        if (res != HostResult.Ok) throw new EngineHostException(res, $"Failed to open project: {GetLastError()}");
+    }
+
+    public void CloseProject()
+    {
+        ThrowIfDisposed();
+        HostResult res = NativeMethods.host_project_close(_handle);
+        if (res != HostResult.Ok) throw new EngineHostException(res, $"Failed to close project: {GetLastError()}");
+    }
+
+    public HostMetrics ReadMetrics()
+    {
+        ThrowIfDisposed();
+        NativeMethods.host_metrics_read(_handle, out HostMetrics metrics);
+        return metrics;
+    }
+
+    public ulong PollChanges()
+    {
+        ThrowIfDisposed();
+        NativeMethods.host_change_poll(_handle, out ulong changes);
+        return changes;
+    }
+
+    public void SubmitInput(HostInputEvent ev)
+    {
+        if (_handle != IntPtr.Zero && !_isDisposed)
+        {
+            NativeMethods.host_input_submit(_handle, ref ev);
         }
     }
 

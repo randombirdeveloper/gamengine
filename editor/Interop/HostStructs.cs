@@ -68,3 +68,50 @@ public delegate void HostLogCallback(
     int level,
     [MarshalAs(UnmanagedType.LPUTF8Str)] string message,
     IntPtr userData);
+
+[StructLayout(LayoutKind.Sequential)]
+public struct HostMetrics
+{
+    public ulong TickCount;
+    public ulong FrameArenaUsedBytes;
+    public ulong FrameArenaCapacityBytes;
+    public uint ActiveEntityCount;
+    public uint PhysicsBodyCount;
+    public float LastDeltaTime;
+    public float Fps;
+}
+
+public enum HostInputEventKind : uint
+{
+    None = 0,
+    KeyDown = 1,
+    KeyUp = 2,
+    MouseMove = 3,
+    MouseButtonDown = 4,
+    MouseButtonUp = 5,
+    MouseWheel = 6
+}
+
+[StructLayout(LayoutKind.Sequential)]
+public struct HostInputEvent
+{
+    public uint Kind;
+    public uint Scancode;
+    public uint MouseButton;
+    public float MouseX;
+    public float MouseY;
+    public float WheelDelta;
+    public uint Modifiers;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+public struct HostPickResult
+{
+    public ulong HitEntity;
+    public float HitX;
+    public float HitY;
+    public float HitZ;
+    public float Distance;
+    [MarshalAs(UnmanagedType.I1)]
+    public bool HasHit;
+}

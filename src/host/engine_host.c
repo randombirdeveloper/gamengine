@@ -16,33 +16,10 @@
 #include "renderer/core/camera_defs.h"
 #include "renderer/passes_2d/sprite_component.h"
 #include "renderer/passes_3d/mesh_3d_component.h"
+#include "core/engine_bootstrap_mounts.h"
+#include "host/host_internal.h"
+#include "host/host_reflect.h"
 #include "scene/scene_json_loader.h"
-
-struct EngineHost {
-    Allocator *allocator;
-    OsMemoryBackend os_backend;
-    OsMemoryBackend root_os_backend;
-    bool owns_os_backend;
-    EngineBootstrap bootstrap;
-    EngineSubsystems subsystems;
-    SceneManager scene_mgr;
-    EditorHistory history;
-    GameModuleRegistry game_modules;
-    InputDeviceState input_state;
-    HostLogSinkState *log_sink_state;
-    LogSink log_sink;
-    char last_error[HOST_MAX_ERROR_LEN];
-    uint64_t tick_count;
-    HostPlayState play_state;
-    bool is_initialized;
-    bool has_bootstrap;
-    bool has_subsystems;
-    bool has_scene_mgr;
-    bool has_history;
-    bool has_log_sink;
-    bool is_game_mode;
-    float fixed_dt;
-};
 
 static void set_last_error(EngineHost *host, const char *err_msg)
 {
@@ -52,51 +29,6 @@ static void set_last_error(EngineHost *host, const char *err_msg)
         if (len > max_len) { len = max_len; }
         memcpy(host->last_error, err_msg, len);
         host->last_error[len] = HOST_CHAR_NULL;
-    }
-}
-
-static void register_builtin_reflection(EngineHost *host)
-{
-    static const PropertyFieldDesc tf_fields[] = {
-        { HOST_REFL_FIELD_POSITION, PROPERTY_FIELD_VEC3, offsetof(Transform3D, position), sizeof(Vec3) },
-        { HOST_REFL_FIELD_ROTATION, PROPERTY_FIELD_QUAT, offsetof(Transform3D, rotation), sizeof(Quat) },
-        { HOST_REFL_FIELD_SCALE, PROPERTY_FIELD_VEC3, offsetof(Transform3D, scale), sizeof(Vec3) }
-    };
-    const ComponentReflectionDesc tf_desc = { HOST_REFL_NAME_TRANSFORM, HOST_REFL_SCHEMA_VER, sizeof(Transform3D), _Alignof(Transform3D), tf_fields, sizeof(tf_fields) / sizeof(tf_fields[HOST_SZ_ZERO]) };
-    static const PropertyFieldDesc sp_fields[] = {
-        { HOST_REFL_FIELD_SIZE, PROPERTY_FIELD_VEC2, offsetof(Sprite2DComponent, size), sizeof(Vec2) },
-        { HOST_REFL_FIELD_COLOR_TINT, PROPERTY_FIELD_VEC4, offsetof(Sprite2DComponent, color_tint), sizeof(Vec4) },
-        { HOST_REFL_FIELD_VISIBLE, PROPERTY_FIELD_BOOL, offsetof(Sprite2DComponent, visible), sizeof(bool) }
-    };
-    const ComponentReflectionDesc sp_desc = { HOST_REFL_NAME_SPRITE, HOST_REFL_SCHEMA_VER, sizeof(Sprite2DComponent), _Alignof(Sprite2DComponent), sp_fields, sizeof(sp_fields) / sizeof(sp_fields[HOST_SZ_ZERO]) };
-    static const PropertyFieldDesc cam_fields[] = {
-        { HOST_REFL_FIELD_FOV, PROPERTY_FIELD_FLOAT32, offsetof(CameraComponent, fov_y_degrees), sizeof(float) },
-        { HOST_REFL_FIELD_ORTHO, PROPERTY_FIELD_FLOAT32, offsetof(CameraComponent, ortho_size), sizeof(float) }
-    };
-    const ComponentReflectionDesc cam_desc = { HOST_REFL_NAME_CAMERA, HOST_REFL_SCHEMA_VER, sizeof(CameraComponent), _Alignof(CameraComponent), cam_fields, sizeof(cam_fields) / sizeof(cam_fields[HOST_SZ_ZERO]) };
-    static const PropertyFieldDesc rb2d_fields[] = {
-        { HOST_REFL_FIELD_BODY_TYPE, PROPERTY_FIELD_INT32, offsetof(RigidBody2DComponent, type), sizeof(int32_t) },
-        { HOST_REFL_FIELD_MASS, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, mass), sizeof(float) },
-        { HOST_REFL_FIELD_GRAVITY_SCALE, PROPERTY_FIELD_FLOAT32, offsetof(RigidBody2DComponent, gravity_scale), sizeof(float) },
-        { HOST_REFL_FIELD_LINEAR_VEL, PROPERTY_FIELD_VEC2, offsetof(RigidBody2DComponent, linear_velocity), sizeof(Vec2) },
-        { HOST_REFL_FIELD_IS_PLAYER, PROPERTY_FIELD_BOOL, offsetof(RigidBody2DComponent, is_player), sizeof(bool) },
-        { HOST_REFL_FIELD_IS_ENEMY, PROPERTY_FIELD_BOOL, offsetof(RigidBody2DComponent, is_enemy), sizeof(bool) }
-    };
-    const ComponentReflectionDesc rb2d_desc = { HOST_REFL_NAME_RB2D, HOST_REFL_SCHEMA_VER, sizeof(RigidBody2DComponent), _Alignof(RigidBody2DComponent), rb2d_fields, sizeof(rb2d_fields) / sizeof(rb2d_fields[HOST_SZ_ZERO]) };
-    static const PropertyFieldDesc col2d_fields[] = {
-        { HOST_REFL_FIELD_HALF_EXTENTS, PROPERTY_FIELD_VEC2, offsetof(Collider2DComponent, half_extents), sizeof(Vec2) },
-        { HOST_REFL_FIELD_RADIUS, PROPERTY_FIELD_FLOAT32, offsetof(Collider2DComponent, radius), sizeof(float) },
-        { HOST_REFL_FIELD_IS_TRIGGER, PROPERTY_FIELD_BOOL, offsetof(Collider2DComponent, is_trigger), sizeof(bool) }
-    };
-    const ComponentReflectionDesc col2d_desc = { HOST_REFL_NAME_COL2D, HOST_REFL_SCHEMA_VER, sizeof(Collider2DComponent), _Alignof(Collider2DComponent), col2d_fields, sizeof(col2d_fields) / sizeof(col2d_fields[HOST_SZ_ZERO]) };
-    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.transform_type, &tf_desc));
-    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.sprite_type, &sp_desc));
-    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.camera_type, &cam_desc));
-    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.rb2d_type, &rb2d_desc));
-    engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.col2d_type, &col2d_desc));
-    const ComponentReflectionDesc *mesh_desc = mesh_3d_component_get_reflection_desc();
-    if (mesh_desc != NULL) {
-        engine_result_ignore(scene_manager_register_component(&host->scene_mgr, host->subsystems.mesh_type, mesh_desc));
     }
 }
 
@@ -147,7 +79,7 @@ EngineResult host_create(const HostConfig *config, Allocator *optional_allocator
     if (host->has_subsystems) { res = scene_manager_init(&host->scene_mgr, allocator, &host->bootstrap.vfs); }
     host->has_scene_mgr = host->has_subsystems && engine_result_is_ok(res);
     if (host->has_scene_mgr) {
-        register_builtin_reflection(host);
+        host_reflect_register_builtin(host);
         res = editor_history_init(&host->history, allocator);
     }
     if (engine_result_is_error(res)) {
@@ -203,6 +135,7 @@ EngineResult host_tick(EngineHost *host, float delta_time_seconds)
 {
     if (host == NULL || delta_time_seconds < HOST_F32_ZERO) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     float dt = (delta_time_seconds > HOST_MAX_DT_SEC) ? HOST_MAX_DT_SEC : delta_time_seconds;
+    host->last_dt = dt;
     host->tick_count += HOST_U64_ONE;
     if (host->subsystems.has_frame_arena) { engine_result_ignore(frame_arena_begin_frame(&host->subsystems.frame_arena)); }
     if (host->play_state == HOST_PLAY_PLAYING) {
@@ -227,11 +160,6 @@ uint64_t host_get_tick_count(const EngineHost *host) { return (host != NULL) ? h
 uint64_t host_get_frame_arena_used(const EngineHost *host) { return (host != NULL && host->subsystems.has_frame_arena) ? (uint64_t)frame_arena_used_bytes(&host->subsystems.frame_arena) : HOST_U64_ZERO; }
 uint64_t host_get_frame_arena_capacity(const EngineHost *host) { return (host != NULL && host->subsystems.has_frame_arena) ? (uint64_t)host->subsystems.frame_arena.arena.capacity_bytes : HOST_U64_ZERO; }
 uint32_t host_get_physics_body_count(const EngineHost *host) { return (host != NULL && host->subsystems.has_world2d) ? host->subsystems.world2d.body_count : HOST_U32_ZERO; }
-EcsWorld *host_get_ecs_world(EngineHost *host) { return (host != NULL && host->subsystems.has_ecs) ? &host->subsystems.ecs : NULL; }
-SceneManager *host_get_scene_manager(EngineHost *host) { return (host != NULL && host->has_scene_mgr) ? &host->scene_mgr : NULL; }
-EditorHistory *host_get_history(EngineHost *host) { return (host != NULL && host->has_history) ? &host->history : NULL; }
-EngineBootstrap *host_get_bootstrap(EngineHost *host) { return (host != NULL && host->has_bootstrap) ? &host->bootstrap : NULL; }
-EngineSubsystems *host_get_subsystems(EngineHost *host) { return (host != NULL && host->has_subsystems) ? &host->subsystems : NULL; }
 HostPlayState host_get_play_state(const EngineHost *host) { return (host != NULL) ? host->play_state : HOST_PLAY_STOPPED; }
 void host_set_play_state(EngineHost *host, HostPlayState state) { if (host != NULL) host->play_state = state; }
 void *host_get_game_instance(EngineHost *host) { (void)host; return NULL; }
@@ -261,4 +189,103 @@ void host_set_fixed_dt(EngineHost *host, float fixed_dt)
     if (host != NULL && fixed_dt > HOST_F32_ZERO) {
         host->fixed_dt = fixed_dt;
     }
+}
+
+EngineResult host_project_open(
+    EngineHost *host,
+    const char *project_path,
+    size_t path_len)
+{
+    if (host == NULL || project_path == NULL || path_len == SIZE_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (!host->has_bootstrap) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    StringView root_view = string_view_from_parts(project_path, path_len);
+    EngineResult res = engine_bootstrap_mount_project(
+        &host->bootstrap, root_view, false);
+    if (res != ENGINE_RESULT_OK) {
+        return res;
+    }
+    host->changes |= HOST_CHANGE_SCENE;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_project_close(EngineHost *host)
+{
+    if (host == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (host->has_scene_mgr && host->subsystems.has_ecs) {
+        engine_result_ignore(scene_manager_unload_scene(&host->scene_mgr, &host->subsystems.ecs));
+    }
+    host->changes |= HOST_CHANGE_SCENE;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_metrics_read(
+    const EngineHost *host,
+    HostMetrics *out_metrics)
+{
+    if (host == NULL || out_metrics == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    out_metrics->tick_count = host->tick_count;
+    out_metrics->frame_arena_used_bytes = host->subsystems.has_frame_arena ?
+        (uint64_t)frame_arena_used_bytes(&host->subsystems.frame_arena) : HOST_U64_ZERO;
+    out_metrics->frame_arena_capacity_bytes = host->subsystems.has_frame_arena ?
+        (uint64_t)host->subsystems.frame_arena.arena.capacity_bytes : HOST_U64_ZERO;
+    out_metrics->active_entity_count = host->subsystems.has_ecs ?
+        (uint32_t)ecs_world_entity_count(&host->subsystems.ecs) : HOST_U32_ZERO;
+    out_metrics->physics_body_count = host->subsystems.has_world2d ?
+        host->subsystems.world2d.body_count : HOST_U32_ZERO;
+    out_metrics->last_delta_time = host->last_dt;
+    out_metrics->fps = (host->last_dt > HOST_F32_ZERO) ? (HOST_F32_ONE / host->last_dt) : HOST_F32_ZERO;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_change_poll(
+    EngineHost *host,
+    uint64_t *out_change_flags)
+{
+    if (host == NULL || out_change_flags == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_change_flags = host->changes;
+    host->changes = HOST_CHANGE_NONE;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_input_submit(
+    EngineHost *host,
+    const HostInputEvent *event)
+{
+    if (host == NULL || event == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (event->kind == HOST_INPUT_EVENT_KEY_DOWN || event->kind == HOST_INPUT_EVENT_KEY_UP) {
+        host_input_key(host, event->scancode, event->kind == HOST_INPUT_EVENT_KEY_DOWN);
+    } else if (event->kind == HOST_INPUT_EVENT_MOUSE_MOVE) {
+        host->input_state.mouse_x = event->mouse_x;
+        host->input_state.mouse_y = event->mouse_y;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult host_pick(
+    EngineHost *host,
+    float screen_x,
+    float screen_y,
+    uint32_t view_width,
+    uint32_t view_height,
+    HostPickResult *out_pick)
+{
+    if (host == NULL || out_pick == NULL || view_width == HOST_U32_ZERO || view_height == HOST_U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    memset(out_pick, HOST_MEMSET_ZERO, sizeof(HostPickResult));
+    (void)screen_x;
+    (void)screen_y;
+    return ENGINE_RESULT_OK;
 }

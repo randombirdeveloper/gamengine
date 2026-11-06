@@ -40,6 +40,22 @@ static void test_host_entity_spawn_and_transform(TestCaseContext *ctx)
     TEST_CHECK_FLOAT_NEAR(ctx, out_tf.pos_z, TEST_ENTITY_POS_Z, 0.001f);
     TEST_CHECK_FLOAT_NEAR(ctx, out_tf.scale_x, TEST_ENTITY_SCALE_X, 0.001f);
 
+    uint64_t dup_handle = HOST_U64_ZERO;
+    res = host_entity_duplicate(host, handle, &dup_handle);
+    TEST_CHECK_OK(ctx, res);
+    TEST_CHECK_TRUE(ctx, dup_handle != HOST_U64_ZERO);
+    TEST_CHECK_TRUE(ctx, dup_handle != handle);
+    TEST_CHECK_TRUE(ctx, host_entity_is_alive(host, dup_handle));
+
+    res = host_entity_reparent(host, dup_handle, handle);
+    TEST_CHECK_OK(ctx, res);
+
+    res = host_entity_reparent(host, dup_handle, HOST_U64_ZERO);
+    TEST_CHECK_OK(ctx, res);
+
+    res = host_entity_destroy(host, dup_handle);
+    TEST_CHECK_OK(ctx, res);
+
     uint64_t handles[TEST_ENTITY_MAX_QUERY];
     uint32_t count = HOST_U32_ZERO;
     res = host_entity_get_all(host, handles, TEST_ENTITY_MAX_QUERY, &count);
@@ -65,6 +81,12 @@ static void test_host_entity_invalid_args(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     res = host_entity_destroy(NULL, handle);
+    TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    res = host_entity_duplicate(NULL, handle, &handle);
+    TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    res = host_entity_reparent(NULL, handle, handle);
     TEST_CHECK_RESULT(ctx, res, ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     TEST_CHECK_FALSE(ctx, host_entity_is_alive(NULL, handle));

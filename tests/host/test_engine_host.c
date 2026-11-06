@@ -1,6 +1,7 @@
 #include "host/test_engine_host.h"
 #include "framework/test_assertions.h"
 #include "host/engine_host.h"
+#include "host/host_internal.h"
 #include "host/test_engine_host_defs.h"
 #include "memory/failing_allocator.h"
 
@@ -19,11 +20,23 @@ static void test_host_lifecycle_and_tick(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, host);
     TEST_CHECK_TRUE(ctx, host_is_initialized(host));
 
-    TEST_CHECK_NOT_NULL(ctx, host_get_ecs_world(host));
-    TEST_CHECK_NOT_NULL(ctx, host_get_scene_manager(host));
-    TEST_CHECK_NOT_NULL(ctx, host_get_history(host));
-    TEST_CHECK_NOT_NULL(ctx, host_get_bootstrap(host));
-    TEST_CHECK_NOT_NULL(ctx, host_get_subsystems(host));
+    TEST_CHECK_NOT_NULL(ctx, host_internal_get_ecs_world(host));
+    TEST_CHECK_NOT_NULL(ctx, host_internal_get_scene_manager(host));
+    TEST_CHECK_NOT_NULL(ctx, host_internal_get_history(host));
+    TEST_CHECK_NOT_NULL(ctx, host_internal_get_bootstrap(host));
+    TEST_CHECK_NOT_NULL(ctx, host_internal_get_subsystems(host));
+
+    HostMetrics metrics = {0};
+    TEST_CHECK_OK(ctx, host_metrics_read(host, &metrics));
+
+    uint64_t changes = HOST_CHANGE_NONE;
+    TEST_CHECK_OK(ctx, host_change_poll(host, &changes));
+
+    HostInputEvent ev = {
+        .kind = HOST_INPUT_EVENT_KEY_DOWN,
+        .scancode = TEST_HOST_U32_ONE
+    };
+    TEST_CHECK_OK(ctx, host_input_submit(host, &ev));
     TEST_CHECK_NULL(ctx, host_get_game_instance(host));
     TEST_CHECK_FALSE(ctx, host_is_game_mode(host));
     host_set_game_mode(host, true);

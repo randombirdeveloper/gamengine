@@ -45,6 +45,16 @@ ENGINE_API ENGINE_NODISCARD EngineResult host_entity_set_transform(
     uint64_t entity_handle,
     const HostTransformData *transform);
 
+ENGINE_API ENGINE_NODISCARD EngineResult host_entity_duplicate(
+    EngineHost *host,
+    uint64_t source_handle,
+    uint64_t *out_new_handle);
+
+ENGINE_API ENGINE_NODISCARD EngineResult host_entity_reparent(
+    EngineHost *host,
+    uint64_t child_handle,
+    uint64_t new_parent_handle);
+
 ENGINE_API ENGINE_NODISCARD EngineResult host_entity_get_all(
     const EngineHost *host,
     uint64_t *out_handles,
