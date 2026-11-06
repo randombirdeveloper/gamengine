@@ -35,13 +35,13 @@ flowchart TD
 
 | Milestone | Scope | Dependencies | Status |
 | :--- | :--- | :--- | :--- |
-| M0 | Plan Cleanup and Documentation Restructure | None | In Progress |
-| M1 | Phase A: Single Runtime and Project Foundation | M0 | Planned |
-| M2 | Phase B: WPF Single Official Editor | M1 | Planned |
-| M3 | Phase C: Packaging, Save and Crash Reliability | M2 | Planned |
-| M4 | Phase D: HospitalFPS Vertical Slice Flow | M3 | Planned |
-| M5 | Phase E: Combat, AI and Presentation Polish | M4 | Planned |
-| M6 | Phase F: Performance, Testing and Release | M5 | Planned |
+| M0 | Plan Cleanup and Documentation Restructure | None | Completed |
+| M1 | Phase A: Single Runtime and Project Foundation | M0 | Completed |
+| M2 | Phase B: WPF Single Official Editor | M1 | Completed |
+| M3 | Phase C: Packaging, Save and Crash Reliability | M2 | Completed |
+| M4 | Phase D: HospitalFPS Vertical Slice Flow | M3 | Completed |
+| M5 | Phase E: Combat, AI and Presentation Polish | M4 | Completed |
+| M6 | Phase F: Performance, Testing and Release | M5 | Completed |
 
 ## 5. Definition of Done
 
