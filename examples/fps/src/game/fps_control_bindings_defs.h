@@ -28,6 +28,8 @@
     "fps.ui.act_look_up", "fps.ui.act_look_down", "fps.ui.act_pause", "fps.ui.act_lang", \
     "fps.ui.act_restart", "fps.ui.act_grenade", "fps.ui.act_flash", "fps.ui.act_trick", \
     "fps.ui.act_throw_weapon", "fps.ui.act_throw_cube", "fps.ui.act_aim", \
-    "fps.ui.act_zoom", "fps.ui.act_breath" }
+    "fps.ui.act_zoom", "fps.ui.act_breath", \
+    "fps.ui.act_shop", "fps.ui.act_binoculars", "fps.ui.act_binoculars_mode", \
+    "fps.ui.act_map", "fps.ui.act_quick_save" }
 
 #endif

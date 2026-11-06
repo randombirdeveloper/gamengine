@@ -12,7 +12,7 @@
     "fps.ui.gameover_title","fps.ui.gameover_sub","fps.ui.pause_title","fps.ui.pause_resume",\
     "fps.ui.pause_restart","fps.ui.pause_slots",\
     "fps.ui.no_mag","fps.ui.noise",\
-    "fps.ui.menu_resume","fps.ui.menu_restart","fps.ui.menu_help","fps.ui.menu_back",\
+    "fps.ui.menu_resume","fps.ui.menu_restart","fps.ui.menu_settings","fps.ui.menu_help","fps.ui.menu_back",\
     "fps.ui.menu_lang_en","fps.ui.menu_lang_tr",\
     "fps.ui.menu_scale_100","fps.ui.menu_scale_125","fps.ui.menu_scale_150",\
     "fps.ui.act_move","fps.ui.act_look","fps.ui.act_sprint","fps.ui.act_jump",\
@@ -54,6 +54,7 @@ typedef enum FpsHudTextId {
     FPS_HUD_NOISE,
     FPS_HUD_MENU_RESUME,
     FPS_HUD_MENU_RESTART,
+    FPS_HUD_MENU_SETTINGS,
     FPS_HUD_MENU_HELP,
     FPS_HUD_MENU_BACK,
     FPS_HUD_MENU_LANG_EN,

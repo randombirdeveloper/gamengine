@@ -142,7 +142,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 286 engine suites, 1,274 cases across 3 runners (734 engine, 93 dungeon, 447 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 289 engine suites, 1,280 cases across 3 runners (734 engine, 93 dungeon, 453 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

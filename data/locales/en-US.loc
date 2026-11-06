@@ -1,25 +1,21 @@
 [app.window]
 title = "Aether Game Engine"
-
 [ui.menu]
 start_game = "Start Game"
 settings = "Settings"
 language_label = "Language: {locale_name}"
 quit_to_desktop = "Quit"
-
 [ui.hud]
 score_banner = "{player_name} scored {score_value} points"
 interact_prompt = "Press [{binding_label}] to interact with {target_name}"
 coins_collected.zero = "No coins collected"
 coins_collected.one = "{count} coin collected"
 coins_collected.other = "{count} coins collected"
-
 [input.bindings]
 key_space = "Space"
 key_e = "E"
 key_escape = "Esc"
 gamepad_south = "A Button"
-
 [debug.overlay]
 frame_stats = "Frame: {frame_ms} ms | Draw Calls: {draw_calls} | Entities: {entity_count}"
 arena_stats = "Frame Arena: {used_kb} / {cap_kb} KB"
@@ -27,11 +23,9 @@ frame_time = "Frame Time: {frame_ms} ms"
 draw_calls = "Draw Calls: {draw_calls}"
 arena_usage = "Arena: {used_kb} / {cap_kb} KB"
 title = "Aether Game Engine"
-
 [diag.errors]
 config_missing_key = "Required configuration key [{key_path}] is missing."
 vfs_mount_missing = "Virtual mount [{mount_scheme}] is not registered."
-
 [diag.result]
 ok = "Operation completed successfully."
 err_invalid_argument = "Invalid argument supplied."
@@ -55,14 +49,12 @@ err_rhi_device_failure = "Graphics RHI device operation failed."
 err_rhi_shader_invalid = "Shader binary or pipeline metadata is invalid."
 err_asset_corrupt_format = "Asset binary format or checksum is corrupt."
 err_unknown = "Unspecified engine diagnostic code."
-
 [dungeon.weapons]
 dagger = "Dagger"
 sword = "Sword"
 axe = "Battleaxe"
 greatsword = "Greatsword"
 warhammer = "Warhammer"
-
 [dungeon.enchants]
 none = "None"
 fire = "Fire"
@@ -70,7 +62,6 @@ ice = "Ice"
 lightning = "Lightning"
 poison = "Poison"
 void = "Void"
-
 [dungeon.ui]
 hud_hp = "HP: {hp} / {max_hp}"
 hud_gold = "Gold: {gold}"
@@ -81,9 +72,10 @@ prompt_enchant = "Press [1-5] to enchant weapon"
 game_over = "YOU PERISHED"
 victory = "DUNGEON CLEARED! BOSS DEFEATED!"
 minimap_title = "Dungeon Map"
-
 [fps.ui]
 hp = "HP:"
+armor = "ARMOR:"
+cash = "CASH:"
 stand = "STAND"
 crouch = "CROUCH"
 prone = "PRONE"
@@ -113,8 +105,14 @@ no_mag = "NO MAG"
 noise = "NOISE:"
 menu_resume = "RESUME"
 menu_restart = "RESTART"
+menu_settings = "SETTINGS"
 menu_help = "CONTROLS"
 menu_back = "BACK"
+menu_tab_general = "GENERAL"
+menu_tab_graphics = "GRAPHICS"
+menu_tab_audio = "AUDIO"
+menu_tab_controls = "CONTROLS"
+menu_apply = "APPLY & SAVE"
 menu_lang_en = "LANGUAGE: EN"
 menu_lang_tr = "LANGUAGE: TR"
 menu_scale_100 = "TEXT SCALE: 1.0x"
@@ -158,10 +156,20 @@ act_look_up = "LOOK UP"
 act_look_down = "LOOK DOWN"
 act_throw_weapon = "THROW WEAPON"
 act_throw_cube = "THROW CUBE"
+act_shop = "OPEN SHOP"
+act_binoculars = "BINOCULARS"
+act_binoculars_mode = "THERMAL MODE"
+act_map = "TOGGLE MAP"
+act_quick_save = "QUICK SAVE"
+landing_new_game = "NEW GAME"
+landing_continue = "CONTINUE"
+landing_load_game = "LOAD GAME"
+landing_exit = "EXIT GAME"
+landing_slot_empty = "EMPTY SLOT"
+landing_slot_title = "SLOT"
 controls_waiting = "PRESS A KEY OR MOUSE BUTTON"
 controls_rebind_hint = "UP/DOWN: SELECT  ENTER: CHANGE  BACKSPACE: RESET  ESC: BACK"
 headshot = "HEADSHOT"
-
 [fps.interact]
 prompt_template = "[{key}] {action}"
 locked_template = "[{key}] {action}"
@@ -178,7 +186,6 @@ weapon_pickup = "TAKE WEAPON"
 ammo_pickup = "TAKE AMMO"
 ammo_full = "AMMO FULL"
 rock_pickup = "PICK UP CUBE"
-
 [input.keys]
 unknown = "Unbound"
 key_a = "A"

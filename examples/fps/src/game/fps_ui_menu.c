@@ -6,7 +6,9 @@
 #include "game/fps_control_bindings_defs.h"
 #include "game/fps_hud_texts.h"
 #include "game/fps_ui_menu_draw.h"
+#include "game/fps_ui_settings_view_draw.h"
 #include "input/input_binding_prompt.h"
+
 EngineResult fps_ui_menu_init(FpsUiMenu *m)
 {
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -14,9 +16,11 @@ EngineResult fps_ui_menu_init(FpsUiMenu *m)
     m->selected_index = FPS_MENU_INDEX_NONE;
     m->hovered_index = FPS_MENU_INDEX_NONE;
     engine_result_ignore(fps_ui_menu_prefs_default(&m->prefs));
+    engine_result_ignore(fps_ui_settings_view_init(&m->settings_view, NULL));
     m->is_initialized = true;
     return ENGINE_RESULT_OK;
 }
+
 static void add_item(FpsUiMenu *m, FpsMenuItemId id, FpsMenuAction act, const char *lbl)
 {
     if (m->item_count >= FPS_MENU_MAX_ITEMS) return;
@@ -25,18 +29,11 @@ static void add_item(FpsUiMenu *m, FpsMenuItemId id, FpsMenuAction act, const ch
     it->action = act;
     snprintf(it->label, sizeof(it->label), FPS_MENU_FMT_STR, lbl != NULL ? lbl : FPS_MENU_FMT_STR);
 }
+
 static const char *txt(const FpsHudTexts *t, FpsHudTextId id, const char *def)
 {
     const char *v = fps_hud_text(t, id);
     return v != NULL ? v : def;
-}
-
-static const char *get_scale_label(const FpsHudTexts *t, float s)
-{
-    float h = FPS_MENU_SCALE_STEP * FPS_MENU_F32_HALF;
-    if (s >= FPS_MENU_SCALE_MAX - h) return txt(t, FPS_HUD_MENU_SCALE_150, FPS_MENU_TEXT_SCALE_150);
-    if (s >= FPS_MENU_SCALE_MID - h) return txt(t, FPS_HUD_MENU_SCALE_125, FPS_MENU_TEXT_SCALE_125);
-    return txt(t, FPS_HUD_MENU_SCALE_100, FPS_MENU_TEXT_SCALE_100);
 }
 
 EngineResult fps_ui_menu_set_screen_localized(FpsUiMenu *m, FpsMenuScreen sc, const struct FpsHudTexts *texts)
@@ -44,7 +41,7 @@ EngineResult fps_ui_menu_set_screen_localized(FpsUiMenu *m, FpsMenuScreen sc, co
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     if (texts != NULL) m->texts = texts;
     const struct FpsHudTexts *at = texts != NULL ? texts : m->texts;
-    if (sc != FPS_MENU_SCREEN_NONE && sc != FPS_MENU_SCREEN_HELP) m->return_screen = sc;
+    if (sc != FPS_MENU_SCREEN_NONE && sc != FPS_MENU_SCREEN_HELP && sc != FPS_MENU_SCREEN_SETTINGS) m->return_screen = sc;
     m->active_screen = sc;
     m->item_count = FPS_MENU_U32_ZERO;
     m->selected_index = FPS_MENU_INDEX_NONE;
@@ -55,8 +52,7 @@ EngineResult fps_ui_menu_set_screen_localized(FpsUiMenu *m, FpsMenuScreen sc, co
     if (sc == FPS_MENU_SCREEN_PAUSE) {
         add_item(m, FPS_MENU_ITEM_RESUME, FPS_MENU_ACTION_RESUME, txt(at, FPS_HUD_MENU_RESUME, FPS_MENU_TEXT_RESUME));
         add_item(m, FPS_MENU_ITEM_RESTART, FPS_MENU_ACTION_RESTART, txt(at, FPS_HUD_MENU_RESTART, FPS_MENU_TEXT_RESTART));
-        add_item(m, FPS_MENU_ITEM_LANGUAGE, FPS_MENU_ACTION_TOGGLE_LANGUAGE, lang_lbl);
-        add_item(m, FPS_MENU_ITEM_TEXT_SCALE, FPS_MENU_ACTION_CYCLE_TEXT_SCALE, get_scale_label(at, m->prefs.text_scale));
+        add_item(m, FPS_MENU_ITEM_SETTINGS, FPS_MENU_ACTION_OPEN_SETTINGS, txt(at, FPS_HUD_MENU_SETTINGS, FPS_MENU_TEXT_SETTINGS));
         add_item(m, FPS_MENU_ITEM_HELP, FPS_MENU_ACTION_OPEN_HELP, txt(at, FPS_HUD_MENU_HELP, FPS_MENU_TEXT_HELP));
     } else if (sc == FPS_MENU_SCREEN_HELP) {
         add_item(m, FPS_MENU_ITEM_BACK, FPS_MENU_ACTION_BACK, txt(at, FPS_HUD_MENU_BACK, FPS_MENU_TEXT_BACK));
@@ -87,6 +83,9 @@ EngineResult fps_ui_menu_layout(FpsUiMenu *m, float w, float h)
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     m->canvas_width = w;
     m->canvas_height = h;
+    if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) {
+        return fps_ui_settings_view_layout(&m->settings_view, w, h);
+    }
     if (m->active_screen == FPS_MENU_SCREEN_NONE || w <= FPS_MENU_F32_ZERO || h <= FPS_MENU_F32_ZERO) return ENGINE_RESULT_OK;
     float raw_sc = m->prefs.text_scale > FPS_MENU_F32_ZERO ? m->prefs.text_scale : FPS_MENU_DEFAULT_SCALE;
     float ref_w = m->active_screen == FPS_MENU_SCREEN_HELP ? FPS_MENU_HELP_CARD_W : FPS_MENU_CARD_W;
@@ -108,7 +107,9 @@ EngineResult fps_ui_menu_layout(FpsUiMenu *m, float w, float h)
 
 EngineResult fps_ui_menu_nav_up(FpsUiMenu *m)
 {
-    if (m == NULL || m->item_count == FPS_MENU_U32_ZERO) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) return fps_ui_settings_view_nav_up(&m->settings_view);
+    if (m->item_count == FPS_MENU_U32_ZERO) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     m->selected_index = (m->selected_index <= (int32_t)FPS_MENU_U32_ZERO) ? (int32_t)(m->item_count - FPS_MENU_U32_ONE) : (m->selected_index - (int32_t)FPS_MENU_U32_ONE);
     m->hovered_index = m->selected_index;
     return ENGINE_RESULT_OK;
@@ -116,37 +117,35 @@ EngineResult fps_ui_menu_nav_up(FpsUiMenu *m)
 
 EngineResult fps_ui_menu_nav_down(FpsUiMenu *m)
 {
-    if (m == NULL || m->item_count == FPS_MENU_U32_ZERO) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) return fps_ui_settings_view_nav_down(&m->settings_view);
+    if (m->item_count == FPS_MENU_U32_ZERO) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     m->selected_index = (m->selected_index >= (int32_t)(m->item_count - FPS_MENU_U32_ONE)) ? (int32_t)FPS_MENU_U32_ZERO : (m->selected_index + (int32_t)FPS_MENU_U32_ONE);
     m->hovered_index = m->selected_index;
     return ENGINE_RESULT_OK;
 }
 
-static EngineResult rebuild_keeping_selection(FpsUiMenu *m)
+EngineResult fps_ui_menu_adjust_left(FpsUiMenu *m)
 {
-    int32_t sel = m->selected_index, hov = m->hovered_index;
-    EngineResult res = fps_ui_menu_set_screen_localized(m, m->active_screen, m->texts);
-    m->selected_index = sel;
-    m->hovered_index = hov;
-    return res;
+    if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) return fps_ui_settings_view_adjust_left(&m->settings_view);
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_ui_menu_adjust_right(FpsUiMenu *m)
+{
+    if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) return fps_ui_settings_view_adjust_right(&m->settings_view);
+    return ENGINE_RESULT_OK;
 }
 
 static EngineResult apply_menu_action(FpsUiMenu *m, FpsMenuAction act)
 {
+    if (act == FPS_MENU_ACTION_OPEN_SETTINGS) return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SETTINGS, m->texts);
     if (act == FPS_MENU_ACTION_OPEN_HELP) return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_HELP, m->texts);
     if (act == FPS_MENU_ACTION_BACK) {
-        FpsMenuScreen target = (m->return_screen != FPS_MENU_SCREEN_NONE && m->return_screen != FPS_MENU_SCREEN_HELP) ? m->return_screen : FPS_MENU_SCREEN_PAUSE;
+        FpsMenuScreen target = (m->return_screen != FPS_MENU_SCREEN_NONE && m->return_screen != FPS_MENU_SCREEN_HELP && m->return_screen != FPS_MENU_SCREEN_SETTINGS) ? m->return_screen : FPS_MENU_SCREEN_PAUSE;
         return fps_ui_menu_set_screen_localized(m, target, m->texts);
-    }
-    if (act == FPS_MENU_ACTION_CYCLE_TEXT_SCALE) {
-        float half_step = FPS_MENU_SCALE_STEP * FPS_MENU_F32_HALF;
-        m->prefs.text_scale = (m->prefs.text_scale < FPS_MENU_SCALE_MID - half_step) ? FPS_MENU_SCALE_MID : ((m->prefs.text_scale < FPS_MENU_SCALE_MAX - half_step) ? FPS_MENU_SCALE_MAX : FPS_MENU_SCALE_MIN);
-        return rebuild_keeping_selection(m);
-    }
-    if (act == FPS_MENU_ACTION_TOGGLE_LANGUAGE) {
-        bool is_tr = (strcmp(m->prefs.locale, FPS_MENU_LOCALE_TR) == (int)FPS_MENU_U32_ZERO);
-        snprintf(m->prefs.locale, sizeof(m->prefs.locale), FPS_MENU_FMT_STR, is_tr ? FPS_MENU_LOCALE_EN : FPS_MENU_LOCALE_TR);
-        return rebuild_keeping_selection(m);
     }
     return ENGINE_RESULT_OK;
 }
@@ -154,6 +153,15 @@ static EngineResult apply_menu_action(FpsUiMenu *m, FpsMenuAction act)
 EngineResult fps_ui_menu_activate(FpsUiMenu *m, FpsMenuAction *out_action)
 {
     if (m == NULL || out_action == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) {
+        bool is_apply = false, is_back = false;
+        EngineResult res = fps_ui_settings_view_activate(&m->settings_view, &is_apply, &is_back);
+        if (is_back) {
+            FpsMenuScreen target = (m->return_screen != FPS_MENU_SCREEN_NONE && m->return_screen != FPS_MENU_SCREEN_SETTINGS) ? m->return_screen : FPS_MENU_SCREEN_PAUSE;
+            return fps_ui_menu_set_screen_localized(m, target, m->texts);
+        }
+        return res;
+    }
     *out_action = (m->selected_index >= (int32_t)FPS_MENU_U32_ZERO && m->selected_index < (int32_t)m->item_count) ? m->items[m->selected_index].action : FPS_MENU_ACTION_NONE;
     return apply_menu_action(m, *out_action);
 }
@@ -196,5 +204,9 @@ EngineResult fps_ui_menu_on_mouse_up(FpsUiMenu *m, float mx, float my, FpsMenuAc
 
 EngineResult fps_ui_menu_build_widgets(const FpsUiMenu *m, UiWidgetTree *t, const FpsUiMenuDrawContext *ctx)
 {
+    if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) {
+        return fps_ui_settings_view_draw_build_widgets(&m->settings_view, t, ctx);
+    }
     return fps_ui_menu_draw_build_widgets(m, t, ctx);
 }

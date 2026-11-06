@@ -6,6 +6,7 @@
 #include "core/engine_result.h"
 #include "game/fps_render_snapshot.h"
 #include "game/fps_ui_menu_defs.h"
+#include "game/fps_ui_settings_view.h"
 #include "memory/allocator.h"
 #include "renderer/rhi/rhi_types.h"
 #include "ui/ui_widget_tree.h"
@@ -18,6 +19,7 @@ struct I18nContext;
 typedef enum FpsMenuScreen {
     FPS_MENU_SCREEN_NONE,
     FPS_MENU_SCREEN_PAUSE,
+    FPS_MENU_SCREEN_SETTINGS,
     FPS_MENU_SCREEN_HELP,
     FPS_MENU_SCREEN_GAME_OVER,
     FPS_MENU_SCREEN_VICTORY,
@@ -26,6 +28,7 @@ typedef enum FpsMenuScreen {
 
 typedef enum FpsMenuItemId {
     FPS_MENU_ITEM_RESUME,
+    FPS_MENU_ITEM_SETTINGS,
     FPS_MENU_ITEM_RESTART,
     FPS_MENU_ITEM_LANGUAGE,
     FPS_MENU_ITEM_TEXT_SCALE,
@@ -37,6 +40,7 @@ typedef enum FpsMenuItemId {
 typedef enum FpsMenuAction {
     FPS_MENU_ACTION_NONE,
     FPS_MENU_ACTION_RESUME,
+    FPS_MENU_ACTION_OPEN_SETTINGS,
     FPS_MENU_ACTION_RESTART,
     FPS_MENU_ACTION_TOGGLE_LANGUAGE,
     FPS_MENU_ACTION_CYCLE_TEXT_SCALE,
@@ -71,6 +75,7 @@ typedef struct FpsUiMenu {
     FpsUiMenuItem items[FPS_MENU_MAX_ITEMS];
     UiRect card_rect;
     FpsMenuPreferences prefs;
+    FpsUiSettingsView settings_view;
     const struct FpsHudTexts *texts;
     float canvas_width;
     float canvas_height;
@@ -124,6 +129,12 @@ ENGINE_NODISCARD EngineResult fps_ui_menu_nav_up(
     FpsUiMenu *menu);
 
 ENGINE_NODISCARD EngineResult fps_ui_menu_nav_down(
+    FpsUiMenu *menu);
+
+ENGINE_NODISCARD EngineResult fps_ui_menu_adjust_left(
+    FpsUiMenu *menu);
+
+ENGINE_NODISCARD EngineResult fps_ui_menu_adjust_right(
     FpsUiMenu *menu);
 
 ENGINE_NODISCARD EngineResult fps_ui_menu_activate(

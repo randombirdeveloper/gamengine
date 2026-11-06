@@ -109,6 +109,15 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_settings_apply_defs.h
     tests/game/test_fps_settings_apply.h
     tests/game/test_fps_settings_apply.c
+    tests/game/test_fps_ui_perf_overlay_defs.h
+    tests/game/test_fps_ui_perf_overlay.h
+    tests/game/test_fps_ui_perf_overlay.c
+    tests/game/test_fps_ui_settings_view_defs.h
+    tests/game/test_fps_ui_settings_view.h
+    tests/game/test_fps_ui_settings_view.c
+    tests/game/test_fps_ui_settings_view_draw_defs.h
+    tests/game/test_fps_ui_settings_view_draw.h
+    tests/game/test_fps_ui_settings_view_draw.c
     tests/game/test_fps_interaction_tuning.c
     tests/game/test_fps_gurney_profile.c
     tests/game/test_fps_ui_feedback_defs.h

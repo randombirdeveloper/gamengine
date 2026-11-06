@@ -1,0 +1,12 @@
+#ifndef TESTS_GAME_TEST_FPS_UI_PERF_OVERLAY_DEFS_H
+#define TESTS_GAME_TEST_FPS_UI_PERF_OVERLAY_DEFS_H
+
+#define TEST_FPS_UI_PERF_OVERLAY_SUITE "game.fps_ui_perf_overlay"
+#define TEST_FPS_UI_PERF_OVERLAY_CASE_INIT "init_and_update"
+#define TEST_FPS_UI_PERF_OVERLAY_CASE_BUILD "build_widgets"
+
+#define TEST_PERF_TEST_DT 0.016f
+#define TEST_PERF_CANVAS_WIDTH 1920.0f
+#define TEST_PERF_TEXT_SCALE 1.0f
+
+#endif

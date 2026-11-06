@@ -101,6 +101,14 @@ target_sources(example_fps PRIVATE
     src/game/fps_settings_store.c
     src/game/fps_settings_apply.h
     src/game/fps_settings_apply.c
+    src/game/fps_ui_perf_overlay_defs.h
+    src/game/fps_ui_perf_overlay.h
+    src/game/fps_ui_perf_overlay.c
+    src/game/fps_ui_settings_view_defs.h
+    src/game/fps_ui_settings_view.h
+    src/game/fps_ui_settings_view.c
+    src/game/fps_ui_settings_view_draw.h
+    src/game/fps_ui_settings_view_draw.c
     src/game/fps_interaction_tuning.c
     src/game/fps_gurney_profile.c
     src/game/fps_ui_feedback_defs.h
