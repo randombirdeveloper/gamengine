@@ -1,10 +1,11 @@
 # Game Engine Project Memory Bank
+## FPS Weapon Switch Crash Fix & Keybind Coverage - 2026-11-06
+- Resolved fatal crash when switching weapons with 1-6 keys by validating `is_unlocked` in `fps_game.c` before dispatching `fps_weapon_switch_slot`.
+- Expanded `fps_game_events.c` scancode mapping from `1..5` to `1..6` for Sniper rifle (slot 5).
+- Added regression tests in `test_fps_game.c` and `test_fps_game_events.c`; 1,170 test cases pass with 0 leaks, 0 compliance violations.
 ## Example Game Isolation P0-P7 Complete - 2026-11-06
-- Master Plan 18 in docs/plan/18_example_isolation_plan.md completed: engine core and example games 100% decoupled.
-- P1-P4: EngineGameRuntime ABI v2, dynamic DLL loading (example_fps.dll, example_dungeon.dll), dedicated test runners.
-- Output Directory & Packaging: Unified CMAKE_RUNTIME_OUTPUT_DIRECTORY so all DLLs and runners resolve engine.dll directly. BuildService copies all DLLs (engine.dll, example_*.dll, SDL3.dll) into build/fps-playable; standalone HospitalFPS.exe runs and captures native GPU snapshots cleanly.
-- P5-P7: Complete isolation verified by scripts/verify_example_isolation.ps1 (src/ and tests/ have ZERO fps_ or dungeon_).
-- C# Editor: FpsGamePlugin and DungeonGeneratorPlugin registered as modular editor extensions in BuiltinPlugins.cs.
+- Master Plan 18 in docs/plan/18_example_isolation_plan.md completed: engine core and example games 100% decoupled (ABI v2, DLL loading, dedicated runners).
+- Unified CMAKE_RUNTIME_OUTPUT_DIRECTORY; BuildService packages DLLs with standalone HospitalFPS; isolation verified by verify_example_isolation.ps1.
 - Test Metrics: 1,170 test cases across 3 runners (688 engine, 93 dungeon, 389 fps) + 12 C# self-tests + EditorPackagingTests 100% PASS with 0 leaks.
 - Verification: 0 compliance violations, 0 isolation violations, 0 compiler warnings, ninja-engine-only clean build.
 ## Dynamic Game Module ABI Foundation - 2026-11-06
