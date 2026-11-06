@@ -1,0 +1,9 @@
+#ifndef TESTS_GAME_TEST_FPS_GAME_MODULE_ENTRY_DEFS_H
+#define TESTS_GAME_TEST_FPS_GAME_MODULE_ENTRY_DEFS_H
+
+#define TEST_FPS_ENTRY_SUITE "fps_game_module_entry"
+#define TEST_FPS_ENTRY_CASE_QUERY "query_and_abi"
+#define TEST_FPS_ENTRY_CASE_LIFECYCLE "lifecycle_and_caps"
+#define TEST_FPS_ENTRY_CASE_INVALID "invalid_arguments"
+
+#endif

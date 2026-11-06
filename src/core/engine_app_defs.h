@@ -31,6 +31,7 @@
 #define ENGINE_APP_FLAG_HEADLESS "--headless"
 #define ENGINE_APP_FLAG_EDITOR "--editor"
 #define ENGINE_APP_FLAG_SCENE "--scene"
+#define ENGINE_APP_FLAG_GAME "--game"
 #define ENGINE_APP_URI_AUTOSAVE_SCENE "@scenes://editor_autosave.scene"
 #define ENGINE_APP_URI_MAIN_SCENE "@scenes://main.scene"
 #define ENGINE_APP_MODULE_VER_MAJOR ((uint32_t)1U)

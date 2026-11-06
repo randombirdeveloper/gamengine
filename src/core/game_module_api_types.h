@@ -6,6 +6,14 @@
 #include <stdint.h>
 #include "core/engine_result.h"
 
+typedef struct Allocator Allocator;
+typedef struct PlatformWindow PlatformWindow;
+typedef struct InputManager InputManager;
+typedef struct AudioEngine AudioEngine;
+typedef struct I18nContext I18nContext;
+typedef struct EcsWorld EcsWorld;
+typedef struct VfsContext VfsContext;
+
 typedef struct EngineGameHostServices {
     uint32_t struct_size;
     uint32_t abi_major;
@@ -15,6 +23,15 @@ typedef struct EngineGameHostServices {
     EngineResult (*release)(void *host_context, void *memory, size_t size_bytes);
     EngineResult (*read_file)(void *host_context, const char *uri, void *buffer, size_t capacity, size_t *out_size);
     EngineResult (*log_key)(void *host_context, uint32_t severity, const char *locale_key);
+    Allocator *allocator;
+    PlatformWindow *window;
+    InputManager *input_mgr;
+    AudioEngine *audio_engine;
+    I18nContext *i18n;
+    EcsWorld *ecs;
+    VfsContext *vfs;
+    bool is_headless;
+    uint64_t seed;
 } EngineGameHostServices;
 
 typedef struct EngineGameFrameContext {
@@ -39,6 +56,11 @@ typedef enum EngineGameCapability {
     ENGINE_GAME_CAPABILITY_EDITOR_PREVIEW = 5,
     ENGINE_GAME_CAPABILITY_SCENE_TEMPLATES = 6
 } EngineGameCapability;
+
+typedef struct EngineGameSnapshotQuery {
+    const char *uri;
+    uint32_t variant;
+} EngineGameSnapshotQuery;
 
 typedef struct EngineGameModuleQuery {
     uint32_t struct_size;

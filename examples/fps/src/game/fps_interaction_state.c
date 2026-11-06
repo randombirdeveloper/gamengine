@@ -169,6 +169,11 @@ static EngineResult evaluate_all_focus(
     if (!state->is_lying_on_gurney) {
         FpsInteractionFocus pickup_focus = {0};
         if (fps_weapon_pickups_evaluate(&game->weapon_pickups, &game->weapons, &game->player, &game->hospital, &pickup_focus) == ENGINE_RESULT_OK && pickup_focus.has_focus) {
+            const FpsWeaponPickup *pickup = &game->weapon_pickups.items[pickup_focus.target_index];
+            if (pickup->is_rock && game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] >= FPS_THROWABLE_ROCK_CARRY_CAPACITY) {
+                pickup_focus.is_available = false;
+                pickup_focus.reason_code = FPS_INTERACT_REASON_OCCUPIED;
+            }
             if (!out_focus->has_focus || pickup_focus.score < out_focus->score) {
                 *out_focus = pickup_focus;
             }

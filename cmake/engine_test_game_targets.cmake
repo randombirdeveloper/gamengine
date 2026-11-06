@@ -99,13 +99,14 @@ target_sources(engine_test_runner PRIVATE
     examples/dungeon/tests/game/test_dungeon_game_module_defs.h
     examples/dungeon/tests/game/test_dungeon_game_module.h
     examples/dungeon/tests/game/test_dungeon_game_module.c
-    tests/game/test_game_registry_defs.h
-    tests/game/test_game_registry.h
-    tests/game/test_game_registry.c
+    examples/dungeon/tests/game/test_dungeon_game_module_entry_defs.h
+    examples/dungeon/tests/game/test_dungeon_game_module_entry.h
+    examples/dungeon/tests/game/test_dungeon_game_module_entry.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE
-    engine_game
+    example_fps_module
+    example_dungeon_module
     engine_backend_mock_rhi
 )
 

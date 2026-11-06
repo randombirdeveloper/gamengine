@@ -245,6 +245,7 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] > FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
     if (game->weapons.active_slot == FPS_WEAPON_SNIPER && game->weapons.aim.blend >= FPS_SCOPE_VIEWMODEL_HIDE_BLEND) {
         return ENGINE_RESULT_OK;
     }

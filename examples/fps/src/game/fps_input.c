@@ -6,6 +6,8 @@
 #include "game/fps_aim.h"
 #include "game/fps_aim_optics.h"
 #include "game/fps_audio_playback.h"
+#include "game/fps_control_bindings.h"
+#include "game/fps_control_bindings_defs.h"
 #include "game/fps_game_events.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_gpu_view_types.h"
@@ -73,6 +75,9 @@ EngineResult fps_input_initialize(FpsGameModule *module)
         status = input_binding_loader_load_vfs(input_manager_action_map(module->input_mgr), module->vfs,
             string_view_from_cstr(FPS_INPUT_BINDINGS_URI), module->allocator);
     }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_control_bindings_load_user(input_manager_action_map(module->input_mgr), module->vfs, module->allocator);
+    }
     for (uint32_t index = U32_ZERO; status == ENGINE_RESULT_OK && index < FPS_INPUT_ACTION_COUNT; index += U32_ONE) {
         InputActionDesc action = {0};
         status = input_action_map_find_action(input_manager_action_map(module->input_mgr), string_view_from_cstr(names[index]), &action);
@@ -92,6 +97,55 @@ static bool pressed(FpsGameModule *module, FpsInputAction action)
     return input_manager_is_action_pressed(module->input_mgr, module->input_actions[action]);
 }
 
+static bool handle_control_input(FpsGameModule *module, const InputDeviceState *dev)
+{
+    FpsUiMenu *menu = &module->gpu_view->ui_renderer->menu;
+    if (menu->active_screen != FPS_MENU_SCREEN_HELP) { return false; }
+    uint32_t count = fps_control_bindings_count();
+    if (menu->is_binding_capture) {
+        if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_ESCAPE)) {
+            menu->is_binding_capture = false;
+            return true;
+        }
+        InputBinding binding = {0};
+        if (fps_control_bindings_capture(dev, &binding)) {
+            InputActionMap *map = input_manager_action_map(module->input_mgr);
+            engine_result_ignore(fps_control_bindings_rebind(map, menu->control_index, &binding));
+            engine_result_ignore(fps_control_bindings_save_user(map, module->vfs));
+            menu->is_binding_capture = false;
+        }
+        return true;
+    }
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_UP)) {
+        menu->control_index = menu->control_index == U32_ZERO ? count - U32_ONE : menu->control_index - U32_ONE;
+        return true;
+    }
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_DOWN)) {
+        menu->control_index = (menu->control_index + U32_ONE) % count;
+        return true;
+    }
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_LEFT)) {
+        menu->control_index = menu->control_index >= FPS_CONTROLS_PAGE_SIZE ? menu->control_index - FPS_CONTROLS_PAGE_SIZE : U32_ZERO;
+        return true;
+    }
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RIGHT)) {
+        uint32_t next = menu->control_index + FPS_CONTROLS_PAGE_SIZE;
+        menu->control_index = next < count ? next : count - U32_ONE;
+        return true;
+    }
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_BACKSPACE)) {
+        InputActionMap *map = input_manager_action_map(module->input_mgr);
+        engine_result_ignore(fps_control_bindings_reset_defaults(map, module->vfs, module->allocator));
+        engine_result_ignore(fps_control_bindings_save_user(map, module->vfs));
+        return true;
+    }
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RETURN) || input_device_is_key_pressed(dev, PLATFORM_SCANCODE_SPACE)) {
+        menu->is_binding_capture = true;
+        return true;
+    }
+    return false;
+}
+
 static void handle_menu_input(FpsGameModule *module)
 {
     module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
@@ -100,6 +154,7 @@ static void handle_menu_input(FpsGameModule *module)
     FpsUiRenderer *uir = module->gpu_view->ui_renderer;
     const InputDeviceState *dev = input_manager_device_state(module->input_mgr);
     if (dev == NULL) return;
+    if (handle_control_input(module, dev)) { return; }
 
     float mx = dev->mouse_x, my = dev->mouse_y;
     if (module->window != NULL && module->window->config.width > U32_ZERO && module->window->config.height > U32_ZERO &&

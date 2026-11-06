@@ -5,4 +5,10 @@
 #define GAME_MODULE_LOADER_ABI_MAJOR 2U
 #define GAME_MODULE_LOADER_ABI_MINOR 0U
 
+#if defined(_WIN32) || defined(__CYGWIN__)
+    #define ENGINE_MODULE_EXPORT __declspec(dllexport)
+#else
+    #define ENGINE_MODULE_EXPORT __attribute__((visibility("default")))
+#endif
+
 #endif

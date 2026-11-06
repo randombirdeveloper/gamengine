@@ -1,0 +1,13 @@
+#ifndef GAME_FPS_GAME_MODULE_ENTRY_DEFS_H
+#define GAME_FPS_GAME_MODULE_ENTRY_DEFS_H
+
+#include <stdint.h>
+
+#define FPS_ENTRY_ABI_MAJOR 2U
+#define FPS_ENTRY_ABI_MINOR 0U
+#define FPS_ENTRY_MODULE_ID "fps3d"
+
+#define FPS_ENTRY_ZERO_U32 0U
+#define FPS_ENTRY_ONE_U32 1U
+
+#endif

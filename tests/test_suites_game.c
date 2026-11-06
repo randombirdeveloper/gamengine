@@ -36,7 +36,8 @@
 #include "game/test_dungeon_bow.h"
 #include "game/test_dungeon_scene_bridge.h"
 #include "game/test_dungeon_game_module.h"
-#include "game/test_game_registry.h"
+#include "game/test_dungeon_game_module_entry.h"
+
 
 void test_suites_game_register(TestRunner *runner)
 {
@@ -77,5 +78,6 @@ void test_suites_game_register(TestRunner *runner)
     test_dungeon_bow_register_suite(runner);
     test_dungeon_scene_bridge_register_suite(runner);
     test_dungeon_game_module_register_suite(runner);
-    test_game_registry_register_suite(runner);
+    test_dungeon_game_module_entry_register_suite(runner);
+
 }

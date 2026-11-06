@@ -10,6 +10,9 @@ target_sources(engine_test_runner PRIVATE
     tests/input/test_input_binding_prompt.c
     examples/fps/tests/game/test_fps_input.h
     examples/fps/tests/game/test_fps_input.c
+    examples/fps/tests/game/test_fps_control_bindings_defs.h
+    examples/fps/tests/game/test_fps_control_bindings.h
+    examples/fps/tests/game/test_fps_control_bindings.c
     examples/fps/tests/game/test_fps_audio_load.h
     examples/fps/tests/game/test_fps_audio_load.c
     examples/fps/tests/game/test_fps_game_lifecycle.h
@@ -44,6 +47,9 @@ target_sources(engine_test_runner PRIVATE
     examples/fps/tests/game/test_fps_game_module_defs.h
     examples/fps/tests/game/test_fps_game_module.h
     examples/fps/tests/game/test_fps_game_module.c
+    examples/fps/tests/game/test_fps_game_module_entry_defs.h
+    examples/fps/tests/game/test_fps_game_module_entry.h
+    examples/fps/tests/game/test_fps_game_module_entry.c
     tests/integration/test_fps_combined_safety_defs.h
     tests/integration/test_fps_combined_safety.h
     tests/integration/test_fps_combined_safety.c

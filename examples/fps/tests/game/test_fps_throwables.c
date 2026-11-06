@@ -81,9 +81,10 @@ static void test_throw_rock_and_weapon(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_hospital_init(&hospital));
     TEST_CHECK_OK(context, fps_throwables_init(&world, &config));
     TEST_CHECK_U32_EQ(context, world.inventory[FPS_THROWABLE_KIND_ROCK], FPS_THROWABLE_INITIAL_ROCKS);
+    world.inventory[FPS_THROWABLE_KIND_ROCK] = FPS_U32_ONE;
     TEST_CHECK_OK(context, fps_throwables_throw(&world, &player, FPS_THROWABLE_KIND_ROCK, &thrown));
     TEST_CHECK_TRUE(context, thrown);
-    TEST_CHECK_U32_EQ(context, world.inventory[FPS_THROWABLE_KIND_ROCK], FPS_THROWABLE_INITIAL_ROCKS - FPS_U32_ONE);
+    TEST_CHECK_U32_EQ(context, world.inventory[FPS_THROWABLE_KIND_ROCK], FPS_U32_ZERO);
     TEST_CHECK_OK(context, fps_throwables_step(&world, &hospital, TEST_THROWABLE_LONG_STEP, &batch));
     TEST_CHECK_U32_EQ(context, batch.count, FPS_U32_ONE);
     TEST_CHECK_U32_EQ(context, batch.entries[INDEX_FIRST].kind, FPS_THROWABLE_KIND_ROCK);

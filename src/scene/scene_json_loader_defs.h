@@ -69,6 +69,7 @@
 #define SCENE_JSON_KEY_TEX_PATH          "TexturePath"
 #define SCENE_JSON_KEY_TAG               "Tag"
 #define SCENE_JSON_KEY_NAME              "Name"
+#define SCENE_JSON_KEY_GAME_MODULE       "GameModule"
 #define SCENE_JSON_KEY_ENTITIES_UPPER    "Entities"
 #define SCENE_JSON_KEY_ENTITIES_LOWER    "entities"
 #define SCENE_JSON_KEY_CHILDREN           "Children"

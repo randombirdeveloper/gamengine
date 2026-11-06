@@ -1,0 +1,33 @@
+#ifndef CORE_ENGINE_GAME_RUNTIME_DEFS_H
+#define CORE_ENGINE_GAME_RUNTIME_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define ENGINE_GAME_RUNTIME_NAME_MAX_LEN ((size_t)64U)
+#define ENGINE_GAME_RUNTIME_PATH_MAX_LEN ((size_t)256U)
+#define ENGINE_GAME_RUNTIME_DEFAULT_SEED ((uint64_t)1337ULL)
+#define ENGINE_GAME_RUNTIME_ABI_MAJOR ((uint32_t)2U)
+#define ENGINE_GAME_RUNTIME_ABI_MINOR ((uint32_t)0U)
+
+#define ENGINE_GAME_MODULE_NAME_FPS "example_fps"
+#define ENGINE_GAME_MODULE_NAME_DUNGEON "example_dungeon"
+#define ENGINE_GAME_MODULE_ID_FPS3D "fps3d"
+#define ENGINE_GAME_MODULE_ID_DUNGEON "dungeon"
+
+#define ENGINE_GAME_CHAR_DOT '.'
+#define ENGINE_GAME_CHAR_SLASH '/'
+#define ENGINE_GAME_CHAR_BACKSLASH '\\'
+
+#if defined(_WIN32)
+#define ENGINE_GAME_MODULE_LIB_PREFIX ""
+#define ENGINE_GAME_MODULE_LIB_SUFFIX ".dll"
+#elif defined(__APPLE__)
+#define ENGINE_GAME_MODULE_LIB_PREFIX "lib"
+#define ENGINE_GAME_MODULE_LIB_SUFFIX ".dylib"
+#else
+#define ENGINE_GAME_MODULE_LIB_PREFIX "lib"
+#define ENGINE_GAME_MODULE_LIB_SUFFIX ".so"
+#endif
+
+#endif

@@ -65,6 +65,8 @@ typedef struct FpsUiMenu {
     int32_t selected_index;
     int32_t hovered_index;
     bool is_mouse_pressed;
+    bool is_binding_capture;
+    uint32_t control_index;
     uint32_t item_count;
     FpsUiMenuItem items[FPS_MENU_MAX_ITEMS];
     UiRect card_rect;

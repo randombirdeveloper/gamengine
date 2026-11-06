@@ -6,6 +6,9 @@ target_sources(example_fps_module PRIVATE
     examples/fps/src/game/fps_feedback_events.c
     examples/fps/src/game/fps_input.h
     examples/fps/src/game/fps_input.c
+    examples/fps/src/game/fps_control_bindings_defs.h
+    examples/fps/src/game/fps_control_bindings.h
+    examples/fps/src/game/fps_control_bindings.c
     examples/fps/src/game/fps_game_lifecycle.h
     examples/fps/src/game/fps_game_lifecycle.c
     examples/fps/src/game/fps_game_module_presentation.h
@@ -31,4 +34,7 @@ target_sources(example_fps_module PRIVATE
     examples/fps/src/game/fps_game_module_defs.h
     examples/fps/src/game/fps_game_module.h
     examples/fps/src/game/fps_game_module.c
+    examples/fps/src/game/fps_game_module_entry_defs.h
+    examples/fps/src/game/fps_game_module_entry.h
+    examples/fps/src/game/fps_game_module_entry.c
 )

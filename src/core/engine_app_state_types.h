@@ -25,7 +25,7 @@
 #include "renderer/passes_2d/camera_controller_2d.h"
 #include "scene/scene_json_loader.h"
 
-#include "game/game_registry.h"
+#include "core/engine_game_runtime.h"
 #include "core/engine_run_options.h"
 #include "debug/frame_telemetry.h"
 struct EngineApp {
@@ -46,7 +46,7 @@ struct EngineApp {
     EngineBootstrap bootstrap;
     EngineSubsystems subsystems;
     GameModuleRegistry game_modules;
-    GameRegistry *game_registry;
+    EngineGameRuntime *game_runtime;
     EngineRunOptions run_options;
     FrameTelemetry telemetry;
     EditorOverlay *editor_overlay;

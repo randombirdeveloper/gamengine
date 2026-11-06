@@ -83,6 +83,9 @@ add_library(example_dungeon_module STATIC
     examples/dungeon/src/game/dungeon_game_module_defs.h
     examples/dungeon/src/game/dungeon_game_module.h
     examples/dungeon/src/game/dungeon_game_module.c
+    examples/dungeon/src/game/dungeon_game_module_entry_defs.h
+    examples/dungeon/src/game/dungeon_game_module_entry.h
+    examples/dungeon/src/game/dungeon_game_module_entry.c
 )
 
 add_library(example_fps_module STATIC)
@@ -92,15 +95,8 @@ include("${CMAKE_CURRENT_LIST_DIR}/engine_fps_combat_sources.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/engine_fps_world_sources.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/engine_fps_view_sources.cmake")
 
-add_library(engine_game STATIC
-    src/game/game_registry_defs.h
-    src/game/game_registry.h
-    src/game/game_registry.c
-)
-
 add_dependencies(example_dungeon_module compliance_audit example_isolation_audit)
 add_dependencies(example_fps_module compliance_audit example_isolation_audit)
-add_dependencies(engine_game compliance_audit)
 
 target_include_directories(example_dungeon_module
     PUBLIC
@@ -112,14 +108,6 @@ target_include_directories(example_fps_module
     PUBLIC
         "${CMAKE_SOURCE_DIR}/src"
         "${CMAKE_SOURCE_DIR}/examples/fps/src"
-)
-
-target_include_directories(engine_game
-    PUBLIC
-        "${CMAKE_SOURCE_DIR}/src"
-    PRIVATE
-        "${CMAKE_SOURCE_DIR}/examples/fps/src"
-        "${CMAKE_SOURCE_DIR}/examples/dungeon/src"
 )
 
 set(ENGINE_EXAMPLE_DEPENDENCIES
@@ -152,10 +140,3 @@ target_link_libraries(example_fps_module
         engine_strict_c17_flags
 )
 
-target_link_libraries(engine_game
-    PUBLIC
-        example_dungeon_module
-        example_fps_module
-    PRIVATE
-        engine_strict_c17_flags
-)

@@ -70,6 +70,9 @@ add_executable(engine_test_runner
     tests/core/test_game_module_loader_defs.h
     tests/core/test_game_module_loader.h
     tests/core/test_game_module_loader.c
+    tests/core/test_engine_game_runtime_defs.h
+    tests/core/test_engine_game_runtime.h
+    tests/core/test_engine_game_runtime.c
     tests/core/test_engine_bootstrap_defs.h
     tests/core/test_engine_bootstrap.h
     tests/core/test_engine_bootstrap.c

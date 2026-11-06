@@ -10,6 +10,7 @@
 typedef struct EngineApp EngineApp;
 typedef struct CameraController2D CameraController2D;
 typedef struct EditorOverlay EditorOverlay;
+typedef struct EngineGameRuntime EngineGameRuntime;
 typedef struct GameModuleRegistry GameModuleRegistry;
 
 ENGINE_API ENGINE_NODISCARD EngineResult engine_app_create(
@@ -34,6 +35,9 @@ ENGINE_API ENGINE_NODISCARD EditorOverlay *engine_app_get_editor_overlay(
     EngineApp *app);
 
 ENGINE_API ENGINE_NODISCARD GameModuleRegistry *engine_app_get_game_modules(
+    EngineApp *app);
+
+ENGINE_API ENGINE_NODISCARD EngineGameRuntime *engine_app_get_game_runtime(
     EngineApp *app);
 
 ENGINE_API ENGINE_NODISCARD int engine_app_main(

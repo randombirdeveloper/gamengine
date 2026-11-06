@@ -1,0 +1,10 @@
+#ifndef TESTS_GAME_TEST_FPS_CONTROL_BINDINGS_DEFS_H
+#define TESTS_GAME_TEST_FPS_CONTROL_BINDINGS_DEFS_H
+
+#define TEST_FPS_CONTROLS_SUITE "fps_control_bindings"
+#define TEST_FPS_CONTROLS_CASE_FLOW "save_load_rebind_and_capture"
+#define TEST_FPS_CONTROLS_CASE_GUARDS "invalid_arguments"
+#define TEST_FPS_CONTROLS_USER_SCHEME "user"
+#define TEST_FPS_CONTROLS_PRIORITY 10
+
+#endif

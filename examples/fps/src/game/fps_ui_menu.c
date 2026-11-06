@@ -2,9 +2,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/fps_control_bindings.h"
+#include "game/fps_control_bindings_defs.h"
 #include "game/fps_hud_texts.h"
 #include "input/input_binding_prompt.h"
-
 EngineResult fps_ui_menu_init(FpsUiMenu *m)
 {
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -15,7 +16,6 @@ EngineResult fps_ui_menu_init(FpsUiMenu *m)
     m->is_initialized = true;
     return ENGINE_RESULT_OK;
 }
-
 static void add_item(FpsUiMenu *m, FpsMenuItemId id, FpsMenuAction act, const char *lbl)
 {
     if (m->item_count >= FPS_MENU_MAX_ITEMS) return;
@@ -24,7 +24,6 @@ static void add_item(FpsUiMenu *m, FpsMenuItemId id, FpsMenuAction act, const ch
     it->action = act;
     snprintf(it->label, sizeof(it->label), FPS_MENU_FMT_STR, lbl != NULL ? lbl : FPS_MENU_FMT_STR);
 }
-
 static const char *txt(const FpsHudTexts *t, FpsHudTextId id, const char *def)
 {
     const char *v = fps_hud_text(t, id);
@@ -219,27 +218,30 @@ static EngineResult add_menu_text(
 
 static EngineResult draw_help_table(const FpsUiMenu *m, UiWidgetTree *t, const FpsUiMenuDrawContext *ctx)
 {
-    static const char *const def_k[FPS_MENU_CTRL_ROW_COUNT] = { FPS_MENU_CTRL_KEY_MOVE, FPS_MENU_CTRL_KEY_LOOK, FPS_MENU_CTRL_KEY_SPRINT, FPS_MENU_CTRL_KEY_JUMP, FPS_MENU_CTRL_KEY_FIRE, FPS_MENU_CTRL_KEY_RELOAD, FPS_MENU_CTRL_KEY_INTERACT, FPS_MENU_CTRL_KEY_CROUCH, FPS_MENU_CTRL_KEY_PRONE, FPS_MENU_CTRL_KEY_WEAPONS, FPS_MENU_CTRL_KEY_GRENADE, FPS_MENU_CTRL_KEY_FLASH, FPS_MENU_CTRL_KEY_TRICK, FPS_MENU_CTRL_KEY_PAUSE, FPS_MENU_CTRL_KEY_LANG, FPS_MENU_CTRL_KEY_RESTART, FPS_MENU_CTRL_KEY_NAV, FPS_MENU_CTRL_KEY_SELECT };
-    static const char *const act_names[FPS_MENU_CTRL_ROW_COUNT] = { FPS_MENU_ACT_NAME_MOVE, FPS_MENU_ACT_NAME_NONE, FPS_MENU_ACT_NAME_SPRINT, FPS_MENU_ACT_NAME_JUMP, FPS_MENU_ACT_NAME_FIRE, FPS_MENU_ACT_NAME_RELOAD, FPS_MENU_ACT_NAME_INTERACT, FPS_MENU_ACT_NAME_CROUCH, FPS_MENU_ACT_NAME_PRONE, FPS_MENU_ACT_NAME_NONE, FPS_MENU_ACT_NAME_GRENADE, FPS_MENU_ACT_NAME_FLASH, FPS_MENU_ACT_NAME_TRICK, FPS_MENU_ACT_NAME_PAUSE, FPS_MENU_ACT_NAME_LANG, FPS_MENU_ACT_NAME_RESTART, FPS_MENU_ACT_NAME_NONE, FPS_MENU_ACT_NAME_NONE };
-    static const FpsHudTextId act_ids[FPS_MENU_CTRL_ROW_COUNT] = { FPS_HUD_ACT_MOVE, FPS_HUD_ACT_LOOK, FPS_HUD_ACT_SPRINT, FPS_HUD_ACT_JUMP, FPS_HUD_ACT_FIRE, FPS_HUD_ACT_RELOAD, FPS_HUD_ACT_INTERACT, FPS_HUD_ACT_CROUCH, FPS_HUD_ACT_PRONE, FPS_HUD_ACT_WEAPONS, FPS_HUD_ACT_GRENADE, FPS_HUD_ACT_FLASH, FPS_HUD_ACT_TRICK, FPS_HUD_ACT_PAUSE, FPS_HUD_ACT_LANG, FPS_HUD_ACT_RESTART, FPS_HUD_ACT_MENU_NAV, FPS_HUD_ACT_MENU_SELECT };
-    float sc = compute_card_scale(m), sy = m->card_rect.y + (FPS_MENU_CTRL_TABLE_Y * sc), rh = FPS_MENU_CTRL_ROW_H * sc, bh = FPS_MENU_CTRL_ROW_BOX_H * sc;
-    float pad = FPS_MENU_CARD_PAD * sc, kw = FPS_MENU_CTRL_COL_KEY_W * sc, cgap = FPS_MENU_CTRL_COL_GAP * sc, column_gap = FPS_MENU_CTRL_COLUMN_GAP * sc;
-    float column_w = (m->card_rect.width - (pad * FPS_MENU_F32_TWO) - column_gap) / (float)FPS_MENU_CTRL_COLUMN_COUNT;
+    uint32_t count = fps_control_bindings_count();
+    uint32_t page = (m->control_index / FPS_MENU_CTRL_PAGE_SIZE) * FPS_MENU_CTRL_PAGE_SIZE;
+    float sc = compute_card_scale(m), sy = m->card_rect.y + (FPS_MENU_CTRL_EDIT_TABLE_Y * sc);
+    float rh = FPS_MENU_CTRL_EDIT_ROW_H * sc, bh = FPS_MENU_CTRL_ROW_BOX_H * sc;
+    float pad = FPS_MENU_CARD_PAD * sc, kw = FPS_MENU_CTRL_EDIT_KEY_W * sc, cgap = FPS_MENU_CTRL_COL_GAP * sc;
+    float aw = m->card_rect.width - (pad * FPS_MENU_F32_TWO) - kw - cgap;
     const AssetFontAtlas *kfont = ctx->font_bold != NULL ? ctx->font_bold : ctx->font_regular;
     RhiTextureHandle ktex = rhi_texture_handle_is_valid(ctx->font_texture_bold) ? ctx->font_texture_bold : ctx->font_texture_regular;
-    for (uint32_t i = FPS_MENU_U32_ZERO; i < FPS_MENU_CTRL_ROW_COUNT; ++i) {
-        uint32_t column = i / FPS_MENU_CTRL_ROWS_PER_COLUMN, row = i % FPS_MENU_CTRL_ROWS_PER_COLUMN;
-        float kx = m->card_rect.x + pad + ((float)column * (column_w + column_gap));
-        float ax = kx + kw + cgap, aw = column_w - kw - cgap, ry = sy + ((float)row * rh);
-        StringView ksv = string_view_from_cstr(def_k[i]), psv = {0};
-        if (ctx->action_map != NULL && ctx->i18n != NULL && input_binding_prompt_get(ctx->action_map, ctx->i18n, string_view_from_cstr(act_names[i]), &psv) == ENGINE_RESULT_OK && psv.length_bytes > SIZE_ZERO) ksv = psv;
-        StringView asv = string_view_from_cstr(txt(ctx->texts, act_ids[i], act_names[i]));
-        EngineResult res = add_menu_text(m, t, (UiRect){ kx, ry, kw, bh }, ksv, kfont, ktex, FPS_MENU_COLOR_KEY_ACCENT, UI_TEXT_ALIGN_LEFT, FPS_MENU_BODY_FONT_SIZE);
+    for (uint32_t row = FPS_MENU_U32_ZERO; row < FPS_MENU_CTRL_PAGE_SIZE && page + row < count; row += FPS_MENU_U32_ONE) {
+        uint32_t index = page + row;
+        StringView action = fps_control_bindings_action_name(index), label = action, prompt = string_view_from_cstr(FPS_CONTROLS_UNKNOWN);
+        if (ctx->i18n != NULL) { engine_result_ignore(i18n_get_text_by_key(ctx->i18n, fps_control_bindings_label_key(index), &label)); }
+        if (ctx->action_map != NULL && ctx->i18n != NULL) { engine_result_ignore(input_binding_prompt_get(ctx->action_map, ctx->i18n, action, &prompt)); }
+        if (m->is_binding_capture && index == m->control_index) { prompt = string_view_from_cstr(FPS_MENU_CTRL_WAITING); }
+        float kx = m->card_rect.x + pad, ax = kx + kw + cgap, ry = sy + ((float)row * rh);
+        Vec4 action_color = index == m->control_index ? FPS_MENU_COLOR_TEXT_HOVER : FPS_MENU_COLOR_TEXT_NORMAL;
+        EngineResult res = add_menu_text(m, t, (UiRect){ kx, ry, kw, bh }, prompt, kfont, ktex, FPS_MENU_COLOR_KEY_ACCENT, UI_TEXT_ALIGN_LEFT, FPS_MENU_BODY_FONT_SIZE);
         if (engine_result_is_ok(res) && t->widget_count > FPS_MENU_U32_ZERO) t->widgets[t->widget_count - FPS_MENU_U32_ONE].is_binding_text = true;
-        if (engine_result_is_ok(res)) res = add_menu_text(m, t, (UiRect){ ax, ry, aw, bh }, asv, ctx->font_regular, ctx->font_texture_regular, FPS_MENU_COLOR_TEXT_NORMAL, UI_TEXT_ALIGN_LEFT, FPS_MENU_BODY_FONT_SIZE);
+        if (engine_result_is_ok(res)) res = add_menu_text(m, t, (UiRect){ ax, ry, aw, bh }, label, ctx->font_regular, ctx->font_texture_regular, action_color, UI_TEXT_ALIGN_LEFT, FPS_MENU_BODY_FONT_SIZE);
         if (engine_result_is_error(res)) return res;
     }
-    return ENGINE_RESULT_OK;
+    StringView hint = string_view_from_cstr(FPS_MENU_CTRL_HINT);
+    if (ctx->i18n != NULL) { engine_result_ignore(i18n_get_text_by_key(ctx->i18n, string_view_from_cstr(FPS_MENU_CTRL_HINT_KEY), &hint)); }
+    return add_menu_text(m, t, (UiRect){m->card_rect.x + pad, m->card_rect.y + (FPS_MENU_SUBTITLE_Y * sc), m->card_rect.width - pad * FPS_MENU_F32_TWO, bh}, hint, ctx->font_regular, ctx->font_texture_regular, FPS_MENU_COLOR_SUBTITLE, UI_TEXT_ALIGN_CENTER, FPS_MENU_BODY_FONT_SIZE);
 }
 
 static EngineResult add_menu_panel(UiWidgetTree *t, UiRect box, Vec4 color, RhiTextureHandle tex)

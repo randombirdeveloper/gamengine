@@ -163,6 +163,9 @@ add_library(engine_orchestration STATIC
     src/core/game_module_loader_defs.h
     src/core/game_module_loader.h
     src/core/game_module_loader.c
+    src/core/engine_game_runtime_defs.h
+    src/core/engine_game_runtime.h
+    src/core/engine_game_runtime.c
     src/core/engine_bootstrap_mounts.h
     src/core/engine_bootstrap_mounts.c
     src/core/engine_run_options_defs.h
@@ -217,7 +220,7 @@ add_dependencies(engine_app compliance_audit)
 
 target_link_libraries(engine_app
     PRIVATE
-        engine_game
+
         engine_editor
         engine_orchestration
         engine_passes_2d

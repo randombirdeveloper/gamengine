@@ -8,6 +8,17 @@
 EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
     if (view == NULL || game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] > FPS_U32_ZERO) {
+        Vec3 eye = game->player.position;
+        eye.y += game->player.current_eye_height;
+        Vec3 local = vec3_create(FPS_GPU_HELD_CUBE_OFFSET_X, FPS_GPU_HELD_CUBE_OFFSET_Y, FPS_GPU_HELD_CUBE_OFFSET_Z);
+        Vec3 position = vec3_add(eye, quat_rotate_vec3(game->camera_orientation, local));
+        float spin = game->elapsed_seconds * FPS_GPU_HELD_CUBE_SPIN;
+        Quat rotation = quat_mul(game->camera_orientation, quat_from_euler(spin, spin, FPS_F32_ZERO));
+        Mat4 model = mat4_from_trs(position, rotation, vec3_create(FPS_GPU_ROCK_SCALE, FPS_GPU_ROCK_SCALE, FPS_GPU_ROCK_SCALE));
+        EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, FPS_GPU_ROCK_COLOR);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
     for (uint32_t index = FPS_U32_ZERO; index < FPS_THROWABLE_CAPACITY; index += FPS_U32_ONE) {
         const FpsThrowable *item = &game->throwables.items[index];
         if (!item->is_active) { continue; }

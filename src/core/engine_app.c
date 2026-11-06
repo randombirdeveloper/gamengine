@@ -1,4 +1,5 @@
 #include "core/engine_app.h"
+#include <stdio.h>
 #include "core/engine_app_state_types.h"
 #include "core/engine_app_scene.h"
 #include "core/engine_run_options_defs.h"
@@ -88,6 +89,7 @@ EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, Engi
     status = engine_run_options_parse(argc, argv, &app->run_options);
     if (status == ENGINE_RESULT_OK) { status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless); }
     if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, allocator); }
+    if (status == ENGINE_RESULT_OK) { status = engine_game_runtime_create(allocator, &app->game_runtime); }
     if (status == ENGINE_RESULT_OK) { status = engine_app_load_startup_scene(app, argc, argv); }
     if (status == ENGINE_RESULT_OK && !string_view_is_empty(app->run_options.telemetry_uri)) {
         status = frame_telemetry_init(&app->telemetry, allocator, app->run_options.frame_limit);
@@ -113,7 +115,7 @@ EngineResult engine_app_destroy(EngineApp *app)
         engine_result_ignore(allocator_free(allocator, app->editor_pixels, (size_t)app->editor_px_w * (size_t)app->editor_px_h * sizeof(uint32_t)));
     }
     if (app->editor_overlay != NULL) { engine_result_ignore(editor_overlay_destroy(app->editor_overlay)); }
-    if (app->game_registry != NULL) { engine_result_ignore(game_registry_destroy(app->game_registry)); }
+    if (app->game_runtime != NULL) { engine_result_ignore(engine_game_runtime_destroy(app->game_runtime)); }
     engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
     engine_result_ignore(input_manager_destroy(app->input_mgr));
     engine_result_ignore(audio_engine_destroy(app->audio_engine));
@@ -142,9 +144,9 @@ static void process_frame_events(EngineApp *app)
             app->window.config.height = ev->data.window.height;
         } else if (ev->type == PLATFORM_EVENT_WINDOW_FOCUS_LOST || ev->type == PLATFORM_EVENT_WINDOW_FOCUS_GAINED) {
             app->window.has_focus = ev->type == PLATFORM_EVENT_WINDOW_FOCUS_GAINED;
-            if (!app->run_options.benchmark) { game_registry_set_focus(app->game_registry, app->window.has_focus); }
+            if (!app->run_options.benchmark) { engine_game_runtime_focus_changed(app->game_runtime, app->window.has_focus); }
         } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && !ev->data.key.is_repeat) {
-            game_registry_handle_key_down(app->game_registry, (uint32_t)ev->data.key.scancode);
+            engine_game_runtime_handle_key_down(app->game_runtime, (uint32_t)ev->data.key.scancode);
             engine_result_ignore(editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode));
         } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION && editor_overlay_is_active(app->editor_overlay)) {
             editor_overlay_handle_mouse_motion(app->editor_overlay, ev->data.mouse_motion.x, ev->data.mouse_motion.y);
@@ -161,6 +163,9 @@ static void apply_benchmark_route_inputs(EngineApp *app, uint32_t frame)
     if (state == NULL) { return; }
     StringView route = app->run_options.route_name;
     if (string_view_equals(route, string_view_from_cstr(ENGINE_RUN_ROUTE_HEAVY_COMBAT))) {
+        for (uint32_t slot = U32_ZERO; slot < ENGINE_APP_BENCH_SLOT_COUNT; slot += U32_ONE) {
+            state->current_keys[PLATFORM_SCANCODE_1 + slot] = BYTE_ZERO;
+        }
         state->current_keys[PLATFORM_SCANCODE_SPACE] = (frame % ENGINE_APP_BENCH_FIRE_MOD == U32_ZERO) ? BYTE_ONE : BYTE_ZERO;
         state->current_keys[PLATFORM_SCANCODE_R] = (frame % ENGINE_APP_BENCH_RELOAD_MOD == U32_ZERO) ? BYTE_ONE : BYTE_ZERO;
         state->current_keys[PLATFORM_SCANCODE_1 + (frame / ENGINE_APP_BENCH_SLOT_DIV) % ENGINE_APP_BENCH_SLOT_COUNT] = BYTE_ONE;
@@ -180,7 +185,7 @@ EngineResult engine_app_run(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (!string_view_is_empty(app->run_options.snapshot_uri)) {
-        return game_registry_save_snapshot(app->game_registry, app->run_options.snapshot_uri, app->run_options.snapshot_variant);
+        return engine_game_runtime_save_snapshot(app->game_runtime, app->run_options.snapshot_uri, app->run_options.snapshot_variant);
     }
     uint32_t frames_run = U32_ZERO;
     engine_app_pacer_reset_reference(&app->pacer);
@@ -190,7 +195,7 @@ EngineResult engine_app_run(EngineApp *app)
         engine_result_ignore(frame_arena_begin_frame(&app->subsystems.frame_arena));
         process_frame_events(app);
         engine_result_ignore(platform_window_set_relative_mouse(&app->window,
-            !app->run_options.benchmark && app->window.has_focus && game_registry_wants_mouse_capture(app->game_registry)));
+            !app->run_options.benchmark && app->window.has_focus && engine_game_runtime_wants_mouse_capture(app->game_runtime)));
         if (app->run_options.benchmark) {
             apply_benchmark_route_inputs(app, frames_run);
         }
@@ -199,7 +204,10 @@ EngineResult engine_app_run(EngineApp *app)
         while (time_accumulator_consume_step(&app->time_accum)) {
             float step_dt = (float)time_accumulator_fixed_dt(&app->time_accum);
             engine_result_ignore(render_interpolation_pre_step(&app->subsystems.render_interp, &app->subsystems.ecs, app->subsystems.transform_type));
-            if (game_module_get_active(&app->game_modules) != NULL) {
+            if (engine_game_runtime_is_loaded(app->game_runtime)) {
+                EngineResult update_status = engine_game_runtime_fixed_update(app->game_runtime, step_dt);
+                if (update_status != ENGINE_RESULT_OK) { return update_status; }
+            } else if (engine_game_runtime_is_loaded(app->game_runtime)) {
                 EngineResult update_status = game_module_update_active(&app->game_modules, step_dt);
                 if (update_status != ENGINE_RESULT_OK) { return update_status; }
             }
@@ -215,10 +223,10 @@ EngineResult engine_app_run(EngineApp *app)
         audio_engine_update(app->audio_engine);
         if (editor_overlay_is_active(app->editor_overlay)) {
             present_custom_frame(app, true);
-        } else if (game_module_get_active(&app->game_modules) != NULL) {
-            game_registry_set_render_alpha(app->game_registry, (float)time_accumulator_alpha(&app->time_accum));
-            game_registry_set_frame_clock(app->game_registry, (uint64_t)(frames_run + U32_ONE), (float)delta_sec);
-            EngineResult render_status = game_module_render_active(&app->game_modules);
+        } else if (engine_game_runtime_is_loaded(app->game_runtime)) {
+            float alpha = (float)time_accumulator_alpha(&app->time_accum);
+
+            EngineResult render_status = engine_game_runtime_render(app->game_runtime, (uint64_t)(frames_run + U32_ONE), (float)delta_sec, alpha);
             if (render_status != ENGINE_RESULT_OK) { return render_status; }
         } else {
             present_custom_frame(app, false);
@@ -253,6 +261,7 @@ bool engine_app_is_running(const EngineApp *app) { return (app != NULL) && app->
 CameraController2D *engine_app_get_camera_controller(EngineApp *app) { return (app != NULL) ? &app->camera_ctrl : NULL; }
 EditorOverlay *engine_app_get_editor_overlay(EngineApp *app) { return (app != NULL) ? app->editor_overlay : NULL; }
 GameModuleRegistry *engine_app_get_game_modules(EngineApp *app) { return (app != NULL) ? &app->game_modules : NULL; }
+EngineGameRuntime *engine_app_get_game_runtime(EngineApp *app) { return (app != NULL) ? app->game_runtime : NULL; }
 
 int engine_app_main(int argc, char **argv)
 {
@@ -261,6 +270,7 @@ int engine_app_main(int argc, char **argv)
     EngineApp *app = NULL;
     if (os_memory_backend_init(&os_mem, &allocator) != ENGINE_RESULT_OK || engine_app_create(allocator, argc, argv, &app) != ENGINE_RESULT_OK) { return EXIT_CODE_FAILURE; }
     EngineResult status = engine_app_run(app);
+    fprintf(stderr, ENGINE_APP_DIAG_STATUS_FMT, (int)status);
     engine_result_ignore(engine_app_destroy(app));
     return (status == ENGINE_RESULT_OK) ? EXIT_CODE_SUCCESS : EXIT_CODE_FAILURE;
 }
