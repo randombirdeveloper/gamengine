@@ -2,6 +2,7 @@
 ## Example Game Isolation P0-P7 Complete - 2026-11-06
 - Master Plan 18 in docs/plan/18_example_isolation_plan.md completed: engine core and example games 100% decoupled.
 - P1-P4: EngineGameRuntime ABI v2, dynamic DLL loading (example_fps.dll, example_dungeon.dll), dedicated test runners.
+- Output Directory: Unified CMAKE_RUNTIME_OUTPUT_DIRECTORY so all DLLs and runners resolve engine.dll directly.
 - P5-P7: Complete isolation verified by scripts/verify_example_isolation.ps1 (src/ and tests/ have ZERO fps_ or dungeon_).
 - C# Editor: FpsGamePlugin and DungeonGeneratorPlugin registered as modular editor extensions in BuiltinPlugins.cs.
 - Test Metrics: 1,170 test cases across 3 runners (688 engine, 93 dungeon, 389 fps) + 12 C# self-tests 100% PASS with 0 leaks.

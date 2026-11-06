@@ -81,27 +81,8 @@ target_link_libraries(example_fps_test_runner
         engine_strict_c17_flags
 )
 
-if(WIN32)
-    add_custom_command(TARGET example_fps_test_runner POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:engine>
-            $<TARGET_FILE_DIR:example_fps_test_runner>
-    )
-    if(TARGET SDL3::SDL3-shared)
-        add_custom_command(TARGET example_fps_test_runner POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                $<TARGET_FILE:SDL3::SDL3-shared>
-                $<TARGET_FILE_DIR:example_fps_test_runner>
-        )
-    endif()
-endif()
-
 add_test(
     NAME example_fps_unit_tests
     COMMAND example_fps_test_runner
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-)
-
-set_tests_properties(example_fps_unit_tests PROPERTIES
-    ENVIRONMENT "PATH=$<TARGET_FILE_DIR:engine>\;$ENV{PATH}"
 )
