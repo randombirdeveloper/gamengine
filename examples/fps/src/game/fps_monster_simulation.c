@@ -44,7 +44,14 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     FpsFeedbackWriter *feedback = step->feedback;
     monster->nav_path.query_permitted = *step->path_budget > U32_ZERO;
     monster->nav_path.query_used = false;
+    uint32_t player_room = U32_ZERO;
+    float orig_detect = monster->detection_radius;
+    if (fps_hospital_get_room_by_position(&game->hospital, game->player.position, &player_room) == ENGINE_RESULT_OK &&
+        !fps_room_light_is_lit(&game->room_lights, player_room)) {
+        monster->detection_radius = orig_detect * FPS_F32_HALF;
+    }
     EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
+    monster->detection_radius = orig_detect;
     if (status != ENGINE_RESULT_OK) { return status; }
     if (monster->monster_kind >= FPS_MONSTER_TANK &&
         (monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK)) {

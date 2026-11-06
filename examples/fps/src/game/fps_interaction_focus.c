@@ -209,7 +209,7 @@ EngineResult fps_interaction_focus_revalidate(
         const FpsMonster *m = &monsters[focus->target_index];
         uint32_t exp_pid = m->persistent_id != FPS_U32_ZERO ? m->persistent_id : (FPS_PERSISTENT_ID_PROP_BASE + FPS_HOSPITAL_PROP_INSTANCE_CAPACITY + focus->target_index);
         *out_valid = (m->role == FPS_MONSTER_ROLE_TRAINING && m->generation > FPS_U32_ZERO && target_matches(focus->target_generation, m->generation, focus->persistent_id, exp_pid, player->position, m->position, reach + FPS_INTERACT_DEFAULT_DISTANCE));
-    } else if (focus->target_kind == FPS_FOCUS_TARGET_WEAPON_PICKUP) { *out_valid = true; }
+    } else if (focus->target_kind == FPS_FOCUS_TARGET_WEAPON_PICKUP || focus->target_kind == FPS_FOCUS_TARGET_LIGHT_SWITCH) { *out_valid = true; }
     return ENGINE_RESULT_OK;
 }
 
@@ -219,7 +219,7 @@ static StringView resolve_action_text(uint32_t action_kind, I18nContext *i18n)
         FPS_INTERACT_EMPTY_STR, FPS_LOCALE_KEY_ACT_DOOR_OPEN, FPS_LOCALE_KEY_ACT_DOOR_CLOSE, FPS_LOCALE_KEY_ACT_DOOR_LOCKED,
         FPS_LOCALE_KEY_ACT_FRIDGE_OPEN, FPS_LOCALE_KEY_ACT_FRIDGE_CLOSE,
         FPS_LOCALE_KEY_ACT_GURNEY_LIE, FPS_LOCALE_KEY_ACT_GURNEY_STAND, FPS_LOCALE_KEY_ACT_TARGET_RESET,
-        FPS_LOCALE_KEY_ACT_GURNEY_BLOCKED, FPS_LOCALE_KEY_ACT_WEAPON_PICKUP, FPS_LOCALE_KEY_ACT_AMMO_PICKUP, FPS_LOCALE_KEY_ACT_AMMO_FULL, FPS_LOCALE_KEY_ACT_ROCK_PICKUP
+        FPS_LOCALE_KEY_ACT_GURNEY_BLOCKED, FPS_LOCALE_KEY_ACT_WEAPON_PICKUP, FPS_LOCALE_KEY_ACT_AMMO_PICKUP, FPS_LOCALE_KEY_ACT_AMMO_FULL, FPS_LOCALE_KEY_ACT_ROCK_PICKUP, FPS_LOCALE_KEY_ACT_LIGHT_TOGGLE
     };
     if (action_kind == FPS_INTERACT_ACTION_NONE || action_kind >= FPS_INTERACT_ACTION_COUNT) {
         return string_view_from_cstr(FPS_INTERACT_EMPTY_STR);

@@ -6,6 +6,7 @@
 #define TEST_FPS_ROOM_LIGHT_CASE_TOGGLE "fps_room_light_toggle"
 #define TEST_FPS_ROOM_LIGHT_CASE_SWITCH "fps_room_light_switch"
 #define TEST_FPS_ROOM_LIGHT_CASE_UPDATE "fps_room_light_update"
+#define TEST_FPS_ROOM_LIGHT_CASE_FOCUS "fps_room_light_focus"
 
 #define TEST_FPS_ROOM_LIGHT_ROOM_0 0U
 #define TEST_FPS_ROOM_LIGHT_ROOM_1 1U

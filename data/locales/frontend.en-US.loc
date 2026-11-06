@@ -45,3 +45,7 @@ shop_ammo = "AMMUNITION"
 
 [fps.ui]
 menu_save = "SAVE GAME"
+
+
+[fps.interact]
+light_toggle = "TOGGLE LIGHT"

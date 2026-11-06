@@ -8,6 +8,7 @@
 #include "game/fps_scene_bindings_defs.h"
 #include "game/fps_training_target.h"
 #include "game/fps_weapon_pickups.h"
+#include "game/fps_room_light.h"
 
 EngineResult fps_interaction_state_init(FpsInteractionState *state, const FpsInteractionFocusConfig *optional_config)
 {

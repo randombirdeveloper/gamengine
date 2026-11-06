@@ -1,9 +1,14 @@
 #ifndef GAME_FPS_ROOM_LIGHT_H
 #define GAME_FPS_ROOM_LIGHT_H
 
+#include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_hospital.h"
 #include "game/fps_room_light_defs.h"
+
+struct FpsInteractionFocusConfig;
+struct FpsInteractionFocus;
+struct FpsPlayer;
 
 ENGINE_NODISCARD EngineResult fps_room_light_init(
     FpsRoomLightManager *mgr,
@@ -37,5 +42,11 @@ ENGINE_NODISCARD EngineResult fps_room_light_find_switch(
     float reach,
     uint32_t *out_room_index,
     bool *out_found);
+
+ENGINE_NODISCARD EngineResult fps_room_light_evaluate_focus(
+    const FpsRoomLightManager *mgr,
+    const struct FpsInteractionFocusConfig *config,
+    const struct FpsPlayer *player,
+    struct FpsInteractionFocus *out_focus);
 
 #endif

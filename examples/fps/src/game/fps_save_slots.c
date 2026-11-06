@@ -153,6 +153,11 @@ EngineResult fps_save_slots_write(
             payload.doors_opened_mask |= (U32_ONE << d);
         }
     }
+    for (uint32_t r = U32_ZERO; r < FPS_ROOM_LIGHT_COUNT; ++r) {
+        if (fps_room_light_is_lit(&game->room_lights, r)) {
+            payload.room_lights_mask |= (U32_ONE << r);
+        }
+    }
     EngineResult res = compute_payload_hash(&payload);
     if (res != ENGINE_RESULT_OK) {
         return res;
@@ -200,6 +205,10 @@ EngineResult fps_save_slots_read(
         if (open) {
             game->hospital.doors[d].current_angle_deg = game->hospital.doors[d].open_angle_deg;
         }
+    }
+    for (uint32_t r = U32_ZERO; r < FPS_ROOM_LIGHT_COUNT; ++r) {
+        bool lit = ((payload.room_lights_mask & (U32_ONE << r)) != U32_ZERO);
+        engine_result_ignore(fps_room_light_set(&game->room_lights, r, lit));
     }
     if (out_playtime_seconds != NULL) {
         *out_playtime_seconds = payload.meta.playtime_seconds;

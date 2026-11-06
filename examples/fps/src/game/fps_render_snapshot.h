@@ -31,6 +31,7 @@ typedef struct FpsRenderSnapshot {
     FpsBinoculars binoculars;
     FpsWeaponInventory weapons;
     FpsHospital hospital;
+    FpsRoomLightManager room_lights;
     FpsInteractionFocus focus;
     FpsInteractionTooltip tooltip;
     FpsThrowableWorld throwables;

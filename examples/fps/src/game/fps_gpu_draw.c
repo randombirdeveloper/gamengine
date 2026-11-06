@@ -120,7 +120,23 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
                 model = surface->transform;
                 color = prop_colors[prop_kind];
             }
+            float ambient = fps_room_light_get_ambient(&game->room_lights, room_index);
+            if (surface->kind != FPS_SURFACE_DOOR && ambient < FPS_ROOM_LIGHT_DEFAULT_AMBIENT) {
+                float r = (float)((color >> FPS_VIEW_BYTE_SHIFT_RED) & FPS_VIEW_BYTE_MASK) * ambient;
+                float g = (float)((color >> FPS_VIEW_BYTE_SHIFT_GREEN) & FPS_VIEW_BYTE_MASK) * ambient;
+                float b = (float)(color & FPS_VIEW_BYTE_MASK) * ambient;
+                color = ((uint32_t)r << FPS_VIEW_BYTE_SHIFT_RED) | ((uint32_t)g << FPS_VIEW_BYTE_SHIFT_GREEN) | (uint32_t)b;
+            }
             status = fps_gpu_draw_mesh(view, slot, model, color);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
+        Vec3 sw_pos = game->room_lights.switch_positions[room_index];
+        AABB3 sw_box = aabb3_create(vec3_create(sw_pos.x - 0.2f, sw_pos.y - 0.2f, sw_pos.z - 0.2f),
+            vec3_create(sw_pos.x + 0.2f, sw_pos.y + 0.2f, sw_pos.z + 0.2f));
+        if (frustum_contains_aabb(&frustum, sw_box)) {
+            Mat4 sw_model = mat4_from_trs(sw_pos, quat_identity(), vec3_create(FPS_GPU_SWITCH_SCALE_X, FPS_GPU_SWITCH_SCALE_Y, FPS_GPU_SWITCH_SCALE_Z));
+            uint32_t sw_color = game->room_lights.is_lit[room_index] ? FPS_GPU_SWITCH_LIT_COLOR : FPS_GPU_SWITCH_DARK_COLOR;
+            status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, sw_model, sw_color);
             if (status != ENGINE_RESULT_OK) { return status; }
         }
     }

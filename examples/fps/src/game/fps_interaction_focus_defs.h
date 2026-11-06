@@ -53,6 +53,7 @@
 #define FPS_LOCALE_KEY_ACT_AMMO_PICKUP "fps.interact.ammo_pickup"
 #define FPS_LOCALE_KEY_ACT_AMMO_FULL "fps.interact.ammo_full"
 #define FPS_LOCALE_KEY_ACT_ROCK_PICKUP "fps.interact.rock_pickup"
+#define FPS_LOCALE_KEY_ACT_LIGHT_TOGGLE "fps.interact.light_toggle"
 
 #define FPS_INTERACT_DEFAULT_TEMPLATE "[{key}] {action}"
 
@@ -63,7 +64,8 @@ typedef enum FpsFocusTargetKind {
     FPS_FOCUS_TARGET_GURNEY = 3,
     FPS_FOCUS_TARGET_TRAINING_TARGET = 4,
     FPS_FOCUS_TARGET_WEAPON_PICKUP = 5,
-    FPS_FOCUS_TARGET_COUNT = 6
+    FPS_FOCUS_TARGET_LIGHT_SWITCH = 6,
+    FPS_FOCUS_TARGET_COUNT = 7
 } FpsFocusTargetKind;
 
 typedef enum FpsInteractActionKind {
@@ -81,7 +83,8 @@ typedef enum FpsInteractActionKind {
     FPS_INTERACT_ACTION_AMMO_PICKUP = 11,
     FPS_INTERACT_ACTION_AMMO_FULL = 12,
     FPS_INTERACT_ACTION_ROCK_PICKUP = 13,
-    FPS_INTERACT_ACTION_COUNT = 14
+    FPS_INTERACT_ACTION_LIGHT_TOGGLE = 14,
+    FPS_INTERACT_ACTION_COUNT = 15
 } FpsInteractActionKind;
 
 typedef enum FpsInteractReasonCode {

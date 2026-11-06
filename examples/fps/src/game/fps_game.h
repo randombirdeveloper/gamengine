@@ -13,6 +13,7 @@
 #include "game/fps_interaction_state.h"
 #include "game/fps_monster.h"
 #include "game/fps_player.h"
+#include "game/fps_room_light.h"
 #include "game/fps_weapon.h"
 #include "game/fps_throwables.h"
 #include "game/fps_weapon_pickups.h"
@@ -23,6 +24,7 @@ typedef struct FpsGame {
     bool has_animation_timing;
     FpsPlayer player;
     FpsBinoculars binoculars;
+    FpsRoomLightManager room_lights;
     FpsWeaponInventory weapons;
     FpsEquipment equipment;
     FpsHospital hospital;

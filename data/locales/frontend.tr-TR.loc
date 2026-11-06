@@ -45,3 +45,7 @@ shop_ammo = "MÜHİMMAT"
 
 [fps.ui]
 menu_save = "OYUNU KAYDET"
+
+
+[fps.interact]
+light_toggle = "ISIKLARI AC/KAPAT"

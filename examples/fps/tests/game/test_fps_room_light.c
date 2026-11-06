@@ -1,8 +1,12 @@
 #include "game/test_fps_room_light.h"
 #include <string.h>
+#include <math.h>
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
 #include "game/fps_hospital.h"
+#include "game/fps_interaction_focus.h"
+#include "game/fps_interaction_focus_defs.h"
+#include "game/fps_player.h"
 #include "game/fps_room_light.h"
 #include "game/test_fps_room_light_defs.h"
 
@@ -79,13 +83,50 @@ static void test_light_update(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, fps_room_light_update(&mgr, -1.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_light_focus(TestCaseContext *ctx)
+{
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+    FpsRoomLightManager mgr = {0};
+    TEST_CHECK_OK(ctx, fps_room_light_init(&mgr, &hospital));
+
+    FpsInteractionFocusConfig config = {0};
+    TEST_CHECK_OK(ctx, fps_interaction_focus_default_config(&config));
+    config.reach_distance = 3.0f;
+
+    FpsPlayer player = {0};
+    Vec3 sw_pos = mgr.switch_positions[TEST_FPS_ROOM_LIGHT_ROOM_0];
+    player.position = vec3_create(sw_pos.x, sw_pos.y - 1.6f, sw_pos.z - 1.5f);
+    player.current_eye_height = 1.6f;
+    player.yaw_degrees = 0.0f;
+    player.pitch_degrees = 0.0f;
+
+    FpsInteractionFocus focus = {0};
+    TEST_CHECK_RESULT(ctx, fps_room_light_evaluate_focus(NULL, &config, &player, &focus), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_room_light_evaluate_focus(&mgr, NULL, &player, &focus), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_room_light_evaluate_focus(&mgr, &config, NULL, &focus), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_room_light_evaluate_focus(&mgr, &config, &player, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    TEST_CHECK_OK(ctx, fps_room_light_evaluate_focus(&mgr, &config, &player, &focus));
+    TEST_CHECK_TRUE(ctx, focus.has_focus);
+    TEST_CHECK_U32_EQ(ctx, focus.target_kind, (uint32_t)FPS_FOCUS_TARGET_LIGHT_SWITCH);
+    TEST_CHECK_U32_EQ(ctx, focus.action_kind, (uint32_t)FPS_INTERACT_ACTION_LIGHT_TOGGLE);
+    TEST_CHECK_U32_EQ(ctx, focus.target_index, TEST_FPS_ROOM_LIGHT_ROOM_0);
+
+    player.yaw_degrees = 180.0f;
+    FpsInteractionFocus away_focus = {0};
+    TEST_CHECK_OK(ctx, fps_room_light_evaluate_focus(&mgr, &config, &player, &away_focus));
+    TEST_CHECK_FALSE(ctx, away_focus.has_focus);
+}
+
 void test_fps_room_light_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         { TEST_FPS_ROOM_LIGHT_CASE_INIT, test_light_init },
         { TEST_FPS_ROOM_LIGHT_CASE_TOGGLE, test_light_toggle },
         { TEST_FPS_ROOM_LIGHT_CASE_SWITCH, test_light_switch },
-        { TEST_FPS_ROOM_LIGHT_CASE_UPDATE, test_light_update }
+        { TEST_FPS_ROOM_LIGHT_CASE_UPDATE, test_light_update },
+        { TEST_FPS_ROOM_LIGHT_CASE_FOCUS, test_light_focus }
     };
     static const TestSuiteDesc suite = {
         TEST_FPS_ROOM_LIGHT_SUITE,
