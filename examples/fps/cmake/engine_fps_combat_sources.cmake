@@ -77,4 +77,7 @@ target_sources(example_fps PRIVATE
     src/game/fps_scope_sway_defs.h
     src/game/fps_scope_sway.h
     src/game/fps_scope_sway.c
+    src/game/fps_weapon_inspect_defs.h
+    src/game/fps_weapon_inspect.h
+    src/game/fps_weapon_inspect.c
 )

@@ -82,6 +82,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_scope_sway_defs.h
     tests/game/test_fps_scope_sway.h
     tests/game/test_fps_scope_sway.c
+    tests/game/test_fps_weapon_inspect_defs.h
+    tests/game/test_fps_weapon_inspect.h
+    tests/game/test_fps_weapon_inspect.c
     tests/test_suites_fps_combat.h
     tests/test_suites_fps_combat.c
 )

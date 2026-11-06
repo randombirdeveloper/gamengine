@@ -99,6 +99,12 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_ui_feedback_defs.h
     tests/game/test_fps_ui_feedback.h
     tests/game/test_fps_ui_feedback.c
+    tests/game/test_fps_physical_carrying_defs.h
+    tests/game/test_fps_physical_carrying.h
+    tests/game/test_fps_physical_carrying.c
+    tests/game/test_fps_ai_perception_defs.h
+    tests/game/test_fps_ai_perception.h
+    tests/game/test_fps_ai_perception.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

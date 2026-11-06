@@ -27,6 +27,7 @@
 #include "game/test_fps_viewmodel_ads.h"
 #include "game/test_fps_scope_overlay.h"
 #include "game/test_fps_scope_sway.h"
+#include "game/test_fps_weapon_inspect.h"
 
 void test_suites_fps_combat_register(TestRunner *runner)
 {
@@ -58,4 +59,5 @@ void test_suites_fps_combat_register(TestRunner *runner)
     test_fps_viewmodel_ads_register_suite(runner);
     test_fps_scope_overlay_register_suite(runner);
     test_fps_scope_sway_register_suite(runner);
+    test_fps_weapon_inspect_register_suite(runner);
 }

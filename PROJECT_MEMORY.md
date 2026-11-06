@@ -9,8 +9,8 @@
   - Phase B: WPF Editor Single Runtime (`docs/plan/02_editor_single_runtime.md`) [COMPLETED]
   - Phase C: Packaging, Save and Crash Reliability (`docs/plan/03_packaging_save_crash_reliability.md`) [COMPLETED]
   - Phase D: HospitalFPS Vertical Slice Flow (`docs/plan/04_hospitalfps_vertical_slice.md`) [COMPLETED]
-  - Phase E: Combat, AI and Presentation Polish (`docs/plan/05_fps_combat_ai_presentation.md`) [IN PROGRESS]
-  - Phase F: Performance, Testing and Release (`docs/plan/06_performance_testing_release.md`)
+  - Phase E: Combat, AI and Presentation Polish (`docs/plan/05_fps_combat_ai_presentation.md`) [COMPLETED]
+  - Phase F: Performance, Testing and Release (`docs/plan/06_performance_testing_release.md`) [IN PROGRESS]
 - Current Verified State:
   - Canonical Project Manifest Schema v3 unified across engine C and editor C# with deterministic v1->v2->v3 migration and independent validation.
   - Project-rooted VFS mounts operational via `engine_app --project <root> [--scene <vfs-uri>]` with read-only `@engine://` mount.
@@ -24,7 +24,8 @@
   - Semantic deterministic input replay (`ReplaySemanticStream`) with environment hash validation (project, module, scene, config) and frame sync checkpoints.
   - Staging-based packaging pipeline (`scripts/package_hospital_fps.ps1`, `BuildService.cs`) isolating runtime binaries (`HospitalFPS.exe`, `engine.dll`, `example_fps.dll`, `SDL3.dll`, manifest, data) with zero Dungeon leakage and automated smoke verification.
   - HospitalFPS Vertical Slice Flow implemented across all 7 sections (Entrance, Reception, Ward, Service, OR Approach, Theater Finale, Evacuation Courtyard) with `FpsObjectiveManager`, `FpsEncounter`, `FpsTutorial`, and `FpsProgression`.
-  - Active test suite passes 1,246/1,246 tests across 3 runners (734 engine, 93 dungeon, 419 fps) with 0 memory leaks and 0 compliance violations.
+  - Combat, AI, and Presentation Polish implemented: `fps_physical_carrying` (World/Focused/PickingUp/Carried/Throwing state machine with volumetric drop overlap and kinetic impact damage), `fps_weapon_inspect` (Idle/Windup/Spin/Catch/Recover trick with fire/reload/swap/damage/sprint interrupts and zero-drift base tracking), and `fps_ai_perception` (horizontal/vertical FOV cone, LOS raycast occlusion, memory timer, acoustic obstruction damping, and 11-state behavior loop).
+  - Active test suite passes 1,262/1,262 tests across 3 runners (734 engine, 93 dungeon, 435 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
