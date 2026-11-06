@@ -34,6 +34,12 @@ Base commit: b65553c. Scope: examples/fps and data/ only; the engine core stays 
 - Tunable numbers live in data/configs and are validated on load; text goes through en-US and tr-TR locale catalogs.
 - Every package ends with compliance, Debug Ninja build, CTest, PROJECT_MEMORY.md update and an atomic commit.
 
+## Detailed Sub-Plans
+
+- Packages L00, L01, C00: [`docs/plan/19a_fps_loadout_pickups_cube_plan.md`](./19a_fps_loadout_pickups_cube_plan.md)
+- Packages B00, B01, B02, B03: [`docs/plan/19b_fps_balance_weapons_grenade_monsters_plan.md`](./19b_fps_balance_weapons_grenade_monsters_plan.md)
+- Packages L02, M00, M01: [`docs/plan/19c_fps_hud_inventory_minimap_plan.md`](./19c_fps_hud_inventory_minimap_plan.md)
+
 ## Design Decisions
 
 - Loadout: `FpsWeaponInventory.loadout` holds two weapon types or the empty marker. Picking a third firearm drops the active one (or the other one when the knife is active).

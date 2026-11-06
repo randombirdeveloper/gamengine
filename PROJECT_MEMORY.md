@@ -1,6 +1,11 @@
 # Game Engine Project Memory Bank
+## FPS P90 Weapon Orientation Fix - 2026-11-06
+- Resolved crooked / vertically rotated P90 viewmodel weapon hold caused by corrupted static export in commit 3957659 where P90 model length had been swapped from Z axis to Y/X axes.
+- Restored authoritative normalized fps_p90.obj, fps_p90.mesh3d, fps_p90_mag.obj, and fps_p90_mag.mesh3d assets.
+- Updated fps_static_cook_report.json and standalone playable assets in build/fps-playable/data/assets/models/.
+- Verified viewmodel presentation via GPU snapshot (variant 2) and full test suite (1,170 tests passing, 0 leaks, 0 compliance violations).
 ## FPS Loadout, Balance and Minimap Plan - 2026-11-06
-- Added docs/plan/19_fps_loadout_balance_minimap_plan.md: packages L00-L02 (two-firearm loadout, all weapons on floor, HUD thumbnails), C00 (cube/rock bug), B00-B03 (shotgun, recoil, grenade, monster AI), M00-M01 (minimap). Implementation follows in package-per-commit order.
+- Added docs/plan/19_fps_loadout_balance_minimap_plan.md and detailed sub-plans 19a, 19b, 19c (packages L00-L02, C00, B00-B03, M00-M01).
 ## FPS Weapon Switch Crash Fix & Keybind Coverage - 2026-11-06
 - Resolved fatal crash when switching weapons with 1-6 keys by validating `is_unlocked` in `fps_game.c` before dispatching `fps_weapon_switch_slot`.
 - Expanded `fps_game_events.c` scancode mapping from `1..5` to `1..6` for Sniper rifle (slot 5).
