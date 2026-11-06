@@ -1,12 +1,11 @@
 # Game Engine Project Memory Bank
-## Example Game Isolation P0-P4 Complete - 2026-11-06
-- Master Plan 18 in docs/plan/18_example_isolation_plan.md executed for complete engine/game separation.
-- P1 & P2: Generalized host API and EngineGameRuntime; removed game_registry; 0 game symbols in engine.dll.
-- P3: Isolated CMake targets: examples/dungeon/CMakeLists.txt, examples/fps/CMakeLists.txt, examples/CMakeLists.txt.
-- P3: option(ENGINE_BUILD_EXAMPLES "Build example game modules" ON) and ninja-engine-only preset added.
-- P3: Games built as dynamic shared modules (example_fps.dll, example_dungeon.dll) with EngineGameModuleApi ABI v2.
-- P4: Dedicated test runners: engine_test_runner (271 suites, 688 cases), example_dungeon_test_runner (32 suites, 93 cases), example_fps_test_runner (100 suites, 389 cases). Total 1,170 test cases 100% PASS.
-- Verification: 0 compliance violations, 0 isolation violations, 0 compiler warnings, 0 leaks.
+## Example Game Isolation P0-P7 Complete - 2026-11-06
+- Master Plan 18 in docs/plan/18_example_isolation_plan.md completed: engine core and example games 100% decoupled.
+- P1-P4: EngineGameRuntime ABI v2, dynamic DLL loading (example_fps.dll, example_dungeon.dll), dedicated test runners.
+- P5-P7: Complete isolation verified by scripts/verify_example_isolation.ps1 (src/ and tests/ have ZERO fps_ or dungeon_).
+- C# Editor: FpsGamePlugin and DungeonGeneratorPlugin registered as modular editor extensions in BuiltinPlugins.cs.
+- Test Metrics: 1,170 test cases across 3 runners (688 engine, 93 dungeon, 389 fps) + 12 C# self-tests 100% PASS with 0 leaks.
+- Verification: 0 compliance violations, 0 isolation violations, 0 compiler warnings, ninja-engine-only clean build.
 ## Dynamic Game Module ABI Foundation - 2026-11-06
 - Added backend-neutral DynamicLibrary with SDL3 and headless mock implementations.
 - Added EngineGameModuleApi ABI v2 lifecycle, host service table, capabilities and versioned query contract.

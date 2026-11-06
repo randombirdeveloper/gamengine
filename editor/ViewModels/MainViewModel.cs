@@ -87,6 +87,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         RefreshAssets();
         Plugins = new Plugins.PluginManager(this);
         Plugins.RegisterPlugin(new Plugins.DungeonGeneratorPlugin());
+        Plugins.RegisterPlugin(new Plugins.FpsGamePlugin());
         Plugins.RegisterPlugin(new Plugins.GamePreviewPlugin());
         McpServer = new McpServerService(this);
         McpServer.StartNamedPipeServer();

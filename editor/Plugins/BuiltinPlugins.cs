@@ -50,3 +50,29 @@ public sealed class GamePreviewPlugin : IEditorPlugin
         _context = null;
     }
 }
+
+public sealed class FpsGamePlugin : IEditorPlugin
+{
+    private IPluginContext? _context;
+
+    public string Id => "builtin.fps.game";
+    public string Name => "FPS Outbreak Game Extension";
+    public string Version => "1.0.0";
+    public string Author => "Aether Engine Team";
+    public string Description => "3D FPS Horror Outbreak simulation with weapons, monster AI, and responsive HUD.";
+
+    public void Initialize(IPluginContext context)
+    {
+        _context = context;
+        _context.RegisterMenuItem("GameObject/FPS/Load 3D FPS Shooter Scene", () =>
+        {
+            _context.ViewModel.LoadTemplateFpsShooter();
+            _context.LogInfo("[FPS-PLUGIN] Loaded 3D FPS Tactical Polygon & Bot Arena template.");
+        });
+    }
+
+    public void Shutdown()
+    {
+        _context = null;
+    }
+}

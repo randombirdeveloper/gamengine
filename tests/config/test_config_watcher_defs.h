@@ -15,8 +15,8 @@
 #define TEST_CFG_WATCH_DOC_V2 "[engine]\nfps = 120\n"
 #define TEST_CFG_WATCH_DOC_BAD "[engine]\nfps = 9999\n"
 
-#define TEST_CFG_WATCH_FPS_MIN 30.0
-#define TEST_CFG_WATCH_FPS_MAX 240.0
+#define TEST_CFG_WATCH_HZ_MIN 30.0
+#define TEST_CFG_WATCH_HZ_MAX 240.0
 #define TEST_CFG_WATCH_EXP_V1 ((int64_t)60LL)
 #define TEST_CFG_WATCH_EXP_V2 ((int64_t)120LL)
 #define TEST_CFG_WATCH_PRIO ((int32_t)10)

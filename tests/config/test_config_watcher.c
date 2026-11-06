@@ -34,7 +34,7 @@ static EngineResult watcher_oom_op(Allocator *failing_alloc, void *user_data)
 {
     const VfsContext *vfs = (const VfsContext *)user_data;
     const ConfigFieldSchema schema[] = {
-        {TEST_CFG_WATCH_KEY_FPS, CONFIG_VALUE_TYPE_INT64, true, TEST_CFG_WATCH_FPS_MIN, TEST_CFG_WATCH_FPS_MAX}};
+        {TEST_CFG_WATCH_KEY_FPS, CONFIG_VALUE_TYPE_INT64, true, TEST_CFG_WATCH_HZ_MIN, TEST_CFG_WATCH_HZ_MAX}};
     ConfigWatcherDesc desc = {
         failing_alloc, vfs, string_view_from_cstr(TEST_CFG_WATCH_URI), schema, SIZE_ONE};
     ConfigWatcher *watcher = NULL;
@@ -54,7 +54,7 @@ static void test_hot_reload_timestamp_poll_and_callback(TestCaseContext *ctx)
     bool reloaded = false;
     int64_t fps = (int64_t)SIZE_ZERO;
     const ConfigFieldSchema schema[] = {
-        {TEST_CFG_WATCH_KEY_FPS, CONFIG_VALUE_TYPE_INT64, true, TEST_CFG_WATCH_FPS_MIN, TEST_CFG_WATCH_FPS_MAX}};
+        {TEST_CFG_WATCH_KEY_FPS, CONFIG_VALUE_TYPE_INT64, true, TEST_CFG_WATCH_HZ_MIN, TEST_CFG_WATCH_HZ_MAX}};
 
     TEST_CHECK_OK(ctx, vfs_context_create(ctx->allocator, &vfs));
     TEST_CHECK_OK(ctx, vfs_backend_mock_create(ctx->allocator, false, &mock));
@@ -97,7 +97,7 @@ static void test_preserve_valid_store_on_bad_reload_and_oom(TestCaseContext *ctx
     bool reloaded = false;
     int64_t fps = (int64_t)SIZE_ZERO;
     const ConfigFieldSchema schema[] = {
-        {TEST_CFG_WATCH_KEY_FPS, CONFIG_VALUE_TYPE_INT64, true, TEST_CFG_WATCH_FPS_MIN, TEST_CFG_WATCH_FPS_MAX}};
+        {TEST_CFG_WATCH_KEY_FPS, CONFIG_VALUE_TYPE_INT64, true, TEST_CFG_WATCH_HZ_MIN, TEST_CFG_WATCH_HZ_MAX}};
 
     TEST_CHECK_OK(ctx, vfs_context_create(ctx->allocator, &vfs));
     TEST_CHECK_OK(ctx, vfs_backend_mock_create(ctx->allocator, false, &mock));

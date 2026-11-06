@@ -23,7 +23,7 @@
 
 typedef enum SceneTemplateType {
     SCENE_TEMPLATE_EMPTY = 0,
-    SCENE_TEMPLATE_2D_DUNGEON = 1,
+    SCENE_TEMPLATE_2D_TOPDOWN = 1,
     SCENE_TEMPLATE_2D_PLATFORMER = 2,
     SCENE_TEMPLATE_3D_SANDBOX = 3
 } SceneTemplateType;

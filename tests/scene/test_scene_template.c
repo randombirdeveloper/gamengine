@@ -56,7 +56,7 @@ static void test_scene_template_empty(TestCaseContext *ctx)
     ecs_world_cleanup(&world);
 }
 
-static void test_scene_template_2d_dungeon(TestCaseContext *ctx)
+static void test_scene_template_2d_topdown(TestCaseContext *ctx)
 {
     EcsWorld world;
     ComponentTypeId t_id = 0U;
@@ -65,9 +65,9 @@ static void test_scene_template_2d_dungeon(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, res);
 
     size_t count = 0U;
-    res = scene_template_generate(&world, t_id, h_id, SCENE_TEMPLATE_2D_DUNGEON, &count);
+    res = scene_template_generate(&world, t_id, h_id, SCENE_TEMPLATE_2D_TOPDOWN, &count);
     TEST_CHECK_OK(ctx, res);
-    TEST_CHECK_SIZE_EQ(ctx, count, TEST_SCN_TPL_DUNGEON_COUNT);
+    TEST_CHECK_SIZE_EQ(ctx, count, TEST_SCN_TPL_TOPDOWN_COUNT);
 
     ecs_world_cleanup(&world);
 }
@@ -122,7 +122,7 @@ static void test_scene_template_invalid_arguments(TestCaseContext *ctx)
 
 static const TestCaseDesc TEMPLATE_TEST_CASES[] = {
     { TEST_CASE_SCN_TPL_EMPTY, test_scene_template_empty },
-    { TEST_CASE_SCN_TPL_DUNGEON, test_scene_template_2d_dungeon },
+    { TEST_CASE_SCN_TPL_TOPDOWN, test_scene_template_2d_topdown },
     { TEST_CASE_SCN_TPL_PLATFORMER, test_scene_template_2d_platformer },
     { TEST_CASE_SCN_TPL_SANDBOX, test_scene_template_3d_sandbox },
     { TEST_CASE_SCN_TPL_INVALID, test_scene_template_invalid_arguments }

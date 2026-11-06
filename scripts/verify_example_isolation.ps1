@@ -18,6 +18,14 @@ $checks = @(
     @{
         Root = "src"
         Pattern = "dungeon_"
+    },
+    @{
+        Root = "tests"
+        Pattern = "fps_"
+    },
+    @{
+        Root = "tests"
+        Pattern = "dungeon_"
     }
 )
 
@@ -34,7 +42,7 @@ foreach ($check in $checks) {
     foreach ($file in $files) {
         $matches = Select-String -LiteralPath $file.FullName -Pattern $check.Pattern -SimpleMatch
         foreach ($match in $matches) {
-            $relative = $file.FullName.Substring($WorkspaceRoot.Length).TrimStart("\\", "/")
+            $relative = $file.FullName.Substring($WorkspaceRoot.Length).TrimStart([char[]]@('\', '/'))
             $violations += "$relative`:$($match.LineNumber):$($check.Pattern)"
         }
     }

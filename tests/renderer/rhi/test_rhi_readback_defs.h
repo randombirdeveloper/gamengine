@@ -29,8 +29,8 @@
 #define TEST_DECAL_CLIP_U_MAX 0.65625f
 #define TEST_DECAL_POLY_VERTS 4U
 #define TEST_DECAL_CMD_CAP 64U
-#define TEST_DECAL_VERTEX_SHADER "@shaders://spirv/fps_decal.vert.spv"
-#define TEST_DECAL_FRAGMENT_SHADER "@shaders://spirv/fps_decal.frag.spv"
+#define TEST_DECAL_VERTEX_SHADER "@shaders://spirv/decal.vert.spv"
+#define TEST_DECAL_FRAGMENT_SHADER "@shaders://spirv/decal.frag.spv"
 #define TEST_DECAL_ROI_MIN_X 4U
 #define TEST_DECAL_ROI_MAX_X 19U
 #define TEST_DECAL_CLIP_CHECK_MIN_X 23U
@@ -48,8 +48,8 @@
 #define TEST_DECAL_HASH_BASIS 2166136261U
 #define TEST_DECAL_HASH_PRIME 16777619U
 #define TEST_DECAL_NORM_URIS { \
-    "@assets://textures/fps_decal_concrete_norm.tex", \
-    "@assets://textures/fps_decal_metal_norm.tex", \
-    "@assets://textures/fps_decal_wood_norm.tex" \
+    "@assets://textures/decal_concrete_norm.tex", \
+    "@assets://textures/decal_metal_norm.tex", \
+    "@assets://textures/decal_wood_norm.tex" \
 }
 #endif

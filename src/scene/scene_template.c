@@ -20,7 +20,7 @@ static EngineResult spawn_template_item(
     return res;
 }
 
-static EngineResult generate_dungeon(
+static EngineResult generate_topdown(
     EcsWorld *world,
     ComponentTypeId transform_type_id,
     size_t *counter)
@@ -124,8 +124,8 @@ EngineResult scene_template_generate(
     switch (template_type) {
     case SCENE_TEMPLATE_EMPTY:
         break;
-    case SCENE_TEMPLATE_2D_DUNGEON:
-        res = generate_dungeon(world, transform_type_id, &count);
+    case SCENE_TEMPLATE_2D_TOPDOWN:
+        res = generate_topdown(world, transform_type_id, &count);
         break;
     case SCENE_TEMPLATE_2D_PLATFORMER:
         res = generate_platformer(world, transform_type_id, &count);
