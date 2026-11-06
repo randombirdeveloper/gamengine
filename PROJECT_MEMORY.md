@@ -12,11 +12,12 @@
   - Phase E: Combat, AI and Presentation Polish (`docs/plan/05_fps_combat_ai_presentation.md`)
   - Phase F: Performance, Testing and Release (`docs/plan/06_performance_testing_release.md`)
 - Current Verified State:
-  - Project-rooted VFS mounts operational via `engine_app --project <root>`.
+  - Canonical Project Manifest Schema v3 unified across engine C and editor C# with deterministic v1->v2->v3 migration and independent validation.
+  - Project-rooted VFS mounts operational via `engine_app --project <root> [--scene <vfs-uri>]` with read-only `@engine://` mount.
   - Dynamic game module loading decoupled with clean build isolation.
   - Controls fully rebindable with atomic config persistence in `@user://input_bindings.cfg`.
   - HospitalFPS packaging cleanly isolates runtime binaries (engine.dll, example_fps.dll, SDL3.dll) with zero Dungeon leakage.
-  - Active test suite passes 1,185/1,185 tests across 3 runners (688 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
+  - Active test suite passes 1,196/1,196 tests across 3 runners (699 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -131,7 +132,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 104 suites, 1,185 cases across 3 runners (688 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 274 engine suites, 1,196 cases across 3 runners (699 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

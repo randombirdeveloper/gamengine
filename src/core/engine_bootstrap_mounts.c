@@ -59,6 +59,9 @@ EngineResult engine_bootstrap_mount_project(EngineBootstrap *bootstrap, StringVi
     }
     EngineResult status = mount_directory(bootstrap, ENGINE_BOOTSTRAP_SCHEME_PROJECT, project_root, isolate_writes);
     if (status != ENGINE_RESULT_OK) { return status; }
+    status = mount_directory(bootstrap, ENGINE_BOOTSTRAP_SCHEME_ENGINE,
+        string_view_from_cstr(ENGINE_BOOTSTRAP_PATH_ENGINE), true);
+    if (status != ENGINE_RESULT_OK) { return status; }
     static const struct { const char *scheme; const char *relative_path; } mounts[] = {
         {ENGINE_BOOTSTRAP_SCHEME_CONFIG, ENGINE_BOOTSTRAP_PATH_CONFIG},
         {ENGINE_BOOTSTRAP_SCHEME_MANIFESTS, ENGINE_BOOTSTRAP_PATH_MANIFESTS},

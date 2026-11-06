@@ -1,19 +1,20 @@
 {
-  "ProjectName": "AetherGame",
-  "Author": "Developer",
-  "EngineVersion": "2.0.0",
-  "TemplateType": "2D Platformer",
-  "GameModule": "platformer",
+  "SchemaVersion": 3,
+  "ProjectId": "hospital_fps",
+  "ProjectName": "HospitalFPS",
+  "GameVersion": "0.1.0",
+  "RequiredEngineVersion": "0.1.0",
+  "GameModule": "example_fps",
+  "GameModuleAbi": 3,
   "DefaultLocale": "tr-TR",
+  "FallbackLocale": "en-US",
   "TargetFps": 60,
-  "WindowWidth": 1280,
-  "WindowHeight": 720,
-  "StartScene": "@scenes://main.scene",
-  "Is3DMode": false,
-  "AutoSaveEnabled": true,
+  "Window": {
+    "Width": 1280,
+    "Height": 720,
+    "Fullscreen": false
+  },
+  "StartScene": "@scenes://hospital_main.scene",
   "VfsRoot": "data",
-  "LastSavedTimestamp": "2026-11-01 12:32:18",
-  "Scenes": [
-    "@scenes://main.scene"
-  ]
+  "SaveSchemaVersion": 1
 }

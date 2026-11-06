@@ -19,6 +19,7 @@
 #define ENGINE_BOOTSTRAP_SCHEME_USER "user"
 #define ENGINE_BOOTSTRAP_SCHEME_MANIFESTS "manifests"
 #define ENGINE_BOOTSTRAP_SCHEME_PROJECT "project"
+#define ENGINE_BOOTSTRAP_SCHEME_ENGINE "engine"
 
 #define ENGINE_BOOTSTRAP_MOUNT_PRIORITY (0U)
 #define ENGINE_BOOTSTRAP_PATH_CONFIG "data/configs"
@@ -30,6 +31,7 @@
 #define ENGINE_BOOTSTRAP_PATH_PREFABS "data/prefabs"
 #define ENGINE_BOOTSTRAP_PATH_USER "data/user"
 #define ENGINE_BOOTSTRAP_PATH_MANIFESTS "data/manifests"
+#define ENGINE_BOOTSTRAP_PATH_ENGINE "data"
 #define ENGINE_BOOTSTRAP_FILE_ENGINE_CFG "@config://engine.cfg"
 #define ENGINE_BOOTSTRAP_FILE_RENDERER_CFG "@config://renderer.cfg"
 #define ENGINE_BOOTSTRAP_FILE_PHYSICS_CFG "@config://physics.cfg"

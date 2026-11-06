@@ -46,18 +46,14 @@ public static class ProjectService
 
         var manifest = new ProjectManifest
         {
-            ProjectName = projectName,
+            SchemaVersion = 3, ProjectId = projectName.ToLowerInvariant().Replace(' ', '_'), ProjectName = projectName,
+            GameVersion = "0.1.0", RequiredEngineVersion = "0.1.0",
             Author = string.IsNullOrWhiteSpace(author) ? "Studio Developer" : author,
-            EngineVersion = "2.0.0",
-            TemplateType = templateType,
-            GameModule = gameModule,
-            DefaultLocale = defaultLocale,
-            TargetFps = targetFps,
-            WindowWidth = windowWidth,
-            WindowHeight = windowHeight,
-            StartScene = "@scenes://main.scene",
-            Is3DMode = gameModule is "3d" or "fps3d",
-            AutoSaveEnabled = true,
+            TemplateType = templateType, GameModule = gameModule, GameModuleAbi = 3,
+            DefaultLocale = defaultLocale, FallbackLocale = "en-US", TargetFps = targetFps,
+            Window = new ProjectWindowDesc { Width = windowWidth, Height = windowHeight, Fullscreen = false },
+            StartScene = "@scenes://main.scene", VfsRoot = "data", SaveSchemaVersion = 1,
+            Is3DMode = gameModule is "3d" or "fps3d", AutoSaveEnabled = true,
             LastSavedTimestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
             Scenes = ["@scenes://main.scene"]
         };

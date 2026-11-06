@@ -10,7 +10,7 @@
 #define TEST_MGR_NAME "DemoRPG"
 #define TEST_MGR_AUTHOR "DevStudio"
 #define TEST_MGR_ROOT "projects/demo_rpg"
-#define TEST_MGR_BUF_CAP ((size_t)256U)
+#define TEST_MGR_BUF_CAP ((size_t)4096U)
 #define TEST_MGR_ZERO_SZ ((size_t)0U)
 #define TEST_MGR_OOM_COUNT ((uint32_t)1U)
 

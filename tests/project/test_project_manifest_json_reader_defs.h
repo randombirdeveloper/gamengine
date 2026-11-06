@@ -1,0 +1,12 @@
+#ifndef TESTS_PROJECT_TEST_PROJECT_MANIFEST_JSON_READER_DEFS_H
+#define TESTS_PROJECT_TEST_PROJECT_MANIFEST_JSON_READER_DEFS_H
+
+#define TEST_PROJECT_MANIFEST_JSON_READER_SUITE_NAME "project.manifest_json_reader"
+#define TEST_CASE_PROJ_READER_PARSE "project_manifest_json_reader_parse"
+#define TEST_CASE_PROJ_READER_MIGRATE "project_manifest_json_reader_migrate"
+#define TEST_CASE_PROJ_READER_INVALID "project_manifest_json_reader_invalid"
+
+#define TEST_READER_BUF_CAP ((size_t)4096U)
+#define TEST_READER_ZERO_SZ ((size_t)0U)
+
+#endif
