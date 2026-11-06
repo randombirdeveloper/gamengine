@@ -206,3 +206,22 @@ EngineResult platform_window_present_framebuffer(
     }
     return window->vtable.present_framebuffer(window->backend_user_data, window, pixels, width, height);
 }
+
+EngineResult platform_window_set_display_settings(
+    PlatformWindow *window,
+    const PlatformDisplaySettings *settings)
+{
+    if (window == NULL || settings == NULL || settings->width == U32_ZERO || settings->height == U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (window->vtable.set_display_settings != NULL) {
+        return window->vtable.set_display_settings(window->backend_user_data, window, settings);
+    }
+    window->current_width = settings->width;
+    window->current_height = settings->height;
+    window->config.width = settings->width;
+    window->config.height = settings->height;
+    window->config.fullscreen = (settings->mode != PLATFORM_DISPLAY_WINDOWED);
+    window->config.vsync = settings->vsync;
+    return ENGINE_RESULT_OK;
+}

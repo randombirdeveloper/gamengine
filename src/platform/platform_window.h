@@ -24,6 +24,19 @@ typedef struct PlatformWindowConfig {
     bool focusable;
 } PlatformWindowConfig;
 
+typedef enum PlatformDisplayMode {
+    PLATFORM_DISPLAY_WINDOWED,
+    PLATFORM_DISPLAY_BORDERLESS,
+    PLATFORM_DISPLAY_EXCLUSIVE
+} PlatformDisplayMode;
+
+typedef struct PlatformDisplaySettings {
+    uint32_t width;
+    uint32_t height;
+    PlatformDisplayMode mode;
+    bool vsync;
+} PlatformDisplaySettings;
+
 typedef struct PlatformWindow PlatformWindow;
 typedef struct RhiDevice RhiDevice;
 
@@ -77,6 +90,10 @@ typedef struct PlatformBackendVTable {
         uint32_t width,
         uint32_t height);
     EngineResult (*set_relative_mouse)(void *user_data, bool enabled);
+    EngineResult (*set_display_settings)(
+        void *user_data,
+        PlatformWindow *window,
+        const PlatformDisplaySettings *settings);
 } PlatformBackendVTable;
 
 struct PlatformWindow {
@@ -146,5 +163,9 @@ ENGINE_NODISCARD EngineResult platform_window_present_framebuffer(
     const uint32_t *pixels,
     uint32_t width,
     uint32_t height);
+
+ENGINE_NODISCARD EngineResult platform_window_set_display_settings(
+    PlatformWindow *window,
+    const PlatformDisplaySettings *settings);
 
 #endif

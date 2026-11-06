@@ -20,6 +20,8 @@ target_sources(example_fps PRIVATE
     src/game/fps_shot_defs.h
     src/game/fps_shot.h
     src/game/fps_shot.c
+    src/game/fps_shot_apply.h
+    src/game/fps_shot_apply.c
     src/game/fps_weapon_pose.h
     src/game/fps_weapon_pose.c
     src/game/fps_weapon_settings.h

@@ -24,13 +24,18 @@
 #include "game/test_fps_gurney_interaction.h"
 #include "game/test_fps_ui_renderer.h"
 #include "game/test_fps_ui_hud_widgets.h"
+#include "game/test_fps_ui_ink_bounds.h"
 #include "game/test_fps_ui_theme.h"
 #include "game/test_fps_hud_layout.h"
 #include "game/test_fps_minimap.h"
 #include "game/test_fps_ui_minimap.h"
 #include "game/test_fps_ui_loadout.h"
 #include "game/test_fps_ui_menu.h"
+#include "game/test_fps_ui_menu_draw.h"
 #include "game/test_fps_ui_preferences.h"
+#include "game/test_fps_settings.h"
+#include "game/test_fps_settings_store.h"
+#include "game/test_fps_settings_apply.h"
 #include "game/test_fps_interaction_tuning.h"
 #include "game/test_fps_gurney_profile.h"
 #include "game/test_fps_ui_feedback.h"
@@ -65,13 +70,18 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_gurney_interaction_register_suite(runner);
     test_fps_ui_renderer_register_suite(runner);
     test_fps_ui_hud_widgets_register_suite(runner);
+    test_fps_ui_ink_bounds_register_suite(runner);
     test_fps_ui_theme_register_suite(runner);
     test_fps_hud_layout_register_suite(runner);
     test_fps_minimap_register_suite(runner);
     test_fps_ui_minimap_register_suite(runner);
     test_fps_ui_loadout_register_suite(runner);
     test_fps_ui_menu_register_suite(runner);
+    test_fps_ui_menu_draw_register_suite(runner);
     test_fps_ui_preferences_register_suite(runner);
+    test_fps_settings_register_suite(runner);
+    test_fps_settings_store_register_suite(runner);
+    test_fps_settings_apply_register_suite(runner);
     test_fps_interaction_tuning_register_suite(runner);
     test_fps_gurney_profile_register_suite(runner);
     test_fps_ui_feedback_register_suite(runner);

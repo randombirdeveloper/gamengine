@@ -152,6 +152,23 @@ static EngineResult mock_set_relative_mouse(void *user_data, bool enabled)
     return backend != NULL && backend->window_created ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_INVALID_ARGUMENT;
 }
 
+static EngineResult mock_set_display_settings(void *user_data, PlatformWindow *window, const PlatformDisplaySettings *settings)
+{
+    MockPlatformBackend *b = (MockPlatformBackend *)user_data;
+    if (b == NULL || settings == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    b->width = settings->width;
+    b->height = settings->height;
+    if (window != NULL) {
+        window->current_width = settings->width;
+        window->current_height = settings->height;
+        window->config.width = settings->width;
+        window->config.height = settings->height;
+        window->config.fullscreen = (settings->mode != PLATFORM_DISPLAY_WINDOWED);
+        window->config.vsync = settings->vsync;
+    }
+    return ENGINE_RESULT_OK;
+}
+
 PlatformBackendVTable mock_platform_backend_vtable(void)
 {
     PlatformBackendVTable vt = {0};
@@ -170,6 +187,7 @@ PlatformBackendVTable mock_platform_backend_vtable(void)
     vt.get_frequency = mock_get_frequency;
     vt.present_framebuffer = mock_present_framebuffer;
     vt.set_relative_mouse = mock_set_relative_mouse;
+    vt.set_display_settings = mock_set_display_settings;
     return vt;
 }
 

@@ -20,6 +20,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_shot_defs.h
     tests/game/test_fps_shot.h
     tests/game/test_fps_shot.c
+    tests/game/test_fps_shot_apply_defs.h
+    tests/game/test_fps_shot_apply.h
+    tests/game/test_fps_shot_apply.c
     tests/game/test_fps_weapon_pose.h
     tests/game/test_fps_weapon_pose.c
     tests/game/test_fps_weapon_pose_defs.h

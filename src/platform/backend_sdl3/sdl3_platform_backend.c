@@ -182,6 +182,28 @@ static EngineResult sdl3_set_relative_mouse(void *user_data, bool enabled)
     return SDL_SetWindowRelativeMouseMode(backend->sdl_window, enabled) ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE;
 }
 
+static EngineResult sdl3_set_display_settings(void *user_data, PlatformWindow *window, const PlatformDisplaySettings *settings)
+{
+    Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
+    if (b == NULL || settings == NULL || settings->width == U32_ZERO || settings->height == U32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (b->sdl_window != NULL) {
+        SDL_SetWindowSize(b->sdl_window, (int)settings->width, (int)settings->height);
+        bool fullscreen = (settings->mode != PLATFORM_DISPLAY_WINDOWED);
+        SDL_SetWindowFullscreen(b->sdl_window, fullscreen);
+    }
+    if (window != NULL) {
+        window->current_width = settings->width;
+        window->current_height = settings->height;
+        window->config.width = settings->width;
+        window->config.height = settings->height;
+        window->config.fullscreen = (settings->mode != PLATFORM_DISPLAY_WINDOWED);
+        window->config.vsync = settings->vsync;
+    }
+    return ENGINE_RESULT_OK;
+}
+
 PlatformBackendVTable sdl3_platform_backend_vtable(void)
 {
     PlatformBackendVTable vt = {0};
@@ -200,6 +222,7 @@ PlatformBackendVTable sdl3_platform_backend_vtable(void)
     vt.get_frequency = sdl3_vtable_get_frequency;
     vt.present_framebuffer = sdl3_vtable_present_framebuffer;
     vt.set_relative_mouse = sdl3_set_relative_mouse;
+    vt.set_display_settings = sdl3_set_display_settings;
     return vt;
 }
 

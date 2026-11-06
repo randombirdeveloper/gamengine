@@ -168,9 +168,31 @@ static void test_events_scancode_lookup_and_categories(TestCaseContext *ctx)
         platform_scancode_from_name(string_view_empty()) == PLATFORM_SCANCODE_UNKNOWN);
 }
 
+static void test_display_settings(TestCaseContext *ctx)
+{
+    PlatformWindow window = {0};
+    PlatformDisplaySettings settings = {
+        .width = TEST_PLATFORM_CUSTOM_WIDTH,
+        .height = TEST_PLATFORM_CUSTOM_HEIGHT,
+        .mode = PLATFORM_DISPLAY_BORDERLESS,
+        .vsync = true
+    };
+    TEST_CHECK_RESULT(ctx, platform_window_set_display_settings(NULL, &settings), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, platform_window_set_display_settings(&window, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    PlatformDisplaySettings zero_settings = {0};
+    TEST_CHECK_RESULT(ctx, platform_window_set_display_settings(&window, &zero_settings), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    TEST_CHECK_OK(ctx, platform_window_set_display_settings(&window, &settings));
+    TEST_CHECK_U32_EQ(ctx, window.current_width, TEST_PLATFORM_CUSTOM_WIDTH);
+    TEST_CHECK_U32_EQ(ctx, window.current_height, TEST_PLATFORM_CUSTOM_HEIGHT);
+    TEST_CHECK_TRUE(ctx, window.config.fullscreen);
+    TEST_CHECK_TRUE(ctx, window.config.vsync);
+}
+
 static const TestCaseDesc k_platform_window_cases[] = {
     {TEST_CASE_PLATFORM_WINDOW_LIFECYCLE, test_window_create_events_and_destroy},
-    {TEST_CASE_PLATFORM_WINDOW_EVENTS, test_events_scancode_lookup_and_categories}};
+    {TEST_CASE_PLATFORM_WINDOW_EVENTS, test_events_scancode_lookup_and_categories},
+    {TEST_CASE_PLATFORM_WINDOW_DISPLAY, test_display_settings}};
 
 void test_platform_window_register_suite(TestRunner *runner)
 {

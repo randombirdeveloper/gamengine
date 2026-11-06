@@ -6,6 +6,7 @@
 #define TEST_PLATFORM_WINDOW_SUITE_NAME "platform.platform_window"
 #define TEST_CASE_PLATFORM_WINDOW_LIFECYCLE "platform_window_create_events_and_destroy"
 #define TEST_CASE_PLATFORM_WINDOW_EVENTS "platform_events_scancode_lookup_and_categories"
+#define TEST_CASE_PLATFORM_WINDOW_DISPLAY "platform_window_display_settings"
 
 #define TEST_PLATFORM_CUSTOM_WIDTH ((uint32_t)800U)
 #define TEST_PLATFORM_CUSTOM_HEIGHT ((uint32_t)600U)

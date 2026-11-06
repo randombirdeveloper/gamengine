@@ -3,6 +3,38 @@
 #include "core/core_defs.h"
 #include "game/fps_audio_defs.h"
 
+typedef struct FpsAudioEventDesc {
+    const char *path;
+    float volume;
+    bool is_spatial;
+} FpsAudioEventDesc;
+
+static const FpsAudioEventDesc k_audio_events[FPS_AUDIO_EVENT_COUNT] = {
+    [FPS_AUDIO_EVENT_NONE] = { NULL, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_RIFLE_SHOT] = { FPS_WAV_RIFLE, FPS_VOL_LOUD, false },
+    [FPS_AUDIO_EVENT_PISTOL_SHOT] = { FPS_WAV_PISTOL, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_SMG_SHOT] = { FPS_WAV_SMG, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_KNIFE_SLASH] = { FPS_WAV_SLASH, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_KNIFE_HIT] = { FPS_WAV_KNIFE_HIT, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_STEP_WALK] = { FPS_WAV_STEP_WALK, FPS_VOL_QUIET, false },
+    [FPS_AUDIO_EVENT_STEP_SNEAK] = { FPS_WAV_STEP_SNEAK, FPS_VOL_SUBTLE, false },
+    [FPS_AUDIO_EVENT_CROUCH] = { FPS_WAV_CROUCH, FPS_VOL_QUIET, false },
+    [FPS_AUDIO_EVENT_PRONE] = { FPS_WAV_PRONE, FPS_VOL_SUBTLE, false },
+    [FPS_AUDIO_EVENT_MONSTER_GROWL] = { FPS_WAV_GROWL, FPS_VOL_NORMAL, true },
+    [FPS_AUDIO_EVENT_MONSTER_ATTACK] = { FPS_WAV_ATTACK, FPS_VOL_LOUD, true },
+    [FPS_AUDIO_EVENT_MONSTER_HIT] = { FPS_WAV_HURT, FPS_VOL_NORMAL, true },
+    [FPS_AUDIO_EVENT_RELOAD] = { FPS_WAV_RELOAD, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_EQUIP] = { FPS_WAV_EQUIP, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_EXPLOSION] = { FPS_WAV_EXPLOSION, FPS_VOL_LOUD, false },
+    [FPS_AUDIO_EVENT_FLASHBANG] = { FPS_WAV_FLASHBANG, FPS_VOL_LOUD, false },
+    [FPS_AUDIO_EVENT_SNIPER_SHOT] = { FPS_WAV_SNIPER_SHOT, FPS_VOL_LOUD, false },
+    [FPS_AUDIO_EVENT_BOLT] = { FPS_WAV_SNIPER_BOLT, FPS_VOL_NORMAL, false },
+    [FPS_AUDIO_EVENT_SCOPE_IN] = { FPS_WAV_SCOPE_IN, FPS_VOL_QUIET, false },
+    [FPS_AUDIO_EVENT_SCOPE_OUT] = { FPS_WAV_SCOPE_OUT, FPS_VOL_QUIET, false },
+    [FPS_AUDIO_EVENT_BREATH_IN] = { FPS_WAV_BREATH_IN, FPS_VOL_QUIET, false },
+    [FPS_AUDIO_EVENT_BREATH_OUT] = { FPS_WAV_BREATH_OUT, FPS_VOL_QUIET, false }
+};
+
 EngineResult fps_audio_get_event_asset_path(
     uint32_t audio_event,
     const char **out_path)
@@ -10,53 +42,11 @@ EngineResult fps_audio_get_event_asset_path(
     if (out_path == NULL || audio_event == FPS_AUDIO_EVENT_NONE || audio_event >= FPS_AUDIO_EVENT_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (audio_event == FPS_AUDIO_EVENT_RIFLE_SHOT) {
-        *out_path = FPS_WAV_RIFLE;
-    } else if (audio_event == FPS_AUDIO_EVENT_PISTOL_SHOT) {
-        *out_path = FPS_WAV_PISTOL;
-    } else if (audio_event == FPS_AUDIO_EVENT_SMG_SHOT) {
-        *out_path = FPS_WAV_SMG;
-    } else if (audio_event == FPS_AUDIO_EVENT_KNIFE_SLASH) {
-        *out_path = FPS_WAV_SLASH;
-    } else if (audio_event == FPS_AUDIO_EVENT_KNIFE_HIT) {
-        *out_path = FPS_WAV_KNIFE_HIT;
-    } else if (audio_event == FPS_AUDIO_EVENT_STEP_WALK) {
-        *out_path = FPS_WAV_STEP_WALK;
-    } else if (audio_event == FPS_AUDIO_EVENT_STEP_SNEAK) {
-        *out_path = FPS_WAV_STEP_SNEAK;
-    } else if (audio_event == FPS_AUDIO_EVENT_CROUCH) {
-        *out_path = FPS_WAV_CROUCH;
-    } else if (audio_event == FPS_AUDIO_EVENT_PRONE) {
-        *out_path = FPS_WAV_PRONE;
-    } else if (audio_event == FPS_AUDIO_EVENT_MONSTER_GROWL) {
-        *out_path = FPS_WAV_GROWL;
-    } else if (audio_event == FPS_AUDIO_EVENT_MONSTER_ATTACK) {
-        *out_path = FPS_WAV_ATTACK;
-    } else if (audio_event == FPS_AUDIO_EVENT_MONSTER_HIT) {
-        *out_path = FPS_WAV_HURT;
-    } else if (audio_event == FPS_AUDIO_EVENT_RELOAD) {
-        *out_path = FPS_WAV_RELOAD;
-    } else if (audio_event == FPS_AUDIO_EVENT_EQUIP) {
-        *out_path = FPS_WAV_EQUIP;
-    } else if (audio_event == FPS_AUDIO_EVENT_EXPLOSION) {
-        *out_path = FPS_WAV_EXPLOSION;
-    } else if (audio_event == FPS_AUDIO_EVENT_FLASHBANG) {
-        *out_path = FPS_WAV_FLASHBANG;
-    } else if (audio_event == FPS_AUDIO_EVENT_SNIPER_SHOT) {
-        *out_path = FPS_WAV_SNIPER_SHOT;
-    } else if (audio_event == FPS_AUDIO_EVENT_BOLT) {
-        *out_path = FPS_WAV_SNIPER_BOLT;
-    } else if (audio_event == FPS_AUDIO_EVENT_SCOPE_IN) {
-        *out_path = FPS_WAV_SCOPE_IN;
-    } else if (audio_event == FPS_AUDIO_EVENT_SCOPE_OUT) {
-        *out_path = FPS_WAV_SCOPE_OUT;
-    } else if (audio_event == FPS_AUDIO_EVENT_BREATH_IN) {
-        *out_path = FPS_WAV_BREATH_IN;
-    } else if (audio_event == FPS_AUDIO_EVENT_BREATH_OUT) {
-        *out_path = FPS_WAV_BREATH_OUT;
-    } else {
+    const char *p = k_audio_events[audio_event].path;
+    if (p == NULL) {
         return ENGINE_RESULT_ERR_NOT_FOUND;
     }
+    *out_path = p;
     return ENGINE_RESULT_OK;
 }
 
@@ -67,19 +57,7 @@ EngineResult fps_audio_get_event_volume(
     if (out_volume == NULL || audio_event == FPS_AUDIO_EVENT_NONE || audio_event >= FPS_AUDIO_EVENT_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (audio_event == FPS_AUDIO_EVENT_RIFLE_SHOT || audio_event == FPS_AUDIO_EVENT_MONSTER_ATTACK ||
-        audio_event == FPS_AUDIO_EVENT_EXPLOSION || audio_event == FPS_AUDIO_EVENT_FLASHBANG ||
-        audio_event == FPS_AUDIO_EVENT_SNIPER_SHOT) {
-        *out_volume = FPS_VOL_LOUD;
-    } else if (audio_event == FPS_AUDIO_EVENT_STEP_SNEAK || audio_event == FPS_AUDIO_EVENT_PRONE) {
-        *out_volume = FPS_VOL_SUBTLE;
-    } else if (audio_event == FPS_AUDIO_EVENT_CROUCH || audio_event == FPS_AUDIO_EVENT_STEP_WALK ||
-               audio_event == FPS_AUDIO_EVENT_SCOPE_IN || audio_event == FPS_AUDIO_EVENT_SCOPE_OUT ||
-               audio_event == FPS_AUDIO_EVENT_BREATH_IN || audio_event == FPS_AUDIO_EVENT_BREATH_OUT) {
-        *out_volume = FPS_VOL_QUIET;
-    } else {
-        *out_volume = FPS_VOL_NORMAL;
-    }
+    *out_volume = k_audio_events[audio_event].volume;
     return ENGINE_RESULT_OK;
 }
 
@@ -90,8 +68,6 @@ EngineResult fps_audio_is_spatial_event(
     if (out_is_spatial == NULL || audio_event == FPS_AUDIO_EVENT_NONE || audio_event >= FPS_AUDIO_EVENT_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    *out_is_spatial = (audio_event == FPS_AUDIO_EVENT_MONSTER_GROWL ||
-                       audio_event == FPS_AUDIO_EVENT_MONSTER_ATTACK ||
-                       audio_event == FPS_AUDIO_EVENT_MONSTER_HIT);
+    *out_is_spatial = k_audio_events[audio_event].is_spatial;
     return ENGINE_RESULT_OK;
 }

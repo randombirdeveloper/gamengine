@@ -1,0 +1,11 @@
+#ifndef TESTS_GAME_TEST_FPS_UI_MENU_DRAW_DEFS_H
+#define TESTS_GAME_TEST_FPS_UI_MENU_DRAW_DEFS_H
+
+#define TEST_FPS_UI_MENU_DRAW_SUITE "game.fps_ui_menu_draw"
+#define TEST_FPS_UI_MENU_DRAW_CASE_INVALID "invalid_args"
+#define TEST_FPS_UI_MENU_DRAW_CASE_SCREENS "draw_screens"
+
+#define TEST_FPS_UI_MENU_DRAW_CANVAS_W 800.0f
+#define TEST_FPS_UI_MENU_DRAW_CANVAS_H 600.0f
+
+#endif

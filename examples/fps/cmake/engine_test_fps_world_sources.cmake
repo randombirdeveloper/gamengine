@@ -75,6 +75,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_ui_hud_widgets_defs.h
     tests/game/test_fps_ui_hud_widgets.h
     tests/game/test_fps_ui_hud_widgets.c
+    tests/game/test_fps_ui_ink_bounds_defs.h
+    tests/game/test_fps_ui_ink_bounds.h
+    tests/game/test_fps_ui_ink_bounds.c
     tests/game/test_fps_ui_theme_defs.h
     tests/game/test_fps_ui_theme.h
     tests/game/test_fps_ui_theme.c
@@ -93,7 +96,19 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_ui_menu_defs.h
     tests/game/test_fps_ui_menu.h
     tests/game/test_fps_ui_menu.c
+    tests/game/test_fps_ui_menu_draw_defs.h
+    tests/game/test_fps_ui_menu_draw.h
+    tests/game/test_fps_ui_menu_draw.c
     tests/game/test_fps_ui_preferences.c
+    tests/game/test_fps_settings_defs.h
+    tests/game/test_fps_settings.h
+    tests/game/test_fps_settings.c
+    tests/game/test_fps_settings_store_defs.h
+    tests/game/test_fps_settings_store.h
+    tests/game/test_fps_settings_store.c
+    tests/game/test_fps_settings_apply_defs.h
+    tests/game/test_fps_settings_apply.h
+    tests/game/test_fps_settings_apply.c
     tests/game/test_fps_interaction_tuning.c
     tests/game/test_fps_gurney_profile.c
     tests/game/test_fps_ui_feedback_defs.h

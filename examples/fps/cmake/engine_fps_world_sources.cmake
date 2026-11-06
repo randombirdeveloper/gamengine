@@ -71,6 +71,8 @@ target_sources(example_fps PRIVATE
     src/game/fps_ui_hud_widgets_defs.h
     src/game/fps_ui_hud_widgets.h
     src/game/fps_ui_hud_widgets.c
+    src/game/fps_ui_ink_bounds.h
+    src/game/fps_ui_ink_bounds.c
     src/game/fps_ui_theme_defs.h
     src/game/fps_ui_theme.h
     src/game/fps_ui_theme.c
@@ -89,7 +91,16 @@ target_sources(example_fps PRIVATE
     src/game/fps_ui_menu_defs.h
     src/game/fps_ui_menu.h
     src/game/fps_ui_menu.c
+    src/game/fps_ui_menu_draw.h
+    src/game/fps_ui_menu_draw.c
     src/game/fps_ui_preferences.c
+    src/game/fps_settings_defs.h
+    src/game/fps_settings.h
+    src/game/fps_settings.c
+    src/game/fps_settings_store.h
+    src/game/fps_settings_store.c
+    src/game/fps_settings_apply.h
+    src/game/fps_settings_apply.c
     src/game/fps_interaction_tuning.c
     src/game/fps_gurney_profile.c
     src/game/fps_ui_feedback_defs.h

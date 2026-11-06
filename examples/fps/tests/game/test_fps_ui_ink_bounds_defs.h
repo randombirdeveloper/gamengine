@@ -1,0 +1,8 @@
+#ifndef TESTS_GAME_TEST_FPS_UI_INK_BOUNDS_DEFS_H
+#define TESTS_GAME_TEST_FPS_UI_INK_BOUNDS_DEFS_H
+
+#define TEST_FPS_UI_INK_BOUNDS_SUITE "game.fps_ui_ink_bounds"
+#define TEST_FPS_UI_INK_BOUNDS_CASE_INVALID "invalid_args"
+#define TEST_FPS_UI_INK_BOUNDS_CASE_UNINIT "uninitialized"
+
+#endif
