@@ -1,5 +1,4 @@
 #include "core/engine_app.h"
-#include <stdio.h>
 #include "core/engine_app_state_types.h"
 #include "core/engine_app_scene.h"
 #include "core/engine_run_options_defs.h"
@@ -270,7 +269,6 @@ int engine_app_main(int argc, char **argv)
     EngineApp *app = NULL;
     if (os_memory_backend_init(&os_mem, &allocator) != ENGINE_RESULT_OK || engine_app_create(allocator, argc, argv, &app) != ENGINE_RESULT_OK) { return EXIT_CODE_FAILURE; }
     EngineResult status = engine_app_run(app);
-    fprintf(stderr, ENGINE_APP_DIAG_STATUS_FMT, (int)status);
     engine_result_ignore(engine_app_destroy(app));
     return (status == ENGINE_RESULT_OK) ? EXIT_CODE_SUCCESS : EXIT_CODE_FAILURE;
 }

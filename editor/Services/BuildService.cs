@@ -125,9 +125,20 @@ public sealed class BuildService
         File.Copy(srcExe, destExe, true);
         LogReceived?.Invoke($"[COPIED] {destExe}");
 
-        foreach (var dllPath in Directory.GetFiles(buildDir, "*.dll"))
+        foreach (string staleModule in Directory.GetFiles(outputDir, "example_*.dll"))
+            File.Delete(staleModule);
+
+        string gameModule = gameName.Contains("Dungeon", StringComparison.OrdinalIgnoreCase)
+            ? "example_dungeon.dll" : "example_fps.dll";
+        foreach (string dllName in new[] { "engine.dll", gameModule, "SDL3.dll" })
         {
-            string destDll = Path.Combine(outputDir, Path.GetFileName(dllPath));
+            string dllPath = Path.Combine(buildDir, dllName);
+            if (!File.Exists(dllPath))
+            {
+                LogReceived?.Invoke($"[ERROR] Runtime dependency not found at {dllPath}");
+                return false;
+            }
+            string destDll = Path.Combine(outputDir, dllName);
             File.Copy(dllPath, destDll, true);
             LogReceived?.Invoke($"[COPIED] {destDll}");
         }

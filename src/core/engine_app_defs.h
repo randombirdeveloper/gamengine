@@ -15,7 +15,6 @@
 
 #define ENGINE_APP_TITLE_DEFAULT "Game Engine Runtime (C17 / SDL3)"
 #define ENGINE_APP_CONFIG_URI_INPUT "@config://input_bindings.cfg"
-#define ENGINE_APP_DIAG_STATUS_FMT "engine_status=%d\n"
 #define ENGINE_APP_CFG_KEY_CLAMP "engine.loop.max_frame_delta_clamp_seconds"
 #define ENGINE_APP_CFG_KEY_SUBSTEPS "engine.loop.max_fixed_substeps_per_frame"
 #define ENGINE_APP_CFG_KEY_HZ "engine.loop.fixed_simulation_hz"

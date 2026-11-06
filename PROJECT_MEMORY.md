@@ -1,4 +1,10 @@
 # Game Engine Project Memory Bank
+## FPS Crash, Rebindable Controls and Standalone Isolation - 2026-11-06
+- Root cause of the deterministic weapon-switch shutdown was an invalid switch into locked slots; unlocked-slot validation and benchmark slot-state clearing now prevent the fatal update path.
+- All 33 FPS actions are rebindable from the Controls screen with keyboard/mouse capture, paged navigation, default reset and atomic persistence in `@user://input_bindings.cfg`.
+- Cube interaction is pickup-gated and uses the offhand throwable flow: E picks up the focused floor cube and the configured cube action throws it back into the physics world.
+- HospitalFPS packaging now copies only `engine.dll`, `example_fps.dll` and `SDL3.dll`; stale `example_*.dll` files are removed so Dungeon cannot leak into the FPS package.
+- Debug and ASan/UBSan: 3/3 CTest runners pass; Release benchmark routes `heavy_combat`, `full_interactions` and `full_level` pass 1200 frames; standalone package snapshot and 1200-frame combat pass.
 ## FPS Top Loadout Strip & Minimap HUD Implementation (L02, M00-M01) - 2026-11-06
 - Implemented top HUD loadout strip (`fps_ui_loadout`, `fps_ui_loadout_defs`): renders slots 1 and 2 cards with active highlight border, digital key badges, and weapon silhouette vector thumbnails (AK47, P90, Glock, Shotgun, Sniper) or empty dash placeholder.
 - Implemented dimension-agnostic 2D HUD minimap (`fps_minimap`, `fps_ui_minimap`): projects rooms, doors, player orientation heading arrow, monster positions, and ground weapon pickups within radar range.

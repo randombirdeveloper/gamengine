@@ -19,6 +19,8 @@ public static class EditorPackagingTests
                 "data/configs/fps_renderer.cfg", "data/manifests/fps_assets.manifest", "data/assets/models/hospital_gurney.obj",
                 "data/assets/models/fps_arms_ak47.obj", "data/assets/models/fps_p90.obj", "data/shaders/spirv/fps_mesh.vert.spv" })
                 if (!File.Exists(Path.Combine(destination, file))) throw new FileNotFoundException("Packaged asset is missing.", file);
+            if (File.Exists(Path.Combine(destination, "example_dungeon.dll")))
+                throw new InvalidOperationException("HospitalFPS package contains the dungeon game module.");
             if (!Directory.Exists(Path.Combine(destination, "data", "user"))) throw new InvalidOperationException("Writable user directory is missing.");
             if (Directory.EnumerateFileSystemEntries(Path.Combine(destination, "data", "user")).Any())
                 throw new InvalidOperationException("Package contains development user data.");
