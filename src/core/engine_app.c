@@ -86,7 +86,9 @@ EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, Engi
     app->allocator = allocator;
     app->is_headless = engine_bootstrap_check_arg_flag(argc, argv, ENGINE_APP_FLAG_HEADLESS);
     status = engine_run_options_parse(argc, argv, &app->run_options);
-    if (status == ENGINE_RESULT_OK) { status = engine_bootstrap_init(&app->bootstrap, allocator, app->is_headless); }
+    if (status == ENGINE_RESULT_OK) {
+        status = engine_bootstrap_init_project(&app->bootstrap, allocator, app->is_headless, app->run_options.project_root);
+    }
     if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, allocator); }
     if (status == ENGINE_RESULT_OK) { status = engine_game_runtime_create(allocator, &app->game_runtime); }
     if (status == ENGINE_RESULT_OK) { status = engine_app_load_startup_scene(app, argc, argv); }

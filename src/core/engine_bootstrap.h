@@ -28,6 +28,12 @@ ENGINE_NODISCARD EngineResult engine_bootstrap_init(
     Allocator *allocator,
     bool is_headless);
 
+ENGINE_NODISCARD EngineResult engine_bootstrap_init_project(
+    EngineBootstrap *boot,
+    Allocator *allocator,
+    bool is_headless,
+    StringView project_root);
+
 EngineResult engine_bootstrap_cleanup(
     EngineBootstrap *boot);
 

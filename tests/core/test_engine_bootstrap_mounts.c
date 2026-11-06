@@ -25,9 +25,24 @@ static void test_isolated_writes(TestCaseContext *context)
     TEST_CHECK_OK(context, engine_bootstrap_cleanup(&bootstrap));
 }
 
+static void test_project_root(TestCaseContext *context)
+{
+    EngineBootstrap bootstrap = {0};
+    TEST_CHECK_RESULT(context, engine_bootstrap_mount_project(NULL, string_view_from_cstr(TEST_BOOTSTRAP_PROJECT_ROOT), true), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_OK(context, engine_bootstrap_init_project(&bootstrap, context->allocator, true,
+        string_view_from_cstr(TEST_BOOTSTRAP_PROJECT_ROOT)));
+    VfsEntryStat result = {0};
+    TEST_CHECK_OK(context, vfs_context_stat(&bootstrap.vfs, string_view_from_cstr(TEST_BOOTSTRAP_PROJECT_URI), &result));
+    TEST_CHECK_TRUE(context, result.exists);
+    TEST_CHECK_OK(context, engine_bootstrap_cleanup(&bootstrap));
+}
+
 void test_engine_bootstrap_mounts_register_suite(TestRunner *runner)
 {
-    static const TestCaseDesc cases[] = {{TEST_BOOTSTRAP_MOUNTS_CASE, test_isolated_writes}};
+    static const TestCaseDesc cases[] = {
+        {TEST_BOOTSTRAP_MOUNTS_CASE, test_isolated_writes},
+        {TEST_BOOTSTRAP_PROJECT_CASE, test_project_root}
+    };
     TestSuiteDesc suite = {TEST_BOOTSTRAP_MOUNTS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

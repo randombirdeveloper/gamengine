@@ -14,6 +14,15 @@ ENGINE_NODISCARD EngineResult engine_bootstrap_init(
     Allocator *allocator,
     bool is_headless)
 {
+    return engine_bootstrap_init_project(boot, allocator, is_headless, string_view_empty());
+}
+
+EngineResult engine_bootstrap_init_project(
+    EngineBootstrap *boot,
+    Allocator *allocator,
+    bool is_headless,
+    StringView project_root)
+{
     if (boot == NULL || allocator == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
@@ -27,7 +36,9 @@ ENGINE_NODISCARD EngineResult engine_bootstrap_init(
     }
     boot->has_vfs = true;
 
-    res = engine_bootstrap_mount_defaults(boot, is_headless);
+    res = string_view_is_empty(project_root)
+        ? engine_bootstrap_mount_defaults(boot, is_headless)
+        : engine_bootstrap_mount_project(boot, project_root, is_headless);
     if (res != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_bootstrap_cleanup(boot));
         return res;

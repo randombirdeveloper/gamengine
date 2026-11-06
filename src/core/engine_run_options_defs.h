@@ -11,6 +11,7 @@
 #define ENGINE_RUN_FLAG_VARIANT "--variant"
 #define ENGINE_RUN_FLAG_LOCALE "--locale"
 #define ENGINE_RUN_FLAG_ROUTE "--route"
+#define ENGINE_RUN_FLAG_PROJECT "--project"
 #define ENGINE_RUN_ROUTE_FULL_LEVEL "full_level"
 #define ENGINE_RUN_ROUTE_HEAVY_COMBAT "heavy_combat"
 #define ENGINE_RUN_ROUTE_FULL_INTERACTIONS "full_interactions"

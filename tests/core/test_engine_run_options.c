@@ -45,6 +45,9 @@ static void test_snapshots(TestCaseContext *context)
     TEST_CHECK_TRUE(context, string_view_equals(options.route_name, string_view_from_cstr(TEST_RUN_OPTIONS_ROUTE_FULL_LEVEL)));
     char *bad_route_args[] = {TEST_RUN_OPTIONS_PROGRAM, ENGINE_RUN_FLAG_ROUTE, TEST_RUN_OPTIONS_ROUTE_INVALID};
     TEST_CHECK_RESULT(context, engine_run_options_parse(TEST_RUN_OPTIONS_ROUTE_ARGC, bad_route_args, &options), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    char *project_args[] = {TEST_RUN_OPTIONS_PROGRAM, ENGINE_RUN_FLAG_PROJECT, TEST_RUN_OPTIONS_PROJECT_ROOT};
+    TEST_CHECK_OK(context, engine_run_options_parse(TEST_RUN_OPTIONS_PROJECT_ARGC, project_args, &options));
+    TEST_CHECK_TRUE(context, string_view_equals(options.project_root, string_view_from_cstr(TEST_RUN_OPTIONS_PROJECT_ROOT)));
 }
 
 void test_engine_run_options_register_suite(TestRunner *runner)

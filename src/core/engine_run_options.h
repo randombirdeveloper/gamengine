@@ -15,6 +15,7 @@ typedef struct EngineRunOptions {
     uint32_t snapshot_variant;
     StringView locale_tag;
     StringView route_name;
+    StringView project_root;
     bool benchmark;
 } EngineRunOptions;
 

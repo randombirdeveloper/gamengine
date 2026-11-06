@@ -24,4 +24,6 @@
 #define TEST_RUN_OPTIONS_ROUTE_FULL_LEVEL "full_level"
 #define TEST_RUN_OPTIONS_ROUTE_INVALID "invalid_route"
 #define TEST_RUN_OPTIONS_ROUTE_ARGC 3
+#define TEST_RUN_OPTIONS_PROJECT_ROOT "C:/games/hospital"
+#define TEST_RUN_OPTIONS_PROJECT_ARGC 3
 #endif

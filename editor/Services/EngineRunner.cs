@@ -31,17 +31,21 @@ public sealed class EngineRunner
             }
         }
 
-        string args = string.IsNullOrEmpty(scenePath) ? "" : $"--scene \"{scenePath}\"";
-
         var startInfo = new ProcessStartInfo
         {
             FileName = exePath,
-            Arguments = args,
             WorkingDirectory = workspaceRoot,
             UseShellExecute = false,
             CreateNoWindow = false,
             WindowStyle = ProcessWindowStyle.Normal
         };
+        startInfo.ArgumentList.Add("--project");
+        startInfo.ArgumentList.Add(workspaceRoot);
+        if (!string.IsNullOrEmpty(scenePath))
+        {
+            startInfo.ArgumentList.Add("--scene");
+            startInfo.ArgumentList.Add(scenePath);
+        }
 
         try
         {

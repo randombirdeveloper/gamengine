@@ -63,7 +63,8 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
         bool snapshot = strcmp(argument, ENGINE_RUN_FLAG_SNAPSHOT) == I32_ZERO;
         bool locale = strcmp(argument, ENGINE_RUN_FLAG_LOCALE) == I32_ZERO;
         bool route = strcmp(argument, ENGINE_RUN_FLAG_ROUTE) == I32_ZERO;
-        if (numeric == NULL && !telemetry && !snapshot && !locale && !route) {
+        bool project = strcmp(argument, ENGINE_RUN_FLAG_PROJECT) == I32_ZERO;
+        if (numeric == NULL && !telemetry && !snapshot && !locale && !route && !project) {
             continue;
         }
         argument_index += ENGINE_RUN_ARGUMENT_STEP;
@@ -83,6 +84,12 @@ EngineResult engine_run_options_parse(int argc, char **argv, EngineRunOptions *o
                 return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
             }
             options.route_name = string_view_from_cstr(argv[argument_index]);
+        } else if (project) {
+            StringView root = string_view_from_cstr(argv[argument_index]);
+            if (string_view_is_empty(root)) {
+                return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+            }
+            options.project_root = root;
         } else {
             StringView uri = string_view_from_cstr(argv[argument_index]);
             VfsParsedUri path = {0};

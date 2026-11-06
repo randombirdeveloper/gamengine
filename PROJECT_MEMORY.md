@@ -1,4 +1,8 @@
 # Game Engine Project Memory Bank
+## Project-Rooted Runtime Foundation - 2026-11-06
+- `engine_app --project <root>` now roots project VFS mounts under the selected workspace data tree while preserving the legacy default bootstrap for existing tests and tools.
+- WPF `EngineRunner` launches standalone play with the same workspace root through argument-safe `ProcessStartInfo.ArgumentList` entries.
+- Phase 9 task `P9-T16a` is complete; legacy duplicate scene and dead IPC cleanup remains explicitly tracked as `P9-T16b`.
 ## FPS Crash, Rebindable Controls and Standalone Isolation - 2026-11-06
 - Root cause of the deterministic weapon-switch shutdown was an invalid switch into locked slots; unlocked-slot validation and benchmark slot-state clearing now prevent the fatal update path.
 - All 33 FPS actions are rebindable from the Controls screen with keyboard/mouse capture, paged navigation, default reset and atomic persistence in `@user://input_bindings.cfg`.

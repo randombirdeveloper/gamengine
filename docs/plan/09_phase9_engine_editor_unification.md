@@ -190,9 +190,11 @@ flowchart TD
 ## Track E: One Pipeline (Owner: `ROLE-TOOLS`)
 
 - [ ] **`P9-T16` Project-rooted VFS and standalone launch**
+  - [x] **`P9-T16a` Rooted runtime launch**: `engine_app --project <root> [--scene <uri>]` re-roots project VFS mounts; `EngineRunner` always passes the selected workspace root; CLI and mount regression tests cover the contract.
+  - [ ] **`P9-T16b` Legacy cleanup**: duplicate scene copies, `NativeViewportService` and dead named-pipe code are removed after their remaining callers are migrated.
   - **Deliverables**: `engine_app --project <root> [--scene <uri>]` re-roots `@scenes`, `@assets`, `@config`, `@user` mounts at the project folder. `EngineRunner` uses it. Duplicate scene copies removed from `data/scenes/`. `NativeViewportService` and the dead named-pipe code are deleted.
-  - **Dependencies**: `P9-T05`.
-  - **Mandatory Tests**: `tests/core/test_engine_app_project_mount.c` (MockVFS).
+  - **Dependencies**: `P9-T16a`: none. `P9-T16b`: `P9-T05`.
+  - **Mandatory Tests**: CLI parsing in `test_engine_run_options`; rooted disk plus headless overlay behavior in `test_engine_bootstrap_mounts`.
 
 - [ ] **`P9-T17` Build and export reuse the same runtime**
   - **Deliverables**: `BuildService` packages `engine_app.exe`, `engine.dll`, `SDL3.dll`, the project game module, and a cooked `.pak` from the same scene files the editor edits. No separate scene synchronisation step (`main.scene` and `editor_autosave.scene` copies disappear).
