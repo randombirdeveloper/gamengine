@@ -39,6 +39,9 @@ static void test_fps_game_loop_case(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_game_restart(game));
     TEST_CHECK_U32_EQ(ctx, game->weapons.slots[FPS_WEAPON_AK47].current_mag, FPS_AK47_MAG_CAP);
     TEST_CHECK_FALSE(ctx, game->is_paused);
+    game->weapons.slots[FPS_WEAPON_P90].is_unlocked = false;
+    TEST_CHECK_OK(ctx, fps_game_update(game, &(FpsGameInput){.switch_slot = FPS_WEAPON_P90}, 0.016f, NULL));
+    TEST_CHECK_U32_EQ(ctx, game->weapons.active_slot, FPS_WEAPON_AK47);
 
     TEST_CHECK_OK(ctx, fps_game_destroy(game));
 }

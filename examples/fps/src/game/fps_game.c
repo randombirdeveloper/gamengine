@@ -204,9 +204,13 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
     bool hand_busy = (game->interaction.active_hand_action == FPS_HAND_ACTION_INTERACT ||
         game->interaction.is_lying_on_gurney || input->throw_grenade || input->throw_flash || input->weapon_trick || trick_playing);
     step_aim_and_sway(game, input, delta_time, hand_busy, feedback);
-    if (!hand_busy && input->switch_slot < FPS_WEAPON_COUNT && input->switch_slot != game->weapons.active_slot) {
-        status = fps_weapon_switch_slot(&game->weapons, input->switch_slot, &event);
-        if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
+    if (!hand_busy && input->switch_slot < FPS_WEAPON_COUNT &&
+        input->switch_slot != game->weapons.active_slot &&
+        game->weapons.slots[input->switch_slot].is_unlocked) {
+        EngineResult sw_status = fps_weapon_switch_slot(&game->weapons, input->switch_slot, &event);
+        if (sw_status == ENGINE_RESULT_OK) {
+            status = fps_feedback_emit_audio(feedback, event, game->player.position);
+        }
     }
     if (status == ENGINE_RESULT_OK && !hand_busy && input->reload &&
         fps_action_arbiter_can_start(&game->interaction, &game->weapons, FPS_HAND_ACTION_RELOAD)) {

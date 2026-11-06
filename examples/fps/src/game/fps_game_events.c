@@ -78,7 +78,7 @@ void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
         mod->pending_input.change_stance = true;
         mod->pending_input.stance = mod->game->player.stance == requested ? FPS_STANCE_STAND : requested;
     }
-    if (scancode >= PLATFORM_SCANCODE_1 && scancode <= PLATFORM_SCANCODE_5) {
+    if (scancode >= PLATFORM_SCANCODE_1 && scancode <= PLATFORM_SCANCODE_6) {
         mod->pending_input.switch_slot = scancode - PLATFORM_SCANCODE_1;
     }
     if (scancode == PLATFORM_SCANCODE_E) { mod->pending_input.interact = true; }

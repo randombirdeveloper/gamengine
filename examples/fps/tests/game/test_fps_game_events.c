@@ -22,6 +22,14 @@ static void test_events(TestCaseContext *context)
     fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_3);
     TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
     TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_GLOCK);
+    game->weapons.slots[FPS_WEAPON_SNIPER].is_unlocked = false;
+    fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_6);
+    TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_GLOCK);
+    game->weapons.slots[FPS_WEAPON_SNIPER].is_unlocked = true;
+    fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_6);
+    TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_SNIPER);
     fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_V);
     TEST_CHECK_U32_EQ(context, game->player.camera_mode, FPS_CAMERA_FIRST_PERSON);
     game->is_victory = true;
