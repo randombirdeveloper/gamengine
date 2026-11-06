@@ -103,8 +103,8 @@ static void test_profile_draw(TestCaseContext *context)
         bool found = false;
         for (uint32_t index = U32_ZERO; index < view->commands.command_count; index += U32_ONE) {
             const RhiCommand *command = &view->commands.commands[index];
-            if (command->type != RHI_CMD_PUSH_UNIFORMS || command->as.push_uniforms.size_bytes != sizeof(FpsGpuSkinnedUniforms)) { continue; }
-            FpsGpuSkinnedUniforms uniforms = {0};
+            if (command->type != RHI_CMD_PUSH_UNIFORMS || command->as.push_uniforms.size_bytes != sizeof(SkinnedMeshUniforms)) { continue; }
+            SkinnedMeshUniforms uniforms = {0};
             memcpy(&uniforms, command->as.push_uniforms.data, sizeof(uniforms));
             FpsMonsterVisualProfile profile = {0};
             TEST_CHECK_OK(context, fps_monster_visuals_get_profile(kind, &profile));

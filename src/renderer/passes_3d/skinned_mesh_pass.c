@@ -1,5 +1,5 @@
 #include "renderer/passes_3d/skinned_mesh_pass.h"
-_Static_assert(sizeof(FpsGpuSkinnedUniforms) <= RHI_MAX_PUSH_UNIFORM_BYTES, SKINNED_MESH_UNIFORM_CAPACITY_ERROR);
+_Static_assert(sizeof(SkinnedMeshUniforms) <= RHI_MAX_PUSH_UNIFORM_BYTES, SKINNED_MESH_UNIFORM_CAPACITY_ERROR);
 #include <string.h>
 #include "core/core_defs.h"
 #include "math/math_defs.h"
@@ -18,7 +18,7 @@ EngineResult skinned_mesh_pass_draw(
         item->palette == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    FpsGpuSkinnedUniforms uniforms = {0};
+    SkinnedMeshUniforms uniforms = {0};
     uniforms.view_projection = context->view_projection;
     uniforms.model = item->model;
     uniforms.tint = item->tint;

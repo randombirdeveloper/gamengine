@@ -13,11 +13,11 @@
 #define SKINNED_MESH_PASS_COUNT_ONE 1U
 #define SKINNED_MESH_PASS_SLOT_ZERO 0U
 
-typedef struct FpsGpuSkinnedUniforms {
+typedef struct SkinnedMeshUniforms {
     Mat4 view_projection;
     Mat4 model;
     Vec4 tint;
     Mat4 bone_palette[SKINNED_MESH_MAX_JOINTS];
-} FpsGpuSkinnedUniforms;
+} SkinnedMeshUniforms;
 
 #endif

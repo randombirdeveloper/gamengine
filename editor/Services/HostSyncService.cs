@@ -12,8 +12,7 @@ public static class HostSyncService
         if (host == null || scene == null) return;
 
         host.CreateScene(scene.Name);
-        host.IsDungeonMode = string.Equals(scene.GameModule, "dungeon", StringComparison.OrdinalIgnoreCase)
-            || scene.Name.Contains("Dungeon", StringComparison.OrdinalIgnoreCase);
+        host.IsGameMode = !string.IsNullOrEmpty(scene.GameModule);
 
         foreach (var entity in scene.RootEntities)
         {

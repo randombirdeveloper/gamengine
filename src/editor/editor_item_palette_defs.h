@@ -24,7 +24,7 @@
 #define ITEM_DESC_CAMERA "Viewport camera entity"
 #define ITEM_NAME_LIGHT "Light"
 #define ITEM_DESC_LIGHT "Point or directional light entity"
-#define ITEM_NAME_FLOOR "DungeonFloor"
+#define ITEM_NAME_FLOOR "TileFloor"
 #define ITEM_DESC_FLOOR "Stone tile floor block"
 #define ITEM_NAME_SPAWNER "EnemySpawner"
 #define ITEM_DESC_SPAWNER "Enemy wave spawn emitter"
@@ -35,7 +35,7 @@ typedef enum EditorItemPresetType {
     ITEM_PRESET_PLAYER = 0,
     ITEM_PRESET_CAMERA = 1,
     ITEM_PRESET_LIGHT = 2,
-    ITEM_PRESET_DUNGEON_FLOOR = 3,
+    ITEM_PRESET_TILE_FLOOR = 3,
     ITEM_PRESET_ENEMY_SPAWNER = 4,
     ITEM_PRESET_ITEM_PICKUP = 5
 } EditorItemPresetType;

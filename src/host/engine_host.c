@@ -40,7 +40,7 @@ struct EngineHost {
     bool has_scene_mgr;
     bool has_history;
     bool has_log_sink;
-    bool is_dungeon_mode;
+    bool is_game_mode;
     float fixed_dt;
 };
 
@@ -234,10 +234,9 @@ EngineBootstrap *host_get_bootstrap(EngineHost *host) { return (host != NULL && 
 EngineSubsystems *host_get_subsystems(EngineHost *host) { return (host != NULL && host->has_subsystems) ? &host->subsystems : NULL; }
 HostPlayState host_get_play_state(const EngineHost *host) { return (host != NULL) ? host->play_state : HOST_PLAY_STOPPED; }
 void host_set_play_state(EngineHost *host, HostPlayState state) { if (host != NULL) host->play_state = state; }
-void *host_get_dungeon_game(EngineHost *host) { (void)host; return NULL; }
-void *host_get_dungeon_view(EngineHost *host) { (void)host; return NULL; }
-bool host_is_dungeon_mode(const EngineHost *host) { return (host != NULL) && host->is_dungeon_mode; }
-void host_set_dungeon_mode(EngineHost *host, bool is_dungeon) { if (host != NULL) host->is_dungeon_mode = is_dungeon; }
+void *host_get_game_instance(EngineHost *host) { (void)host; return NULL; }
+bool host_is_game_mode(const EngineHost *host) { return (host != NULL) && host->is_game_mode; }
+void host_set_game_mode(EngineHost *host, bool is_game) { if (host != NULL) host->is_game_mode = is_game; }
 
 void host_input_key(EngineHost *host, uint32_t scancode, bool is_down)
 {

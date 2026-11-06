@@ -39,7 +39,7 @@
 #define PANELS_STR_CONSOLE " ENGINE CONSOLE"
 
 #define PANELS_STR_NODE_SCIENTIST "> Hero_Knight [Entity #0]"
-#define PANELS_STR_NODE_CANVAS "> Dungeon_HUD_Canvas [Entity #1]"
+#define PANELS_STR_NODE_CANVAS "> HUD_Canvas [Entity #1]"
 #define PANELS_STR_NODE_MAIN_CAM "  Main_Camera [CameraComponent]"
 #define PANELS_STR_NODE_DIR_LIGHT "  Torch_Light [PointLight]"
 #define PANELS_STR_NODE_FLY_CAM "  Enemy_Goblin [RigidBody2D]"

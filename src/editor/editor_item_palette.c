@@ -37,7 +37,7 @@ EngineResult editor_item_palette_init(
     init_entry(&palette->entries[(size_t)ITEM_PRESET_PLAYER], ITEM_PRESET_PLAYER, ITEM_NAME_PLAYER, ITEM_DESC_PLAYER);
     init_entry(&palette->entries[(size_t)ITEM_PRESET_CAMERA], ITEM_PRESET_CAMERA, ITEM_NAME_CAMERA, ITEM_DESC_CAMERA);
     init_entry(&palette->entries[(size_t)ITEM_PRESET_LIGHT], ITEM_PRESET_LIGHT, ITEM_NAME_LIGHT, ITEM_DESC_LIGHT);
-    init_entry(&palette->entries[(size_t)ITEM_PRESET_DUNGEON_FLOOR], ITEM_PRESET_DUNGEON_FLOOR, ITEM_NAME_FLOOR, ITEM_DESC_FLOOR);
+    init_entry(&palette->entries[(size_t)ITEM_PRESET_TILE_FLOOR], ITEM_PRESET_TILE_FLOOR, ITEM_NAME_FLOOR, ITEM_DESC_FLOOR);
     init_entry(&palette->entries[(size_t)ITEM_PRESET_ENEMY_SPAWNER], ITEM_PRESET_ENEMY_SPAWNER, ITEM_NAME_SPAWNER, ITEM_DESC_SPAWNER);
     init_entry(&palette->entries[(size_t)ITEM_PRESET_ITEM_PICKUP], ITEM_PRESET_ITEM_PICKUP, ITEM_NAME_PICKUP, ITEM_DESC_PICKUP);
 
@@ -77,7 +77,7 @@ EngineResult editor_item_palette_spawn(
     }
 
     Vec3 scale = vec3_create(ITEM_PAL_F_ONE, ITEM_PAL_F_ONE, ITEM_PAL_F_ONE);
-    if (preset_type == ITEM_PRESET_DUNGEON_FLOOR) {
+    if (preset_type == ITEM_PRESET_TILE_FLOOR) {
         scale = vec3_create(ITEM_PAL_F_TEN, ITEM_PAL_F_TEN, ITEM_PAL_F_ONE);
     }
 

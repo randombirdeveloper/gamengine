@@ -83,18 +83,15 @@ ENGINE_API void host_set_play_state(
     EngineHost *host,
     HostPlayState state);
 
-ENGINE_API void *host_get_dungeon_game(
+ENGINE_API void *host_get_game_instance(
     EngineHost *host);
 
-ENGINE_API void *host_get_dungeon_view(
-    EngineHost *host);
-
-ENGINE_API bool host_is_dungeon_mode(
+ENGINE_API bool host_is_game_mode(
     const EngineHost *host);
 
-ENGINE_API void host_set_dungeon_mode(
+ENGINE_API void host_set_game_mode(
     EngineHost *host,
-    bool is_dungeon);
+    bool is_game);
 
 ENGINE_API void host_input_key(
     EngineHost *host,

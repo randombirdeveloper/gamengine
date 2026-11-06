@@ -279,8 +279,8 @@ internal static class NativeMethods
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static extern bool host_is_dungeon_mode(IntPtr host);
+    public static extern bool host_is_game_mode(IntPtr host);
 
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern void host_set_dungeon_mode(IntPtr host, [MarshalAs(UnmanagedType.I1)] bool isDungeon);
+    public static extern void host_set_game_mode(IntPtr host, [MarshalAs(UnmanagedType.I1)] bool isGame);
 }

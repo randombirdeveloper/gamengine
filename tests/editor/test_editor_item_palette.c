@@ -65,7 +65,7 @@ static void test_palette_spawn_presets(TestCaseContext *ctx)
 
     EntityId floor_ent = ENTITY_ID_INVALID;
     Vec3 f_pos = vec3_create(TEST_ITEM_PAL_F_ZERO, TEST_ITEM_PAL_F_ZERO, TEST_ITEM_PAL_F_FIVE);
-    res = editor_item_palette_spawn(&pal, &world, t_id, 0U, ITEM_PRESET_DUNGEON_FLOOR, f_pos, &floor_ent);
+    res = editor_item_palette_spawn(&pal, &world, t_id, 0U, ITEM_PRESET_TILE_FLOOR, f_pos, &floor_ent);
     TEST_CHECK_OK(ctx, res);
     TEST_CHECK_TRUE(ctx, entity_id_is_valid(floor_ent));
 

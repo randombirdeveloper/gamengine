@@ -36,7 +36,7 @@ public partial class ViewportView
             _playModeSnapshot = ViewModel.ActiveScene.Clone();
             string autoPath = Path.Combine(ViewModel.WorkspaceRoot, "data", "scenes", "editor_autosave.scene");
             Directory.CreateDirectory(Path.GetDirectoryName(autoPath)!); SceneSerializer.SaveScene(ViewModel.ActiveScene.Clone(), autoPath);
-            if (ViewModel.Host != null) ViewModel.Host.IsDungeonMode = IsDungeonScene;
+            if (ViewModel.Host != null) ViewModel.Host.IsGameMode = !string.IsNullOrEmpty(ViewModel.ActiveScene.GameModule);
             if (nativeFps) { _gameRunner.Stop(); NativeViewport.DetachHost(); GpuFpsViewport.Start(ViewModel.WorkspaceRoot, ViewModel.ActiveScene); }
             else if (useNativeGame) { HostSyncService.SyncFullScene(ViewModel.Host!, ViewModel.ActiveScene); BlueprintScriptRunner.ExecuteSceneStep("OnStart", ViewModel.ActiveScene, 0.0166f, ViewModel.WorkspaceRoot, ViewModel.Host); NativeViewport.AttachHost(ViewModel.Host!, HostViewKind.Game); ViewModel.Host!.StartPlay(); }
             else { _gameRunner.Start(GameCanvas, ViewModel.ActiveScene, ViewModel.Host, FpsSurface); if (FpsSurface.Visibility == Visibility.Visible) FpsMouseLook.Lock(this); }

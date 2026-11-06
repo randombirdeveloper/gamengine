@@ -57,7 +57,7 @@ static void test_host_viewport_lifecycle_and_render(TestCaseContext *ctx)
     res = host_viewport_destroy(game_vp);
     TEST_CHECK_OK(ctx, res);
 
-    host_set_dungeon_mode(host, false);
+    host_set_game_mode(host, false);
     HostViewport *ecs_game_vp = NULL;
     res = host_viewport_create(host, HOST_VIEW_GAME, TEST_VIEWPORT_W, TEST_VIEWPORT_H, &ecs_game_vp);
     TEST_CHECK_OK(ctx, res);

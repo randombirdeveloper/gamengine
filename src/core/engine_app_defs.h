@@ -15,6 +15,7 @@
 
 #define ENGINE_APP_TITLE_DEFAULT "Game Engine Runtime (C17 / SDL3)"
 #define ENGINE_APP_CONFIG_URI_INPUT "@config://input_bindings.cfg"
+#define ENGINE_APP_DIAG_STATUS_FMT "engine_status=%d\n"
 #define ENGINE_APP_CFG_KEY_CLAMP "engine.loop.max_frame_delta_clamp_seconds"
 #define ENGINE_APP_CFG_KEY_SUBSTEPS "engine.loop.max_fixed_substeps_per_frame"
 #define ENGINE_APP_CFG_KEY_HZ "engine.loop.fixed_simulation_hz"
@@ -32,8 +33,6 @@
 #define ENGINE_APP_FLAG_SCENE "--scene"
 #define ENGINE_APP_URI_AUTOSAVE_SCENE "@scenes://editor_autosave.scene"
 #define ENGINE_APP_URI_MAIN_SCENE "@scenes://main.scene"
-#define ENGINE_APP_URI_DUNGEON_SCENE "@scenes://dungeon_crawl.scene"
-#define ENGINE_APP_MODULE_NAME_DUNGEON "dungeon"
 #define ENGINE_APP_MODULE_VER_MAJOR ((uint32_t)1U)
 #define ENGINE_APP_MODULE_VER_MINOR ((uint32_t)0U)
 

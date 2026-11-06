@@ -1,4 +1,12 @@
 # Game Engine Project Memory Bank
+## Example Game Decoupling P0 & P1 - 2026-11-06
+- P0: Formulated Master Plan 18 in docs/plan/18_example_isolation_plan.md covering 8 packages (P0-P7) for complete engine/game separation.
+- P1: Neutralized FpsGpuSkinnedUniforms to SkinnedMeshUniforms in skinned_mesh_pass.
+- P1: Removed unused ENGINE_APP_URI_DUNGEON_SCENE and ENGINE_APP_MODULE_NAME_DUNGEON macros from engine_app_defs.h.
+- P1: Generalized host API from host_*_dungeon_* to host_get_game_instance, host_is_game_mode, host_set_game_mode in engine_host, tests, and C# editor interop.
+- P1: Neutralized editor item palette from ITEM_PRESET_DUNGEON_FLOOR to ITEM_PRESET_TILE_FLOOR.
+- P1: Replaced hardcoded Dungeon_HUD_Canvas label with generic HUD_Canvas.
+- Verification: 0 compliance violations, 0 compiler warnings, 384 test suites (1114 cases, 668,220 assertions) passing with 0 leaks.
 ## Dynamic Game Module ABI Foundation - 2026-11-06
 - Added backend-neutral DynamicLibrary with SDL3 and headless mock implementations.
 - Added EngineGameModuleApi ABI v2 lifecycle, host service table, capabilities and versioned query contract.
