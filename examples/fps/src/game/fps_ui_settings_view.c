@@ -3,6 +3,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_control_bindings.h"
+#include "game/fps_ui_settings_layout.h"
 #include "game/fps_input_defs.h"
 #include "game/fps_settings_store.h"
 
@@ -13,12 +14,19 @@ static const uint32_t k_res_h[FPS_SETTINGS_RES_COUNT] = {
     FPS_SETTINGS_RES_H_0, FPS_SETTINGS_RES_H_1, FPS_SETTINGS_RES_H_2, FPS_SETTINGS_RES_H_3
 };
 
-static uint32_t get_tab_row_count(FpsSettingsTab tab)
+static uint32_t get_tab_row_count(const FpsUiSettingsView *view)
 {
+    FpsSettingsTab tab = view->active_tab;
     if (tab == FPS_SETTINGS_TAB_GENERAL) return 3U;
     if (tab == FPS_SETTINGS_TAB_GRAPHICS) return 4U;
     if (tab == FPS_SETTINGS_TAB_AUDIO) return 4U;
-    if (tab == FPS_SETTINGS_TAB_CONTROLS) return FPS_SETTINGS_VIEW_PAGE_SIZE;
+    if (tab == FPS_SETTINGS_TAB_CONTROLS) {
+        uint32_t offset = view->controls_page * FPS_SETTINGS_VIEW_PAGE_SIZE;
+        uint32_t count = fps_control_bindings_count();
+        if (offset >= count) { return U32_ZERO; }
+        uint32_t remaining = count - offset;
+        return remaining < FPS_SETTINGS_VIEW_PAGE_SIZE ? remaining : FPS_SETTINGS_VIEW_PAGE_SIZE;
+    }
     return U32_ZERO;
 }
 
@@ -33,7 +41,7 @@ EngineResult fps_ui_settings_view_init(FpsUiSettingsView *view, const FpsSetting
     }
     view->draft_settings = view->current_settings;
     view->active_tab = FPS_SETTINGS_TAB_GENERAL;
-    view->row_count = get_tab_row_count(view->active_tab);
+    view->row_count = get_tab_row_count(view);
     return ENGINE_RESULT_OK;
 }
 
@@ -43,57 +51,13 @@ EngineResult fps_ui_settings_view_set_tab(FpsUiSettingsView *view, FpsSettingsTa
     view->active_tab = tab;
     view->selected_row = U32_ZERO;
     view->is_rebinding = false;
-    view->row_count = get_tab_row_count(tab);
+    view->row_count = get_tab_row_count(view);
     return fps_ui_settings_view_layout(view, view->canvas_width, view->canvas_height);
 }
 
 EngineResult fps_ui_settings_view_layout(FpsUiSettingsView *view, float canvas_width, float canvas_height)
 {
-    if (view == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    view->canvas_width = canvas_width;
-    view->canvas_height = canvas_height;
-    if (canvas_width <= FLOAT_ZERO || canvas_height <= FLOAT_ZERO) return ENGINE_RESULT_OK;
-
-    float card_w = FPS_SETTINGS_CARD_W > canvas_width ? canvas_width : FPS_SETTINGS_CARD_W;
-    float card_h = FPS_SETTINGS_CARD_H > canvas_height ? canvas_height : FPS_SETTINGS_CARD_H;
-    float card_x = (canvas_width - card_w) * 0.5f;
-    float card_y = (canvas_height - card_h) * 0.5f;
-    view->card_rect = (UiRect){ card_x, card_y, card_w, card_h };
-
-    float tab_w = (card_w - (FPS_SETTINGS_CARD_PAD * 2.0f)) / (float)FPS_SETTINGS_TAB_COUNT;
-    for (uint32_t i = U32_ZERO; i < FPS_SETTINGS_TAB_COUNT; i += U32_ONE) {
-        view->tab_rects[i] = (UiRect){
-            card_x + FPS_SETTINGS_CARD_PAD + ((float)i * tab_w),
-            card_y + FPS_SETTINGS_CARD_PAD,
-            tab_w,
-            FPS_SETTINGS_TAB_H
-        };
-    }
-
-    float rows_y = card_y + FPS_SETTINGS_CARD_PAD + FPS_SETTINGS_TAB_H + 16.0f;
-    for (uint32_t r = U32_ZERO; r < view->row_count && r < FPS_SETTINGS_VIEW_MAX_ROWS; r += U32_ONE) {
-        view->row_rects[r] = (UiRect){
-            card_x + FPS_SETTINGS_CARD_PAD,
-            rows_y + ((float)r * (FPS_SETTINGS_ROW_H + FPS_SETTINGS_ROW_GAP)),
-            card_w - (FPS_SETTINGS_CARD_PAD * 2.0f),
-            FPS_SETTINGS_ROW_H
-        };
-    }
-
-    float bottom_y = card_y + card_h - FPS_SETTINGS_BOTTOM_BTN_H - FPS_SETTINGS_CARD_PAD;
-    view->back_btn_rect = (UiRect){
-        card_x + FPS_SETTINGS_CARD_PAD,
-        bottom_y,
-        FPS_SETTINGS_BOTTOM_BTN_W,
-        FPS_SETTINGS_BOTTOM_BTN_H
-    };
-    view->apply_btn_rect = (UiRect){
-        card_x + card_w - FPS_SETTINGS_CARD_PAD - FPS_SETTINGS_BOTTOM_BTN_W,
-        bottom_y,
-        FPS_SETTINGS_BOTTOM_BTN_W,
-        FPS_SETTINGS_BOTTOM_BTN_H
-    };
-    return ENGINE_RESULT_OK;
+    return fps_ui_settings_layout(view, canvas_width, canvas_height);
 }
 
 EngineResult fps_ui_settings_view_nav_up(FpsUiSettingsView *view)
@@ -139,7 +103,7 @@ static void cycle_display_mode(FpsGraphicsSettings *gfx, bool next)
 
 static void adjust_row(FpsUiSettingsView *view, bool next)
 {
-    view->is_dirty = true;
+    if (view->active_tab != FPS_SETTINGS_TAB_CONTROLS) { view->is_dirty = true; }
     if (view->active_tab == FPS_SETTINGS_TAB_GENERAL) {
         if (view->selected_row == U32_ZERO) {
             bool is_tr = strcmp(view->draft_settings.general.locale, FPS_SETTINGS_LOCALE_TR) == (int)INDEX_FIRST;
@@ -164,6 +128,9 @@ static void adjust_row(FpsUiSettingsView *view, bool next)
     } else if (view->active_tab == FPS_SETTINGS_TAB_CONTROLS) {
         uint32_t max_pages = (FPS_INPUT_ACTION_COUNT + FPS_SETTINGS_VIEW_PAGE_SIZE - U32_ONE) / FPS_SETTINGS_VIEW_PAGE_SIZE;
         view->controls_page = next ? ((view->controls_page + U32_ONE) % max_pages) : ((view->controls_page == U32_ZERO) ? (max_pages - U32_ONE) : (view->controls_page - U32_ONE));
+        view->row_count = get_tab_row_count(view);
+        if (view->selected_row >= view->row_count) { view->selected_row = U32_ZERO; }
+        engine_result_ignore(fps_ui_settings_view_layout(view, view->canvas_width, view->canvas_height));
     }
 }
 
@@ -190,7 +157,11 @@ EngineResult fps_ui_settings_view_activate(FpsUiSettingsView *view, bool *out_is
         *out_is_back = true;
     } else if (view->selected_row == view->row_count + U32_ONE) {
         *out_is_apply = true;
+    } else if (view->selected_row >= view->row_count) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     } else if (view->active_tab == FPS_SETTINGS_TAB_CONTROLS) {
+        uint32_t action_index = view->controls_page * FPS_SETTINGS_VIEW_PAGE_SIZE + view->selected_row;
+        if (action_index >= fps_control_bindings_count()) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
         view->is_rebinding = true;
         view->rebind_action_index = (view->controls_page * FPS_SETTINGS_VIEW_PAGE_SIZE) + view->selected_row;
     } else {
@@ -223,7 +194,7 @@ EngineResult fps_ui_settings_view_apply(FpsUiSettingsView *view, const InputActi
         res = fps_settings_apply(&view->draft_settings, actx);
     }
     if (engine_result_is_ok(res) && map != NULL) {
-        engine_result_ignore(fps_control_bindings_save_user(map, vfs));
+        res = fps_control_bindings_save_user(map, vfs);
     }
     if (engine_result_is_ok(res)) {
         view->current_settings = view->draft_settings;

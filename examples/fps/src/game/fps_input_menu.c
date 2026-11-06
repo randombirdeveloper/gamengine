@@ -1,4 +1,6 @@
 #include "game/fps_input_menu.h"
+#include "game/fps_input_settings.h"
+#include "game/fps_settings_store.h"
 #include <stdio.h>
 #include <string.h>
 #include "core/core_defs.h"
@@ -80,7 +82,12 @@ static void apply_slot_action(FpsGameModule *module, FpsUiRenderer *uir, FpsMenu
 
 static void apply_menu_actions(FpsGameModule *module, FpsUiRenderer *uir, FpsMenuAction act)
 {
-    if (act == FPS_MENU_ACTION_RESUME) {
+    if (act == FPS_MENU_ACTION_OPEN_SETTINGS) {
+        FpsSettings settings = uir->menu.settings_view.current_settings;
+        engine_result_ignore(fps_settings_store_load(&settings, module->vfs, module->allocator));
+        engine_result_ignore(fps_ui_settings_view_init(&uir->menu.settings_view, &settings));
+        engine_result_ignore(fps_ui_settings_view_layout(&uir->menu.settings_view, uir->canvas_width, uir->canvas_height));
+    } else if (act == FPS_MENU_ACTION_RESUME) {
         engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_PAUSE));
     } else if (act == FPS_MENU_ACTION_RESTART) {
         engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_RESTART));
@@ -127,6 +134,7 @@ EngineResult fps_input_menu_process(FpsGameModule *module)
     FpsUiRenderer *uir = module->gpu_view->ui_renderer;
     const InputDeviceState *dev = input_manager_device_state(module->input_mgr);
     if (dev == NULL) return ENGINE_RESULT_OK;
+    if (uir->menu.active_screen == FPS_MENU_SCREEN_SETTINGS) { return fps_input_settings_process(module); }
     if (handle_control_input(module, dev)) return ENGINE_RESULT_OK;
     if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_B)) {
         if (uir->menu.active_screen == FPS_MENU_SCREEN_SHOP) {

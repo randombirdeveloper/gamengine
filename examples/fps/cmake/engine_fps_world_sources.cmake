@@ -122,6 +122,8 @@ target_sources(example_fps PRIVATE
     src/game/fps_ui_settings_view_defs.h
     src/game/fps_ui_settings_view.h
     src/game/fps_ui_settings_view.c
+    src/game/fps_ui_settings_layout.h
+    src/game/fps_ui_settings_layout.c
     src/game/fps_ui_settings_view_draw.h
     src/game/fps_ui_settings_view_draw.c
     src/game/fps_interaction_tuning.c
@@ -138,6 +140,8 @@ target_sources(example_fps PRIVATE
     src/game/fps_input_menu_defs.h
     src/game/fps_input_menu.h
     src/game/fps_input_menu.c
+    src/game/fps_input_settings.h
+    src/game/fps_input_settings.c
     src/game/fps_ai_perception_defs.h
     src/game/fps_ai_perception.h
     src/game/fps_ai_perception.c

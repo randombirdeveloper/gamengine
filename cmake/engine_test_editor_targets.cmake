@@ -43,9 +43,6 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_view_defs.h
     tests/editor/test_editor_view.h
     tests/editor/test_editor_view.c
-    tests/editor/test_editor_overlay_defs.h
-    tests/editor/test_editor_overlay.h
-    tests/editor/test_editor_overlay.c
     tests/editor/test_editor_item_palette_defs.h
     tests/editor/test_editor_item_palette.h
     tests/editor/test_editor_item_palette.c
@@ -97,12 +94,6 @@ target_sources(engine_test_runner PRIVATE
     tests/editor/test_editor_build_defs.h
     tests/editor/test_editor_build.h
     tests/editor/test_editor_build.c
-    tests/editor/test_editor_app_defs.h
-    tests/editor/test_editor_app.h
-    tests/editor/test_editor_app.c
-    tests/editor/test_editor_main_defs.h
-    tests/editor/test_editor_main.h
-    tests/editor/test_editor_main.c
 )
 
 target_compile_definitions(engine_test_runner PRIVATE

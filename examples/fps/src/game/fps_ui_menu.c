@@ -201,6 +201,7 @@ static EngineResult apply_menu_action(FpsUiMenu *m, FpsMenuAction act)
 EngineResult fps_ui_menu_activate(FpsUiMenu *m, FpsMenuAction *out_action)
 {
     if (m == NULL || out_action == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    *out_action = FPS_MENU_ACTION_NONE;
     if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) {
         bool is_apply = false, is_back = false;
         EngineResult res = fps_ui_settings_view_activate(&m->settings_view, &is_apply, &is_back);

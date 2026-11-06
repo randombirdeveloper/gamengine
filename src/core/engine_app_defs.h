@@ -28,7 +28,6 @@
 #define ENGINE_APP_CFG_KEY_UI_GAIN "audio.buses.ui_gain"
 #define ENGINE_APP_CFG_KEY_VOICE_GAIN "audio.buses.voice_gain"
 #define ENGINE_APP_FLAG_HEADLESS "--headless"
-#define ENGINE_APP_FLAG_EDITOR "--editor"
 #define ENGINE_APP_FLAG_SCENE "--scene"
 #define ENGINE_APP_FLAG_GAME "--game"
 #define ENGINE_APP_URI_AUTOSAVE_SCENE "@scenes://editor_autosave.scene"

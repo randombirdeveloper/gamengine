@@ -46,6 +46,8 @@
 #include "game/test_fps_ui_settings_view_draw.h"
 #include "game/test_fps_save_slots.h"
 #include "game/test_fps_input_menu.h"
+#include "game/test_fps_input_settings.h"
+#include "game/test_fps_ui_settings_layout.h"
 #include "game/test_fps_interaction_tuning.h"
 #include "game/test_fps_gurney_profile.h"
 #include "game/test_fps_ui_feedback.h"
@@ -107,6 +109,8 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_ui_settings_view_draw_register_suite(runner);
     test_fps_save_slots_register_suite(runner);
     test_fps_input_menu_register_suite(runner);
+    test_fps_input_settings_register_suite(runner);
+    test_fps_ui_settings_layout_register_suite(runner);
     test_fps_interaction_tuning_register_suite(runner);
     test_fps_gurney_profile_register_suite(runner);
     test_fps_ui_feedback_register_suite(runner);

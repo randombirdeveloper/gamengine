@@ -1,8 +1,0 @@
-#ifndef TESTS_EDITOR_TEST_EDITOR_MAIN_DEFS_H
-#define TESTS_EDITOR_TEST_EDITOR_MAIN_DEFS_H
-
-#define TEST_EDITOR_MAIN_SUITE_NAME "editor.main"
-#define TEST_CASE_EDITOR_MAIN_HEADLESS "editor_main_headless_execution"
-#define TEST_EDITOR_MAIN_ARGC_HEADLESS (2)
-
-#endif

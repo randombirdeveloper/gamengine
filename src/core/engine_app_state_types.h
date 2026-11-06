@@ -14,7 +14,6 @@
 #include "core/string_view.h"
 #include "core/time_accumulator.h"
 #include "ecs/ecs_transform_system.h"
-#include "editor/editor_overlay.h"
 #include "input/input_manager.h"
 #include "memory/memory_defs.h"
 #include "memory/os_memory_backend.h"
@@ -48,10 +47,9 @@ struct EngineApp {
     EngineGameRuntime *game_runtime;
     EngineRunOptions run_options;
     FrameTelemetry telemetry;
-    EditorOverlay *editor_overlay;
-    uint32_t *editor_pixels;
-    uint32_t editor_px_w;
-    uint32_t editor_px_h;
+    uint32_t *frame_pixels;
+    uint32_t frame_px_w;
+    uint32_t frame_px_h;
 };
 
 #endif

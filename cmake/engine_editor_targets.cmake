@@ -31,9 +31,6 @@ add_library(engine_editor STATIC
     src/editor/editor_view_defs.h
     src/editor/editor_view.h
     src/editor/editor_view.c
-    src/editor/editor_overlay_defs.h
-    src/editor/editor_overlay.h
-    src/editor/editor_overlay.c
     src/editor/editor_item_palette_defs.h
     src/editor/editor_item_palette.h
     src/editor/editor_item_palette.c
@@ -85,11 +82,6 @@ add_library(engine_editor STATIC
     src/editor/editor_build_defs.h
     src/editor/editor_build.h
     src/editor/editor_build.c
-    src/editor/editor_app_defs.h
-    src/editor/editor_app.h
-    src/editor/editor_app.c
-    src/editor/editor_main.h
-    src/editor/editor_main.c
 )
 
 add_dependencies(engine_editor compliance_audit)

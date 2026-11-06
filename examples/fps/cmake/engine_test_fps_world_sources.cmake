@@ -130,6 +130,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_ui_settings_view_defs.h
     tests/game/test_fps_ui_settings_view.h
     tests/game/test_fps_ui_settings_view.c
+    tests/game/test_fps_ui_settings_layout.h
+    tests/game/test_fps_ui_settings_layout.c
+    tests/game/test_fps_ui_settings_layout_defs.h
     tests/game/test_fps_ui_settings_view_draw_defs.h
     tests/game/test_fps_ui_settings_view_draw.h
     tests/game/test_fps_ui_settings_view_draw.c
@@ -147,6 +150,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_input_menu_defs.h
     tests/game/test_fps_input_menu.h
     tests/game/test_fps_input_menu.c
+    tests/game/test_fps_input_settings_defs.h
+    tests/game/test_fps_input_settings.h
+    tests/game/test_fps_input_settings.c
     tests/game/test_fps_ai_perception_defs.h
     tests/game/test_fps_ai_perception.h
     tests/game/test_fps_ai_perception.c

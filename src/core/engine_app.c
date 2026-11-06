@@ -3,17 +3,13 @@
 #include "core/engine_app_scene.h"
 #include "core/engine_run_options_defs.h"
 
-static void present_custom_frame(EngineApp *app, bool is_editor)
+static void present_custom_frame(EngineApp *app)
 {
     uint32_t w = app->window.config.width, h = app->window.config.height;
-    if (!engine_bootstrap_ensure_pixel_buffer(app->allocator, &app->editor_pixels, &app->editor_px_w, &app->editor_px_h, w, h)) { return; }
-    if (is_editor) {
-        engine_result_ignore(editor_overlay_render(app->editor_overlay, app->editor_pixels, w, h));
-    } else {
-        float alpha = (float)time_accumulator_alpha(&app->time_accum);
-        engine_subsystems_render_2d_frame_interpolated(&app->subsystems, app->editor_pixels, w, h, alpha);
-    }
-    engine_result_ignore(platform_window_present_framebuffer(&app->window, app->editor_pixels, w, h));
+    if (!engine_bootstrap_ensure_pixel_buffer(app->allocator, &app->frame_pixels, &app->frame_px_w, &app->frame_px_h, w, h)) { return; }
+    float alpha = (float)time_accumulator_alpha(&app->time_accum);
+    engine_subsystems_render_2d_frame_interpolated(&app->subsystems, app->frame_pixels, w, h, alpha);
+    engine_result_ignore(platform_window_present_framebuffer(&app->window, app->frame_pixels, w, h));
 }
 
 static EngineResult init_backends(EngineApp *app)
@@ -72,7 +68,6 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     }
     if (status == ENGINE_RESULT_OK) { status = time_accumulator_init(&app->time_accum, &time_cfg); }
     if (status == ENGINE_RESULT_OK) { status = camera_controller_2d_init(&app->camera_ctrl, vec2_zero(), CAMERA_DEFAULT_ORTHO_SIZE, CAMERA_DEFAULT_ASPECT_RATIO); }
-    if (status == ENGINE_RESULT_OK) { status = editor_overlay_create(allocator, win_cfg.width, win_cfg.height, &app->editor_overlay); }
     return status;
 }
 
@@ -99,9 +94,6 @@ EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, Engi
         engine_result_ignore(engine_app_destroy(app));
         return status;
     }
-    if (engine_bootstrap_check_arg_flag(argc, argv, ENGINE_APP_FLAG_EDITOR) && app->editor_overlay != NULL) {
-        editor_overlay_set_active(app->editor_overlay, true);
-    }
     app->is_running = true;
     *out_app = app;
     return ENGINE_RESULT_OK;
@@ -112,10 +104,9 @@ EngineResult engine_app_destroy(EngineApp *app)
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     Allocator *allocator = app->allocator;
     engine_result_ignore(frame_telemetry_cleanup(&app->telemetry));
-    if (app->editor_pixels != NULL) {
-        engine_result_ignore(allocator_free(allocator, app->editor_pixels, (size_t)app->editor_px_w * (size_t)app->editor_px_h * sizeof(uint32_t)));
+    if (app->frame_pixels != NULL) {
+        engine_result_ignore(allocator_free(allocator, app->frame_pixels, (size_t)app->frame_px_w * (size_t)app->frame_px_h * sizeof(uint32_t)));
     }
-    if (app->editor_overlay != NULL) { engine_result_ignore(editor_overlay_destroy(app->editor_overlay)); }
     if (app->game_runtime != NULL) { engine_result_ignore(engine_game_runtime_destroy(app->game_runtime)); }
     engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
     engine_result_ignore(input_manager_destroy(app->input_mgr));
@@ -148,11 +139,6 @@ static void process_frame_events(EngineApp *app)
             if (!app->run_options.benchmark) { engine_game_runtime_focus_changed(app->game_runtime, app->window.has_focus); }
         } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && !ev->data.key.is_repeat) {
             engine_game_runtime_handle_key_down(app->game_runtime, (uint32_t)ev->data.key.scancode);
-            engine_result_ignore(editor_overlay_handle_key_down(app->editor_overlay, (uint32_t)ev->data.key.scancode));
-        } else if (ev->type == PLATFORM_EVENT_MOUSE_MOTION && editor_overlay_is_active(app->editor_overlay)) {
-            editor_overlay_handle_mouse_motion(app->editor_overlay, ev->data.mouse_motion.x, ev->data.mouse_motion.y);
-        } else if ((ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN || ev->type == PLATFORM_EVENT_MOUSE_BUTTON_UP) && editor_overlay_is_active(app->editor_overlay)) {
-            editor_overlay_handle_mouse_button(app->editor_overlay, (uint32_t)ev->data.mouse_button.button, ev->type == PLATFORM_EVENT_MOUSE_BUTTON_DOWN, ev->data.mouse_button.x, ev->data.mouse_button.y);
         }
         input_manager_process_event(app->input_mgr, ev);
     }
@@ -219,15 +205,13 @@ EngineResult engine_app_run(EngineApp *app)
         CameraComponent cam_comp = {0};
         engine_result_ignore(camera_controller_2d_update(&app->camera_ctrl, (float)delta_sec, &cam_tf, &cam_comp));
         audio_engine_update(app->audio_engine);
-        if (editor_overlay_is_active(app->editor_overlay)) {
-            present_custom_frame(app, true);
-        } else if (engine_game_runtime_is_loaded(app->game_runtime)) {
+        if (engine_game_runtime_is_loaded(app->game_runtime)) {
             float alpha = (float)time_accumulator_alpha(&app->time_accum);
 
             EngineResult render_status = engine_game_runtime_render(app->game_runtime, (uint64_t)(frames_run + U32_ONE), (float)delta_sec, alpha);
             if (render_status != ENGINE_RESULT_OK) { return render_status; }
         } else {
-            present_custom_frame(app, false);
+            present_custom_frame(app);
         }
         engine_app_pacer_end_frame(&app->pacer, &app->window);
         if (app->telemetry.samples != NULL) {
@@ -257,7 +241,6 @@ EngineResult engine_app_run(EngineApp *app)
 
 bool engine_app_is_running(const EngineApp *app) { return (app != NULL) && app->is_running; }
 CameraController2D *engine_app_get_camera_controller(EngineApp *app) { return (app != NULL) ? &app->camera_ctrl : NULL; }
-EditorOverlay *engine_app_get_editor_overlay(EngineApp *app) { return (app != NULL) ? app->editor_overlay : NULL; }
 EngineGameRuntime *engine_app_get_game_runtime(EngineApp *app) { return (app != NULL) ? app->game_runtime : NULL; }
 
 int engine_app_main(int argc, char **argv)

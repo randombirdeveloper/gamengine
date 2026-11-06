@@ -12,6 +12,7 @@
 #include "game/fps_game_module_types.h"
 #include "game/fps_gpu_view_types.h"
 #include "game/fps_input_menu.h"
+#include "game/fps_input_settings.h"
 #include "game/fps_save_slots.h"
 #include "game/fps_ui_renderer.h"
 #include "input/input_binding_loader.h"
@@ -103,6 +104,10 @@ EngineResult fps_input_application(FpsGameModule *module)
 {
     if (module == NULL || module->game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (!module->input_initialized) { return ENGINE_RESULT_OK; }
+    if (module->gpu_view != NULL && module->gpu_view->ui_renderer != NULL &&
+        module->gpu_view->ui_renderer->menu.active_screen == FPS_MENU_SCREEN_SETTINGS) {
+        return fps_input_settings_process(module);
+    }
     if (module->game->is_paused || module->game->is_game_over || module->game->is_victory) {
         module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
         module->pending_input.switch_slot = FPS_WEAPON_COUNT;
