@@ -1,0 +1,14 @@
+#ifndef TESTS_GAME_TEST_FPS_SAVE_SLOTS_DEFS_H
+#define TESTS_GAME_TEST_FPS_SAVE_SLOTS_DEFS_H
+
+#define TEST_FPS_SAVE_SLOTS_SUITE "game.fps_save_slots"
+#define TEST_FPS_SAVE_SLOTS_CASE_QUERY "query_and_empty"
+#define TEST_FPS_SAVE_SLOTS_CASE_ROUNDTRIP "save_load_roundtrip"
+#define TEST_FPS_SAVE_SLOTS_CASE_CORRUPTION "corruption_and_backup_recovery"
+
+#define TEST_FPS_SAVE_TEST_TIME 125U
+#define TEST_FPS_SAVE_TEST_HP 85U
+#define TEST_FPS_SAVE_TEST_SCORE 1400U
+#define TEST_FPS_SAVE_LOCATION "WARD B"
+
+#endif

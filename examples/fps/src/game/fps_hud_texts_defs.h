@@ -20,7 +20,9 @@
     "fps.ui.act_prone","fps.ui.act_weapons","fps.ui.act_grenade","fps.ui.act_flash",\
     "fps.ui.act_trick","fps.ui.act_pause","fps.ui.act_lang","fps.ui.act_restart",\
     "fps.ui.act_menu_nav","fps.ui.act_menu_select",\
-    "fps.ui.act_aim","fps.ui.act_zoom","fps.ui.act_breath","fps.ui.headshot"\
+    "fps.ui.act_aim","fps.ui.act_zoom","fps.ui.act_breath","fps.ui.headshot",\
+    "fps.ui.landing_new_game","fps.ui.landing_continue","fps.ui.landing_load_game",\
+    "fps.ui.landing_exit","fps.ui.landing_slot_empty","fps.ui.landing_slot_title"\
 }
 
 typedef enum FpsHudTextId {
@@ -84,6 +86,12 @@ typedef enum FpsHudTextId {
     FPS_HUD_ACT_ZOOM,
     FPS_HUD_ACT_BREATH,
     FPS_HUD_HEADSHOT,
+    FPS_HUD_LANDING_NEW_GAME,
+    FPS_HUD_LANDING_CONTINUE,
+    FPS_HUD_LANDING_LOAD_GAME,
+    FPS_HUD_LANDING_EXIT,
+    FPS_HUD_LANDING_SLOT_EMPTY,
+    FPS_HUD_LANDING_SLOT_TITLE,
     FPS_HUD_TEXT_COUNT
 } FpsHudTextId;
 

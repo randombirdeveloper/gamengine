@@ -126,6 +126,12 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_physical_carrying_defs.h
     tests/game/test_fps_physical_carrying.h
     tests/game/test_fps_physical_carrying.c
+    tests/game/test_fps_save_slots_defs.h
+    tests/game/test_fps_save_slots.h
+    tests/game/test_fps_save_slots.c
+    tests/game/test_fps_input_menu_defs.h
+    tests/game/test_fps_input_menu.h
+    tests/game/test_fps_input_menu.c
     tests/game/test_fps_ai_perception_defs.h
     tests/game/test_fps_ai_perception.h
     tests/game/test_fps_ai_perception.c

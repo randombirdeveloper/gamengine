@@ -11,6 +11,8 @@
 #include "game/fps_game_events.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_gpu_view_types.h"
+#include "game/fps_input_menu.h"
+#include "game/fps_save_slots.h"
 #include "game/fps_ui_renderer.h"
 #include "input/input_binding_loader.h"
 #include "input/input_device_state.h"
@@ -97,113 +99,17 @@ static bool pressed(FpsGameModule *module, FpsInputAction action)
     return input_manager_is_action_pressed(module->input_mgr, module->input_actions[action]);
 }
 
-static bool handle_control_input(FpsGameModule *module, const InputDeviceState *dev)
-{
-    FpsUiMenu *menu = &module->gpu_view->ui_renderer->menu;
-    if (menu->active_screen != FPS_MENU_SCREEN_HELP) { return false; }
-    uint32_t count = fps_control_bindings_count();
-    if (menu->is_binding_capture) {
-        if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_ESCAPE)) {
-            menu->is_binding_capture = false;
-            return true;
-        }
-        InputBinding binding = {0};
-        if (fps_control_bindings_capture(dev, &binding)) {
-            InputActionMap *map = input_manager_action_map(module->input_mgr);
-            engine_result_ignore(fps_control_bindings_rebind(map, menu->control_index, &binding));
-            engine_result_ignore(fps_control_bindings_save_user(map, module->vfs));
-            menu->is_binding_capture = false;
-        }
-        return true;
-    }
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_UP)) {
-        menu->control_index = menu->control_index == U32_ZERO ? count - U32_ONE : menu->control_index - U32_ONE;
-        return true;
-    }
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_DOWN)) {
-        menu->control_index = (menu->control_index + U32_ONE) % count;
-        return true;
-    }
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_LEFT)) {
-        menu->control_index = menu->control_index >= FPS_CONTROLS_PAGE_SIZE ? menu->control_index - FPS_CONTROLS_PAGE_SIZE : U32_ZERO;
-        return true;
-    }
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RIGHT)) {
-        uint32_t next = menu->control_index + FPS_CONTROLS_PAGE_SIZE;
-        menu->control_index = next < count ? next : count - U32_ONE;
-        return true;
-    }
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_BACKSPACE)) {
-        InputActionMap *map = input_manager_action_map(module->input_mgr);
-        engine_result_ignore(fps_control_bindings_reset_defaults(map, module->vfs, module->allocator));
-        engine_result_ignore(fps_control_bindings_save_user(map, module->vfs));
-        return true;
-    }
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RETURN) || input_device_is_key_pressed(dev, PLATFORM_SCANCODE_SPACE)) {
-        menu->is_binding_capture = true;
-        return true;
-    }
-    return false;
-}
-
-static void handle_menu_input(FpsGameModule *module)
-{
-    module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
-    module->pending_input.switch_slot = FPS_WEAPON_COUNT;
-    if (module->gpu_view == NULL || module->gpu_view->ui_renderer == NULL || module->input_mgr == NULL) return;
-    FpsUiRenderer *uir = module->gpu_view->ui_renderer;
-    const InputDeviceState *dev = input_manager_device_state(module->input_mgr);
-    if (dev == NULL) return;
-    if (handle_control_input(module, dev)) { return; }
-
-    float mx = dev->mouse_x, my = dev->mouse_y;
-    if (module->window != NULL && module->window->config.width > U32_ZERO && module->window->config.height > U32_ZERO &&
-        uir->canvas_width > FPS_F32_ZERO && uir->canvas_height > FPS_F32_ZERO) {
-        mx *= uir->canvas_width / (float)module->window->config.width;
-        my *= uir->canvas_height / (float)module->window->config.height;
-    }
-
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_UP)) {
-        engine_result_ignore(fps_ui_renderer_menu_nav_up(uir));
-    }
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_DOWN)) {
-        engine_result_ignore(fps_ui_renderer_menu_nav_down(uir));
-    }
-    engine_result_ignore(fps_ui_renderer_menu_mouse_move(uir, mx, my));
-
-    FpsMenuAction act = FPS_MENU_ACTION_NONE;
-    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_RETURN) ||
-        input_device_is_key_pressed(dev, PLATFORM_SCANCODE_SPACE)) {
-        engine_result_ignore(fps_ui_renderer_menu_activate(uir, &act));
-    } else if (input_device_is_mouse_pressed(dev, PLATFORM_MOUSE_BUTTON_LEFT)) {
-        engine_result_ignore(fps_ui_renderer_menu_mouse_click(uir, mx, my, &act));
-    }
-
-    if (act == FPS_MENU_ACTION_RESUME) {
-        engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_PAUSE));
-    } else if (act == FPS_MENU_ACTION_RESTART) {
-        engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_RESTART));
-    } else if (act == FPS_MENU_ACTION_TOGGLE_LANGUAGE && module->i18n != NULL) {
-        engine_result_ignore(fps_hud_texts_refresh(module->i18n, &module->hud_texts));
-        fps_ui_renderer_set_hud_texts(uir, &module->hud_texts);
-        int32_t sel = uir->menu.selected_index, hov = uir->menu.hovered_index;
-        engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, uir->menu.active_screen, &module->hud_texts));
-        uir->menu.selected_index = sel;
-        uir->menu.hovered_index = hov;
-        const InputActionMap *map = input_manager_action_map(module->input_mgr);
-        if (fps_interaction_tooltip_format(&module->game->interaction.current_focus, map, module->i18n, &module->game->interaction.tooltip) == ENGINE_RESULT_OK) {
-            module->current_snapshot.tooltip = module->game->interaction.tooltip;
-            module->previous_snapshot.tooltip = module->game->interaction.tooltip;
-        }
-    }
-}
-
 EngineResult fps_input_application(FpsGameModule *module)
 {
     if (module == NULL || module->game == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (!module->input_initialized) { return ENGINE_RESULT_OK; }
     if (module->game->is_paused || module->game->is_game_over || module->game->is_victory) {
-        handle_menu_input(module);
+        module->pending_input = (FpsGameInput)CORE_ZERO_INIT;
+        module->pending_input.switch_slot = FPS_WEAPON_COUNT;
+        engine_result_ignore(fps_input_menu_process(module));
+    }
+    if (pressed(module, FPS_INPUT_QUICK_SAVE)) {
+        engine_result_ignore(fps_save_slots_write(module->vfs, module->allocator, FPS_SAVE_SLOT_0, module->game, (uint32_t)module->game->elapsed_seconds, "QUICK SAVE"));
     }
     static const FpsInputAction inputs[] = {FPS_INPUT_PAUSE, FPS_INPUT_LOCALE, FPS_INPUT_RESTART};
     static const FpsApplicationAction actions[] = {FPS_APPLICATION_PAUSE, FPS_APPLICATION_LOCALE, FPS_APPLICATION_RESTART};

@@ -30,6 +30,7 @@ typedef struct FpsUiRendererDesc {
     const AssetFontAtlas *font_bold;
     RhiTextureHandle font_texture_regular;
     RhiTextureHandle font_texture_bold;
+    RhiTextureHandle landing_bg_texture;
     I18nContext *i18n;
     float canvas_width;
     float canvas_height;
@@ -44,6 +45,7 @@ typedef struct FpsUiRenderer {
     RhiTextureHandle white_texture;
     RhiTextureHandle font_texture_regular;
     RhiTextureHandle font_texture_bold;
+    RhiTextureHandle landing_bg_texture;
     RhiSamplerHandle sampler;
     RhiPipelineHandle pipeline;
     const AssetFontAtlas *font_regular;

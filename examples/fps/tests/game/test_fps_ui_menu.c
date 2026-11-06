@@ -225,6 +225,33 @@ static void test_menu_flow_help_settings(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, vfs_context_destroy(&vfs));
 }
 
+static void test_menu_landing_and_save_slots(TestCaseContext *ctx)
+{
+    FpsUiMenu menu = {0};
+    TEST_CHECK_OK(ctx, fps_ui_menu_init(&menu));
+    menu.has_save = false;
+    TEST_CHECK_OK(ctx, fps_ui_menu_set_screen(&menu, FPS_MENU_SCREEN_LANDING));
+    TEST_CHECK_U32_EQ(ctx, menu.item_count, TEST_FPS_MENU_LANDING_ITEMS_NO_SAVE);
+
+    menu.has_save = true;
+    TEST_CHECK_OK(ctx, fps_ui_menu_set_screen(&menu, FPS_MENU_SCREEN_LANDING));
+    TEST_CHECK_U32_EQ(ctx, menu.item_count, TEST_FPS_MENU_LANDING_ITEMS_WITH_SAVE);
+
+    FpsMenuAction act = FPS_MENU_ACTION_NONE;
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_CONTINUE);
+
+    menu.selected_index = (int32_t)FPS_MENU_U32_TWO;
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_OPEN_LOAD_SLOTS);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_SAVE_SLOTS);
+
+    menu.selected_index = (int32_t)menu.item_count - (int32_t)FPS_MENU_U32_ONE;
+    TEST_CHECK_OK(ctx, fps_ui_menu_activate(&menu, &act));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)act, (uint32_t)FPS_MENU_ACTION_BACK);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu.active_screen, (uint32_t)FPS_MENU_SCREEN_LANDING);
+}
+
 static const TestCaseDesc FPS_UI_MENU_CASES[] = {
     { TEST_FPS_UI_MENU_CASE_INIT, test_menu_init_and_defaults },
     { TEST_FPS_UI_MENU_CASE_PAUSE, test_menu_set_screen_pause },
@@ -236,7 +263,8 @@ static const TestCaseDesc FPS_UI_MENU_CASES[] = {
     { TEST_FPS_UI_MENU_CASE_PREFS, test_menu_prefs_load_save },
     { TEST_FPS_UI_MENU_CASE_WIDGETS, test_menu_widget_building },
     { TEST_FPS_UI_MENU_CASE_ARGS, test_menu_invalid_args },
-    { TEST_FPS_UI_MENU_CASE_FLOW, test_menu_flow_help_settings }
+    { TEST_FPS_UI_MENU_CASE_FLOW, test_menu_flow_help_settings },
+    { TEST_FPS_UI_MENU_CASE_LANDING, test_menu_landing_and_save_slots }
 };
 
 void test_fps_ui_menu_register_suite(TestRunner *runner)

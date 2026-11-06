@@ -5,6 +5,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_render_snapshot.h"
+#include "game/fps_save_slots_defs.h"
 #include "game/fps_ui_menu_defs.h"
 #include "game/fps_ui_settings_view.h"
 #include "memory/allocator.h"
@@ -23,6 +24,8 @@ typedef enum FpsMenuScreen {
     FPS_MENU_SCREEN_HELP,
     FPS_MENU_SCREEN_GAME_OVER,
     FPS_MENU_SCREEN_VICTORY,
+    FPS_MENU_SCREEN_LANDING,
+    FPS_MENU_SCREEN_SAVE_SLOTS,
     FPS_MENU_SCREEN_COUNT
 } FpsMenuScreen;
 
@@ -34,6 +37,14 @@ typedef enum FpsMenuItemId {
     FPS_MENU_ITEM_TEXT_SCALE,
     FPS_MENU_ITEM_HELP,
     FPS_MENU_ITEM_BACK,
+    FPS_MENU_ITEM_CONTINUE,
+    FPS_MENU_ITEM_NEW_GAME,
+    FPS_MENU_ITEM_LOAD_GAME,
+    FPS_MENU_ITEM_SAVE_GAME,
+    FPS_MENU_ITEM_EXIT,
+    FPS_MENU_ITEM_SLOT_0,
+    FPS_MENU_ITEM_SLOT_1,
+    FPS_MENU_ITEM_SLOT_2,
     FPS_MENU_ITEM_COUNT
 } FpsMenuItemId;
 
@@ -46,6 +57,14 @@ typedef enum FpsMenuAction {
     FPS_MENU_ACTION_CYCLE_TEXT_SCALE,
     FPS_MENU_ACTION_OPEN_HELP,
     FPS_MENU_ACTION_BACK,
+    FPS_MENU_ACTION_CONTINUE,
+    FPS_MENU_ACTION_NEW_GAME,
+    FPS_MENU_ACTION_OPEN_LOAD_SLOTS,
+    FPS_MENU_ACTION_OPEN_SAVE_SLOTS,
+    FPS_MENU_ACTION_SELECT_SLOT_0,
+    FPS_MENU_ACTION_SELECT_SLOT_1,
+    FPS_MENU_ACTION_SELECT_SLOT_2,
+    FPS_MENU_ACTION_EXIT_GAME,
     FPS_MENU_ACTION_COUNT
 } FpsMenuAction;
 
@@ -79,6 +98,9 @@ typedef struct FpsUiMenu {
     const struct FpsHudTexts *texts;
     float canvas_width;
     float canvas_height;
+    bool has_save;
+    bool is_saving_slots;
+    FpsSaveSlotMeta slot_metas[FPS_SAVE_SLOT_COUNT];
     bool is_initialized;
 } FpsUiMenu;
 
@@ -86,6 +108,7 @@ typedef struct FpsUiMenuDrawContext {
     RhiTextureHandle white_texture;
     RhiTextureHandle font_texture_regular;
     RhiTextureHandle font_texture_bold;
+    RhiTextureHandle landing_bg_texture;
     const AssetFontAtlas *font_regular;
     const AssetFontAtlas *font_bold;
     const FpsRenderSnapshot *snapshot;

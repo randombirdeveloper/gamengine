@@ -26,7 +26,8 @@
   - HospitalFPS Vertical Slice Flow implemented across all 7 sections (Entrance, Reception, Ward, Service, OR Approach, Theater Finale, Evacuation Courtyard) with `FpsObjectiveManager`, `FpsEncounter`, `FpsTutorial`, and `FpsProgression`.
   - Combat, AI, and Presentation Polish implemented: `fps_physical_carrying` (World/Focused/PickingUp/Carried/Throwing state machine with volumetric drop overlap and kinetic impact damage), `fps_weapon_inspect` (Idle/Windup/Spin/Catch/Recover trick with fire/reload/swap/damage/sprint interrupts and zero-drift base tracking), and `fps_ai_perception` (horizontal/vertical FOV cone, LOS raycast occlusion, memory timer, acoustic obstruction damping, and 11-state behavior loop).
   - Performance, soak testing, and standalone release verified: clean packaging to `dist/HospitalFPS` (`HospitalFPS.exe`, `engine.dll`, `example_fps.dll`, `SDL3.dll`, manifest, data) with zero Dungeon leakage, automated smoke runs, 1200-frame soak tests with zero heap allocations in steady-state loop, and complete verification across all 7 test pyramid tiers.
-  - Active test suite passes 1,262/1,262 tests across 3 runners (734 engine, 93 dungeon, 435 fps) with 0 memory leaks and 0 compliance violations.
+  - HospitalFPS Overhaul Milestones M1-M3: Tabbed settings screen (General, Graphics, Audio, Controls), rolling performance overlay (FPS/ms/quads/draws), Landing Page with AI-generated outbreak art, and resilient 3-slot save system with SHA-256 integrity and backup recovery.
+  - Active test suite passes 1,286/1,286 tests across 3 runners (734 engine, 93 dungeon, 459 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -142,7 +143,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 289 engine suites, 1,280 cases across 3 runners (734 engine, 93 dungeon, 453 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 291 suites, 1,286 cases across 3 runners (734 engine, 93 dungeon, 459 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

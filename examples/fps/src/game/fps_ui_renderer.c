@@ -91,7 +91,7 @@ EngineResult fps_ui_renderer_init(
     *r = (FpsUiRenderer){
         .allocator = allocator, .device = device, .white_texture = desc->white_texture, .sampler = desc->sampler, .pipeline = desc->pipeline,
         .font_texture_regular = desc->font_texture_regular, .font_texture_bold = desc->font_texture_bold, .font_regular = desc->font_regular,
-        .font_bold = desc->font_bold, .i18n = desc->i18n,
+        .font_bold = desc->font_bold, .landing_bg_texture = desc->landing_bg_texture, .i18n = desc->i18n,
         .canvas_width = desc->canvas_width > FPS_UI_F32_ZERO ? desc->canvas_width : (float)UI_DEFAULT_SCREEN_W,
         .canvas_height = desc->canvas_height > FPS_UI_F32_ZERO ? desc->canvas_height : (float)UI_DEFAULT_SCREEN_H
     };
@@ -217,19 +217,15 @@ EngineResult fps_ui_renderer_prepare(
     if (engine_result_is_error(res)) return res;
 
     r->menu_widget_start_index = r->tree.widget_count;
-    FpsMenuScreen target_screen = snapshot->is_paused ? FPS_MENU_SCREEN_PAUSE
-        : (snapshot->is_game_over ? FPS_MENU_SCREEN_GAME_OVER
-        : (snapshot->is_victory ? FPS_MENU_SCREEN_VICTORY : FPS_MENU_SCREEN_NONE));
-    bool keep_help = (r->menu.active_screen == FPS_MENU_SCREEN_HELP && target_screen != FPS_MENU_SCREEN_NONE);
-    if (!keep_help && r->menu.active_screen != target_screen) {
+    FpsMenuScreen target_screen = snapshot->is_paused ? FPS_MENU_SCREEN_PAUSE : (snapshot->is_game_over ? FPS_MENU_SCREEN_GAME_OVER : (snapshot->is_victory ? FPS_MENU_SCREEN_VICTORY : FPS_MENU_SCREEN_NONE));
+    bool is_sub = (r->menu.active_screen == FPS_MENU_SCREEN_HELP || r->menu.active_screen == FPS_MENU_SCREEN_SETTINGS ||
+                   r->menu.active_screen == FPS_MENU_SCREEN_LANDING || r->menu.active_screen == FPS_MENU_SCREEN_SAVE_SLOTS);
+    if (!is_sub && r->menu.active_screen != target_screen) {
         res = fps_ui_menu_set_screen_localized(&r->menu, target_screen, r->hud_texts);
         if (engine_result_is_error(res)) return res;
     }
     if (r->menu.active_screen != FPS_MENU_SCREEN_NONE) {
-        FpsUiMenuDrawContext mctx = {
-            .white_texture = r->white_texture, .font_texture_regular = r->font_texture_regular, .font_texture_bold = r->font_texture_bold,
-            .font_regular = r->font_regular, .font_bold = r->font_bold, .snapshot = snapshot, .texts = r->hud_texts, .action_map = r->action_map, .i18n = r->i18n
-        };
+        FpsUiMenuDrawContext mctx = { .white_texture = r->white_texture, .font_texture_regular = r->font_texture_regular, .font_texture_bold = r->font_texture_bold, .landing_bg_texture = r->landing_bg_texture, .font_regular = r->font_regular, .font_bold = r->font_bold, .snapshot = snapshot, .texts = r->hud_texts, .action_map = r->action_map, .i18n = r->i18n };
         res = fps_ui_menu_build_widgets(&r->menu, &r->tree, &mctx);
         if (engine_result_is_error(res)) return res;
     }

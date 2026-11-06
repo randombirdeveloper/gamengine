@@ -41,7 +41,7 @@ EngineResult fps_ui_menu_set_screen_localized(FpsUiMenu *m, FpsMenuScreen sc, co
     if (m == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     if (texts != NULL) m->texts = texts;
     const struct FpsHudTexts *at = texts != NULL ? texts : m->texts;
-    if (sc != FPS_MENU_SCREEN_NONE && sc != FPS_MENU_SCREEN_HELP && sc != FPS_MENU_SCREEN_SETTINGS) m->return_screen = sc;
+    if (sc != FPS_MENU_SCREEN_NONE && sc != FPS_MENU_SCREEN_HELP && sc != FPS_MENU_SCREEN_SETTINGS && sc != FPS_MENU_SCREEN_SAVE_SLOTS) m->return_screen = sc;
     m->active_screen = sc;
     m->item_count = FPS_MENU_U32_ZERO;
     m->selected_index = FPS_MENU_INDEX_NONE;
@@ -54,6 +54,25 @@ EngineResult fps_ui_menu_set_screen_localized(FpsUiMenu *m, FpsMenuScreen sc, co
         add_item(m, FPS_MENU_ITEM_RESTART, FPS_MENU_ACTION_RESTART, txt(at, FPS_HUD_MENU_RESTART, FPS_MENU_TEXT_RESTART));
         add_item(m, FPS_MENU_ITEM_SETTINGS, FPS_MENU_ACTION_OPEN_SETTINGS, txt(at, FPS_HUD_MENU_SETTINGS, FPS_MENU_TEXT_SETTINGS));
         add_item(m, FPS_MENU_ITEM_HELP, FPS_MENU_ACTION_OPEN_HELP, txt(at, FPS_HUD_MENU_HELP, FPS_MENU_TEXT_HELP));
+    } else if (sc == FPS_MENU_SCREEN_LANDING) {
+        if (m->has_save) {
+            add_item(m, FPS_MENU_ITEM_CONTINUE, FPS_MENU_ACTION_CONTINUE, txt(at, FPS_HUD_LANDING_CONTINUE, FPS_MENU_TEXT_CONTINUE));
+        }
+        add_item(m, FPS_MENU_ITEM_NEW_GAME, FPS_MENU_ACTION_NEW_GAME, txt(at, FPS_HUD_LANDING_NEW_GAME, FPS_MENU_TEXT_NEW_GAME));
+        add_item(m, FPS_MENU_ITEM_LOAD_GAME, FPS_MENU_ACTION_OPEN_LOAD_SLOTS, txt(at, FPS_HUD_LANDING_LOAD_GAME, FPS_MENU_TEXT_LOAD_GAME));
+        add_item(m, FPS_MENU_ITEM_SETTINGS, FPS_MENU_ACTION_OPEN_SETTINGS, txt(at, FPS_HUD_MENU_SETTINGS, FPS_MENU_TEXT_SETTINGS));
+        add_item(m, FPS_MENU_ITEM_EXIT, FPS_MENU_ACTION_EXIT_GAME, txt(at, FPS_HUD_LANDING_EXIT, FPS_MENU_TEXT_EXIT));
+    } else if (sc == FPS_MENU_SCREEN_SAVE_SLOTS) {
+        for (uint32_t i = FPS_MENU_U32_ZERO; i < FPS_SAVE_SLOT_COUNT; ++i) {
+            char sbuf[FPS_MENU_LABEL_CAP] = {0};
+            if (m->slot_metas[i].is_occupied) {
+                snprintf(sbuf, sizeof(sbuf), FPS_MENU_FMT_SLOT_ENTRY, i + FPS_MENU_U32_ONE, m->slot_metas[i].location_name);
+            } else {
+                snprintf(sbuf, sizeof(sbuf), FPS_MENU_FMT_SLOT_ENTRY, i + FPS_MENU_U32_ONE, txt(at, FPS_HUD_LANDING_SLOT_EMPTY, FPS_SAVE_EMPTY_LOC));
+            }
+            add_item(m, (FpsMenuItemId)(FPS_MENU_ITEM_SLOT_0 + i), (FpsMenuAction)(FPS_MENU_ACTION_SELECT_SLOT_0 + i), sbuf);
+        }
+        add_item(m, FPS_MENU_ITEM_BACK, FPS_MENU_ACTION_BACK, txt(at, FPS_HUD_MENU_BACK, FPS_MENU_TEXT_BACK));
     } else if (sc == FPS_MENU_SCREEN_HELP) {
         add_item(m, FPS_MENU_ITEM_BACK, FPS_MENU_ACTION_BACK, txt(at, FPS_HUD_MENU_BACK, FPS_MENU_TEXT_BACK));
     } else if (sc == FPS_MENU_SCREEN_GAME_OVER || sc == FPS_MENU_SCREEN_VICTORY) {
@@ -73,8 +92,11 @@ static float compute_card_scale(const FpsUiMenu *m)
 {
     float raw_sc = m->prefs.text_scale > FPS_MENU_F32_ZERO ? m->prefs.text_scale : FPS_MENU_DEFAULT_SCALE;
     if (m->card_rect.width <= FPS_MENU_F32_ZERO || m->card_rect.height <= FPS_MENU_F32_ZERO) return raw_sc;
-    float ref_w = m->active_screen == FPS_MENU_SCREEN_HELP ? FPS_MENU_HELP_CARD_W : FPS_MENU_CARD_W;
-    float sx = m->card_rect.width / ref_w, sy = m->card_rect.height / FPS_MENU_CARD_H;
+    float ref_w = FPS_MENU_CARD_W, ref_h = FPS_MENU_CARD_H;
+    if (m->active_screen == FPS_MENU_SCREEN_HELP) { ref_w = FPS_MENU_HELP_CARD_W; }
+    else if (m->active_screen == FPS_MENU_SCREEN_LANDING) { ref_w = FPS_MENU_LANDING_CARD_W; ref_h = FPS_MENU_LANDING_CARD_H; }
+    else if (m->active_screen == FPS_MENU_SCREEN_SAVE_SLOTS) { ref_w = FPS_MENU_SLOTS_CARD_W; ref_h = FPS_MENU_SLOTS_CARD_H; }
+    float sx = m->card_rect.width / ref_w, sy = m->card_rect.height / ref_h;
     return sx < sy ? sx : sy;
 }
 
@@ -88,9 +110,12 @@ EngineResult fps_ui_menu_layout(FpsUiMenu *m, float w, float h)
     }
     if (m->active_screen == FPS_MENU_SCREEN_NONE || w <= FPS_MENU_F32_ZERO || h <= FPS_MENU_F32_ZERO) return ENGINE_RESULT_OK;
     float raw_sc = m->prefs.text_scale > FPS_MENU_F32_ZERO ? m->prefs.text_scale : FPS_MENU_DEFAULT_SCALE;
-    float ref_w = m->active_screen == FPS_MENU_SCREEN_HELP ? FPS_MENU_HELP_CARD_W : FPS_MENU_CARD_W;
+    float ref_w = FPS_MENU_CARD_W, ref_h = FPS_MENU_CARD_H;
+    if (m->active_screen == FPS_MENU_SCREEN_HELP) { ref_w = FPS_MENU_HELP_CARD_W; }
+    else if (m->active_screen == FPS_MENU_SCREEN_LANDING) { ref_w = FPS_MENU_LANDING_CARD_W; ref_h = FPS_MENU_LANDING_CARD_H; }
+    else if (m->active_screen == FPS_MENU_SCREEN_SAVE_SLOTS) { ref_w = FPS_MENU_SLOTS_CARD_W; ref_h = FPS_MENU_SLOTS_CARD_H; }
     float cw = (ref_w * raw_sc > w - FPS_MENU_CARD_PAD) ? (w - FPS_MENU_CARD_PAD) : (ref_w * raw_sc);
-    float ch = (FPS_MENU_CARD_H * raw_sc > h - FPS_MENU_CARD_PAD) ? (h - FPS_MENU_CARD_PAD) : (FPS_MENU_CARD_H * raw_sc);
+    float ch = (ref_h * raw_sc > h - FPS_MENU_CARD_PAD) ? (h - FPS_MENU_CARD_PAD) : (ref_h * raw_sc);
     float cx = (w - cw) * FPS_MENU_F32_HALF, cy = (h - ch) * FPS_MENU_F32_HALF;
     m->card_rect = (UiRect){ cx, cy, cw, ch };
     float sc = compute_card_scale(m);
@@ -143,8 +168,16 @@ static EngineResult apply_menu_action(FpsUiMenu *m, FpsMenuAction act)
 {
     if (act == FPS_MENU_ACTION_OPEN_SETTINGS) return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SETTINGS, m->texts);
     if (act == FPS_MENU_ACTION_OPEN_HELP) return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_HELP, m->texts);
+    if (act == FPS_MENU_ACTION_OPEN_LOAD_SLOTS) {
+        m->is_saving_slots = false;
+        return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SAVE_SLOTS, m->texts);
+    }
+    if (act == FPS_MENU_ACTION_OPEN_SAVE_SLOTS) {
+        m->is_saving_slots = true;
+        return fps_ui_menu_set_screen_localized(m, FPS_MENU_SCREEN_SAVE_SLOTS, m->texts);
+    }
     if (act == FPS_MENU_ACTION_BACK) {
-        FpsMenuScreen target = (m->return_screen != FPS_MENU_SCREEN_NONE && m->return_screen != FPS_MENU_SCREEN_HELP && m->return_screen != FPS_MENU_SCREEN_SETTINGS) ? m->return_screen : FPS_MENU_SCREEN_PAUSE;
+        FpsMenuScreen target = (m->return_screen != FPS_MENU_SCREEN_NONE && m->return_screen != FPS_MENU_SCREEN_HELP && m->return_screen != FPS_MENU_SCREEN_SETTINGS && m->return_screen != FPS_MENU_SCREEN_SAVE_SLOTS) ? m->return_screen : FPS_MENU_SCREEN_PAUSE;
         return fps_ui_menu_set_screen_localized(m, target, m->texts);
     }
     return ENGINE_RESULT_OK;

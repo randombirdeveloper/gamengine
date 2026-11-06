@@ -117,6 +117,12 @@ target_sources(example_fps PRIVATE
     src/game/fps_physical_carrying_defs.h
     src/game/fps_physical_carrying.h
     src/game/fps_physical_carrying.c
+    src/game/fps_save_slots_defs.h
+    src/game/fps_save_slots.h
+    src/game/fps_save_slots.c
+    src/game/fps_input_menu_defs.h
+    src/game/fps_input_menu.h
+    src/game/fps_input_menu.c
     src/game/fps_ai_perception_defs.h
     src/game/fps_ai_perception.h
     src/game/fps_ai_perception.c

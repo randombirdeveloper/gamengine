@@ -85,7 +85,12 @@ static EngineResult add_menu_panel(UiWidgetTree *t, UiRect box, Vec4 color, RhiT
 EngineResult fps_ui_menu_draw_build_widgets(const FpsUiMenu *m, UiWidgetTree *t, const FpsUiMenuDrawContext *ctx)
 {
     if (m == NULL || t == NULL || ctx == NULL || m->active_screen == FPS_MENU_SCREEN_NONE) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    EngineResult res = add_menu_panel(t, (UiRect){ FPS_MENU_F32_ZERO, FPS_MENU_F32_ZERO, m->canvas_width, m->canvas_height }, FPS_MENU_COLOR_BACKDROP, ctx->white_texture);
+    EngineResult res = ENGINE_RESULT_OK;
+    if (m->active_screen == FPS_MENU_SCREEN_LANDING && rhi_texture_handle_is_valid(ctx->landing_bg_texture)) {
+        res = add_menu_panel(t, (UiRect){ FPS_MENU_F32_ZERO, FPS_MENU_F32_ZERO, m->canvas_width, m->canvas_height }, (Vec4){ FPS_MENU_F32_ONE, FPS_MENU_F32_ONE, FPS_MENU_F32_ONE, FPS_MENU_F32_ONE }, ctx->landing_bg_texture);
+    } else {
+        res = add_menu_panel(t, (UiRect){ FPS_MENU_F32_ZERO, FPS_MENU_F32_ZERO, m->canvas_width, m->canvas_height }, FPS_MENU_COLOR_BACKDROP, ctx->white_texture);
+    }
     if (engine_result_is_ok(res)) res = add_menu_panel(t, m->card_rect, FPS_MENU_COLOR_CARD_BG, ctx->white_texture);
     if (engine_result_is_error(res)) return res;
 
@@ -93,6 +98,8 @@ EngineResult fps_ui_menu_draw_build_widgets(const FpsUiMenu *m, UiWidgetTree *t,
     const char *title = txt(at, FPS_HUD_PAUSE_TITLE, FPS_MENU_TEXT_PAUSE);
     Vec4 tc = FPS_MENU_COLOR_TITLE;
     if (m->active_screen == FPS_MENU_SCREEN_HELP) title = txt(at, FPS_HUD_MENU_HELP, FPS_MENU_CTRL_TITLE);
+    else if (m->active_screen == FPS_MENU_SCREEN_LANDING) { title = txt(at, FPS_HUD_LANDING_NEW_GAME, FPS_MENU_TEXT_LANDING); }
+    else if (m->active_screen == FPS_MENU_SCREEN_SAVE_SLOTS) { title = txt(at, FPS_HUD_LANDING_LOAD_GAME, FPS_MENU_TEXT_SAVE_SLOTS); }
     else if (m->active_screen == FPS_MENU_SCREEN_GAME_OVER) { title = txt(at, FPS_HUD_GAMEOVER_TITLE, FPS_MENU_TEXT_GAMEOVER); tc = FPS_MENU_COLOR_GAMEOVER; }
     else if (m->active_screen == FPS_MENU_SCREEN_VICTORY) { title = txt(at, FPS_HUD_VICTORY_TITLE, FPS_MENU_TEXT_VICTORY); tc = FPS_MENU_COLOR_VICTORY; }
 
