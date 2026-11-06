@@ -98,6 +98,7 @@ EngineResult fps_ui_menu_draw_build_widgets(const FpsUiMenu *m, UiWidgetTree *t,
     const char *title = txt(at, FPS_HUD_PAUSE_TITLE, FPS_MENU_TEXT_PAUSE);
     Vec4 tc = FPS_MENU_COLOR_TITLE;
     if (m->active_screen == FPS_MENU_SCREEN_HELP) title = txt(at, FPS_HUD_MENU_HELP, FPS_MENU_CTRL_TITLE);
+    else if (m->active_screen == FPS_MENU_SCREEN_SHOP) title = txt(at, FPS_HUD_TEXT_COUNT, FPS_MENU_TEXT_SHOP);
     else if (m->active_screen == FPS_MENU_SCREEN_LANDING) { title = txt(at, FPS_HUD_LANDING_NEW_GAME, FPS_MENU_TEXT_LANDING); }
     else if (m->active_screen == FPS_MENU_SCREEN_SAVE_SLOTS) { title = txt(at, FPS_HUD_LANDING_LOAD_GAME, FPS_MENU_TEXT_SAVE_SLOTS); }
     else if (m->active_screen == FPS_MENU_SCREEN_GAME_OVER) { title = txt(at, FPS_HUD_GAMEOVER_TITLE, FPS_MENU_TEXT_GAMEOVER); tc = FPS_MENU_COLOR_GAMEOVER; }
@@ -114,6 +115,13 @@ EngineResult fps_ui_menu_draw_build_widgets(const FpsUiMenu *m, UiWidgetTree *t,
         snprintf(sbuf, sizeof(sbuf), FPS_MENU_FMT_STATS, ctx->snapshot->kill_count, ctx->snapshot->score);
         UiRect sub_box = { m->card_rect.x + pad, m->card_rect.y + (FPS_MENU_SUBTITLE_Y * sc), inner_w, FPS_MENU_SUBTITLE_H * sc };
         res = add_menu_text(m, t, sub_box, string_view_from_cstr(sbuf), ctx->font_regular, ctx->font_texture_regular, FPS_MENU_COLOR_SUBTITLE, UI_TEXT_ALIGN_CENTER, FPS_MENU_BODY_FONT_SIZE);
+        if (engine_result_is_error(res)) return res;
+    }
+    if (m->active_screen == FPS_MENU_SCREEN_SHOP && ctx->snapshot != NULL) {
+        char sbuf[FPS_MENU_LABEL_CAP] = {0};
+        snprintf(sbuf, sizeof(sbuf), FPS_MENU_FMT_SHOP_STATUS, ctx->snapshot->player.cash, ctx->snapshot->player.armor, ctx->snapshot->player.health);
+        UiRect sub_box = { m->card_rect.x + pad, m->card_rect.y + (FPS_MENU_SUBTITLE_Y * sc), inner_w, FPS_MENU_SUBTITLE_H * sc };
+        res = add_menu_text(m, t, sub_box, string_view_from_cstr(sbuf), ctx->font_regular, ctx->font_texture_regular, FPS_MENU_COLOR_KEY_ACCENT, UI_TEXT_ALIGN_CENTER, FPS_MENU_BODY_FONT_SIZE);
         if (engine_result_is_error(res)) return res;
     }
     if (m->active_screen == FPS_MENU_SCREEN_HELP) {

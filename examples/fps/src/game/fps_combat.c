@@ -1,6 +1,7 @@
 #include "game/fps_combat.h"
 #include <math.h>
 #include "game/fps_audio_defs.h"
+#include "game/fps_economy.h"
 #include "game/fps_feedback_events_defs.h"
 #include "game/fps_game.h"
 #include "game/fps_game_defs.h"
@@ -125,6 +126,8 @@ EngineResult fps_combat_apply_damage(
         game->kill_count += FPS_U32_ONE;
         game->score += (target->monster_kind == FPS_MONSTER_TANK) ? FPS_SCORE_KILL_TANK :
             (request->is_backstab ? FPS_SCORE_KILL_BACKSTAB : FPS_SCORE_KILL_NORMAL);
+        uint32_t reward = fps_economy_calculate_kill_reward(target->monster_kind, target->max_health, request->is_headshot, request->is_backstab);
+        engine_result_ignore(fps_economy_award_cash(&game->player.cash, reward));
     }
     return ENGINE_RESULT_OK;
 }

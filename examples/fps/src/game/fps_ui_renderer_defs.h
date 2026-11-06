@@ -20,6 +20,7 @@
 #define FPS_UI_COLOR_HEALTH_BG ((Vec4){ 0.15f, 0.05f, 0.05f, 0.85f })
 #define FPS_UI_COLOR_HEALTH_FILL ((Vec4){ 0.22f, 0.82f, 0.38f, 0.95f })
 #define FPS_UI_COLOR_HEALTH_LOW ((Vec4){ 0.92f, 0.22f, 0.22f, 0.95f })
+#define FPS_UI_COLOR_ARMOR_BG ((Vec4){ 0.04f, 0.12f, 0.22f, 0.85f })
 #define FPS_UI_COLOR_ARMOR_FILL ((Vec4){ 0.25f, 0.65f, 0.95f, 0.90f })
 #define FPS_UI_COLOR_HIT_MARKER ((Vec4){ 0.95f, 0.25f, 0.25f, 0.95f })
 #define FPS_UI_COLOR_CROSSHAIR ((Vec4){ 1.0f, 1.0f, 1.0f, 0.85f })

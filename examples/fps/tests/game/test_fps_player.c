@@ -71,6 +71,12 @@ static void test_fps_player_damage_case(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, taken, 20U);
     TEST_CHECK_U32_EQ(ctx, player.health, 80U);
 
+    player.armor = 50U;
+    TEST_CHECK_OK(ctx, fps_player_apply_damage(&player, 30U, 10U, &taken));
+    TEST_CHECK_U32_EQ(ctx, taken, 25U);
+    TEST_CHECK_U32_EQ(ctx, player.armor, 33U);
+    TEST_CHECK_U32_EQ(ctx, player.health, 72U);
+
     TEST_CHECK_OK(ctx, fps_player_apply_damage(&player, 200U, 0U, &taken));
     TEST_CHECK_U32_EQ(ctx, player.health, 0U);
 }

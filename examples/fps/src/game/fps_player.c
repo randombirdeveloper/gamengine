@@ -18,6 +18,9 @@ EngineResult fps_player_init(FpsPlayer *player, Vec3 spawn_position)
     player->camera_mode = FPS_CAMERA_FIRST_PERSON;
     player->health = FPS_PLAYER_INITIAL_HEALTH;
     player->max_health = FPS_PLAYER_MAX_HEALTH;
+    player->armor = FPS_PLAYER_INITIAL_ARMOR;
+    player->max_armor = FPS_PLAYER_MAX_ARMOR;
+    player->cash = FPS_PLAYER_INITIAL_CASH;
     player->noise_radius = FPS_F32_ZERO;
     player->step_timer = FPS_F32_ZERO;
     player->velocity_y = FPS_F32_ZERO;
@@ -227,8 +230,14 @@ EngineResult fps_player_apply_damage(
     }
     uint32_t mitigation = armor_defense / FPS_U32_TWO;
     uint32_t effective = (raw_damage > mitigation) ? (raw_damage - mitigation) : FPS_U32_ONE;
-    if (player->health > effective) {
-        player->health -= effective;
+    uint32_t armor_damage = (effective * FPS_ARMOR_ABSORB_PERCENT) / FPS_ARMOR_PERCENT_BASE;
+    if (armor_damage > player->armor) {
+        armor_damage = player->armor;
+    }
+    player->armor -= armor_damage;
+    uint32_t health_damage = effective - armor_damage;
+    if (player->health > health_damage) {
+        player->health -= health_damage;
     } else {
         player->health = FPS_U32_ZERO;
     }

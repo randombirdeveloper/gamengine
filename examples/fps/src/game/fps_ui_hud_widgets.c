@@ -54,13 +54,17 @@ EngineResult fps_ui_hud_widgets_build_player(const FpsUiHudWidgetsContext *ctx)
     if (ctx == NULL || ctx->renderer == NULL || ctx->snapshot == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     FpsUiRenderer *r = ctx->renderer;
     const FpsPlayer *p = &ctx->snapshot->player;
-    const UiRect *sr = &r->layout.status_rect, *hr = &r->layout.health_bar_rect;
+    const UiRect *sr = &r->layout.status_rect, *hr = &r->layout.health_bar_rect, *ar = &r->layout.armor_bar_rect;
     EngineResult res = fps_ui_renderer_add_panel(r, sr->x, sr->y, sr->width, sr->height, FPS_UI_COLOR_PANEL_BG, NULL);
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, hr->x, hr->y, hr->width, hr->height, FPS_UI_COLOR_HEALTH_BG, NULL);
     float max_hp = p->max_health > FPS_UI_WIDGETS_U32_ZERO ? (float)p->max_health : (float)FPS_UI_WIDGETS_U32_HUNDRED;
     float hp_ratio = math_clamp_f32((float)p->health / max_hp, FPS_UI_WIDGETS_F32_ZERO, FPS_UI_WIDGETS_F32_ONE);
     Vec4 hp_col = p->health <= FPS_UI_WIDGETS_HEALTH_LOW_THRESHOLD ? FPS_UI_COLOR_HEALTH_LOW : FPS_UI_COLOR_HEALTH_FILL;
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, hr->x, hr->y, hr->width * hp_ratio, hr->height, hp_col, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, ar->x, ar->y, ar->width, ar->height, FPS_UI_COLOR_ARMOR_BG, NULL);
+    float max_ar = p->max_armor > FPS_UI_WIDGETS_U32_ZERO ? (float)p->max_armor : (float)FPS_UI_WIDGETS_U32_HUNDRED;
+    float ar_ratio = math_clamp_f32((float)p->armor / max_ar, FPS_UI_WIDGETS_F32_ZERO, FPS_UI_WIDGETS_F32_ONE);
+    if (engine_result_is_ok(res) && ar_ratio > FPS_UI_WIDGETS_F32_ZERO) res = fps_ui_renderer_add_panel(r, ar->x, ar->y, ar->width * ar_ratio, ar->height, FPS_UI_COLOR_ARMOR_FILL, NULL);
     if (engine_result_is_error(res)) return res;
 
     char hp_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0}, noise_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0};

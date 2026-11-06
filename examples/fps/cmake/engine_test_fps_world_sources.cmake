@@ -135,6 +135,15 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_ai_perception_defs.h
     tests/game/test_fps_ai_perception.h
     tests/game/test_fps_ai_perception.c
+    tests/game/test_fps_economy_defs.h
+    tests/game/test_fps_economy.h
+    tests/game/test_fps_economy.c
+    tests/game/test_fps_monster_scaling_defs.h
+    tests/game/test_fps_monster_scaling.h
+    tests/game/test_fps_monster_scaling.c
+    tests/game/test_fps_shop_defs.h
+    tests/game/test_fps_shop.h
+    tests/game/test_fps_shop.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

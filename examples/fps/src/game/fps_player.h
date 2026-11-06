@@ -16,6 +16,9 @@ typedef struct FpsPlayer {
     uint32_t camera_mode;
     uint32_t health;
     uint32_t max_health;
+    uint32_t armor;
+    uint32_t max_armor;
+    uint32_t cash;
     float noise_radius;
     float step_timer;
     float velocity_y;

@@ -1,0 +1,9 @@
+#ifndef TESTS_GAME_TEST_FPS_ECONOMY_DEFS_H
+#define TESTS_GAME_TEST_FPS_ECONOMY_DEFS_H
+
+#define TEST_FPS_ECONOMY_SUITE "game.fps_economy"
+#define TEST_FPS_ECONOMY_CASE_REWARDS "rewards"
+#define TEST_FPS_ECONOMY_CASE_AWARD_SPEND "award_spend"
+#define TEST_FPS_ECONOMY_CASE_GUARDS "guards"
+
+#endif

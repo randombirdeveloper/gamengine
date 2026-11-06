@@ -19,6 +19,7 @@ typedef struct FpsHudLayout {
     UiRect crosshair_rect;
 
     UiRect health_bar_rect;
+    UiRect armor_bar_rect;
     UiRect health_num_rect;
     UiRect stance_rect;
     UiRect noise_bar_rect;

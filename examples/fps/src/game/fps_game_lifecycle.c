@@ -78,6 +78,9 @@ EngineResult fps_game_restart(FpsGame *game)
         engine_result_ignore(fps_throwables_init(&game->throwables, &game->interaction_tuning.throwable));
         engine_result_ignore(fps_weapon_pickups_init(
             &game->weapon_pickups, &game->interaction_tuning.pickup, spawn_pos));
+        for (uint32_t p = FPS_U32_ZERO; p < FPS_WEAPON_PICKUP_INITIAL_COUNT; ++p) {
+            game->weapon_pickups.items[p].is_active = false;
+        }
         for (uint32_t w = FPS_U32_ZERO; w < FPS_WEAPON_COUNT; w += FPS_U32_ONE) {
             bool unlocked = (w == FPS_WEAPON_KNIFE);
             game->weapons.slots[w].is_unlocked = unlocked;

@@ -8,6 +8,7 @@
 #include "game/fps_game_module_types.h"
 #include "game/fps_gpu_view_types.h"
 #include "game/fps_save_slots.h"
+#include "game/fps_shop.h"
 #include "game/fps_ui_renderer.h"
 #include "input/input_device_state.h"
 #include "platform/platform_defs.h"
@@ -96,6 +97,12 @@ static void apply_menu_actions(FpsGameModule *module, FpsUiRenderer *uir, FpsMen
         module->game->is_paused = false;
     } else if (act >= FPS_MENU_ACTION_SELECT_SLOT_0 && act <= FPS_MENU_ACTION_SELECT_SLOT_2) {
         apply_slot_action(module, uir, act);
+    } else if (act >= FPS_MENU_ACTION_SHOP_BUY_BASE && act < FPS_MENU_ACTION_SHOP_BUY_BASE + FPS_SHOP_ITEM_COUNT) {
+        FpsShopItemId item_id = (FpsShopItemId)(act - FPS_MENU_ACTION_SHOP_BUY_BASE);
+        engine_result_ignore(fps_shop_purchase(&module->game->player, &module->game->weapons, item_id));
+        module->current_snapshot.player = module->game->player;
+        module->current_snapshot.weapons = module->game->weapons;
+        engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_SHOP, &module->hud_texts));
     } else if (act == FPS_MENU_ACTION_EXIT_GAME) {
         if (module->window != NULL) { module->window->is_open = false; }
     } else if (act == FPS_MENU_ACTION_TOGGLE_LANGUAGE && module->i18n != NULL) {
@@ -121,6 +128,22 @@ EngineResult fps_input_menu_process(FpsGameModule *module)
     const InputDeviceState *dev = input_manager_device_state(module->input_mgr);
     if (dev == NULL) return ENGINE_RESULT_OK;
     if (handle_control_input(module, dev)) return ENGINE_RESULT_OK;
+    if (input_device_is_key_pressed(dev, PLATFORM_SCANCODE_B)) {
+        if (uir->menu.active_screen == FPS_MENU_SCREEN_SHOP) {
+            engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_NONE, &module->hud_texts));
+            module->game->is_paused = false;
+            return ENGINE_RESULT_OK;
+        } else if (uir->menu.active_screen == FPS_MENU_SCREEN_NONE && !module->game->is_game_over && !module->game->is_victory) {
+            engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_SHOP, &module->hud_texts));
+            module->game->is_paused = true;
+            return ENGINE_RESULT_OK;
+        }
+    }
+    if (uir->menu.active_screen == FPS_MENU_SCREEN_SHOP && input_device_is_key_pressed(dev, PLATFORM_SCANCODE_ESCAPE)) {
+        engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_NONE, &module->hud_texts));
+        module->game->is_paused = false;
+        return ENGINE_RESULT_OK;
+    }
 
     float mx = dev->mouse_x, my = dev->mouse_y;
     if (module->window != NULL && module->window->config.width > U32_ZERO && module->window->config.height > U32_ZERO &&

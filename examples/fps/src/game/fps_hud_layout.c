@@ -85,10 +85,19 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_compute(
     float status_inner_w = status_w - (pad * FPS_HUD_LAYOUT_F32_TWO);
     float row_h = FPS_HUD_ROW_BASE_H * scale;
     float bar_h = FPS_HUD_BAR_BASE_H * scale;
+    float armor_h = FPS_HUD_ARMOR_BAR_BASE_H * scale;
+    float armor_gap = FPS_HUD_ARMOR_BAR_GAP * scale;
+    float hp_bar_h = bar_h - armor_h - armor_gap;
+    if (hp_bar_h < FPS_HUD_LAYOUT_F32_TWO) { hp_bar_h = FPS_HUD_LAYOUT_F32_TWO; }
     out_layout->health_bar_rect = (UiRect){
         out_layout->status_rect.x + pad,
         out_layout->status_rect.y + status_h - pad - bar_h,
-        status_inner_w, bar_h
+        status_inner_w, hp_bar_h
+    };
+    out_layout->armor_bar_rect = (UiRect){
+        out_layout->status_rect.x + pad,
+        out_layout->health_bar_rect.y + hp_bar_h + armor_gap,
+        status_inner_w, armor_h
     };
     out_layout->health_num_rect = (UiRect){
         out_layout->status_rect.x + pad,

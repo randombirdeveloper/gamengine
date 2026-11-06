@@ -126,4 +126,13 @@ target_sources(example_fps PRIVATE
     src/game/fps_ai_perception_defs.h
     src/game/fps_ai_perception.h
     src/game/fps_ai_perception.c
+    src/game/fps_economy_defs.h
+    src/game/fps_economy.h
+    src/game/fps_economy.c
+    src/game/fps_monster_scaling_defs.h
+    src/game/fps_monster_scaling.h
+    src/game/fps_monster_scaling.c
+    src/game/fps_shop_defs.h
+    src/game/fps_shop.h
+    src/game/fps_shop.c
 )

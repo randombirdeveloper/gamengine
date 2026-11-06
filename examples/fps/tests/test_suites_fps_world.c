@@ -47,6 +47,9 @@
 #include "game/test_fps_weapon_pickups.h"
 #include "game/test_fps_physical_carrying.h"
 #include "game/test_fps_ai_perception.h"
+#include "game/test_fps_economy.h"
+#include "game/test_fps_monster_scaling.h"
+#include "game/test_fps_shop.h"
 
 void test_suites_fps_world_register(TestRunner *runner)
 {
@@ -98,4 +101,7 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_weapon_pickups_register_suite(runner);
     test_fps_physical_carrying_register_suite(runner);
     test_fps_ai_perception_register_suite(runner);
+    test_fps_economy_register_suite(runner);
+    test_fps_monster_scaling_register_suite(runner);
+    test_fps_shop_register_suite(runner);
 }
