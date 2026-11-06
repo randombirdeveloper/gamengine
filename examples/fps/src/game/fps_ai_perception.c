@@ -118,8 +118,10 @@ EngineResult fps_ai_perception_update(
     Vec3 to_target = vec3_sub(target_pos, agent->eye_position);
     float dist = vec3_length(to_target);
     bool seen = false;
+    float effective_sight = (agent->is_in_dark && !agent->is_frenzy) ?
+        MATH_ZERO_F32 : agent->tuning.sight_range;
 
-    if (dist <= agent->tuning.sight_range && dist > MATH_EPSILON_F32) {
+    if (dist <= effective_sight && dist > MATH_EPSILON_F32) {
         Vec3 dir_norm = vec3_scale(to_target, MATH_ONE_F32 / dist);
         Vec3 fwd_2d = vec3_normalize(vec3_create(agent->forward_dir.x, MATH_ZERO_F32, agent->forward_dir.z));
         Vec3 dir_2d = vec3_normalize(vec3_create(dir_norm.x, MATH_ZERO_F32, dir_norm.z));
@@ -184,6 +186,55 @@ EngineResult fps_ai_perception_apply_damage(
         agent->state_timer = agent->tuning.stagger_duration_sec;
     }
     return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_ai_perception_set_darkness(
+    FpsAiPerceptionAgent *agent,
+    bool is_in_dark)
+{
+    if (!agent) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    agent->is_in_dark = is_in_dark;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_ai_perception_set_frenzy(
+    FpsAiPerceptionAgent *agent,
+    bool is_frenzy)
+{
+    if (!agent) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    agent->is_frenzy = is_frenzy;
+    if (is_frenzy && agent->state != FPS_AI_STATE_DEAD && agent->state != FPS_AI_STATE_STAGGER) {
+        agent->state = FPS_AI_STATE_CHASE;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+bool fps_ai_perception_is_frenzy(
+    const FpsAiPerceptionAgent *agent)
+{
+    return agent ? agent->is_frenzy : false;
+}
+
+float fps_ai_perception_get_speed_multiplier(
+    const FpsAiPerceptionAgent *agent)
+{
+    if (!agent || !agent->is_frenzy) {
+        return MATH_ONE_F32;
+    }
+    return FPS_AI_FRENZY_SPEED_MULT;
+}
+
+float fps_ai_perception_get_damage_multiplier(
+    const FpsAiPerceptionAgent *agent)
+{
+    if (!agent || !agent->is_frenzy) {
+        return MATH_ONE_F32;
+    }
+    return FPS_AI_FRENZY_DAMAGE_MULT;
 }
 
 uint32_t fps_ai_perception_get_state(

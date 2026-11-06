@@ -119,6 +119,26 @@ static void test_damage_stagger_dead(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, agent.current_health_ratio == 0.0f);
 }
 
+static void test_darkness_and_frenzy(TestCaseContext *ctx)
+{
+    FpsAiPerceptionAgent agent;
+    TEST_CHECK_OK(ctx, fps_ai_perception_init(&agent, TEST_AI_AGENT_ID));
+
+    Vec3 target = vec3_create(0.0f, 0.0f, TEST_AI_TARGET_DISTANT_Z);
+    TEST_CHECK_OK(ctx, fps_ai_perception_update(&agent, target, 0.016f, test_mock_raycast_clear, NULL));
+    TEST_CHECK_TRUE(ctx, agent.has_line_of_sight);
+
+    TEST_CHECK_OK(ctx, fps_ai_perception_set_darkness(&agent, true));
+    TEST_CHECK_OK(ctx, fps_ai_perception_update(&agent, target, 0.016f, test_mock_raycast_clear, NULL));
+    TEST_CHECK_FALSE(ctx, agent.has_line_of_sight);
+
+    TEST_CHECK_OK(ctx, fps_ai_perception_set_frenzy(&agent, true));
+    TEST_CHECK_TRUE(ctx, fps_ai_perception_is_frenzy(&agent));
+    TEST_CHECK_FLOAT_NEAR(ctx, fps_ai_perception_get_speed_multiplier(&agent), FPS_AI_FRENZY_SPEED_MULT, 0.001f);
+    TEST_CHECK_FLOAT_NEAR(ctx, fps_ai_perception_get_damage_multiplier(&agent), FPS_AI_FRENZY_DAMAGE_MULT, 0.001f);
+    TEST_CHECK_U32_EQ(ctx, agent.state, FPS_AI_STATE_CHASE);
+}
+
 static void test_null_guards(TestCaseContext *ctx)
 {
     TEST_CHECK_TRUE(ctx, fps_ai_perception_init(NULL, 1U) == ENGINE_RESULT_ERR_INVALID_ARGUMENT);
@@ -134,6 +154,7 @@ static const TestCaseDesc k_ai_cases[] = {
     {TEST_FPS_AI_HEARING_AND_OBSTRUCTION, test_hearing_and_obstruction},
     {TEST_FPS_AI_MEMORY_AND_SEARCH, test_memory_and_search},
     {TEST_FPS_AI_DAMAGE_STAGGER_DEAD, test_damage_stagger_dead},
+    {TEST_FPS_AI_DARKNESS_AND_FRENZY, test_darkness_and_frenzy},
     {TEST_FPS_AI_NULL_GUARDS, test_null_guards}
 };
 

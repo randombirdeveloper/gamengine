@@ -7,6 +7,7 @@
 #define TEST_FPS_AI_HEARING_AND_OBSTRUCTION "hearing_and_obstruction"
 #define TEST_FPS_AI_MEMORY_AND_SEARCH "memory_and_search"
 #define TEST_FPS_AI_DAMAGE_STAGGER_DEAD "damage_stagger_dead"
+#define TEST_FPS_AI_DARKNESS_AND_FRENZY "darkness_and_frenzy"
 #define TEST_FPS_AI_NULL_GUARDS "null_guards"
 
 #define TEST_AI_AGENT_ID 42U

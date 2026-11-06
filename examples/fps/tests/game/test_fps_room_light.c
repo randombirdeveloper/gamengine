@@ -1,0 +1,96 @@
+#include "game/test_fps_room_light.h"
+#include <string.h>
+#include "core/core_defs.h"
+#include "framework/test_assertions.h"
+#include "game/fps_hospital.h"
+#include "game/fps_room_light.h"
+#include "game/test_fps_room_light_defs.h"
+
+static void test_light_init(TestCaseContext *ctx)
+{
+    TEST_CHECK_RESULT(ctx, fps_room_light_init(NULL, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+
+    FpsRoomLightManager mgr = {0};
+    TEST_CHECK_OK(ctx, fps_room_light_init(&mgr, &hospital));
+    TEST_CHECK_U32_EQ(ctx, mgr.room_count, FPS_ROOM_LIGHT_COUNT);
+
+    for (uint32_t i = INDEX_FIRST; i < FPS_ROOM_LIGHT_COUNT; ++i) {
+        TEST_CHECK_TRUE(ctx, fps_room_light_is_lit(&mgr, i));
+        TEST_CHECK_FLOAT_NEAR(ctx, fps_room_light_get_ambient(&mgr, i), FPS_ROOM_LIGHT_DEFAULT_AMBIENT, 0.001f);
+    }
+}
+
+static void test_light_toggle(TestCaseContext *ctx)
+{
+    FpsRoomLightManager mgr = {0};
+    TEST_CHECK_OK(ctx, fps_room_light_init(&mgr, NULL));
+
+    bool new_state = true;
+    TEST_CHECK_OK(ctx, fps_room_light_toggle(&mgr, TEST_FPS_ROOM_LIGHT_ROOM_0, &new_state));
+    TEST_CHECK_FALSE(ctx, new_state);
+    TEST_CHECK_FALSE(ctx, fps_room_light_is_lit(&mgr, TEST_FPS_ROOM_LIGHT_ROOM_0));
+    TEST_CHECK_TRUE(ctx, fps_room_light_is_lit(&mgr, TEST_FPS_ROOM_LIGHT_ROOM_1));
+
+    TEST_CHECK_OK(ctx, fps_room_light_toggle(&mgr, TEST_FPS_ROOM_LIGHT_ROOM_0, &new_state));
+    TEST_CHECK_TRUE(ctx, new_state);
+    TEST_CHECK_TRUE(ctx, fps_room_light_is_lit(&mgr, TEST_FPS_ROOM_LIGHT_ROOM_0));
+
+    TEST_CHECK_RESULT(ctx, fps_room_light_toggle(&mgr, 999U, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_room_light_set(&mgr, 999U, true), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
+static void test_light_switch(TestCaseContext *ctx)
+{
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+
+    FpsRoomLightManager mgr = {0};
+    TEST_CHECK_OK(ctx, fps_room_light_init(&mgr, &hospital));
+
+    Vec3 near_switch = mgr.switch_positions[TEST_FPS_ROOM_LIGHT_ROOM_0];
+    near_switch.x += 0.2f;
+
+    uint32_t found_room = 99U;
+    bool found = false;
+    TEST_CHECK_OK(ctx, fps_room_light_find_switch(&mgr, near_switch, 1.0f, &found_room, &found));
+    TEST_CHECK_TRUE(ctx, found);
+    TEST_CHECK_U32_EQ(ctx, found_room, TEST_FPS_ROOM_LIGHT_ROOM_0);
+
+    Vec3 far_away = vec3_create(500.0f, 0.0f, 500.0f);
+    TEST_CHECK_OK(ctx, fps_room_light_find_switch(&mgr, far_away, 1.0f, &found_room, &found));
+    TEST_CHECK_FALSE(ctx, found);
+}
+
+static void test_light_update(TestCaseContext *ctx)
+{
+    FpsRoomLightManager mgr = {0};
+    TEST_CHECK_OK(ctx, fps_room_light_init(&mgr, NULL));
+
+    TEST_CHECK_OK(ctx, fps_room_light_set(&mgr, TEST_FPS_ROOM_LIGHT_ROOM_0, false));
+    TEST_CHECK_OK(ctx, fps_room_light_update(&mgr, TEST_FPS_ROOM_LIGHT_DELTA_T));
+
+    float amb = fps_room_light_get_ambient(&mgr, TEST_FPS_ROOM_LIGHT_ROOM_0);
+    TEST_CHECK_TRUE(ctx, amb < FPS_ROOM_LIGHT_DEFAULT_AMBIENT);
+
+    TEST_CHECK_RESULT(ctx, fps_room_light_update(NULL, 0.1f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+    TEST_CHECK_RESULT(ctx, fps_room_light_update(&mgr, -1.0f), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
+void test_fps_room_light_register_suite(TestRunner *runner)
+{
+    static const TestCaseDesc cases[] = {
+        { TEST_FPS_ROOM_LIGHT_CASE_INIT, test_light_init },
+        { TEST_FPS_ROOM_LIGHT_CASE_TOGGLE, test_light_toggle },
+        { TEST_FPS_ROOM_LIGHT_CASE_SWITCH, test_light_switch },
+        { TEST_FPS_ROOM_LIGHT_CASE_UPDATE, test_light_update }
+    };
+    static const TestSuiteDesc suite = {
+        TEST_FPS_ROOM_LIGHT_SUITE,
+        cases,
+        sizeof(cases) / sizeof(cases[INDEX_FIRST])
+    };
+    test_runner_register_suite(runner, &suite);
+}

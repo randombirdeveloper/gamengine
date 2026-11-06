@@ -39,6 +39,12 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_hospital_defs.h
     tests/game/test_fps_hospital.h
     tests/game/test_fps_hospital.c
+    tests/game/test_fps_room_light_defs.h
+    tests/game/test_fps_room_light.h
+    tests/game/test_fps_room_light.c
+    tests/game/test_fps_noise_field_defs.h
+    tests/game/test_fps_noise_field.h
+    tests/game/test_fps_noise_field.c
     tests/game/test_fps_scene_bindings_defs.h
     tests/game/test_fps_scene_bindings.h
     tests/game/test_fps_scene_bindings.c

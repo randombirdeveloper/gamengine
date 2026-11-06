@@ -36,6 +36,12 @@ target_sources(example_fps PRIVATE
     src/game/fps_monster_navigation.c
     src/game/fps_hospital.h
     src/game/fps_hospital.c
+    src/game/fps_room_light_defs.h
+    src/game/fps_room_light.h
+    src/game/fps_room_light.c
+    src/game/fps_noise_field_defs.h
+    src/game/fps_noise_field.h
+    src/game/fps_noise_field.c
     src/game/fps_scene_bindings_defs.h
     src/game/fps_scene_bindings.h
     src/game/fps_scene_bindings.c

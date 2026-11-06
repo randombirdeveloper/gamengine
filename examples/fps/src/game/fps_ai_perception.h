@@ -39,6 +39,8 @@ typedef struct FpsAiPerceptionAgent {
     float memory_timer;
     Vec3 investigate_pos;
     float state_timer;
+    bool is_in_dark;
+    bool is_frenzy;
     FpsAiPerceptionTuning tuning;
 } FpsAiPerceptionAgent;
 
@@ -71,6 +73,23 @@ ENGINE_NODISCARD EngineResult fps_ai_perception_update(
 ENGINE_NODISCARD EngineResult fps_ai_perception_apply_damage(
     FpsAiPerceptionAgent *agent,
     float damage_ratio);
+
+ENGINE_NODISCARD EngineResult fps_ai_perception_set_darkness(
+    FpsAiPerceptionAgent *agent,
+    bool is_in_dark);
+
+ENGINE_NODISCARD EngineResult fps_ai_perception_set_frenzy(
+    FpsAiPerceptionAgent *agent,
+    bool is_frenzy);
+
+bool fps_ai_perception_is_frenzy(
+    const FpsAiPerceptionAgent *agent);
+
+float fps_ai_perception_get_speed_multiplier(
+    const FpsAiPerceptionAgent *agent);
+
+float fps_ai_perception_get_damage_multiplier(
+    const FpsAiPerceptionAgent *agent);
 
 uint32_t fps_ai_perception_get_state(
     const FpsAiPerceptionAgent *agent);
