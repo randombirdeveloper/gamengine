@@ -37,4 +37,16 @@ target_sources(example_fps PRIVATE
     src/game/fps_game_module_entry_defs.h
     src/game/fps_game_module_entry.h
     src/game/fps_game_module_entry.c
+    src/game/fps_objective_defs.h
+    src/game/fps_objective.h
+    src/game/fps_objective.c
+    src/game/fps_encounter_defs.h
+    src/game/fps_encounter.h
+    src/game/fps_encounter.c
+    src/game/fps_tutorial_defs.h
+    src/game/fps_tutorial.h
+    src/game/fps_tutorial.c
+    src/game/fps_progression_defs.h
+    src/game/fps_progression.h
+    src/game/fps_progression.c
 )

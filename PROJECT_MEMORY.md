@@ -8,8 +8,8 @@
   - Phase A: Runtime Project and Scene Foundation (`docs/plan/01_runtime_project_scene_foundation.md`) [COMPLETED]
   - Phase B: WPF Editor Single Runtime (`docs/plan/02_editor_single_runtime.md`) [COMPLETED]
   - Phase C: Packaging, Save and Crash Reliability (`docs/plan/03_packaging_save_crash_reliability.md`) [COMPLETED]
-  - Phase D: HospitalFPS Vertical Slice Flow (`docs/plan/04_hospitalfps_vertical_slice.md`) [IN PROGRESS]
-  - Phase E: Combat, AI and Presentation Polish (`docs/plan/05_fps_combat_ai_presentation.md`)
+  - Phase D: HospitalFPS Vertical Slice Flow (`docs/plan/04_hospitalfps_vertical_slice.md`) [COMPLETED]
+  - Phase E: Combat, AI and Presentation Polish (`docs/plan/05_fps_combat_ai_presentation.md`) [IN PROGRESS]
   - Phase F: Performance, Testing and Release (`docs/plan/06_performance_testing_release.md`)
 - Current Verified State:
   - Canonical Project Manifest Schema v3 unified across engine C and editor C# with deterministic v1->v2->v3 migration and independent validation.
@@ -23,7 +23,8 @@
   - Zero-heap crash handler (`CrashContext`) capturing circular log (256), input (128), and event (128) ring buffers with username/path sanitization and diagnostic reports.
   - Semantic deterministic input replay (`ReplaySemanticStream`) with environment hash validation (project, module, scene, config) and frame sync checkpoints.
   - Staging-based packaging pipeline (`scripts/package_hospital_fps.ps1`, `BuildService.cs`) isolating runtime binaries (`HospitalFPS.exe`, `engine.dll`, `example_fps.dll`, `SDL3.dll`, manifest, data) with zero Dungeon leakage and automated smoke verification.
-  - Active test suite passes 1,231/1,231 tests across 3 runners (734 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
+  - HospitalFPS Vertical Slice Flow implemented across all 7 sections (Entrance, Reception, Ward, Service, OR Approach, Theater Finale, Evacuation Courtyard) with `FpsObjectiveManager`, `FpsEncounter`, `FpsTutorial`, and `FpsProgression`.
+  - Active test suite passes 1,246/1,246 tests across 3 runners (734 engine, 93 dungeon, 419 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -65,7 +66,7 @@
 | `src/scene` | 10/11 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection`, `SceneCommands`, `SceneTemplate`, `SceneValidationReport`, `SceneOpaqueComponentStore`, `SceneMigrationRegistry`, `SceneJsonWriter` | Node trees, parent-child transforms, schema v3 JSON load/write, migration, opaque component preservation, validation |
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
 | `src/debug` | 6/8 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer`, `CrashContext`, `ReplaySemanticStream` | Frame telemetry, HUD debug graph, bit-exact and semantic replay, zero-heap crash diagnostics |
-| `src/game` | 45/53 | `DungeonGame`, `DungeonView`, `FpsGame`, `FpsView`, `GameModuleRegistry`, `DungeonGameModule`, `FpsGameModule`, items | Procedural dungeon, 3D FPS horror hospital outbreak, sw3d integration, decoupled GameModule VTable registry |
+| `src/game` | 49/57 | `DungeonGame`, `FpsGame`, `FpsObjectiveManager`, `FpsEncounter`, `FpsTutorial`, `FpsProgression` | Procedural dungeon, 3D FPS horror hospital outbreak, 7-section vertical slice progression, objectives, encounters, tutorials |
 | `src/editor` | 34/35 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, panels | Viewport camera, transform gizmo, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, console |
 | `src/blueprint` | 4/5 | `BlueprintNode`, `BlueprintGraph`, `BlueprintCompiler`, `BlueprintVm` | Visual scripting node graph DAG, pin type checking, bytecode compilation, deterministic VM execution |
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
@@ -139,7 +140,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 283 engine suites, 1,231 cases across 3 runners (734 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 283 engine suites, 1,246 cases across 3 runners (734 engine, 93 dungeon, 419 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

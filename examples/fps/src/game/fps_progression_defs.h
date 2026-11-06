@@ -1,0 +1,26 @@
+#ifndef GAME_FPS_PROGRESSION_DEFS_H
+#define GAME_FPS_PROGRESSION_DEFS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define FPS_SECTION_COUNT 7u
+#define FPS_SECTION_ENTRANCE 1u
+#define FPS_SECTION_RECEPTION 2u
+#define FPS_SECTION_WARD 3u
+#define FPS_SECTION_SERVICE 4u
+#define FPS_SECTION_OR_APPROACH 5u
+#define FPS_SECTION_THEATER 6u
+#define FPS_SECTION_EVACUATION 7u
+
+#define FPS_CHECKPOINT_1_ENTRANCE 1u
+#define FPS_CHECKPOINT_2_SERVICE 2u
+#define FPS_CHECKPOINT_3_THEATER 3u
+
+#define FPS_PROG_U32_ZERO 0u
+#define FPS_PROG_U32_ONE 1u
+#define FPS_PROG_SZ_ZERO ((size_t)0u)
+#define FPS_PROG_F32_ZERO 0.0f
+#define FPS_PROG_PCT_BASE 100.0f
+
+#endif

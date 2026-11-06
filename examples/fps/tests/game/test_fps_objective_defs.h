@@ -1,0 +1,16 @@
+#ifndef TESTS_GAME_TEST_FPS_OBJECTIVE_DEFS_H
+#define TESTS_GAME_TEST_FPS_OBJECTIVE_DEFS_H
+
+#define TEST_FPS_OBJECTIVE_SUITE "game.fps_objective"
+#define TEST_FPS_OBJ_INIT_AND_ADD "init_and_add"
+#define TEST_FPS_OBJ_PROGRESS_AND_COMPLETE "progress_and_complete"
+#define TEST_FPS_OBJ_STATUS_OVERRIDE "status_override"
+#define TEST_FPS_OBJ_NULL_GUARDS "null_guards"
+
+#define TEST_FPS_OBJ_FIRST_INDEX 0u
+#define TEST_FPS_OBJ_ID_ENTRANCE 101u
+#define TEST_FPS_OBJ_ID_RECEPTION 102u
+#define TEST_FPS_OBJ_TARGET_KEYCARD 0x1234abcdULL
+#define TEST_FPS_OBJ_REQ_COUNT 3u
+
+#endif

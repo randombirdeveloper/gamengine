@@ -1,0 +1,13 @@
+#ifndef TESTS_GAME_TEST_FPS_PROGRESSION_DEFS_H
+#define TESTS_GAME_TEST_FPS_PROGRESSION_DEFS_H
+
+#define TEST_FPS_PROGRESSION_SUITE "game.fps_progression"
+#define TEST_FPS_PROG_INIT_AND_SECTIONS "init_and_sections"
+#define TEST_FPS_PROG_COMBAT_METRICS "combat_metrics"
+#define TEST_FPS_PROG_MISSION_COMPLETION "mission_completion"
+#define TEST_FPS_PROG_NULL_GUARDS "null_guards"
+
+#define TEST_FPS_PROG_FIRST_INDEX 0u
+#define TEST_FPS_PROG_ACCURACY_EPSILON 0.01f
+
+#endif

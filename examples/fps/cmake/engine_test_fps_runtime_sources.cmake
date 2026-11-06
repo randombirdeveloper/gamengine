@@ -57,6 +57,18 @@ target_sources(example_fps_test_runner PRIVATE
     tests/integration/test_fps_scenarios_system_defs.h
     tests/integration/test_fps_scenarios_system.h
     tests/integration/test_fps_scenarios_system.c
+    tests/game/test_fps_objective_defs.h
+    tests/game/test_fps_objective.h
+    tests/game/test_fps_objective.c
+    tests/game/test_fps_encounter_defs.h
+    tests/game/test_fps_encounter.h
+    tests/game/test_fps_encounter.c
+    tests/game/test_fps_tutorial_defs.h
+    tests/game/test_fps_tutorial.h
+    tests/game/test_fps_tutorial.c
+    tests/game/test_fps_progression_defs.h
+    tests/game/test_fps_progression.h
+    tests/game/test_fps_progression.c
     tests/test_suites_fps_runtime.h
     tests/test_suites_fps_runtime.c
 )
