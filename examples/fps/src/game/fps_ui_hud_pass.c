@@ -6,12 +6,31 @@
 #include "math/scalar_ops.h"
 #include "core/core_defs.h"
 
-static EngineResult build_optics(FpsUiRenderer *renderer, const FpsBinoculars *binoculars)
+static EngineResult build_optics(const FpsUiHudWidgetsContext *context)
 {
+    FpsUiRenderer *renderer = context->renderer;
+    const FpsRenderSnapshot *snapshot = context->snapshot;
+    const FpsBinoculars *binoculars = &snapshot->binoculars;
     EngineResult status = fps_thermal_pass_draw_optics(renderer, renderer->canvas_width, renderer->canvas_height,
         binoculars->raise_blend, binoculars->thermal_mode);
-    FpsThermalTelemetry telemetry = {binoculars->zoom_factor, binoculars->core_temp_c,
-        binoculars->thermal_mode, binoculars->battery_level, FLOAT_ZERO};
+    if (status != ENGINE_RESULT_OK) { return status; }
+    const FpsHudModel *hud = context->hud_model;
+    if (hud != NULL) {
+        for (uint32_t i = U32_ZERO; i < hud->enemy_bar_count && status == ENGINE_RESULT_OK; i += U32_ONE) {
+            const FpsHudEnemyBar *bar = &hud->enemy_bars[i];
+            if (!bar->is_visible) { continue; }
+            Vec2 pos = vec2_create(bar->screen_x, bar->screen_y + 20.0f);
+            float hw = bar->bar_width > 0.0f ? bar->bar_width * 0.8f : 24.0f;
+            float hh = hw * 1.6f;
+            float intensity = (bar->health > U32_ZERO ? 0.95f : 0.40f) * binoculars->raise_blend;
+            status = fps_thermal_pass_draw_heat_target(renderer, pos, hw, hh, binoculars->thermal_mode, intensity);
+        }
+    }
+    float range_m = snapshot->focus.has_focus ? snapshot->focus.distance : 0.0f;
+    FpsThermalTelemetry telemetry = {
+        binoculars->zoom_factor, binoculars->core_temp_c,
+        binoculars->thermal_mode, binoculars->battery_level, range_m
+    };
     if (status == ENGINE_RESULT_OK) {
         status = fps_thermal_pass_draw_reticle(renderer, renderer->canvas_width, renderer->canvas_height,
             binoculars->raise_blend, &telemetry);
@@ -59,7 +78,7 @@ EngineResult fps_ui_hud_pass_build(const FpsUiHudWidgetsContext *context)
         if (engine_result_is_error(res)) return res;
     }
     if (fps_binoculars_is_active(&snapshot->binoculars)) {
-        return build_optics(r, &snapshot->binoculars);
+        return build_optics(context);
     }
     FpsUiHudWidgetsContext hctx = *context;
     res = fps_ui_hud_widgets_build_crosshair(&hctx);
