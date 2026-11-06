@@ -28,6 +28,15 @@
       }
     },
     {
+      "name": "ninja-engine-only",
+      "inherits": "ninja-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENGINE_BUILD_EXAMPLES": "OFF",
+        "ENGINE_ENABLE_SANITIZERS": "OFF"
+      }
+    },
+    {
       "name": "ninja-asan-ubsan",
       "inherits": "ninja-base",
       "cacheVariables": {
@@ -58,6 +67,10 @@
       "configurePreset": "ninja-debug"
     },
     {
+      "name": "ninja-engine-only",
+      "configurePreset": "ninja-engine-only"
+    },
+    {
       "name": "ninja-asan-ubsan",
       "configurePreset": "ninja-asan-ubsan"
     },
@@ -74,6 +87,13 @@
     {
       "name": "ninja-debug",
       "configurePreset": "ninja-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "ninja-engine-only",
+      "configurePreset": "ninja-engine-only",
       "output": {
         "outputOnFailure": true
       }

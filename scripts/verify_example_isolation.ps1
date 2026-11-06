@@ -10,6 +10,14 @@ $checks = @(
     @{
         Root = "examples/dungeon"
         Pattern = "fps_"
+    },
+    @{
+        Root = "src"
+        Pattern = "fps_"
+    },
+    @{
+        Root = "src"
+        Pattern = "dungeon_"
     }
 )
 

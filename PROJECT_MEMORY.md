@@ -1,13 +1,12 @@
 # Game Engine Project Memory Bank
-## Example Game Decoupling P0, P1, P2 & P3/P4 Prep - 2026-11-06
+## Example Game Isolation P0-P4 Complete - 2026-11-06
 - Master Plan 18 in docs/plan/18_example_isolation_plan.md executed for complete engine/game separation.
-- P1: Generalized host API to host_get_game_instance, host_is_game_mode, host_set_game_mode. Replaced hardcoded HUD and item presets.
-- P2: Replaced game_registry with dimension-agnostic EngineGameRuntime in src/core/engine_game_runtime.*.
-- P2: EngineApp and SceneJsonLoader dynamically load game modules via GameModuleLoader / EngineGameRuntime without game header leaks.
-- P2: Removed obsolete src/game/game_registry.* and tests/game/test_game_registry.*. Zero fps_* or dungeon_* symbols in engine.dll (nm verified).
-- P3/P4 Prep: Neutralized engine renderer tests (test_sdl_gpu_readback, test_mesh_gpu, test_mesh_pipeline, test_rhi_uniforms) from game headers.
-- P3/P4 Prep: Rehomed engine modules (bitmap_font, audio_clip_convert, input_binding_state/prompt) from game test lists to engine test targets.
-- Verification: 0 compliance violations, 0 compiler warnings, 384 test suites (1111 cases, 668,380 assertions) passing with 0 leaks.
+- P1 & P2: Generalized host API and EngineGameRuntime; removed game_registry; 0 game symbols in engine.dll.
+- P3: Isolated CMake targets: examples/dungeon/CMakeLists.txt, examples/fps/CMakeLists.txt, examples/CMakeLists.txt.
+- P3: option(ENGINE_BUILD_EXAMPLES "Build example game modules" ON) and ninja-engine-only preset added.
+- P3: Games built as dynamic shared modules (example_fps.dll, example_dungeon.dll) with EngineGameModuleApi ABI v2.
+- P4: Dedicated test runners: engine_test_runner (271 suites, 688 cases), example_dungeon_test_runner (32 suites, 93 cases), example_fps_test_runner (100 suites, 389 cases). Total 1,170 test cases 100% PASS.
+- Verification: 0 compliance violations, 0 isolation violations, 0 compiler warnings, 0 leaks.
 ## Dynamic Game Module ABI Foundation - 2026-11-06
 - Added backend-neutral DynamicLibrary with SDL3 and headless mock implementations.
 - Added EngineGameModuleApi ABI v2 lifecycle, host service table, capabilities and versioned query contract.
