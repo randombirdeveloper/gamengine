@@ -144,6 +144,12 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_shop_defs.h
     tests/game/test_fps_shop.h
     tests/game/test_fps_shop.c
+    tests/game/test_fps_ui_cards_defs.h
+    tests/game/test_fps_ui_cards.h
+    tests/game/test_fps_ui_cards.c
+    tests/game/test_fps_weapon_thumbnails_defs.h
+    tests/game/test_fps_weapon_thumbnails.h
+    tests/game/test_fps_weapon_thumbnails.c
     tests/test_suites_fps_world.h
     tests/test_suites_fps_world.c
 )

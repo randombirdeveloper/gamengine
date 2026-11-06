@@ -26,8 +26,8 @@
   - HospitalFPS Vertical Slice Flow implemented across all 7 sections (Entrance, Reception, Ward, Service, OR Approach, Theater Finale, Evacuation Courtyard) with `FpsObjectiveManager`, `FpsEncounter`, `FpsTutorial`, and `FpsProgression`.
   - Combat, AI, and Presentation Polish implemented: `fps_physical_carrying` (World/Focused/PickingUp/Carried/Throwing state machine with volumetric drop overlap and kinetic impact damage), `fps_weapon_inspect` (Idle/Windup/Spin/Catch/Recover trick with fire/reload/swap/damage/sprint interrupts and zero-drift base tracking), and `fps_ai_perception` (horizontal/vertical FOV cone, LOS raycast occlusion, memory timer, acoustic obstruction damping, and 11-state behavior loop).
   - Performance, soak testing, and standalone release verified: clean packaging to `dist/HospitalFPS` (`HospitalFPS.exe`, `engine.dll`, `example_fps.dll`, `SDL3.dll`, manifest, data) with zero Dungeon leakage, automated smoke runs, 1200-frame soak tests with zero heap allocations in steady-state loop, and complete verification across all 7 test pyramid tiers.
-  - HospitalFPS Overhaul Milestones M1-M4: Tabbed settings screen (General, Graphics, Audio, Controls), rolling performance overlay, Landing Page with AI outbreak art, 3-slot save system, in-game Shop ('B'), blue HUD armor bar with absorption, monster economy rewards, and monster scaling.
-  - Active test suite passes 1,295/1,295 tests across 3 runners (734 engine, 93 dungeon, 468 fps) with 0 memory leaks and 0 compliance violations.
+  - HospitalFPS Overhaul Milestones M1-M5: Tabbed settings screen, performance overlay, Landing Page with AI outbreak art, 3-slot save system, in-game Shop ('B'), blue HUD armor bar with absorption, monster economy rewards and scaling, Card HUD with high-res vector icons (skull, star, coin, armor, health, clock), and crisp vector weapon thumbnails (Knife, Glock, Shotgun, AK-47, P90, Sniper).
+  - Active test suite passes 1,303/1,303 tests across 3 runners (734 engine, 93 dungeon, 476 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -143,7 +143,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 294 suites, 1,295 cases across 3 runners (734 engine, 93 dungeon, 468 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 296 suites, 1,303 cases across 3 runners (734 engine, 93 dungeon, 476 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

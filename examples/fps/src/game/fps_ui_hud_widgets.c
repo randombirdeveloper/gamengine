@@ -5,6 +5,7 @@
 #include "game/fps_recoil.h"
 #include "game/fps_scope_overlay.h"
 #include "game/fps_monster_defs.h"
+#include "game/fps_ui_cards.h"
 #include "game/fps_ui_renderer.h"
 #include "game/fps_weapon_defs.h"
 #include "math/scalar_ops.h"
@@ -221,21 +222,5 @@ EngineResult fps_ui_hud_widgets_build_enemy_bars(const FpsUiHudWidgetsContext *c
 
 EngineResult fps_ui_hud_widgets_build_header(const FpsUiHudWidgetsContext *ctx)
 {
-    if (ctx == NULL || ctx->renderer == NULL || ctx->snapshot == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    FpsUiRenderer *r = ctx->renderer;
-    const FpsRenderSnapshot *s = ctx->snapshot;
-    const UiRect *hdr = &r->layout.header_rect;
-    if (hdr->width <= FPS_UI_WIDGETS_F32_ZERO || hdr->height <= FPS_UI_WIDGETS_F32_ZERO || r->font_regular == NULL) return ENGINE_RESULT_OK;
-    char kbuf[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0}, sbuf[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0};
-    const char *klbl = fps_hud_text(ctx->texts, FPS_HUD_KILLS);
-    snprintf(kbuf, sizeof(kbuf), FPS_UI_WIDGETS_FMT_KILLS, klbl != NULL ? klbl : FPS_UI_FMT_STR, s->kill_count);
-    const char *slbl = fps_hud_text(ctx->texts, FPS_HUD_SCORE);
-    snprintf(sbuf, sizeof(sbuf), FPS_UI_WIDGETS_FMT_SCORE, slbl != NULL ? slbl : FPS_UI_FMT_STR, s->score);
-    float sc = r->layout.scale > FPS_UI_WIDGETS_F32_ZERO ? r->layout.scale : FPS_UI_WIDGETS_F32_ONE;
-    float gap = (r->theme.gap_spacing > FPS_UI_WIDGETS_F32_ZERO ? r->theme.gap_spacing : FPS_UI_RELOAD_BAR_PAD) * sc;
-    float row_h = (hdr->height - gap) * FPS_UI_WIDGETS_F32_HALF;
-    UiRect krect = { hdr->x, hdr->y, hdr->width, row_h }, srect = { hdr->x, hdr->y + row_h + gap, hdr->width, row_h };
-    EngineResult res = fps_ui_renderer_add_text_box(r, krect, string_view_from_cstr(kbuf), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, true, NULL);
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_text_box(r, srect, string_view_from_cstr(sbuf), r->font_regular, r->font_texture_regular, FPS_MENU_COLOR_TITLE, UI_TEXT_ALIGN_LEFT, true, NULL);
-    return res;
+    return fps_ui_cards_build_header(ctx);
 }

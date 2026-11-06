@@ -5,6 +5,7 @@
 #include "game/fps_ui_loadout_defs.h"
 #include "game/fps_ui_renderer.h"
 #include "game/fps_weapon_defs.h"
+#include "game/fps_weapon_thumbnails.h"
 
 static EngineResult draw_rect_outline(
     FpsUiRenderer *r, UiRect rect, float thickness, Vec4 color)
@@ -36,43 +37,6 @@ static EngineResult draw_badge_number(
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 3.0f, 6.0f, 2.0f, col, NULL);
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 5.0f, 2.0f, 2.0f, col, NULL);
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 6.0f, 6.0f, 2.0f, col, NULL);
-    return res;
-}
-
-static EngineResult draw_weapon_silhouette(
-    FpsUiRenderer *r, uint32_t weapon_type, float cx, float cy, Vec4 col)
-{
-    EngineResult res = ENGINE_RESULT_OK;
-    switch (weapon_type) {
-        case FPS_WEAPON_AK47:
-            res = fps_ui_renderer_add_panel(r, cx - 10.0f, cy, 14.0f, 4.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx + 4.0f, cy + 1.0f, 10.0f, 2.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 2.0f, cy + 4.0f, 3.0f, 5.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 16.0f, cy + 1.0f, 6.0f, 3.0f, col, NULL);
-            break;
-        case FPS_WEAPON_P90:
-            res = fps_ui_renderer_add_panel(r, cx - 10.0f, cy - 1.0f, 20.0f, 6.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 6.0f, cy - 3.0f, 14.0f, 2.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx + 5.0f, cy + 5.0f, 3.0f, 4.0f, col, NULL);
-            break;
-        case FPS_WEAPON_GLOCK:
-            res = fps_ui_renderer_add_panel(r, cx - 4.0f, cy - 1.0f, 12.0f, 4.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 4.0f, cy + 3.0f, 4.0f, 7.0f, col, NULL);
-            break;
-        case FPS_WEAPON_SHOTGUN:
-            res = fps_ui_renderer_add_panel(r, cx - 10.0f, cy - 1.0f, 24.0f, 2.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 4.0f, cy + 1.0f, 16.0f, 2.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 16.0f, cy, 8.0f, 4.0f, col, NULL);
-            break;
-        case FPS_WEAPON_SNIPER:
-            res = fps_ui_renderer_add_panel(r, cx - 8.0f, cy + 1.0f, 26.0f, 2.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 4.0f, cy - 3.0f, 14.0f, 2.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx, cy - 1.0f, 2.0f, 2.0f, col, NULL);
-            if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, cx - 16.0f, cy + 1.0f, 8.0f, 3.0f, col, NULL);
-            break;
-        default:
-            break;
-    }
     return res;
 }
 
@@ -114,7 +78,7 @@ EngineResult fps_ui_loadout_build(const FpsUiHudWidgetsContext *ctx)
             float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + 6.0f;
             float cy = card.y + (card.height * FPS_UI_LOADOUT_F32_HALF);
             Vec4 sil_col = is_active ? FPS_UI_LOADOUT_SILHOUETTE_ACTIVE : FPS_UI_LOADOUT_SILHOUETTE_INACTIVE;
-            res = draw_weapon_silhouette(r, weapon_type, cx, cy, sil_col);
+            res = fps_weapon_thumbnail_draw(r, weapon_type, cx, cy, 0.82f, sil_col, is_active);
             if (engine_result_is_error(res)) return res;
         } else {
             float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + 4.0f;

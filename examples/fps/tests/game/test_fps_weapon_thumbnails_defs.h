@@ -1,0 +1,16 @@
+#ifndef TESTS_GAME_TEST_FPS_WEAPON_THUMBNAILS_DEFS_H
+#define TESTS_GAME_TEST_FPS_WEAPON_THUMBNAILS_DEFS_H
+
+#define TEST_FPS_WEAPON_THUMBNAILS_SUITE "game.fps_weapon_thumbnails"
+#define TEST_FPS_WEAPON_THUMBNAILS_CASE_DRAW "fps_weapon_thumbnails_draw"
+#define TEST_FPS_WEAPON_THUMBNAILS_CASE_INVALID "fps_weapon_thumbnails_invalid"
+#define TEST_FPS_WEAPON_THUMBNAILS_CASE_ACTIVE "fps_weapon_thumbnails_active"
+
+#define TEST_FPS_THUMB_CANVAS_W 800.0f
+#define TEST_FPS_THUMB_CANVAS_H 600.0f
+#define TEST_FPS_THUMB_SCALE_NORMAL 1.0f
+#define TEST_FPS_THUMB_SCALE_LARGE 1.5f
+#define TEST_FPS_THUMB_POS_X 100.0f
+#define TEST_FPS_THUMB_POS_Y 100.0f
+
+#endif

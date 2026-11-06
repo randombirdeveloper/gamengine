@@ -135,4 +135,10 @@ target_sources(example_fps PRIVATE
     src/game/fps_shop_defs.h
     src/game/fps_shop.h
     src/game/fps_shop.c
+    src/game/fps_ui_cards_defs.h
+    src/game/fps_ui_cards.h
+    src/game/fps_ui_cards.c
+    src/game/fps_weapon_thumbnails_defs.h
+    src/game/fps_weapon_thumbnails.h
+    src/game/fps_weapon_thumbnails.c
 )

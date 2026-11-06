@@ -50,6 +50,8 @@
 #include "game/test_fps_economy.h"
 #include "game/test_fps_monster_scaling.h"
 #include "game/test_fps_shop.h"
+#include "game/test_fps_ui_cards.h"
+#include "game/test_fps_weapon_thumbnails.h"
 
 void test_suites_fps_world_register(TestRunner *runner)
 {
@@ -104,4 +106,6 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_economy_register_suite(runner);
     test_fps_monster_scaling_register_suite(runner);
     test_fps_shop_register_suite(runner);
+    test_fps_ui_cards_register_suite(runner);
+    test_fps_weapon_thumbnails_register_suite(runner);
 }
