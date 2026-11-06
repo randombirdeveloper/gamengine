@@ -194,6 +194,7 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
 {
     if (view == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     engine_result_ignore(rhi_device_wait_idle(view->device));
+    if (rhi_sampler_handle_is_valid(view->ui_sampler)) { engine_result_ignore(rhi_device_destroy_sampler(view->device, view->ui_sampler)); }
     if (rhi_texture_handle_is_valid(view->landing_bg_texture)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->landing_bg_texture)); }
     for (uint32_t index = U32_ZERO; index < FPS_SHOP_ITEM_COUNT; index += U32_ONE) {
         if (rhi_texture_handle_is_valid(view->shop_images[index])) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->shop_images[index])); }

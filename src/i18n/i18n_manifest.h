@@ -24,6 +24,8 @@ typedef struct I18nLocaleDescriptor {
     size_t display_name_length;
     char catalog_uri[I18N_FMT_MAX_KEY_PATH_BYTES];
     size_t catalog_uri_length;
+    char supplemental_catalog_uri[I18N_FMT_MAX_KEY_PATH_BYTES];
+    size_t supplemental_catalog_uri_length;
     char primary_font_asset[I18N_MAX_FONT_KEY_BYTES];
     size_t primary_font_length;
     I18nPluralRule plural_rule;

@@ -32,4 +32,5 @@
 #define TEST_FPS_UI_MAG_NEXT 29U
 #define TEST_FPS_UI_TINY_QUAD_CAP 2U
 
+#define TEST_FPS_UI_FROZEN_DELTA (0.0F)
 #endif

@@ -14,16 +14,16 @@ typedef enum FpsSettingsTab {
 #define FPS_SETTINGS_VIEW_MAX_ROWS 12U
 #define FPS_SETTINGS_VIEW_PAGE_SIZE 8U
 
-#define FPS_SETTINGS_CARD_W 760.0f
-#define FPS_SETTINGS_CARD_H 480.0f
+#define FPS_SETTINGS_CARD_W 1440.0f
+#define FPS_SETTINGS_CARD_H 800.0f
 #define FPS_SETTINGS_LAYOUT_HALF (0.5F)
 #define FPS_SETTINGS_LAYOUT_TWO (2.0F)
 #define FPS_SETTINGS_TABS_GAP (16.0F)
 #define FPS_SETTINGS_TAB_H 38.0f
-#define FPS_SETTINGS_ROW_H 34.0f
+#define FPS_SETTINGS_ROW_H 44.0f
 #define FPS_SETTINGS_ROW_GAP 6.0f
 #define FPS_SETTINGS_CARD_PAD 20.0f
-#define FPS_SETTINGS_BOTTOM_BTN_W 180.0f
+#define FPS_SETTINGS_BOTTOM_BTN_W 240.0f
 #define FPS_SETTINGS_BOTTOM_BTN_H 36.0f
 #define FPS_SETTINGS_LABEL_COL_W 300.0f
 #define FPS_SETTINGS_VAL_COL_W 360.0f
@@ -61,15 +61,41 @@ typedef enum FpsSettingsTab {
 #define FPS_SETTINGS_TEXT_OFF "OFF"
 #define FPS_SETTINGS_VALUE_CAPACITY 64U
 #define FPS_SETTINGS_ROW_TEXT_INSET (12.0F)
-#define FPS_SETTINGS_ROW_FONT_SIZE (15.0F)
-#define FPS_SETTINGS_BUTTON_FONT_SIZE (14.0F)
+#define FPS_SETTINGS_ROW_FONT_SIZE (18.0F)
+#define FPS_SETTINGS_BUTTON_FONT_SIZE (16.0F)
 #define FPS_SETTINGS_PERCENT_MULTIPLIER (100.0F)
 #define FPS_SETTINGS_FMT_STRING "%s"
 #define FPS_SETTINGS_FMT_SCALE "%.2fx"
 
 #define FPS_SETTINGS_FMT_PERCENT "%.0f%%"
-#define FPS_SETTINGS_FMT_FOV "%.0f deg"
+#define FPS_SETTINGS_FMT_FOV "%.0f\xc2\xb0"
 #define FPS_SETTINGS_FMT_RES "%u x %u"
 #define FPS_SETTINGS_FMT_PAGE "PAGE %u / %u"
 
+#define FPS_SETTINGS_SCREEN_SPAN (0.88F)
+#define FPS_SETTINGS_SCREEN_HEIGHT (0.86F)
+#define FPS_SETTINGS_TITLE_SPACE (0.10F)
+#define FPS_SETTINGS_COLUMN_LABEL (0.54F)
+#define FPS_SETTINGS_COLUMN_VALUE_X (0.60F)
+#define FPS_SETTINGS_COLUMN_VALUE_WIDTH (0.35F)
+#define FPS_SETTINGS_KEY_TITLE "fps.ui.menu_settings"
+#define FPS_SETTINGS_KEY_UNSAVED "fps.frontend.unsaved"
+#define FPS_SETTINGS_KEY_SAVED "fps.frontend.saved"
+#define FPS_SETTINGS_KEY_CONTROL_HINT "fps.frontend.controls_hint"
+#define FPS_SETTINGS_KEY_ON "fps.frontend.on"
+#define FPS_SETTINGS_KEY_OFF "fps.frontend.off"
+#define FPS_SETTINGS_KEY_WINDOWED "fps.frontend.windowed"
+#define FPS_SETTINGS_KEY_BORDERLESS "fps.frontend.borderless"
+#define FPS_SETTINGS_KEY_FULLSCREEN "fps.frontend.fullscreen"
+#define FPS_SETTINGS_ROW_KEYS {{"fps.frontend.language", "fps.frontend.text_scale", "fps.frontend.show_fps", "fps.frontend.show_fps"}, {"fps.frontend.resolution", "fps.frontend.display_mode", "fps.frontend.vsync", "fps.frontend.fov"}, {"fps.frontend.master_volume", "fps.frontend.music_volume", "fps.frontend.sfx_volume", "fps.frontend.ui_volume"}}
+#define FPS_SETTINGS_ROW_KEY_COUNT 4U
+#define FPS_SETTINGS_ROW_TAB_COUNT 3U
+#define FPS_SETTINGS_HEADER_FONT_SIZE (28.0F)
+#define FPS_SETTINGS_STATUS_FONT_SIZE (12.0F)
+#define FPS_SETTINGS_MIN_LAYOUT_SCALE (0.65F)
+#define FPS_SETTINGS_SLIDER_SPAN (0.60F)
+#define FPS_SETTINGS_SLIDER_HEIGHT (3.0F)
+#define FPS_SETTINGS_SLIDER_TEXT_WIDTH (0.35F)
+#define FPS_SETTINGS_FOV_ROW 3U
+#define FPS_SETTINGS_FMT_PAGE_COUNT "%u / %u"
 #endif

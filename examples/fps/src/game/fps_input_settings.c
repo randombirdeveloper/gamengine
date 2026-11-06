@@ -81,6 +81,38 @@ static bool select_mouse_target(FpsUiSettingsView *view, const InputDeviceState 
     return false;
 }
 
+static bool adjust_slider(FpsUiSettingsView *view, const InputDeviceState *device, float x, float y)
+{
+    bool pressed = input_device_is_mouse_pressed(device, PLATFORM_MOUSE_BUTTON_LEFT);
+    bool held = input_device_is_mouse_down(device, PLATFORM_MOUSE_BUTTON_LEFT);
+    if (!pressed && !held) { view->is_dragging_slider = false; return false; }
+    for (uint32_t row = U32_ZERO; row < view->row_count && row < FPS_SETTINGS_VIEW_MAX_ROWS; row += U32_ONE) {
+        bool audio = view->active_tab == FPS_SETTINGS_TAB_AUDIO;
+        bool fov = view->active_tab == FPS_SETTINGS_TAB_GRAPHICS && row == FPS_SETTINGS_FOV_ROW;
+        if (!audio && !fov) { continue; }
+        UiRect rect = view->row_rects[row];
+        float start = rect.x + rect.width - rect.width * FPS_SETTINGS_COLUMN_VALUE_WIDTH - FPS_SETTINGS_ROW_TEXT_INSET;
+        float width = rect.width * FPS_SETTINGS_COLUMN_VALUE_WIDTH * FPS_SETTINGS_SLIDER_SPAN;
+        if (width <= FLOAT_ZERO) { continue; }
+        bool hit = y >= rect.y && y < rect.y + rect.height && x >= start && x <= start + width;
+        if (!(view->is_dragging_slider && view->slider_row == row) && !(pressed && hit)) { continue; }
+        float value = (x - start) / width;
+        if (value < FPS_MENU_F32_ZERO) { value = FPS_MENU_F32_ZERO; }
+        if (value > FPS_MENU_F32_ONE) { value = FPS_MENU_F32_ONE; }
+        if (audio) {
+            float *volumes[] = {&view->draft_settings.audio.master_volume, &view->draft_settings.audio.music_volume,
+                &view->draft_settings.audio.sfx_volume, &view->draft_settings.audio.ui_volume};
+            if (row < sizeof(volumes) / sizeof(volumes[INDEX_FIRST])) { *volumes[row] = value; }
+        } else { view->draft_settings.graphics.fov_degrees = FPS_SETTINGS_MIN_FOV + value * (FPS_SETTINGS_MAX_FOV - FPS_SETTINGS_MIN_FOV); }
+        view->selected_row = row;
+        view->slider_row = row;
+        view->is_dragging_slider = true;
+        view->is_dirty = true;
+        return true;
+    }
+    return false;
+}
+
 EngineResult fps_input_settings_process(FpsGameModule *module)
 {
     if (module == NULL || module->gpu_view == NULL || module->gpu_view->ui_renderer == NULL || module->input_mgr == NULL) {
@@ -109,8 +141,10 @@ EngineResult fps_input_settings_process(FpsGameModule *module)
         x *= renderer->canvas_width / (float)module->window->config.width;
         y *= renderer->canvas_height / (float)module->window->config.height;
     }
+    if (adjust_slider(view, device, x, y)) { return ENGINE_RESULT_OK; }
     bool activate = select_mouse_target(view, device, x, y);
     if (view->active_tab == FPS_SETTINGS_TAB_CONTROLS && device->mouse_wheel_y != FLOAT_ZERO) {
+        if (view->selected_row >= view->row_count) { view->selected_row = U32_ZERO; }
         if (device->mouse_wheel_y > FLOAT_ZERO) { engine_result_ignore(fps_ui_settings_view_adjust_left(view)); }
         else { engine_result_ignore(fps_ui_settings_view_adjust_right(view)); }
     }

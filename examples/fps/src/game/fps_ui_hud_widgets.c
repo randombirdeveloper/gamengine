@@ -56,21 +56,20 @@ EngineResult fps_ui_hud_widgets_build_player(const FpsUiHudWidgetsContext *ctx)
     FpsUiRenderer *r = ctx->renderer;
     const FpsPlayer *p = &ctx->snapshot->player;
     const UiRect *sr = &r->layout.status_rect, *hr = &r->layout.health_bar_rect, *ar = &r->layout.armor_bar_rect;
-    EngineResult res = fps_ui_renderer_add_panel(r, sr->x, sr->y, sr->width, sr->height, FPS_UI_COLOR_PANEL_BG, NULL);
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, hr->x, hr->y, hr->width, hr->height, FPS_UI_COLOR_HEALTH_BG, NULL);
+    EngineResult res = fps_ui_renderer_add_panel(r, sr->x, sr->y, sr->width, sr->height, r->theme.palette.surface, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, hr->x, hr->y, hr->width, hr->height, r->theme.palette.raised, NULL);
     float max_hp = p->max_health > FPS_UI_WIDGETS_U32_ZERO ? (float)p->max_health : (float)FPS_UI_WIDGETS_U32_HUNDRED;
     float hp_ratio = math_clamp_f32((float)p->health / max_hp, FPS_UI_WIDGETS_F32_ZERO, FPS_UI_WIDGETS_F32_ONE);
-    Vec4 hp_col = p->health <= FPS_UI_WIDGETS_HEALTH_LOW_THRESHOLD ? FPS_UI_COLOR_HEALTH_LOW : FPS_UI_COLOR_HEALTH_FILL;
+    Vec4 hp_col = p->health <= FPS_UI_WIDGETS_HEALTH_LOW_THRESHOLD ? r->theme.palette.danger : r->theme.palette.teal;
     if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, hr->x, hr->y, hr->width * hp_ratio, hr->height, hp_col, NULL);
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, ar->x, ar->y, ar->width, ar->height, FPS_UI_COLOR_ARMOR_BG, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, ar->x, ar->y, ar->width, ar->height, r->theme.palette.raised, NULL);
     float max_ar = p->max_armor > FPS_UI_WIDGETS_U32_ZERO ? (float)p->max_armor : (float)FPS_UI_WIDGETS_U32_HUNDRED;
     float ar_ratio = math_clamp_f32((float)p->armor / max_ar, FPS_UI_WIDGETS_F32_ZERO, FPS_UI_WIDGETS_F32_ONE);
-    if (engine_result_is_ok(res) && ar_ratio > FPS_UI_WIDGETS_F32_ZERO) res = fps_ui_renderer_add_panel(r, ar->x, ar->y, ar->width * ar_ratio, ar->height, FPS_UI_COLOR_ARMOR_FILL, NULL);
+    if (engine_result_is_ok(res) && ar_ratio > FPS_UI_WIDGETS_F32_ZERO) res = fps_ui_renderer_add_panel(r, ar->x, ar->y, ar->width * ar_ratio, ar->height, r->theme.palette.armor, NULL);
     if (engine_result_is_error(res)) return res;
 
     char hp_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0}, noise_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0};
-    const char *hp_lbl = fps_hud_text(ctx->texts, FPS_HUD_HP);
-    snprintf(hp_str, sizeof(hp_str), FPS_UI_WIDGETS_FMT_HP, hp_lbl != NULL ? hp_lbl : FPS_UI_FMT_STR, p->health);
+    snprintf(hp_str, sizeof(hp_str), FPS_UI_CARD_FMT_KILLS, p->health);
     const char *noise_lbl = fps_hud_text(ctx->texts, FPS_HUD_NOISE);
     snprintf(noise_str, sizeof(noise_str), FPS_UI_WIDGETS_FMT_NOISE, noise_lbl != NULL ? noise_lbl : FPS_UI_FMT_STR, (uint32_t)p->noise_radius);
 
@@ -78,15 +77,15 @@ EngineResult fps_ui_hud_widgets_build_player(const FpsUiHudWidgetsContext *ctx)
     RhiTextureHandle ftex = RHI_TEXTURE_HANDLE_INVALID;
     fps_ui_renderer_resolve_font(r, &font, &ftex);
     if (font != NULL) {
-        res = fps_ui_renderer_add_text_box(r, r->layout.health_num_rect, string_view_from_cstr(hp_str), font, ftex, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, true, NULL);
+        res = fps_ui_renderer_add_text_box(r, r->layout.health_num_rect, string_view_from_cstr(hp_str), font, ftex, r->theme.palette.text, UI_TEXT_ALIGN_LEFT, true, NULL);
         if (engine_result_is_error(res)) return res;
     }
     const char *st = p->stance == FPS_STANCE_CROUCH ? fps_hud_text(ctx->texts, FPS_HUD_CROUCH) : (p->stance == FPS_STANCE_PRONE ? fps_hud_text(ctx->texts, FPS_HUD_PRONE) : fps_hud_text(ctx->texts, FPS_HUD_STAND));
     if (st == NULL) st = FPS_UI_STANCE_STAND;
     if (r->font_regular != NULL) {
-        res = fps_ui_renderer_add_text_box(r, r->layout.stance_rect, string_view_from_cstr(st), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, false, NULL);
+        res = fps_ui_renderer_add_text_box(r, r->layout.stance_rect, string_view_from_cstr(st), r->font_regular, r->font_texture_regular, r->theme.palette.muted, UI_TEXT_ALIGN_LEFT, false, NULL);
         if (engine_result_is_error(res)) return res;
-        res = fps_ui_renderer_add_text_box(r, r->layout.noise_bar_rect, string_view_from_cstr(noise_str), r->font_regular, r->font_texture_regular, FPS_UI_COLOR_NOISE, UI_TEXT_ALIGN_LEFT, false, NULL);
+        res = fps_ui_renderer_add_text_box(r, r->layout.noise_bar_rect, string_view_from_cstr(noise_str), r->font_regular, r->font_texture_regular, r->theme.palette.teal, UI_TEXT_ALIGN_LEFT, false, NULL);
         if (engine_result_is_error(res)) return res;
     }
     return ENGINE_RESULT_OK;
@@ -131,15 +130,15 @@ EngineResult fps_ui_hud_widgets_build_weapon(const FpsUiHudWidgetsContext *ctx)
     fps_ui_renderer_resolve_font(r, &font, &ftex);
     if (font == NULL) return ENGINE_RESULT_OK;
     const UiRect *wr = &r->layout.weapon_rect;
-    EngineResult res = fps_ui_renderer_add_panel(r, wr->x, wr->y, wr->width, wr->height, FPS_UI_COLOR_PANEL_BG, NULL);
+    EngineResult res = fps_ui_renderer_add_panel(r, wr->x, wr->y, wr->width, wr->height, r->theme.palette.surface, NULL);
     if (engine_result_is_error(res)) return res;
-    res = fps_ui_renderer_add_text_box(r, r->layout.weapon_name_rect, string_view_from_cstr(resolve_wname(ctx->texts, w->active_slot)), font, ftex, FPS_UI_COLOR_WHITE, UI_TEXT_ALIGN_LEFT, true, NULL);
+    res = fps_ui_renderer_add_text_box(r, r->layout.weapon_name_rect, string_view_from_cstr(resolve_wname(ctx->texts, w->active_slot)), font, ftex, r->theme.palette.text, UI_TEXT_ALIGN_LEFT, true, NULL);
     if (engine_result_is_error(res)) return res;
 
     const FpsWeaponSlot *cur = &w->slots[w->active_slot];
     if (w->active_slot == FPS_WEAPON_KNIFE) {
         const char *ml = fps_hud_text(ctx->texts, FPS_HUD_MELEE);
-        return fps_ui_renderer_add_text_box(r, r->layout.ammo_mag_rect, string_view_from_cstr(ml != NULL ? ml : FPS_UI_TEXT_MELEE), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, false, NULL);
+        return fps_ui_renderer_add_text_box(r, r->layout.ammo_mag_rect, string_view_from_cstr(ml != NULL ? ml : FPS_UI_TEXT_MELEE), font, ftex, r->theme.palette.muted, UI_TEXT_ALIGN_LEFT, false, NULL);
     }
     if (!cur->reload.has_magazine) {
         const char *nml = fps_hud_text(ctx->texts, FPS_HUD_NO_MAG);
@@ -149,23 +148,23 @@ EngineResult fps_ui_hud_widgets_build_weapon(const FpsUiHudWidgetsContext *ctx)
     if (cur->is_reloading) {
         const char *rl = fps_hud_text(ctx->texts, FPS_HUD_RELOADING);
         UiRect rbox = cur->reload.has_magazine ? (UiRect){ r->layout.ammo_mag_rect.x, r->layout.ammo_mag_rect.y, r->layout.weapon_name_rect.width, r->layout.ammo_mag_rect.height } : r->layout.ammo_reserve_rect;
-        res = fps_ui_renderer_add_text_box(r, rbox, string_view_from_cstr(rl != NULL ? rl : FPS_UI_TEXT_RELOADING), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, false, NULL);
+        res = fps_ui_renderer_add_text_box(r, rbox, string_view_from_cstr(rl != NULL ? rl : FPS_UI_TEXT_RELOADING), font, ftex, r->theme.palette.muted, UI_TEXT_ALIGN_LEFT, false, NULL);
         float prog = compute_reload_progress(cur, w->active_slot);
         float sc = r->layout.scale > FPS_UI_WIDGETS_F32_ZERO ? r->layout.scale : FPS_UI_WIDGETS_F32_ONE;
         float pad = FPS_UI_RELOAD_BAR_PAD * sc, bh = FPS_UI_RELOAD_BAR_H * sc;
         float bw = wr->width - (pad * FPS_UI_WIDGETS_F32_TWO), by = wr->y + wr->height - bh - (FPS_UI_WIDGETS_F32_TWO * sc);
         if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, wr->x + pad, by, bw, bh, FPS_UI_COLOR_RELOAD_BG, NULL);
-        if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, wr->x + pad, by, bw * prog, bh, FPS_UI_COLOR_RELOAD_BAR, NULL);
+        if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, wr->x + pad, by, bw * prog, bh, r->theme.palette.accent, NULL);
         return res;
     }
     char mag_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0}, res_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0};
     snprintf(mag_str, sizeof(mag_str), FPS_UI_WIDGETS_FMT_AMMO_MAG, cur->current_mag);
     snprintf(res_str, sizeof(res_str), FPS_UI_WIDGETS_FMT_AMMO_RES, cur->reserve_ammo);
     if (cur->reload.has_magazine) {
-        Vec4 ac = fps_ui_feedback_is_low_ammo(cur, &w->settings, w->active_slot) ? FPS_UI_FEEDBACK_COLOR_LOW_AMMO : FPS_UI_COLOR_TEXT_DIM;
+        Vec4 ac = fps_ui_feedback_is_low_ammo(cur, &w->settings, w->active_slot) ? FPS_UI_FEEDBACK_COLOR_LOW_AMMO : r->theme.palette.muted;
         res = fps_ui_renderer_add_text_box(r, r->layout.ammo_mag_rect, string_view_from_cstr(mag_str), font, ftex, ac, UI_TEXT_ALIGN_LEFT, true, NULL);
     }
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_text_box(r, r->layout.ammo_reserve_rect, string_view_from_cstr(res_str), font, ftex, FPS_UI_COLOR_TEXT_DIM, UI_TEXT_ALIGN_LEFT, true, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_text_box(r, r->layout.ammo_reserve_rect, string_view_from_cstr(res_str), font, ftex, r->theme.palette.muted, UI_TEXT_ALIGN_LEFT, true, NULL);
     return res;
 }
 
@@ -180,17 +179,17 @@ EngineResult fps_ui_hud_widgets_build_tooltip(const FpsUiHudWidgetsContext *ctx)
     if (alpha <= FPS_UI_WIDGETS_F32_ZERO) return ENGINE_RESULT_OK;
 
     const UiRect *tr = &r->layout.tooltip_rect;
-    Vec4 bg_col = FPS_UI_COLOR_PANEL_BG;
+    Vec4 bg_col = r->theme.palette.surface;
     bg_col.w *= alpha;
     EngineResult res = fps_ui_renderer_add_panel(r, tr->x, tr->y, tr->width, tr->height, bg_col, NULL);
     if (engine_result_is_error(res)) return res;
-    Vec4 key_col = t->is_available ? FPS_UI_COLOR_TOOLTIP_KEY : FPS_UI_COLOR_TOOLTIP_LOCKED;
-    Vec4 act_col = t->is_available ? FPS_UI_COLOR_WHITE : FPS_UI_COLOR_TOOLTIP_LOCKED;
+    Vec4 key_col = t->is_available ? r->theme.palette.teal : r->theme.palette.danger;
+    Vec4 act_col = t->is_available ? r->theme.palette.text : r->theme.palette.danger;
     key_col.w *= alpha;
     act_col.w *= alpha;
     if (t->key_label[FPS_UI_WIDGETS_U32_ZERO] != FPS_UI_WIDGETS_CHAR_NULL) {
         const UiRect *kr = &r->layout.tooltip_keycap_rect;
-        Vec4 kbg = FPS_UI_COLOR_HEALTH_BG;
+        Vec4 kbg = r->theme.palette.raised;
         kbg.w *= alpha;
         res = fps_ui_renderer_add_panel(r, kr->x, kr->y, kr->width, kr->height, kbg, NULL);
         if (engine_result_is_ok(res)) res = fps_ui_renderer_add_text_box(r, *kr, string_view_from_cstr(t->key_label), r->font_regular, r->font_texture_regular, key_col, UI_TEXT_ALIGN_CENTER, false, NULL);

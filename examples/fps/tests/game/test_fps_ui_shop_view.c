@@ -56,7 +56,7 @@ static void test_layout(TestCaseContext *ctx)
     for (uint32_t index = U32_ZERO; index < tree.widget_count; index += U32_ONE) {
         if (rhi_texture_handle_is_valid(tree.widgets[index].texture)) { image_count += U32_ONE; }
     }
-    TEST_CHECK_U32_EQ(ctx, image_count, FPS_SHOP_ITEM_COUNT);
+    TEST_CHECK_U32_EQ(ctx, image_count, FPS_SHOP_ITEM_COUNT + U32_ONE);
     TEST_CHECK_RESULT(ctx, fps_ui_shop_view_build(NULL, &tree, &context), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_shop_view_build(&menu, NULL, &context), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(ctx, fps_ui_shop_view_build(&menu, &tree, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

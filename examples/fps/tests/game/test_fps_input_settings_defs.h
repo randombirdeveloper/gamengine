@@ -13,4 +13,7 @@
 #define TEST_INPUT_SETTINGS_SHOP "shop_gameplay_toggle_escape_back_and_rebound_key"
 #define TEST_INPUT_SETTINGS_SHOP_NAME "fps_shop"
 #define TEST_INPUT_SETTINGS_PAUSE_NAME "pause"
+#define TEST_INPUT_SETTINGS_SLIDER "audio_slider_drag_clamp_and_release"
+#define TEST_INPUT_SETTINGS_HALF (0.5F)
+#define TEST_INPUT_SETTINGS_EPSILON (0.001F)
 #endif

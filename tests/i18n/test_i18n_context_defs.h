@@ -63,4 +63,10 @@
 #define TEST_I18N_CTX_TICKS ((uint64_t)10ULL)
 #define TEST_I18N_CTX_OOM_CAP ((uint64_t)128ULL)
 
+#define TEST_I18N_CTX_EXTRA_CASE "supplemental_catalog_load_fallback_and_oom"
+#define TEST_I18N_CTX_EXTRA_FILE "frontend.loc"
+#define TEST_I18N_CTX_EXTRA_FIELDS "\n[locale.en_US]\nsupplemental_catalog_uri = \"@locales://frontend.loc\"\n"
+#define TEST_I18N_CTX_EXTRA_CONTENT "[ui]\nextra = \"ADDITIONAL\"\n"
+#define TEST_I18N_CTX_EXTRA_KEY "ui.extra"
+#define TEST_I18N_CTX_EXTRA_VALUE "ADDITIONAL"
 #endif

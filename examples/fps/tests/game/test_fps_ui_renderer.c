@@ -249,7 +249,7 @@ static void test_fps_ui_zero_heap(TestCaseContext *ctx)
     RhiCmdList cmd_list = {0};
     TEST_CHECK_OK(ctx, rhi_cmd_list_init(&cmd_list, tracked, TEST_FPS_UI_CMD_CAP));
     rhi_cmd_list_reset(&cmd_list);
-    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
+    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, TEST_FPS_UI_FROZEN_DELTA));
     TEST_CHECK_OK(ctx, fps_ui_renderer_record(&r, &cmd_list, target));
     TEST_CHECK_TRUE(ctx, fps_ui_renderer_get_reshape_count(&r) > TEST_FPS_UI_U32_ZERO);
     TEST_CHECK_TRUE(ctx, fps_ui_renderer_get_uploaded_bytes(&r) > TEST_FPS_UI_U32_ZERO);
@@ -257,21 +257,21 @@ static void test_fps_ui_zero_heap(TestCaseContext *ctx)
     uint64_t alloc_calls_before = tracking_allocator_total_alloc_calls(&tracker);
     for (uint32_t f = 0U; f < TEST_FPS_UI_FRAME_COUNT; ++f) {
         rhi_cmd_list_reset(&cmd_list);
-        TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
+        TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, TEST_FPS_UI_FROZEN_DELTA));
         TEST_CHECK_U32_EQ(ctx, fps_ui_renderer_get_reshape_count(&r), TEST_FPS_UI_U32_ZERO);
         TEST_CHECK_OK(ctx, fps_ui_renderer_record(&r, &cmd_list, target));
     }
     snapshot.weapons.slots[FPS_WEAPON_AK47].current_mag = TEST_FPS_UI_MAG_NEXT;
-    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
+    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, TEST_FPS_UI_FROZEN_DELTA));
     TEST_CHECK_U32_EQ(ctx, fps_ui_renderer_get_reshape_count(&r), TEST_FPS_UI_U32_TWO);
-    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f));
+    TEST_CHECK_OK(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, TEST_FPS_UI_FROZEN_DELTA));
     TEST_CHECK_U32_EQ(ctx, fps_ui_renderer_get_reshape_count(&r), TEST_FPS_UI_U32_ZERO);
     uint64_t alloc_calls_after = tracking_allocator_total_alloc_calls(&tracker);
     TEST_CHECK_U64_EQ(ctx, alloc_calls_after, alloc_calls_before);
 
     uint32_t saved_qcap = r.tree.text_quads_capacity;
     r.tree.text_quads_capacity = TEST_FPS_UI_TINY_QUAD_CAP;
-    TEST_CHECK_RESULT(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, 0.016f), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);
+    TEST_CHECK_RESULT(ctx, fps_ui_renderer_prepare(&r, &snapshot, &hud_model, TEST_FPS_UI_FROZEN_DELTA), ENGINE_RESULT_ERR_CAPACITY_EXCEEDED);
     r.tree.text_quads_capacity = saved_qcap;
 
     TEST_CHECK_OK(ctx, rhi_cmd_list_cleanup(&cmd_list));

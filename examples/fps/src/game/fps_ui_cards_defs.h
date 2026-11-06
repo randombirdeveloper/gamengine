@@ -2,6 +2,7 @@
 #define GAME_FPS_UI_CARDS_DEFS_H
 
 #include "math/vec4.h"
+#include "game/fps_ui_palette_defs.h"
 
 typedef enum FpsUiIconType {
     FPS_UI_ICON_SKULL = 0,
@@ -13,18 +14,18 @@ typedef enum FpsUiIconType {
     FPS_UI_ICON_COUNT = 6
 } FpsUiIconType;
 
-#define FPS_UI_CARD_COLOR_BG ((Vec4){ 0.07f, 0.09f, 0.13f, 0.88f })
-#define FPS_UI_CARD_COLOR_BORDER ((Vec4){ 0.22f, 0.28f, 0.36f, 0.70f })
-#define FPS_UI_CARD_COLOR_ACCENT_KILLS ((Vec4){ 0.92f, 0.26f, 0.26f, 0.95f })
-#define FPS_UI_CARD_COLOR_ACCENT_SCORE ((Vec4){ 0.96f, 0.82f, 0.22f, 0.95f })
-#define FPS_UI_CARD_COLOR_ACCENT_CASH ((Vec4){ 0.22f, 0.88f, 0.44f, 0.95f })
-#define FPS_UI_CARD_COLOR_ACCENT_ARMOR ((Vec4){ 0.26f, 0.65f, 0.95f, 0.95f })
-#define FPS_UI_CARD_COLOR_ACCENT_HEALTH ((Vec4){ 0.95f, 0.22f, 0.32f, 0.95f })
-#define FPS_UI_CARD_COLOR_TEXT_TITLE ((Vec4){ 0.65f, 0.72f, 0.80f, 0.85f })
-#define FPS_UI_CARD_COLOR_TEXT_VALUE ((Vec4){ 0.98f, 0.98f, 1.00f, 1.00f })
+#define FPS_UI_CARD_COLOR_BG FPS_PALETTE_SURFACE
+#define FPS_UI_CARD_COLOR_BORDER FPS_PALETTE_BORDER
+#define FPS_UI_CARD_COLOR_ACCENT_KILLS FPS_PALETTE_ACCENT
+#define FPS_UI_CARD_COLOR_ACCENT_SCORE FPS_PALETTE_TEAL
+#define FPS_UI_CARD_COLOR_ACCENT_CASH FPS_PALETTE_TEAL
+#define FPS_UI_CARD_COLOR_ACCENT_ARMOR FPS_PALETTE_ARMOR
+#define FPS_UI_CARD_COLOR_ACCENT_HEALTH FPS_PALETTE_DANGER
+#define FPS_UI_CARD_COLOR_TEXT_TITLE FPS_PALETTE_MUTED
+#define FPS_UI_CARD_COLOR_TEXT_VALUE FPS_PALETTE_TEXT
 #define FPS_UI_CARD_COLOR_ICON_BASE ((Vec4){ 0.94f, 0.95f, 0.98f, 0.95f })
 #define FPS_UI_CARD_COLOR_ICON_DARK ((Vec4){ 0.06f, 0.07f, 0.10f, 0.92f })
-#define FPS_UI_CARD_COLOR_GOLD_BRIGHT ((Vec4){ 1.00f, 0.92f, 0.45f, 1.00f })
+#define FPS_UI_CARD_COLOR_GOLD_BRIGHT FPS_PALETTE_TEAL
 #define FPS_UI_CARD_COLOR_GOLD_DARK ((Vec4){ 0.78f, 0.60f, 0.12f, 0.95f })
 
 #define FPS_UI_CARD_ACCENT_BAR_W 3.0f
@@ -34,6 +35,7 @@ typedef enum FpsUiIconType {
 #define FPS_UI_CARD_LABEL_OFFSET_X 22.0f
 #define FPS_UI_CARD_GAP 5.0f
 
+#define FPS_UI_CARD_FMT_STAT "%.*s %.*s"
 #define FPS_UI_CARD_FMT_KILLS "%u"
 #define FPS_UI_CARD_FMT_SCORE "%u"
 #define FPS_UI_CARD_FMT_CASH "$%u"

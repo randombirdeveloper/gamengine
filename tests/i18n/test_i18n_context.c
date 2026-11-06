@@ -12,20 +12,24 @@ static ByteSpan cstr_bytes(const char *cstr)
     return byte_span_from_parts((const uint8_t *)v.bytes, v.length_bytes);
 }
 
-static void mount_test_locales(TestCaseContext *ctx, VfsContext *out_vfs)
+static void mount_test_locales(TestCaseContext *ctx, VfsContext *out_vfs, bool supplemental)
 {
     VfsBackendMock *mock = NULL;
     TEST_CHECK_OK(ctx, vfs_context_create(ctx->allocator, out_vfs));
     TEST_CHECK_OK(ctx, vfs_backend_mock_create(ctx->allocator, true, &mock));
     TEST_CHECK_OK(
         ctx, vfs_backend_mock_put_file(
-                 mock, string_view_from_cstr(TEST_I18N_CTX_MAN_FILE), cstr_bytes(TEST_I18N_CTX_MANIFEST), TEST_I18N_CTX_TICKS));
+                 mock, string_view_from_cstr(TEST_I18N_CTX_MAN_FILE), cstr_bytes(supplemental ? TEST_I18N_CTX_MANIFEST TEST_I18N_CTX_EXTRA_FIELDS : TEST_I18N_CTX_MANIFEST), TEST_I18N_CTX_TICKS));
     TEST_CHECK_OK(
         ctx, vfs_backend_mock_put_file(
                  mock, string_view_from_cstr(TEST_I18N_CTX_EN_FILE), cstr_bytes(TEST_I18N_CTX_EN_LOC), TEST_I18N_CTX_TICKS));
     TEST_CHECK_OK(
         ctx, vfs_backend_mock_put_file(
                  mock, string_view_from_cstr(TEST_I18N_CTX_TR_FILE), cstr_bytes(TEST_I18N_CTX_TR_LOC), TEST_I18N_CTX_TICKS));
+    if (supplemental) {
+        TEST_CHECK_OK(ctx, vfs_backend_mock_put_file(mock, string_view_from_cstr(TEST_I18N_CTX_EXTRA_FILE),
+            cstr_bytes(TEST_I18N_CTX_EXTRA_CONTENT), TEST_I18N_CTX_TICKS));
+    }
     TEST_CHECK_OK(
         ctx, vfs_context_mount(
                  out_vfs, string_view_from_cstr(TEST_I18N_CTX_SCHEME),
@@ -55,7 +59,7 @@ static void test_hot_switch_fallback_chain_and_plural_format(TestCaseContext *ct
     size_t fmt_len = SIZE_ZERO;
     uint32_t gen_before = U32_ZERO;
 
-    mount_test_locales(ctx, &vfs);
+    mount_test_locales(ctx, &vfs, false);
     TEST_CHECK_OK(
         ctx, i18n_context_create_from_vfs(
                  ctx->allocator, &vfs, string_view_from_cstr(TEST_I18N_CTX_MAN_URI),
@@ -96,7 +100,7 @@ static void test_missing_locale_missing_key_and_oom(TestCaseContext *ctx)
     I18nContext *i18n = NULL;
     StringView resolved = {0};
 
-    mount_test_locales(ctx, &vfs);
+    mount_test_locales(ctx, &vfs, false);
     TEST_CHECK_RESULT(
         ctx, i18n_context_create_from_vfs(
                  ctx->allocator, &vfs, string_view_from_cstr(TEST_I18N_CTX_MAN_URI),
@@ -119,7 +123,23 @@ static void test_missing_locale_missing_key_and_oom(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, vfs_context_destroy(&vfs));
 }
 
+static void test_supplemental(TestCaseContext *ctx)
+{
+    VfsContext vfs = CORE_ZERO_INIT;
+    mount_test_locales(ctx, &vfs, true);
+    I18nContext *context = NULL;
+    TEST_CHECK_OK(ctx, i18n_context_create_from_vfs(ctx->allocator, &vfs, string_view_from_cstr(TEST_I18N_CTX_MAN_URI),
+        string_view_from_cstr(TEST_I18N_CTX_TAG_TR), &context));
+    StringView value = CORE_ZERO_INIT;
+    TEST_CHECK_OK(ctx, i18n_get_text_by_key(context, string_view_from_cstr(TEST_I18N_CTX_EXTRA_KEY), &value));
+    TEST_CHECK_TRUE(ctx, string_view_equals_cstr(value, TEST_I18N_CTX_EXTRA_VALUE));
+    TEST_CHECK_OK(ctx, i18n_context_destroy(context));
+    fixture_memory_run_oom_sweep(ctx, i18n_ctx_oom_op, &vfs, TEST_I18N_CTX_OOM_CAP);
+    TEST_CHECK_OK(ctx, vfs_context_destroy(&vfs));
+}
+
 static const TestCaseDesc k_i18n_ctx_cases[] = {
+    {TEST_I18N_CTX_EXTRA_CASE, test_supplemental},
     {TEST_CASE_I18N_CTX_SWITCH_FALLBACK_AND_PLURAL, test_hot_switch_fallback_chain_and_plural_format},
     {TEST_CASE_I18N_CTX_MISSING_LOCALE_AND_OOM, test_missing_locale_missing_key_and_oom}};
 

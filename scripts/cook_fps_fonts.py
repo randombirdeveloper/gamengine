@@ -157,20 +157,20 @@ def main():
 
     codepoints = collect_codepoints()
 
-    reg_bytes, reg_glyphs = rasterize_font('Noto Sans', 400, 24, codepoints)
+    reg_bytes, reg_glyphs = rasterize_font('Noto Sans', 400, 64, codepoints, atlas_size=2048)
     reg_path = fonts_dir / 'noto_sans_regular.fnt'
     reg_path.write_bytes(reg_bytes)
 
-    bold_bytes, bold_glyphs = rasterize_font('Noto Sans', 600, 24, codepoints)
+    bold_bytes, bold_glyphs = rasterize_font('Noto Sans', 600, 64, codepoints, atlas_size=2048)
     bold_path = fonts_dir / 'noto_sans_bold.fnt'
     bold_path.write_bytes(bold_bytes)
 
     prov = {
         'generator': 'scripts/cook_fps_fonts.py',
         'source_font': 'Noto Sans (SIL OFL 1.1)',
-        'atlas_width': 512,
-        'atlas_height': 512,
-        'font_size': 24.0,
+        'atlas_width': 2048,
+        'atlas_height': 2048,
+        'font_size': 64.0,
         'codepoint_count': len(codepoints),
         'regular': {
             'file': 'noto_sans_regular.fnt',

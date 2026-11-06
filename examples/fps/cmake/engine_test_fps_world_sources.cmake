@@ -116,6 +116,15 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_ui_menu_draw.c
     tests/game/test_fps_ui_shop_view.h
     tests/game/test_fps_ui_shop_view.c
+    tests/game/test_fps_ui_palette.h
+    tests/game/test_fps_ui_palette.c
+    tests/game/test_fps_ui_palette_defs.h
+    tests/game/test_fps_ui_frontend.h
+    tests/game/test_fps_ui_frontend.c
+    tests/game/test_fps_ui_hud_pass.h
+    tests/game/test_fps_ui_hud_pass.c
+    tests/game/test_fps_ui_hud_pass_defs.h
+    tests/game/test_fps_ui_frontend_defs.h
     tests/game/test_fps_ui_shop_view_defs.h
     tests/game/test_fps_ui_preferences.c
     tests/game/test_fps_settings_defs.h

@@ -131,6 +131,7 @@
 #define I18N_MANIFEST_SECTION_PREFIX "locale."
 #define I18N_MANIFEST_FIELD_TAG ".tag"
 #define I18N_MANIFEST_FIELD_DISPLAY_NAME ".display_name_native"
+#define I18N_MANIFEST_FIELD_SUPPLEMENTAL_URI ".supplemental_catalog_uri"
 #define I18N_MANIFEST_FIELD_CATALOG_URI ".catalog_uri"
 #define I18N_MANIFEST_FIELD_PLURAL_RULE ".plural_rule"
 #define I18N_MANIFEST_FIELD_TEXT_DIR ".text_direction"

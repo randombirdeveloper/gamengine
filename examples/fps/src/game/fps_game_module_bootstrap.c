@@ -8,6 +8,7 @@
 #include "game/fps_gpu_view_types.h"
 #include "game/fps_ui_renderer.h"
 #include "game/fps_save_slots.h"
+#include "game/fps_settings_store.h"
 
 static EngineResult load_animation_timing(FpsGameModule *mod)
 {
@@ -113,6 +114,14 @@ EngineResult fps_game_module_bootstrap(FpsGameModule *mod)
     if (audio_status != ENGINE_RESULT_OK) { return audio_status; }
     if (mod->gpu_view != NULL && mod->gpu_view->ui_renderer != NULL && mod->window->config.focusable) {
         FpsUiMenu *menu = &mod->gpu_view->ui_renderer->menu;
+        FpsSettings preferences = CORE_ZERO_INIT;
+        EngineResult preference_status = fps_settings_store_load(&preferences, mod->vfs, mod->allocator);
+        FpsSettingsApplyContext apply = {NULL, mod->audio_engine, mod->i18n, &mod->gpu_view->settings};
+        if (preference_status == ENGINE_RESULT_OK) { preference_status = fps_settings_apply(&preferences, &apply); }
+        if (preference_status == ENGINE_RESULT_OK) { preference_status = fps_ui_settings_view_init(&menu->settings_view, &preferences); }
+        if (preference_status == ENGINE_RESULT_OK && mod->i18n != NULL) { preference_status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts); }
+        if (preference_status != ENGINE_RESULT_OK) { return preference_status; }
+        menu->prefs.text_scale = preferences.general.text_scale;
         menu->has_save = fps_save_slots_has_any(mod->vfs, mod->allocator);
         EngineResult status = fps_ui_menu_set_screen_localized(menu, FPS_MENU_SCREEN_LANDING, &mod->hud_texts);
         if (status != ENGINE_RESULT_OK) { return status; }

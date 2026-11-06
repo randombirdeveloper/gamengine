@@ -7,6 +7,7 @@
 #include "game/fps_hud_texts.h"
 #include "game/fps_shop.h"
 #include "game/fps_ui_shop_view.h"
+#include "game/fps_ui_frontend.h"
 #include "game/fps_ui_menu_draw.h"
 #include "game/fps_ui_settings_view_draw.h"
 #include "input/input_binding_prompt.h"
@@ -56,6 +57,7 @@ EngineResult fps_ui_menu_set_screen_localized(FpsUiMenu *m, FpsMenuScreen sc, co
         add_item(m, FPS_MENU_ITEM_RESTART, FPS_MENU_ACTION_RESTART, txt(at, FPS_HUD_MENU_RESTART, FPS_MENU_TEXT_RESTART));
         add_item(m, FPS_MENU_ITEM_SETTINGS, FPS_MENU_ACTION_OPEN_SETTINGS, txt(at, FPS_HUD_MENU_SETTINGS, FPS_MENU_TEXT_SETTINGS));
         add_item(m, FPS_MENU_ITEM_HELP, FPS_MENU_ACTION_OPEN_HELP, txt(at, FPS_HUD_MENU_HELP, FPS_MENU_TEXT_HELP));
+        add_item(m, FPS_MENU_ITEM_SAVE_GAME, FPS_MENU_ACTION_OPEN_SAVE_SLOTS, txt(at, FPS_HUD_MENU_SAVE, FPS_MENU_TEXT_SAVE_GAME));
     } else if (sc == FPS_MENU_SCREEN_LANDING) {
         if (m->has_save) {
             add_item(m, FPS_MENU_ITEM_CONTINUE, FPS_MENU_ACTION_CONTINUE, txt(at, FPS_HUD_LANDING_CONTINUE, FPS_MENU_TEXT_CONTINUE));
@@ -120,6 +122,9 @@ EngineResult fps_ui_menu_layout(FpsUiMenu *m, float w, float h)
     if (m->active_screen == FPS_MENU_SCREEN_SHOP && w > FPS_MENU_F32_ZERO && h > FPS_MENU_F32_ZERO) { return fps_ui_shop_view_layout(m, w, h); }
     if (m->active_screen == FPS_MENU_SCREEN_SETTINGS) {
         return fps_ui_settings_view_layout(&m->settings_view, w, h);
+    }
+    if (m->active_screen != FPS_MENU_SCREEN_NONE && m->active_screen != FPS_MENU_SCREEN_HELP && w > FPS_MENU_F32_ZERO && h > FPS_MENU_F32_ZERO) {
+        return fps_ui_frontend_layout(m, w, h);
     }
     if (m->active_screen == FPS_MENU_SCREEN_NONE || w <= FPS_MENU_F32_ZERO || h <= FPS_MENU_F32_ZERO) return ENGINE_RESULT_OK;
     float raw_sc = m->prefs.text_scale > FPS_MENU_F32_ZERO ? m->prefs.text_scale : FPS_MENU_DEFAULT_SCALE;

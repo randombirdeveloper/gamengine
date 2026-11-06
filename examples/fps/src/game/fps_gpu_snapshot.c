@@ -45,7 +45,7 @@ EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsRenderSnapshot *ga
 EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri, uint32_t variant)
 {
     if (module == NULL || module->gpu_view == NULL || module->game == NULL || module->window == NULL ||
-        module->vfs == NULL || variant > FPS_GPU_SNAPSHOT_SHOP_VARIANT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+        module->vfs == NULL || variant > FPS_GPU_SNAPSHOT_LAST_VARIANT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult status = fps_render_snapshot_capture(module->game, &module->render_snapshot);
     if (status != ENGINE_RESULT_OK) { return status; }
     if (variant >= FPS_SCENARIO_FIRST_VARIANT && variant <= FPS_SCENARIO_LAST_VARIANT) {
@@ -64,8 +64,19 @@ EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri
     if (menu != NULL) {
         prior_menu = *menu;
         if (variant != U32_ZERO) {
-            status = fps_ui_menu_set_screen(menu, variant == FPS_GPU_SNAPSHOT_SHOP_VARIANT ? FPS_MENU_SCREEN_SHOP : FPS_MENU_SCREEN_NONE);
-            module->render_snapshot.is_paused = variant == FPS_GPU_SNAPSHOT_SHOP_VARIANT;
+            static const FpsMenuScreen screens[] = {FPS_MENU_SCREEN_SHOP, FPS_MENU_SCREEN_PAUSE, FPS_MENU_SCREEN_SETTINGS, FPS_MENU_SCREEN_SETTINGS, FPS_MENU_SCREEN_SAVE_SLOTS, FPS_MENU_SCREEN_SETTINGS, FPS_MENU_SCREEN_SETTINGS};
+            FpsMenuScreen screen = variant >= FPS_GPU_SNAPSHOT_SHOP_VARIANT ? screens[variant - FPS_GPU_SNAPSHOT_SHOP_VARIANT] : FPS_MENU_SCREEN_NONE;
+            status = fps_ui_menu_set_screen(menu, screen);
+            if (status == ENGINE_RESULT_OK && variant == FPS_GPU_SNAPSHOT_CONTROLS_VARIANT) {
+                status = fps_ui_settings_view_set_tab(&menu->settings_view, FPS_SETTINGS_TAB_CONTROLS);
+            }
+            if (status == ENGINE_RESULT_OK && variant == FPS_GPU_SNAPSHOT_AUDIO_VARIANT) {
+                status = fps_ui_settings_view_set_tab(&menu->settings_view, FPS_SETTINGS_TAB_AUDIO);
+            }
+            if (status == ENGINE_RESULT_OK && variant == FPS_GPU_SNAPSHOT_GRAPHICS_VARIANT) {
+                status = fps_ui_settings_view_set_tab(&menu->settings_view, FPS_SETTINGS_TAB_GRAPHICS);
+            }
+            module->render_snapshot.is_paused = screen != FPS_MENU_SCREEN_NONE;
         }
     }
     if (status == ENGINE_RESULT_OK) {

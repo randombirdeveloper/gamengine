@@ -4,10 +4,12 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_ui_theme_defs.h"
+#include "game/fps_ui_palette.h"
 #include "memory/allocator.h"
 #include "vfs/vfs_context.h"
 
 typedef struct FpsUiTheme {
+    FpsUiPalette palette;
     float font_size_primary;
     float font_size_title;
     float font_size_body;

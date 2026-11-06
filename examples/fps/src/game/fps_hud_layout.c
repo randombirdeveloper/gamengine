@@ -102,7 +102,7 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_compute(
     out_layout->health_num_rect = (UiRect){
         out_layout->status_rect.x + pad,
         out_layout->status_rect.y + pad,
-        FPS_HUD_HP_NUM_W * scale, row_h
+        FPS_HUD_HP_NUM_W * scale, status_h - pad * FPS_HUD_LAYOUT_F32_TWO - bar_h
     };
     out_layout->stance_rect = (UiRect){
         out_layout->health_num_rect.x + out_layout->health_num_rect.width + gap,
@@ -123,19 +123,20 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_compute(
         weapon_inner_w, row_h
     };
 
-    float ammo_y = out_layout->weapon_rect.y + status_h - pad - row_h;
+    float ammo_height = (weapon_h - pad * FPS_HUD_LAYOUT_F32_TWO) * FPS_HUD_LAYOUT_F32_HALF;
+    float ammo_y = out_layout->weapon_rect.y + weapon_h - pad - ammo_height;
     float ammo_right = out_layout->weapon_rect.x + weapon_w - pad;
     float col_w = FPS_HUD_AMMO_COL_W * scale;
 
     out_layout->ammo_reserve_rect = (UiRect){
         ammo_right - col_w,
         ammo_y,
-        col_w, row_h
+        col_w, ammo_height
     };
     out_layout->ammo_mag_rect = (UiRect){
         out_layout->ammo_reserve_rect.x - col_w - (gap * FPS_HUD_LAYOUT_F32_HALF),
         ammo_y,
-        col_w, row_h
+        col_w, ammo_height
     };
 
     float tool_inner_w = tooltip_w - (pad * FPS_HUD_LAYOUT_F32_TWO);

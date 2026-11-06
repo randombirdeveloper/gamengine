@@ -97,6 +97,11 @@ static void test_navigation(TestCaseContext *ctx)
     click_rect(&module, &view->back_btn_rect);
     TEST_CHECK_OK(ctx, fps_input_settings_process(&module));
     TEST_CHECK_U32_EQ(ctx, (uint32_t)menu->active_screen, (uint32_t)FPS_MENU_SCREEN_LANDING);
+    TEST_CHECK_OK(ctx, fps_ui_menu_set_screen(menu, FPS_MENU_SCREEN_SAVE_SLOTS));
+    press_key(&module, PLATFORM_SCANCODE_ESCAPE);
+    TEST_CHECK_OK(ctx, fps_input_application(&module));
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)menu->active_screen, (uint32_t)FPS_MENU_SCREEN_LANDING);
+    TEST_CHECK_TRUE(ctx, module.game->is_paused);
     destroy_fixture(ctx, &module);
 }
 
@@ -183,12 +188,40 @@ static void test_shop(TestCaseContext *ctx)
     destroy_fixture(ctx, &module);
 }
 
+static void test_slider(TestCaseContext *ctx)
+{
+    FpsGameModule module = CORE_ZERO_INIT;
+    PlatformWindow window = CORE_ZERO_INIT;
+    create_fixture(ctx, &module, &window);
+    FpsUiSettingsView *view = &module.gpu_view->ui_renderer->menu.settings_view;
+    TEST_CHECK_OK(ctx, fps_ui_settings_view_set_tab(view, FPS_SETTINGS_TAB_AUDIO));
+    InputDeviceState *device = input_manager_device_state(module.input_mgr);
+    UiRect rect = view->row_rects[U32_ZERO];
+    float start = rect.x + rect.width - rect.width * FPS_SETTINGS_COLUMN_VALUE_WIDTH - FPS_SETTINGS_ROW_TEXT_INSET;
+    float width = rect.width * FPS_SETTINGS_COLUMN_VALUE_WIDTH * FPS_SETTINGS_SLIDER_SPAN;
+    device->mouse_x = (start + width * TEST_INPUT_SETTINGS_HALF) * TEST_INPUT_SETTINGS_SCALE;
+    device->mouse_y = (rect.y + rect.height * TEST_INPUT_SETTINGS_HALF) * TEST_INPUT_SETTINGS_SCALE;
+    device->pressed_mouse_buttons[PLATFORM_MOUSE_BUTTON_LEFT] = BYTE_ONE;
+    device->current_mouse_buttons[PLATFORM_MOUSE_BUTTON_LEFT] = BYTE_ONE;
+    TEST_CHECK_OK(ctx, fps_input_settings_process(&module));
+    TEST_CHECK_FLOAT_NEAR(ctx, view->draft_settings.audio.master_volume, TEST_INPUT_SETTINGS_HALF, TEST_INPUT_SETTINGS_EPSILON);
+    input_manager_consume_step(module.input_mgr);
+    device->mouse_x = (start + width * TEST_INPUT_SETTINGS_SCALE) * TEST_INPUT_SETTINGS_SCALE;
+    TEST_CHECK_OK(ctx, fps_input_settings_process(&module));
+    TEST_CHECK_FLOAT_NEAR(ctx, view->draft_settings.audio.master_volume, FPS_MENU_F32_ONE, TEST_INPUT_SETTINGS_EPSILON);
+    input_device_state_clear_all(device);
+    TEST_CHECK_OK(ctx, fps_input_settings_process(&module));
+    TEST_CHECK_FALSE(ctx, view->is_dragging_slider);
+    destroy_fixture(ctx, &module);
+}
+
 void test_fps_input_settings_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         {TEST_INPUT_SETTINGS_NAV, test_navigation},
         {TEST_INPUT_SETTINGS_APPLY, test_apply_and_capture},
-        {TEST_INPUT_SETTINGS_SHOP, test_shop}
+        {TEST_INPUT_SETTINGS_SHOP, test_shop},
+        {TEST_INPUT_SETTINGS_SLIDER, test_slider}
     };
     TestSuiteDesc suite = {TEST_INPUT_SETTINGS_SUITE, cases, sizeof(cases) / sizeof(cases[INDEX_FIRST])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

@@ -7,6 +7,7 @@
 ENGINE_NODISCARD EngineResult fps_ui_theme_default(FpsUiTheme *out_theme)
 {
     if (out_theme == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    engine_result_ignore(fps_ui_palette_default(&out_theme->palette));
     out_theme->font_size_primary = FPS_UI_DEFAULT_FS_PRIMARY;
     out_theme->font_size_title = FPS_UI_DEFAULT_FS_TITLE;
     out_theme->font_size_body = FPS_UI_DEFAULT_FS_BODY;
@@ -68,6 +69,7 @@ ENGINE_NODISCARD EngineResult fps_ui_theme_load(
     if (engine_result_is_ok(status)) status = read_theme_field(store, FPS_UI_KEY_HD_MAX_H, FPS_UI_H_MIN, FPS_UI_H_MAX, &out_theme->hd_max_h);
     if (engine_result_is_ok(status)) status = read_theme_field(store, FPS_UI_KEY_FHD_MAX_H, FPS_UI_H_MIN, FPS_UI_H_MAX, &out_theme->fhd_max_h);
 
+    if (status == ENGINE_RESULT_OK) { status = fps_ui_palette_load(store, &out_theme->palette); }
     engine_result_ignore(config_store_destroy(store));
     return status;
 }

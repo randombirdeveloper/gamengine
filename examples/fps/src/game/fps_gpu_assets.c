@@ -100,6 +100,11 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
         status = rhi_device_create_sampler(view->device, &sampler, &view->sampler);
     }
     if (status == ENGINE_RESULT_OK) {
+        sampler.min_filter = RHI_FILTER_MODE_LINEAR;
+        sampler.mag_filter = RHI_FILTER_MODE_LINEAR;
+        status = rhi_device_create_sampler(view->device, &sampler, &view->ui_sampler);
+    }
+    if (status == ENGINE_RESULT_OK) {
         status = mesh_pipeline_create_ui(view->device, view->allocator, vfs,
             string_view_from_cstr(FPS_UI_VERTEX_SHADER), string_view_from_cstr(FPS_UI_FRAGMENT_SHADER), &view->ui_pipeline);
     }
@@ -116,7 +121,7 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
             FpsUiRendererDesc udesc = {
                 .landing_bg_texture = view->landing_bg_texture,
                 .pipeline = view->ui_pipeline,
-                .sampler = view->sampler,
+                .sampler = view->ui_sampler,
                 .white_texture = view->albedos[FPS_GPU_CUBE_SLOT],
                 .font_regular = view->font_regular,
                 .font_bold = view->font_bold,

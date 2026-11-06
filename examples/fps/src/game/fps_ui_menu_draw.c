@@ -6,12 +6,19 @@
 #include "game/fps_control_bindings_defs.h"
 #include "game/fps_hud_texts.h"
 #include "game/fps_ui_shop_view.h"
+#include "game/fps_ui_frontend.h"
 #include "game/fps_ui_shop_view_defs.h"
 #include "input/input_binding_prompt.h"
 
 static float compute_card_scale(const FpsUiMenu *m)
 {
     if (m->active_screen == FPS_MENU_SCREEN_SHOP) {
+        float horizontal = m->canvas_width / FPS_SHOP_VIEW_REFERENCE_WIDTH;
+        float vertical = m->canvas_height / FPS_SHOP_VIEW_REFERENCE_HEIGHT;
+        float scale = horizontal < vertical ? horizontal : vertical;
+        return scale < FPS_SHOP_VIEW_MIN_SCALE ? FPS_SHOP_VIEW_MIN_SCALE : scale;
+    }
+    if (m->active_screen != FPS_MENU_SCREEN_HELP) {
         float horizontal = m->canvas_width / FPS_SHOP_VIEW_REFERENCE_WIDTH;
         float vertical = m->canvas_height / FPS_SHOP_VIEW_REFERENCE_HEIGHT;
         float scale = horizontal < vertical ? horizontal : vertical;
@@ -108,6 +115,7 @@ EngineResult fps_ui_menu_draw_build_widgets(const FpsUiMenu *m, UiWidgetTree *t,
 {
     if (m == NULL || t == NULL || ctx == NULL || m->active_screen == FPS_MENU_SCREEN_NONE) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     if (m->active_screen == FPS_MENU_SCREEN_SHOP) { return fps_ui_shop_view_build(m, t, ctx); }
+    if (m->active_screen != FPS_MENU_SCREEN_HELP) { return fps_ui_frontend_build(m, t, ctx); }
     EngineResult res = ENGINE_RESULT_OK;
     if (m->active_screen == FPS_MENU_SCREEN_LANDING && rhi_texture_handle_is_valid(ctx->landing_bg_texture)) {
         res = fps_ui_menu_draw_panel(t, (UiRect){ FPS_MENU_F32_ZERO, FPS_MENU_F32_ZERO, m->canvas_width, m->canvas_height }, (Vec4){ FPS_MENU_F32_ONE, FPS_MENU_F32_ONE, FPS_MENU_F32_ONE, FPS_MENU_F32_ONE }, ctx->landing_bg_texture);

@@ -6,6 +6,7 @@
 #include "game/fps_ui_renderer.h"
 #include "game/fps_weapon_defs.h"
 #include "game/fps_weapon_thumbnails.h"
+#include "game/fps_shop_defs.h"
 
 static EngineResult draw_rect_outline(
     FpsUiRenderer *r, UiRect rect, float thickness, Vec4 color)
@@ -78,7 +79,15 @@ EngineResult fps_ui_loadout_build(const FpsUiHudWidgetsContext *ctx)
             float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + 6.0f;
             float cy = card.y + (card.height * FPS_UI_LOADOUT_F32_HALF);
             Vec4 sil_col = is_active ? FPS_UI_LOADOUT_SILHOUETTE_ACTIVE : FPS_UI_LOADOUT_SILHOUETTE_INACTIVE;
-            res = fps_weapon_thumbnail_draw(r, weapon_type, cx, cy, 0.82f, sil_col, is_active);
+            static const uint32_t image_slots[] = {FPS_SHOP_ITEM_AK47, FPS_SHOP_ITEM_COUNT, FPS_SHOP_ITEM_GLOCK,
+                FPS_SHOP_ITEM_COUNT, FPS_SHOP_ITEM_SHOTGUN, FPS_SHOP_ITEM_SNIPER};
+            uint32_t image_slot = weapon_type < FPS_WEAPON_COUNT ? image_slots[weapon_type] : FPS_SHOP_ITEM_COUNT;
+            if (image_slot < FPS_SHOP_ITEM_COUNT && rhi_texture_handle_is_valid(r->shop_images[image_slot])) {
+                UiTransform transform = {.rect = card};
+                uint32_t widget = UI_WIDGET_INVALID_INDEX;
+                res = ui_widget_tree_create_panel(&r->tree, UI_WIDGET_INVALID_INDEX, &transform, FPS_UI_COLOR_WHITE, &widget);
+                if (res == ENGINE_RESULT_OK) { r->tree.widgets[widget].texture = r->shop_images[image_slot]; }
+            } else { res = fps_weapon_thumbnail_draw(r, weapon_type, cx, cy, 0.82f, sil_col, is_active); }
             if (engine_result_is_error(res)) return res;
         } else {
             float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + 4.0f;

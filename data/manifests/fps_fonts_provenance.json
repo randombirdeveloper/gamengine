@@ -1,18 +1,18 @@
 {
   "generator": "scripts/cook_fps_fonts.py",
   "source_font": "Noto Sans (SIL OFL 1.1)",
-  "atlas_width": 512,
-  "atlas_height": 512,
-  "font_size": 24.0,
+  "atlas_width": 2048,
+  "atlas_height": 2048,
+  "font_size": 64.0,
   "codepoint_count": 114,
   "regular": {
     "file": "noto_sans_regular.fnt",
-    "sha256": "6889b654e3ae8a20c5859c7fa8a40a22d7a3533c77268df46ff8d45c8f189004",
+    "sha256": "3656ac4595055180be6440d2a9fa42eee26944f7e6bd44a76c79bb5ff8bf863e",
     "glyph_count": 114
   },
   "bold": {
     "file": "noto_sans_bold.fnt",
-    "sha256": "eefa3028009bdad20e86cd634dc8e5f3276fcafa65ac5e7f956a0c4bb21f244c",
+    "sha256": "bbcf95bb2fd20e26f90c1dbcaae42ec7a14c3cf718b1e4c86970f558b525aecc",
     "glyph_count": 114
   }
 }

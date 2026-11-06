@@ -18,8 +18,12 @@ typedef struct FpsUiSettingsView {
     uint32_t selected_row;
     uint32_t controls_page;
     bool is_rebinding;
+    bool is_dragging_slider;
+    uint32_t slider_row;
     uint32_t rebind_action_index;
     UiRect card_rect;
+    UiRect title_rect;
+    UiRect status_rect;
     UiRect tab_rects[FPS_SETTINGS_TAB_COUNT];
     UiRect apply_btn_rect;
     UiRect back_btn_rect;

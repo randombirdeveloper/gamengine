@@ -67,6 +67,11 @@ EngineResult i18n_context_create_from_vfs(
         status = i18n_catalog_create(allocator, &context->shared_key_pool, &context->catalogs[idx]);
         if (status == ENGINE_RESULT_OK) {
             status = i18n_catalog_load_vfs(context->catalogs[idx], vfs, catalog_uri, allocator);
+            if (status == ENGINE_RESULT_OK && context->descriptors[idx].supplemental_catalog_uri_length > SIZE_ZERO) {
+                StringView supplemental = string_view_from_parts(context->descriptors[idx].supplemental_catalog_uri,
+                    context->descriptors[idx].supplemental_catalog_uri_length);
+                status = i18n_catalog_load_vfs(context->catalogs[idx], vfs, supplemental, allocator);
+            }
         }
     }
     if (status == ENGINE_RESULT_OK) {

@@ -16,6 +16,7 @@
 struct FpsHudTexts;
 struct InputActionMap;
 struct I18nContext;
+struct FpsUiTheme;
 
 typedef enum FpsMenuScreen {
     FPS_MENU_SCREEN_NONE,
@@ -87,6 +88,7 @@ typedef struct FpsUiMenuItem {
 } FpsUiMenuItem;
 
 typedef struct FpsUiMenu {
+    const struct FpsUiTheme *theme;
     FpsMenuScreen active_screen;
     FpsMenuScreen return_screen;
     int32_t selected_index;
@@ -109,6 +111,7 @@ typedef struct FpsUiMenu {
 } FpsUiMenu;
 
 typedef struct FpsUiMenuDrawContext {
+    const struct FpsUiTheme *theme;
     RhiTextureHandle white_texture;
     RhiTextureHandle font_texture_regular;
     RhiTextureHandle font_texture_bold;

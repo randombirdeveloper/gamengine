@@ -83,7 +83,7 @@ EngineResult fps_ui_cards_draw_stat(
 {
     if (r == NULL || rect.width <= FPS_UI_CARD_F32_ZERO || rect.height <= FPS_UI_CARD_F32_ZERO) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     float bw = FPS_UI_CARD_BORDER_THICK, aw = FPS_UI_CARD_ACCENT_BAR_W;
-    EngineResult res = fps_ui_cards_draw_frame(r, rect, FPS_UI_CARD_COLOR_BG, FPS_UI_CARD_COLOR_BORDER, accent_col, bw, aw);
+    EngineResult res = fps_ui_cards_draw_frame(r, rect, r->theme.palette.surface, r->theme.palette.border, accent_col, bw, aw);
     if (engine_result_is_error(res)) return res;
 
     float isize = rect.height * 0.58f;
@@ -99,12 +99,12 @@ EngineResult fps_ui_cards_draw_stat(
 
     if (title.length_bytes > (size_t)FPS_UI_CARD_U32_ZERO) {
         char buf[FPS_UI_CARD_BUF_SIZE * FPS_UI_CARD_U32_TWO] = {0};
-        snprintf(buf, sizeof(buf), "%.*s: %.*s", (int)title.length_bytes, title.bytes, (int)value.length_bytes, value.bytes);
+        snprintf(buf, sizeof(buf), FPS_UI_CARD_FMT_STAT, (int)title.length_bytes, title.bytes, (int)value.length_bytes, value.bytes);
         UiRect vr = { tx, rect.y, tw, rect.height };
-        return fps_ui_renderer_add_text_box(r, vr, string_view_from_cstr(buf), font, font_tex, FPS_UI_CARD_COLOR_TEXT_VALUE, UI_TEXT_ALIGN_LEFT, true, NULL);
+        return fps_ui_renderer_add_text_box(r, vr, string_view_from_cstr(buf), font, font_tex, r->theme.palette.text, UI_TEXT_ALIGN_LEFT, true, NULL);
     }
     UiRect vr = { tx, rect.y, tw, rect.height };
-    return fps_ui_renderer_add_text_box(r, vr, value, font, font_tex, FPS_UI_CARD_COLOR_TEXT_VALUE, UI_TEXT_ALIGN_LEFT, true, NULL);
+    return fps_ui_renderer_add_text_box(r, vr, value, font, font_tex, r->theme.palette.text, UI_TEXT_ALIGN_LEFT, true, NULL);
 }
 
 EngineResult fps_ui_cards_build_header(const FpsUiHudWidgetsContext *ctx)
@@ -137,7 +137,7 @@ EngineResult fps_ui_cards_build_header(const FpsUiHudWidgetsContext *ctx)
     UiRect r_kills = { hdr->x, hdr->y, hdr->width, row_h };
     UiRect r_score = { hdr->x, hdr->y + row_h + gap, hdr->width, row_h };
 
-    EngineResult res = fps_ui_cards_draw_stat(r, r_kills, FPS_UI_ICON_SKULL, k_title, string_view_from_cstr(k_val), FPS_UI_CARD_COLOR_ACCENT_KILLS, font, ftex);
-    if (engine_result_is_ok(res)) res = fps_ui_cards_draw_stat(r, r_score, FPS_UI_ICON_STAR, s_title, string_view_from_cstr(s_val), FPS_UI_CARD_COLOR_ACCENT_SCORE, font, ftex);
+    EngineResult res = fps_ui_cards_draw_stat(r, r_kills, FPS_UI_ICON_SKULL, k_title, string_view_from_cstr(k_val), r->theme.palette.accent, font, ftex);
+    if (engine_result_is_ok(res)) res = fps_ui_cards_draw_stat(r, r_score, FPS_UI_ICON_STAR, s_title, string_view_from_cstr(s_val), r->theme.palette.teal, font, ftex);
     return res;
 }

@@ -51,6 +51,7 @@ EngineResult fps_ui_settings_view_set_tab(FpsUiSettingsView *view, FpsSettingsTa
     view->active_tab = tab;
     view->selected_row = U32_ZERO;
     view->is_rebinding = false;
+    view->is_dragging_slider = false;
     view->row_count = get_tab_row_count(view);
     return fps_ui_settings_view_layout(view, view->canvas_width, view->canvas_height);
 }

@@ -27,8 +27,8 @@
 #define FPS_SHOP_VIEW_REFERENCE_HEIGHT (720.0F)
 #define FPS_SHOP_VIEW_FMT_PRICE "$%u"
 #define FPS_SHOP_VIEW_KEY_TITLE "fps.ui.shop_title"
-#define FPS_SHOP_VIEW_KEY_WEAPONS "fps.ui.act_weapons"
-#define FPS_SHOP_VIEW_KEY_AMMO "fps.ui.ammo"
+#define FPS_SHOP_VIEW_KEY_WEAPONS "fps.frontend.shop_weapons"
+#define FPS_SHOP_VIEW_KEY_AMMO "fps.frontend.shop_ammo"
 #define FPS_SHOP_VIEW_KEY_ARMOR "fps.ui.shop_armor"
 #define FPS_SHOP_VIEW_KEY_MEDICAL "fps.ui.shop_medical"
 #define FPS_LANDING_KEY_TITLE "fps.ui.landing_title"
@@ -39,4 +39,14 @@
 #define FPS_SHOP_VIEW_ACCENT ((Vec4){0.37F, 0.97F, 0.78F, 1.0F})
 #define FPS_SHOP_VIEW_MUTED ((Vec4){0.48F, 0.57F, 0.62F, 1.0F})
 #define FPS_SHOP_VIEW_WHITE ((Vec4){1.0F, 1.0F, 1.0F, 1.0F})
+#define FPS_SHOP_VIEW_CLOSE_WIDTH (0.24F)
+#define FPS_SHOP_VIEW_DETAIL_Y (1.15F)
+#define FPS_SHOP_VIEW_DETAIL_HEIGHT (2.25F)
+#define FPS_SHOP_VIEW_DETAIL_LABEL_HEIGHT (0.18F)
+#define FPS_SHOP_VIEW_DETAIL_ART_Y (0.20F)
+#define FPS_SHOP_VIEW_DETAIL_ART_HEIGHT (0.60F)
+#define FPS_SHOP_VIEW_DETAIL_NAME_Y (0.82F)
+#define FPS_SHOP_VIEW_DETAIL_KEY "fps.frontend.shop_selected"
+#define FPS_SHOP_VIEW_HINT_KEY "fps.frontend.shop_hint"
+#define FPS_SHOP_VIEW_ITEM_KEYS {"fps.frontend.item_0", "fps.frontend.item_1", "fps.frontend.item_2", "fps.frontend.item_3", "fps.frontend.item_4", "fps.frontend.item_5", "fps.frontend.item_6", "fps.frontend.item_7", "fps.frontend.item_8", "fps.frontend.item_9", "fps.frontend.item_10"}
 #endif

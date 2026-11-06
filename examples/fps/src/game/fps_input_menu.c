@@ -90,6 +90,9 @@ static void apply_menu_actions(FpsGameModule *module, FpsUiRenderer *uir, FpsMen
         engine_result_ignore(fps_ui_settings_view_layout(&uir->menu.settings_view, uir->canvas_width, uir->canvas_height));
     } else if (act == FPS_MENU_ACTION_BACK && uir->menu.active_screen == FPS_MENU_SCREEN_NONE) {
         module->game->is_paused = false;
+    } else if (act == FPS_MENU_ACTION_OPEN_LOAD_SLOTS || act == FPS_MENU_ACTION_OPEN_SAVE_SLOTS) {
+        engine_result_ignore(fps_save_slots_query_all(module->vfs, module->allocator, uir->menu.slot_metas));
+        engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_SAVE_SLOTS, &module->hud_texts));
     } else if (act == FPS_MENU_ACTION_RESUME) {
         engine_result_ignore(fps_game_module_apply_application_action(module, FPS_APPLICATION_PAUSE));
     } else if (act == FPS_MENU_ACTION_RESTART) {
@@ -139,6 +142,12 @@ EngineResult fps_input_menu_process(FpsGameModule *module)
     const InputDeviceState *dev = input_manager_device_state(module->input_mgr);
     if (dev == NULL) return ENGINE_RESULT_OK;
     if (uir->menu.active_screen == FPS_MENU_SCREEN_SETTINGS) { return fps_input_settings_process(module); }
+    if (uir->menu.active_screen == FPS_MENU_SCREEN_SAVE_SLOTS && input_device_is_key_pressed(dev, PLATFORM_SCANCODE_ESCAPE)) {
+        FpsMenuAction action = FPS_MENU_ACTION_NONE;
+        uir->menu.selected_index = (int32_t)(uir->menu.item_count - U32_ONE);
+        engine_result_ignore(fps_ui_menu_activate(&uir->menu, &action));
+        return ENGINE_RESULT_OK;
+    }
     if (handle_control_input(module, dev)) return ENGINE_RESULT_OK;
     if (input_manager_is_action_pressed(module->input_mgr, module->input_actions[FPS_INPUT_SHOP])) {
         if (uir->menu.active_screen == FPS_MENU_SCREEN_SHOP) {

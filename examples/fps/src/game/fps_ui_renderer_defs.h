@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "math/vec4.h"
+#include "game/fps_ui_palette_defs.h"
 
 #define FPS_UI_VERTEX_SHADER "@shaders://spirv/ui_batch.vert.spv"
 #define FPS_UI_FRAGMENT_SHADER "@shaders://spirv/ui_batch.frag.spv"
@@ -14,25 +15,25 @@
 #define FPS_UI_RGB_WHITE_MASK 0x00FFFFFFU
 #define FPS_UI_ALPHA_BYTE_SHIFT 24U
 
-#define FPS_UI_COLOR_WHITE ((Vec4){ 1.0f, 1.0f, 1.0f, 1.0f })
-#define FPS_UI_COLOR_TEXT_DIM ((Vec4){ 0.72f, 0.75f, 0.80f, 1.0f })
-#define FPS_UI_COLOR_PANEL_BG ((Vec4){ 0.05f, 0.06f, 0.09f, 0.78f })
-#define FPS_UI_COLOR_HEALTH_BG ((Vec4){ 0.15f, 0.05f, 0.05f, 0.85f })
-#define FPS_UI_COLOR_HEALTH_FILL ((Vec4){ 0.22f, 0.82f, 0.38f, 0.95f })
-#define FPS_UI_COLOR_HEALTH_LOW ((Vec4){ 0.92f, 0.22f, 0.22f, 0.95f })
-#define FPS_UI_COLOR_ARMOR_BG ((Vec4){ 0.04f, 0.12f, 0.22f, 0.85f })
-#define FPS_UI_COLOR_ARMOR_FILL ((Vec4){ 0.25f, 0.65f, 0.95f, 0.90f })
+#define FPS_UI_COLOR_WHITE FPS_PALETTE_TEXT
+#define FPS_UI_COLOR_TEXT_DIM FPS_PALETTE_MUTED
+#define FPS_UI_COLOR_PANEL_BG FPS_PALETTE_SURFACE
+#define FPS_UI_COLOR_HEALTH_BG FPS_PALETTE_RAISED
+#define FPS_UI_COLOR_HEALTH_FILL FPS_PALETTE_TEAL
+#define FPS_UI_COLOR_HEALTH_LOW FPS_PALETTE_DANGER
+#define FPS_UI_COLOR_ARMOR_BG FPS_PALETTE_RAISED
+#define FPS_UI_COLOR_ARMOR_FILL FPS_PALETTE_ARMOR
 #define FPS_UI_COLOR_HIT_MARKER ((Vec4){ 0.95f, 0.25f, 0.25f, 0.95f })
 #define FPS_UI_COLOR_CROSSHAIR ((Vec4){ 1.0f, 1.0f, 1.0f, 0.85f })
-#define FPS_UI_COLOR_TOOLTIP_KEY ((Vec4){ 0.95f, 0.85f, 0.25f, 1.0f })
+#define FPS_UI_COLOR_TOOLTIP_KEY FPS_PALETTE_TEAL
 #define FPS_UI_COLOR_ENEMY_BG ((Vec4){ 0.10f, 0.10f, 0.10f, 0.85f })
 #define FPS_UI_COLOR_ENEMY_TRAIL ((Vec4){ 0.92f, 0.65f, 0.15f, 0.95f })
 #define FPS_UI_COLOR_ENEMY_FILL ((Vec4){ 0.88f, 0.25f, 0.25f, 0.95f })
 #define FPS_UI_COLOR_RELOAD_BG ((Vec4){ 0.15f, 0.12f, 0.05f, 0.85f })
-#define FPS_UI_COLOR_RELOAD_BAR ((Vec4){ 0.95f, 0.75f, 0.20f, 0.95f })
+#define FPS_UI_COLOR_RELOAD_BAR FPS_PALETTE_ACCENT
 #define FPS_UI_COLOR_MAG_ABSENT ((Vec4){ 0.95f, 0.20f, 0.20f, 1.0f })
-#define FPS_UI_COLOR_TOOLTIP_LOCKED ((Vec4){ 0.92f, 0.35f, 0.20f, 0.95f })
-#define FPS_UI_COLOR_NOISE ((Vec4){ 0.35f, 0.75f, 0.95f, 0.85f })
+#define FPS_UI_COLOR_TOOLTIP_LOCKED FPS_PALETTE_DANGER
+#define FPS_UI_COLOR_NOISE FPS_PALETTE_TEAL
 #define FPS_UI_COLOR_NOISE_BG ((Vec4){ 0.08f, 0.12f, 0.18f, 0.75f })
 #define FPS_UI_COLOR_VICTORY ((Vec4){ 0.25f, 0.90f, 0.35f, 1.0f })
 #define FPS_UI_COLOR_GAMEOVER ((Vec4){ 0.95f, 0.20f, 0.20f, 1.0f })
@@ -104,6 +105,8 @@
 #define FPS_UI_F32_HALF 0.5f
 #define FPS_UI_F32_ONE 1.0f
 #define FPS_UI_F32_TWO 2.0f
+#define FPS_UI_LARGE_TEXT_HEIGHT_FACTOR (1.5F)
+#define FPS_UI_LARGE_TEXT_FILL (0.85F)
 #define FPS_UI_INK_EPSILON 0.5f
 #define FPS_UI_F32_LARGE 1000000.0f
 #define FPS_UI_U32_ZERO 0U

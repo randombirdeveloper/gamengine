@@ -107,6 +107,16 @@ static EngineResult parse_single_descriptor(
             sizeof(out_descriptor->catalog_uri), &out_descriptor->catalog_uri_length);
     }
     if (status == ENGINE_RESULT_OK) {
+        status = build_locale_field_key(tag, I18N_MANIFEST_FIELD_SUPPLEMENTAL_URI, key_buffer, sizeof(key_buffer), &key_view);
+        if (status == ENGINE_RESULT_OK) {
+            EngineResult optional = config_store_get_string(store, key_view, &field_value);
+            if (optional == ENGINE_RESULT_OK) {
+                status = copy_view_bounded(field_value, out_descriptor->supplemental_catalog_uri,
+                    sizeof(out_descriptor->supplemental_catalog_uri), &out_descriptor->supplemental_catalog_uri_length);
+            } else if (optional != ENGINE_RESULT_ERR_NOT_FOUND) { status = optional; }
+        }
+    }
+    if (status == ENGINE_RESULT_OK) {
         status = read_required_string_field(store, tag, I18N_MANIFEST_FIELD_FONT_ASSET, &field_value);
     }
     if (status == ENGINE_RESULT_OK) {
