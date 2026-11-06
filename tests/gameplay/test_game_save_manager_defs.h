@@ -1,0 +1,15 @@
+#ifndef TESTS_GAMEPLAY_TEST_GAME_SAVE_MANAGER_DEFS_H
+#define TESTS_GAMEPLAY_TEST_GAME_SAVE_MANAGER_DEFS_H
+
+#define TEST_GAME_SAVE_SUITE "gameplay.save_manager"
+#define TEST_GAME_SAVE_ROUNDTRIP "save_load_roundtrip"
+#define TEST_GAME_SAVE_BACKUP_FALLBACK "backup_fallback_on_corrupt"
+#define TEST_GAME_SAVE_NULL_GUARDS "null_guards"
+
+#define TEST_GAME_SAVE_FIRST_INDEX 0u
+#define TEST_GAME_SAVE_HEALTH 85.0f
+#define TEST_GAME_SAVE_MAX_HEALTH 100.0f
+#define TEST_GAME_SAVE_STAMINA 60.0f
+#define TEST_GAME_SAVE_PLAYTIME 142.5f
+
+#endif

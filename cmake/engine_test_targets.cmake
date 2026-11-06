@@ -29,6 +29,9 @@ add_executable(engine_test_runner
     tests/core/test_hash_fnv1a_defs.h
     tests/core/test_hash_fnv1a.h
     tests/core/test_hash_fnv1a.c
+    tests/core/test_sha256_defs.h
+    tests/core/test_sha256.h
+    tests/core/test_sha256.c
     tests/core/test_clock_source_defs.h
     tests/core/test_clock_source.h
     tests/core/test_clock_source.c
@@ -253,6 +256,12 @@ add_executable(engine_test_runner
     tests/debug/test_in_game_console_defs.h
     tests/debug/test_in_game_console.h
     tests/debug/test_in_game_console.c
+    tests/debug/test_crash_handler_defs.h
+    tests/debug/test_crash_handler.h
+    tests/debug/test_crash_handler.c
+    tests/debug/test_replay_semantic_defs.h
+    tests/debug/test_replay_semantic.h
+    tests/debug/test_replay_semantic.c
 )
 
 add_dependencies(engine_test_runner compliance_audit)

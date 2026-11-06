@@ -24,6 +24,8 @@
 #include "assets/test_loader_skinned_mesh.h"
 #include "assets/test_loader_skeletal_clip.h"
 #include "debug/test_profiler_overlay.h"
+#include "debug/test_crash_handler.h"
+#include "debug/test_replay_semantic.h"
 #include "debug/test_replay_player.h"
 #include "debug/test_replay_recorder.h"
 #include "debug/test_telemetry_tracker.h"
@@ -270,6 +272,8 @@ void test_suites_world_render_register(TestRunner *runner)
     test_telemetry_tracker_register_suite(runner);
     test_profiler_overlay_register_suite(runner);
     test_in_game_console_register_suite(runner);
+    test_crash_handler_register_suite(runner);
+    test_replay_semantic_register_suite(runner);
     test_replay_recorder_register_suite(runner);
     test_replay_player_register_suite(runner);
     test_full_engine_runtime_loop_register_suite(runner);

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 
 namespace GameEngine.Editor.Services;
 
@@ -8,7 +9,7 @@ public sealed class BuildService
     public event Action<string>? LogReceived;
     public event Action<string>? StepChanged;
 
-    public async Task<bool> BuildGameExecutableAsync(string workspaceRoot, string outputDir, string gameName = "MyGame", string targetPlatform = "windows-x64")
+    public async Task<bool> BuildGameExecutableAsync(string workspaceRoot, string outputDir, string gameName = "HospitalFPS", string targetPlatform = "windows-x64")
     {
         LogReceived?.Invoke($"[BUILD] Starting compilation for {gameName} (Target: {targetPlatform})...");
         StepChanged?.Invoke($"Ninja C17 derleyicisi ({targetPlatform}) başlatılıyor...");
@@ -68,7 +69,34 @@ public sealed class BuildService
     {
         LogReceived?.Invoke($"[PACKAGE] Packaging {gameName} for platform '{targetPlatform}' into {outputDir}...");
         StepChanged?.Invoke($"Hedef platform ({targetPlatform}) paketi oluşturuluyor...");
-        Directory.CreateDirectory(outputDir);
+
+        if (targetPlatform == "wasm-web")
+        {
+            LogReceived?.Invoke("[EXPERIMENTAL] WebAssembly target is experimental.");
+            string htmlPath = ExportPresetService.GenerateWebAssemblyBundle(workspaceRoot, outputDir, gameName);
+            LogReceived?.Invoke($"[WASM-WEB] Generated HTML5 bundle: {htmlPath}");
+            return true;
+        }
+        if (targetPlatform == "android-apk")
+        {
+            LogReceived?.Invoke("[EXPERIMENTAL] Android APK target is experimental.");
+            string srcExeTmp = Path.Combine(buildDir, "engine_app.exe");
+            string apkPath = ExportPresetService.GenerateAndroidApkBundle(workspaceRoot, outputDir, gameName, srcExeTmp);
+            LogReceived?.Invoke($"[ANDROID-APK] Packaged Android APK: {apkPath}");
+            return true;
+        }
+        if (targetPlatform is "linux-x64" or "macos-universal")
+        {
+            LogReceived?.Invoke($"[EXPERIMENTAL] Platform '{targetPlatform}' is experimental.");
+            string srcExeTmp = Path.Combine(buildDir, "engine_app.exe");
+            string outBin = ExportPresetService.GeneratePosixOrMacBundle(outputDir, gameName, targetPlatform, srcExeTmp);
+            LogReceived?.Invoke($"[POSIX/MAC] Packaged bundle: {outBin}");
+            return true;
+        }
+
+        string stagingDir = Path.Combine(buildDir, $"staging_{gameName}");
+        if (Directory.Exists(stagingDir)) Directory.Delete(stagingDir, true);
+        Directory.CreateDirectory(stagingDir);
 
         string srcExe = Path.Combine(buildDir, "engine_app.exe");
         if (!File.Exists(srcExe))
@@ -77,60 +105,24 @@ public sealed class BuildService
             return false;
         }
 
-        string engineRoot = ResolveEngineRoot(workspaceRoot);
-        string dataDest = Path.Combine(outputDir, "data");
-        string engineData = Path.Combine(engineRoot, "data");
-        if (Directory.Exists(engineData)) CopyDirectory(engineData, dataDest);
-        string projectData = Path.Combine(workspaceRoot, "data");
-        if (Directory.Exists(projectData) && !string.Equals(projectData, engineData, StringComparison.OrdinalIgnoreCase))
-            CopyDirectory(projectData, dataDest);
-        LogReceived?.Invoke($"[PACKAGED] Copied VFS asset tree to {dataDest}");
-        string userDest = Path.Combine(dataDest, "user");
-        if (Directory.Exists(userDest))
-        {
-            foreach (var userFile in Directory.GetFiles(userDest)) File.Delete(userFile);
-            foreach (var userSubDir in Directory.GetDirectories(userDest)) Directory.Delete(userSubDir, true);
-        }
-        else Directory.CreateDirectory(userDest);
-
-        string manifestSrc = Path.Combine(workspaceRoot, "project.manifest");
-        if (File.Exists(manifestSrc))
-            File.Copy(manifestSrc, Path.Combine(outputDir, "project.manifest"), true);
-        else
-        {
-            string defaultManifest = "{\n  \"ProjectName\": \"" + gameName + "\",\n  \"Author\": \"Developer\",\n  \"EngineVersion\": \"2.0.0\",\n  \"TargetFps\": 60,\n  \"WindowWidth\": 1280,\n  \"WindowHeight\": 720,\n  \"StartScene\": \"@scenes://main.scene\",\n  \"Is3DMode\": false,\n  \"VfsRoot\": \"data\"\n}\n";
-            File.WriteAllText(Path.Combine(outputDir, "project.manifest"), defaultManifest);
-        }
-
-        if (targetPlatform == "wasm-web")
-        {
-            string htmlPath = ExportPresetService.GenerateWebAssemblyBundle(workspaceRoot, outputDir, gameName);
-            LogReceived?.Invoke($"[WASM-WEB] Generated HTML5 + WebGL2 + WebAssembly bundle: {htmlPath}");
-            return true;
-        }
-        if (targetPlatform == "android-apk")
-        {
-            string apkPath = ExportPresetService.GenerateAndroidApkBundle(workspaceRoot, outputDir, gameName, srcExe);
-            LogReceived?.Invoke($"[ANDROID-APK] Packaged Android ARM64 APK archive: {apkPath}");
-            return true;
-        }
-        if (targetPlatform is "linux-x64" or "macos-universal")
-        {
-            string outBin = ExportPresetService.GeneratePosixOrMacBundle(outputDir, gameName, targetPlatform, srcExe);
-            LogReceived?.Invoke($"[POSIX/MAC] Packaged desktop target bundle: {outBin}");
-            return true;
-        }
-
-        string destExe = Path.Combine(outputDir, $"{gameName}.exe");
+        string destExe = Path.Combine(stagingDir, $"{gameName}.exe");
         File.Copy(srcExe, destExe, true);
-        LogReceived?.Invoke($"[COPIED] {destExe}");
 
-        foreach (string staleModule in Directory.GetFiles(outputDir, "example_*.dll"))
-            File.Delete(staleModule);
+        string manifestPath = Path.Combine(workspaceRoot, "project.manifest");
+        string moduleName = "example_fps";
+        if (File.Exists(manifestPath))
+        {
+            File.Copy(manifestPath, Path.Combine(stagingDir, "project.manifest"), true);
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+                if (doc.RootElement.TryGetProperty("GameModule", out var modProp))
+                    moduleName = modProp.GetString() ?? "example_fps";
+            }
+            catch {}
+        }
 
-        string gameModule = gameName.Contains("Dungeon", StringComparison.OrdinalIgnoreCase)
-            ? "example_dungeon.dll" : "example_fps.dll";
-        foreach (string dllName in new[] { "engine.dll", gameModule, "SDL3.dll" })
+        foreach (string dllName in new[] { "engine.dll", $"{moduleName}.dll", "SDL3.dll" })
         {
             string dllPath = Path.Combine(buildDir, dllName);
             if (!File.Exists(dllPath))
@@ -138,12 +130,33 @@ public sealed class BuildService
                 LogReceived?.Invoke($"[ERROR] Runtime dependency not found at {dllPath}");
                 return false;
             }
-            string destDll = Path.Combine(outputDir, dllName);
-            File.Copy(dllPath, destDll, true);
-            LogReceived?.Invoke($"[COPIED] {destDll}");
+            File.Copy(dllPath, Path.Combine(stagingDir, dllName), true);
         }
 
-        LogReceived?.Invoke($"[READY] Standalone Windows x64 executable created: {destExe}");
+        string engineRoot = ResolveEngineRoot(workspaceRoot);
+        string stagingData = Path.Combine(stagingDir, "data");
+        Directory.CreateDirectory(stagingData);
+
+        string projectData = Path.Combine(workspaceRoot, "data");
+        if (Directory.Exists(projectData)) CopyDirectory(projectData, stagingData);
+
+        string engineData = Path.Combine(engineRoot, "data");
+        if (Directory.Exists(engineData))
+        {
+            foreach (string sub in new[] { "shaders", "locales", "configs" })
+            {
+                string srcSub = Path.Combine(engineData, sub);
+                string dstSub = Path.Combine(stagingData, sub);
+                if (Directory.Exists(srcSub)) CopyDirectory(srcSub, dstSub);
+            }
+        }
+
+        if (Directory.Exists(outputDir)) Directory.Delete(outputDir, true);
+        string? parent = Path.GetDirectoryName(outputDir);
+        if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+        Directory.Move(stagingDir, outputDir);
+
+        LogReceived?.Invoke($"[READY] Standalone Windows x64 executable created: {Path.Combine(outputDir, $"{gameName}.exe")}");
         return true;
     }
 
@@ -151,9 +164,15 @@ public sealed class BuildService
     {
         Directory.CreateDirectory(targetDir);
         foreach (var filePath in Directory.GetFiles(sourceDir))
-            if (Path.GetFileName(filePath) != "editor_autosave.scene") File.Copy(filePath, Path.Combine(targetDir, Path.GetFileName(filePath)), true);
+        {
+            string name = Path.GetFileName(filePath);
+            if (name != "editor_autosave.scene") File.Copy(filePath, Path.Combine(targetDir, name), true);
+        }
         foreach (var subDir in Directory.GetDirectories(sourceDir))
-            if (Path.GetFileName(subDir) != "user") CopyDirectory(subDir, Path.Combine(targetDir, Path.GetFileName(subDir)));
+        {
+            string name = Path.GetFileName(subDir);
+            if (name != "user") CopyDirectory(subDir, Path.Combine(targetDir, name));
+        }
     }
 
     private async Task<bool> ConfigureReleaseAsync(string engineRoot)

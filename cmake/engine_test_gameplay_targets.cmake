@@ -10,6 +10,9 @@ target_sources(engine_test_runner PRIVATE
     tests/gameplay/test_gameplay_api_defs.h
     tests/gameplay/test_gameplay_api.h
     tests/gameplay/test_gameplay_api.c
+    tests/gameplay/test_game_save_manager_defs.h
+    tests/gameplay/test_game_save_manager.h
+    tests/gameplay/test_game_save_manager.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

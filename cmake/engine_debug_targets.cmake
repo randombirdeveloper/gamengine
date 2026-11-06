@@ -17,6 +17,12 @@ add_library(engine_debug STATIC
     src/debug/in_game_console_defs.h
     src/debug/in_game_console.h
     src/debug/in_game_console.c
+    src/debug/crash_handler_defs.h
+    src/debug/crash_handler.h
+    src/debug/crash_handler.c
+    src/debug/replay_semantic_defs.h
+    src/debug/replay_semantic.h
+    src/debug/replay_semantic.c
 )
 
 add_dependencies(engine_debug compliance_audit)

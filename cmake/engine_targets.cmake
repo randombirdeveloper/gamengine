@@ -14,6 +14,9 @@ add_library(engine_foundation STATIC
     src/core/hash_fnv1a_defs.h
     src/core/hash_fnv1a.h
     src/core/hash_fnv1a.c
+    src/core/sha256_defs.h
+    src/core/sha256.h
+    src/core/sha256.c
     src/core/clock_defs.h
     src/core/clock_source.h
     src/core/clock_source.c

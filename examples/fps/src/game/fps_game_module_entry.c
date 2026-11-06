@@ -8,6 +8,7 @@
 #include "game/fps_game_module_defs.h"
 #include "game/fps_game_module_entry_defs.h"
 #include "game/fps_gpu_snapshot.h"
+#include "gameplay/game_save_manager.h"
 #include "memory/allocator.h"
 #include "memory/memory_defs.h"
 #include "platform/platform_events.h"
@@ -154,7 +155,21 @@ static EngineResult entry_save_state(void *instance, const char *save_uri)
     if (ctx == NULL || ctx->fps_mod == NULL || save_uri == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return ENGINE_RESULT_OK;
+    if (ctx->services.vfs == NULL) {
+        return ENGINE_RESULT_OK;
+    }
+    FpsGame *game = fps_game_module_get_game(ctx->fps_mod);
+    if (game == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    GameSaveData save = {0};
+    save.magic = GAME_SAVE_MAGIC;
+    save.schema_version = GAME_SAVE_SCHEMA_VERSION;
+    save.player_health = (float)game->player.health;
+    save.player_max_health = (float)game->player.max_health;
+    save.playtime_seconds = game->elapsed_seconds;
+    save.player_position = game->player.position;
+    return game_save_manager_save_checkpoint(ctx->services.vfs, ctx->allocator, &save);
 }
 
 static EngineResult entry_load_state(void *instance, const char *save_uri)
@@ -163,7 +178,23 @@ static EngineResult entry_load_state(void *instance, const char *save_uri)
     if (ctx == NULL || ctx->fps_mod == NULL || save_uri == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    return ENGINE_RESULT_OK;
+    if (ctx->services.vfs == NULL) {
+        return ENGINE_RESULT_OK;
+    }
+    FpsGame *game = fps_game_module_get_game(ctx->fps_mod);
+    if (game == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    GameSaveData loaded = {0};
+    GameSaveLoadStatus status = GAME_SAVE_LOAD_NOT_FOUND;
+    EngineResult res = game_save_manager_load(ctx->services.vfs, ctx->allocator, &loaded, &status);
+    if (res == ENGINE_RESULT_OK) {
+        game->player.health = (uint32_t)loaded.player_health;
+        game->player.max_health = (uint32_t)loaded.player_max_health;
+        game->elapsed_seconds = loaded.playtime_seconds;
+        game->player.position = loaded.player_position;
+    }
+    return res;
 }
 
 static EngineResult entry_query_capability(

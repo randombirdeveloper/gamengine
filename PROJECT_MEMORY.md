@@ -5,10 +5,10 @@
 - Unification Target: Single authority across engine, WPF editor, and game runtime. Deliver Windows x64 standalone 20-30 min HospitalFPS vertical slice.
 - Active Master Roadmap: `docs/plan/00_master_roadmap_and_roles.md`
 - Active Phases:
-  - Phase A: Runtime Project and Scene Foundation (`docs/plan/01_runtime_project_scene_foundation.md`)
-  - Phase B: WPF Editor Single Runtime (`docs/plan/02_editor_single_runtime.md`)
-  - Phase C: Packaging, Save and Crash Reliability (`docs/plan/03_packaging_save_crash_reliability.md`)
-  - Phase D: HospitalFPS Vertical Slice Flow (`docs/plan/04_hospitalfps_vertical_slice.md`)
+  - Phase A: Runtime Project and Scene Foundation (`docs/plan/01_runtime_project_scene_foundation.md`) [COMPLETED]
+  - Phase B: WPF Editor Single Runtime (`docs/plan/02_editor_single_runtime.md`) [COMPLETED]
+  - Phase C: Packaging, Save and Crash Reliability (`docs/plan/03_packaging_save_crash_reliability.md`) [COMPLETED]
+  - Phase D: HospitalFPS Vertical Slice Flow (`docs/plan/04_hospitalfps_vertical_slice.md`) [IN PROGRESS]
   - Phase E: Combat, AI and Presentation Polish (`docs/plan/05_fps_combat_ai_presentation.md`)
   - Phase F: Performance, Testing and Release (`docs/plan/06_performance_testing_release.md`)
 - Current Verified State:
@@ -19,8 +19,11 @@
   - Host ABI v2 implemented with `HOST_ABI_VERSION` 20000, unexported internal engine isolation in `host_internal`, dynamic reflection registration, project open/close, change polling, input event submission, raycast picking, entity duplication/reparenting, and scene validation.
   - WPF Editor established as single official runtime authority with C# partial projection classes strictly under 300 lines; native `engine_editor.exe` target removed in favor of headless `engine_editor` library.
   - Controls fully rebindable with atomic config persistence in `@user://input_bindings.cfg`.
-  - HospitalFPS packaging cleanly isolates runtime binaries (engine.dll, example_fps.dll, SDL3.dll) with zero Dungeon leakage.
-  - Active test suite passes 1,215/1,215 tests across 3 runners (718 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
+  - Versioned save and checkpoint system (`GameSaveManager`) with FIPS 180-4 SHA-256 integrity, atomic write via VFS, and `.bak` corruption recovery.
+  - Zero-heap crash handler (`CrashContext`) capturing circular log (256), input (128), and event (128) ring buffers with username/path sanitization and diagnostic reports.
+  - Semantic deterministic input replay (`ReplaySemanticStream`) with environment hash validation (project, module, scene, config) and frame sync checkpoints.
+  - Staging-based packaging pipeline (`scripts/package_hospital_fps.ps1`, `BuildService.cs`) isolating runtime binaries (`HospitalFPS.exe`, `engine.dll`, `example_fps.dll`, `SDL3.dll`, manifest, data) with zero Dungeon leakage and automated smoke verification.
+  - Active test suite passes 1,231/1,231 tests across 3 runners (734 engine, 93 dungeon, 404 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -36,14 +39,15 @@
   - Build: `ninja -C build/ninja-debug`
   - Run All Tests: `ctest --test-dir build/ninja-debug --output-on-failure`
   - Direct Test Binary: `.\build\ninja-debug\engine_test_runner.exe`
-  - Suite Filter: `.\build\ninja-debug\engine_test_runner.exe --suite=<name>`
+  - Suite Filter: `.\build\ninja-debug\engine_test_runner.exe --suite <name>`
+  - Packaging: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package_hospital_fps.ps1`
   - Compliance Gate: `powershell -NoProfile -ExecutionPolicy Bypass -File .agents/skills/rule-compliance-auditor/scripts/verify_compliance.ps1`
 
 ## 3. Subsystem Domain Topology (24 Domains)
 
 | Domain | C/H | Primary Structs | Architectural Responsibility |
 | :--- | :--- | :--- | :--- |
-| `src/core` | 8/17 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView`, `EngineAppPacer`, `GameModule` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks, DLL game module registry |
+| `src/core` | 9/18 | `EngineApp`, `ClockSource`, `TimeAccumulator`, `StringView`, `EngineAppPacer`, `GameModule`, `Sha256Context` | App bootstrap, lifecycle, fixed time loop (60Hz), monotonic clocks, DLL game module registry, SHA-256 |
 | `src/memory` | 8/9 | `Allocator`, `OsMemoryBackend`, `TrackingAllocator`, `LinearArena`, `FrameArena`, `PoolAllocator`, `FreelistAllocator` | Zero direct OS heap calls, per-frame O(1) reset, OOM test sweeps |
 | `src/containers` | 6/12 | `Handle`, `DenseArray`, `SlotMap`, `HashTable`, `StringIntern`, `RingBuffer` | Generational indexing (32b index / 24b gen / 8b type), Robin Hood hashing |
 | `src/math` | 12/13 | `Vec2/3/4`, `Quat`, `Mat4`, `AABB3`, `Ray3`, `Frustum`, `Transform3D`, `Transform2D` | Unified SIMD/scalar math, TRS matrices, raycasts, bounding volumes |
@@ -60,13 +64,13 @@
 | `src/ecs` | 7/8 | `EcsWorld`, `EcsSparseSet`, `EcsEntityPool`, `EcsQuery`, `EcsScheduler`, `TransformSystem` | Cache-friendly archetype/sparse-set ECS, deferred command buffers |
 | `src/scene` | 10/11 | `SceneManager`, `SceneHierarchy`, `SceneSerializer`, `PropertyReflection`, `SceneCommands`, `SceneTemplate`, `SceneValidationReport`, `SceneOpaqueComponentStore`, `SceneMigrationRegistry`, `SceneJsonWriter` | Node trees, parent-child transforms, schema v3 JSON load/write, migration, opaque component preservation, validation |
 | `src/assets` | 16/24 | `AssetRegistry`, `AssetManifest`, `AssetLoaderTable`, `AssetHotReloadWatcher`, 10 loaders | Async/sync loading, dependency resolution, ref counting, hot reload |
-| `src/debug` | 4/5 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer` | Ring-buffer frame telemetry, HUD debug graph, bit-exact deterministic replay |
+| `src/debug` | 6/8 | `TelemetryTracker`, `ProfilerOverlay`, `ReplayRecorder`, `ReplayPlayer`, `CrashContext`, `ReplaySemanticStream` | Frame telemetry, HUD debug graph, bit-exact and semantic replay, zero-heap crash diagnostics |
 | `src/game` | 45/53 | `DungeonGame`, `DungeonView`, `FpsGame`, `FpsView`, `GameModuleRegistry`, `DungeonGameModule`, `FpsGameModule`, items | Procedural dungeon, 3D FPS horror hospital outbreak, sw3d integration, decoupled GameModule VTable registry |
-| `src/editor` | 34/35 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, panels | 2D/3D viewport camera, transform gizmo picking, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, console |
+| `src/editor` | 34/35 | `EditorContext`, `EditorHistory`, `EditorDockspace`, `EditorCamera`, `EditorGizmo`, `EditorPicker`, `EditorGrid`, panels | Viewport camera, transform gizmo, screen raycasting, adaptive grid, dockspace layout engine, hierarchy, inspector, console |
 | `src/blueprint` | 4/5 | `BlueprintNode`, `BlueprintGraph`, `BlueprintCompiler`, `BlueprintVm` | Visual scripting node graph DAG, pin type checking, bytecode compilation, deterministic VM execution |
 | `src/script` | 2/3 | `ScriptContext`, `ScriptBinding`, `ScriptDescriptor` | Embedded scripting runtime, memory tracking via custom Allocator, native reflection bridges |
-| `src/gameplay` | 2/3 | `CharacterControllerState`, `InventoryContainer`, `InventoryItem`, `InventorySlot` | 2D/3D sprint controller, stamina dynamics, jump impulse, stackable slot inventory, weight limits |
-| `src/project` | 2/3 | `ProjectManifest`, `ProjectManager` | Project manifest serialization/deserialization, multi-project workspace lifecycle |
+| `src/gameplay` | 3/4 | `CharacterControllerState`, `InventoryContainer`, `GameSaveData` | Sprint controller, stamina dynamics, stackable slot inventory, versioned save/checkpoint with SHA-256 |
+| `src/project` | 2/3 | `ProjectManifest`, `ProjectManager` | Project manifest schema v3 serialization/deserialization, multi-project workspace lifecycle |
 
 ## 4. Canonical Core APIs and Types
 
@@ -135,7 +139,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 279 engine suites, 1,215 cases across 3 runners (718 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 283 engine suites, 1,231 cases across 3 runners (734 engine, 93 dungeon, 404 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.
