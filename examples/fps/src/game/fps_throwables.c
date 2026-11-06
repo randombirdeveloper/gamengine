@@ -115,12 +115,22 @@ EngineResult fps_throwables_throw_weapon(
     wslot->reserve_ammo = FPS_U32_ZERO;
     wslot->is_reloading = false;
     wslot->reload_timer = FPS_F32_ZERO;
+    if (weapons->loadout[FPS_LOADOUT_SLOT_PRIMARY] == wtype) {
+        weapons->loadout[FPS_LOADOUT_SLOT_PRIMARY] = FPS_WEAPON_COUNT;
+    } else if (weapons->loadout[FPS_LOADOUT_SLOT_SECONDARY] == wtype) {
+        weapons->loadout[FPS_LOADOUT_SLOT_SECONDARY] = FPS_WEAPON_COUNT;
+    }
     uint32_t next_slot = FPS_WEAPON_KNIFE;
-    for (uint32_t candidate = FPS_U32_ZERO; candidate < FPS_WEAPON_COUNT; candidate += FPS_U32_ONE) {
-        if (candidate != FPS_WEAPON_KNIFE && weapons->slots[candidate].is_unlocked) {
-            next_slot = candidate;
-            break;
-        }
+    if (weapons->loadout[FPS_LOADOUT_SLOT_PRIMARY] < FPS_WEAPON_COUNT &&
+        weapons->slots[weapons->loadout[FPS_LOADOUT_SLOT_PRIMARY]].is_unlocked) {
+        next_slot = weapons->loadout[FPS_LOADOUT_SLOT_PRIMARY];
+        weapons->active_loadout_slot = FPS_LOADOUT_SLOT_PRIMARY;
+    } else if (weapons->loadout[FPS_LOADOUT_SLOT_SECONDARY] < FPS_WEAPON_COUNT &&
+        weapons->slots[weapons->loadout[FPS_LOADOUT_SLOT_SECONDARY]].is_unlocked) {
+        next_slot = weapons->loadout[FPS_LOADOUT_SLOT_SECONDARY];
+        weapons->active_loadout_slot = FPS_LOADOUT_SLOT_SECONDARY;
+    } else {
+        weapons->active_loadout_slot = FPS_LOADOUT_SLOT_KNIFE;
     }
     weapons->active_slot = next_slot;
     *out_thrown = true;

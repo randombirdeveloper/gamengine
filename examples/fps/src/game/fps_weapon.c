@@ -14,6 +14,9 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
     if (status != ENGINE_RESULT_OK) { return status; }
     FpsWeaponInventory initialized = {0};
     initialized.settings = *settings;
+    initialized.loadout[0] = FPS_WEAPON_AK47;
+    initialized.loadout[1] = FPS_WEAPON_P90;
+    initialized.active_loadout_slot = FPS_LOADOUT_SLOT_PRIMARY;
     initialized.active_slot = FPS_WEAPON_AK47;
     for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_COUNT; index += FPS_U32_ONE) {
         FpsWeaponSlot *slot = &initialized.slots[index];
@@ -58,6 +61,13 @@ EngineResult fps_weapon_switch_slot(
     engine_result_ignore(fps_aim_state_reset(&inventory->aim));
     inventory->sway = (FpsScopeSwayState)CORE_ZERO_INIT;
     inventory->active_slot = target_slot;
+    if (target_slot == inventory->loadout[FPS_LOADOUT_SLOT_PRIMARY]) {
+        inventory->active_loadout_slot = FPS_LOADOUT_SLOT_PRIMARY;
+    } else if (target_slot == inventory->loadout[FPS_LOADOUT_SLOT_SECONDARY]) {
+        inventory->active_loadout_slot = FPS_LOADOUT_SLOT_SECONDARY;
+    } else if (target_slot == FPS_WEAPON_KNIFE) {
+        inventory->active_loadout_slot = FPS_LOADOUT_SLOT_KNIFE;
+    }
     engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_EQUIP, target_slot, FPS_VM_EQUIP_DURATION_DEFAULT));
 
     if (out_audio_event != NULL) {
@@ -225,4 +235,35 @@ EngineResult fps_weapon_get_model_asset_path(
         *out_asset_path = FPS_PATH_AK47;
     }
     return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_weapon_loadout_get(
+    const FpsWeaponInventory *inventory,
+    uint32_t position,
+    uint32_t *out_weapon_type)
+{
+    if (inventory == NULL || out_weapon_type == NULL || position >= FPS_LOADOUT_FIREARM_CAPACITY) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    *out_weapon_type = inventory->loadout[position];
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_weapon_switch_loadout_slot(
+    FpsWeaponInventory *inventory,
+    uint32_t loadout_slot,
+    uint32_t *out_audio_event)
+{
+    if (inventory == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (loadout_slot == FPS_LOADOUT_SLOT_KNIFE) {
+        return fps_weapon_switch_slot(inventory, FPS_WEAPON_KNIFE, out_audio_event);
+    }
+    if (loadout_slot >= FPS_LOADOUT_FIREARM_CAPACITY) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    uint32_t target_weapon = inventory->loadout[loadout_slot];
+    if (target_weapon >= FPS_WEAPON_COUNT || !inventory->slots[target_weapon].is_unlocked) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    return fps_weapon_switch_slot(inventory, target_weapon, out_audio_event);
 }

@@ -85,7 +85,7 @@ static void test_kinetic_throw_weapon_and_rock(TestCaseContext *context)
     TEST_CHECK_TRUE(context, game->monsters[INDEX_FIRST].health < initial_hp);
     TEST_CHECK_U32_EQ(context, game->monsters[INDEX_FIRST].ai_state, FPS_AI_STATE_HURT);
     bool found_dropped_ak = false;
-    for (uint32_t i = FPS_U32_ZERO; i < FPS_WEAPON_PICKUP_CAPACITY; i += FPS_U32_ONE) {
+    for (uint32_t i = FPS_WEAPON_PICKUP_INITIAL_COUNT; i < FPS_WEAPON_PICKUP_CAPACITY; i += FPS_U32_ONE) {
         const FpsWeaponPickup *p = &game->weapon_pickups.items[i];
         if (p->is_active && !p->is_rock && p->weapon_type == FPS_WEAPON_AK47) {
             TEST_CHECK_U32_EQ(context, p->current_mag, TEST_GAME_ITEMS_PARTIAL_MAG);

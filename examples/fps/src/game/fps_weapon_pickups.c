@@ -7,9 +7,11 @@
 #include "math/scalar_ops.h"
 
 static const uint32_t PICKUP_TYPES[FPS_WEAPON_PICKUP_INITIAL_COUNT] = {
+    FPS_WEAPON_AK47,
     FPS_WEAPON_P90,
     FPS_WEAPON_GLOCK,
-    FPS_WEAPON_SHOTGUN
+    FPS_WEAPON_SHOTGUN,
+    FPS_WEAPON_SNIPER
 };
 
 static bool tuning_valid(const FpsWeaponPickupTuning *tuning)
@@ -34,16 +36,14 @@ EngineResult fps_weapon_pickups_init(
     initialized.tuning = *tuning;
     for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_INITIAL_COUNT; index += FPS_U32_ONE) {
         float centered = (float)index - (float)(FPS_WEAPON_PICKUP_INITIAL_COUNT - FPS_U32_ONE) * FPS_F32_HALF;
+        uint32_t wtype = PICKUP_TYPES[index];
+        uint32_t mag = (wtype == FPS_WEAPON_SNIPER) ? FPS_SNIPER_PICKUP_MAG : tuning->ammo_amount;
+        uint32_t reserve = (wtype == FPS_WEAPON_SNIPER) ? FPS_SNIPER_PICKUP_RESERVE : tuning->ammo_amount;
         initialized.items[index] = (FpsWeaponPickup){
             .position = vec3_create(player_spawn.x + centered * tuning->lateral_spacing, tuning->floor_y, player_spawn.z + tuning->forward_offset),
-            .weapon_type = PICKUP_TYPES[index], .ammo_amount = tuning->ammo_amount,
-            .generation = FPS_WEAPON_PICKUP_GENERATION, .is_active = true};
+            .weapon_type = wtype, .ammo_amount = reserve, .current_mag = mag,
+            .generation = FPS_WEAPON_PICKUP_GENERATION, .has_custom_mag = true, .is_active = true};
     }
-    initialized.items[FPS_SNIPER_PICKUP_SLOT] = (FpsWeaponPickup){
-        .position = vec3_create(player_spawn.x, tuning->floor_y, FPS_SNIPER_PICKUP_ROOM1_Z),
-        .weapon_type = FPS_WEAPON_SNIPER, .ammo_amount = FPS_SNIPER_PICKUP_RESERVE,
-        .current_mag = FPS_SNIPER_PICKUP_MAG, .generation = FPS_WEAPON_PICKUP_GENERATION,
-        .has_custom_mag = true, .is_active = true};
     for (uint32_t r = FPS_U32_ZERO; r < FPS_ROCK_PICKUP_INITIAL_COUNT; r += FPS_U32_ONE) {
         uint32_t slot_idx = FPS_ROCK_PICKUP_START_SLOT + r;
         if (slot_idx >= FPS_WEAPON_PICKUP_CAPACITY) { break; }
@@ -239,19 +239,18 @@ EngineResult fps_weapon_pickups_interact(
         FpsWeaponPickup picked = *pickup;
         pickup->is_active = false;
         engine_result_ignore(fps_weapon_cancel_attacks(inventory));
+        uint32_t victim = FPS_LOADOUT_SLOT_PRIMARY;
         uint32_t drop_type = FPS_WEAPON_COUNT;
-        if (inventory->active_slot < FPS_WEAPON_COUNT && inventory->active_slot != FPS_WEAPON_KNIFE &&
-            inventory->active_slot != picked.weapon_type && inventory->slots[inventory->active_slot].is_unlocked) {
-            drop_type = inventory->active_slot;
+        if (inventory->loadout[FPS_LOADOUT_SLOT_PRIMARY] == FPS_WEAPON_COUNT) {
+            victim = FPS_LOADOUT_SLOT_PRIMARY;
+        } else if (inventory->loadout[FPS_LOADOUT_SLOT_SECONDARY] == FPS_WEAPON_COUNT) {
+            victim = FPS_LOADOUT_SLOT_SECONDARY;
         } else {
-            for (uint32_t w = FPS_U32_ZERO; w < FPS_WEAPON_COUNT; w += FPS_U32_ONE) {
-                if (w != FPS_WEAPON_KNIFE && w != picked.weapon_type && inventory->slots[w].is_unlocked) {
-                    drop_type = w;
-                    break;
-                }
-            }
+            victim = (inventory->active_slot == inventory->loadout[FPS_LOADOUT_SLOT_SECONDARY]) ?
+                FPS_LOADOUT_SLOT_SECONDARY : FPS_LOADOUT_SLOT_PRIMARY;
+            drop_type = inventory->loadout[victim];
         }
-        if (drop_type < FPS_WEAPON_COUNT) {
+        if (drop_type < FPS_WEAPON_COUNT && drop_type != FPS_WEAPON_KNIFE) {
             FpsWeaponSlot *drop_slot = &inventory->slots[drop_type];
             engine_result_ignore(fps_reload_state_cancel(&drop_slot->reload));
             uint32_t drop_idx = FPS_WEAPON_PICKUP_CAPACITY;
@@ -261,6 +260,9 @@ EngineResult fps_weapon_pickups_interact(
                 *drop_slot = (FpsWeaponSlot){.weapon_type = drop_type};
             }
         }
+        inventory->loadout[victim] = picked.weapon_type;
+        inventory->active_loadout_slot = victim;
+        inventory->active_slot = picked.weapon_type;
         slot->is_unlocked = true;
         uint32_t mag_val = picked.has_custom_mag ? picked.current_mag : profile->magazine_capacity;
         slot->current_mag = mag_val < profile->magazine_capacity ? mag_val : profile->magazine_capacity;

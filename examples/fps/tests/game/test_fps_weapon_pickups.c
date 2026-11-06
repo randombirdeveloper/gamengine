@@ -67,6 +67,8 @@ static void test_pickup_swap_preserves_ammo(TestCaseContext *context)
     };
     uint32_t result = FPS_PICKUP_RESULT_NONE;
     TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    game->weapons.loadout[FPS_LOADOUT_SLOT_PRIMARY] = FPS_WEAPON_AK47;
+    game->weapons.loadout[FPS_LOADOUT_SLOT_SECONDARY] = FPS_WEAPON_COUNT;
     game->weapons.slots[FPS_WEAPON_AK47].is_unlocked = true;
     game->weapons.slots[FPS_WEAPON_AK47].current_mag = TEST_PICKUP_PARTIAL_MAG;
     game->weapons.slots[FPS_WEAPON_AK47].reserve_ammo = TEST_PICKUP_PARTIAL_RESERVE;
@@ -77,28 +79,37 @@ static void test_pickup_swap_preserves_ammo(TestCaseContext *context)
     game->weapons.active_slot = FPS_WEAPON_AK47;
     TEST_CHECK_OK(context, fps_weapon_pickups_init(&world, &config, game->player.position));
 
-    TEST_CHECK_OK(context, fps_weapon_pickups_interact(&world, &game->weapons, INDEX_FIRST, &result));
+    TEST_CHECK_OK(context, fps_weapon_pickups_interact(&world, &game->weapons, FPS_U32_ONE, &result));
     TEST_CHECK_U32_EQ(context, result, FPS_PICKUP_RESULT_UNLOCKED);
     TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_P90);
-    TEST_CHECK_FALSE(context, game->weapons.slots[FPS_WEAPON_AK47].is_unlocked);
+    TEST_CHECK_TRUE(context, game->weapons.slots[FPS_WEAPON_AK47].is_unlocked);
     TEST_CHECK_TRUE(context, game->weapons.slots[FPS_WEAPON_P90].is_unlocked);
     TEST_CHECK_TRUE(context, game->weapons.slots[FPS_WEAPON_KNIFE].is_unlocked);
-
-    uint32_t dropped_ak_idx = FPS_WEAPON_PICKUP_INITIAL_COUNT;
-    TEST_CHECK_TRUE(context, world.items[dropped_ak_idx].is_active);
-    TEST_CHECK_U32_EQ(context, world.items[dropped_ak_idx].weapon_type, FPS_WEAPON_AK47);
-    TEST_CHECK_U32_EQ(context, world.items[dropped_ak_idx].current_mag, TEST_PICKUP_PARTIAL_MAG);
-    TEST_CHECK_U32_EQ(context, world.items[dropped_ak_idx].ammo_amount, TEST_PICKUP_PARTIAL_RESERVE);
+    TEST_CHECK_U32_EQ(context, game->weapons.loadout[FPS_LOADOUT_SLOT_PRIMARY], FPS_WEAPON_AK47);
+    TEST_CHECK_U32_EQ(context, game->weapons.loadout[FPS_LOADOUT_SLOT_SECONDARY], FPS_WEAPON_P90);
 
     game->weapons.slots[FPS_WEAPON_P90].current_mag = TEST_PICKUP_P90_MAG;
     game->weapons.slots[FPS_WEAPON_P90].reserve_ammo = TEST_PICKUP_P90_RESERVE;
-    TEST_CHECK_OK(context, fps_weapon_pickups_interact(&world, &game->weapons, dropped_ak_idx, &result));
+    TEST_CHECK_OK(context, fps_weapon_pickups_interact(&world, &game->weapons, FPS_U32_TWO, &result));
     TEST_CHECK_U32_EQ(context, result, FPS_PICKUP_RESULT_UNLOCKED);
-    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_AK47);
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_GLOCK);
     TEST_CHECK_TRUE(context, game->weapons.slots[FPS_WEAPON_AK47].is_unlocked);
     TEST_CHECK_FALSE(context, game->weapons.slots[FPS_WEAPON_P90].is_unlocked);
-    TEST_CHECK_U32_EQ(context, game->weapons.slots[FPS_WEAPON_AK47].current_mag, TEST_PICKUP_PARTIAL_MAG);
-    TEST_CHECK_U32_EQ(context, game->weapons.slots[FPS_WEAPON_AK47].reserve_ammo, TEST_PICKUP_PARTIAL_RESERVE);
+    TEST_CHECK_TRUE(context, game->weapons.slots[FPS_WEAPON_GLOCK].is_unlocked);
+
+    uint32_t dropped_p90_idx = FPS_WEAPON_PICKUP_INITIAL_COUNT;
+    TEST_CHECK_TRUE(context, world.items[dropped_p90_idx].is_active);
+    TEST_CHECK_U32_EQ(context, world.items[dropped_p90_idx].weapon_type, FPS_WEAPON_P90);
+    TEST_CHECK_U32_EQ(context, world.items[dropped_p90_idx].current_mag, TEST_PICKUP_P90_MAG);
+    TEST_CHECK_U32_EQ(context, world.items[dropped_p90_idx].ammo_amount, TEST_PICKUP_P90_RESERVE);
+
+    TEST_CHECK_OK(context, fps_weapon_pickups_interact(&world, &game->weapons, dropped_p90_idx, &result));
+    TEST_CHECK_U32_EQ(context, result, FPS_PICKUP_RESULT_UNLOCKED);
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_P90);
+    TEST_CHECK_TRUE(context, game->weapons.slots[FPS_WEAPON_P90].is_unlocked);
+    TEST_CHECK_FALSE(context, game->weapons.slots[FPS_WEAPON_GLOCK].is_unlocked);
+    TEST_CHECK_U32_EQ(context, game->weapons.slots[FPS_WEAPON_P90].current_mag, TEST_PICKUP_P90_MAG);
+    TEST_CHECK_U32_EQ(context, game->weapons.slots[FPS_WEAPON_P90].reserve_ammo, TEST_PICKUP_P90_RESERVE);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
 

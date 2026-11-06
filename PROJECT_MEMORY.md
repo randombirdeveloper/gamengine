@@ -1,4 +1,12 @@
-# Game Engine Project Memory Bank
+﻿# Game Engine Project Memory Bank
+## FPS 2-Firearm Loadout, Floor Weapon Spawns and Cube Fix (L00, L01, C00) - 2026-11-06
+- Implemented 2-firearm carrying limit (loadout[2], ctive_loadout_slot) with knife always bound to key 3.
+- Key 1 switches to Primary firearm (loadout[0]), Key 2 switches to Secondary firearm (loadout[1]), Key 3 switches to Knife.
+- In ps_weapon_pickups.c, initialized all 5 firearms (AK47, P90, Glock, Shotgun, Sniper) on the floor in front of spawn.
+- Player spawns with knife only; picking up a firearm assigns it to slot 0 or 1; picking up a 3rd firearm swaps and drops the active firearm to the ground with ammo preserved.
+- Throwing a held weapon (T) removes it from loadout and falls back to remaining firearm or knife.
+- Fixed cube bug: removed artificial camera-locked cube model and viewmodel concealment hack; cube is now strictly an offhand throwable object (V).
+- 389/389 FPS unit tests pass, 0 compliance violations, 0 memory leaks.
 ## FPS P90 Weapon Orientation Fix - 2026-11-06
 - Resolved crooked / vertically rotated P90 viewmodel weapon hold caused by corrupted static export in commit 3957659 where P90 model length had been swapped from Z axis to Y/X axes.
 - Restored authoritative normalized fps_p90.obj, fps_p90.mesh3d, fps_p90_mag.obj, and fps_p90_mag.mesh3d assets.
@@ -25,8 +33,8 @@
 - Split compilation into example_fps_module and example_dungeon_module targets while retaining engine_game as the temporary runtime compatibility registry.
 - Extracted the shared software bitmap font from Dungeon into src/ui/bitmap_font, removing the discovered FPS-to-Dungeon include leak.
 - Added example_isolation_audit to every Ninja build (0 violations); Debug Ninja and CTest pass.
-## FPS Right-Click Scope and Desktop Sniper Rifle Implementation — 2026-11-05
-- Full implementation of right-click aiming and scope system across packages K00–K09 per master plan docs/plan/17_fps_scope_sniper_plan.md and sub-plans 17a, 17b, 17c.
+## FPS Right-Click Scope and Desktop Sniper Rifle Implementation â€” 2026-11-05
+- Full implementation of right-click aiming and scope system across packages K00â€“K09 per master plan docs/plan/17_fps_scope_sniper_plan.md and sub-plans 17a, 17b, 17c.
 - K00 & K04 (Sniper Asset Cooking): Imported Desktop Anti+Mat+Rifle.fbx into data/assets/models/fps_sniper.obj and fps_sniper_mag.obj with license attribution data/licenses/fps_sniper_source.txt and inventory docs/validation/fps_sniper_fbx_inventory.md. Sockets authored in data/manifests/fps_weapon_sockets.json: muzzle [0, 0.113, -0.5], grip [0, 0.042, 0.288], magwell [0, 0.097, 0.167], sight [0, 0.162, 0.263]. Normalized static cook produced fps_sniper.mesh3d (3.47 MB), fps_sniper.tex, fps_sniper_mag.mesh3d (502 KB), fps_sniper_mag.tex.
 - K01 (Aim State, Input & Rules): Implemented fps_aim, fps_aim_rules, fps_aim_tuning, and data/configs/fps_aim.cfg. Bound right-click (mouse:right) for aim, key:6 for slot 6, key:x for zoom toggle, key:lshift for breath hold. Added fps_aim_get_default_weapon_scope providing authoritative per-weapon optics (AK47 1.35x, P90 1.6x, Glock 1.2x, Sniper 4x/8x overlay, Knife/Shotgun disabled).
 - K02 & K03 (Optics & Modifiers): Implemented fps_aim_optics, fps_aim_modifiers, and fps_viewmodel_ads. Camera matrix snapshot scales effective FOV by aim magnification; mouse look sensitivity scales proportionally; movement speed and spread adjust when aiming; viewmodel stays at fixed rendering FOV or aligns smoothly via ADS eye-to-sight offset math.
@@ -47,7 +55,7 @@
 - W04 completed: added breakable reed wall props (FPS_HOSPITAL_PROP_REED_WALL, fps_hospital_prop_init_reed_wall, fps_hospital_spawn_default_reed_walls, fps_hospital_damage_prop, fps_hospital_damage_props_in_radius), wood material emission in fps_surface_query, damage hooks for gunfire/melee/explosions/kinetic throwables/heavy monsters, nav_revision invalidation on destruction, and GPU rendering; Debug CTest 100% pass.
 - W05 & W06 completed: imported desktop kayaadam Stone.obj into data/assets/models/monster_kayaadam.obj with license record data/licenses/kayaadam_source.txt, cooked monster_kayaadam, character_full, and enemy_bot .mesh3d/.tex assets into fps_assets.manifest, added FPS_MONSTER_GOLEM, FPS_MONSTER_MUTANT, and FPS_MONSTER_BRUTE kinds (FPS_MONSTER_KIND_COUNT = 6, FPS_MONSTER_MAX_COUNT = 48), expanded room spawn counts to 40 total monsters in fps_level.cfg, and wired GPU mesh/albedo rendering; Debug CTest 100% pass (384 suites, 1107 cases, 665342 assertions).
 - W07, W08, W09 & W10 completed: added 8-room themed floor/wall/ceiling color palettes (FPS_GPU_ROOM_FLOOR_COLORS, FPS_GPU_ROOM_WALL_COLORS, FPS_GPU_ROOM_CEILING_COLORS) and distinct prop model tints (FPS_GPU_PROP_MODEL_COLORS) in fps_gpu_view_defs.h and fps_gpu_draw.c; boosted monster speed, damage, detection, and attack cooldown in fps_monster_defs.h; implemented reinforcement ambush waves (waves_enabled, wave_spawned_mask) in fps_monster_simulation.c and test_reinforcement_wave in test_fps_monster_simulation.c; verified 0 compliance violations, 100% pass across Debug, Release, and ASan/UBSan CTest (384 suites, 1108 cases), and rebuilt standalone package build/fps-playable/HospitalFPS.exe with native GPU readback verification.
-## FPS Throwable Feedback, Central Pickups and Decoupled Weapon Trick — 2026-11-05
+## FPS Throwable Feedback, Central Pickups and Decoupled Weapon Trick â€” 2026-11-05
 - Root causes resolved: throwable detonations produce audio, impact particles, camera pitch shake, and monster blindness; flashbang fuse and travel balance keeps detonation within effective radius; throwables are acknowledged and removed only after presentation dispatch.
 - Ground weapon pickups unified into central interaction focus and E rising-edge dispatch; gameplay starts with meaningful loadout (AK-47 and Knife unlocked; P90, Glock, Shotgun placed within reach at 2.0m forward); pickups support UNLOCKED, AMMO, and FULL states with localized EN/TR tooltips without consuming full ammo.
 - Weapon trick timeline completely overhauled: 5-phase smoothstep timeline (RELAX, LIFT, SPIN, CATCH, SETTLE) separates weapon and arm transforms; arms perform subtle wrist IK while weapon spins 720 degrees on local Z; returns with exact 0.0f grip deviation; fire, reload, slot switch, and trick restart are deterministically blocked during animation.
@@ -69,7 +77,7 @@
 - F starts the configurable 720-degree airborne weapon trick. Ground weapons use the existing interaction focus/tooltip contract and E rising-edge pickup, granting reserve ammo, unlocking and equipping the selected weapon.
 - New throwables, pickup, integration and GPU draw modules have paired tests. Debug, Release and ASan/UBSan full CTest pass: 384 suites, 1100 cases, 662649 assertions; compliance reports 0 violations. A native 960x540 Turkish GPU snapshot was inspected.
 - Existing unrelated validation and sanitizer-probe edits remain user-owned and excluded from this task commit.
-## FPS Weapon Grip Correction — 2026-11-05
+## FPS Weapon Grip Correction â€” 2026-11-05
 - fps_weapon_pose treats presentation offset as a camera-local grip anchor; weapon root subtracts the rotated/scaled grip socket, and arms rotate around the same anchor. Hand interaction IK uses this arms transform.
 - Fire kick raises the +Z barrel. Knife idle blends against the knife clip instead of the rifle idle clip; fps_renderer.cfg supplies its upright rotation and weapon grip anchors. fps_weapons.cfg and fps_weapon_sockets.json use corrected model-space sockets.
 - Magazine export preserves the parent body origin through parent_file; static cooking uses normalization_reference for the body scale. AK/P90/Glock magazine OBJ/mesh3d assets and static cook report are regenerated.

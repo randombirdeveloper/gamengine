@@ -19,17 +19,29 @@ static void test_events(TestCaseContext *context)
     TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_AK47);
     fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_R);
     TEST_CHECK_FALSE(context, game->is_paused);
+
+    game->weapons.loadout[FPS_LOADOUT_SLOT_PRIMARY] = FPS_WEAPON_AK47;
+    game->weapons.loadout[FPS_LOADOUT_SLOT_SECONDARY] = FPS_WEAPON_GLOCK;
+    game->weapons.slots[FPS_WEAPON_AK47].is_unlocked = true;
+    game->weapons.slots[FPS_WEAPON_GLOCK].is_unlocked = true;
+    game->weapons.slots[FPS_WEAPON_KNIFE].is_unlocked = true;
+
+    fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_2);
+    TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_GLOCK);
+
+    fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_1);
+    TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_AK47);
+
     fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_3);
     TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
-    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_GLOCK);
-    game->weapons.slots[FPS_WEAPON_SNIPER].is_unlocked = false;
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_KNIFE);
+
     fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_6);
     TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
-    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_GLOCK);
-    game->weapons.slots[FPS_WEAPON_SNIPER].is_unlocked = true;
-    fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_6);
-    TEST_CHECK_OK(context, desc.vtable.update(module, FPS_MOD_FIXED_DT));
-    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_SNIPER);
+    TEST_CHECK_U32_EQ(context, game->weapons.active_slot, FPS_WEAPON_KNIFE);
+
     fps_game_module_handle_key_down(module, PLATFORM_SCANCODE_V);
     TEST_CHECK_U32_EQ(context, game->player.camera_mode, FPS_CAMERA_FIRST_PERSON);
     game->is_victory = true;

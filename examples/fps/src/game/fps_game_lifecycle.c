@@ -79,14 +79,17 @@ EngineResult fps_game_restart(FpsGame *game)
         engine_result_ignore(fps_weapon_pickups_init(
             &game->weapon_pickups, &game->interaction_tuning.pickup, spawn_pos));
         for (uint32_t w = FPS_U32_ZERO; w < FPS_WEAPON_COUNT; w += FPS_U32_ONE) {
-            bool unlocked = (w == FPS_WEAPON_AK47 || w == FPS_WEAPON_KNIFE);
+            bool unlocked = (w == FPS_WEAPON_KNIFE);
             game->weapons.slots[w].is_unlocked = unlocked;
             if (!unlocked) {
                 game->weapons.slots[w].current_mag = FPS_U32_ZERO;
                 game->weapons.slots[w].reserve_ammo = FPS_U32_ZERO;
             }
         }
-        game->weapons.active_slot = FPS_WEAPON_AK47;
+        game->weapons.loadout[FPS_LOADOUT_SLOT_PRIMARY] = FPS_WEAPON_COUNT;
+        game->weapons.loadout[FPS_LOADOUT_SLOT_SECONDARY] = FPS_WEAPON_COUNT;
+        game->weapons.active_loadout_slot = FPS_LOADOUT_SLOT_KNIFE;
+        game->weapons.active_slot = FPS_WEAPON_KNIFE;
     } else {
         engine_result_ignore(fps_interaction_state_init(&game->interaction, cfg_ptr));
     }

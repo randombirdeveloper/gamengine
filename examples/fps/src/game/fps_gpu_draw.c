@@ -1,4 +1,4 @@
-#include "game/fps_gpu_draw.h"
+﻿#include "game/fps_gpu_draw.h"
 #include "game/fps_aim.h"
 #include "game/fps_aim_optics.h"
 #include "game/fps_scope_overlay_defs.h"
@@ -225,7 +225,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
                 status = draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
             }
         } else {
-            status = draw_mesh(view, m_slot, model, m_col);
+            status = draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
         }
         if (status != ENGINE_RESULT_OK) { return status; }
     }
@@ -245,7 +245,6 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
     if (view == NULL || game == NULL || game->weapons.active_slot >= FPS_WEAPON_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    if (game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] > FPS_U32_ZERO) { return ENGINE_RESULT_OK; }
     if (game->weapons.active_slot == FPS_WEAPON_SNIPER && game->weapons.aim.blend >= FPS_SCOPE_VIEWMODEL_HIDE_BLEND) {
         return ENGINE_RESULT_OK;
     }

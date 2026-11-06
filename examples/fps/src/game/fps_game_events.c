@@ -1,4 +1,4 @@
-#include "game/fps_game_events.h"
+﻿#include "game/fps_game_events.h"
 #include <stdio.h>
 #include "game/fps_game_module_types.h"
 #include "game/fps_gpu_view_types.h"
@@ -78,8 +78,12 @@ void fps_game_module_handle_key_down(FpsGameModule *mod, uint32_t scancode)
         mod->pending_input.change_stance = true;
         mod->pending_input.stance = mod->game->player.stance == requested ? FPS_STANCE_STAND : requested;
     }
-    if (scancode >= PLATFORM_SCANCODE_1 && scancode <= PLATFORM_SCANCODE_6) {
-        mod->pending_input.switch_slot = scancode - PLATFORM_SCANCODE_1;
+    if (scancode == PLATFORM_SCANCODE_1) {
+        mod->pending_input.switch_slot = mod->game->weapons.loadout[FPS_LOADOUT_SLOT_PRIMARY];
+    } else if (scancode == PLATFORM_SCANCODE_2) {
+        mod->pending_input.switch_slot = mod->game->weapons.loadout[FPS_LOADOUT_SLOT_SECONDARY];
+    } else if (scancode == PLATFORM_SCANCODE_3) {
+        mod->pending_input.switch_slot = FPS_WEAPON_KNIFE;
     }
     if (scancode == PLATFORM_SCANCODE_E) { mod->pending_input.interact = true; }
     if (scancode == PLATFORM_SCANCODE_T) { mod->pending_input.throw_weapon = true; }

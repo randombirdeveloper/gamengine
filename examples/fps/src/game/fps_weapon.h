@@ -4,6 +4,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_defs.h"
+#include "game/fps_weapon_defs.h"
 #include "game/fps_aim_defs.h"
 #include "game/fps_scope_sway_defs.h"
 #include "game/fps_melee.h"
@@ -27,6 +28,8 @@ typedef struct FpsWeaponSlot {
 typedef struct FpsWeaponInventory {
     FpsWeaponSettings settings;
     FpsWeaponSlot slots[FPS_WEAPON_COUNT];
+    uint32_t loadout[FPS_LOADOUT_FIREARM_CAPACITY];
+    uint32_t active_loadout_slot;
     uint32_t active_slot;
     float recoil_kick;
     FpsRecoilState recoil;
@@ -54,6 +57,16 @@ ENGINE_NODISCARD EngineResult fps_weapon_inventory_init(
 ENGINE_NODISCARD EngineResult fps_weapon_switch_slot(
     FpsWeaponInventory *inventory,
     uint32_t target_slot,
+    uint32_t *out_audio_event);
+
+ENGINE_NODISCARD EngineResult fps_weapon_loadout_get(
+    const FpsWeaponInventory *inventory,
+    uint32_t position,
+    uint32_t *out_weapon_type);
+
+ENGINE_NODISCARD EngineResult fps_weapon_switch_loadout_slot(
+    FpsWeaponInventory *inventory,
+    uint32_t loadout_slot,
     uint32_t *out_audio_event);
 
 ENGINE_NODISCARD EngineResult fps_weapon_fire(

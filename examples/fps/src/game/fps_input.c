@@ -234,8 +234,12 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
     input->aim_pressed_edge = pressed(module, FPS_INPUT_AIM);
     input->zoom_cycle_edge = pressed(module, FPS_INPUT_ZOOM_CYCLE);
     input->hold_breath = down(module, FPS_INPUT_HOLD_BREATH);
-    for (uint32_t index = U32_ZERO; index < FPS_WEAPON_COUNT; index += U32_ONE) {
-        if (pressed(module, (FpsInputAction)((uint32_t)FPS_INPUT_SLOT1 + index))) { input->switch_slot = index; }
+    if (pressed(module, FPS_INPUT_SLOT1) && module->game != NULL) {
+        input->switch_slot = module->game->weapons.loadout[FPS_LOADOUT_SLOT_PRIMARY];
+    } else if (pressed(module, FPS_INPUT_SLOT2) && module->game != NULL) {
+        input->switch_slot = module->game->weapons.loadout[FPS_LOADOUT_SLOT_SECONDARY];
+    } else if (pressed(module, FPS_INPUT_SLOT3)) {
+        input->switch_slot = FPS_WEAPON_KNIFE;
     }
     input->fire = (input->switch_slot == FPS_WEAPON_GLOCK || input->switch_slot == FPS_WEAPON_SNIPER) ? pressed(module, FPS_INPUT_FIRE) : down(module, FPS_INPUT_FIRE);
     bool crouch = pressed(module, FPS_INPUT_CROUCH);
