@@ -226,6 +226,15 @@ add_executable(engine_test_runner
     tests/input/test_input_manager_defs.h
     tests/input/test_input_manager.h
     tests/input/test_input_manager.c
+    tests/input/test_input_binding_state_defs.h
+    tests/input/test_input_binding_state.h
+    tests/input/test_input_binding_state.c
+    tests/input/test_input_binding_prompt_defs.h
+    tests/input/test_input_binding_prompt.h
+    tests/input/test_input_binding_prompt.c
+    tests/audio/test_audio_clip_convert_defs.h
+    tests/audio/test_audio_clip_convert.h
+    tests/audio/test_audio_clip_convert.c
     tests/integration/test_headless_platform_input_audio_defs.h
     tests/integration/test_headless_platform_input_audio.h
     tests/integration/test_headless_platform_input_audio.c

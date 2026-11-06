@@ -19,8 +19,11 @@
 #include "i18n/test_i18n_utf8.h"
 #include "input/test_input_action_map.h"
 #include "input/test_input_binding_loader.h"
+#include "input/test_input_binding_state.h"
+#include "input/test_input_binding_prompt.h"
 #include "input/test_input_device_state.h"
 #include "input/test_input_manager.h"
+#include "audio/test_audio_clip_convert.h"
 #include "platform/backend_mock/test_mock_platform_backend.h"
 #include "platform/backend_mock/test_mock_dynamic_library.h"
 #include "platform/backend_sdl3/test_sdl3_dynamic_library.h"
@@ -73,11 +76,14 @@ void test_suites_system_register(TestRunner *runner)
     test_input_device_state_register_suite(runner);
     test_input_action_map_register_suite(runner);
     test_input_binding_loader_register_suite(runner);
+    test_input_binding_state_register_suite(runner);
+    test_input_binding_prompt_register_suite(runner);
     test_input_manager_register_suite(runner);
 
     test_audio_backend_register_suite(runner);
     test_mock_audio_backend_register_suite(runner);
     test_sdl3_audio_backend_register_suite(runner);
+    test_audio_clip_convert_register_suite(runner);
     test_audio_mixer_register_suite(runner);
     test_audio_spatial3d_register_suite(runner);
     test_audio_engine_register_suite(runner);

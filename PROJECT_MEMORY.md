@@ -1,11 +1,13 @@
 # Game Engine Project Memory Bank
-## Example Game Decoupling P0, P1 & P2 - 2026-11-06
+## Example Game Decoupling P0, P1, P2 & P3/P4 Prep - 2026-11-06
 - Master Plan 18 in docs/plan/18_example_isolation_plan.md executed for complete engine/game separation.
 - P1: Generalized host API to host_get_game_instance, host_is_game_mode, host_set_game_mode. Replaced hardcoded HUD and item presets.
 - P2: Replaced game_registry with dimension-agnostic EngineGameRuntime in src/core/engine_game_runtime.*.
 - P2: EngineApp and SceneJsonLoader dynamically load game modules via GameModuleLoader / EngineGameRuntime without game header leaks.
 - P2: Removed obsolete src/game/game_registry.* and tests/game/test_game_registry.*. Zero fps_* or dungeon_* symbols in engine.dll (nm verified).
-- Verification: 0 compliance violations, 0 compiler warnings, 384 test suites (1111 cases, 668,371 assertions) passing with 0 leaks.
+- P3/P4 Prep: Neutralized engine renderer tests (test_sdl_gpu_readback, test_mesh_gpu, test_mesh_pipeline, test_rhi_uniforms) from game headers.
+- P3/P4 Prep: Rehomed engine modules (bitmap_font, audio_clip_convert, input_binding_state/prompt) from game test lists to engine test targets.
+- Verification: 0 compliance violations, 0 compiler warnings, 384 test suites (1111 cases, 668,380 assertions) passing with 0 leaks.
 ## Dynamic Game Module ABI Foundation - 2026-11-06
 - Added backend-neutral DynamicLibrary with SDL3 and headless mock implementations.
 - Added EngineGameModuleApi ABI v2 lifecycle, host service table, capabilities and versioned query contract.
@@ -15,8 +17,7 @@
 - Moved all FPS implementation and unit-test modules to examples/fps and all Dungeon implementation and unit-test modules to examples/dungeon.
 - Split compilation into example_fps_module and example_dungeon_module targets while retaining engine_game as the temporary runtime compatibility registry.
 - Extracted the shared software bitmap font from Dungeon into src/ui/bitmap_font, removing the discovered FPS-to-Dungeon include leak.
-- Added example_isolation_audit to every Ninja build; it rejects FPS references in Dungeon and Dungeon references in FPS.
-- Debug Ninja and complete CTest pass with compliance and example isolation reporting zero violations.
+- Added example_isolation_audit to every Ninja build (0 violations); Debug Ninja and CTest pass.
 ## FPS Right-Click Scope and Desktop Sniper Rifle Implementation — 2026-11-05
 - Full implementation of right-click aiming and scope system across packages K00–K09 per master plan docs/plan/17_fps_scope_sniper_plan.md and sub-plans 17a, 17b, 17c.
 - K00 & K04 (Sniper Asset Cooking): Imported Desktop Anti+Mat+Rifle.fbx into data/assets/models/fps_sniper.obj and fps_sniper_mag.obj with license attribution data/licenses/fps_sniper_source.txt and inventory docs/validation/fps_sniper_fbx_inventory.md. Sockets authored in data/manifests/fps_weapon_sockets.json: muzzle [0, 0.113, -0.5], grip [0, 0.042, 0.288], magwell [0, 0.097, 0.167], sight [0, 0.162, 0.263]. Normalized static cook produced fps_sniper.mesh3d (3.47 MB), fps_sniper.tex, fps_sniper_mag.mesh3d (502 KB), fps_sniper_mag.tex.

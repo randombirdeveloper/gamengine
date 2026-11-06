@@ -1,8 +1,8 @@
 #include "renderer/rhi/test_rhi_uniforms.h"
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
-#include "game/test_fps_gpu_fixture_defs.h"
 #include "renderer/rhi/rhi_uniforms.h"
+#include "renderer/rhi/test_rhi_uniforms_defs.h"
 
 static void test_uniforms(TestCaseContext *context)
 {

@@ -3,7 +3,7 @@
 #include "fixtures/fixture_vfs_config.h"
 #include "framework/test_assertions.h"
 #include "input/input_binding_prompt.h"
-#include "input/test_input_binding_state_defs.h"
+#include "input/test_input_binding_prompt_defs.h"
 
 static void test_rebind(TestCaseContext *context)
 {

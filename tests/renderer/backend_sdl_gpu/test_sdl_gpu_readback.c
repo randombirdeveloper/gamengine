@@ -4,9 +4,6 @@
 #include "core/core_defs.h"
 #include "core/engine_bootstrap_mounts.h"
 #include "framework/test_assertions.h"
-#include "game/fps_decal_geometry.h"
-#include "game/fps_defs.h"
-#include "game/fps_gpu_view_defs.h"
 #include "math/mat4.h"
 #include "renderer/backend_sdl_gpu/sdl_gpu_readback.h"
 #include "renderer/passes_3d/decal_pass.h"
@@ -54,9 +51,9 @@ static EngineResult render_decal_roi_pass(
     pass.depth_stencil_attachment.texture = depth_target;
     pass.depth_stencil_attachment.load_op = RHI_LOAD_OP_CLEAR;
     pass.depth_stencil_attachment.store_op = RHI_STORE_OP_STORE;
-    pass.depth_stencil_attachment.clear_depth = FPS_F32_ONE;
+    pass.depth_stencil_attachment.clear_depth = TEST_DECAL_F32_ONE;
     status = rhi_cmd_begin_render_pass(&cmds, &pass);
-    RhiViewport vp = {FPS_F32_ZERO, FPS_F32_ZERO, (float)TEST_DECAL_ROI_DIM, (float)TEST_DECAL_ROI_DIM, FPS_F32_ZERO, FPS_F32_ONE};
+    RhiViewport vp = {TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ZERO, (float)TEST_DECAL_ROI_DIM, (float)TEST_DECAL_ROI_DIM, TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ONE};
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_set_viewport(&cmds, &vp); }
     DecalPassContext ctx = *base_ctx;
     ctx.commands = &cmds;
@@ -148,7 +145,7 @@ static void test_decal_normal_height_gpu_roi(TestCaseContext *context)
 
     RhiPipelineHandle pipeline = RHI_PIPELINE_HANDLE_INVALID;
     TEST_CHECK_OK(context, mesh_pipeline_create_decals(&device, context->allocator, &vfs,
-        string_view_from_cstr(FPS_GPU_DECAL_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_DECAL_FRAGMENT_SHADER), &pipeline));
+        string_view_from_cstr(TEST_DECAL_VERTEX_SHADER), string_view_from_cstr(TEST_DECAL_FRAGMENT_SHADER), &pipeline));
 
     RhiTextureDesc color_desc = {RHI_TEXTURE_DIMENSION_2D, RHI_TEXTURE_FORMAT_BGRA8_UNORM,
         TEST_DECAL_ROI_DIM, TEST_DECAL_ROI_DIM, U32_ONE, U32_ONE, U32_ONE, RHI_TEXTURE_USAGE_COLOR_TARGET};
@@ -189,7 +186,7 @@ static void test_decal_normal_height_gpu_roi(TestCaseContext *context)
     RhiSamplerDesc samp_desc = {
         RHI_FILTER_MODE_NEAREST, RHI_FILTER_MODE_NEAREST, RHI_FILTER_MODE_NEAREST,
         RHI_SAMPLER_ADDRESS_CLAMP_TO_EDGE, RHI_SAMPLER_ADDRESS_CLAMP_TO_EDGE, RHI_SAMPLER_ADDRESS_CLAMP_TO_EDGE,
-        FPS_F32_ONE
+        TEST_DECAL_F32_ONE
     };
     RhiSamplerHandle sampler = RHI_SAMPLER_HANDLE_INVALID;
     TEST_CHECK_OK(context, rhi_device_create_sampler(&device, &samp_desc, &sampler));
@@ -200,31 +197,29 @@ static void test_decal_normal_height_gpu_roi(TestCaseContext *context)
     TEST_CHECK_OK(context, rhi_device_create_buffer(&device, &vb_desc, &vb));
     TEST_CHECK_OK(context, rhi_device_create_buffer(&device, &ib_desc, &ib));
 
-    AABB3 receiver_bounds = aabb3_create(
-        vec3_create(-TEST_DECAL_CLIP_EXT, -TEST_DECAL_CLIP_EXT, -TEST_DECAL_CLIP_DEPTH),
-        vec3_create(TEST_DECAL_CLIP_MAX_X, TEST_DECAL_CLIP_EXT, FPS_F32_ZERO));
-    Vec3 norm = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE);
-    Vec3 tangent = vec3_create(FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO);
-    Vec3 bitangent = vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO);
-    float half = TEST_DECAL_QUAD_SIZE * FPS_F32_HALF;
-    FpsDecalClippedPolygon poly = {0};
-    TEST_CHECK_TRUE(context, fps_decal_clip_polygon_to_bounds(
-        receiver_bounds, vec3_zero(), norm, vec3_scale(tangent, half), vec3_scale(bitangent, half), &poly));
+    Vec3 norm = vec3_create(TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ONE);
+    Vec3 tangent = vec3_create(TEST_DECAL_F32_ONE, TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ZERO);
+    Vec3 bitangent = vec3_create(TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ONE, TEST_DECAL_F32_ZERO);
+    float half = TEST_DECAL_QUAD_SIZE * TEST_DECAL_F32_HALF;
     DecalPassInstance inst = {
         .world_position = vec3_zero(), .world_normal = norm, .tangent = tangent, .bitangent = bitangent,
-        .size = TEST_DECAL_QUAD_SIZE, .alpha = FPS_F32_ONE, .color = TEST_DECAL_WHITE_COLOR, .material_slot = U32_ZERO,
-        .vertex_count = poly.vertex_count
+        .size = TEST_DECAL_QUAD_SIZE, .alpha = TEST_DECAL_F32_ONE, .color = TEST_DECAL_WHITE_COLOR, .material_slot = U32_ZERO,
+        .vertex_count = TEST_DECAL_POLY_VERTS
     };
-    for (uint32_t i = U32_ZERO; i < poly.vertex_count; i += U32_ONE) {
-        inst.world_vertices[i] = poly.vertices[i];
-        inst.uvs[i] = poly.uvs[i];
-    }
+    inst.world_vertices[INDEX_FIRST] = vec3_create(-half, -half, TEST_DECAL_F32_ZERO);
+    inst.world_vertices[1U] = vec3_create(TEST_DECAL_CLIP_MAX_X, -half, TEST_DECAL_F32_ZERO);
+    inst.world_vertices[2U] = vec3_create(TEST_DECAL_CLIP_MAX_X, half, TEST_DECAL_F32_ZERO);
+    inst.world_vertices[3U] = vec3_create(-half, half, TEST_DECAL_F32_ZERO);
+    inst.uvs[INDEX_FIRST] = vec2_create(TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ZERO);
+    inst.uvs[1U] = vec2_create(TEST_DECAL_CLIP_U_MAX, TEST_DECAL_F32_ZERO);
+    inst.uvs[2U] = vec2_create(TEST_DECAL_CLIP_U_MAX, TEST_DECAL_F32_ONE);
+    inst.uvs[3U] = vec2_create(TEST_DECAL_F32_ZERO, TEST_DECAL_F32_ONE);
 
     DecalPassContext base_ctx = {
         .device = &device, .pipeline = pipeline, .vertex_buffer = vb, .index_buffer = ib,
         .albedo = albedo_tex, .material_albedos = {albedo_tex}, .default_normal = flat_normal_tex,
         .sampler = sampler, .view_projection = mat4_identity(), .index_count = DECAL_PASS_MAX_POLY_INDICES,
-        .normal_offset = FPS_F32_ZERO
+        .normal_offset = TEST_DECAL_F32_ZERO
     };
     uint32_t pixels_flat[TEST_DECAL_ROI_PIXELS] = {0};
     uint32_t pixels_relief[TEST_DECAL_ROI_PIXELS] = {0};
@@ -243,8 +238,8 @@ static void test_decal_normal_height_gpu_roi(TestCaseContext *context)
     static const char *const norm_uris[TEST_DECAL_MAT_COUNT] = TEST_DECAL_NORM_URIS;
     uint32_t mat_hashes[TEST_DECAL_MAT_COUNT] = {0};
     DecalPassInstance oblique_inst = inst;
-    oblique_inst.world_normal = vec3_create(TEST_DECAL_OBLIQUE_NX, FPS_F32_ZERO, TEST_DECAL_OBLIQUE_NZ);
-    oblique_inst.tangent = vec3_create(TEST_DECAL_OBLIQUE_NZ, FPS_F32_ZERO, -TEST_DECAL_OBLIQUE_NX);
+    oblique_inst.world_normal = vec3_create(TEST_DECAL_OBLIQUE_NX, TEST_DECAL_F32_ZERO, TEST_DECAL_OBLIQUE_NZ);
+    oblique_inst.tangent = vec3_create(TEST_DECAL_OBLIQUE_NZ, TEST_DECAL_F32_ZERO, -TEST_DECAL_OBLIQUE_NX);
     uint32_t pixels_oblique_flat[TEST_DECAL_ROI_PIXELS] = {0};
     TEST_CHECK_OK(context, render_decal_roi_pass(
         context->allocator, &backend, &device, color_target, depth_target, &base_ctx, flat_normal_tex, &oblique_inst, pixels_oblique_flat));

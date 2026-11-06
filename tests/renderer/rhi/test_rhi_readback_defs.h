@@ -23,7 +23,14 @@
 #define TEST_DECAL_CLIP_EXT 1.0f
 #define TEST_DECAL_CLIP_DEPTH 0.1f
 #define TEST_DECAL_QUAD_SIZE 1.6f
+#define TEST_DECAL_F32_ZERO 0.0f
+#define TEST_DECAL_F32_ONE 1.0f
+#define TEST_DECAL_F32_HALF 0.5f
+#define TEST_DECAL_CLIP_U_MAX 0.65625f
+#define TEST_DECAL_POLY_VERTS 4U
 #define TEST_DECAL_CMD_CAP 64U
+#define TEST_DECAL_VERTEX_SHADER "@shaders://spirv/fps_decal.vert.spv"
+#define TEST_DECAL_FRAGMENT_SHADER "@shaders://spirv/fps_decal.frag.spv"
 #define TEST_DECAL_ROI_MIN_X 4U
 #define TEST_DECAL_ROI_MAX_X 19U
 #define TEST_DECAL_CLIP_CHECK_MIN_X 23U

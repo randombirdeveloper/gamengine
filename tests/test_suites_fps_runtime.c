@@ -1,5 +1,4 @@
 #include "test_suites_fps_runtime.h"
-#include "audio/test_audio_clip_convert.h"
 #include "game/test_fps_audio.h"
 #include "game/test_fps_audio_load.h"
 #include "game/test_fps_audio_playback.h"
@@ -17,8 +16,6 @@
 #include "game/test_fps_input.h"
 #include "game/test_fps_player.h"
 #include "game/test_fps_scenario.h"
-#include "input/test_input_binding_prompt.h"
-#include "input/test_input_binding_state.h"
 #include "integration/test_fps_combined_safety.h"
 #include "integration/test_fps_scenarios_combat.h"
 #include "integration/test_fps_scenarios_interact.h"
@@ -28,15 +25,12 @@ void test_suites_fps_runtime_register(TestRunner *runner)
 {
     test_fps_scenario_register_suite(runner);
     test_fps_feedback_events_register_suite(runner);
-    test_input_binding_state_register_suite(runner);
-    test_input_binding_prompt_register_suite(runner);
     test_fps_input_register_suite(runner);
     test_fps_control_bindings_register_suite(runner);
     test_fps_audio_load_register_suite(runner);
     test_fps_game_lifecycle_register_suite(runner);
     test_fps_game_module_bootstrap_register_suite(runner);
     test_fps_game_module_presentation_register_suite(runner);
-    test_audio_clip_convert_register_suite(runner);
     test_fps_audio_playback_register_suite(runner);
     test_fps_game_interpolation_register_suite(runner);
     test_fps_game_events_register_suite(runner);

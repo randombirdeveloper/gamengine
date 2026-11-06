@@ -10,7 +10,7 @@
 #define TEST_TMAP_TILE_W (32.0f)
 #define TEST_TMAP_TILE_H (32.0f)
 #define TEST_TMAP_LAYERS (2U)
-#define TEST_TMAP_TILESET_NAME "textures/dungeon_tiles.png"
+#define TEST_TMAP_TILESET_NAME "textures/tilemap_tiles.png"
 
 #define TEST_TMAP_SAMPLE_TILE_ID (42U)
 #define TEST_TMAP_SAMPLE_X (4U)

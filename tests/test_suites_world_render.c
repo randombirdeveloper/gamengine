@@ -94,6 +94,12 @@
 #include "renderer/passes_3d/test_skybox_pass.h"
 #include "renderer/passes_3d/test_debug_3d_pass.h"
 #include "renderer/passes_3d/test_camera_controller_3d.h"
+#include "renderer/passes_3d/test_mesh_gpu.h"
+#include "renderer/passes_3d/test_mesh_pipeline.h"
+#include "renderer/passes_3d/test_decal_pass.h"
+#include "renderer/passes_3d/test_tracer_pass.h"
+#include "renderer/passes_3d/test_skinned_mesh_pass.h"
+#include "renderer/rhi/test_rhi_uniforms.h"
 #include "renderer/sw3d/test_sw3d_clip.h"
 #include "renderer/sw3d/test_sw3d_target.h"
 #include "renderer/sw3d/test_sw3d_raster.h"
@@ -117,6 +123,8 @@
 #include "ui/test_ui_text_shaper.h"
 #include "ui/test_ui_widget_tree.h"
 #include "ui/test_ui_widget_text_layout.h"
+#include "ui/test_bitmap_font.h"
+#include "ui/test_bitmap_font_unicode.h"
 
 void test_suites_world_render_register(TestRunner *runner)
 {
@@ -218,6 +226,12 @@ void test_suites_world_render_register(TestRunner *runner)
     test_skybox_pass_register_suite(runner);
     test_debug_3d_pass_register_suite(runner);
     test_camera_controller_3d_register_suite(runner);
+    test_mesh_gpu_register_suite(runner);
+    test_mesh_pipeline_register_suite(runner);
+    test_decal_pass_register_suite(runner);
+    test_tracer_pass_register_suite(runner);
+    test_skinned_mesh_pass_register_suite(runner);
+    test_rhi_uniforms_register_suite(runner);
     test_sw3d_clip_register_suite(runner);
     test_sw3d_target_register_suite(runner);
     test_sw3d_raster_register_suite(runner);
@@ -242,6 +256,8 @@ void test_suites_world_render_register(TestRunner *runner)
     test_ui_widget_tree_register_suite(runner);
     test_ui_widget_text_layout_register_suite(runner);
     test_ui_render_pass_register_suite(runner);
+    test_bitmap_font_register_suite(runner);
+    test_bitmap_font_unicode_register_suite(runner);
 
     test_telemetry_tracker_register_suite(runner);
     test_profiler_overlay_register_suite(runner);

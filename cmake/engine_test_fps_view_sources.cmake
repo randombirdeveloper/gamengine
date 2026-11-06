@@ -37,21 +37,6 @@ target_sources(engine_test_runner PRIVATE
     examples/fps/tests/game/test_fps_gpu_draw_items_defs.h
     examples/fps/tests/game/test_fps_gpu_draw_items.h
     examples/fps/tests/game/test_fps_gpu_draw_items.c
-    tests/renderer/rhi/test_rhi_uniforms.h
-    tests/renderer/rhi/test_rhi_uniforms.c
-    tests/renderer/passes_3d/test_mesh_gpu.h
-    tests/renderer/passes_3d/test_mesh_gpu.c
-    tests/renderer/passes_3d/test_mesh_pipeline.h
-    tests/renderer/passes_3d/test_mesh_pipeline.c
-    tests/renderer/passes_3d/test_decal_pass_defs.h
-    tests/renderer/passes_3d/test_decal_pass.h
-    tests/renderer/passes_3d/test_decal_pass.c
-    tests/renderer/passes_3d/test_tracer_pass_defs.h
-    tests/renderer/passes_3d/test_tracer_pass.h
-    tests/renderer/passes_3d/test_tracer_pass.c
-    tests/renderer/passes_3d/test_skinned_mesh_pass_defs.h
-    tests/renderer/passes_3d/test_skinned_mesh_pass.h
-    tests/renderer/passes_3d/test_skinned_mesh_pass.c
     examples/fps/tests/game/test_fps_view_defs.h
     examples/fps/tests/game/test_fps_view.h
     examples/fps/tests/game/test_fps_view.c

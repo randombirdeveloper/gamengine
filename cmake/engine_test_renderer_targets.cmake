@@ -136,6 +136,12 @@ target_sources(engine_test_runner PRIVATE
     tests/ui/test_ui_render_pass_defs.h
     tests/ui/test_ui_render_pass.h
     tests/ui/test_ui_render_pass.c
+    tests/ui/test_bitmap_font_defs.h
+    tests/ui/test_bitmap_font.h
+    tests/ui/test_bitmap_font.c
+    tests/ui/test_bitmap_font_unicode_defs.h
+    tests/ui/test_bitmap_font_unicode.h
+    tests/ui/test_bitmap_font_unicode.c
     tests/renderer/passes_3d/test_mesh_3d_component_defs.h
     tests/renderer/passes_3d/test_mesh_3d_component.h
     tests/renderer/passes_3d/test_mesh_3d_component.c
@@ -157,6 +163,24 @@ target_sources(engine_test_runner PRIVATE
     tests/renderer/passes_3d/test_camera_controller_3d_defs.h
     tests/renderer/passes_3d/test_camera_controller_3d.h
     tests/renderer/passes_3d/test_camera_controller_3d.c
+    tests/renderer/rhi/test_rhi_uniforms_defs.h
+    tests/renderer/rhi/test_rhi_uniforms.h
+    tests/renderer/rhi/test_rhi_uniforms.c
+    tests/renderer/passes_3d/test_mesh_gpu_defs.h
+    tests/renderer/passes_3d/test_mesh_gpu.h
+    tests/renderer/passes_3d/test_mesh_gpu.c
+    tests/renderer/passes_3d/test_mesh_pipeline_defs.h
+    tests/renderer/passes_3d/test_mesh_pipeline.h
+    tests/renderer/passes_3d/test_mesh_pipeline.c
+    tests/renderer/passes_3d/test_decal_pass_defs.h
+    tests/renderer/passes_3d/test_decal_pass.h
+    tests/renderer/passes_3d/test_decal_pass.c
+    tests/renderer/passes_3d/test_tracer_pass_defs.h
+    tests/renderer/passes_3d/test_tracer_pass.h
+    tests/renderer/passes_3d/test_tracer_pass.c
+    tests/renderer/passes_3d/test_skinned_mesh_pass_defs.h
+    tests/renderer/passes_3d/test_skinned_mesh_pass.h
+    tests/renderer/passes_3d/test_skinned_mesh_pass.c
 )
 
 target_link_libraries(engine_test_runner
