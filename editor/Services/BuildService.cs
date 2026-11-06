@@ -27,7 +27,7 @@ public sealed class BuildService
         var startInfo = new ProcessStartInfo
         {
             FileName = ninjaPath,
-            Arguments = $"-C \"{buildDir}\" engine_app",
+            Arguments = $"-C \"{buildDir}\"",
             WorkingDirectory = engineRoot,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -125,10 +125,12 @@ public sealed class BuildService
         File.Copy(srcExe, destExe, true);
         LogReceived?.Invoke($"[COPIED] {destExe}");
 
-        string sdlDll = Path.Combine(buildDir, "SDL3.dll");
-        if (File.Exists(sdlDll)) File.Copy(sdlDll, Path.Combine(outputDir, "SDL3.dll"), true);
-        string hostDll = Path.Combine(buildDir, "engine_host.dll");
-        if (File.Exists(hostDll)) File.Copy(hostDll, Path.Combine(outputDir, "engine_host.dll"), true);
+        foreach (var dllPath in Directory.GetFiles(buildDir, "*.dll"))
+        {
+            string destDll = Path.Combine(outputDir, Path.GetFileName(dllPath));
+            File.Copy(dllPath, destDll, true);
+            LogReceived?.Invoke($"[COPIED] {destDll}");
+        }
 
         LogReceived?.Invoke($"[READY] Standalone Windows x64 executable created: {destExe}");
         return true;
