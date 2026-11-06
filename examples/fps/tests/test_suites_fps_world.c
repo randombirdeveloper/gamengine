@@ -15,6 +15,8 @@
 #include "game/test_fps_hospital.h"
 #include "game/test_fps_room_light.h"
 #include "game/test_fps_noise_field.h"
+#include "game/test_fps_binoculars.h"
+#include "game/test_fps_thermal_pass.h"
 #include "game/test_fps_scene_bindings.h"
 #include "game/test_fps_scene_identity.h"
 #include "game/test_fps_scene_entity_codec.h"
@@ -74,6 +76,8 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_hospital_register_suite(runner);
     test_fps_room_light_register_suite(runner);
     test_fps_noise_field_register_suite(runner);
+    test_fps_binoculars_register_suite(runner);
+    test_fps_thermal_pass_register_suite(runner);
     test_fps_scene_bindings_register_suite(runner);
     test_fps_scene_identity_register_suite(runner);
     test_fps_scene_entity_codec_register_suite(runner);

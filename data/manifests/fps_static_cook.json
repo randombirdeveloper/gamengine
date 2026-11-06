@@ -213,6 +213,12 @@
       "output": "enemy_bot.mesh3d",
       "palette": { "default": [88, 124, 146] },
       "normalize": true
+    },
+    {
+      "source": "fps_binoculars.obj",
+      "output": "fps_binoculars.mesh3d",
+      "palette": { "default": [45, 52, 58] },
+      "normalize": true
     }
   ]
 }

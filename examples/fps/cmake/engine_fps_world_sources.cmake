@@ -42,6 +42,12 @@ target_sources(example_fps PRIVATE
     src/game/fps_noise_field_defs.h
     src/game/fps_noise_field.h
     src/game/fps_noise_field.c
+    src/game/fps_binoculars_defs.h
+    src/game/fps_binoculars.h
+    src/game/fps_binoculars.c
+    src/game/fps_thermal_pass_defs.h
+    src/game/fps_thermal_pass.h
+    src/game/fps_thermal_pass.c
     src/game/fps_scene_bindings_defs.h
     src/game/fps_scene_bindings.h
     src/game/fps_scene_bindings.c

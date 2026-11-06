@@ -26,8 +26,8 @@
   - HospitalFPS Vertical Slice Flow implemented across all 7 sections (Entrance, Reception, Ward, Service, OR Approach, Theater Finale, Evacuation Courtyard) with `FpsObjectiveManager`, `FpsEncounter`, `FpsTutorial`, and `FpsProgression`.
   - Combat, AI, and Presentation Polish implemented: `fps_physical_carrying` (World/Focused/PickingUp/Carried/Throwing state machine with volumetric drop overlap and kinetic impact damage), `fps_weapon_inspect` (Idle/Windup/Spin/Catch/Recover trick with fire/reload/swap/damage/sprint interrupts and zero-drift base tracking), and `fps_ai_perception` (horizontal/vertical FOV cone, LOS raycast occlusion, memory timer, acoustic obstruction damping, and 11-state behavior loop).
   - Performance, soak testing, and standalone release verified: clean packaging to `dist/HospitalFPS` (`HospitalFPS.exe`, `engine.dll`, `example_fps.dll`, `SDL3.dll`, manifest, data) with zero Dungeon leakage, automated smoke runs, 1200-frame soak tests with zero heap allocations in steady-state loop, and complete verification across all 7 test pyramid tiers.
-  - HospitalFPS Overhaul Milestones M1-M8: Tabbed settings screen, performance overlay, Landing Page with AI outbreak art, 3-slot save system, in-game Shop ('B'), blue HUD armor bar with absorption, monster economy rewards and scaling, Card HUD with high-res vector icons, crisp vector weapon thumbnails, expanded 120px minimap with architectural floorplan (`fps_minimap_floorplan`), sniper scope reticle (`fps_scope_reticle`), room light switches (`fps_room_light`), noise field accumulator (`fps_noise_field`), and monster dark blindness with rapid gunfire noise frenzy (+50% sprint, +40% damage).
-  - Active test suite passes 1,318/1,318 tests across 3 runners (734 engine, 93 dungeon, 491 fps) with 0 memory leaks and 0 compliance violations.
+  - HospitalFPS Overhaul Milestones M1-M9: Tabbed settings screen, performance overlay, Landing Page with AI outbreak art, 3-slot save system, in-game Shop ('B'), blue HUD armor bar with absorption, monster economy rewards and scaling, Card HUD with high-res vector icons, crisp vector weapon thumbnails, expanded 120px minimap with architectural floorplan (`fps_minimap_floorplan`), sniper scope reticle (`fps_scope_reticle`), room light switches (`fps_room_light`), noise field accumulator (`fps_noise_field`), monster dark blindness with rapid gunfire noise frenzy (+50% sprint, +40% damage), and binoculars with realistic thermal scope vision (`fps_binoculars`, `fps_thermal_pass`, cooked `fps_binoculars.mesh3d` model, White-Hot / Black-Hot modes, 1x/2x/4x/8x zoom, realistic lens mask and telemetry).
+  - Active test suite passes 1,326/1,326 tests across 302 suites in 3 runners (734 engine, 93 dungeon, 499 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -143,7 +143,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 300 suites, 1,318 cases across 3 runners (734 engine, 93 dungeon, 491 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 302 suites, 1,326 cases across 3 runners (734 engine, 93 dungeon, 499 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.
