@@ -59,17 +59,15 @@ Deep engineering blueprints covering directory structure, C data structures, vta
 
 ## 5. Responsibility-Separated Execution Plan & Tasklists (`docs/plan/`)
 
-The complete project execution plan is strictly separated from `AGENT.md` and organized into **eight distinct engineering roles** across **eight sequential phases**:
+The master roadmap and productization plan unite the engine, editor, and HospitalFPS vertical slice:
 
-- **Master Roadmap, Role Matrix (RACI) & Definition of Done**: [`docs/plan/00_master_roadmap_and_roles.md`](./plan/00_master_roadmap_and_roles.md)
-- **Phase 1 — Toolchain, Ninja Build, Test Runner, Memory & Core Containers**: [`docs/plan/01_phase1_foundation_build_and_memory.md`](./plan/01_phase1_foundation_build_and_memory.md)
-- **Phase 2 — Virtual File System, External Config Schema & Multi-Language `i18n`**: [`docs/plan/02_phase2_vfs_config_and_i18n.md`](./plan/02_phase2_vfs_config_and_i18n.md)
-- **Phase 3 — SDL3 Platform, Deterministic Clock, Action Input & Spatial Audio**: [`docs/plan/03_phase3_platform_sdl3_input_and_audio.md`](./plan/03_phase3_platform_sdl3_input_and_audio.md)
-- **Phase 4 — Unified 2D/3D Math, Sparse-Set ECS, Scene Serializer & Asset Pipeline**: [`docs/plan/04_phase4_math_ecs_and_assets.md`](./plan/04_phase4_math_ecs_and_assets.md)
-- **Phase 5 — Render Hardware Interface (`SDL_GPU` + `MockRHI`), Shaders & Camera**: [`docs/plan/05_phase5_rhi_and_unified_render_core.md`](./plan/05_phase5_rhi_and_unified_render_core.md)
-- **Phase 6 — 2D Render Passes (Sprites, Tilemaps, Localized UI) & 2D Physics**: [`docs/plan/06_phase6_2d_engine_systems_and_physics.md`](./plan/06_phase6_2d_engine_systems_and_physics.md)
-- **Phase 7 — Determinism Replay, Telemetry, Stress/OOM Audits & 2D Vertical Slice**: [`docs/plan/07_phase7_tools_qa_and_2d_vertical_slice.md`](./plan/07_phase7_tools_qa_and_2d_vertical_slice.md)
-- **Phase 8 — Zero-Refactor 3D Expansion Plan (Meshes, Perspective, Lighting, 3D Physics)**: [`docs/plan/08_phase8_3d_expansion_architecture_plan.md`](./plan/08_phase8_3d_expansion_architecture_plan.md)
+- **Master Roadmap, Role Matrix & Definition of Done**: [`docs/plan/00_master_roadmap_and_roles.md`](./plan/00_master_roadmap_and_roles.md)
+- **Phase A — Runtime Project and Scene Foundation**: [`docs/plan/01_runtime_project_scene_foundation.md`](./plan/01_runtime_project_scene_foundation.md)
+- **Phase B — WPF Editor Single Runtime**: [`docs/plan/02_editor_single_runtime.md`](./plan/02_editor_single_runtime.md)
+- **Phase C — Packaging, Save and Crash Reliability**: [`docs/plan/03_packaging_save_crash_reliability.md`](./plan/03_packaging_save_crash_reliability.md)
+- **Phase D — HospitalFPS Vertical Slice**: [`docs/plan/04_hospitalfps_vertical_slice.md`](./plan/04_hospitalfps_vertical_slice.md)
+- **Phase E — FPS Combat, AI and Presentation Polish**: [`docs/plan/05_fps_combat_ai_presentation.md`](./plan/05_fps_combat_ai_presentation.md)
+- **Phase F — Performance, Testing and Release**: [`docs/plan/06_performance_testing_release.md`](./plan/06_performance_testing_release.md)
 
 ---
 
