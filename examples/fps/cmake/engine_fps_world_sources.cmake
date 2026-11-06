@@ -85,6 +85,9 @@ target_sources(example_fps PRIVATE
     src/game/fps_ui_minimap_defs.h
     src/game/fps_ui_minimap.h
     src/game/fps_ui_minimap.c
+    src/game/fps_minimap_floorplan_defs.h
+    src/game/fps_minimap_floorplan.h
+    src/game/fps_minimap_floorplan.c
     src/game/fps_ui_loadout_defs.h
     src/game/fps_ui_loadout.h
     src/game/fps_ui_loadout.c

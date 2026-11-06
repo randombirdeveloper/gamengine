@@ -2,6 +2,7 @@
 #include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_minimap.h"
+#include "game/fps_minimap_floorplan.h"
 #include "game/fps_ui_minimap_defs.h"
 #include "game/fps_ui_renderer.h"
 
@@ -38,6 +39,11 @@ EngineResult fps_ui_minimap_build(const FpsUiHudWidgetsContext *ctx)
 
     res = fps_ui_renderer_add_panel(r, mr->x, mr->y, mr->width, mr->height, FPS_UI_MINIMAP_BG_COLOR, NULL);
     if (engine_result_is_error(res)) return res;
+
+    FpsMinimapFloorplan fp = {0};
+    if (engine_result_is_ok(fps_minimap_floorplan_compute(ctx->snapshot, &ctx->snapshot->hospital, *mr, FPS_MINIMAP_RADAR_RADIUS, &fp))) {
+        engine_result_ignore(fps_minimap_floorplan_draw(r, &fp));
+    }
 
     res = draw_rect_outline(r, *mr, FPS_UI_MINIMAP_BORDER_WIDTH, FPS_UI_MINIMAP_BORDER_COLOR);
     if (engine_result_is_error(res)) return res;

@@ -90,6 +90,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_ui_minimap_defs.h
     tests/game/test_fps_ui_minimap.h
     tests/game/test_fps_ui_minimap.c
+    tests/game/test_fps_minimap_floorplan_defs.h
+    tests/game/test_fps_minimap_floorplan.h
+    tests/game/test_fps_minimap_floorplan.c
     tests/game/test_fps_ui_loadout_defs.h
     tests/game/test_fps_ui_loadout.h
     tests/game/test_fps_ui_loadout.c

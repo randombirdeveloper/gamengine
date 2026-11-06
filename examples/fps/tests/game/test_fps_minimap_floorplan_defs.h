@@ -1,0 +1,19 @@
+#ifndef TESTS_GAME_TEST_FPS_MINIMAP_FLOORPLAN_DEFS_H
+#define TESTS_GAME_TEST_FPS_MINIMAP_FLOORPLAN_DEFS_H
+
+#define TEST_FPS_MINIMAP_FP_SUITE "game.fps_minimap_floorplan"
+#define TEST_FPS_MINIMAP_FP_CASE_INVALID "fps_minimap_floorplan_invalid"
+#define TEST_FPS_MINIMAP_FP_CASE_COMPUTE "fps_minimap_floorplan_compute"
+#define TEST_FPS_MINIMAP_FP_CASE_DRAW "fps_minimap_floorplan_draw"
+
+#define TEST_FPS_MINIMAP_FP_RECT_X 100.0f
+#define TEST_FPS_MINIMAP_FP_RECT_Y 20.0f
+#define TEST_FPS_MINIMAP_FP_RECT_DIM 120.0f
+#define TEST_FPS_MINIMAP_FP_RADAR_RANGE 35.0f
+
+#define TEST_FPS_MINIMAP_FP_PLAYER_X 0.0f
+#define TEST_FPS_MINIMAP_FP_PLAYER_Y 0.0f
+#define TEST_FPS_MINIMAP_FP_PLAYER_Z (-18.0f)
+#define TEST_FPS_MINIMAP_FP_PLAYER_YAW 45.0f
+
+#endif
