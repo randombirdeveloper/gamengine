@@ -2,6 +2,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_character_animation.h
     tests/game/test_fps_character_animation.c
     tests/game/test_fps_character_animation_defs.h
+    tests/game/test_fps_monster_anim_procedural_defs.h
+    tests/game/test_fps_monster_anim_procedural.h
+    tests/game/test_fps_monster_anim_procedural.c
     tests/game/test_fps_animation_presentation.h
     tests/game/test_fps_animation_presentation.c
     tests/game/test_fps_animation_presentation_defs.h

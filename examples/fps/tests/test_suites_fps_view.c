@@ -1,5 +1,6 @@
 #include "test_suites_fps_view.h"
 #include "game/test_fps_character_animation.h"
+#include "game/test_fps_monster_anim_procedural.h"
 #include "game/test_fps_animation_presentation.h"
 #include "game/test_fps_render_snapshot.h"
 #include "game/test_fps_hud_texts.h"
@@ -21,6 +22,7 @@
 void test_suites_fps_view_register(TestRunner *runner)
 {
     test_fps_character_animation_register_suite(runner);
+    test_fps_monster_anim_procedural_register_suite(runner);
     test_fps_animation_presentation_register_suite(runner);
     test_fps_render_snapshot_register_suite(runner);
     test_fps_hud_texts_register_suite(runner);

@@ -1,9 +1,11 @@
 #include "game/fps_character_animation.h"
+#include "game/fps_monster_anim_procedural.h"
 #include "game/fps_weapon_pose.h"
 #include <string.h>
 #include <math.h>
 #include "core/core_defs.h"
 #include "math/scalar_ops.h"
+
 static FpsAnimationClip monster_clip(uint32_t state)
 {
     switch (state) {
@@ -14,6 +16,7 @@ static FpsAnimationClip monster_clip(uint32_t state)
         default: return FPS_CLIP_NPC_IDLE;
     }
 }
+
 EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMonster *monster, uint32_t index, bool *out_visible)
 {
     if (view == NULL || monster == NULL || out_visible == NULL || index >= FPS_MONSTER_MAX_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
@@ -37,6 +40,21 @@ EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMo
         status = fps_animation_presentation_crawler_pose(view->animation, weight, &posture);
     }
     if (status == ENGINE_RESULT_OK) {
+        Mat4 proc_posture = mat4_identity();
+        EngineResult proc_status = fps_monster_anim_procedural_compute(
+            monster->monster_kind, monster->animation.anim_state,
+            monster->animation.anim_time, asset->duration_seconds, &proc_posture);
+        if (proc_status == ENGINE_RESULT_OK) {
+            if (monster->monster_kind == FPS_MONSTER_CRAWLER) {
+                if (clip == FPS_CLIP_NPC_DEATH) {
+                    posture = mat4_mul(posture, proc_posture);
+                }
+            } else {
+                posture = proc_posture;
+            }
+        }
+    }
+    if (status == ENGINE_RESULT_OK) {
         view->monster_postures[index] = posture;
         view->zombie_joint_count = pose->joint_count;
         for (uint32_t joint = U32_ZERO; joint < pose->joint_count; joint += U32_ONE) {
@@ -45,6 +63,7 @@ EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMo
     }
     return status;
 }
+
 EngineResult fps_character_animation_arms(FpsGpuView *view, const FpsRenderSnapshot *snapshot)
 {
     if (view == NULL || snapshot == NULL || snapshot->weapons.active_slot >= FPS_WEAPON_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }

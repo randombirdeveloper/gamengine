@@ -195,7 +195,7 @@ EngineResult fps_monster_update_ai_visible(
         if (anim_status != ENGINE_RESULT_OK) {
             return anim_status;
         }
-        if (deal_dmg && monster->attack_timer <= FPS_F32_ZERO) {
+        if (deal_dmg) {
             monster->attack_timer = monster->attack_cooldown;
             *out_attack_damage = monster->damage;
             *out_audio_event = FPS_AUDIO_EVENT_MONSTER_ATTACK;

@@ -1,6 +1,9 @@
 target_sources(example_fps PRIVATE
     src/game/fps_character_animation.h
     src/game/fps_character_animation.c
+    src/game/fps_monster_anim_procedural_defs.h
+    src/game/fps_monster_anim_procedural.h
+    src/game/fps_monster_anim_procedural.c
     src/game/fps_animation_presentation.h
     src/game/fps_animation_presentation.c
     src/game/fps_animation_presentation_defs.h

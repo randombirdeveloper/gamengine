@@ -1,4 +1,14 @@
-﻿# Game Engine Project Memory Bank
+# Game Engine Project Memory Bank
+## FPS Monster Attack Tracking Leeway, Procedural Postures and Death Fall - 2026-11-06
+- Resolved monster melee attacks missing when player moves: added continuous yaw orientation tracking in `fps_monster.c` while in `FPS_AI_STATE_ATTACK` and added `FPS_ATTACK_LEEWAY` (1.45x) so attack swings connect reliably without premature aborts.
+- Implemented `fps_monster_anim_procedural` (`.h`, `_defs.h`, `.c`) computing dynamic spatial postures for all monsters:
+  - Procedural walk bob, sway roll, forward lean, and yaw footstep wobble during `FPS_MONSTER_ANIM_STATE_CHASE` for static model monsters (`FPS_MONSTER_GOLEM`, `FPS_MONSTER_MUTANT`, `FPS_MONSTER_BRUTE`).
+  - Procedural attack windup (lift + lean back) and explosive slam lunge (reach + drop) during `FPS_MONSTER_ANIM_STATE_ATTACK`.
+  - Hit flinch stagger and recoil during `FPS_MONSTER_ANIM_STATE_HIT`.
+  - Realistic gravity-accelerated death fall (`FPS_MONSTER_ANIM_STATE_DEATH`) pitching -90 degrees and sinking to floor level for ALL monsters (Zombie, Crawler, Tank, Golem, Mutant, Brute), lying flat on the floor.
+- Integrated procedural posture in `fps_character_animation.c` multiplying both skinned joint palettes and static model matrices (`fps_gpu_draw.c`).
+- Added dedicated 5-case test suite `test_fps_monster_anim_procedural` (`.h`, `_defs.h`, `.c`) verifying guards, death fall angles, walk bob, attack slam reach, and hit flinch.
+- 101 suites, 397/397 FPS unit tests pass, 1,178/1,178 total across runners (688 engine, 93 dungeon, 397 fps), 0 compliance violations, 0 memory leaks.
 ## FPS Combat Rebalance, Grenade Self-Damage and Monster Difficulty (B00-B03) - 2026-11-06
 - Rebalanced shotgun: range cutoff reduced to 20m, point-blank pellet damage boosted to 28 (x8 = 224 max).
 - Retuned recoil curves and spread distinct across AK47, P90, Glock, Shotgun, and Sniper with yaw kicks.
