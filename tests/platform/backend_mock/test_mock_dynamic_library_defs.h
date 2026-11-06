@@ -1,0 +1,9 @@
+#ifndef TESTS_PLATFORM_BACKEND_MOCK_TEST_MOCK_DYNAMIC_LIBRARY_DEFS_H
+#define TESTS_PLATFORM_BACKEND_MOCK_TEST_MOCK_DYNAMIC_LIBRARY_DEFS_H
+
+#define TEST_MOCK_DYNAMIC_LIBRARY_SUITE "platform.backend_mock.dynamic_library"
+#define TEST_MOCK_DYNAMIC_LIBRARY_CASE "configuration_and_failures"
+#define TEST_MOCK_DYNAMIC_LIBRARY_PATH "mock.library"
+#define TEST_MOCK_DYNAMIC_LIBRARY_SYMBOL "mock.symbol"
+
+#endif

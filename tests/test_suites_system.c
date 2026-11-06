@@ -22,10 +22,13 @@
 #include "input/test_input_device_state.h"
 #include "input/test_input_manager.h"
 #include "platform/backend_mock/test_mock_platform_backend.h"
+#include "platform/backend_mock/test_mock_dynamic_library.h"
+#include "platform/backend_sdl3/test_sdl3_dynamic_library.h"
 #include "platform/backend_sdl3/test_sdl3_event_translator.h"
 #include "platform/backend_sdl3/test_sdl3_platform_backend.h"
 #include "platform/test_platform_events.h"
 #include "platform/test_platform_window.h"
+#include "platform/test_dynamic_library.h"
 #include "vfs/test_vfs_archive_format.h"
 #include "vfs/test_vfs_backend.h"
 #include "vfs/test_vfs_backend_archive.h"
@@ -60,6 +63,9 @@ void test_suites_system_register(TestRunner *runner)
 
     test_platform_events_register_suite(runner);
     test_platform_window_register_suite(runner);
+    test_dynamic_library_register_suite(runner);
+    test_mock_dynamic_library_register_suite(runner);
+    test_sdl3_dynamic_library_register_suite(runner);
     test_mock_platform_backend_register_suite(runner);
     test_sdl3_event_translator_register_suite(runner);
     test_sdl3_platform_backend_register_suite(runner);

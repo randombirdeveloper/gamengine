@@ -1,0 +1,10 @@
+#ifndef TESTS_PLATFORM_TEST_DYNAMIC_LIBRARY_DEFS_H
+#define TESTS_PLATFORM_TEST_DYNAMIC_LIBRARY_DEFS_H
+
+#define TEST_DYNAMIC_LIBRARY_SUITE "platform.dynamic_library"
+#define TEST_DYNAMIC_LIBRARY_LIFECYCLE "lifecycle_and_symbol_resolution"
+#define TEST_DYNAMIC_LIBRARY_BOUNDS "invalid_arguments_and_backend_failures"
+#define TEST_DYNAMIC_LIBRARY_PATH "module.mock"
+#define TEST_DYNAMIC_LIBRARY_SYMBOL "engine_game_module_query"
+
+#endif

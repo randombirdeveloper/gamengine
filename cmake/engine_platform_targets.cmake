@@ -1,4 +1,6 @@
 add_library(engine_platform_input_audio STATIC
+    src/platform/dynamic_library.h
+    src/platform/dynamic_library.c
     src/platform/platform_defs.h
     src/platform/platform_scancode_defs.h
     src/platform/platform_events.h
@@ -7,6 +9,8 @@ add_library(engine_platform_input_audio STATIC
     src/platform/platform_window.c
     src/platform/backend_mock/mock_platform_backend.h
     src/platform/backend_mock/mock_platform_backend.c
+    src/platform/backend_mock/mock_dynamic_library.h
+    src/platform/backend_mock/mock_dynamic_library.c
     src/input/input_defs.h
     src/input/input_device_state.h
     src/input/input_device_state.c

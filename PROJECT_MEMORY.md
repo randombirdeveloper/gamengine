@@ -1,4 +1,9 @@
 # Game Engine Project Memory Bank
+## Dynamic Game Module ABI Foundation - 2026-11-06
+- Added backend-neutral DynamicLibrary with SDL3 and headless mock implementations.
+- Added EngineGameModuleApi ABI v2 lifecycle, host service table, capabilities and versioned query contract.
+- Added GameModuleLoader with symbol resolution, ABI validation and deterministic unload-on-failure behavior.
+- Added paired platform/core suites; Debug Ninja, compliance and isolation gates pass.
 ## Example Source Isolation Foundation - 2026-11-05
 - Moved all FPS implementation and unit-test modules to examples/fps and all Dungeon implementation and unit-test modules to examples/dungeon.
 - Split compilation into example_fps_module and example_dungeon_module targets while retaining engine_game as the temporary runtime compatibility registry.

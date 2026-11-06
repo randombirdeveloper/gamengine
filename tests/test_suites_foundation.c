@@ -14,6 +14,7 @@
 #include "debug/test_frame_telemetry.h"
 #include "core/test_engine_app_pacer.h"
 #include "core/test_game_module.h"
+#include "core/test_game_module_loader.h"
 #include "core/test_engine_bootstrap.h"
 #include "core/test_engine_subsystems.h"
 #include "core/test_engine_result.h"
@@ -59,6 +60,7 @@ void test_suites_foundation_register(TestRunner *runner)
     test_frame_telemetry_register_suite(runner);
     test_engine_app_pacer_register_suite(runner);
     test_game_module_register_suite(runner);
+    test_game_module_loader_register_suite(runner);
     test_engine_bootstrap_register_suite(runner);
     test_engine_subsystems_register_suite(runner);
 

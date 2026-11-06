@@ -137,6 +137,8 @@ include("${CMAKE_SOURCE_DIR}/cmake/engine_debug_targets.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/engine_platform_targets.cmake")
 
 add_library(engine_backend_sdl3 STATIC
+    src/platform/backend_sdl3/sdl3_dynamic_library.h
+    src/platform/backend_sdl3/sdl3_dynamic_library.c
     src/platform/backend_sdl3/sdl3_event_translator.h
     src/platform/backend_sdl3/sdl3_event_translator.c
     src/platform/backend_sdl3/sdl3_platform_backend.h
@@ -157,6 +159,10 @@ target_link_libraries(engine_backend_sdl3
 )
 
 add_library(engine_orchestration STATIC
+    src/core/game_module_api_types.h
+    src/core/game_module_loader_defs.h
+    src/core/game_module_loader.h
+    src/core/game_module_loader.c
     src/core/engine_bootstrap_mounts.h
     src/core/engine_bootstrap_mounts.c
     src/core/engine_run_options_defs.h

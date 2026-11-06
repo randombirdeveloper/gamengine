@@ -67,6 +67,9 @@ add_executable(engine_test_runner
     tests/core/test_game_module_defs.h
     tests/core/test_game_module.h
     tests/core/test_game_module.c
+    tests/core/test_game_module_loader_defs.h
+    tests/core/test_game_module_loader.h
+    tests/core/test_game_module_loader.c
     tests/core/test_engine_bootstrap_defs.h
     tests/core/test_engine_bootstrap.h
     tests/core/test_engine_bootstrap.c
@@ -187,6 +190,9 @@ add_executable(engine_test_runner
     tests/platform/test_platform_events_defs.h
     tests/platform/test_platform_events.h
     tests/platform/test_platform_events.c
+    tests/platform/test_dynamic_library_defs.h
+    tests/platform/test_dynamic_library.h
+    tests/platform/test_dynamic_library.c
     tests/platform/test_platform_window_defs.h
     tests/platform/test_platform_window.h
     tests/platform/test_platform_window.c
@@ -196,9 +202,15 @@ add_executable(engine_test_runner
     tests/platform/backend_sdl3/test_sdl3_platform_backend_defs.h
     tests/platform/backend_sdl3/test_sdl3_platform_backend.h
     tests/platform/backend_sdl3/test_sdl3_platform_backend.c
+    tests/platform/backend_sdl3/test_sdl3_dynamic_library_defs.h
+    tests/platform/backend_sdl3/test_sdl3_dynamic_library.h
+    tests/platform/backend_sdl3/test_sdl3_dynamic_library.c
     tests/platform/backend_mock/test_mock_platform_backend_defs.h
     tests/platform/backend_mock/test_mock_platform_backend.h
     tests/platform/backend_mock/test_mock_platform_backend.c
+    tests/platform/backend_mock/test_mock_dynamic_library_defs.h
+    tests/platform/backend_mock/test_mock_dynamic_library.h
+    tests/platform/backend_mock/test_mock_dynamic_library.c
     tests/input/test_input_device_state_defs.h
     tests/input/test_input_device_state.h
     tests/input/test_input_device_state.c
