@@ -1,4 +1,5 @@
 #include "game/fps_game_module_entry.h"
+#include "game/fps_ceiling_light.h"
 #include <string.h>
 #include "core/core_defs.h"
 #include "core/game_module_loader_defs.h"
@@ -169,6 +170,8 @@ static EngineResult entry_save_state(void *instance, const char *save_uri)
     save.player_max_health = (float)game->player.max_health;
     save.playtime_seconds = game->elapsed_seconds;
     save.player_position = game->player.position;
+    EngineResult status = fps_ceiling_light_save(&game->room_lights, &save);
+    if (status != ENGINE_RESULT_OK) { return status; }
     return game_save_manager_save_checkpoint(ctx->services.vfs, ctx->allocator, &save);
 }
 
@@ -193,6 +196,7 @@ static EngineResult entry_load_state(void *instance, const char *save_uri)
         game->player.max_health = (uint32_t)loaded.player_max_health;
         game->elapsed_seconds = loaded.playtime_seconds;
         game->player.position = loaded.player_position;
+        res = fps_ceiling_light_load(&game->room_lights, &loaded);
     }
     return res;
 }

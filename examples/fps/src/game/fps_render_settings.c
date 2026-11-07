@@ -44,6 +44,14 @@ static EngineResult read_settings(ConfigStore *store, FpsRenderSettings *setting
         return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
     }
     double motion[FPS_U32_FOUR] = {0};
+    status = read_vector(store, FPS_RENDER_KEY_LAMP_DIMENSIONS, FPS_RENDER_MAX_MODEL_SCALE, &settings->ceiling_lamp_dimensions);
+    if (status == ENGINE_RESULT_OK) { status = read_vector(store, FPS_RENDER_KEY_LIGHT_RESPONSE, FPS_RENDER_MAX_MODEL_SCALE, &settings->light_response); }
+    if (status != ENGINE_RESULT_OK || settings->ceiling_lamp_dimensions.x <= FPS_F32_ZERO ||
+        settings->ceiling_lamp_dimensions.y <= FPS_F32_ZERO || settings->ceiling_lamp_dimensions.z <= FPS_F32_ZERO ||
+        settings->light_response.x <= FPS_F32_ZERO || settings->light_response.y <= FPS_F32_ZERO ||
+        settings->light_response.z < FPS_F32_ZERO || settings->light_response.z > FPS_F32_ONE) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
     if (config_store_get_tuple(store, string_view_from_cstr(FPS_RENDER_KEY_MOTION), FPS_U32_FOUR, motion) != ENGINE_RESULT_OK) {
         return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
     }

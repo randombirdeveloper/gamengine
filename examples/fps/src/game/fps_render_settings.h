@@ -18,6 +18,8 @@ typedef struct FpsRenderSettings {
     float far_plane;
     Vec4 viewmodel_motion;
     Vec3 thermal_heat;
+    Vec3 ceiling_lamp_dimensions;
+    Vec3 light_response;
     uint32_t hud_reference_height;
     FpsViewmodelProfile weapons[FPS_WEAPON_COUNT];
 } FpsRenderSettings;

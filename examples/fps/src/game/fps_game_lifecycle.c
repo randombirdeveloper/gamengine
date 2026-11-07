@@ -1,4 +1,5 @@
 #include "game/fps_game_lifecycle.h"
+#include "game/fps_ceiling_light.h"
 #include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_game_defs.h"
@@ -72,6 +73,8 @@ EngineResult fps_game_restart(FpsGame *game)
     engine_result_ignore(fps_equipment_init(&game->equipment));
     engine_result_ignore(fps_binoculars_init(&game->binoculars));
     EngineResult light_status = fps_room_light_init(&game->room_lights, &game->hospital);
+    if (light_status != ENGINE_RESULT_OK) { return light_status; }
+    light_status = fps_ceiling_light_configure(&game->room_lights, &game->hospital, &game->weapons.settings.presentation);
     if (light_status != ENGINE_RESULT_OK) { return light_status; }
     engine_result_ignore(fps_build_wall_manager_init(&game->build_walls));
     engine_result_ignore(fps_graffiti_init(&game->graffiti, &game->hospital, false));

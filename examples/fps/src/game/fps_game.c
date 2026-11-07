@@ -38,6 +38,7 @@ static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
     request.player = &game->player;
     request.weapons = &game->weapons;
     request.hospital = &game->hospital;
+    request.room_lights = &game->room_lights;
     request.monsters = game->monsters;
     request.monster_count = game->monster_count;
     request.shot_id = game->next_shot_id;

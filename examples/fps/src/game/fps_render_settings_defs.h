@@ -8,6 +8,8 @@
 #define FPS_RENDER_KEY_MOTION "fps.viewmodel.motion"
 #define FPS_RENDER_KEY_THERMAL_HEAT "fps.thermal.heat"
 #define FPS_RENDER_MAX_HEAT (1.0)
+#define FPS_RENDER_KEY_LAMP_DIMENSIONS "fps.lighting.lamp_dimensions"
+#define FPS_RENDER_KEY_LIGHT_RESPONSE "fps.lighting.response"
 #define FPS_RENDER_KEY_HUD_HEIGHT "fps.hud.reference_height"
 #define FPS_RENDER_MIN_HUD_HEIGHT 360.0
 #define FPS_RENDER_MAX_HUD_HEIGHT 1080.0

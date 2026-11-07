@@ -29,11 +29,13 @@
 
 #define TEST_GPU_CONFIG_SCHEME "config"
 #define TEST_GPU_RENDER_CONFIG_FILE "fps_renderer.cfg"
-#define TEST_GPU_RENDER_SETTINGS_WITH_HEAT(heat) "[fps.thermal]\nheat = " heat "\n\n[fps.camera]\nfov_degrees = 65.0\nnear_plane = 0.08\nfar_plane = 250.0\n\n[fps.viewmodel]\nmotion = (8.0, 0.012, 0.006, 30.0)\n\n[fps.hud]\nreference_height = 540\n\n[fps.ak47]\noffset = (0.18, -0.22, 0.65)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.85\n\n[fps.p90]\noffset = (0.18, -0.24, 0.60)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.50\n\n[fps.glock]\noffset = (0.16, -0.20, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.25\n\n[fps.knife]\noffset = (0.20, -0.20, 0.45)\nrotation = (0.0, 0.0, 0.0)\nscale = 0.32\n\n[fps.shotgun]\noffset = (0.20, -0.24, 0.70)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.95\n\n[fps.sniper]\noffset = (0.08, -0.06, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 1.05\n"
+#define TEST_GPU_RENDER_SETTINGS_WITH_HEAT(heat) "[fps.lighting]\nlamp_dimensions = (1.2, 0.12, 0.4)\nresponse = (2.6, 0.02, 0.35)\n\n[fps.thermal]\nheat = " heat "\n\n[fps.camera]\nfov_degrees = 65.0\nnear_plane = 0.08\nfar_plane = 250.0\n\n[fps.viewmodel]\nmotion = (8.0, 0.012, 0.006, 30.0)\n\n[fps.hud]\nreference_height = 540\n\n[fps.ak47]\noffset = (0.18, -0.22, 0.65)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.85\n\n[fps.p90]\noffset = (0.18, -0.24, 0.60)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.50\n\n[fps.glock]\noffset = (0.16, -0.20, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.25\n\n[fps.knife]\noffset = (0.20, -0.20, 0.45)\nrotation = (0.0, 0.0, 0.0)\nscale = 0.32\n\n[fps.shotgun]\noffset = (0.20, -0.24, 0.70)\nrotation = (0.0, 180.0, 0.0)\nscale = 0.95\n\n[fps.sniper]\noffset = (0.08, -0.06, 0.48)\nrotation = (0.0, 180.0, 0.0)\nscale = 1.05\n"
 #define TEST_GPU_RENDER_SETTINGS TEST_GPU_RENDER_SETTINGS_WITH_HEAT("(0.20, 0.85, 0.45)")
 #define TEST_GPU_SHADER_MESH_VERTEX "spirv/fps_mesh.vert.spv"
 #define TEST_GPU_SHADER_MESH_FRAGMENT "spirv/fps_mesh.frag.spv"
 #define TEST_GPU_SHADER_THERMAL_FRAGMENT "spirv/fps_thermal.frag.spv"
+#define TEST_GPU_SHADER_LIT_FRAGMENT "spirv/fps_lit.frag.spv"
+#define TEST_GPU_SHADER_LIT_DECAL_FRAGMENT "spirv/fps_lit_decal.frag.spv"
 #define TEST_GPU_SHADER_DECAL_VERTEX "spirv/fps_decal.vert.spv"
 #define TEST_GPU_SHADER_DECAL_FRAGMENT "spirv/fps_decal.frag.spv"
 #define TEST_GPU_SHADER_HUD_VERTEX "spirv/fps_hud.vert.spv"

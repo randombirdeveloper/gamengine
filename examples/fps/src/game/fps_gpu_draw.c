@@ -1,4 +1,5 @@
 #include "game/fps_gpu_draw.h"
+#include "game/fps_gpu_lighting.h"
 #include "game/fps_aim.h"
 #include "game/fps_scope_overlay_defs.h"
 #include "game/fps_character_animation.h"
@@ -69,13 +70,6 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
                 slot = (prop_slot < FPS_GPU_MESH_COUNT) ? prop_slot : FPS_GPU_CUBE_SLOT;
                 model = surface->transform;
                 color = prop_colors[prop_kind];
-            }
-            float ambient = fps_room_light_get_ambient(&game->room_lights, room_index);
-            if (surface->kind != FPS_SURFACE_DOOR && ambient < FPS_ROOM_LIGHT_DEFAULT_AMBIENT) {
-                float r = (float)((color >> FPS_VIEW_BYTE_SHIFT_RED) & FPS_VIEW_BYTE_MASK) * ambient;
-                float g = (float)((color >> FPS_VIEW_BYTE_SHIFT_GREEN) & FPS_VIEW_BYTE_MASK) * ambient;
-                float b = (float)(color & FPS_VIEW_BYTE_MASK) * ambient;
-                color = ((uint32_t)r << FPS_VIEW_BYTE_SHIFT_RED) | ((uint32_t)g << FPS_VIEW_BYTE_SHIFT_GREEN) | (uint32_t)b;
             }
             status = fps_gpu_draw_mesh(view, slot, model, color);
             if (status != ENGINE_RESULT_OK) { return status; }
@@ -159,6 +153,8 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         EngineResult mag_status = fps_gpu_draw_mesh(view, mesh_slot, mag_model, FPS_MAGAZINE_PROP_COLOR);
         if (mag_status != ENGINE_RESULT_OK) { return mag_status; }
     }
+    EngineResult lighting_status = fps_gpu_lighting_draw_fixtures(view, game);
+    if (lighting_status != ENGINE_RESULT_OK) { return lighting_status; }
     return fps_gpu_draw_items(view, game);
 }
 

@@ -1,0 +1,52 @@
+{
+  "captures": [
+    {
+      "variant": 24,
+      "image": "docs/screenshots/hospital-ceiling-light-on.png",
+      "roi": [
+        250,
+        150,
+        1000,
+        500
+      ],
+      "black_fraction": 0.0,
+      "mean_rgb": [
+        136.2131619047619,
+        120.30193523809524,
+        97.47649523809524
+      ]
+    },
+    {
+      "variant": 25,
+      "image": "docs/screenshots/hospital-ceiling-light-broken.png",
+      "roi": [
+        250,
+        150,
+        1000,
+        500
+      ],
+      "black_fraction": 0.999756,
+      "mean_rgb": [
+        0.052906666666666664,
+        0.052906666666666664,
+        0.052906666666666664
+      ]
+    },
+    {
+      "variant": 23,
+      "image": "docs/screenshots/hospital-room-pitch-black.png",
+      "roi": [
+        250,
+        150,
+        1000,
+        500
+      ],
+      "black_fraction": 0.984884,
+      "mean_rgb": [
+        1.2627352380952381,
+        1.7929523809523809,
+        2.0902742857142855
+      ]
+    }
+  ]
+}

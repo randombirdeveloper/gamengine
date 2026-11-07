@@ -1,0 +1,7 @@
+#ifndef TEST_FPS_CEILING_LIGHT_DEFS_H
+#define TEST_FPS_CEILING_LIGHT_DEFS_H
+#define TEST_CEILING_SUITE "fps_ceiling_light"
+#define TEST_CEILING_CASE_STATE "ceiling_mount_break_and_switch_lockout"
+#define TEST_CEILING_CASE_SHOT "hitscan_fixture_and_occlusion"
+#define TEST_CEILING_CASE_GUARDS "configuration_and_trace_guards"
+#endif

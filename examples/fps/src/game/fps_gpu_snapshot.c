@@ -10,6 +10,7 @@
 #include <math.h>
 #include "game/fps_surface_query_defs.h"
 #include "game/fps_monster_defs.h"
+#include "game/fps_ceiling_light.h"
 #include "math/scalar_ops.h"
 
 EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsRenderSnapshot *game, VfsContext *vfs,
@@ -98,6 +99,19 @@ EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri
         status = fps_interaction_tooltip_format(&snapshot->focus, module->gpu_view->action_map,
             module->gpu_view->i18n, &snapshot->tooltip);
         if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    if (variant == FPS_GPU_SNAPSHOT_LAMP_LIT || variant == FPS_GPU_SNAPSHOT_LAMP_BROKEN) {
+        FpsRenderSnapshot *snapshot = &module->render_snapshot;
+        snapshot->player.position = snapshot->hospital.rooms[INDEX_FIRST].center;
+        snapshot->player.position.z -= FPS_GPU_SNAPSHOT_TARGET_DISTANCE;
+        Vec3 lamp = snapshot->room_lights.lamp_positions[INDEX_FIRST];
+        float height = lamp.y - snapshot->player.current_eye_height;
+        snapshot->player.yaw_degrees = FPS_F32_ZERO;
+        snapshot->player.pitch_degrees = -math_rad_to_deg_f32(atan2f(height, FPS_GPU_SNAPSHOT_TARGET_DISTANCE));
+        if (variant == FPS_GPU_SNAPSHOT_LAMP_BROKEN) {
+            status = fps_ceiling_light_break(&snapshot->room_lights, U32_ZERO);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
     }
     if (variant >= FPS_GPU_SNAPSHOT_THERMAL_FIRST) {
         module->render_snapshot.camera_orientation = (Quat)CORE_ZERO_INIT;

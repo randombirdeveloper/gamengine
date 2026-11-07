@@ -1,0 +1,5 @@
+#ifndef TEST_FPS_GPU_LIGHTING_DEFS_H
+#define TEST_FPS_GPU_LIGHTING_DEFS_H
+#define TEST_GPU_LIGHTING_SUITE "fps_gpu_lighting"
+#define TEST_GPU_LIGHTING_CASE "room_uniforms_darkness_isolation_and_fixtures"
+#endif

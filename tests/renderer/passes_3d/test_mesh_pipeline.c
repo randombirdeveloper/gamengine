@@ -43,6 +43,13 @@ static void test_pipeline(TestCaseContext *context)
     TEST_CHECK_OK(context, mesh_pipeline_create_decals(&device, context->allocator, &vfs, decal_vert, decal_frag, &decal_pipeline));
     TEST_CHECK_OK(context, rhi_device_destroy_pipeline(&device, decal_pipeline));
     TEST_CHECK_OK(context, rhi_device_destroy_pipeline(&device, pipeline));
+    MeshPipelineShaderConfig config = {.vertex_uri = vertex, .fragment_uri = fragment, .fragment_uniform_count = U32_ONE};
+    TEST_CHECK_OK(context, mesh_pipeline_create_configured(&device, context->allocator, &vfs, &config, &pipeline));
+    TEST_CHECK_OK(context, rhi_device_destroy_pipeline(&device, pipeline));
+    config.skinned = true;
+    TEST_CHECK_OK(context, mesh_pipeline_create_configured(&device, context->allocator, &vfs, &config, &pipeline));
+    TEST_CHECK_OK(context, rhi_device_destroy_pipeline(&device, pipeline));
+    TEST_CHECK_RESULT(context, mesh_pipeline_create_configured(&device, context->allocator, &vfs, NULL, &pipeline), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 
     backend.fail_shader_alloc = true;
     TEST_CHECK_TRUE(context, mesh_pipeline_create(&device, context->allocator, &vfs, vertex, fragment, false, &pipeline) != ENGINE_RESULT_OK);

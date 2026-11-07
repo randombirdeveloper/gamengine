@@ -4,6 +4,7 @@
 #include "framework/test_assertions.h"
 #include "fixtures/fixture_fps_game.h"
 #include "game/fps_save_slots.h"
+#include "game/fps_ceiling_light.h"
 #include "game/test_fps_save_slots_defs.h"
 #include "vfs/vfs_backend_mock.h"
 
@@ -51,6 +52,7 @@ static void test_save_load_roundtrip(TestCaseContext *ctx)
     game->score = TEST_FPS_SAVE_TEST_SCORE;
     game->weapons.active_slot = FPS_WEAPON_GLOCK;
     game->hospital.doors[U32_ZERO].is_open = true;
+    TEST_CHECK_OK(ctx, fps_ceiling_light_break(&game->room_lights, U32_ZERO));
 
     TEST_CHECK_OK(ctx, fps_save_slots_write(&vfs, ctx->allocator, FPS_SAVE_SLOT_0, game, TEST_FPS_SAVE_TEST_TIME, TEST_FPS_SAVE_LOCATION));
     TEST_CHECK_TRUE(ctx, fps_save_slots_has_any(&vfs, ctx->allocator));
@@ -70,6 +72,10 @@ static void test_save_load_roundtrip(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, restored->score, TEST_FPS_SAVE_TEST_SCORE);
     TEST_CHECK_U32_EQ(ctx, restored->weapons.active_slot, FPS_WEAPON_GLOCK);
     TEST_CHECK_TRUE(ctx, restored->hospital.doors[U32_ZERO].is_open);
+    TEST_CHECK_TRUE(ctx, restored->room_lights.is_broken[U32_ZERO]);
+    TEST_CHECK_OK(ctx, fps_room_light_toggle(&restored->room_lights, U32_ZERO, NULL));
+    TEST_CHECK_FALSE(ctx, fps_room_light_is_lit(&restored->room_lights, U32_ZERO));
+    TEST_CHECK_FLOAT_NEAR(ctx, fps_room_light_get_ambient(&restored->room_lights, U32_ZERO), FPS_F32_ZERO, MATH_EPSILON_F32);
     TEST_CHECK_U32_EQ(ctx, loaded_time, TEST_FPS_SAVE_TEST_TIME);
 
     TEST_CHECK_OK(ctx, fps_save_slots_delete(&vfs, FPS_SAVE_SLOT_0));

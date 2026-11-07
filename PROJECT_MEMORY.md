@@ -37,7 +37,9 @@
   - Room light switches mount flush to the nearest real room wall segment beside the doorway, use wall-aligned half extents shared by GPU transforms and culling, and retain their position when doors open. Mounting validates wall size and propagates invalid geometry through game restart. Regression coverage checks all eight rooms, door independence, and rejected geometry.
   - Thermal optics use dedicated depth-tested static/skinned GPU pipelines and per-surface normalized heat, preserving animated silhouettes and texture/normal detail. N cycles White Hot, Black Hot, Green Hot, Red Hot and Iron palettes; masked optics show localized palette labels, zoom and battery. HUD heat rectangles and the opaque status block are removed. Validated cold/live/dead heat values load from `fps_renderer.cfg`; `fps_gpu_material` owns shared mesh submission and material selection. Snapshot variants 17-21 capture palettes and 22-23 capture switches; previews live under `docs/screenshots/hospital-*.png`.
   - Light switches have wall-mounted cases and illuminated rockers; `fps_interaction_actions` connects focus, wall/door LOS, edge-triggered E toggles and sound feedback to the existing localized tooltip. Surface query local bounds now use half extents, matching rendered walls and preventing invisible oversized raycast blockers. End-to-end interaction tests cover toggling, held input and occlusion.
-  - Active test suite passes 1,348/1,348 tests across 457 suites in 3 runners (728 engine, 93 dungeon, 527 fps) with 0 memory leaks and 0 compliance violations.
+  - Ceiling fixtures now provide per-fragment room lighting through depth-tested static/skinned/decal pipelines (`fps_gpu_lighting`, shared `fps_room_lighting.glsl`). Room membership is resolved from the visible surface side, so overlapping room geometry and doors cannot retain unrelated room tints. Switching off produces exact zero illumination across room surfaces, props, monsters and the viewmodel; thermal optics remain independent. Fixture dimensions and point-light response load from validated renderer configuration.
+  - `fps_ceiling_light` owns ceiling placement, nearest/occluded hitscan interception and permanent fixture breakage. One firearm hit destroys the room lamp, forces zero light and prevents switch reactivation; neighboring room lights remain intact. Broken state persists in existing slot light-mask upper bits and checkpoint destroyed-obstacle IDs without changing either save layout. Snapshot variants 24/25 and `docs/screenshots/hospital-ceiling-light-*.png` show intact/broken fixtures; `docs/validation/ceiling_light_visuals.json` records GPU darkness pixel measurements.
+  - Active test suite passes 1,352/1,352 tests across 459 suites in 3 runners (728 engine, 93 dungeon, 531 fps) with 0 memory leaks and 0 compliance violations.
 
 ## 2. Toolchain, Presets, and Operational Commands
 
@@ -153,7 +155,7 @@
 
 ## 10. Test Framework and Verification Fixtures
 
-- Test Metrics: 457 suites, 1,348 cases across 3 runners (728 engine, 93 dungeon, 527 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
+- Test Metrics: 459 suites, 1,352 cases across 3 runners (728 engine, 93 dungeon, 531 fps) passing with 0 failures, 0 leaked bytes, 0 compiler warnings.
 - Core Fixtures:
   - `fixture_memory_run_oom_sweep`: Injects incremental synthetic OOM and verifies 100% cleanup with zero active bytes.
   - `fixture_clock_create_mock`: Monotonic mock time source with microsecond stepping.

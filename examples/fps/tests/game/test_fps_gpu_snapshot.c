@@ -44,6 +44,10 @@ static void test_snapshot(TestCaseContext *context)
     FpsMenuScreen prior_screen = view->ui_renderer->menu.active_screen;
     TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_SHOP_VARIANT));
     TEST_CHECK_U32_EQ(context, (uint32_t)view->ui_renderer->menu.active_screen, (uint32_t)prior_screen);
+    TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_LAMP_LIT));
+    TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_LAMP_BROKEN));
+    TEST_CHECK_TRUE(context, module.render_snapshot.room_lights.is_broken[U32_ZERO]);
+    TEST_CHECK_FALSE(context, source->room_lights.is_broken[U32_ZERO]);
     TEST_CHECK_RESULT(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_LAST_VARIANT + U32_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     uint32_t resource_count = mock_rhi_device_get_total_active_resources(&fixture.backend);
     fixture.backend.fail_texture_alloc = true;

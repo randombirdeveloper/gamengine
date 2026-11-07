@@ -1,4 +1,5 @@
 #include "game/fps_gpu_assets.h"
+#include "game/fps_gpu_lighting.h"
 #include <math.h>
 #include <string.h>
 #include "assets/loader_font_atlas.h"
@@ -95,6 +96,7 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
     if (status == ENGINE_RESULT_OK) {
         status = fps_gpu_mesh_assets_upload_primitives(view);
     }
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_lighting_create(view, vfs); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_mesh_assets_upload(view, vfs); }
     RhiSamplerDesc sampler = {0};
     sampler.min_filter = RHI_FILTER_MODE_NEAREST;

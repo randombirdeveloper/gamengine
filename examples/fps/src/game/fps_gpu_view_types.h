@@ -3,6 +3,7 @@
 
 #include "game/fps_gpu_view.h"
 #include "game/fps_gpu_view_defs.h"
+#include "game/fps_gpu_lighting_defs.h"
 #include "game/fps_render_settings.h"
 #include "game/fps_shop_defs.h"
 #include "game/fps_animation_presentation.h"
@@ -32,6 +33,14 @@ struct FpsGpuView {
     RhiPipelineHandle hud_pipeline;
     RhiPipelineHandle skinned_pipeline;
     RhiPipelineHandle thermal_pipeline;
+    RhiPipelineHandle lit_pipeline;
+    RhiPipelineHandle lit_skinned_pipeline;
+    RhiPipelineHandle lit_decal_pipeline;
+    FpsGpuLightingUniforms lighting_uniforms;
+    float player_illumination;
+    bool has_room_lighting;
+    bool world_lighting;
+    bool lamp_emissive;
     RhiPipelineHandle thermal_skinned_pipeline;
     Vec4 thermal_surface;
     RhiPipelineHandle ui_pipeline;

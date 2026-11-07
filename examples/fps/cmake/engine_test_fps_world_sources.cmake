@@ -1,4 +1,6 @@
 target_sources(example_fps_test_runner PRIVATE
+    tests/game/test_fps_ceiling_light.h
+    tests/game/test_fps_ceiling_light.c
     tests/game/test_fps_surface_query.h
     tests/game/test_fps_surface_query.c
     tests/game/test_fps_surface_query_defs.h

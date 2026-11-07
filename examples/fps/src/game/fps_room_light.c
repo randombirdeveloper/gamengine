@@ -79,7 +79,8 @@ EngineResult fps_room_light_toggle(
     if (mgr == NULL || room_index >= mgr->room_count) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    mgr->is_lit[room_index] = !mgr->is_lit[room_index];
+    mgr->is_lit[room_index] = !mgr->is_broken[room_index] && !mgr->is_lit[room_index];
+    mgr->ambient[room_index] = mgr->is_lit[room_index] ? FPS_ROOM_LIGHT_LIT_AMBIENT : FPS_ROOM_LIGHT_DARK_AMBIENT;
     if (out_new_state != NULL) {
         *out_new_state = mgr->is_lit[room_index];
     }
@@ -94,7 +95,8 @@ EngineResult fps_room_light_set(
     if (mgr == NULL || room_index >= mgr->room_count) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    mgr->is_lit[room_index] = is_lit;
+    mgr->is_lit[room_index] = is_lit && !mgr->is_broken[room_index];
+    mgr->ambient[room_index] = mgr->is_lit[room_index] ? FPS_ROOM_LIGHT_LIT_AMBIENT : FPS_ROOM_LIGHT_DARK_AMBIENT;
     return ENGINE_RESULT_OK;
 }
 
@@ -105,7 +107,7 @@ bool fps_room_light_is_lit(
     if (mgr == NULL || room_index >= mgr->room_count) {
         return true;
     }
-    return mgr->is_lit[room_index];
+    return mgr->is_lit[room_index] && !mgr->is_broken[room_index];
 }
 
 float fps_room_light_get_ambient(
@@ -115,23 +117,20 @@ float fps_room_light_get_ambient(
     if (mgr == NULL || room_index >= mgr->room_count) {
         return FPS_ROOM_LIGHT_DEFAULT_AMBIENT;
     }
-    return mgr->ambient[room_index];
+    return fps_room_light_is_lit(mgr, room_index) ? mgr->ambient[room_index] : FPS_ROOM_LIGHT_DARK_AMBIENT;
 }
 
 EngineResult fps_room_light_update(
     FpsRoomLightManager *mgr,
     float delta_time)
 {
-    if (mgr == NULL || delta_time < FPS_ROOM_LIGHT_F32_ZERO) {
+    if (mgr == NULL || !isfinite(delta_time) || delta_time < FPS_ROOM_LIGHT_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    float rate = FPS_ROOM_LIGHT_TRANSITION_SPEED * delta_time;
-    rate = math_clamp_f32(rate, FPS_ROOM_LIGHT_F32_ZERO, FPS_ROOM_LIGHT_F32_ONE);
-
     for (uint32_t i = INDEX_FIRST; i < mgr->room_count; ++i) {
-        float target = mgr->is_lit[i] ?
+        float target = fps_room_light_is_lit(mgr, i) ?
             FPS_ROOM_LIGHT_LIT_AMBIENT : FPS_ROOM_LIGHT_DARK_AMBIENT;
-        mgr->ambient[i] = math_lerp_f32(mgr->ambient[i], target, rate);
+        mgr->ambient[i] = target;
     }
     return ENGINE_RESULT_OK;
 }

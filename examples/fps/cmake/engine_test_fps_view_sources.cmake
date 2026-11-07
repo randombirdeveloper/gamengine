@@ -1,4 +1,6 @@
 target_sources(example_fps_test_runner PRIVATE
+    tests/game/test_fps_gpu_lighting.h
+    tests/game/test_fps_gpu_lighting.c
     tests/game/test_fps_character_animation.h
     tests/game/test_fps_character_animation.c
     tests/game/test_fps_character_animation_defs.h

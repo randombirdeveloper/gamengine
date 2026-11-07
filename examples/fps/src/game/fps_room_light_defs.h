@@ -10,7 +10,7 @@
 #define FPS_ROOM_LIGHT_DEFAULT_LIT true
 #define FPS_ROOM_LIGHT_DEFAULT_AMBIENT 1.0f
 #define FPS_ROOM_LIGHT_LIT_AMBIENT 1.0f
-#define FPS_ROOM_LIGHT_DARK_AMBIENT 0.05f
+#define FPS_ROOM_LIGHT_DARK_AMBIENT 0.0f
 #define FPS_ROOM_LIGHT_TRANSITION_SPEED 8.0f
 #define FPS_ROOM_LIGHT_SWITCH_DEFAULT_REACH 2.5f
 
@@ -25,6 +25,9 @@
 typedef struct FpsRoomLightManager {
     bool is_lit[FPS_ROOM_LIGHT_COUNT];
     float ambient[FPS_ROOM_LIGHT_COUNT];
+    bool is_broken[FPS_ROOM_LIGHT_COUNT];
+    Vec3 lamp_positions[FPS_ROOM_LIGHT_COUNT];
+    Vec3 lamp_half_extents;
     Vec3 switch_positions[FPS_ROOM_LIGHT_COUNT];
     Vec3 switch_half_extents[FPS_ROOM_LIGHT_COUNT];
     uint32_t room_count;

@@ -1,4 +1,5 @@
 #include "game/fps_gpu_frame.h"
+#include "game/fps_gpu_lighting.h"
 #include "game/fps_graffiti.h"
 #include <string.h>
 #include "game/fps_gpu_draw.h"
@@ -39,11 +40,13 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
     bool thermal = fps_binoculars_is_active(&game->binoculars);
     view->thermal_surface = (Vec4){thermal ? game->binoculars.raise_blend : FPS_F32_ZERO,
         (float)game->binoculars.thermal_mode, view->settings.thermal_heat.x, FPS_F32_ZERO};
-    EngineResult status = begin_pass(view, target, true, true, true, thermal ? view->thermal_pipeline : view->pipeline);
+    view->world_lighting = true;
+    EngineResult status = begin_pass(view, target, true, true, true, thermal ? view->thermal_pipeline : view->lit_pipeline);
+    if (status == ENGINE_RESULT_OK) { status = fps_gpu_lighting_prepare(view, game); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_world(view, game); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
     if (status == ENGINE_RESULT_OK && !thermal && rhi_pipeline_handle_is_valid(view->decal_pipeline)) {
-        status = begin_pass(view, target, false, true, false, view->decal_pipeline);
+        status = begin_pass(view, target, false, true, false, view->lit_decal_pipeline);
         if (status == ENGINE_RESULT_OK) {
             size_t graffiti_count = SIZE_ZERO;
             engine_result_ignore(fps_graffiti_extract_instances(
@@ -54,7 +57,7 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
                 DecalPassContext graf_ctx = {
                     .device = view->device,
                     .commands = &view->commands,
-                    .pipeline = view->decal_pipeline,
+                    .pipeline = view->lit_decal_pipeline,
                     .vertex_buffer = view->decal_vb,
                     .index_buffer = view->decal_ib,
                     .albedo = graf_tex,
@@ -82,7 +85,7 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
                 DecalPassContext decal_ctx = {
                     .device = view->device,
                     .commands = &view->commands,
-                    .pipeline = view->decal_pipeline,
+                    .pipeline = view->lit_decal_pipeline,
                     .vertex_buffer = view->decal_vb,
                     .index_buffer = view->decal_ib,
                     .albedo = view->albedos[FPS_GPU_CUBE_SLOT],
@@ -155,6 +158,7 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
         }
         if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
     }
+    view->world_lighting = false;
     if (status == ENGINE_RESULT_OK) { status = begin_pass(view, target, false, true, true, view->pipeline); }
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_weapon(view, game); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }

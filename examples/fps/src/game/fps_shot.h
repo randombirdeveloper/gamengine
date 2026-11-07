@@ -77,6 +77,7 @@ typedef struct FpsShotRequest {
     uint32_t session_generation;
     uint64_t tick;
     Quat camera_orientation;
+    const struct FpsRoomLightManager *room_lights;
 } FpsShotRequest;
 
 typedef struct FpsShotResult {

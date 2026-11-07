@@ -154,6 +154,7 @@ EngineResult fps_save_slots_write(
         }
     }
     for (uint32_t r = U32_ZERO; r < FPS_ROOM_LIGHT_COUNT; ++r) {
+        if (game->room_lights.is_broken[r]) { payload.room_lights_mask |= (U32_ONE << (r + FPS_ROOM_LIGHT_COUNT)); }
         if (fps_room_light_is_lit(&game->room_lights, r)) {
             payload.room_lights_mask |= (U32_ONE << r);
         }
@@ -207,6 +208,7 @@ EngineResult fps_save_slots_read(
         }
     }
     for (uint32_t r = U32_ZERO; r < FPS_ROOM_LIGHT_COUNT; ++r) {
+        game->room_lights.is_broken[r] = (payload.room_lights_mask & (U32_ONE << (r + FPS_ROOM_LIGHT_COUNT))) != U32_ZERO;
         bool lit = ((payload.room_lights_mask & (U32_ONE << r)) != U32_ZERO);
         engine_result_ignore(fps_room_light_set(&game->room_lights, r, lit));
     }

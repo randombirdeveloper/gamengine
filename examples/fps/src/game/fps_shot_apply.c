@@ -1,4 +1,5 @@
 #include "game/fps_shot_apply.h"
+#include "game/fps_ceiling_light.h"
 #include "core/core_defs.h"
 #include "game/fps_combat.h"
 #include "game/fps_game.h"
@@ -49,6 +50,9 @@ EngineResult fps_shot_apply_execute(FpsGame *game, const FpsShotResult *shot_res
         if (fps_build_wall_raycast(&game->build_walls, hit->ray, ray_limit, &wall_dist, &wall_idx) == ENGINE_RESULT_OK) {
             bool destroyed = false;
             engine_result_ignore(fps_build_wall_apply_damage(&game->build_walls, wall_idx, wp_dmg, &destroyed));
+        } else if (!hit->is_monster && hit->surface_hit.hit && hit->surface_hit.surface.kind == FPS_SURFACE_LIGHT) {
+            EngineResult status = fps_ceiling_light_break(&game->room_lights, hit->surface_hit.surface.receiver.index);
+            if (status != ENGINE_RESULT_OK) { return status; }
         }
     }
     for (size_t m = INDEX_FIRST; m < shot_result->damage_count; m += INDEX_STEP) {

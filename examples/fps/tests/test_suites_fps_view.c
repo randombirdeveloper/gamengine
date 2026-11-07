@@ -22,8 +22,11 @@
 
 #include "game/test_fps_gpu_material.h"
 
+#include "game/test_fps_gpu_lighting.h"
+
 void test_suites_fps_view_register(TestRunner *runner)
 {
+    test_fps_gpu_lighting_register_suite(runner);
     test_fps_gpu_material_register_suite(runner);
     test_fps_character_animation_register_suite(runner);
     test_fps_monster_anim_procedural_register_suite(runner);

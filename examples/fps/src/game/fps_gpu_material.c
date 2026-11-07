@@ -11,10 +11,17 @@ Vec4 fps_gpu_material_tint(const FpsGpuView *view, uint32_t color)
     if (view != NULL && view->thermal_surface.x > FPS_F32_ZERO) {
         return (Vec4){view->thermal_surface.z, view->thermal_surface.y, view->thermal_surface.x, FPS_F32_ONE};
     }
-    return (Vec4){
+    Vec4 tint = (Vec4){
         (float)((color >> FPS_VIEW_BYTE_SHIFT_RED) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
         (float)((color >> FPS_VIEW_BYTE_SHIFT_GREEN) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
         (float)(color & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32, FPS_F32_ONE};
+    if (view != NULL && view->world_lighting && view->lamp_emissive) { tint.w = FPS_GPU_LAMP_EMISSIVE_ALPHA; }
+    if (view != NULL && view->has_room_lighting && !view->world_lighting) {
+        tint.x *= view->player_illumination;
+        tint.y *= view->player_illumination;
+        tint.z *= view->player_illumination;
+    }
+    return tint;
 }
 
 EngineResult fps_gpu_draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
@@ -52,14 +59,16 @@ EngineResult fps_gpu_material_draw_skinned(FpsGpuView *view, const FpsGpuSkinned
     }
     Vec4 tint = fps_gpu_material_tint(view, draw->color);
     SkinnedMeshPassContext pass_ctx = {
-        &view->commands, view->thermal_surface.x > FPS_F32_ZERO ? view->thermal_skinned_pipeline : view->skinned_pipeline, view->albedos[draw->albedo_slot], view->sampler, view->view_projection
+        &view->commands, view->thermal_surface.x > FPS_F32_ZERO ? view->thermal_skinned_pipeline :
+            (view->world_lighting ? view->lit_skinned_pipeline : view->skinned_pipeline), view->albedos[draw->albedo_slot], view->sampler, view->view_projection
     };
     SkinnedMeshDrawItem item = {
         mesh->vertices, mesh->indices, mesh->index_count, draw->model, tint, draw->palette, draw->joint_count
     };
     EngineResult status = skinned_mesh_pass_draw(&pass_ctx, &item);
     if (status == ENGINE_RESULT_OK) {
-        status = rhi_cmd_bind_pipeline(&view->commands, view->thermal_surface.x > FPS_F32_ZERO ? view->thermal_pipeline : view->pipeline);
+        status = rhi_cmd_bind_pipeline(&view->commands, view->thermal_surface.x > FPS_F32_ZERO ? view->thermal_pipeline :
+            (view->world_lighting ? view->lit_pipeline : view->pipeline));
     }
     return status;
 }

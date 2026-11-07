@@ -1,4 +1,5 @@
 #include "game/fps_shot.h"
+#include "game/fps_ceiling_light.h"
 #include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_audio_defs.h"
@@ -61,6 +62,7 @@ static EngineResult resolve_aim_point(
 {
     FpsSurfaceHit world_hit = {0};
     EngineResult status = fps_surface_query_ray(request->hospital, camera_ray, range, &world_hit);
+    if (status == ENGINE_RESULT_OK && request->room_lights != NULL) { status = fps_ceiling_light_trace(request->room_lights, camera_ray, range, &world_hit); }
     if (status != ENGINE_RESULT_OK) { return status; }
     float limit = world_hit.hit ? world_hit.distance : range;
     find_closest_monster_hit(request, camera_ray, limit, out_aim);
@@ -88,6 +90,7 @@ static EngineResult trace_single_pellet(
     Ray3 ray = trace_req->ray;
     FpsSurfaceHit world_hit = {0};
     EngineResult status = fps_surface_query_ray(request->hospital, ray, profile->range, &world_hit);
+    if (status == ENGINE_RESULT_OK && request->room_lights != NULL) { status = fps_ceiling_light_trace(request->room_lights, ray, profile->range, &world_hit); }
     if (status != ENGINE_RESULT_OK) { return status; }
     float limit = world_hit.hit ? world_hit.distance : profile->range;
     FpsAimResult m_hit = {0};

@@ -69,8 +69,11 @@
 
 #include "game/test_fps_interaction_actions.h"
 
+#include "game/test_fps_ceiling_light.h"
+
 void test_suites_fps_world_register(TestRunner *runner)
 {
+    test_fps_ceiling_light_register_suite(runner);
     test_fps_interaction_actions_register_suite(runner);
     test_fps_surface_query_register_suite(runner);
     test_fps_hospital_props_register_suite(runner);

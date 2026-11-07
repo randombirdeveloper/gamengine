@@ -1,4 +1,6 @@
 target_sources(example_fps PRIVATE
+    src/game/fps_ceiling_light.h
+    src/game/fps_ceiling_light.c
     src/game/fps_surface_query.h
     src/game/fps_surface_query.c
     src/game/fps_surface_query_defs.h
