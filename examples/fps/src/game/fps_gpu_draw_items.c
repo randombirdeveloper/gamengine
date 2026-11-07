@@ -5,8 +5,10 @@
 #include "game/fps_build_wall_defs.h"
 #include "game/fps_gpu_draw.h"
 #include "game/fps_gpu_draw_items_defs.h"
+#include "game/fps_surface_query.h"
 #include "game/fps_weapon_pickups_defs.h"
 #include "math/mat4.h"
+#include "math/ray3.h"
 #include "math/scalar_ops.h"
 
 EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
@@ -69,10 +71,20 @@ EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
     }
     if (game->is_carrying_cube || game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] > FPS_U32_ZERO) {
         float yaw_rad = math_deg_to_rad_f32(game->player.yaw_degrees);
-        Vec3 preview_pos = vec3_create(
-            game->player.position.x + sinf(yaw_rad) * FPS_GPU_BUILD_PREVIEW_DIST,
-            game->player.position.y + FPS_BUILD_WALL_SPAWN_OFFSET_Y,
-            game->player.position.z + cosf(yaw_rad) * FPS_GPU_BUILD_PREVIEW_DIST);
+        Vec3 fwd = vec3_create(sinf(yaw_rad), FPS_F32_ZERO, cosf(yaw_rad));
+        Vec3 origin = vec3_create(game->player.position.x,
+            game->player.position.y + FPS_BUILD_WALL_SPAWN_OFFSET_Y, game->player.position.z);
+        float dist = FPS_GPU_BUILD_PREVIEW_DIST;
+        Ray3 ray = ray3_create(origin, fwd);
+        FpsSurfaceHit hit = {0};
+        if (fps_surface_query_ray(&game->hospital, ray, dist, &hit) == ENGINE_RESULT_OK && hit.hit) {
+            dist = math_max_f32(FPS_F32_HALF, hit.distance - FPS_BUILD_WALL_THICKNESS * FPS_BUILD_WALL_HALF);
+        }
+        float wall_dist = dist;
+        if (fps_build_wall_raycast(&game->build_walls, ray, dist, &wall_dist, NULL) == ENGINE_RESULT_OK) {
+            dist = math_max_f32(FPS_F32_HALF, wall_dist - FPS_BUILD_WALL_THICKNESS);
+        }
+        Vec3 preview_pos = vec3_add(origin, vec3_scale(fwd, dist));
         Quat rotation = quat_from_euler(FPS_F32_ZERO, yaw_rad, FPS_F32_ZERO);
         Mat4 model = mat4_from_trs(preview_pos, rotation,
             vec3_create(FPS_BUILD_WALL_WIDTH, FPS_BUILD_WALL_HEIGHT, FPS_BUILD_WALL_THICKNESS));

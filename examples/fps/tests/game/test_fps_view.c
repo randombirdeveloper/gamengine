@@ -20,6 +20,16 @@ static EngineResult view_oom_operation(Allocator *allocator, void *user_data)
     return status;
 }
 
+static uint64_t hash_pixels(const uint32_t *pixels, uint32_t count)
+{
+    uint64_t h = U64_ZERO;
+    uint64_t mult = (uint64_t)TEST_FPS_VIEW_ENEMY_MAX_HP + U64_ONE;
+    for (uint32_t i = U32_ZERO; i < count; i += U32_ONE) {
+        h = (h * mult) ^ (uint64_t)pixels[i];
+    }
+    return h;
+}
+
 static void test_fps_view_lifecycle_and_render_case(TestCaseContext *ctx)
 {
     FpsView *view = NULL;
@@ -34,13 +44,29 @@ static void test_fps_view_lifecycle_and_render_case(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, fps_view_get_pixel_buffer(view));
     TEST_CHECK_NOT_NULL(ctx, fps_view_get_pixels_mut(view));
 
+    uint32_t total_px = TEST_FPS_VIEW_WIDTH * TEST_FPS_VIEW_HEIGHT;
     TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &source));
-    TEST_CHECK_OK(ctx, fps_build_wall_spawn(&source->build_walls, source->player.position, FPS_VIEW_F32_ZERO, NULL));
-    TEST_CHECK_OK(ctx, fps_throwables_spawn_smoke(&source->throwables, source->player.position, FPS_VIEW_F32_ONE, FPS_VIEW_F32_ONE));
     TEST_CHECK_OK(ctx, fps_render_snapshot_capture(source, game));
-    TEST_CHECK_NOT_NULL(ctx, game);
-
     TEST_CHECK_OK(ctx, fps_view_render(view, game, NULL, TEST_FPS_VIEW_DELTA));
+    uint64_t base_hash = hash_pixels(fps_view_get_pixel_buffer(view), total_px);
+
+    Vec3 front_pos = source->player.position;
+    front_pos.z += FPS_VIEW_F32_TWO;
+    TEST_CHECK_OK(ctx, fps_build_wall_spawn(&source->build_walls, front_pos, FPS_VIEW_F32_ZERO, NULL));
+    TEST_CHECK_OK(ctx, fps_render_snapshot_capture(source, game));
+    TEST_CHECK_OK(ctx, fps_view_render(view, game, NULL, TEST_FPS_VIEW_DELTA));
+    uint64_t wall_hash = hash_pixels(fps_view_get_pixel_buffer(view), total_px);
+    TEST_CHECK_TRUE(ctx, wall_hash != base_hash);
+
+    Vec3 smoke_pos = source->player.position;
+    smoke_pos.x -= FPS_VIEW_F32_TWO;
+    smoke_pos.z += FPS_VIEW_F32_TWO;
+    smoke_pos.y += FPS_VIEW_F32_ONE;
+    TEST_CHECK_OK(ctx, fps_throwables_spawn_smoke(&source->throwables, smoke_pos, FPS_VIEW_F32_ONE, FPS_VIEW_F32_ONE));
+    TEST_CHECK_OK(ctx, fps_render_snapshot_capture(source, game));
+    TEST_CHECK_OK(ctx, fps_view_render(view, game, NULL, TEST_FPS_VIEW_DELTA));
+    uint64_t smoke_hash = hash_pixels(fps_view_get_pixel_buffer(view), total_px);
+    TEST_CHECK_TRUE(ctx, smoke_hash != wall_hash);
 
     TEST_CHECK_OK(ctx, fps_view_destroy(view));
     TEST_CHECK_OK(ctx, fps_game_destroy(source));

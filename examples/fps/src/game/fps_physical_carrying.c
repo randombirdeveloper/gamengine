@@ -214,7 +214,7 @@ EngineResult fps_physical_carrying_throw(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     FpsPhysicalObject *obj = fps_physical_find_by_actor(mgr, actor_id);
-    if (!obj || obj->state != FPS_CARRY_STATE_CARRIED) {
+    if (!obj || (obj->state != FPS_CARRY_STATE_CARRIED && obj->state != FPS_CARRY_STATE_PICKING_UP)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     obj->carrier_actor_id = FPS_PHYSICAL_ACTOR_NONE;

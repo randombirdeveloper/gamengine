@@ -95,9 +95,25 @@ EngineResult fps_build_wall_damage_in_radius(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     uint32_t destroyed = U32_ZERO;
+    float hw = FPS_BUILD_WALL_WIDTH * FPS_BUILD_WALL_HALF;
+    float hh = FPS_BUILD_WALL_HEIGHT * FPS_BUILD_WALL_HALF;
+    float ht = FPS_BUILD_WALL_THICKNESS * FPS_BUILD_WALL_HALF;
     for (uint32_t i = U32_ZERO; i < FPS_BUILD_WALL_CAPACITY; i += U32_ONE) {
-        if (!manager->walls[i].is_active) { continue; }
-        float d = vec3_distance(center, manager->walls[i].position);
+        const FpsBuildWall *wall = &manager->walls[i];
+        if (!wall->is_active) { continue; }
+        float rad = -math_deg_to_rad_f32(wall->yaw_degrees);
+        float cos_y = cosf(rad);
+        float sin_y = sinf(rad);
+        Vec3 rel = vec3_sub(center, wall->position);
+        Vec3 loc = vec3_create(
+            rel.x * cos_y - rel.z * sin_y,
+            rel.y,
+            rel.x * sin_y + rel.z * cos_y);
+        Vec3 cl = vec3_create(
+            math_clamp_f32(loc.x, -hw, hw),
+            math_clamp_f32(loc.y, -hh, hh),
+            math_clamp_f32(loc.z, -ht, ht));
+        float d = vec3_distance(loc, cl);
         if (d <= radius) {
             float ratio = math_clamp_f32(FLOAT_ONE - (d / radius), FLOAT_ZERO, FLOAT_ONE);
             uint32_t applied = (uint32_t)((float)damage * ratio);

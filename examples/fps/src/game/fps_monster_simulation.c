@@ -79,8 +79,10 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
         monster, &game->hospital, &game->build_walls, &game->player, step->delta_time, &event, &damage);
     monster->detection_radius = orig_detect;
     monster->move_speed = orig_speed;
-    monster->damage = orig_damage;
-    if (status != ENGINE_RESULT_OK) { return status; }
+    if (status != ENGINE_RESULT_OK) {
+        monster->damage = orig_damage;
+        return status;
+    }
     engine_result_ignore(fps_build_wall_resolve_collision(&game->build_walls, monster->position, FPS_F32_HALF, &monster->position));
     if ((monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK) &&
         monster->attack_timer <= FPS_F32_ZERO) {
@@ -100,6 +102,7 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
             monster->attack_timer = monster->attack_cooldown;
         }
     }
+    monster->damage = orig_damage;
     if (monster->nav_path.query_used && *step->path_budget > U32_ZERO) { *step->path_budget -= U32_ONE; }
     status = fps_feedback_emit_audio(feedback, event, monster->position);
     if (status != ENGINE_RESULT_OK) { return status; }
