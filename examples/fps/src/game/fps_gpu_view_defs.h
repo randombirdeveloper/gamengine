@@ -43,8 +43,10 @@
 #define FPS_GPU_DECAL_FRAGMENT_SHADER "@shaders://spirv/fps_decal.frag.spv"
 #define FPS_GPU_HUD_VERTEX_SHADER "@shaders://spirv/fps_hud.vert.spv"
 #define FPS_GPU_HUD_FRAGMENT_SHADER "@shaders://spirv/fps_hud.frag.spv"
-#define FPS_GPU_CUBE_VERTEX_COUNT 8U
+#define FPS_GPU_CUBE_VERTEX_COUNT 24U
 #define FPS_GPU_CUBE_INDEX_COUNT 36U
+#define FPS_GPU_WALL_Y_OVERLAP 0.02f
+#define FPS_GPU_WALL_SEAM_INSET 0.001f
 #define FPS_GPU_QUAD_VERTEX_COUNT 4U
 #define FPS_GPU_QUAD_INDEX_COUNT 6U
 #define FPS_GPU_QUAD_POSITIONS {{-0.5f,-0.5f,0.0f},{0.5f,-0.5f,0.0f},{0.5f,0.5f,0.0f},{-0.5f,0.5f,0.0f}}
@@ -57,8 +59,24 @@
 #define FPS_GPU_TRACER_IB_OFFSET_3 3U
 #define FPS_GPU_TRACER_IB_OFFSET_4 4U
 #define FPS_GPU_TRACER_IB_OFFSET_5 5U
-#define FPS_GPU_CUBE_POSITIONS {{-0.5f,-0.5f,-0.5f},{0.5f,-0.5f,-0.5f},{0.5f,0.5f,-0.5f},{-0.5f,0.5f,-0.5f},{-0.5f,-0.5f,0.5f},{0.5f,-0.5f,0.5f},{0.5f,0.5f,0.5f},{-0.5f,0.5f,0.5f}}
-#define FPS_GPU_CUBE_INDICES {0U,2U,1U,0U,3U,2U,4U,5U,6U,4U,6U,7U,0U,1U,5U,0U,5U,4U,3U,7U,6U,3U,6U,2U,0U,4U,7U,0U,7U,3U,1U,2U,6U,1U,6U,5U}
+#define FPS_GPU_CUBE_POSITIONS { \
+    {-0.5f,-0.5f,-0.5f},{-0.5f,0.5f,-0.5f},{0.5f,0.5f,-0.5f},{0.5f,-0.5f,-0.5f}, \
+    {-0.5f,-0.5f,0.5f},{0.5f,-0.5f,0.5f},{0.5f,0.5f,0.5f},{-0.5f,0.5f,0.5f}, \
+    {-0.5f,-0.5f,-0.5f},{0.5f,-0.5f,-0.5f},{0.5f,-0.5f,0.5f},{-0.5f,-0.5f,0.5f}, \
+    {-0.5f,0.5f,-0.5f},{-0.5f,0.5f,0.5f},{0.5f,0.5f,0.5f},{0.5f,0.5f,-0.5f}, \
+    {-0.5f,-0.5f,-0.5f},{-0.5f,-0.5f,0.5f},{-0.5f,0.5f,0.5f},{-0.5f,0.5f,-0.5f}, \
+    {0.5f,-0.5f,-0.5f},{0.5f,0.5f,-0.5f},{0.5f,0.5f,0.5f},{0.5f,-0.5f,0.5f}}
+#define FPS_GPU_CUBE_NORMALS { \
+    {0.0f,0.0f,-1.0f},{0.0f,0.0f,-1.0f},{0.0f,0.0f,-1.0f},{0.0f,0.0f,-1.0f}, \
+    {0.0f,0.0f,1.0f},{0.0f,0.0f,1.0f},{0.0f,0.0f,1.0f},{0.0f,0.0f,1.0f}, \
+    {0.0f,-1.0f,0.0f},{0.0f,-1.0f,0.0f},{0.0f,-1.0f,0.0f},{0.0f,-1.0f,0.0f}, \
+    {0.0f,1.0f,0.0f},{0.0f,1.0f,0.0f},{0.0f,1.0f,0.0f},{0.0f,1.0f,0.0f}, \
+    {-1.0f,0.0f,0.0f},{-1.0f,0.0f,0.0f},{-1.0f,0.0f,0.0f},{-1.0f,0.0f,0.0f}, \
+    {1.0f,0.0f,0.0f},{1.0f,0.0f,0.0f},{1.0f,0.0f,0.0f},{1.0f,0.0f,0.0f}}
+#define FPS_GPU_CUBE_INDICES { \
+    0U,1U,2U,0U,2U,3U, 4U,5U,6U,4U,6U,7U, \
+    8U,9U,10U,8U,10U,11U, 12U,13U,14U,12U,14U,15U, \
+    16U,17U,18U,16U,18U,19U, 20U,21U,22U,20U,22U,23U}
 #define FPS_GPU_ARMS_COLOR 0xFFC1A18AU
 #define FPS_GPU_FULLSCREEN_VERTICES 3U
 

@@ -13,10 +13,12 @@
 static EngineResult upload_cube(FpsGpuView *view)
 {
     static const Vec3 positions[FPS_GPU_CUBE_VERTEX_COUNT] = FPS_GPU_CUBE_POSITIONS;
+    static const Vec3 normals[FPS_GPU_CUBE_VERTEX_COUNT] = FPS_GPU_CUBE_NORMALS;
     uint32_t indices[FPS_GPU_CUBE_INDEX_COUNT] = FPS_GPU_CUBE_INDICES;
     Vertex3D vertices[FPS_GPU_CUBE_VERTEX_COUNT] = {0};
     for (uint32_t index = U32_ZERO; index < FPS_GPU_CUBE_VERTEX_COUNT; index += U32_ONE) {
         vertices[index].position = positions[index];
+        vertices[index].normal = normals[index];
     }
     AssetMesh3D source = {0};
     source.vertices = vertices;

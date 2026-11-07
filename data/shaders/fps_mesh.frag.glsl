@@ -9,7 +9,9 @@ layout(location = 0) out vec4 out_color;
 
 void main()
 {
-    vec3 normal = length(world_normal) > 0.001 ? normalize(world_normal) : normalize(cross(dFdx(world_position), dFdy(world_position)));
+    vec3 d_normal = cross(dFdx(world_position), dFdy(world_position));
+    vec3 fallback_normal = length(d_normal) > 0.000001 ? normalize(d_normal) : vec3(0.0, 1.0, 0.0);
+    vec3 normal = length(world_normal) > 0.001 ? normalize(world_normal) : fallback_normal;
     float diffuse = abs(dot(normal, normalize(vec3(0.4, 0.8, 0.4))));
     vec4 tex = texture(albedo, surface_uv);
     if (tex.a * surface_color.a < 0.001) {

@@ -63,7 +63,8 @@ EngineResult fps_gpu_lighting_draw_fixtures(FpsGpuView *view, const FpsRenderSna
     if (half.y <= FPS_F32_ZERO) { return ENGINE_RESULT_OK; }
     for (uint32_t room = U32_ZERO; room < snapshot->room_lights.room_count; room += U32_ONE) {
         Vec3 position = snapshot->room_lights.lamp_positions[room];
-        Mat4 body = mat4_from_trs(position, quat_identity(), vec3_scale(half, FPS_F32_TWO));
+        Vec3 body_pos = vec3_create(position.x, position.y + FPS_GPU_WALL_SEAM_INSET, position.z);
+        Mat4 body = mat4_from_trs(body_pos, quat_identity(), vec3_scale(half, FPS_F32_TWO));
         EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, body, FPS_GPU_LAMP_CASE_COLOR);
         if (status != ENGINE_RESULT_OK) { return status; }
         position.y -= half.y;
