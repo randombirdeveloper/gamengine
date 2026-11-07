@@ -40,6 +40,8 @@
 #define SCENE_WRITER_TF_BUF_SIZE ((size_t)160U)
 #define SCENE_WRITER_MAX_ENTITIES ((size_t)256U)
 #define SCENE_WRITER_JSON_EXT ".json"
+#define SCENE_WRITER_CHAR_LBRACE '{'
+#define SCENE_WRITER_CHAR_RBRACE '}'
 
 typedef struct SceneLoadOptions {
     bool allow_partial_load;

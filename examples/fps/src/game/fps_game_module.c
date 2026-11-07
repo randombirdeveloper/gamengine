@@ -8,6 +8,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_audio_defs.h"
+#include "game/fps_settings_defs.h"
 #include "platform/platform_defs.h"
 
 void fps_game_module_set_i18n(FpsGameModule *mod, I18nContext *i18n)
@@ -90,6 +91,10 @@ static EngineResult fps_mod_update_cb(void *user_data, float delta_time)
         return ENGINE_RESULT_OK;
     }
     if (mod->i18n != NULL) {
+        bool is_tr = string_view_equals(i18n_active_locale_tag(mod->i18n), string_view_from_cstr(FPS_SETTINGS_LOCALE_TR));
+        if (mod->game->graffiti.is_turkish != is_tr) {
+            engine_result_ignore(fps_graffiti_init(&mod->game->graffiti, &mod->game->hospital, is_tr));
+        }
         EngineResult status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts);
         if (status != ENGINE_RESULT_OK) { return status; }
     }

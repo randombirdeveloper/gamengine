@@ -58,11 +58,13 @@ static void init_progression_and_encounters(FpsGame *game)
             .look_sensitivity_scale = FPS_AIM_DEFAULT_SENSITIVITY_SCALE
         };
     }
+    bool activated_first = false;
     for (uint32_t r = FPS_U32_ONE; r < FPS_HOSPITAL_ROOM_COUNT; r += FPS_U32_ONE) {
         const FpsHospitalRoom *rm = &game->hospital.rooms[r];
         if (rm->monster_spawn_count > FPS_U32_ZERO) {
             FpsObjectiveDesc obj = {r, r, FPS_OBJECTIVE_TYPE_KILL_ENCOUNTER, (uint64_t)r, rm->monster_spawn_count};
-            uint32_t st = (r == FPS_U32_ONE) ? FPS_OBJECTIVE_STATUS_ACTIVE : FPS_OBJECTIVE_STATUS_LOCKED;
+            uint32_t st = !activated_first ? FPS_OBJECTIVE_STATUS_ACTIVE : FPS_OBJECTIVE_STATUS_LOCKED;
+            activated_first = true;
             engine_result_ignore(fps_objective_manager_add(&game->progression.objectives, &obj, st));
         }
         FpsEncounterDesc ed = {0};
@@ -117,7 +119,7 @@ EngineResult fps_game_restart(FpsGame *game)
     light_status = fps_ceiling_light_configure(&game->room_lights, &game->hospital, &game->weapons.settings.presentation);
     if (light_status != ENGINE_RESULT_OK) { return light_status; }
     engine_result_ignore(fps_build_wall_manager_init(&game->build_walls));
-    engine_result_ignore(fps_graffiti_init(&game->graffiti, &game->hospital, false));
+    engine_result_ignore(fps_graffiti_init(&game->graffiti, &game->hospital, game->graffiti.is_turkish));
     engine_result_ignore(fps_scare_director_init(&game->scare_director, FPS_DEFAULT_SEED_FALLBACK, false));
     FpsInteractionFocusConfig saved_cfg = game->interaction.config;
     const FpsInteractionFocusConfig *cfg_ptr = (saved_cfg.reach_distance > FPS_F32_ZERO) ? &saved_cfg : NULL;

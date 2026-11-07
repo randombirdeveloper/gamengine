@@ -52,8 +52,29 @@ ENGINE_NODISCARD EngineResult narrowphase_3d_sphere_vs_box(
 
     float dist = sqrtf(dist_sq);
     if (dist < PHYSICS_3D_EPSILON) {
-        out_manifold->normal = vec3_create(PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ONE, PHYSICS_3D_FLOAT_ZERO);
-        out_manifold->penetration = radius;
+        Vec3 local = vec3_sub(sphere_center, box_center);
+        if (vec3_length_sq(local) > PHYSICS_3D_EPSILON && box_half_ext.x > PHYSICS_3D_FLOAT_ZERO &&
+            box_half_ext.y > PHYSICS_3D_FLOAT_ZERO && box_half_ext.z > PHYSICS_3D_FLOAT_ZERO) {
+            float dx = box_half_ext.x - fabsf(local.x);
+            float dy = box_half_ext.y - fabsf(local.y);
+            float dz = box_half_ext.z - fabsf(local.z);
+            if (dx <= dy && dx <= dz) {
+                out_manifold->normal = vec3_create(local.x > PHYSICS_3D_FLOAT_ZERO ? PHYSICS_3D_FLOAT_NEG_ONE : PHYSICS_3D_FLOAT_ONE,
+                    PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO);
+                out_manifold->penetration = radius + dx;
+            } else if (dy <= dz) {
+                out_manifold->normal = vec3_create(PHYSICS_3D_FLOAT_ZERO,
+                    local.y > PHYSICS_3D_FLOAT_ZERO ? PHYSICS_3D_FLOAT_NEG_ONE : PHYSICS_3D_FLOAT_ONE, PHYSICS_3D_FLOAT_ZERO);
+                out_manifold->penetration = radius + dy;
+            } else {
+                out_manifold->normal = vec3_create(PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO,
+                    local.z > PHYSICS_3D_FLOAT_ZERO ? PHYSICS_3D_FLOAT_NEG_ONE : PHYSICS_3D_FLOAT_ONE);
+                out_manifold->penetration = radius + dz;
+            }
+        } else {
+            out_manifold->normal = vec3_create(PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ONE, PHYSICS_3D_FLOAT_ZERO);
+            out_manifold->penetration = radius;
+        }
         out_manifold->point = closest;
     } else {
         out_manifold->normal = vec3_scale(delta, PHYSICS_3D_FLOAT_ONE / dist);
@@ -119,16 +140,10 @@ ENGINE_NODISCARD EngineResult narrowphase_3d_raycast_box(
     memset(out_hit, (int)PHYSICS_3D_U32_ZERO, sizeof(PhysicsRayHit3D));
 
     AABB3 box = aabb3_create(vec3_sub(center, half_ext), vec3_add(center, half_ext));
-    float t_min = PHYSICS_3D_FLOAT_ZERO;
-    float t_max = PHYSICS_3D_FLOAT_ZERO;
-
-    if (!ray3_intersect_aabb(ray, box, &t_min, &t_max)) {
+    float t_min = PHYSICS_3D_FLOAT_ZERO, t_max = PHYSICS_3D_FLOAT_ZERO;
+    if (!ray3_intersect_aabb(ray, box, &t_min, &t_max) || t_min < PHYSICS_3D_FLOAT_ZERO || t_min > max_dist) {
         return ENGINE_RESULT_OK;
     }
-    if (t_min < PHYSICS_3D_FLOAT_ZERO || t_min > max_dist) {
-        return ENGINE_RESULT_OK;
-    }
-
     out_hit->has_hit = true;
     out_hit->distance = t_min;
     out_hit->fraction = t_min / max_dist;
@@ -138,7 +153,6 @@ ENGINE_NODISCARD EngineResult narrowphase_3d_raycast_box(
     float dx = fabsf(fabsf(local_hit.x) - half_ext.x);
     float dy = fabsf(fabsf(local_hit.y) - half_ext.y);
     float dz = fabsf(fabsf(local_hit.z) - half_ext.z);
-
     if (dx < dy && dx < dz) {
         out_hit->normal = vec3_create(local_hit.x > PHYSICS_3D_FLOAT_ZERO ? PHYSICS_3D_FLOAT_ONE : PHYSICS_3D_FLOAT_NEG_ONE,
                                       PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO);
@@ -162,6 +176,20 @@ static Vec3 closest_pt_on_segment(Vec3 p, Vec3 a, Vec3 b)
     return vec3_add(a, vec3_scale(ab, t));
 }
 
+static Vec3 closest_pt_segment_to_obb(Vec3 a, Vec3 b, Vec3 box_center, Quat box_rot, Vec3 half_ext)
+{
+    Quat inv_rot = quat_conjugate(box_rot);
+    Vec3 la = quat_rotate_vec3(inv_rot, vec3_sub(a, box_center));
+    Vec3 lb = quat_rotate_vec3(inv_rot, vec3_sub(b, box_center));
+    Vec3 lc = closest_pt_on_segment(vec3_zero(), la, lb);
+    Vec3 box_pt = vec3_create(
+        math_fclamp(lc.x, -half_ext.x, half_ext.x),
+        math_fclamp(lc.y, -half_ext.y, half_ext.y),
+        math_fclamp(lc.z, -half_ext.z, half_ext.z));
+    Vec3 best_local = closest_pt_on_segment(box_pt, la, lb);
+    return vec3_add(box_center, quat_rotate_vec3(box_rot, best_local));
+}
+
 static void capsule_endpoints(Vec3 center, Quat rot, float height, Vec3 *out_p0, Vec3 *out_p1)
 {
     Vec3 axis = quat_rotate_vec3(rot, vec3_create(PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ONE, PHYSICS_3D_FLOAT_ZERO));
@@ -171,12 +199,7 @@ static void capsule_endpoints(Vec3 center, Quat rot, float height, Vec3 *out_p0,
 }
 
 static EngineResult collide_sphere_vs_obb(
-    Vec3 sphere_center,
-    float radius,
-    Vec3 box_center,
-    Quat box_rot,
-    Vec3 box_half_ext,
-    ContactManifold3D *out_manifold)
+    Vec3 sphere_center, float radius, Vec3 box_center, Quat box_rot, Vec3 box_half_ext, ContactManifold3D *out_manifold)
 {
     Quat inv_rot = quat_conjugate(box_rot);
     Vec3 local_s = quat_rotate_vec3(inv_rot, vec3_sub(sphere_center, box_center));
@@ -245,12 +268,12 @@ ENGINE_NODISCARD EngineResult narrowphase_3d_collide(
     } else if (col_a->shape == COLLIDER_SHAPE_3D_CAPSULE && col_b->shape == COLLIDER_SHAPE_3D_BOX) {
         Vec3 a0 = {0}, a1 = {0};
         capsule_endpoints(center_a, trans_a->rotation, col_a->height, &a0, &a1);
-        Vec3 ca = closest_pt_on_segment(center_b, a0, a1);
+        Vec3 ca = closest_pt_segment_to_obb(a0, a1, center_b, trans_b->rotation, col_b->half_extents);
         res = collide_sphere_vs_obb(ca, col_a->radius, center_b, trans_b->rotation, col_b->half_extents, out_manifold);
     } else if (col_a->shape == COLLIDER_SHAPE_3D_BOX && col_b->shape == COLLIDER_SHAPE_3D_CAPSULE) {
         Vec3 b0 = {0}, b1 = {0};
         capsule_endpoints(center_b, trans_b->rotation, col_b->height, &b0, &b1);
-        Vec3 cb = closest_pt_on_segment(center_a, b0, b1);
+        Vec3 cb = closest_pt_segment_to_obb(b0, b1, center_a, trans_a->rotation, col_a->half_extents);
         res = collide_sphere_vs_obb(cb, col_b->radius, center_a, trans_a->rotation, col_a->half_extents, out_manifold);
         if (engine_result_is_ok(res) && out_manifold->penetration > PHYSICS_3D_FLOAT_ZERO) {
             out_manifold->normal = vec3_sub(vec3_zero(), out_manifold->normal);

@@ -1,7 +1,9 @@
 #include "game/test_dungeon_game_module.h"
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
+#include "game/dungeon_game.h"
 #include "game/dungeon_game_module.h"
+#include "game/dungeon_renderer.h"
 #include "game/test_dungeon_game_module_defs.h"
 
 static void test_dungeon_mod_lifecycle_case(TestCaseContext *ctx)
@@ -21,9 +23,11 @@ static void test_dungeon_mod_lifecycle_case(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, desc.vtable.init(desc.user_data));
     TEST_CHECK_NOT_NULL(ctx, dungeon_game_module_get_game(mod));
     TEST_CHECK_NOT_NULL(ctx, dungeon_game_module_get_view(mod));
+    TEST_CHECK_TRUE(ctx, dungeon_game_module_get_game(mod)->walls.count > U32_ZERO);
 
     TEST_CHECK_OK(ctx, desc.vtable.update(desc.user_data, TEST_DUNGEON_MOD_DT));
     TEST_CHECK_OK(ctx, desc.vtable.render(desc.user_data));
+    TEST_CHECK_TRUE(ctx, dungeon_renderer_get_primitive_count(dungeon_game_module_get_renderer(mod)) > U32_ZERO);
 
     dungeon_game_module_handle_key_down(mod, TEST_DUNGEON_MOD_SCANCODE);
 

@@ -129,14 +129,22 @@ EngineResult fps_combat_apply_damage(
     if (!target->is_active && target->role != FPS_MONSTER_ROLE_TRAINING) {
         game->kill_count += FPS_U32_ONE;
         game->progression.summary.total_kills += FPS_U32_ONE;
-        engine_result_ignore(fps_objective_manager_notify_event(
-            &game->progression.objectives, FPS_OBJECTIVE_TYPE_KILL_ENCOUNTER, (uint64_t)FPS_U32_ZERO, FPS_U32_ONE));
         uint32_t m_room = FPS_U32_ZERO;
         if (fps_hospital_get_room_by_position(&game->hospital, target->patrol_origin, &m_room) == ENGINE_RESULT_OK &&
             m_room < FPS_HOSPITAL_ROOM_COUNT) {
+            FpsObjectiveState ost = {0};
+            if (fps_objective_manager_get_state(&game->progression.objectives, m_room, &ost) == ENGINE_RESULT_OK &&
+                ost.status == FPS_OBJECTIVE_STATUS_LOCKED) {
+                engine_result_ignore(fps_objective_manager_set_status(
+                    &game->progression.objectives, m_room, FPS_OBJECTIVE_STATUS_ACTIVE));
+            }
+            engine_result_ignore(fps_objective_manager_notify_event(
+                &game->progression.objectives, FPS_OBJECTIVE_TYPE_KILL_ENCOUNTER, (uint64_t)m_room, FPS_U32_ONE));
             engine_result_ignore(fps_encounter_record_kill(
                 &game->encounters[m_room], &game->encounter_descs[m_room], target->monster_kind));
         }
+        engine_result_ignore(fps_objective_manager_notify_event(
+            &game->progression.objectives, FPS_OBJECTIVE_TYPE_KILL_ENCOUNTER, (uint64_t)FPS_U32_ZERO, FPS_U32_ONE));
         game->score += (target->monster_kind == FPS_MONSTER_TANK) ? FPS_SCORE_KILL_TANK :
             (request->is_backstab ? FPS_SCORE_KILL_BACKSTAB : FPS_SCORE_KILL_NORMAL);
         uint32_t reward = fps_economy_calculate_kill_reward(target->monster_kind, target->max_health, request->is_headshot, request->is_backstab);

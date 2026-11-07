@@ -85,6 +85,10 @@ EngineResult dungeon_game_restart(DungeonGame *game, uint64_t new_seed)
                 if (dungeon_chest_init(&ch, (int32_t)rx, (int32_t)ry, DUNGEON_CHEST_TYPE_WOODEN, false) == ENGINE_RESULT_OK) {
                     engine_result_ignore(dungeon_chest_system_add(&game->chests, &ch));
                 }
+            } else if (t == DUNGEON_TILE_WALL && rx > DUNGEON_U32_ZERO && (rx + DUNGEON_U32_ONE) < DUNGEON_GRID_WIDTH &&
+                       ry > DUNGEON_U32_ZERO && (ry + DUNGEON_U32_ONE) < DUNGEON_GRID_HEIGHT &&
+                       game->walls.count < DUNGEON_WALL_MAX_COUNT) {
+                engine_result_ignore(dungeon_wall_system_add(&game->walls, rx, ry, false));
             }
         }
     }
@@ -164,8 +168,11 @@ EngineResult dungeon_game_interact(DungeonGame *game)
                         uint32_t c_gold = DUNGEON_U32_ZERO, c_item = DUNGEON_U32_ZERO;
                         engine_result_ignore(dungeon_chest_system_open_at(&game->chests, (int32_t)check_col, (int32_t)check_row, true, &c_gold, &c_item));
                         engine_result_ignore(dungeon_matrix_set(&game->matrix, check_col, check_row, DUNGEON_TILE_FLOOR));
-                        engine_result_ignore(dungeon_inventory_add_gold(&game->inventory, DUNGEON_CHEST_GOLD_AMOUNT));
+                        engine_result_ignore(dungeon_inventory_add_gold(&game->inventory, (c_gold > DUNGEON_U32_ZERO) ? c_gold : DUNGEON_CHEST_GOLD_AMOUNT));
                         engine_result_ignore(dungeon_inventory_add_item(&game->inventory, DUNGEON_ITEM_TYPE_POTION_HEALTH));
+                        if ((uint32_t)game->armor.type + DUNGEON_U32_ONE < (uint32_t)DUNGEON_ARMOR_TYPE_COUNT) {
+                            engine_result_ignore(dungeon_armor_init(&game->armor, (DungeonArmorType)((uint32_t)game->armor.type + DUNGEON_U32_ONE)));
+                        }
                         return ENGINE_RESULT_OK;
                     }
                     if (tile_type == DUNGEON_TILE_EXIT) {

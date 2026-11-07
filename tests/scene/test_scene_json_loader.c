@@ -9,6 +9,7 @@
 #include "renderer/passes_2d/sprite_component.h"
 #include "scene/property_reflection.h"
 #include "scene/scene_json_loader.h"
+#include "scene/scene_json_writer.h"
 #include "scene/test_scene_json_loader_defs.h"
 #include "vfs/vfs_backend_mock.h"
 #include "vfs/vfs_context.h"
@@ -220,6 +221,25 @@ static void test_scene_json_loader_canonical(TestCaseContext *ctx)
     TEST_CHECK_U32_EQ(ctx, scene_opaque_store_count(&opaque), 1U);
     TEST_CHECK_SIZE_EQ(ctx, world.entity_pool.active_count, 2U);
 
+    char *written_json = NULL;
+    size_t written_len = SCENE_JSON_ZERO_SZ;
+    TEST_CHECK_OK(ctx, scene_json_writer_write_buffer(
+        &world, &refl, &opaque, NULL, ctx->allocator, &written_json, &written_len));
+    TEST_CHECK_NOT_NULL(ctx, written_json);
+
+    EcsWorld world2 = {0};
+    ComponentTypeId tf2 = 0U, sp2 = 0U;
+    SceneOpaqueComponentStore opaque2 = {0};
+    SceneValidationReport report2 = {0};
+    TEST_CHECK_OK(ctx, setup_test_ecs_world(ctx->allocator, &world2, &tf2, &sp2));
+    TEST_CHECK_OK(ctx, scene_opaque_store_init(&opaque2));
+    TEST_CHECK_OK(ctx, scene_json_loader_load_canonical(
+        &world2, &refl, &opaque2, &report2, &opts, written_json, written_len));
+    TEST_CHECK_U32_EQ(ctx, report2.entities_processed, 2U);
+    TEST_CHECK_U32_EQ(ctx, scene_opaque_store_count(&opaque2), 1U);
+
+    engine_result_ignore(allocator_free(ctx->allocator, written_json, written_len + SCENE_JSON_ONE_SZ));
+    ecs_world_cleanup(&world2);
     property_reflection_registry_shutdown(&refl);
     ecs_world_cleanup(&world);
 }

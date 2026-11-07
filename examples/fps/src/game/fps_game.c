@@ -82,6 +82,9 @@ static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float 
     if (status != ENGINE_RESULT_OK) { return status; }
     status = fps_hospital_resolve_movement(&game->hospital, previous, game->player.position, FPS_F32_HALF, &game->player.position);
     if (status == ENGINE_RESULT_OK) { status = fps_build_wall_resolve_collision(&game->build_walls, game->player.position, FPS_F32_HALF, &game->player.position); }
+    if (status == ENGINE_RESULT_OK && game->player.is_sprinting && event == FPS_AUDIO_EVENT_STEP_WALK) {
+        engine_result_ignore(fps_noise_field_add_shot(&game->noise_field, FPS_WEAPON_KNIFE, game->player.position, NULL));
+    }
     if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
     return status;
 }

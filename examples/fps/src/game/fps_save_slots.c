@@ -122,6 +122,7 @@ EngineResult fps_save_slots_write(
     payload.monster_count = game->monster_count;
     memcpy(payload.monsters, game->monsters, sizeof(payload.monsters));
     payload.objectives = game->progression.objectives;
+    payload.objectives.allocator = NULL;
     payload.tutorials = game->progression.tutorials;
     for (uint32_t w = U32_ZERO; w < FPS_WEAPON_COUNT; ++w) {
         payload.weapon_mags[w] = game->weapons.slots[w].current_mag;
@@ -190,6 +191,7 @@ EngineResult fps_save_slots_read(
     game->monster_count = payload.monster_count <= FPS_MONSTER_MAX_COUNT ? payload.monster_count : FPS_MONSTER_MAX_COUNT;
     memcpy(game->monsters, payload.monsters, sizeof(game->monsters));
     game->progression.objectives = payload.objectives;
+    game->progression.objectives.allocator = game->allocator;
     game->progression.tutorials = payload.tutorials;
     for (uint32_t w = U32_ZERO; w < FPS_WEAPON_COUNT; ++w) {
         game->weapons.slots[w].current_mag = payload.weapon_mags[w];

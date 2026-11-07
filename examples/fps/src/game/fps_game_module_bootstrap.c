@@ -99,6 +99,8 @@ EngineResult fps_game_module_bootstrap(FpsGameModule *mod)
         }
     }
     if (mod->i18n != NULL) {
+        bool is_tr = string_view_equals(i18n_active_locale_tag(mod->i18n), string_view_from_cstr(FPS_SETTINGS_LOCALE_TR));
+        engine_result_ignore(fps_graffiti_init(&mod->game->graffiti, &mod->game->hospital, is_tr));
         EngineResult status = fps_hud_texts_refresh(mod->i18n, &mod->hud_texts);
         if (status != ENGINE_RESULT_OK) { return status; }
     } else if (mod->window != NULL && mod->window->render_device != NULL) {

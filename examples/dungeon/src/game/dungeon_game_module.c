@@ -64,6 +64,8 @@ static EngineResult dungeon_mod_render_cb(void *user_data)
     if (mod == NULL || mod->game == NULL || mod->view == NULL) {
         return ENGINE_RESULT_OK;
     }
+    Debug2DPass dummy_pass = {0};
+    engine_result_ignore(dungeon_renderer_draw(&mod->renderer, mod->game, &dummy_pass, (float)DUNGEON_MODULE_FIXED_DT));
     return dungeon_view_render(mod->view, mod->game, mod->window, (float)DUNGEON_MODULE_FIXED_DT);
 }
 

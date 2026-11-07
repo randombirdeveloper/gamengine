@@ -135,19 +135,13 @@ EngineResult scene_json_loader_load_vfs(EcsWorld *ecs, ComponentTypeId transform
 }
 
 static void attach_reflected_canonical_comp(
-    EcsWorld *ecs,
-    EntityId e,
-    const PropertyReflectionRegistry *refl,
-    const ComponentReflectionDesc *desc,
-    const char *type_name,
-    SceneJsonSlice comp_obj)
+    EcsWorld *ecs, EntityId e, const PropertyReflectionRegistry *refl,
+    const ComponentReflectionDesc *desc, const char *type_name, SceneJsonSlice comp_obj)
 {
     ComponentTypeId comp_id = (refl != NULL) ? property_reflection_find_type_id_by_name(refl, type_name) : ECS_INVALID_COMPONENT_TYPE_ID;
     if (comp_id == ECS_INVALID_COMPONENT_TYPE_ID) { comp_id = find_comp_id(ecs, type_name); }
     if (comp_id == ECS_INVALID_COMPONENT_TYPE_ID || desc->component_size_bytes == SCENE_JSON_ZERO_SZ ||
-        desc->component_size_bytes > SCENE_SCRATCH_PAYLOAD_SIZE) {
-        return;
-    }
+        desc->component_size_bytes > SCENE_SCRATCH_PAYLOAD_SIZE) { return; }
     uint8_t comp_buf[SCENE_SCRATCH_PAYLOAD_SIZE] = {0};
     SceneJsonSlice data_s = comp_obj;
     if (!scene_json_find_value(comp_obj, SCENE_JSON_KEY_DATA, &data_s)) { data_s = comp_obj; }
@@ -185,13 +179,8 @@ static void attach_reflected_canonical_comp(
 }
 
 EngineResult scene_json_loader_load_canonical(
-    EcsWorld *ecs,
-    const PropertyReflectionRegistry *reflection,
-    SceneOpaqueComponentStore *out_opaque_store,
-    SceneValidationReport *out_report,
-    const SceneLoadOptions *options,
-    const char *json_text,
-    size_t text_length)
+    EcsWorld *ecs, const PropertyReflectionRegistry *reflection, SceneOpaqueComponentStore *out_opaque_store,
+    SceneValidationReport *out_report, const SceneLoadOptions *options, const char *json_text, size_t text_length)
 {
     if (ecs == NULL || json_text == NULL || text_length == SCENE_JSON_ZERO_SZ) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (out_report != NULL) { engine_result_ignore(scene_validation_report_init(out_report)); }
@@ -201,9 +190,7 @@ EngineResult scene_json_loader_load_canonical(
 
     SceneJsonSlice root = {json_text, text_length}, ver_slice = {0};
     uint32_t ver = SCENE_JSON_U32_ZERO;
-    if (scene_json_find_value(root, SCENE_JSON_KEY_SCHEMA_VER, &ver_slice)) {
-        engine_result_ignore(scene_json_parse_u32(ver_slice, &ver));
-    }
+    if (scene_json_find_value(root, SCENE_JSON_KEY_SCHEMA_VER, &ver_slice)) { engine_result_ignore(scene_json_parse_u32(ver_slice, &ver)); }
     if (ver != exp_ver) {
         if (out_report != NULL) { scene_validation_report_add_error(out_report); }
         if (!partial) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
@@ -261,7 +248,12 @@ EngineResult scene_json_loader_load_canonical(
                         const ComponentReflectionDesc *desc = (reflection != NULL) ? property_reflection_find_by_name(reflection, type_name) : NULL;
                         if (desc == NULL) {
                             if (out_opaque_store != NULL && preserve_op) {
-                                engine_result_ignore(scene_opaque_store_add(out_opaque_store, ent_id, type_name, comp_obj.data, comp_obj.length));
+                                SceneJsonSlice op_s = comp_obj;
+                                if (scene_json_find_value(comp_obj, SCENE_JSON_KEY_DATA, &op_s) && op_s.length >= SCENE_JSON_U32_TWO &&
+                                    op_s.data[SCENE_JSON_ZERO_SZ] == SCENE_JSON_CHAR_BRACE_OPEN && op_s.data[op_s.length - SCENE_JSON_ONE_SZ] == SCENE_JSON_CHAR_BRACE_CLOSE) {
+                                    op_s.data += SCENE_JSON_ONE_SZ; op_s.length -= SCENE_JSON_U32_TWO;
+                                }
+                                engine_result_ignore(scene_opaque_store_add(out_opaque_store, ent_id, type_name, op_s.data, op_s.length));
                             }
                             if (out_report != NULL) { scene_validation_report_add_unknown_component(out_report); }
                         } else {
@@ -276,15 +268,17 @@ EngineResult scene_json_loader_load_canonical(
     }
 
     ComponentTypeId hier_t = find_comp_id(ecs, SCENE_COMPONENT_HIERARCHY_NAME);
+    if (hier_t == ECS_INVALID_COMPONENT_TYPE_ID && count > SCENE_JSON_U32_ZERO) {
+        ComponentDescriptor h_desc = {SCENE_COMPONENT_HIERARCHY_NAME, sizeof(HierarchyComponent), _Alignof(HierarchyComponent)};
+        engine_result_ignore(ecs_world_register_component(ecs, &h_desc, &hier_t));
+    }
     for (uint32_t p = SCENE_JSON_U32_ZERO; p < count; p += SCENE_JSON_U32_ONE) {
         if (parent_ids[p] != SCENE_JSON_U32_ZERO) {
             bool found_parent = false;
             for (uint32_t q = SCENE_JSON_U32_ZERO; q < count; q += SCENE_JSON_U32_ONE) {
                 if (local_ids[q] == parent_ids[p]) {
                     found_parent = true;
-                    if (hier_t != ECS_INVALID_COMPONENT_TYPE_ID) {
-                        engine_result_ignore(scene_hierarchy_attach_child(ecs, hier_t, spawned_ids[q], spawned_ids[p]));
-                    }
+                    if (hier_t != ECS_INVALID_COMPONENT_TYPE_ID) { engine_result_ignore(scene_hierarchy_attach_child(ecs, hier_t, spawned_ids[q], spawned_ids[p])); }
                     break;
                 }
             }

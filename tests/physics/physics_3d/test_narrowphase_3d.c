@@ -44,6 +44,13 @@ static void test_narrowphase_3d_shapes_collision(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, narrowphase_3d_collide(&col_cap, &trans_a, &col_b, &trans_a, &m));
     TEST_CHECK_TRUE(ctx, m.penetration > PHYSICS_3D_FLOAT_ZERO);
 
+    TEST_CHECK_OK(ctx, narrowphase_3d_collide(&col_cap, &trans_a, &col_b, &trans_b, &m));
+    TEST_CHECK_TRUE(ctx, m.penetration >= PHYSICS_3D_FLOAT_ZERO);
+
+    Vec3 deep_pos = vec3_create(TEST_NARROW_PENETRATION_HALF, PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO);
+    TEST_CHECK_OK(ctx, narrowphase_3d_sphere_vs_box(deep_pos, TEST_NARROW_SPHERE_R, p0, box_ext, &m));
+    TEST_CHECK_TRUE(ctx, m.penetration > TEST_NARROW_SPHERE_R);
+
     TEST_CHECK_OK(ctx, narrowphase_3d_collide(&col_cap, &trans_a, &col_cap, &trans_a, &m));
     TEST_CHECK_TRUE(ctx, m.penetration > PHYSICS_3D_FLOAT_ZERO);
 }

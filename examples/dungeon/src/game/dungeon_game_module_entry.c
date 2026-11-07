@@ -142,14 +142,33 @@ static EngineResult entry_focus_changed(void *instance, bool has_focus)
 static EngineResult entry_save_state(void *instance, const char *save_uri)
 {
     DungeonEntryContext *ctx = (DungeonEntryContext *)instance;
-    if (ctx == NULL || save_uri == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    return ENGINE_RESULT_OK;
+    if (ctx == NULL || save_uri == NULL || ctx->dungeon_mod == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    DungeonGame *game = dungeon_game_module_get_game(ctx->dungeon_mod);
+    if (game == NULL) { return ENGINE_RESULT_OK; }
+    game->last_save = (DungeonSaveData){
+        DUNGEON_SAVE_MAGIC, DUNGEON_SAVE_VERSION, game->floor.current_floor,
+        game->inventory.gold, game->inventory.weapon.tier, game->inventory.weapon.enchantment,
+        game->player.health, game->player.max_health};
+    size_t written = SIZE_ZERO;
+    return dungeon_save_serialize(&game->last_save, game->save_buffer, sizeof(game->save_buffer), &written);
 }
 
 static EngineResult entry_load_state(void *instance, const char *save_uri)
 {
     DungeonEntryContext *ctx = (DungeonEntryContext *)instance;
-    if (ctx == NULL || save_uri == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (ctx == NULL || save_uri == NULL || ctx->dungeon_mod == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    DungeonGame *game = dungeon_game_module_get_game(ctx->dungeon_mod);
+    if (game == NULL) { return ENGINE_RESULT_OK; }
+    DungeonSaveData loaded = {0};
+    if (dungeon_save_deserialize(game->save_buffer, sizeof(game->save_buffer), &loaded) == ENGINE_RESULT_OK) {
+        game->last_save = loaded;
+        game->floor.current_floor = loaded.floor;
+        game->inventory.gold = loaded.gold;
+        game->inventory.weapon.tier = loaded.weapon_tier;
+        game->inventory.weapon.enchantment = loaded.enchantment;
+        game->player.health = loaded.player_health;
+        game->player.max_health = loaded.player_max_health;
+    }
     return ENGINE_RESULT_OK;
 }
 

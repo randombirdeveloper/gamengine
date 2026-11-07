@@ -72,7 +72,8 @@ static void writer_append_reflected_comp(JsonBuffer *buf, const ComponentReflect
     json_buf_append_cstr(buf, desc->component_type_name);
     json_buf_append_cstr(buf, SCENE_WRITER_TYPE_MID);
     uint32_t fields_written = U32_ZERO;
-    if (strcmp(desc->component_type_name, SCENE_COMPONENT_TRANSFORM3D_NAME) == I32_ZERO &&
+    if (desc->field_count == SIZE_ZERO &&
+        strcmp(desc->component_type_name, SCENE_COMPONENT_TRANSFORM3D_NAME) == I32_ZERO &&
         desc->component_size_bytes == sizeof(Transform3D)) {
         const Transform3D *tf = (const Transform3D *)cdata;
         char tf_buf[SCENE_WRITER_TF_BUF_SIZE] = {0};
@@ -114,18 +115,26 @@ static void writer_append_reflected_comp(JsonBuffer *buf, const ComponentReflect
     json_buf_append_cstr(buf, SCENE_WRITER_TYPE_CLOSE);
 }
 
-EngineResult scene_json_writer_write_buffer(
-    const EcsWorld *ecs,
-    const PropertyReflectionRegistry *reflection,
-    const SceneOpaqueComponentStore *opaque_store,
-    const SceneSaveOptions *options,
-    Allocator *allocator,
-    char **out_json,
-    size_t *out_len)
+static void writer_append_opaque_comp(JsonBuffer *buf, const SceneOpaqueComponentEntry *op)
 {
-    if (allocator == NULL || out_json == NULL || out_len == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    const char *d = op->json_data;
+    size_t len = op->json_len;
+    if (len >= (size_t)U32_TWO && d[SIZE_ZERO] == SCENE_WRITER_CHAR_LBRACE && d[len - SIZE_ONE] == SCENE_WRITER_CHAR_RBRACE) {
+        d += SIZE_ONE; len -= (size_t)U32_TWO;
     }
+    json_buf_append_cstr(buf, SCENE_WRITER_TYPE_OPEN);
+    json_buf_append_cstr(buf, op->type_name);
+    json_buf_append_cstr(buf, SCENE_WRITER_TYPE_MID);
+    json_buf_append(buf, d, len);
+    json_buf_append_cstr(buf, SCENE_WRITER_TYPE_CLOSE);
+}
+
+EngineResult scene_json_writer_write_buffer(
+    const EcsWorld *ecs, const PropertyReflectionRegistry *reflection,
+    const SceneOpaqueComponentStore *opaque_store, const SceneSaveOptions *options,
+    Allocator *allocator, char **out_json, size_t *out_len)
+{
+    if (allocator == NULL || out_json == NULL || out_len == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     *out_json = NULL;
     *out_len = SIZE_ZERO;
 
@@ -190,11 +199,7 @@ EngineResult scene_json_writer_write_buffer(
             const SceneOpaqueComponentEntry *op = scene_opaque_store_find_by_entity(opaque_store, i + U32_ONE, match_idx);
             while (op != NULL) {
                 if (comp_written > U32_ZERO) { json_buf_append_cstr(&buf, SCENE_WRITER_COMMA_NL); }
-                json_buf_append_cstr(&buf, SCENE_WRITER_TYPE_OPEN);
-                json_buf_append_cstr(&buf, op->type_name);
-                json_buf_append_cstr(&buf, SCENE_WRITER_TYPE_MID);
-                json_buf_append(&buf, op->json_data, op->json_len);
-                json_buf_append_cstr(&buf, SCENE_WRITER_TYPE_CLOSE);
+                writer_append_opaque_comp(&buf, op);
                 comp_written += U32_ONE;
                 match_idx += U32_ONE;
                 op = scene_opaque_store_find_by_entity(opaque_store, i + U32_ONE, match_idx);
@@ -216,11 +221,7 @@ EngineResult scene_json_writer_write_buffer(
             json_buf_append_cstr(&buf, SCENE_WRITER_PARENT_PART);
             json_buf_append_u32(&buf, U32_ZERO);
             json_buf_append_cstr(&buf, SCENE_WRITER_COMP_OPEN);
-            json_buf_append_cstr(&buf, SCENE_WRITER_TYPE_OPEN);
-            json_buf_append_cstr(&buf, op->type_name);
-            json_buf_append_cstr(&buf, SCENE_WRITER_TYPE_MID);
-            json_buf_append(&buf, op->json_data, op->json_len);
-            json_buf_append_cstr(&buf, SCENE_WRITER_TYPE_CLOSE);
+            writer_append_opaque_comp(&buf, op);
             json_buf_append_cstr(&buf, SCENE_WRITER_NL);
             json_buf_append_cstr(&buf, SCENE_WRITER_COMP_CLOSE);
             entities_written += U32_ONE;
