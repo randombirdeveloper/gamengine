@@ -52,3 +52,10 @@ shop_throwables = "THROWABLES"
 
 [fps.interact]
 light_toggle = "TOGGLE LIGHT"
+
+[fps.optics]
+white_hot = "WHITE HOT"
+black_hot = "BLACK HOT"
+green_hot = "GREEN HOT"
+red_hot = "RED HOT"
+iron = "IRON PALETTE"

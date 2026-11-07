@@ -73,6 +73,8 @@ target_sources(example_fps PRIVATE
     src/game/fps_interaction_focus.c
     src/game/fps_interaction_state_defs.h
     src/game/fps_interaction_state.h
+    src/game/fps_interaction_actions.h
+    src/game/fps_interaction_actions.c
     src/game/fps_interaction_state.c
     src/game/fps_weapon_pickups_defs.h
     src/game/fps_weapon_pickups.h

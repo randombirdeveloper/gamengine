@@ -52,6 +52,8 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->alpha_effect_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->hud_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->skinned_pipeline = RHI_PIPELINE_HANDLE_INVALID;
+    view->thermal_pipeline = RHI_PIPELINE_HANDLE_INVALID;
+    view->thermal_skinned_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->ui_pipeline = RHI_PIPELINE_HANDLE_INVALID;
     view->depth = RHI_TEXTURE_HANDLE_INVALID;
     view->hud = RHI_TEXTURE_HANDLE_INVALID;
@@ -225,6 +227,8 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
     if (rhi_buffer_handle_is_valid(view->decal_vb)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->decal_vb)); }
     if (rhi_buffer_handle_is_valid(view->decal_ib)) { engine_result_ignore(rhi_device_destroy_buffer(view->device, view->decal_ib)); }
     if (rhi_pipeline_handle_is_valid(view->pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->pipeline)); }
+    if (rhi_pipeline_handle_is_valid(view->thermal_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->thermal_pipeline)); }
+    if (rhi_pipeline_handle_is_valid(view->thermal_skinned_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->thermal_skinned_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->decal_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->decal_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->effect_pipeline)); }
     if (rhi_pipeline_handle_is_valid(view->alpha_effect_pipeline)) { engine_result_ignore(rhi_device_destroy_pipeline(view->device, view->alpha_effect_pipeline)); }

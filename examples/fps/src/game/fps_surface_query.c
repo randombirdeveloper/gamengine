@@ -30,7 +30,7 @@ static void append_surface(FpsSurfaceBuilder *builder, FpsSurfaceKind kind, uint
         return;
     }
     FpsWorldSurface surface = {0};
-    Vec3 ext = aabb3_extents(bounds);
+    Vec3 ext = aabb3_half_extents(bounds);
     surface.kind = kind;
     surface.receiver = (FpsObjectRef){(uint32_t)kind, index, FPS_U32_ONE, FPS_U32_ZERO};
     surface.material = kind == FPS_SURFACE_DOOR ? FPS_MATERIAL_WOOD : FPS_MATERIAL_CONCRETE;

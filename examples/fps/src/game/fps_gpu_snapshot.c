@@ -7,6 +7,10 @@
 #include "game/fps_gpu_frame.h"
 #include "game/fps_game_module_types.h"
 #include "renderer/rhi/rhi_readback.h"
+#include <math.h>
+#include "game/fps_surface_query_defs.h"
+#include "game/fps_monster_defs.h"
+#include "math/scalar_ops.h"
 
 EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsRenderSnapshot *game, VfsContext *vfs,
     StringView uri, uint32_t width, uint32_t height)
@@ -59,13 +63,53 @@ EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri
         if (status != ENGINE_RESULT_OK) { return status; }
         module->render_snapshot = result.snapshot;
     } else if (variant != U32_ZERO && variant < FPS_SCENARIO_FIRST_VARIANT) { module->render_snapshot.weapons.active_slot = variant - U32_ONE; }
+    if (variant >= FPS_GPU_SNAPSHOT_THERMAL_FIRST && variant <= FPS_GPU_SNAPSHOT_THERMAL_LAST) {
+        FpsRenderSnapshot *snapshot = &module->render_snapshot;
+        snapshot->binoculars.state = FPS_BINOCULARS_STATE_ACTIVE;
+        snapshot->binoculars.raise_blend = FPS_F32_ONE;
+        snapshot->binoculars.thermal_mode = variant - FPS_GPU_SNAPSHOT_THERMAL_FIRST;
+        snapshot->binoculars.zoom_factor = FPS_BINOCULARS_ZOOM_1X;
+        snapshot->player.position = snapshot->hospital.rooms[INDEX_FIRST].center;
+        snapshot->player.yaw_degrees = FPS_F32_ZERO;
+        snapshot->player.pitch_degrees = FPS_F32_ZERO;
+        snapshot->monster_count = U32_ONE;
+        snapshot->monsters[INDEX_FIRST].position = snapshot->player.position;
+        snapshot->monsters[INDEX_FIRST].position.z += FPS_GPU_SNAPSHOT_TARGET_DISTANCE;
+        snapshot->monsters[INDEX_FIRST].yaw_degrees = FPS_HALF_TURN_DEG;
+        snapshot->monsters[INDEX_FIRST].monster_kind = FPS_MONSTER_ZOMBIE;
+    }
+    if (variant == FPS_GPU_SNAPSHOT_SWITCH_ON || variant == FPS_GPU_SNAPSHOT_SWITCH_OFF) {
+        FpsRenderSnapshot *snapshot = &module->render_snapshot;
+        Vec3 position = snapshot->room_lights.switch_positions[INDEX_FIRST];
+        Vec3 inward = vec3_normalize(vec3_sub(snapshot->hospital.rooms[INDEX_FIRST].center, position));
+        inward.y = FPS_F32_ZERO;
+        snapshot->player.position = vec3_add(position, vec3_scale(inward, FPS_F32_TWO));
+        snapshot->player.position.y = FPS_F32_ZERO;
+        Vec3 direction = vec3_sub(position, snapshot->player.position);
+        snapshot->player.yaw_degrees = math_rad_to_deg_f32(atan2f(direction.x, direction.z));
+        snapshot->player.pitch_degrees = math_rad_to_deg_f32(atan2f(snapshot->player.current_eye_height - position.y,
+            sqrtf(direction.x * direction.x + direction.z * direction.z)));
+        snapshot->room_lights.is_lit[INDEX_FIRST] = variant == FPS_GPU_SNAPSHOT_SWITCH_ON;
+        snapshot->room_lights.ambient[INDEX_FIRST] = variant == FPS_GPU_SNAPSHOT_SWITCH_ON ?
+            FPS_ROOM_LIGHT_LIT_AMBIENT : FPS_ROOM_LIGHT_DARK_AMBIENT;
+        snapshot->focus = (FpsInteractionFocus){.has_focus = true, .is_available = true,
+            .target_kind = FPS_FOCUS_TARGET_LIGHT_SWITCH, .action_kind = FPS_INTERACT_ACTION_LIGHT_TOGGLE,
+            .target_index = U32_ZERO, .distance = FPS_F32_TWO};
+        status = fps_interaction_tooltip_format(&snapshot->focus, module->gpu_view->action_map,
+            module->gpu_view->i18n, &snapshot->tooltip);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    if (variant >= FPS_GPU_SNAPSHOT_THERMAL_FIRST) {
+        module->render_snapshot.camera_orientation = (Quat)CORE_ZERO_INIT;
+    }
     FpsUiMenu *menu = module->gpu_view->ui_renderer != NULL ? &module->gpu_view->ui_renderer->menu : NULL;
     FpsUiMenu prior_menu = CORE_ZERO_INIT;
     if (menu != NULL) {
         prior_menu = *menu;
         if (variant != U32_ZERO) {
             static const FpsMenuScreen screens[] = {FPS_MENU_SCREEN_SHOP, FPS_MENU_SCREEN_PAUSE, FPS_MENU_SCREEN_SETTINGS, FPS_MENU_SCREEN_SETTINGS, FPS_MENU_SCREEN_SAVE_SLOTS, FPS_MENU_SCREEN_SETTINGS, FPS_MENU_SCREEN_SETTINGS};
-            FpsMenuScreen screen = variant >= FPS_GPU_SNAPSHOT_SHOP_VARIANT ? screens[variant - FPS_GPU_SNAPSHOT_SHOP_VARIANT] : FPS_MENU_SCREEN_NONE;
+            FpsMenuScreen screen = variant >= FPS_GPU_SNAPSHOT_SHOP_VARIANT && variant <= FPS_GPU_SNAPSHOT_GRAPHICS_VARIANT ?
+                screens[variant - FPS_GPU_SNAPSHOT_SHOP_VARIANT] : FPS_MENU_SCREEN_NONE;
             status = fps_ui_menu_set_screen(menu, screen);
             if (status == ENGINE_RESULT_OK && variant == FPS_GPU_SNAPSHOT_CONTROLS_VARIANT) {
                 status = fps_ui_settings_view_set_tab(&menu->settings_view, FPS_SETTINGS_TAB_CONTROLS);

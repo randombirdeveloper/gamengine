@@ -1,5 +1,6 @@
 #include "game/fps_thermal_pass.h"
 #include <math.h>
+#include <stdio.h>
 #include "core/core_defs.h"
 #include "math/scalar_ops.h"
 
@@ -11,17 +12,11 @@ EngineResult fps_thermal_pass_draw_optics(
     uint32_t mode)
 {
     if (renderer == NULL || screen_w <= FPS_THERMAL_MIN_DIM ||
-        screen_h <= FPS_THERMAL_MIN_DIM || blend <= FPS_THERMAL_F32_ZERO) {
+        screen_h <= FPS_THERMAL_MIN_DIM || blend <= FPS_THERMAL_F32_ZERO || mode >= FPS_BINOCULARS_MODE_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
 
-    Vec4 tint_col = (mode == FPS_BINOCULARS_MODE_WHITE_HOT) ?
-        FPS_THERMAL_COLOR_BG_WHITE_HOT : FPS_THERMAL_COLOR_BG_BLACK_HOT;
-    tint_col.w *= math_clamp_f32(blend, FPS_THERMAL_F32_ZERO, FPS_THERMAL_F32_ONE) * FPS_THERMAL_OPACITY_MULT;
-
-    EngineResult res = fps_ui_renderer_add_panel(
-        renderer, FPS_THERMAL_F32_ZERO, FPS_THERMAL_F32_ZERO, screen_w, screen_h, tint_col, NULL);
-    if (engine_result_is_error(res)) return res;
+    EngineResult res = ENGINE_RESULT_OK;
 
     float mask_w = screen_w * FPS_THERMAL_MASK_X_RATIO * blend;
     float mask_h = screen_h * FPS_THERMAL_MASK_Y_RATIO * blend;
@@ -84,33 +79,27 @@ EngineResult fps_thermal_pass_draw_reticle(
         renderer, cx + gap, cy - hth, len, th, col, NULL);
     if (engine_result_is_error(res)) return res;
 
-    float card_w = FPS_THERMAL_CARD_W;
-    float card_h = FPS_THERMAL_CARD_H;
-    res = fps_ui_renderer_add_panel(
-        renderer, cx - (card_w * FPS_THERMAL_F32_HALF), screen_h * FPS_THERMAL_CARD_Y_RATIO, card_w, card_h, col, NULL);
-
-    return res;
-}
-
-EngineResult fps_thermal_pass_draw_heat_target(
-    FpsUiRenderer *renderer,
-    Vec2 screen_pos,
-    float width,
-    float height,
-    uint32_t mode,
-    float intensity)
-{
-    if (renderer == NULL || width <= FPS_THERMAL_F32_ZERO ||
-        height <= FPS_THERMAL_F32_ZERO || intensity <= FPS_THERMAL_F32_ZERO) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    if (engine_result_is_error(res)) { return res; }
+    if (renderer->font_regular != NULL) {
+        float width = screen_w * (FPS_THERMAL_F32_ONE - FPS_THERMAL_MASK_X_RATIO * FPS_THERMAL_F32_TWO);
+        UiRect box = {screen_w * FPS_THERMAL_MASK_X_RATIO, screen_h * FPS_THERMAL_CARD_Y_RATIO,
+            width, FPS_THERMAL_LABEL_HEIGHT};
+        if (renderer->i18n != NULL && telem->mode < FPS_BINOCULARS_MODE_COUNT) {
+            static const char *const keys[] = FPS_THERMAL_MODE_KEYS;
+            StringView label = string_view_empty();
+            res = i18n_get_text_by_key(renderer->i18n, string_view_from_cstr(keys[telem->mode]), &label);
+            if (res == ENGINE_RESULT_OK) {
+                res = fps_ui_renderer_add_text_box(renderer, box, label, renderer->font_regular,
+                    renderer->font_texture_regular, col, UI_TEXT_ALIGN_CENTER, false, NULL);
+            }
+        }
+        if (res != ENGINE_RESULT_OK) { return res; }
+        char status[FPS_THERMAL_STATUS_CAPACITY] = {CHAR_NULL_TERMINATOR};
+        int length = snprintf(status, sizeof(status), FPS_THERMAL_STATUS_FORMAT, (double)telem->zoom_x, (double)telem->battery_pct);
+        if (length < I32_ZERO || (size_t)length >= sizeof(status)) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
+        box.y = screen_h * FPS_THERMAL_STATUS_Y_RATIO;
+        res = fps_ui_renderer_add_text_box(renderer, box, string_view_from_cstr(status), renderer->font_regular,
+            renderer->font_texture_regular, col, UI_TEXT_ALIGN_CENTER, false, NULL);
     }
-
-    Vec4 hcol = (mode == FPS_BINOCULARS_MODE_WHITE_HOT) ?
-        FPS_THERMAL_COLOR_HEAT_WHITE : FPS_THERMAL_COLOR_HEAT_BLACK;
-    hcol.w *= math_clamp_f32(intensity, FPS_THERMAL_F32_ZERO, FPS_THERMAL_F32_ONE);
-
-    float hw = width * FPS_THERMAL_F32_HALF;
-    float hh = height * FPS_THERMAL_F32_HALF;
-    return fps_ui_renderer_add_panel(
-        renderer, screen_pos.x - hw, screen_pos.y - hh, width, height, hcol, NULL);
+    return res;
 }

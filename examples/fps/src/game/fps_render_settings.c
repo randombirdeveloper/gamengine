@@ -38,6 +38,11 @@ static EngineResult read_settings(ConfigStore *store, FpsRenderSettings *setting
     status = config_store_get_int64(store, string_view_from_cstr(FPS_RENDER_KEY_HUD_HEIGHT), &hud_height);
     if (status != ENGINE_RESULT_OK) { return status; }
     settings->hud_reference_height = (uint32_t)hud_height;
+    status = read_vector(store, FPS_RENDER_KEY_THERMAL_HEAT, FPS_RENDER_MAX_HEAT, &settings->thermal_heat);
+    if (status != ENGINE_RESULT_OK || settings->thermal_heat.x < FPS_F32_ZERO ||
+        settings->thermal_heat.z <= settings->thermal_heat.x || settings->thermal_heat.y <= settings->thermal_heat.z) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
     double motion[FPS_U32_FOUR] = {0};
     if (config_store_get_tuple(store, string_view_from_cstr(FPS_RENDER_KEY_MOTION), FPS_U32_FOUR, motion) != ENGINE_RESULT_OK) {
         return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;

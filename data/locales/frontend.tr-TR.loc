@@ -52,3 +52,10 @@ shop_throwables = "BOMBALAR"
 
 [fps.interact]
 light_toggle = "ISIKLARI AC/KAPAT"
+
+[fps.optics]
+white_hot = "BEYAZ SICAK"
+black_hot = "SİYAH SICAK"
+green_hot = "YEŞİL SICAK"
+red_hot = "KIRMIZI SICAK"
+iron = "DEMİR PALETİ"

@@ -65,6 +65,14 @@ EngineResult fps_gpu_assets_init(FpsGpuView *view, VfsContext *vfs)
     status = mesh_pipeline_create(view->device, view->allocator, vfs,
         string_view_from_cstr(FPS_GPU_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_FRAGMENT_SHADER), false, &view->pipeline);
     if (status == ENGINE_RESULT_OK) {
+        status = mesh_pipeline_create(view->device, view->allocator, vfs,
+            string_view_from_cstr(FPS_GPU_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_THERMAL_FRAGMENT_SHADER), false, &view->thermal_pipeline);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = mesh_pipeline_create_skinned(view->device, view->allocator, vfs,
+            string_view_from_cstr(FPS_GPU_SKINNED_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_THERMAL_FRAGMENT_SHADER), false, &view->thermal_skinned_pipeline);
+    }
+    if (status == ENGINE_RESULT_OK) {
         status = mesh_pipeline_create_decals(view->device, view->allocator, vfs,
             string_view_from_cstr(FPS_GPU_DECAL_VERTEX_SHADER), string_view_from_cstr(FPS_GPU_DECAL_FRAGMENT_SHADER), &view->decal_pipeline);
     }

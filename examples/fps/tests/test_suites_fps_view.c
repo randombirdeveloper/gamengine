@@ -20,8 +20,11 @@
 #include "game/test_fps_view_hud.h"
 #include "game/test_fps_view_raster.h"
 
+#include "game/test_fps_gpu_material.h"
+
 void test_suites_fps_view_register(TestRunner *runner)
 {
+    test_fps_gpu_material_register_suite(runner);
     test_fps_character_animation_register_suite(runner);
     test_fps_monster_anim_procedural_register_suite(runner);
     test_fps_animation_presentation_register_suite(runner);

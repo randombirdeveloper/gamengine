@@ -26,6 +26,11 @@
 #define FPS_THERMAL_CARD_W 70.0f
 #define FPS_THERMAL_CARD_H 16.0f
 #define FPS_THERMAL_CARD_Y_RATIO 0.15f
+#define FPS_THERMAL_LABEL_HEIGHT (24.0f)
+#define FPS_THERMAL_STATUS_Y_RATIO (0.84f)
+#define FPS_THERMAL_STATUS_CAPACITY (64U)
+#define FPS_THERMAL_STATUS_FORMAT "%.0fx     %.0f%%"
+#define FPS_THERMAL_MODE_KEYS {"fps.optics.white_hot", "fps.optics.black_hot", "fps.optics.green_hot", "fps.optics.red_hot", "fps.optics.iron"}
 
 #define FPS_THERMAL_F32_ZERO 0.0f
 #define FPS_THERMAL_F32_HALF 0.5f

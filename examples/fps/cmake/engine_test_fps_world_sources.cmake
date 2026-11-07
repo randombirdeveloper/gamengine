@@ -77,6 +77,8 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_interaction_focus.c
     tests/game/test_fps_interaction_state_defs.h
     tests/game/test_fps_interaction_state.h
+    tests/game/test_fps_interaction_actions.h
+    tests/game/test_fps_interaction_actions.c
     tests/game/test_fps_interaction_state.c
     tests/game/test_fps_weapon_pickups_defs.h
     tests/game/test_fps_weapon_pickups.h

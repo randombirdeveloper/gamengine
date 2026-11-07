@@ -16,6 +16,10 @@ static void test_surfaces(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_surface_query_room(&hospital, FPS_U32_ZERO, &opened));
     for (size_t index = FPS_SZ_ZERO; index < opened.count; index += FPS_SZ_ONE) {
         FpsWorldSurface receiver = {0};
+        const FpsWorldSurface *surface = &opened.entries[index];
+        AABB3 transformed = aabb3_transform(surface->local_bounds, surface->transform);
+        TEST_CHECK_FLOAT_NEAR(context, vec3_distance_sq(transformed.min, surface->bounds.min), FPS_F32_ZERO, MATH_EPSILON_F32);
+        TEST_CHECK_FLOAT_NEAR(context, vec3_distance_sq(transformed.max, surface->bounds.max), FPS_F32_ZERO, MATH_EPSILON_F32);
         TEST_CHECK_OK(context, fps_surface_query_receiver(&hospital, opened.entries[index].receiver, &receiver));
         TEST_CHECK_U32_EQ(context, receiver.material, opened.entries[index].material);
         FpsObjectRef stale = receiver.receiver;

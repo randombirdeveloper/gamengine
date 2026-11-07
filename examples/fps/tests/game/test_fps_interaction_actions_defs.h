@@ -1,0 +1,5 @@
+#ifndef TEST_FPS_INTERACTION_ACTIONS_DEFS_H
+#define TEST_FPS_INTERACTION_ACTIONS_DEFS_H
+#define TEST_FPS_ACTIONS_SUITE "fps_interaction_actions"
+#define TEST_FPS_ACTIONS_CASE "light_focus_toggle_edge_and_occlusion"
+#endif

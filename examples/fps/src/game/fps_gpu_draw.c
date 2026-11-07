@@ -18,31 +18,6 @@
 #include "renderer/passes_3d/skinned_mesh_pass.h"
 #include "renderer/rhi/rhi_uniforms.h"
 
-EngineResult fps_gpu_draw_mesh(FpsGpuView *view, uint32_t slot, Mat4 model, uint32_t color)
-{
-    const MeshGpu *mesh = &view->meshes[slot];
-    FpsGpuObjectUniforms uniforms = {0};
-    uniforms.view_projection = view->view_projection;
-    uniforms.model = model;
-    uniforms.tint = (Vec4){
-        (float)((color >> FPS_VIEW_BYTE_SHIFT_RED) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
-        (float)((color >> FPS_VIEW_BYTE_SHIFT_GREEN) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
-        (float)(color & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32, FPS_F32_ONE};
-    EngineResult status = rhi_cmd_push_uniforms(&view->commands, RHI_SHADER_STAGE_VERTEX, U32_ZERO, &uniforms, sizeof(uniforms));
-    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_texture(&view->commands, U32_ZERO, view->albedos[slot]); }
-    if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_sampler(&view->commands, U32_ZERO, view->sampler); }
-    if (status == ENGINE_RESULT_OK) {
-        status = rhi_cmd_bind_vertex_buffer(&view->commands, U32_ZERO, mesh->vertices, SIZE_ZERO);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = rhi_cmd_bind_index_buffer(&view->commands, mesh->indices, SIZE_ZERO, RHI_INDEX_32BIT);
-    }
-    if (status == ENGINE_RESULT_OK) {
-        status = rhi_cmd_draw_indexed(&view->commands, mesh->index_count, U32_ONE, U32_ZERO, I32_ZERO, U32_ZERO);
-    }
-    return status;
-}
-
 static uint32_t weapon_mag_slot(uint32_t weapon_type)
 {
     if (weapon_type == FPS_WEAPON_AK47) { return FPS_GPU_MAG_AK47_SLOT; }
@@ -50,32 +25,6 @@ static uint32_t weapon_mag_slot(uint32_t weapon_type)
     if (weapon_type == FPS_WEAPON_GLOCK) { return FPS_GPU_MAG_GLOCK_SLOT; }
     if (weapon_type == FPS_WEAPON_SNIPER) { return FPS_GPU_MAG_SNIPER_SLOT; }
     return FPS_GPU_CUBE_SLOT;
-}
-
-static EngineResult draw_skinned_mesh(
-    FpsGpuView *view, uint32_t skinned_slot, uint32_t albedo_slot, Mat4 model, uint32_t color,
-    const Mat4 *palette, uint32_t joint_count)
-{
-    const MeshGpu *mesh = &view->skinned_meshes[skinned_slot];
-    if (!rhi_buffer_handle_is_valid(mesh->vertices) || !rhi_buffer_handle_is_valid(mesh->indices) ||
-        !rhi_pipeline_handle_is_valid(view->skinned_pipeline)) {
-        return ENGINE_RESULT_ERR_CORRUPT_STATE;
-    }
-    Vec4 tint = (Vec4){
-        (float)((color >> FPS_VIEW_BYTE_SHIFT_RED) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
-        (float)((color >> FPS_VIEW_BYTE_SHIFT_GREEN) & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32,
-        (float)(color & FPS_VIEW_BYTE_MASK) / FPS_VIEW_BYTE_MAX_F32, FPS_F32_ONE};
-    SkinnedMeshPassContext pass_ctx = {
-        &view->commands, view->skinned_pipeline, view->albedos[albedo_slot], view->sampler, view->view_projection
-    };
-    SkinnedMeshDrawItem item = {
-        mesh->vertices, mesh->indices, mesh->index_count, model, tint, palette, joint_count
-    };
-    EngineResult status = skinned_mesh_pass_draw(&pass_ctx, &item);
-    if (status == ENGINE_RESULT_OK) {
-        status = rhi_cmd_bind_pipeline(&view->commands, view->pipeline);
-    }
-    return status;
 }
 
 EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
@@ -136,14 +85,25 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         AABB3 sw_box = aabb3_create(vec3_sub(sw_pos, sw_extents), vec3_add(sw_pos, sw_extents));
         if (frustum_contains_aabb(&frustum, sw_box)) {
             Mat4 sw_model = mat4_from_trs(sw_pos, quat_identity(), vec3_scale(sw_extents, FPS_F32_TWO));
+            status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, sw_model, FPS_GPU_SWITCH_CASE_COLOR);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            Vec3 normal = vec3_zero();
+            Vec3 center = game->hospital.rooms[room_index].center;
+            float depth = math_min_f32(sw_extents.x, sw_extents.z);
+            if (sw_extents.x < sw_extents.z) { normal.x = center.x < sw_pos.x ? -FPS_F32_ONE : FPS_F32_ONE; }
+            else { normal.z = center.z < sw_pos.z ? -FPS_F32_ONE : FPS_F32_ONE; }
+            Vec3 rocker_position = vec3_add(sw_pos, vec3_scale(normal, depth));
+            Mat4 rocker = mat4_from_trs(rocker_position, quat_identity(), sw_extents);
             uint32_t sw_color = game->room_lights.is_lit[room_index] ? FPS_GPU_SWITCH_LIT_COLOR : FPS_GPU_SWITCH_DARK_COLOR;
-            status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, sw_model, sw_color);
+            status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, rocker, sw_color);
             if (status != ENGINE_RESULT_OK) { return status; }
         }
     }
     for (uint32_t index = U32_ZERO; index < game->monster_count; index += U32_ONE) {
         const FpsRenderMonster *monster = &game->monsters[index];
+        view->thermal_surface.z = monster->health > U32_ZERO ? view->settings.thermal_heat.y : view->settings.thermal_heat.z;
         if (monster->role == FPS_MONSTER_ROLE_TRAINING) {
+            view->thermal_surface.z = view->settings.thermal_heat.x;
             if (!monster->is_active) { continue; }
             Mat4 model = mat4_from_trs(monster->position, quat_from_euler(FPS_F32_ZERO,
                 math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
@@ -179,8 +139,9 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         uint32_t m_slot = m_slots[m_kind];
         EngineResult status = ENGINE_RESULT_OK;
         if (view->has_zombie_skinned) {
-            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ZOMBIE, m_slot, model,
-                m_col, view->monster_palettes[index], view->zombie_joint_count);
+            FpsGpuSkinnedDraw draw = {FPS_SKINNED_SLOT_ZOMBIE, m_slot, model,
+                m_col, view->monster_palettes[index], view->zombie_joint_count};
+            status = fps_gpu_material_draw_skinned(view, &draw);
             if (status == ENGINE_RESULT_OK && m_slot != FPS_GPU_ZOMBIE_SLOT) {
                 status = fps_gpu_draw_mesh(view, m_slot, mat4_mul(model, view->monster_postures[index]), m_col);
             }
@@ -189,6 +150,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         }
         if (status != ENGINE_RESULT_OK) { return status; }
     }
+    view->thermal_surface.z = view->settings.thermal_heat.x;
     for (uint32_t i = U32_ZERO; i < FPS_MAGAZINE_POOL_CAPACITY; i += U32_ONE) {
         const FpsDroppedMagazine *mag = &view->magazine_pool.magazines[i];
         if (!mag->is_active) { continue; }
@@ -217,8 +179,9 @@ EngineResult fps_gpu_draw_weapon(FpsGpuView *view, const FpsRenderSnapshot *game
         uint32_t arms_w = (game->weapons.active_slot == FPS_WEAPON_SNIPER) ? FPS_WEAPON_AK47 : game->weapons.active_slot;
         uint32_t arms_slot = FPS_GPU_ARMS_SLOT + arms_w;
         if (view->has_arms_skinned) {
-            status = draw_skinned_mesh(view, FPS_SKINNED_SLOT_ARMS, arms_slot,
-                pose.arms, FPS_GPU_ARMS_COLOR, view->arms_palette, view->arms_joint_count);
+            FpsGpuSkinnedDraw draw = {FPS_SKINNED_SLOT_ARMS, arms_slot,
+                pose.arms, FPS_GPU_ARMS_COLOR, view->arms_palette, view->arms_joint_count};
+            status = fps_gpu_material_draw_skinned(view, &draw);
         } else {
             status = fps_gpu_draw_mesh(view, arms_slot, pose.arms, FPS_GPU_ARMS_COLOR);
         }

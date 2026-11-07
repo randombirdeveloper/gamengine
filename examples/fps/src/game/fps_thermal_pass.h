@@ -20,12 +20,4 @@ ENGINE_NODISCARD EngineResult fps_thermal_pass_draw_reticle(
     float blend,
     const FpsThermalTelemetry *telem);
 
-ENGINE_NODISCARD EngineResult fps_thermal_pass_draw_heat_target(
-    FpsUiRenderer *renderer,
-    Vec2 screen_pos,
-    float width,
-    float height,
-    uint32_t mode,
-    float intensity);
-
 #endif

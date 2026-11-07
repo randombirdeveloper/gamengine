@@ -63,6 +63,12 @@ static void test_bino_zoom(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_binoculars_cycle_mode(&b));
     TEST_CHECK_U32_EQ(ctx, fps_binoculars_get_mode(&b), FPS_BINOCULARS_MODE_BLACK_HOT);
     TEST_CHECK_OK(ctx, fps_binoculars_cycle_mode(&b));
+    TEST_CHECK_U32_EQ(ctx, fps_binoculars_get_mode(&b), FPS_BINOCULARS_MODE_GREEN_HOT);
+    TEST_CHECK_OK(ctx, fps_binoculars_cycle_mode(&b));
+    TEST_CHECK_U32_EQ(ctx, fps_binoculars_get_mode(&b), FPS_BINOCULARS_MODE_RED_HOT);
+    TEST_CHECK_OK(ctx, fps_binoculars_cycle_mode(&b));
+    TEST_CHECK_U32_EQ(ctx, fps_binoculars_get_mode(&b), FPS_BINOCULARS_MODE_IRON);
+    TEST_CHECK_OK(ctx, fps_binoculars_cycle_mode(&b));
     TEST_CHECK_U32_EQ(ctx, fps_binoculars_get_mode(&b), FPS_BINOCULARS_MODE_WHITE_HOT);
 }
 

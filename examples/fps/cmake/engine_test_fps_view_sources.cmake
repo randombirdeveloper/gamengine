@@ -39,6 +39,8 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_gpu_camera.h
     tests/game/test_fps_gpu_camera.c
     tests/game/test_fps_gpu_draw.h
+    tests/game/test_fps_gpu_material.h
+    tests/game/test_fps_gpu_material.c
     tests/game/test_fps_gpu_draw.c
     tests/game/test_fps_gpu_draw_items_defs.h
     tests/game/test_fps_gpu_draw_items.h

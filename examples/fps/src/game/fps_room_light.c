@@ -168,13 +168,13 @@ EngineResult fps_room_light_evaluate_focus(
     if (mgr == NULL || config == NULL || player == NULL || out_focus == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(out_focus, 0, sizeof(*out_focus));
-    uint32_t room_idx = 0;
+    memset(out_focus, (int)U32_ZERO, sizeof(*out_focus));
+    uint32_t room_idx = U32_ZERO;
     bool found = false;
-    EngineResult status = fps_room_light_find_switch(mgr, player->position, config->reach_distance, &room_idx, &found);
+    Vec3 eye = vec3_create(player->position.x, player->position.y + player->current_eye_height, player->position.z);
+    EngineResult status = fps_room_light_find_switch(mgr, eye, config->reach_distance, &room_idx, &found);
     if (status != ENGINE_RESULT_OK || !found) { return ENGINE_RESULT_OK; }
 
-    Vec3 eye = vec3_create(player->position.x, player->position.y + player->current_eye_height, player->position.z);
     float yr = math_deg_to_rad_f32(player->yaw_degrees);
     float pr = math_deg_to_rad_f32(player->pitch_degrees);
     Vec3 fwd = vec3_normalize(vec3_create(sinf(yr) * cosf(pr), -sinf(pr), cosf(yr) * cosf(pr)));

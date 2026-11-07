@@ -22,6 +22,19 @@ static void test_frame(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_frame_prepare_hud(view, game));
     TEST_CHECK_OK(context, fps_gpu_frame_record(view, game, fixture.backend.swapchain_texture));
     TEST_CHECK_TRUE(context, view->commands.command_count > U32_ZERO);
+    game->binoculars.state = FPS_BINOCULARS_STATE_ACTIVE;
+    game->binoculars.raise_blend = FPS_F32_ONE;
+    for (uint32_t mode = U32_ZERO; mode < FPS_BINOCULARS_MODE_COUNT; mode += U32_ONE) {
+        game->binoculars.thermal_mode = mode;
+        TEST_CHECK_OK(context, fps_gpu_frame_prepare_hud(view, game));
+        TEST_CHECK_OK(context, fps_gpu_frame_record(view, game, fixture.backend.swapchain_texture));
+        TEST_CHECK_FLOAT_NEAR(context, view->thermal_surface.x, FPS_F32_ONE, MATH_EPSILON_F32);
+        TEST_CHECK_FLOAT_NEAR(context, view->thermal_surface.y, (float)mode, MATH_EPSILON_F32);
+    }
+    game->binoculars.state = FPS_BINOCULARS_STATE_STOWED;
+    game->binoculars.raise_blend = FPS_F32_ZERO;
+    TEST_CHECK_OK(context, fps_gpu_frame_record(view, game, fixture.backend.swapchain_texture));
+    TEST_CHECK_FLOAT_NEAR(context, view->thermal_surface.x, FPS_F32_ZERO, MATH_EPSILON_F32);
     TEST_CHECK_RESULT(context, fps_gpu_frame_record(NULL, game, fixture.backend.swapchain_texture), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     game->weapons.active_slot = FPS_WEAPON_COUNT;
     TEST_CHECK_RESULT(context, fps_gpu_frame_prepare_hud(view, game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

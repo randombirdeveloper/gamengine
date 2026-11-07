@@ -36,10 +36,13 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
 {
     if (view == NULL || game == NULL || !rhi_texture_handle_is_valid(target)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     rhi_cmd_list_reset(&view->commands);
-    EngineResult status = begin_pass(view, target, true, true, true, view->pipeline);
+    bool thermal = fps_binoculars_is_active(&game->binoculars);
+    view->thermal_surface = (Vec4){thermal ? game->binoculars.raise_blend : FPS_F32_ZERO,
+        (float)game->binoculars.thermal_mode, view->settings.thermal_heat.x, FPS_F32_ZERO};
+    EngineResult status = begin_pass(view, target, true, true, true, thermal ? view->thermal_pipeline : view->pipeline);
     if (status == ENGINE_RESULT_OK) { status = fps_gpu_draw_world(view, game); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
-    if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->decal_pipeline)) {
+    if (status == ENGINE_RESULT_OK && !thermal && rhi_pipeline_handle_is_valid(view->decal_pipeline)) {
         status = begin_pass(view, target, false, true, false, view->decal_pipeline);
         if (status == ENGINE_RESULT_OK) {
             size_t graffiti_count = SIZE_ZERO;
@@ -106,7 +109,7 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
         }
         if (status == ENGINE_RESULT_OK) { status = rhi_cmd_end_render_pass(&view->commands); }
     }
-    if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->effect_pipeline)) {
+    if (status == ENGINE_RESULT_OK && !thermal && rhi_pipeline_handle_is_valid(view->effect_pipeline)) {
         status = begin_pass(view, target, false, true, false, view->effect_pipeline);
         if (status == ENGINE_RESULT_OK) {
             FpsWeaponPoseRequest pose_req = {

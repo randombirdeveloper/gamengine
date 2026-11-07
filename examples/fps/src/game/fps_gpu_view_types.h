@@ -31,6 +31,9 @@ struct FpsGpuView {
     RhiPipelineHandle alpha_effect_pipeline;
     RhiPipelineHandle hud_pipeline;
     RhiPipelineHandle skinned_pipeline;
+    RhiPipelineHandle thermal_pipeline;
+    RhiPipelineHandle thermal_skinned_pipeline;
+    Vec4 thermal_surface;
     RhiPipelineHandle ui_pipeline;
     RhiTextureHandle depth;
     RhiTextureHandle hud;
