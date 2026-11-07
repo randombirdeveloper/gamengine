@@ -8,12 +8,12 @@ static EngineResult draw_hash_ticks(
     float cy,
     Vec4 tick_col)
 {
-    static const float offsets[3] = {
+    static const float offsets[FPS_SCOPE_RETICLE_TICK_COUNT] = {
         FPS_SCOPE_RETICLE_TICK_OFFSET_1,
         FPS_SCOPE_RETICLE_TICK_OFFSET_2,
         FPS_SCOPE_RETICLE_TICK_OFFSET_3
     };
-    for (size_t i = INDEX_FIRST; i < 3; ++i) {
+    for (size_t i = INDEX_FIRST; i < FPS_SCOPE_RETICLE_TICK_COUNT; ++i) {
         float off = offsets[i];
         EngineResult res = fps_ui_renderer_add_panel(
             renderer, cx - FPS_SCOPE_RETICLE_TICK_HALF, cy + off,

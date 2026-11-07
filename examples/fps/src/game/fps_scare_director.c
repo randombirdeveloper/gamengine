@@ -10,7 +10,7 @@
 static uint32_t next_rng(uint32_t *state)
 {
     *state = (*state * FPS_SCARE_RNG_MULTIPLIER) + FPS_SCARE_RNG_INCREMENT;
-    return (*state >> 16U) & 0x7FFFU;
+    return (*state >> FPS_SCARE_RNG_SHIFT) & FPS_SCARE_RNG_MASK;
 }
 
 EngineResult fps_scare_director_init(
@@ -23,7 +23,7 @@ EngineResult fps_scare_director_init(
     }
     memset(director, BYTE_ZERO, sizeof(*director));
     director->state = FPS_SCARE_STATE_IDLE;
-    director->rng_state = initial_seed != U32_ZERO ? initial_seed : 42U;
+    director->rng_state = initial_seed != U32_ZERO ? initial_seed : FPS_SCARE_DEFAULT_SEED;
     director->reduced_scares = reduced_scares;
     return ENGINE_RESULT_OK;
 }
@@ -67,7 +67,7 @@ EngineResult fps_scare_director_compute_behind_position(
     float sep = sqrtf(dx * dx + dz * dz);
 
     if (sep < FPS_SCARE_MIN_CLEARANCE) {
-        float alt_dist = dist * 0.70f;
+        float alt_dist = dist * FPS_SCARE_ALT_DIST_SCALE;
         candidate = vec3_create(player->position.x - fwd_x * alt_dist, player->position.y, player->position.z - fwd_z * alt_dist);
         corrected = candidate;
         engine_result_ignore(fps_hospital_check_wall_collision(
@@ -95,7 +95,7 @@ bool fps_scare_director_is_eligible(
     if (game->is_paused || game->is_game_over || game->is_victory) {
         return false;
     }
-    uint32_t health_threshold = (game->player.max_health * FPS_SCARE_HEALTH_THRESHOLD_PERCENT) / 100U;
+    uint32_t health_threshold = (game->player.max_health * FPS_SCARE_HEALTH_THRESHOLD_PERCENT) / FPS_SCARE_PERCENT_BASE;
     if (game->player.health <= health_threshold) {
         return false;
     }
@@ -238,8 +238,8 @@ EngineResult fps_scare_director_step(
         if (!eligible) {
             return ENGINE_RESULT_OK;
         }
-        uint32_t roll = next_rng(&director->rng_state) % 100U;
-        if (roll < 40U) {
+        uint32_t roll = next_rng(&director->rng_state) % FPS_SCARE_PERCENT_BASE;
+        if (roll < FPS_SCARE_ROLL_THRESHOLD) {
             FpsScareEvent event = {0};
             EngineResult status = fps_scare_director_trigger_manual(
                 director, game, FPS_SCARE_KIND_BEHIND_LUNGE, &event);

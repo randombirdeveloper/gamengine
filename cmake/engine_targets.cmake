@@ -25,6 +25,9 @@ add_library(engine_foundation STATIC
     src/core/engine_app_pacer_defs.h
     src/core/engine_app_pacer.h
     src/core/engine_app_pacer.c
+    src/core/job_system_defs.h
+    src/core/job_system.h
+    src/core/job_system.c
     src/memory/memory_defs.h
     src/memory/allocator.h
     src/memory/allocator.c

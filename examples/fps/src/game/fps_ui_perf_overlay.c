@@ -23,7 +23,7 @@ EngineResult fps_ui_perf_overlay_update(FpsUiPerfOverlay *overlay, float dt_seco
     overlay->timer += dt;
     if (overlay->timer >= FPS_PERF_OVERLAY_UPDATE_INTERVAL) {
         float avg_dt = overlay->accumulated_time / (float)overlay->frame_count;
-        overlay->fps = avg_dt > FLOAT_ZERO ? (1.0f / avg_dt) : FLOAT_ZERO;
+        overlay->fps = avg_dt > FLOAT_ZERO ? (FLOAT_ONE / avg_dt) : FLOAT_ZERO;
         overlay->frame_time_ms = avg_dt * FPS_PERF_OVERLAY_MS_MULT;
         snprintf(
             overlay->text_buffer,
@@ -53,7 +53,7 @@ EngineResult fps_ui_perf_overlay_build_widgets(
     if (overlay->text_buffer[INDEX_FIRST] == CHAR_NULL_TERMINATOR) {
         return ENGINE_RESULT_OK;
     }
-    float scale = text_scale > FLOAT_ZERO ? text_scale : 1.0f;
+    float scale = text_scale > FLOAT_ZERO ? text_scale : FLOAT_ONE;
     float box_w = FPS_PERF_OVERLAY_BOX_W * scale;
     float box_h = FPS_PERF_OVERLAY_BOX_H * scale;
     float box_x = canvas_width - box_w - (FPS_PERF_OVERLAY_PAD_X * scale);

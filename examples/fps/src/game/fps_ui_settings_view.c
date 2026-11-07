@@ -17,9 +17,9 @@ static const uint32_t k_res_h[FPS_SETTINGS_RES_COUNT] = {
 static uint32_t get_tab_row_count(const FpsUiSettingsView *view)
 {
     FpsSettingsTab tab = view->active_tab;
-    if (tab == FPS_SETTINGS_TAB_GENERAL) return 3U;
-    if (tab == FPS_SETTINGS_TAB_GRAPHICS) return 4U;
-    if (tab == FPS_SETTINGS_TAB_AUDIO) return 4U;
+    if (tab == FPS_SETTINGS_TAB_GENERAL) return FPS_SETTINGS_ROW_3;
+    if (tab == FPS_SETTINGS_TAB_GRAPHICS) return FPS_SETTINGS_ROW_4;
+    if (tab == FPS_SETTINGS_TAB_AUDIO) return FPS_SETTINGS_ROW_4;
     if (tab == FPS_SETTINGS_TAB_CONTROLS) {
         uint32_t offset = view->controls_page * FPS_SETTINGS_VIEW_PAGE_SIZE;
         uint32_t count = fps_control_bindings_count();
@@ -64,7 +64,7 @@ EngineResult fps_ui_settings_view_layout(FpsUiSettingsView *view, float canvas_w
 EngineResult fps_ui_settings_view_nav_up(FpsUiSettingsView *view)
 {
     if (view == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    uint32_t total = view->row_count + 2U;
+    uint32_t total = view->row_count + FPS_SETTINGS_EXTRA_NAV_ROWS;
     view->selected_row = (view->selected_row == U32_ZERO) ? (total - U32_ONE) : (view->selected_row - U32_ONE);
     return ENGINE_RESULT_OK;
 }
@@ -72,7 +72,7 @@ EngineResult fps_ui_settings_view_nav_up(FpsUiSettingsView *view)
 EngineResult fps_ui_settings_view_nav_down(FpsUiSettingsView *view)
 {
     if (view == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    uint32_t total = view->row_count + 2U;
+    uint32_t total = view->row_count + FPS_SETTINGS_EXTRA_NAV_ROWS;
     view->selected_row = (view->selected_row + U32_ONE >= total) ? U32_ZERO : (view->selected_row + U32_ONE);
     return ENGINE_RESULT_OK;
 }
@@ -98,7 +98,7 @@ static void cycle_res(FpsGraphicsSettings *gfx, bool next)
 static void cycle_display_mode(FpsGraphicsSettings *gfx, bool next)
 {
     uint32_t cur = (uint32_t)gfx->display_mode;
-    cur = next ? ((cur + U32_ONE) % 3U) : ((cur == U32_ZERO) ? 2U : (cur - U32_ONE));
+    cur = next ? ((cur + U32_ONE) % FPS_SETTINGS_DISPLAY_MODE_COUNT) : ((cur == U32_ZERO) ? FPS_SETTINGS_DISPLAY_MODE_LAST : (cur - U32_ONE));
     gfx->display_mode = (PlatformDisplayMode)cur;
 }
 
@@ -108,24 +108,26 @@ static void adjust_row(FpsUiSettingsView *view, bool next)
     if (view->active_tab == FPS_SETTINGS_TAB_GENERAL) {
         if (view->selected_row == U32_ZERO) {
             bool is_tr = strcmp(view->draft_settings.general.locale, FPS_SETTINGS_LOCALE_TR) == (int)INDEX_FIRST;
-            snprintf(view->draft_settings.general.locale, sizeof(view->draft_settings.general.locale), "%s", is_tr ? FPS_SETTINGS_LOCALE_EN : FPS_SETTINGS_LOCALE_TR);
-        } else if (view->selected_row == 1U) {
+            snprintf(view->draft_settings.general.locale, sizeof(view->draft_settings.general.locale), FPS_SETTINGS_FMT_STRING, is_tr ? FPS_SETTINGS_LOCALE_EN : FPS_SETTINGS_LOCALE_TR);
+        } else if (view->selected_row == FPS_SETTINGS_ROW_1) {
             float s = view->draft_settings.general.text_scale;
-            view->draft_settings.general.text_scale = next ? (s < 1.2f ? 1.25f : (s < 1.4f ? 1.50f : 1.0f)) : (s > 1.3f ? 1.25f : (s > 1.1f ? 1.0f : 1.50f));
-        } else if (view->selected_row == 2U) {
+            view->draft_settings.general.text_scale = next
+                ? (s < FPS_SETTINGS_SCALE_THRESH_2 ? FPS_SETTINGS_SCALE_OPT_1 : (s < FPS_SETTINGS_SCALE_THRESH_4 ? FPS_SETTINGS_SCALE_OPT_2 : FPS_SETTINGS_SCALE_OPT_0))
+                : (s > FPS_SETTINGS_SCALE_THRESH_3 ? FPS_SETTINGS_SCALE_OPT_1 : (s > FPS_SETTINGS_SCALE_THRESH_1 ? FPS_SETTINGS_SCALE_OPT_0 : FPS_SETTINGS_SCALE_OPT_2));
+        } else if (view->selected_row == FPS_SETTINGS_ROW_2) {
             view->draft_settings.general.show_fps = !view->draft_settings.general.show_fps;
         }
     } else if (view->active_tab == FPS_SETTINGS_TAB_GRAPHICS) {
         if (view->selected_row == U32_ZERO) cycle_res(&view->draft_settings.graphics, next);
-        else if (view->selected_row == 1U) cycle_display_mode(&view->draft_settings.graphics, next);
-        else if (view->selected_row == 2U) view->draft_settings.graphics.vsync = !view->draft_settings.graphics.vsync;
-        else if (view->selected_row == 3U) adjust_float(&view->draft_settings.graphics.fov_degrees, next ? FPS_SETTINGS_FOV_STEP : -FPS_SETTINGS_FOV_STEP, 60.0f, 110.0f);
+        else if (view->selected_row == FPS_SETTINGS_ROW_1) cycle_display_mode(&view->draft_settings.graphics, next);
+        else if (view->selected_row == FPS_SETTINGS_ROW_2) view->draft_settings.graphics.vsync = !view->draft_settings.graphics.vsync;
+        else if (view->selected_row == FPS_SETTINGS_ROW_3) adjust_float(&view->draft_settings.graphics.fov_degrees, next ? FPS_SETTINGS_FOV_STEP : -FPS_SETTINGS_FOV_STEP, FPS_SETTINGS_FOV_UI_MIN, FPS_SETTINGS_FOV_UI_MAX);
     } else if (view->active_tab == FPS_SETTINGS_TAB_AUDIO) {
         float d = next ? FPS_SETTINGS_VOL_STEP : -FPS_SETTINGS_VOL_STEP;
-        if (view->selected_row == U32_ZERO) adjust_float(&view->draft_settings.audio.master_volume, d, FLOAT_ZERO, 1.0f);
-        else if (view->selected_row == 1U) adjust_float(&view->draft_settings.audio.music_volume, d, FLOAT_ZERO, 1.0f);
-        else if (view->selected_row == 2U) adjust_float(&view->draft_settings.audio.sfx_volume, d, FLOAT_ZERO, 1.0f);
-        else if (view->selected_row == 3U) adjust_float(&view->draft_settings.audio.ui_volume, d, FLOAT_ZERO, 1.0f);
+        if (view->selected_row == U32_ZERO) adjust_float(&view->draft_settings.audio.master_volume, d, FLOAT_ZERO, FLOAT_ONE);
+        else if (view->selected_row == FPS_SETTINGS_ROW_1) adjust_float(&view->draft_settings.audio.music_volume, d, FLOAT_ZERO, FLOAT_ONE);
+        else if (view->selected_row == FPS_SETTINGS_ROW_2) adjust_float(&view->draft_settings.audio.sfx_volume, d, FLOAT_ZERO, FLOAT_ONE);
+        else if (view->selected_row == FPS_SETTINGS_ROW_3) adjust_float(&view->draft_settings.audio.ui_volume, d, FLOAT_ZERO, FLOAT_ONE);
     } else if (view->active_tab == FPS_SETTINGS_TAB_CONTROLS) {
         uint32_t max_pages = (FPS_INPUT_ACTION_COUNT + FPS_SETTINGS_VIEW_PAGE_SIZE - U32_ONE) / FPS_SETTINGS_VIEW_PAGE_SIZE;
         view->controls_page = next ? ((view->controls_page + U32_ONE) % max_pages) : ((view->controls_page == U32_ZERO) ? (max_pages - U32_ONE) : (view->controls_page - U32_ONE));

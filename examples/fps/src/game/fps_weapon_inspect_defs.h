@@ -26,5 +26,6 @@
 
 #define FPS_INSPECT_ZERO_U 0U
 #define FPS_INSPECT_ONE_U 1U
+#define MATH_ZERO_I32 0
 
 #endif

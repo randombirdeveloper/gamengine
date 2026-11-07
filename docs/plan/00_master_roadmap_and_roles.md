@@ -42,7 +42,15 @@ flowchart TD
 | M4 | Phase D: HospitalFPS Vertical Slice Flow | M3 | Completed |
 | M5 | Phase E: Combat, AI and Presentation Polish | M4 | Completed |
 | M6 | Phase F: Performance, Testing and Release | M5 | Completed |
-| M7 | Phase G: Horror Atmosphere, Tactical Gear and Building (`07_horror_atmosphere_gear_and_building.md`) | M6 | In Progress |
+| M7 | Phase G: Horror Atmosphere, Tactical Gear and Building (`07_horror_atmosphere_gear_and_building.md`) | M6 | Completed |
+| M8 | Phase H: HospitalFPS 14 Subsystems, Missing Inputs and Build Wall Physics | M7 | Completed |
+| M9 | Phase I: Smoke Cloud 3D Rendering, Tactical Flashlight and Core RenderGraph Activation | M8 | Completed |
+| M10 | Phase J: 3D Spatial Audio, Acoustic Occlusion and Mixer DSP Evolution | M9 | Completed |
+| M11 | Phase K: Save v4 Full State Persistence, Real-Time Telemetry, CrashContext and Replay | M10 | Completed |
+| M12 | Phase L: Canonical Scene Schema v3 Reflection/Hierarchy, 3D Physics OBB/Capsule/BVH and Script-Blueprint Bridge | M11 | Completed |
+| M13 | Phase M: Dungeon Crawler 7 Subsystems and GPU Renderer Integration | M12 | Completed |
+| M14 | Phase N: WPF Studio Editor, Host ABI v2 Picking/Viewport/Runtime and Full Compliance Gate | M13 | Completed |
+| M15 | Phase O: Multi-Worker JobSystem and Offline SPIR-V Shader Verification Pipeline | M14 | Completed |
 
 ## 5. Definition of Done
 

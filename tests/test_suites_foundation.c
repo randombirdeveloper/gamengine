@@ -23,6 +23,7 @@
 #include "core/test_sha256.h"
 #include "core/test_string_view.h"
 #include "core/test_time_accumulator.h"
+#include "core/test_job_system.h"
 #include "log/test_log_context.h"
 #include "log/test_log_sink_memory.h"
 #include "log/test_log_sink_vfs.h"
@@ -56,6 +57,7 @@ void test_suites_foundation_register(TestRunner *runner)
     test_sha256_register_suite(runner);
     test_clock_source_register_suite(runner);
     test_time_accumulator_register_suite(runner);
+    test_job_system_register_suite(runner);
     test_engine_app_register_suite(runner);
     test_engine_app_scene_register_suite(runner);
     test_engine_bootstrap_mounts_register_suite(runner);

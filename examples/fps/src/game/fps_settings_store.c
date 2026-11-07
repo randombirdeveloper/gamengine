@@ -120,13 +120,13 @@ EngineResult fps_settings_store_save(const FpsSettings *s, VfsContext *vfs)
     int len = snprintf(
         buf, sizeof(buf), FPS_SETTINGS_SAVE_FMT,
         s->general.locale, (double)s->general.text_scale,
-        s->general.show_fps ? "true" : "false",
-        s->general.show_debug ? "true" : "false",
-        s->general.reduced_motion ? "true" : "false",
-        s->general.screen_shake ? "true" : "false",
+        s->general.show_fps ? FPS_SETTINGS_STR_TRUE : FPS_SETTINGS_STR_FALSE,
+        s->general.show_debug ? FPS_SETTINGS_STR_TRUE : FPS_SETTINGS_STR_FALSE,
+        s->general.reduced_motion ? FPS_SETTINGS_STR_TRUE : FPS_SETTINGS_STR_FALSE,
+        s->general.screen_shake ? FPS_SETTINGS_STR_TRUE : FPS_SETTINGS_STR_FALSE,
         (uint32_t)s->graphics.display_mode,
         s->graphics.width, s->graphics.height,
-        s->graphics.vsync ? "true" : "false",
+        s->graphics.vsync ? FPS_SETTINGS_STR_TRUE : FPS_SETTINGS_STR_FALSE,
         (double)s->graphics.fov_degrees, s->graphics.fps_limit,
         (double)s->audio.master_volume, (double)s->audio.music_volume,
         (double)s->audio.sfx_volume, (double)s->audio.ui_volume);

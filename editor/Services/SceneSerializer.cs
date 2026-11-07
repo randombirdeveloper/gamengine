@@ -36,13 +36,14 @@ public static class SceneSerializer
 
 public sealed class SceneDto
 {
+    public uint SchemaVersion { get; set; } = 3;
     public string Name { get; set; } = "Scene";
     public string GameModule { get; set; } = "generic";
     public List<EntityDto> Entities { get; set; } = new();
 
     public static SceneDto FromScene(Scene scene)
     {
-        var dto = new SceneDto { Name = scene.Name, GameModule = scene.GameModule };
+        var dto = new SceneDto { SchemaVersion = 3, Name = scene.Name, GameModule = scene.GameModule };
         foreach (var ent in scene.RootEntities) dto.Entities.Add(EntityDto.FromEntity(ent));
         return dto;
     }
@@ -58,6 +59,7 @@ public sealed class SceneDto
 public sealed class EntityDto
 {
     public uint Id { get; set; }
+    public uint? ParentId { get; set; }
     public string Name { get; set; } = "GameObject";
     public string Tag { get; set; } = "Untagged";
     public string Layer { get; set; } = "Default";

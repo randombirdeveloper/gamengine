@@ -26,7 +26,7 @@ typedef struct FpsEntryContext {
 static EngineResult entry_query(EngineGameModuleDescriptor *out_desc)
 {
     if (out_desc == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    *out_desc = (EngineGameModuleDescriptor){0};
+    memset(out_desc, (int)BYTE_ZERO, sizeof(*out_desc));
     out_desc->struct_size = sizeof(EngineGameModuleDescriptor);
     out_desc->abi_major = FPS_ENTRY_ABI_MAJOR;
     out_desc->abi_minor = FPS_ENTRY_ABI_MINOR;
@@ -252,7 +252,7 @@ EngineResult fps_game_module_query(const EngineGameModuleQuery *query, EngineGam
     if (query == NULL || out_api == NULL || query->host_abi_major != FPS_ENTRY_ABI_MAJOR) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    *out_api = (EngineGameModuleApi){0};
+    memset(out_api, (int)BYTE_ZERO, sizeof(*out_api));
     out_api->struct_size = sizeof(EngineGameModuleApi);
     out_api->abi_major = FPS_ENTRY_ABI_MAJOR;
     out_api->abi_minor = FPS_ENTRY_ABI_MINOR;

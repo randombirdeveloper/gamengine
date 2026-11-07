@@ -15,5 +15,6 @@
 #define FPS_PERF_OVERLAY_TEXT_COLOR ((Vec4){ 0.40f, 0.90f, 0.40f, 0.95f })
 #define FPS_PERF_OVERLAY_MS_MULT 1000.0f
 #define FPS_PERF_OVERLAY_MIN_DT 0.0001f
+#define FLOAT_ONE 1.0f
 
 #endif

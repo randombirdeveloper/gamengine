@@ -72,7 +72,7 @@ EngineResult fps_save_slots_query(VfsContext *vfs, Allocator *allocator, uint32_
         out_meta->is_occupied = true;
     } else {
         out_meta->is_occupied = false;
-        snprintf(out_meta->location_name, sizeof(out_meta->location_name), "%s", FPS_SAVE_EMPTY_LOC);
+        snprintf(out_meta->location_name, sizeof(out_meta->location_name), FPS_SAVE_FMT_STR, FPS_SAVE_EMPTY_LOC);
     }
     return ENGINE_RESULT_OK;
 }
@@ -105,7 +105,7 @@ EngineResult fps_save_slots_write(
     payload.meta.kill_count = game->kill_count;
     payload.meta.score = game->score;
     const char *loc = (location_name != NULL) ? location_name : FPS_SAVE_DEFAULT_LOC;
-    snprintf(payload.meta.location_name, sizeof(payload.meta.location_name), "%s", loc);
+    snprintf(payload.meta.location_name, sizeof(payload.meta.location_name), FPS_SAVE_FMT_STR, loc);
     payload.player_pos = game->player.position;
     payload.player_yaw = game->player.yaw_degrees;
     payload.player_pitch = game->player.pitch_degrees;

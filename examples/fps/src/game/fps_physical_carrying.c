@@ -38,7 +38,7 @@ EngineResult fps_physical_carrying_init(
     if (!mgr) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(mgr, 0, sizeof(*mgr));
+    memset(mgr, (int)FPS_CARRY_ZERO_U, sizeof(*mgr));
     mgr->next_id = FPS_PHYSICAL_FIRST_ID;
     return ENGINE_RESULT_OK;
 }
@@ -55,7 +55,7 @@ EngineResult fps_physical_carrying_register(
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
     FpsPhysicalObject *obj = &mgr->objects[mgr->count++];
-    memset(obj, 0, sizeof(*obj));
+    memset(obj, (int)FPS_CARRY_ZERO_U, sizeof(*obj));
     obj->id = mgr->next_id++;
     obj->generation = FPS_CARRY_ONE_U;
     obj->position = desc->position;

@@ -12,5 +12,6 @@
 #define FPS_SPAWN_OFFSET_Z ((float)2.0f)
 #define FPS_MONSTER_PATROL_RADIUS_DEFAULT ((float)6.0f)
 #define FPS_MAX_RAY_DIST_DEFAULT ((float)1000.0f)
+#define FPS_DEFAULT_SEED_FALLBACK ((uint64_t)1337ULL)
 
 #endif

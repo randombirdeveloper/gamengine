@@ -25,7 +25,7 @@ float fps_monster_scaling_scale_speed(
     uint32_t progression_level)
 {
     uint32_t lvl = progression_level > FPS_MONSTER_BUFF_MAX_LEVEL ? FPS_MONSTER_BUFF_MAX_LEVEL : progression_level;
-    float factor = 1.0f + ((float)(lvl * FPS_MONSTER_BUFF_SPEED_STEP_PERCENT) / FPS_MONSTER_BUFF_SPEED_DIVISOR);
+    float factor = FLOAT_ONE + ((float)(lvl * FPS_MONSTER_BUFF_SPEED_STEP_PERCENT) / FPS_MONSTER_BUFF_SPEED_DIVISOR);
     float scaled = base_speed * factor;
     return scaled > FPS_MONSTER_BUFF_MAX_SPEED_CAP ? FPS_MONSTER_BUFF_MAX_SPEED_CAP : scaled;
 }

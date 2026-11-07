@@ -25,5 +25,6 @@
 
 #define FPS_AI_ZERO_U 0U
 #define FPS_AI_ONE_U 1U
+#define MATH_ZERO_I32 0
 
 #endif

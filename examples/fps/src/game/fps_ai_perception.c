@@ -24,7 +24,7 @@ EngineResult fps_ai_perception_init(
     if (!agent) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(agent, 0, sizeof(*agent));
+    memset(agent, MATH_ZERO_I32, sizeof(*agent));
     agent->agent_id = agent_id;
     agent->state = FPS_AI_STATE_IDLE;
     agent->forward_dir = vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, MATH_ONE_F32);
@@ -41,7 +41,7 @@ EngineResult fps_ai_perception_init_with_tuning(
     if (!agent || !tuning) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(agent, 0, sizeof(*agent));
+    memset(agent, MATH_ZERO_I32, sizeof(*agent));
     agent->agent_id = agent_id;
     agent->state = FPS_AI_STATE_IDLE;
     agent->forward_dir = vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, MATH_ONE_F32);

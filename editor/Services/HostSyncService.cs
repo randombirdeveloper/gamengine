@@ -111,20 +111,43 @@ public static class HostSyncService
         if (entity.HasComponent<Mesh3DComponent>())
         {
             NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "StaticMesh3DComponent");
+            if (entity.GetComponent<RigidbodyComponent>() is RigidbodyComponent rb3d)
+            {
+                NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "RigidBody3DComponent");
+                int btype3d = string.Equals(rb3d.BodyType, "Dynamic", StringComparison.OrdinalIgnoreCase) ? 2 :
+                              (string.Equals(rb3d.BodyType, "Kinematic", StringComparison.OrdinalIgnoreCase) ? 1 : 0);
+                NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "RigidBody3DComponent", "type", btype3d);
+                NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "RigidBody3DComponent", "mass", new[] { rb3d.Mass }, 1);
+            }
+            if (entity.GetComponent<ColliderComponent>() is ColliderComponent col3d)
+            {
+                NativeMethods.host_reflect_add_component(host.NativeHandle, handle, "Collider3DComponent");
+                var (pw, ph) = GameSimulationRunner.GetEntitySize(entity);
+                float hx = pw * 0.5f;
+                float hy = ph * 0.5f;
+                NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider3DComponent", "half_extents", new[] { hx, hy, hx }, 3);
+                NativeMethods.host_reflect_set_field_floats(host.NativeHandle, handle, "Collider3DComponent", "radius", new[] { hx }, 1);
+                NativeMethods.host_reflect_set_field_int(host.NativeHandle, handle, "Collider3DComponent", "is_trigger", col3d.IsTrigger ? 1 : 0);
+            }
         }
     }
 
-    private static void SyncEntityRecursive(EngineHost host, Entity entity)
+    private static void SyncEntityRecursive(EngineHost host, Entity entity, ulong parentHandle = 0)
     {
         ulong handle = host.CreateEntity();
         entity.NativeHandle = handle;
+
+        if (parentHandle != 0)
+        {
+            NativeMethods.host_entity_reparent(host.NativeHandle, handle, parentHandle);
+        }
 
         host.SetTransform(handle, BuildTransformData(entity));
         SyncEntityComponents(host, handle, entity);
 
         foreach (var child in entity.Children)
         {
-            SyncEntityRecursive(host, child);
+            SyncEntityRecursive(host, child, handle);
         }
     }
 

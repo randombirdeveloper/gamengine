@@ -54,17 +54,17 @@ static void format_row_value(const FpsUiSettingsView *v, uint32_t r, char *buf, 
 {
     if (v->active_tab == FPS_SETTINGS_TAB_GENERAL) {
         if (r == U32_ZERO) snprintf(buf, cap, FPS_SETTINGS_FMT_STRING, v->draft_settings.general.locale);
-        else if (r == 1U) snprintf(buf, cap, FPS_SETTINGS_FMT_SCALE, (double)v->draft_settings.general.text_scale);
-        else if (r == 2U) snprintf(buf, cap, FPS_SETTINGS_FMT_STRING, localized_text(context, v->draft_settings.general.show_fps ? FPS_SETTINGS_KEY_ON : FPS_SETTINGS_KEY_OFF).bytes);
+        else if (r == FPS_SETTINGS_ROW_1) snprintf(buf, cap, FPS_SETTINGS_FMT_SCALE, (double)v->draft_settings.general.text_scale);
+        else if (r == FPS_SETTINGS_ROW_2) snprintf(buf, cap, FPS_SETTINGS_FMT_STRING, localized_text(context, v->draft_settings.general.show_fps ? FPS_SETTINGS_KEY_ON : FPS_SETTINGS_KEY_OFF).bytes);
     } else if (v->active_tab == FPS_SETTINGS_TAB_GRAPHICS) {
         if (r == U32_ZERO) snprintf(buf, cap, FPS_SETTINGS_FMT_RES, v->draft_settings.graphics.width, v->draft_settings.graphics.height);
-        else if (r == 1U) {
+        else if (r == FPS_SETTINGS_ROW_1) {
             uint32_t m = (uint32_t)v->draft_settings.graphics.display_mode;
             snprintf(buf, cap, FPS_SETTINGS_FMT_STRING, localized_text(context, m == PLATFORM_DISPLAY_WINDOWED ? FPS_SETTINGS_KEY_WINDOWED : (m == PLATFORM_DISPLAY_BORDERLESS ? FPS_SETTINGS_KEY_BORDERLESS : FPS_SETTINGS_KEY_FULLSCREEN)).bytes);
-        } else if (r == 2U) snprintf(buf, cap, FPS_SETTINGS_FMT_STRING, localized_text(context, v->draft_settings.graphics.vsync ? FPS_SETTINGS_KEY_ON : FPS_SETTINGS_KEY_OFF).bytes);
-        else if (r == 3U) snprintf(buf, cap, FPS_SETTINGS_FMT_FOV, (double)v->draft_settings.graphics.fov_degrees);
+        } else if (r == FPS_SETTINGS_ROW_2) snprintf(buf, cap, FPS_SETTINGS_FMT_STRING, localized_text(context, v->draft_settings.graphics.vsync ? FPS_SETTINGS_KEY_ON : FPS_SETTINGS_KEY_OFF).bytes);
+        else if (r == FPS_SETTINGS_ROW_3) snprintf(buf, cap, FPS_SETTINGS_FMT_FOV, (double)v->draft_settings.graphics.fov_degrees);
     } else if (v->active_tab == FPS_SETTINGS_TAB_AUDIO) {
-        float val = (r == U32_ZERO) ? v->draft_settings.audio.master_volume : ((r == 1U) ? v->draft_settings.audio.music_volume : ((r == 2U) ? v->draft_settings.audio.sfx_volume : v->draft_settings.audio.ui_volume));
+        float val = (r == U32_ZERO) ? v->draft_settings.audio.master_volume : ((r == FPS_SETTINGS_ROW_1) ? v->draft_settings.audio.music_volume : ((r == FPS_SETTINGS_ROW_2) ? v->draft_settings.audio.sfx_volume : v->draft_settings.audio.ui_volume));
         snprintf(buf, cap, FPS_SETTINGS_FMT_PERCENT, (double)(val * FPS_SETTINGS_PERCENT_MULTIPLIER));
     }
 }

@@ -33,6 +33,7 @@
 #define FPS_SAVE_BAK_SLOT_2 "@user://saves/fps_slot_2.bak"
 
 #define FPS_SAVE_FMT_SUMMARY "%s | HP:%d | $%u"
+#define FPS_SAVE_FMT_STR "%s"
 #define FPS_SAVE_DEFAULT_LOC "HOSPITAL"
 #define FPS_SAVE_EMPTY_LOC "EMPTY SLOT"
 

@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "core/engine_bootstrap.h"
+#include "core/engine_game_runtime.h"
 #include "core/engine_subsystems.h"
 #include "core/game_module.h"
 #include "editor/editor_history.h"
@@ -28,6 +29,7 @@ struct EngineHost {
     SceneManager scene_mgr;
     EditorHistory history;
     GameModuleRegistry game_modules;
+    EngineGameRuntime *game_runtime;
     InputDeviceState input_state;
     HostLogSinkState *log_sink_state;
     LogSink log_sink;

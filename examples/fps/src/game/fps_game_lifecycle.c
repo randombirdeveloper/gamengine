@@ -118,7 +118,7 @@ EngineResult fps_game_restart(FpsGame *game)
     if (light_status != ENGINE_RESULT_OK) { return light_status; }
     engine_result_ignore(fps_build_wall_manager_init(&game->build_walls));
     engine_result_ignore(fps_graffiti_init(&game->graffiti, &game->hospital, false));
-    engine_result_ignore(fps_scare_director_init(&game->scare_director, 12345U, false));
+    engine_result_ignore(fps_scare_director_init(&game->scare_director, FPS_DEFAULT_SEED_FALLBACK, false));
     FpsInteractionFocusConfig saved_cfg = game->interaction.config;
     const FpsInteractionFocusConfig *cfg_ptr = (saved_cfg.reach_distance > FPS_F32_ZERO) ? &saved_cfg : NULL;
     if (game->has_interaction_tuning) {

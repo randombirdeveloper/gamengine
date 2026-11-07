@@ -61,6 +61,8 @@
 #define FPS_SETTINGS_KEY_SFX_VOL "fps.audio.sfx_volume"
 #define FPS_SETTINGS_KEY_UI_VOL "fps.audio.ui_volume"
 
+#define FPS_SETTINGS_STR_TRUE "true"
+#define FPS_SETTINGS_STR_FALSE "false"
 #define FPS_SETTINGS_SAVE_FMT "[fps.general]\nlocale = \"%s\"\ntext_scale = %.2f\nshow_fps = %s\nshow_debug = %s\nreduced_motion = %s\nscreen_shake = %s\n\n[fps.graphics]\ndisplay_mode = %u\nwidth = %u\nheight = %u\nvsync = %s\nfov_degrees = %.1f\nfps_limit = %u\n\n[fps.audio]\nmaster_volume = %.2f\nmusic_volume = %.2f\nsfx_volume = %.2f\nui_volume = %.2f\n"
 
 #endif

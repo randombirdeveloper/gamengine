@@ -21,5 +21,6 @@
 
 #define FPS_BUILD_WALL_COLLISION_EPSILON 0.02f
 #define FPS_BUILD_WALL_SPAWN_OFFSET_Y 1.4f
+#define FLOAT_ONE 1.0f
 
 #endif

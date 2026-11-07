@@ -15,8 +15,8 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
     if (status != ENGINE_RESULT_OK) { return status; }
     FpsWeaponInventory initialized = {0};
     initialized.settings = *settings;
-    initialized.loadout[0] = FPS_WEAPON_AK47;
-    initialized.loadout[1] = FPS_WEAPON_P90;
+    initialized.loadout[FPS_LOADOUT_SLOT_PRIMARY] = FPS_WEAPON_AK47;
+    initialized.loadout[FPS_LOADOUT_SLOT_SECONDARY] = FPS_WEAPON_P90;
     initialized.active_loadout_slot = FPS_LOADOUT_SLOT_PRIMARY;
     initialized.active_slot = FPS_WEAPON_AK47;
     for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_COUNT; index += FPS_U32_ONE) {

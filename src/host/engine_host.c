@@ -110,6 +110,10 @@ EngineResult host_create(const HostConfig *config, Allocator *optional_allocator
 EngineResult host_destroy(EngineHost *host)
 {
     if (host == NULL) { return ENGINE_RESULT_OK; }
+    if (host->game_runtime != NULL) {
+        engine_result_ignore(engine_game_runtime_destroy(host->game_runtime));
+        host->game_runtime = NULL;
+    }
     game_module_shutdown_active(&host->game_modules);
     if (host->has_log_sink && host->log_sink_state != NULL) {
         engine_result_ignore(host_log_sink_destroy(host->log_sink_state));
@@ -159,10 +163,16 @@ bool host_is_initialized(const EngineHost *host) { return (host != NULL) && host
 uint64_t host_get_tick_count(const EngineHost *host) { return (host != NULL) ? host->tick_count : HOST_U64_ZERO; }
 uint64_t host_get_frame_arena_used(const EngineHost *host) { return (host != NULL && host->subsystems.has_frame_arena) ? (uint64_t)frame_arena_used_bytes(&host->subsystems.frame_arena) : HOST_U64_ZERO; }
 uint64_t host_get_frame_arena_capacity(const EngineHost *host) { return (host != NULL && host->subsystems.has_frame_arena) ? (uint64_t)host->subsystems.frame_arena.arena.capacity_bytes : HOST_U64_ZERO; }
-uint32_t host_get_physics_body_count(const EngineHost *host) { return (host != NULL && host->subsystems.has_world2d) ? host->subsystems.world2d.body_count : HOST_U32_ZERO; }
+uint32_t host_get_physics_body_count(const EngineHost *host)
+{
+    if (host == NULL) { return HOST_U32_ZERO; }
+    uint32_t count = host->subsystems.has_world2d ? host->subsystems.world2d.body_count : HOST_U32_ZERO;
+    if (host->subsystems.has_world3d) { count += host->subsystems.world3d.body_count; }
+    return count;
+}
 HostPlayState host_get_play_state(const EngineHost *host) { return (host != NULL) ? host->play_state : HOST_PLAY_STOPPED; }
 void host_set_play_state(EngineHost *host, HostPlayState state) { if (host != NULL) host->play_state = state; }
-void *host_get_game_instance(EngineHost *host) { (void)host; return NULL; }
+void *host_get_game_instance(EngineHost *host) { return (host != NULL) ? (void *)host->game_runtime : NULL; }
 bool host_is_game_mode(const EngineHost *host) { return (host != NULL) && host->is_game_mode; }
 void host_set_game_mode(EngineHost *host, bool is_game) { if (host != NULL) host->is_game_mode = is_game; }
 
@@ -238,8 +248,7 @@ EngineResult host_metrics_read(
         (uint64_t)host->subsystems.frame_arena.arena.capacity_bytes : HOST_U64_ZERO;
     out_metrics->active_entity_count = host->subsystems.has_ecs ?
         (uint32_t)ecs_world_entity_count(&host->subsystems.ecs) : HOST_U32_ZERO;
-    out_metrics->physics_body_count = host->subsystems.has_world2d ?
-        host->subsystems.world2d.body_count : HOST_U32_ZERO;
+    out_metrics->physics_body_count = host_get_physics_body_count(host);
     out_metrics->last_delta_time = host->last_dt;
     out_metrics->fps = (host->last_dt > HOST_F32_ZERO) ? (HOST_F32_ONE / host->last_dt) : HOST_F32_ZERO;
     return ENGINE_RESULT_OK;
@@ -281,11 +290,5 @@ EngineResult host_pick(
     uint32_t view_height,
     HostPickResult *out_pick)
 {
-    if (host == NULL || out_pick == NULL || view_width == HOST_U32_ZERO || view_height == HOST_U32_ZERO) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    memset(out_pick, HOST_MEMSET_ZERO, sizeof(HostPickResult));
-    (void)screen_x;
-    (void)screen_y;
-    return ENGINE_RESULT_OK;
+    return host_play_pick(host, screen_x, screen_y, view_width, view_height, out_pick);
 }

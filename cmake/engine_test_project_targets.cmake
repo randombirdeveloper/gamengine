@@ -16,6 +16,9 @@ target_sources(engine_test_runner PRIVATE
     tests/project/test_project_manager_defs.h
     tests/project/test_project_manager.h
     tests/project/test_project_manager.c
+    tests/core/test_job_system_defs.h
+    tests/core/test_job_system.h
+    tests/core/test_job_system.c
 )
 
 target_link_libraries(engine_test_runner PRIVATE

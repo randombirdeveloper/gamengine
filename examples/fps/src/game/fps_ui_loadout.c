@@ -28,16 +28,16 @@ static EngineResult draw_badge_number(
     FpsUiRenderer *r, uint32_t slot, float x, float y, Vec4 col)
 {
     if (slot == INDEX_FIRST) {
-        EngineResult res = fps_ui_renderer_add_panel(r, x + 2.0f, y, 2.0f, 8.0f, col, NULL);
-        if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 2.0f, 2.0f, 2.0f, col, NULL);
-        if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 6.0f, 6.0f, 2.0f, col, NULL);
+        EngineResult res = fps_ui_renderer_add_panel(r, x + FPS_UI_LOADOUT_F32_TWO, y, FPS_UI_LOADOUT_F32_TWO, FPS_UI_LOADOUT_F32_EIGHT, col, NULL);
+        if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + FPS_UI_LOADOUT_F32_TWO, FPS_UI_LOADOUT_F32_TWO, FPS_UI_LOADOUT_F32_TWO, col, NULL);
+        if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + FPS_UI_LOADOUT_F32_SIX, FPS_UI_LOADOUT_F32_SIX, FPS_UI_LOADOUT_F32_TWO, col, NULL);
         return res;
     }
-    EngineResult res = fps_ui_renderer_add_panel(r, x, y, 6.0f, 2.0f, col, NULL);
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x + 4.0f, y + 2.0f, 2.0f, 2.0f, col, NULL);
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 3.0f, 6.0f, 2.0f, col, NULL);
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 5.0f, 2.0f, 2.0f, col, NULL);
-    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + 6.0f, 6.0f, 2.0f, col, NULL);
+    EngineResult res = fps_ui_renderer_add_panel(r, x, y, FPS_UI_LOADOUT_F32_SIX, FPS_UI_LOADOUT_F32_TWO, col, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x + FPS_UI_LOADOUT_F32_FOUR, y + FPS_UI_LOADOUT_F32_TWO, FPS_UI_LOADOUT_F32_TWO, FPS_UI_LOADOUT_F32_TWO, col, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + FPS_UI_LOADOUT_F32_THREE, FPS_UI_LOADOUT_F32_SIX, FPS_UI_LOADOUT_F32_TWO, col, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + FPS_UI_LOADOUT_F32_FIVE, FPS_UI_LOADOUT_F32_TWO, FPS_UI_LOADOUT_F32_TWO, col, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, x, y + FPS_UI_LOADOUT_F32_SIX, FPS_UI_LOADOUT_F32_SIX, FPS_UI_LOADOUT_F32_TWO, col, NULL);
     return res;
 }
 
@@ -76,7 +76,7 @@ EngineResult fps_ui_loadout_build(const FpsUiHudWidgetsContext *ctx)
         if (engine_result_is_error(res)) return res;
 
         if (!is_empty) {
-            float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + 6.0f;
+            float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + FPS_UI_LOADOUT_F32_SIX;
             float cy = card.y + (card.height * FPS_UI_LOADOUT_F32_HALF);
             Vec4 sil_col = is_active ? FPS_UI_LOADOUT_SILHOUETTE_ACTIVE : FPS_UI_LOADOUT_SILHOUETTE_INACTIVE;
             static const uint32_t image_slots[] = {FPS_SHOP_ITEM_AK47, FPS_SHOP_ITEM_COUNT, FPS_SHOP_ITEM_GLOCK,
@@ -87,12 +87,12 @@ EngineResult fps_ui_loadout_build(const FpsUiHudWidgetsContext *ctx)
                 uint32_t widget = UI_WIDGET_INVALID_INDEX;
                 res = ui_widget_tree_create_panel(&r->tree, UI_WIDGET_INVALID_INDEX, &transform, FPS_UI_COLOR_WHITE, &widget);
                 if (res == ENGINE_RESULT_OK) { r->tree.widgets[widget].texture = r->shop_images[image_slot]; }
-            } else { res = fps_weapon_thumbnail_draw(r, weapon_type, cx, cy, 0.82f, sil_col, is_active); }
+            } else { res = fps_weapon_thumbnail_draw(r, weapon_type, cx, cy, FPS_UI_LOADOUT_THUMB_SCALE, sil_col, is_active); }
             if (engine_result_is_error(res)) return res;
         } else {
-            float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + 4.0f;
+            float cx = card.x + (card.width * FPS_UI_LOADOUT_F32_HALF) + FPS_UI_LOADOUT_F32_FOUR;
             float cy = card.y + (card.height * FPS_UI_LOADOUT_F32_HALF);
-            res = fps_ui_renderer_add_panel(r, cx - 6.0f, cy - 1.0f, 12.0f, 2.0f, FPS_UI_LOADOUT_EMPTY_TEXT_COLOR, NULL);
+            res = fps_ui_renderer_add_panel(r, cx - FPS_UI_LOADOUT_F32_SIX, cy - FPS_UI_LOADOUT_F32_ONE, FPS_UI_LOADOUT_F32_TWELVE, FPS_UI_LOADOUT_F32_TWO, FPS_UI_LOADOUT_EMPTY_TEXT_COLOR, NULL);
             if (engine_result_is_error(res)) return res;
         }
     }

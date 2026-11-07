@@ -10,7 +10,7 @@ $MaxFileLines = 300
 $MaxMainLines = 30
 $ExcludedDirs = @('.git', 'build', 'out', '.cache', 'node_modules', 'bin', 'obj', 'dist')
 $TextExtensions = @(
-    '.c', '.h', '.cs', '.xaml', '.md', '.cmake', '.json', '.ps1',
+    '.c', '.h', '.cs', '.xaml', '.md', '.cmake', '.json', '.ps1', '.py',
     '.cfg', '.loc', '.manifest', '.scene', '.glsl', '.hlsl'
 )
 $AllowedSdl3Prefixes = @(
@@ -148,7 +148,7 @@ foreach ($file in $allFiles) {
     if (@('.c', '.h', '.cs', '.glsl', '.hlsl') -contains $ext) {
         Test-CStyleComments -RawText $rawText -RelPath $relPath
     }
-    if ($isCmakeLists -or @('.cmake', '.ps1') -contains $ext) {
+    if ($isCmakeLists -or @('.cmake', '.ps1', '.py') -contains $ext) {
         Test-HashScriptComments -Lines $lines -RelPath $relPath
     }
     if (@('.md', '.xaml') -contains $ext) {
@@ -161,16 +161,31 @@ foreach ($file in $allFiles) {
         }
     }
 
-    $isUnderSrc = $relPath.StartsWith('src\', [System.StringComparison]::OrdinalIgnoreCase)
-    $isUnderTests = $relPath.StartsWith('tests\', [System.StringComparison]::OrdinalIgnoreCase)
+    $srcRootPrefix = $null
+    $testRootDir = $null
+    if ($relPath.StartsWith('src\', [System.StringComparison]::OrdinalIgnoreCase)) {
+        $srcRootPrefix = 'src\'
+        $testRootDir = Join-Path $rootFull 'tests'
+    } elseif ($relPath.StartsWith('examples\fps\src\', [System.StringComparison]::OrdinalIgnoreCase)) {
+        $srcRootPrefix = 'examples\fps\src\'
+        $testRootDir = Join-Path $rootFull 'examples\fps\tests'
+    } elseif ($relPath.StartsWith('examples\dungeon\src\', [System.StringComparison]::OrdinalIgnoreCase)) {
+        $srcRootPrefix = 'examples\dungeon\src\'
+        $testRootDir = Join-Path $rootFull 'examples\dungeon\tests'
+    }
 
-    if ($isUnderSrc -and $ext -eq '.c' -and ($relPath -ine 'src\main.c')) {
+    $isUnderSrc = ($null -ne $srcRootPrefix)
+    $isUnderTests = $relPath.StartsWith('tests\', [System.StringComparison]::OrdinalIgnoreCase) -or
+                    $relPath.StartsWith('examples\fps\tests\', [System.StringComparison]::OrdinalIgnoreCase) -or
+                    $relPath.StartsWith('examples\dungeon\tests\', [System.StringComparison]::OrdinalIgnoreCase)
+
+    if ($isUnderSrc -and $ext -eq '.c' -and ($file.Name -ine 'main.c')) {
         $expectedHeader = [System.IO.Path]::ChangeExtension($file.FullName, '.h')
         if (-not (Test-Path -LiteralPath $expectedHeader)) {
             Add-Violation -CheckId 'CHK-PAIRING' -RelPath $relPath -Line 1 -Detail 'Missing matching .h file for .c module'
         }
-        $relDirFromSrc = [System.IO.Path]::GetDirectoryName($relPath.Substring(4))
-        $testDir = if ([string]::IsNullOrEmpty($relDirFromSrc)) { Join-Path $rootFull 'tests' } else { Join-Path (Join-Path $rootFull 'tests') $relDirFromSrc }
+        $relDirFromSrc = [System.IO.Path]::GetDirectoryName($relPath.Substring($srcRootPrefix.Length))
+        $testDir = if ([string]::IsNullOrEmpty($relDirFromSrc)) { $testRootDir } else { Join-Path $testRootDir $relDirFromSrc }
         $exactTest = Join-Path $testDir ("test_$($file.BaseName).c")
         $splitPattern = "test_$($file.BaseName)_*.c"
         $hasSplitTests = (Test-Path -LiteralPath $testDir) -and (@(Get-ChildItem -LiteralPath $testDir -Filter $splitPattern -File).Count -gt 0)
@@ -179,7 +194,7 @@ foreach ($file in $allFiles) {
         }
     }
 
-    if ($isUnderTests -and $ext -eq '.c' -and ($relPath -ine 'tests\test_main.c')) {
+    if ($isUnderTests -and $ext -eq '.c' -and ($file.Name -inotmatch '^test_.*main\.c$')) {
         $expectedTestHeader = [System.IO.Path]::ChangeExtension($file.FullName, '.h')
         if (-not (Test-Path -LiteralPath $expectedTestHeader)) {
             Add-Violation -CheckId 'CHK-PAIRING' -RelPath $relPath -Line 1 -Detail 'Missing matching .h file for test .c module'

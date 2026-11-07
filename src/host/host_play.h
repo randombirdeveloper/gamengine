@@ -31,4 +31,12 @@ void host_play_tick_simulation(
     EngineHost *host,
     float delta_time_seconds);
 
+EngineResult host_play_pick(
+    EngineHost *host,
+    float screen_x,
+    float screen_y,
+    uint32_t view_width,
+    uint32_t view_height,
+    HostPickResult *out_pick);
+
 #endif

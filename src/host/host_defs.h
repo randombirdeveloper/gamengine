@@ -140,6 +140,8 @@ typedef struct HostPickResult {
 #define HOST_DEFAULT_ZOOM 1.0f
 #define HOST_ENTITY_BOX_HALF 8
 #define HOST_HALF_FACTOR 0.5f
+#define HOST_PICK_RAY_Z 100.0f
+#define HOST_PICK_RAY_DIR_Z -1.0f
 
 #define HOST_U32_ZERO 0u
 #define HOST_U32_ONE 1u

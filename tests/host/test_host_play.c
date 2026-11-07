@@ -1,6 +1,7 @@
 #include "host/test_host_play.h"
 #include "framework/test_assertions.h"
 #include "host/engine_host.h"
+#include "host/host_entity.h"
 #include "host/host_play.h"
 #include "host/test_host_play_defs.h"
 
@@ -13,6 +14,31 @@ static void test_host_play_lifecycle(TestCaseContext *ctx)
     EngineResult res = host_create(&config, ctx->allocator, &host);
     TEST_CHECK_OK(ctx, res);
     TEST_CHECK_NOT_NULL(ctx, host);
+
+    HostPickResult pick_res = {0};
+    uint64_t spawned_id = HOST_U64_ZERO;
+    TEST_CHECK_OK(ctx, host_entity_create(host, &spawned_id));
+    TEST_CHECK_OK(
+        ctx,
+        host_pick(
+            host,
+            TEST_HOST_PICK_CENTER_XY,
+            TEST_HOST_PICK_CENTER_XY,
+            TEST_HOST_PICK_VIEW_SIZE,
+            TEST_HOST_PICK_VIEW_SIZE,
+            &pick_res));
+    TEST_CHECK_TRUE(ctx, pick_res.has_hit);
+    TEST_CHECK_U64_EQ(ctx, pick_res.hit_entity, spawned_id);
+    TEST_CHECK_OK(
+        ctx,
+        host_pick(
+            host,
+            TEST_HOST_PICK_CORNER_XY,
+            TEST_HOST_PICK_CORNER_XY,
+            TEST_HOST_PICK_VIEW_SIZE,
+            TEST_HOST_PICK_VIEW_SIZE,
+            &pick_res));
+    TEST_CHECK_FALSE(ctx, pick_res.has_hit);
 
     TEST_CHECK_U32_EQ(ctx, (uint32_t)host_play_get_state(host), (uint32_t)HOST_PLAY_STOPPED);
     TEST_CHECK_FALSE(ctx, host_play_is_playing(host));

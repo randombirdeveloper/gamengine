@@ -20,7 +20,7 @@ EngineResult fps_weapon_inspect_init(
     if (!inspect) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(inspect, 0, sizeof(*inspect));
+    memset(inspect, MATH_ZERO_I32, sizeof(*inspect));
     fps_weapon_inspect_populate_default_tuning(&inspect->tuning);
     inspect->base_rotation = quat_identity();
     inspect->current_rotation = quat_identity();
@@ -34,7 +34,7 @@ EngineResult fps_weapon_inspect_init_with_tuning(
     if (!inspect || !tuning) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    memset(inspect, 0, sizeof(*inspect));
+    memset(inspect, MATH_ZERO_I32, sizeof(*inspect));
     inspect->tuning = *tuning;
     inspect->base_rotation = quat_identity();
     inspect->current_rotation = quat_identity();

@@ -70,6 +70,17 @@ static void test_script_context_load_and_unload(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, script_context_get_script_count(&script_ctx, &count));
     TEST_CHECK_U32_EQ(ctx, count, SCRIPT_U32_ONE);
 
+    TEST_CHECK_OK(
+        ctx,
+        script_context_execute_chunk(
+            &script_ctx,
+            TEST_SCRIPT_NAME_ONE,
+            sizeof(TEST_SCRIPT_NAME_ONE) - SCRIPT_SIZE_ONE));
+    BlueprintGraph bp_graph = {0};
+    TEST_CHECK_OK(ctx, blueprint_graph_init(&bp_graph, ctx->allocator));
+    TEST_CHECK_OK(ctx, script_context_execute_blueprint(&script_ctx, &bp_graph, SCRIPT_DEFAULT_BP_MAX_STEPS));
+    TEST_CHECK_OK(ctx, blueprint_graph_cleanup(&bp_graph));
+
     TEST_CHECK_OK(ctx, script_context_unload_script(&script_ctx, s_idx));
     TEST_CHECK_OK(ctx, script_context_get_script_count(&script_ctx, &count));
     TEST_CHECK_U32_EQ(ctx, count, SCRIPT_U32_ZERO);

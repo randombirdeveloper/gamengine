@@ -6,8 +6,9 @@
 EngineResult fps_build_wall_manager_init(FpsBuildWallManager *manager)
 {
     if (manager == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    FpsBuildWall zero_wall = {0};
     for (uint32_t i = U32_ZERO; i < FPS_BUILD_WALL_CAPACITY; i += U32_ONE) {
-        manager->walls[i] = (FpsBuildWall){0};
+        manager->walls[i] = zero_wall;
     }
     manager->active_count = U32_ZERO;
     manager->next_generation = U32_ONE;
@@ -98,7 +99,7 @@ EngineResult fps_build_wall_damage_in_radius(
         if (!manager->walls[i].is_active) { continue; }
         float d = vec3_distance(center, manager->walls[i].position);
         if (d <= radius) {
-            float ratio = math_clamp_f32(1.0f - (d / radius), FLOAT_ZERO, 1.0f);
+            float ratio = math_clamp_f32(FLOAT_ONE - (d / radius), FLOAT_ZERO, FLOAT_ONE);
             uint32_t applied = (uint32_t)((float)damage * ratio);
             if (applied == U32_ZERO) { applied = U32_ONE; }
             bool was_destroyed = false;
@@ -118,7 +119,7 @@ static bool test_slab(
     if (fabsf(dir) <= FLOAT_ZERO) {
         return origin >= min_val && origin <= max_val;
     }
-    float inv_d = 1.0f / dir;
+    float inv_d = FLOAT_ONE / dir;
     float t0 = (min_val - origin) * inv_d;
     float t1 = (max_val - origin) * inv_d;
     if (t0 > t1) { float temp = t0; t0 = t1; t1 = temp; }

@@ -2,6 +2,10 @@
 #include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "editor/editor_camera.h"
+#include "editor/editor_camera_controller.h"
+#include "editor/editor_gizmo.h"
+#include "editor/editor_grid.h"
 #include "host/host_internal.h"
 #include "math/transform3d.h"
 #include "memory/memory_defs.h"
@@ -18,6 +22,10 @@ struct HostViewport {
     float camera_x;
     float camera_y;
     float camera_zoom;
+    EditorGrid grid;
+    EditorGizmo gizmo;
+    EditorCamera editor_cam;
+    EditorCameraController cam_ctrl;
     Allocator *allocator;
 };
 
@@ -50,7 +58,8 @@ static void draw_rect_fast(
 
 static void draw_scene_grid(HostViewport *vp, int32_t ox, int32_t oy)
 {
-    int32_t step = (int32_t)((float)HOST_GRID_SPACING * vp->camera_zoom);
+    float cell_sz = (vp->grid.cell_size > HOST_F32_ZERO) ? vp->grid.cell_size : (float)HOST_GRID_SPACING;
+    int32_t step = (int32_t)(cell_sz * vp->camera_zoom);
     if (step < HOST_MIN_GRID_STEP) { step = (int32_t)HOST_GRID_SPACING; }
     int32_t start_x = ox % step;
     if (start_x < (int32_t)HOST_U32_ZERO) { start_x += step; }
@@ -114,6 +123,12 @@ EngineResult host_viewport_create(
     vp->pixel_buffer_size = buf_sz;
     vp->camera_zoom = HOST_DEFAULT_ZOOM;
     vp->allocator = allocator;
+    engine_result_ignore(editor_grid_init(&vp->grid, EDITOR_MODE_2D));
+    engine_result_ignore(editor_grid_set_cell_size(&vp->grid, (float)HOST_GRID_SPACING));
+    engine_result_ignore(editor_gizmo_init(&vp->gizmo));
+    engine_result_ignore(editor_camera_init(&vp->editor_cam, EDITOR_MODE_2D));
+    engine_result_ignore(editor_camera_set_viewport_size(&vp->editor_cam, (float)width, (float)height));
+    engine_result_ignore(editor_camera_controller_init(&vp->cam_ctrl, &vp->editor_cam));
 
     *out_viewport = vp;
     return ENGINE_RESULT_OK;
@@ -202,6 +217,7 @@ EngineResult host_viewport_render(HostViewport *viewport, HostFrame *out_frame)
                     if (hw < (int32_t)HOST_U32_ONE) { hw = (int32_t)HOST_U32_ONE; }
                     if (hh < (int32_t)HOST_U32_ONE) { hh = (int32_t)HOST_U32_ONE; }
                     draw_rect_fast(viewport->pixels, viewport->width, viewport->height, ex - hw, ey - hh, ex + hw, ey + hh, col);
+                    engine_result_ignore(editor_gizmo_set_transform(&viewport->gizmo, tf->position, tf->rotation, tf->scale));
                 }
             }
         }
@@ -219,6 +235,7 @@ EngineResult host_viewport_pan(HostViewport *viewport, float delta_x, float delt
     if (viewport == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     viewport->camera_x += delta_x;
     viewport->camera_y += delta_y;
+    engine_result_ignore(editor_camera_pan(&viewport->editor_cam, delta_x, delta_y));
     return ENGINE_RESULT_OK;
 }
 
@@ -229,6 +246,7 @@ EngineResult host_viewport_zoom(HostViewport *viewport, float zoom_factor)
     if (new_zoom < HOST_ZOOM_MIN) { new_zoom = HOST_ZOOM_MIN; }
     if (new_zoom > HOST_ZOOM_MAX) { new_zoom = HOST_ZOOM_MAX; }
     viewport->camera_zoom = new_zoom;
+    engine_result_ignore(editor_camera_controller_scroll(&viewport->cam_ctrl, zoom_factor - HOST_F32_ONE));
     return ENGINE_RESULT_OK;
 }
 
