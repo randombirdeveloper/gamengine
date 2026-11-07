@@ -8,6 +8,7 @@
 #include "game/fps_hospital_props.h"
 #include "game/fps_training_target.h"
 #include "game/fps_interaction_state.h"
+#include "game/fps_scare_director.h"
 static bool valid_step(const FpsGame *game, float delta_time)
 {
     return game != NULL && game->monster_count <= FPS_MONSTER_MAX_COUNT && isfinite(delta_time) && delta_time > FPS_F32_ZERO;
@@ -120,6 +121,7 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
     }
     game->nav_query_cursor = game->monster_count > U32_ZERO ?
         (start + game->hospital.navigation.path_queries_per_tick) % game->monster_count : U32_ZERO;
+    engine_result_ignore(fps_scare_director_step(&game->scare_director, game, delta_time, feedback));
     status = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &game->hospital.active_room_index);
     uint32_t cur_room = game->hospital.active_room_index;
     uint32_t room_bit = FPS_U32_ONE << cur_room;

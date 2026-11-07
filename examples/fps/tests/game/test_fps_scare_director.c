@@ -1,0 +1,140 @@
+#include "game/test_fps_scare_director.h"
+#include <math.h>
+#include <string.h>
+#include "core/core_defs.h"
+#include "framework/test_assertions.h"
+#include "game/fps_game.h"
+#include "game/fps_hospital.h"
+#include "game/fps_monster_defs.h"
+#include "game/fps_player.h"
+#include "game/fps_scare_director.h"
+#include "game/test_fps_scare_director_defs.h"
+
+static void test_scare_init(TestCaseContext *ctx)
+{
+    TEST_CHECK_RESULT(ctx, fps_scare_director_init(NULL, 0U, false), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    FpsScareDirector dir = {0};
+    TEST_CHECK_OK(ctx, fps_scare_director_init(&dir, TEST_FPS_SCARE_SEED, false));
+    TEST_CHECK_U32_EQ(ctx, dir.state, FPS_SCARE_STATE_IDLE);
+    TEST_CHECK_FALSE(ctx, dir.reduced_scares);
+    TEST_CHECK_U32_EQ(ctx, dir.scare_count, U32_ZERO);
+
+    TEST_CHECK_OK(ctx, fps_scare_director_set_reduced(&dir, true));
+    TEST_CHECK_TRUE(ctx, dir.reduced_scares);
+}
+
+static void test_scare_behind_pos(TestCaseContext *ctx)
+{
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+
+    FpsPlayer player = {0};
+    TEST_CHECK_OK(ctx, fps_player_init(&player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO)));
+
+    player.yaw_degrees = FPS_F32_ZERO;
+    Vec3 pos = {0};
+    float yaw = FPS_F32_ZERO;
+
+    TEST_CHECK_OK(ctx, fps_scare_director_compute_behind_position(
+        &player, &hospital, FPS_SCARE_BEHIND_DISTANCE, &pos, &yaw));
+    TEST_CHECK_FLOAT_NEAR(ctx, yaw, FPS_F32_ZERO, TEST_FPS_SCARE_EPSILON);
+    TEST_CHECK_TRUE(ctx, pos.z < player.position.z);
+
+    player.yaw_degrees = 90.0f;
+    TEST_CHECK_OK(ctx, fps_scare_director_compute_behind_position(
+        &player, &hospital, FPS_SCARE_BEHIND_DISTANCE, &pos, &yaw));
+    TEST_CHECK_FLOAT_NEAR(ctx, yaw, 90.0f, TEST_FPS_SCARE_EPSILON);
+    TEST_CHECK_TRUE(ctx, pos.x < player.position.x);
+
+    TEST_CHECK_RESULT(ctx, fps_scare_director_compute_behind_position(
+        NULL, &hospital, 3.0f, &pos, &yaw), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+}
+
+static void test_scare_eligible(TestCaseContext *ctx)
+{
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+
+    FpsScareDirector dir = {0};
+    TEST_CHECK_OK(ctx, fps_scare_director_init(&dir, TEST_FPS_SCARE_SEED, false));
+
+    FpsGame game = {0};
+    game.hospital = hospital;
+    TEST_CHECK_OK(ctx, fps_player_init(&game.player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO)));
+
+    game.player.is_moving = false;
+    TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
+
+    game.player.is_moving = true;
+    TEST_CHECK_TRUE(ctx, fps_scare_director_is_eligible(&dir, &game));
+
+    dir.reduced_scares = true;
+    TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
+    dir.reduced_scares = false;
+
+    game.is_paused = true;
+    TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
+    game.is_paused = false;
+
+    game.player.health = 20U;
+    TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
+    game.player.health = 100U;
+
+    game.monster_count = U32_ONE;
+    game.monsters[INDEX_FIRST].is_active = true;
+    game.monsters[INDEX_FIRST].position = vec3_create(2.0f, FPS_F32_ZERO, FPS_F32_ZERO);
+    TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
+
+    game.monsters[INDEX_FIRST].position = vec3_create(20.0f, FPS_F32_ZERO, FPS_F32_ZERO);
+    TEST_CHECK_TRUE(ctx, fps_scare_director_is_eligible(&dir, &game));
+}
+
+static void test_scare_trigger(TestCaseContext *ctx)
+{
+    FpsHospital hospital = {0};
+    TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
+
+    FpsScareDirector dir = {0};
+    TEST_CHECK_OK(ctx, fps_scare_director_init(&dir, TEST_FPS_SCARE_SEED, false));
+
+    FpsGame game = {0};
+    game.hospital = hospital;
+    TEST_CHECK_OK(ctx, fps_player_init(&game.player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO)));
+    game.player.is_moving = true;
+
+    FpsScareEvent event = {0};
+    TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
+        &dir, &game, FPS_SCARE_KIND_BEHIND_LUNGE, &event));
+
+    TEST_CHECK_TRUE(ctx, event.is_triggered);
+    TEST_CHECK_U32_EQ(ctx, game.monster_count, U32_ONE);
+    TEST_CHECK_U32_EQ(ctx, game.monsters[INDEX_FIRST].monster_kind, FPS_MONSTER_CRAWLER);
+    TEST_CHECK_U32_EQ(ctx, game.monsters[INDEX_FIRST].ai_state, FPS_AI_STATE_CHASE);
+    TEST_CHECK_U32_EQ(ctx, game.monsters[INDEX_FIRST].damage, FPS_SCARE_CAPPED_DAMAGE);
+
+    TEST_CHECK_U32_EQ(ctx, dir.state, FPS_SCARE_STATE_COOLDOWN);
+    TEST_CHECK_FLOAT_NEAR(ctx, dir.cooldown_timer, FPS_SCARE_DEFAULT_COOLDOWN, TEST_FPS_SCARE_EPSILON);
+    TEST_CHECK_U32_EQ(ctx, dir.scare_count, U32_ONE);
+    TEST_CHECK_TRUE(ctx, dir.flinch_timer > FPS_F32_ZERO);
+
+    TEST_CHECK_OK(ctx, fps_scare_director_step(&dir, &game, FPS_SCARE_DEFAULT_COOLDOWN + 1.0f, NULL));
+    TEST_CHECK_U32_EQ(ctx, dir.state, FPS_SCARE_STATE_IDLE);
+    TEST_CHECK_FLOAT_NEAR(ctx, dir.cooldown_timer, FPS_F32_ZERO, TEST_FPS_SCARE_EPSILON);
+}
+
+void test_fps_scare_director_register_suite(TestRunner *runner)
+{
+    static const TestCaseDesc cases[] = {
+        {TEST_FPS_SCARE_CASE_INIT, test_scare_init},
+        {TEST_FPS_SCARE_CASE_BEHIND, test_scare_behind_pos},
+        {TEST_FPS_SCARE_CASE_ELIGIBLE, test_scare_eligible},
+        {TEST_FPS_SCARE_CASE_TRIGGER, test_scare_trigger}
+    };
+    static const TestSuiteDesc suite = {
+        TEST_FPS_SCARE_DIRECTOR_SUITE,
+        cases,
+        sizeof(cases) / sizeof(cases[INDEX_FIRST])
+    };
+    test_runner_register_suite(runner, &suite);
+}

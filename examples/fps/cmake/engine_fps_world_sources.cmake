@@ -42,6 +42,9 @@ target_sources(example_fps PRIVATE
     src/game/fps_graffiti_defs.h
     src/game/fps_graffiti.h
     src/game/fps_graffiti.c
+    src/game/fps_scare_director_defs.h
+    src/game/fps_scare_director.h
+    src/game/fps_scare_director.c
     src/game/fps_noise_field_defs.h
     src/game/fps_noise_field.h
     src/game/fps_noise_field.c

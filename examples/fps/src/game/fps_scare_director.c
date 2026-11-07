@@ -1,0 +1,254 @@
+#include "game/fps_scare_director.h"
+#include <math.h>
+#include <string.h>
+#include "core/core_defs.h"
+#include "game/fps_game.h"
+#include "game/fps_monster_defs.h"
+#include "game/fps_monster_spawn.h"
+#include "math/scalar_ops.h"
+
+static uint32_t next_rng(uint32_t *state)
+{
+    *state = (*state * FPS_SCARE_RNG_MULTIPLIER) + FPS_SCARE_RNG_INCREMENT;
+    return (*state >> 16U) & 0x7FFFU;
+}
+
+EngineResult fps_scare_director_init(
+    FpsScareDirector *director,
+    uint32_t initial_seed,
+    bool reduced_scares)
+{
+    if (director == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    memset(director, BYTE_ZERO, sizeof(*director));
+    director->state = FPS_SCARE_STATE_IDLE;
+    director->rng_state = initial_seed != U32_ZERO ? initial_seed : 42U;
+    director->reduced_scares = reduced_scares;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_scare_director_set_reduced(
+    FpsScareDirector *director,
+    bool reduced)
+{
+    if (director == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    director->reduced_scares = reduced;
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_scare_director_compute_behind_position(
+    const FpsPlayer *player,
+    const FpsHospital *hospital,
+    float distance,
+    Vec3 *out_position,
+    float *out_yaw)
+{
+    if (player == NULL || hospital == NULL || out_position == NULL || out_yaw == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    float rad = math_deg_to_rad_f32(player->yaw_degrees);
+    float fwd_x = sinf(rad);
+    float fwd_z = cosf(rad);
+    float dist = distance > FPS_F32_ZERO ? distance : FPS_SCARE_BEHIND_DISTANCE;
+
+    float behind_x = player->position.x - fwd_x * dist;
+    float behind_z = player->position.z - fwd_z * dist;
+    Vec3 candidate = vec3_create(behind_x, player->position.y, behind_z);
+
+    Vec3 corrected = candidate;
+    engine_result_ignore(fps_hospital_check_wall_collision(
+        hospital, candidate, FPS_SCARE_WALL_RADIUS, &corrected));
+
+    float dx = corrected.x - player->position.x;
+    float dz = corrected.z - player->position.z;
+    float sep = sqrtf(dx * dx + dz * dz);
+
+    if (sep < FPS_SCARE_MIN_CLEARANCE) {
+        float alt_dist = dist * 0.70f;
+        candidate = vec3_create(player->position.x - fwd_x * alt_dist, player->position.y, player->position.z - fwd_z * alt_dist);
+        corrected = candidate;
+        engine_result_ignore(fps_hospital_check_wall_collision(
+            hospital, candidate, FPS_SCARE_WALL_RADIUS, &corrected));
+        dx = corrected.x - player->position.x;
+        dz = corrected.z - player->position.z;
+        sep = sqrtf(dx * dx + dz * dz);
+        if (sep < FPS_SCARE_MIN_CLEARANCE) {
+            return ENGINE_RESULT_ERR_NOT_FOUND;
+        }
+    }
+
+    *out_position = corrected;
+    *out_yaw = player->yaw_degrees;
+    return ENGINE_RESULT_OK;
+}
+
+bool fps_scare_director_is_eligible(
+    const FpsScareDirector *director,
+    const FpsGame *game)
+{
+    if (director == NULL || game == NULL || director->reduced_scares) {
+        return false;
+    }
+    if (game->is_paused || game->is_game_over || game->is_victory) {
+        return false;
+    }
+    uint32_t health_threshold = (game->player.max_health * FPS_SCARE_HEALTH_THRESHOLD_PERCENT) / 100U;
+    if (game->player.health <= health_threshold) {
+        return false;
+    }
+    if (game->monster_count >= FPS_MONSTER_MAX_COUNT) {
+        return false;
+    }
+    if (!game->player.is_moving) {
+        return false;
+    }
+    for (uint32_t i = U32_ZERO; i < game->monster_count; i += U32_ONE) {
+        const FpsMonster *monster = &game->monsters[i];
+        if (!monster->is_active) {
+            continue;
+        }
+        float dist = vec3_distance(monster->position, game->player.position);
+        if (dist < FPS_SCARE_COMBAT_SAFE_DISTANCE) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void update_flinch(FpsScareDirector *director, float delta_time)
+{
+    if (director->flinch_timer > FPS_F32_ZERO) {
+        director->flinch_timer -= delta_time;
+        if (director->flinch_timer <= FPS_F32_ZERO) {
+            director->flinch_timer = FPS_F32_ZERO;
+            director->flinch_pitch = FPS_F32_ZERO;
+            director->flinch_yaw = FPS_F32_ZERO;
+            director->vignette_alpha = FPS_F32_ZERO;
+        } else {
+            float blend = director->flinch_timer / FPS_SCARE_FLINCH_DURATION;
+            director->flinch_pitch = FPS_SCARE_FLINCH_PITCH_DEG * blend;
+            director->flinch_yaw = -FPS_SCARE_FLINCH_YAW_DEG * blend;
+            director->vignette_alpha = FPS_SCARE_VIGNETTE_MAX * blend;
+        }
+    }
+}
+
+EngineResult fps_scare_director_trigger_manual(
+    FpsScareDirector *director,
+    FpsGame *game,
+    uint32_t scare_kind,
+    FpsScareEvent *out_event)
+{
+    if (director == NULL || game == NULL || game->monster_count >= FPS_MONSTER_MAX_COUNT) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    Vec3 spawn_pos = {0};
+    float spawn_yaw = FPS_F32_ZERO;
+    EngineResult status = fps_scare_director_compute_behind_position(
+        &game->player, &game->hospital, FPS_SCARE_BEHIND_DISTANCE, &spawn_pos, &spawn_yaw);
+    if (status != ENGINE_RESULT_OK) {
+        return status;
+    }
+
+    FpsMonsterSpawnRequest req = {
+        .kind = FPS_MONSTER_CRAWLER,
+        .position = spawn_pos,
+        .patrol_radius = FPS_F32_ONE
+    };
+    FpsMonster *monster = &game->monsters[game->monster_count];
+    status = fps_monster_spawn(game, monster, &req);
+    if (status != ENGINE_RESULT_OK) {
+        return status;
+    }
+
+    monster->ai_state = FPS_AI_STATE_CHASE;
+    monster->yaw_degrees = spawn_yaw;
+    monster->damage = FPS_SCARE_CAPPED_DAMAGE;
+    game->monster_count += U32_ONE;
+
+    director->flinch_timer = FPS_SCARE_FLINCH_DURATION;
+    director->flinch_pitch = FPS_SCARE_FLINCH_PITCH_DEG;
+    director->flinch_yaw = -FPS_SCARE_FLINCH_YAW_DEG;
+    director->vignette_alpha = FPS_SCARE_VIGNETTE_MAX;
+
+    game->player.pitch_degrees += FPS_SCARE_FLINCH_PITCH_DEG;
+    game->player.yaw_degrees += -FPS_SCARE_FLINCH_YAW_DEG;
+
+    FpsScareEvent event = {
+        .scare_kind = scare_kind,
+        .spawn_position = spawn_pos,
+        .yaw_degrees = spawn_yaw,
+        .audio_event = FPS_AUDIO_EVENT_MONSTER_ATTACK,
+        .flinch_intensity = FPS_SCARE_FLINCH_PITCH_DEG,
+        .vignette_intensity = FPS_SCARE_VIGNETTE_MAX,
+        .is_triggered = true
+    };
+    director->last_event = event;
+    director->state = FPS_SCARE_STATE_COOLDOWN;
+    director->cooldown_timer = FPS_SCARE_DEFAULT_COOLDOWN;
+    director->arm_timer = FPS_F32_ZERO;
+    director->scare_count += U32_ONE;
+
+    if (out_event != NULL) {
+        *out_event = event;
+    }
+    return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_scare_director_step(
+    FpsScareDirector *director,
+    FpsGame *game,
+    float delta_time,
+    FpsFeedbackWriter *feedback)
+{
+    if (director == NULL || game == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+
+    update_flinch(director, delta_time);
+
+    if (director->state == FPS_SCARE_STATE_COOLDOWN) {
+        director->cooldown_timer -= delta_time;
+        if (director->cooldown_timer <= FPS_F32_ZERO) {
+            director->state = FPS_SCARE_STATE_IDLE;
+            director->cooldown_timer = FPS_F32_ZERO;
+            director->arm_timer = FPS_F32_ZERO;
+        }
+        return ENGINE_RESULT_OK;
+    }
+
+    bool eligible = fps_scare_director_is_eligible(director, game);
+
+    if (director->state == FPS_SCARE_STATE_IDLE) {
+        if (eligible) {
+            director->arm_timer += delta_time;
+            if (director->arm_timer >= FPS_SCARE_ARM_DELAY) {
+                director->state = FPS_SCARE_STATE_ARMED;
+            }
+        } else {
+            director->arm_timer = FPS_F32_ZERO;
+        }
+        return ENGINE_RESULT_OK;
+    }
+
+    if (director->state == FPS_SCARE_STATE_ARMED) {
+        if (!eligible) {
+            return ENGINE_RESULT_OK;
+        }
+        uint32_t roll = next_rng(&director->rng_state) % 100U;
+        if (roll < 40U) {
+            FpsScareEvent event = {0};
+            EngineResult status = fps_scare_director_trigger_manual(
+                director, game, FPS_SCARE_KIND_BEHIND_LUNGE, &event);
+            if (status == ENGINE_RESULT_OK && feedback != NULL) {
+                engine_result_ignore(fps_feedback_emit_audio(
+                    feedback, event.audio_event, event.spawn_position));
+            }
+        }
+    }
+
+    return ENGINE_RESULT_OK;
+}

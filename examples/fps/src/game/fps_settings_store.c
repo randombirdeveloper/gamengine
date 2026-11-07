@@ -31,6 +31,9 @@ static EngineResult read_general_fields(FpsGeneralSettings *g, const ConfigStore
     if (config_store_get_bool(store, string_view_from_cstr(FPS_SETTINGS_KEY_SCREEN_SHAKE), &bval) == ENGINE_RESULT_OK) {
         g->screen_shake = bval;
     }
+    if (config_store_get_bool(store, string_view_from_cstr(FPS_SETTINGS_KEY_REDUCED_SCARES), &bval) == ENGINE_RESULT_OK) {
+        g->reduced_scares = bval;
+    }
     return ENGINE_RESULT_OK;
 }
 

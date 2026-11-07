@@ -15,6 +15,7 @@ EngineResult fps_settings_default(FpsSettings *out_settings)
     out_settings->general.show_debug = false;
     out_settings->general.reduced_motion = false;
     out_settings->general.screen_shake = true;
+    out_settings->general.reduced_scares = false;
 
     out_settings->graphics.display_mode = PLATFORM_DISPLAY_WINDOWED;
     out_settings->graphics.width = FPS_SETTINGS_DEFAULT_WIDTH;

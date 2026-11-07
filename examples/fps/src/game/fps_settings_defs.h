@@ -47,6 +47,7 @@
 #define FPS_SETTINGS_KEY_SHOW_DEBUG "fps.general.show_debug"
 #define FPS_SETTINGS_KEY_REDUCED_MOTION "fps.general.reduced_motion"
 #define FPS_SETTINGS_KEY_SCREEN_SHAKE "fps.general.screen_shake"
+#define FPS_SETTINGS_KEY_REDUCED_SCARES "fps.general.reduced_scares"
 
 #define FPS_SETTINGS_KEY_DISPLAY_MODE "fps.graphics.display_mode"
 #define FPS_SETTINGS_KEY_WIDTH "fps.graphics.width"

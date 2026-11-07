@@ -13,6 +13,7 @@ typedef struct FpsGeneralSettings {
     bool show_debug;
     bool reduced_motion;
     bool screen_shake;
+    bool reduced_scares;
 } FpsGeneralSettings;
 
 typedef struct FpsGraphicsSettings {

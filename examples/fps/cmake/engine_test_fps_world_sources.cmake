@@ -45,6 +45,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_graffiti_defs.h
     tests/game/test_fps_graffiti.h
     tests/game/test_fps_graffiti.c
+    tests/game/test_fps_scare_director_defs.h
+    tests/game/test_fps_scare_director.h
+    tests/game/test_fps_scare_director.c
     tests/game/test_fps_noise_field_defs.h
     tests/game/test_fps_noise_field.h
     tests/game/test_fps_noise_field.c
