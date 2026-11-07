@@ -14,6 +14,15 @@ flowchart TD
     MC --> MD["D. HospitalFPS Vertical Slice"]
     MD --> ME["E. FPS Combat and AI Polish"]
     ME --> MF["F. Performance, Testing and Release"]
+    MF --> MG["G. Horror Atmosphere, Gear and Building"]
+    MG --> MH["H. HospitalFPS 14 Subsystems and Build Wall Physics"]
+    MH --> MI["I. Smoke Cloud 3D, Flashlight and RenderGraph"]
+    MI --> MJ["J. 3D Spatial Audio, Occlusion and Mixer DSP"]
+    MJ --> MK["K. Save v4 Persistence, Telemetry, Crash and Replay"]
+    MK --> ML["L. Scene Schema v3, 3D Physics OBB/Capsule and Script Bridge"]
+    ML --> MM["M. Dungeon Crawler 7 Subsystems and GPU Renderer"]
+    MM --> MN["N. WPF Studio Editor, Host ABI v2 and Compliance Gate"]
+    MN --> MO["O. Multi-Worker JobSystem and SPIR-V Shader Verification"]
 ```
 
 ## 3. Engineering Roles and Responsibilities

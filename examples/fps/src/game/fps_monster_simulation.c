@@ -38,6 +38,19 @@ typedef struct FpsMonsterStep {
     uint32_t *path_budget;
 } FpsMonsterStep;
 
+static uint32_t sum_obstacle_health(const FpsGame *game)
+{
+    uint32_t total = FPS_U32_ZERO;
+    for (uint32_t i = FPS_U32_ZERO; i < FPS_BUILD_WALL_CAPACITY; i += FPS_U32_ONE) {
+        if (game->build_walls.walls[i].is_active) { total += game->build_walls.walls[i].health; }
+    }
+    for (uint32_t i = FPS_U32_ZERO; i < game->hospital.prop_instance_count; i += FPS_U32_ONE) {
+        const FpsHospitalPropInstance *inst = &game->hospital.prop_instances[i];
+        if (inst->is_breakable && !inst->is_despawned) { total += inst->health; }
+    }
+    return total;
+}
+
 static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster)
 {
     uint32_t event = FPS_AUDIO_EVENT_NONE;
@@ -69,19 +82,23 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     monster->damage = orig_damage;
     if (status != ENGINE_RESULT_OK) { return status; }
     engine_result_ignore(fps_build_wall_resolve_collision(&game->build_walls, monster->position, FPS_F32_HALF, &monster->position));
-    if (monster->monster_kind >= FPS_MONSTER_TANK &&
-        (monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK) &&
+    if ((monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK) &&
         monster->attack_timer <= FPS_F32_ZERO) {
+        uint32_t hp_before = sum_obstacle_health(game);
         uint32_t destroyed_props = FPS_U32_ZERO;
         uint32_t destroyed_walls = FPS_U32_ZERO;
-        engine_result_ignore(fps_hospital_damage_props_in_radius(
-            &game->hospital, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, &destroyed_props));
+        if (monster->monster_kind >= FPS_MONSTER_TANK) {
+            engine_result_ignore(fps_hospital_damage_props_in_radius(
+                &game->hospital, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, &destroyed_props));
+        }
         engine_result_ignore(fps_build_wall_damage_in_radius(
             &game->build_walls, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, &destroyed_walls));
         if (destroyed_walls > FPS_U32_ZERO) {
             game->hospital.nav_revision += FPS_U32_ONE;
         }
-        monster->attack_timer = monster->attack_cooldown;
+        if (sum_obstacle_health(game) < hp_before) {
+            monster->attack_timer = monster->attack_cooldown;
+        }
     }
     if (monster->nav_path.query_used && *step->path_budget > U32_ZERO) { *step->path_budget -= U32_ONE; }
     status = fps_feedback_emit_audio(feedback, event, monster->position);

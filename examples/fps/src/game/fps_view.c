@@ -3,6 +3,8 @@
 #include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/fps_build_wall.h"
+#include "game/fps_build_wall_defs.h"
 #include "game/fps_view_hud.h"
 #include "game/fps_view_mesh.h"
 #include "game/fps_hospital_geometry.h"
@@ -49,6 +51,34 @@ static void render_hospital_rooms(FpsView *v, const FpsViewCamera *cam, const Fp
         }
     }
 }
+
+static void render_world_items(FpsView *v, const FpsViewCamera *cam, const FpsRenderSnapshot *game)
+{
+    for (uint32_t i = U32_ZERO; i < FPS_BUILD_WALL_CAPACITY; i += U32_ONE) {
+        const FpsBuildWall *wall = &game->build_walls.walls[i];
+        if (!wall->is_active) {
+            continue;
+        }
+        float rad = wall->yaw_degrees * FPS_VIEW_DEG_TO_RAD;
+        float cos_y = fabsf(cosf(rad));
+        float sin_y = fabsf(sinf(rad));
+        Vec3 w_sz = {
+            FPS_BUILD_WALL_WIDTH * cos_y + FPS_BUILD_WALL_THICKNESS * sin_y,
+            FPS_BUILD_WALL_HEIGHT,
+            FPS_BUILD_WALL_WIDTH * sin_y + FPS_BUILD_WALL_THICKNESS * cos_y
+        };
+        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, wall->position, w_sz, fps_build_wall_get_color(wall));
+    }
+    for (uint32_t c = U32_ZERO; c < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; c += U32_ONE) {
+        const FpsSmokeCloud *cloud = &game->throwables.clouds[c];
+        if (!cloud->is_active || cloud->radius <= FPS_VIEW_F32_ZERO) {
+            continue;
+        }
+        Vec3 c_sz = {cloud->radius * FPS_VIEW_F32_TWO, cloud->radius, cloud->radius * FPS_VIEW_F32_TWO};
+        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, cloud->position, c_sz, FPS_VIEW_COLOR_SMOKE_CLOUD);
+    }
+}
+
 static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsRenderSnapshot *game)
 {
     Sw3dTarget target;
@@ -93,14 +123,6 @@ static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsRende
         }
 
         fps_view_hud_draw_enemy_health(v->pixels, v->depth_buffer, cam, mon->position, mon->health, mon->max_health);
-    }
-    for (uint32_t c = U32_ZERO; c < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; c += U32_ONE) {
-        const FpsSmokeCloud *cloud = &game->throwables.clouds[c];
-        if (!cloud->is_active || cloud->radius <= FPS_VIEW_F32_ZERO) {
-            continue;
-        }
-        Vec3 c_sz = {cloud->radius * FPS_VIEW_F32_TWO, cloud->radius, cloud->radius * FPS_VIEW_F32_TWO};
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, cloud->position, c_sz, FPS_VIEW_COLOR_SMOKE_CLOUD);
     }
 }
 
@@ -196,6 +218,7 @@ EngineResult fps_view_render(FpsView *view, const FpsRenderSnapshot *game, Platf
 
     fps_view_raster_clear(view->pixels, view->depth_buffer, view->width, view->height, cam.pitch_degrees);
     render_hospital_rooms(view, &cam, &game->hospital);
+    render_world_items(view, &cam, game);
     render_monsters(view, &cam, game);
     render_viewmodel(view, &cam, game);
 

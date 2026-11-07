@@ -58,6 +58,13 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.is_paused = game->is_paused;
     snapshot.flashlight_enabled = game->flashlight_enabled;
     snapshot.minimap_hidden = game->minimap_hidden;
+    snapshot.is_carrying_cube = game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] > FPS_U32_ZERO;
+    for (uint32_t i = FPS_U32_ZERO; i < game->physical_carrying.count; i += FPS_U32_ONE) {
+        if (game->physical_carrying.objects[i].is_valid &&
+            game->physical_carrying.objects[i].carrier_actor_id != FPS_PHYSICAL_ACTOR_NONE) {
+            snapshot.is_carrying_cube = true;
+        }
+    }
     snapshot.tutorials = game->progression.tutorials;
     uint32_t active_obj_id = fps_objective_manager_get_active_id(&game->progression.objectives);
     if (active_obj_id != FPS_U32_ZERO) {

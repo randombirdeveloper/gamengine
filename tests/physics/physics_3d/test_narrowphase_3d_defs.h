@@ -4,11 +4,20 @@
 #define TEST_NARROW_3D_SUITE_NAME "physics_3d.narrowphase_3d"
 #define TEST_NARROW_3D_CASE_SHAPES "narrowphase_3d_shapes_collision"
 #define TEST_NARROW_3D_CASE_RAYCAST "narrowphase_3d_raycasts_and_guards"
+#define TEST_NARROW_3D_CASE_CAPSULE_OBB "narrowphase_3d_skewed_capsule_vs_obb"
 
 #define TEST_NARROW_SPHERE_R (1.0f)
 #define TEST_NARROW_BOX_EXT (1.0f)
 #define TEST_NARROW_CAPSULE_R (0.5f)
 #define TEST_NARROW_CAPSULE_HALF_H (1.0f)
+#define TEST_NARROW_SKEW_CAPSULE_R (0.35f)
+#define TEST_NARROW_SKEW_CAPSULE_H (4.0f)
+#define TEST_NARROW_SKEW_POS_X (1.2f)
+#define TEST_NARROW_SKEW_POS_Y (0.8f)
+#define TEST_NARROW_SKEW_POS_Z (1.0f)
+#define TEST_NARROW_SKEW_ROT_X (0.7f)
+#define TEST_NARROW_SKEW_ROT_Y (0.3f)
+#define TEST_NARROW_SKEW_ROT_Z (0.5f)
 #define TEST_NARROW_OFFSET_X (1.5f)
 #define TEST_NARROW_PENETRATION_HALF (0.5f)
 #define TEST_NARROW_RAY_Z (5.0f)

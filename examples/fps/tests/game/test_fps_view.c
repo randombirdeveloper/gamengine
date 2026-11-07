@@ -35,6 +35,8 @@ static void test_fps_view_lifecycle_and_render_case(TestCaseContext *ctx)
     TEST_CHECK_NOT_NULL(ctx, fps_view_get_pixels_mut(view));
 
     TEST_CHECK_OK(ctx, fixture_fps_game_create(ctx->allocator, &source));
+    TEST_CHECK_OK(ctx, fps_build_wall_spawn(&source->build_walls, source->player.position, FPS_VIEW_F32_ZERO, NULL));
+    TEST_CHECK_OK(ctx, fps_throwables_spawn_smoke(&source->throwables, source->player.position, FPS_VIEW_F32_ONE, FPS_VIEW_F32_ONE));
     TEST_CHECK_OK(ctx, fps_render_snapshot_capture(source, game));
     TEST_CHECK_NOT_NULL(ctx, game);
 

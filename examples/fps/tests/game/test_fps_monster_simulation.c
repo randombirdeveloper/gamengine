@@ -113,10 +113,38 @@ static void test_reinforcement_wave(TestCaseContext *context)
     TEST_CHECK_TRUE(context, game->is_victory);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
+static void test_build_wall_breach(TestCaseContext *context)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    game->monster_count = U32_ONE;
+    FpsMonster *monster = &game->monsters[U32_ZERO];
+    Vec3 pos = game->hospital.rooms[U32_ZERO].center;
+    TEST_CHECK_OK(context, fps_monster_init(monster, FPS_MONSTER_ZOMBIE, pos, FPS_F32_ZERO));
+    monster->ai_state = FPS_AI_STATE_CHASE;
+    uint32_t wall_idx = U32_ZERO;
+    TEST_CHECK_OK(context, fps_build_wall_spawn(&game->build_walls, pos, FPS_F32_ZERO, &wall_idx));
+    uint32_t initial_hp = game->build_walls.walls[wall_idx].health;
+    TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
+    TEST_CHECK_TRUE(context, game->build_walls.walls[wall_idx].health < initial_hp);
+    TEST_CHECK_FLOAT_NEAR(context, monster->attack_timer, monster->attack_cooldown, MATH_EPSILON_F32);
+    uint32_t hp_after_first = game->build_walls.walls[wall_idx].health;
+    TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
+    TEST_CHECK_U32_EQ(context, game->build_walls.walls[wall_idx].health, hp_after_first);
+    game->build_walls.walls[wall_idx].health = U32_ONE;
+    monster->attack_timer = FPS_F32_ZERO;
+    monster->position = pos;
+    uint32_t rev_before = game->hospital.nav_revision;
+    TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
+    TEST_CHECK_FALSE(context, game->build_walls.walls[wall_idx].is_active);
+    TEST_CHECK_U32_EQ(context, game->hospital.nav_revision, rev_before + U32_ONE);
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+}
 void test_fps_monster_simulation_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {{TEST_MONSTER_SIMULATION_DEATH, test_last_death}, {TEST_MONSTER_SIMULATION_GUARDS, test_guards},
-        {TEST_MONSTER_SIMULATION_BUDGET, test_budget}, {TEST_MONSTER_SIMULATION_WAVE, test_reinforcement_wave}};
+        {TEST_MONSTER_SIMULATION_BUDGET, test_budget}, {TEST_MONSTER_SIMULATION_WAVE, test_reinforcement_wave},
+        {TEST_MONSTER_SIMULATION_WALL_BREACH, test_build_wall_breach}};
     TestSuiteDesc suite = {TEST_MONSTER_SIMULATION_SUITE, cases, sizeof(cases) / sizeof(cases[U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));
 }

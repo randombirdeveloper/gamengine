@@ -9,4 +9,5 @@
 #define TEST_MONSTER_SIMULATION_FROM_ROOM 2U
 #define TEST_MONSTER_SIMULATION_TO_ROOM 4U
 #define TEST_MONSTER_SIMULATION_WAVE "reinforcement_wave_spawns_on_room_clear"
+#define TEST_MONSTER_SIMULATION_WALL_BREACH "normal_zombie_breaches_build_wall_with_cooldown"
 #endif

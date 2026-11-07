@@ -1,8 +1,12 @@
 #include "game/test_fps_gpu_draw_items.h"
 #include "core/core_defs.h"
+#include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
+#include "game/fps_gpu_assets.h"
 #include "game/fps_gpu_draw_items.h"
 #include "game/test_fps_gpu_draw_items_defs.h"
+#include "game/test_fps_gpu_fixture.h"
+#include "game/test_fps_gpu_fixture_defs.h"
 
 static void test_items(TestCaseContext *context)
 {
@@ -11,6 +15,28 @@ static void test_items(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_draw_items(&view, &snapshot));
     TEST_CHECK_RESULT(context, fps_gpu_draw_items(NULL, &snapshot), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_gpu_draw_items(&view, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    TestFpsGpuFixture fixture = {0};
+    TEST_CHECK_OK(context, test_fps_gpu_fixture_init(&fixture, context->allocator));
+    FpsGpuView *gpu_view = NULL;
+    FpsGame *source = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &source));
+    source->throwables.inventory[FPS_THROWABLE_KIND_ROCK] = U32_ONE;
+    TEST_CHECK_OK(context, fps_render_snapshot_capture(source, &snapshot));
+    TEST_CHECK_TRUE(context, snapshot.is_carrying_cube);
+    TEST_CHECK_OK(context, fps_gpu_view_create(context->allocator, &fixture.device, &fixture.vfs, &gpu_view));
+    TEST_CHECK_OK(context, fps_gpu_assets_resize(gpu_view, TEST_GPU_FIXTURE_DIMENSION, TEST_GPU_FIXTURE_DIMENSION));
+    RhiRenderPassDesc desc = {0};
+    desc.color_attachment_count = U32_ONE;
+    desc.color_attachments[INDEX_FIRST].texture = fixture.backend.swapchain_texture;
+    TEST_CHECK_OK(context, rhi_cmd_begin_render_pass(&gpu_view->commands, &desc));
+    uint32_t before = gpu_view->commands.command_count;
+    TEST_CHECK_OK(context, fps_gpu_draw_items(gpu_view, &snapshot));
+    TEST_CHECK_TRUE(context, gpu_view->commands.command_count > before);
+    TEST_CHECK_OK(context, rhi_cmd_end_render_pass(&gpu_view->commands));
+    TEST_CHECK_OK(context, fps_gpu_view_destroy(gpu_view));
+    TEST_CHECK_OK(context, fps_game_destroy(source));
+    test_fps_gpu_fixture_cleanup(&fixture);
 }
 
 void test_fps_gpu_draw_items_register_suite(TestRunner *runner)

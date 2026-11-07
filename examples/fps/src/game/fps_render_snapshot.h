@@ -53,6 +53,7 @@ typedef struct FpsRenderSnapshot {
     bool is_paused;
     bool flashlight_enabled;
     bool minimap_hidden;
+    bool is_carrying_cube;
     FpsObjectiveState active_objective;
     FpsTutorialState tutorials;
     uint64_t tick;

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "framework/test_assertions.h"
+#include "math/quat.h"
 #include "physics/physics_3d/narrowphase_3d.h"
 #include "physics/physics_3d/test_narrowphase_3d_defs.h"
 
@@ -80,9 +81,36 @@ static void test_narrowphase_3d_raycasts_and_guards(TestCaseContext *ctx)
     TEST_CHECK_RESULT(ctx, narrowphase_3d_raycast_box(ray, p0, box_ext, TEST_NARROW_RAY_DIST, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
 
+static void test_narrowphase_3d_skewed_capsule_vs_obb(TestCaseContext *ctx)
+{
+    Vec3 box_ext = vec3_create(TEST_NARROW_BOX_EXT, TEST_NARROW_BOX_EXT, TEST_NARROW_BOX_EXT);
+    Collider3DComponent col_box = {0};
+    Collider3DComponent col_cap = {0};
+    TEST_CHECK_OK(ctx, collider_3d_init_box(&col_box, box_ext));
+    TEST_CHECK_OK(ctx, collider_3d_init_capsule(&col_cap, TEST_NARROW_SKEW_CAPSULE_R, TEST_NARROW_SKEW_CAPSULE_H));
+
+    Transform3D trans_box = transform3d_identity();
+    trans_box.rotation = quat_from_euler(PHYSICS_3D_FLOAT_ZERO, TEST_NARROW_SKEW_ROT_Y, PHYSICS_3D_FLOAT_ZERO);
+
+    Transform3D trans_cap = transform3d_identity();
+    trans_cap.position = vec3_create(TEST_NARROW_SKEW_POS_X, TEST_NARROW_SKEW_POS_Y, TEST_NARROW_SKEW_POS_Z);
+    trans_cap.rotation = quat_from_euler(TEST_NARROW_SKEW_ROT_X, PHYSICS_3D_FLOAT_ZERO, TEST_NARROW_SKEW_ROT_Z);
+
+    ContactManifold3D m_ab = {0};
+    ContactManifold3D m_ba = {0};
+    TEST_CHECK_OK(ctx, narrowphase_3d_collide(&col_cap, &trans_cap, &col_box, &trans_box, &m_ab));
+    TEST_CHECK_OK(ctx, narrowphase_3d_collide(&col_box, &trans_box, &col_cap, &trans_cap, &m_ba));
+    TEST_CHECK_TRUE(ctx, m_ab.penetration > PHYSICS_3D_FLOAT_ZERO);
+    TEST_CHECK_FLOAT_NEAR(ctx, m_ab.penetration, m_ba.penetration, TEST_NARROW_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, m_ab.normal.x, -m_ba.normal.x, TEST_NARROW_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, m_ab.normal.y, -m_ba.normal.y, TEST_NARROW_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(ctx, m_ab.normal.z, -m_ba.normal.z, TEST_NARROW_EPSILON);
+}
+
 static const TestCaseDesc NARROW_3D_CASES[] = {
     { TEST_NARROW_3D_CASE_SHAPES, test_narrowphase_3d_shapes_collision },
-    { TEST_NARROW_3D_CASE_RAYCAST, test_narrowphase_3d_raycasts_and_guards }
+    { TEST_NARROW_3D_CASE_RAYCAST, test_narrowphase_3d_raycasts_and_guards },
+    { TEST_NARROW_3D_CASE_CAPSULE_OBB, test_narrowphase_3d_skewed_capsule_vs_obb }
 };
 
 void test_narrowphase_3d_register_suite(TestRunner *runner)
