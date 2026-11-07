@@ -281,3 +281,9 @@ uri = "@assets://textures/fps_shop_armor_heavy.tex"
 [asset.fps_shop_medkit]
 type = "texture"
 uri = "@assets://textures/fps_shop_medkit.tex"
+[asset.fps_door]
+type = "mesh_3d"
+uri = "@assets://models/hospital_door.mesh3d"
+[asset.fps_door_albedo]
+type = "texture"
+uri = "@assets://models/hospital_door.tex"
