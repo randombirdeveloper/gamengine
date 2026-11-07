@@ -49,6 +49,18 @@ shop_ammo = "MÜHİMMAT"
 [fps.ui]
 menu_save = "OYUNU KAYDET"
 shop_throwables = "BOMBALAR"
+act_smoke = "SIS BOMBASI AT"
+act_flashlight = "EL FENERI"
+
+[fps.room]
+r0 = "RESEPSIYON LOBISI"
+r1 = "ACIL SERVIS"
+r2 = "CERRAHI KOGUS"
+r3 = "YOGUN BAKIM"
+r4 = "ALT KAT MORGU"
+r5 = "ECZANE DEPOSU"
+r6 = "GUVENLIK MERKEZI"
+r7 = "KARANTINA KANADI"
 
 [fps.interact]
 light_toggle = "ISIKLARI AC/KAPAT"
@@ -59,3 +71,4 @@ black_hot = "SİYAH SICAK"
 green_hot = "YEŞİL SICAK"
 red_hot = "KIRMIZI SICAK"
 iron = "DEMİR PALETİ"
+

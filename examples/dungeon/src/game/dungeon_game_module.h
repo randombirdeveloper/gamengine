@@ -13,6 +13,7 @@
 typedef struct DungeonGameModule DungeonGameModule;
 typedef struct DungeonGame DungeonGame;
 typedef struct DungeonView DungeonView;
+typedef struct DungeonRenderer DungeonRenderer;
 
 ENGINE_NODISCARD EngineResult dungeon_game_module_create(
     Allocator *allocator,
@@ -36,6 +37,9 @@ ENGINE_NODISCARD DungeonGame *dungeon_game_module_get_game(
     DungeonGameModule *mod);
 
 ENGINE_NODISCARD DungeonView *dungeon_game_module_get_view(
+    DungeonGameModule *mod);
+
+ENGINE_NODISCARD DungeonRenderer *dungeon_game_module_get_renderer(
     DungeonGameModule *mod);
 
 #endif

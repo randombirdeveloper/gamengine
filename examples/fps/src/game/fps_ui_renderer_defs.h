@@ -116,5 +116,6 @@
 #define FPS_UI_U32_HUNDRED 100U
 #define FPS_UI_U64_ZERO 0ULL
 #define FPS_UI_COLOR_FLASHBANG (Vec4){1.0f, 1.0f, 1.0f, 1.0f}
+#define FPS_UI_COLOR_SMOKE_OVERLAY (Vec4){0.55f, 0.58f, 0.62f, 0.72f}
 
 #endif

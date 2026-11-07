@@ -91,6 +91,9 @@ EngineResult fps_monster_init(
         monster->detection_radius = FPS_ZOMBIE_DETECT;
         monster->hearing_sensitivity = FPS_ZOMBIE_HEARING;
     }
+    engine_result_ignore(fps_ai_perception_init(&monster->perception, monster->generation));
+    monster->perception.tuning.sight_range = monster->detection_radius;
+    monster->perception.tuning.attack_range = monster->attack_range;
     return ENGINE_RESULT_OK;
 }
 

@@ -72,6 +72,22 @@ EngineResult dungeon_game_restart(DungeonGame *game, uint64_t new_seed)
 
     engine_result_ignore(dungeon_player_init(&game->player, spawn_pos));
     engine_result_ignore(dungeon_inventory_init(&game->inventory));
+    engine_result_ignore(dungeon_armor_init(&game->armor, DUNGEON_ARMOR_NONE));
+    engine_result_ignore(dungeon_bow_init(&game->bow));
+    engine_result_ignore(dungeon_chest_system_init(&game->chests));
+    engine_result_ignore(dungeon_loot_system_init(&game->loot));
+    engine_result_ignore(dungeon_wall_system_init(&game->walls));
+    for (uint32_t ry = DUNGEON_U32_ZERO; ry < DUNGEON_GRID_HEIGHT; ry += DUNGEON_U32_ONE) {
+        for (uint32_t rx = DUNGEON_U32_ZERO; rx < DUNGEON_GRID_WIDTH; rx += DUNGEON_U32_ONE) {
+            uint32_t t = DUNGEON_TILE_WALL;
+            if (dungeon_matrix_get(&game->matrix, rx, ry, &t) == ENGINE_RESULT_OK && t == DUNGEON_TILE_CHEST) {
+                DungeonChest ch = {0};
+                if (dungeon_chest_init(&ch, (int32_t)rx, (int32_t)ry, DUNGEON_CHEST_TYPE_WOODEN, false) == ENGINE_RESULT_OK) {
+                    engine_result_ignore(dungeon_chest_system_add(&game->chests, &ch));
+                }
+            }
+        }
+    }
     engine_result_ignore(dungeon_enemy_populate_from_gen(&game->enemies, &game->gen_result));
     engine_result_ignore(dungeon_minimap_init(&game->minimap, DUNGEON_MINIMAP_OFFSET_X, DUNGEON_MINIMAP_OFFSET_Y, DUNGEON_MINIMAP_PIXEL_SIZE));
     engine_result_ignore(dungeon_minimap_reveal_around(&game->minimap, game->gen_result.spawn_tile_x, game->gen_result.spawn_tile_y, DUNGEON_REVEAL_RADIUS));
@@ -108,6 +124,11 @@ EngineResult dungeon_game_update(DungeonGame *game, float delta_seconds)
     float enemy_damage = DUNGEON_F32_ZERO;
     engine_result_ignore(dungeon_enemy_update_ai(&game->enemies, &game->matrix, game->player.position, delta_seconds, &enemy_damage));
     if (enemy_damage > DUNGEON_F32_ZERO) {
+        uint32_t mit_dmg = (uint32_t)enemy_damage;
+        if (game->armor.type != DUNGEON_ARMOR_NONE &&
+            dungeon_armor_mitigate(&game->armor, (uint32_t)enemy_damage, &mit_dmg) == ENGINE_RESULT_OK) {
+            enemy_damage = (float)mit_dmg;
+        }
         engine_result_ignore(dungeon_player_take_damage(&game->player, enemy_damage));
         if (game->player.health <= DUNGEON_F32_ZERO) {
             game->state = DUNGEON_STATE_GAME_OVER;
@@ -140,6 +161,8 @@ EngineResult dungeon_game_interact(DungeonGame *game)
                 uint32_t tile_type = DUNGEON_TILE_WALL;
                 if (dungeon_matrix_get(&game->matrix, check_col, check_row, &tile_type) == ENGINE_RESULT_OK) {
                     if (tile_type == DUNGEON_TILE_CHEST) {
+                        uint32_t c_gold = DUNGEON_U32_ZERO, c_item = DUNGEON_U32_ZERO;
+                        engine_result_ignore(dungeon_chest_system_open_at(&game->chests, (int32_t)check_col, (int32_t)check_row, true, &c_gold, &c_item));
                         engine_result_ignore(dungeon_matrix_set(&game->matrix, check_col, check_row, DUNGEON_TILE_FLOOR));
                         engine_result_ignore(dungeon_inventory_add_gold(&game->inventory, DUNGEON_CHEST_GOLD_AMOUNT));
                         engine_result_ignore(dungeon_inventory_add_item(&game->inventory, DUNGEON_ITEM_TYPE_POTION_HEALTH));
@@ -148,12 +171,26 @@ EngineResult dungeon_game_interact(DungeonGame *game)
                     if (tile_type == DUNGEON_TILE_EXIT) {
                         DungeonFloor saved_floor = game->floor;
                         DungeonInventory saved_inv = game->inventory;
+                        DungeonArmor saved_armor = game->armor;
+                        DungeonBow saved_bow = game->bow;
                         float saved_hp = game->player.health;
                         engine_result_ignore(dungeon_floor_advance(&saved_floor));
                         engine_result_ignore(dungeon_game_restart(game, game->playthrough_seed + DUNGEON_SIZE_ONE));
                         game->floor = saved_floor;
                         game->inventory = saved_inv;
+                        game->armor = saved_armor;
+                        game->bow = saved_bow;
                         game->player.health = saved_hp;
+                        game->last_save.magic = DUNGEON_SAVE_MAGIC;
+                        game->last_save.version = DUNGEON_SAVE_VERSION;
+                        game->last_save.floor = game->floor.current_floor;
+                        game->last_save.gold = game->inventory.gold;
+                        game->last_save.weapon_tier = game->inventory.weapon.tier;
+                        game->last_save.enchantment = game->inventory.weapon.enchantment;
+                        game->last_save.player_health = game->player.health;
+                        game->last_save.player_max_health = game->player.max_health;
+                        size_t written = DUNGEON_SIZE_ZERO;
+                        engine_result_ignore(dungeon_save_serialize(&game->last_save, game->save_buffer, sizeof(game->save_buffer), &written));
                         return ENGINE_RESULT_OK;
                     }
                 }

@@ -3,6 +3,7 @@
 
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
+#include "game/fps_ai_perception.h"
 #include "game/fps_defs.h"
 #include "game/fps_monster_animation.h"
 #include "game/fps_monster_navigation.h"
@@ -44,6 +45,7 @@ typedef struct FpsMonster {
     FpsMonsterBlindness blindness;
     FpsMonsterAnimController anim_ctrl;
     FpsMonsterNavPath nav_path;
+    FpsAiPerceptionAgent perception;
 } FpsMonster;
 
 ENGINE_NODISCARD EngineResult fps_monster_init(

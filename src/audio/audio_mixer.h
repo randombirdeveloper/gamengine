@@ -39,6 +39,16 @@ void audio_mixer_set_voice_volume_pan(
     float volume,
     float pan);
 
+void audio_mixer_set_voice_pitch(
+    AudioMixer *mixer,
+    Handle voice,
+    float pitch);
+
+void audio_mixer_set_voice_occlusion(
+    AudioMixer *mixer,
+    Handle voice,
+    float occlusion);
+
 void audio_mixer_set_bus_volume(
     AudioMixer *mixer,
     AudioBusId bus_id,

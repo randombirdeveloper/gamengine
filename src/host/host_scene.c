@@ -4,6 +4,7 @@
 #include "core/string_view.h"
 #include "host/host_internal.h"
 #include "scene/scene_json_loader.h"
+#include "scene/scene_json_writer.h"
 #include "scene/scene_migration_registry_defs.h"
 
 EngineResult host_scene_new(
@@ -100,6 +101,13 @@ EngineResult host_scene_save(
     }
 
     const char *name = scene_manager_get_active_name(mgr);
+    if (string_view_ends_with(string_view_from_cstr(scene_vfs_path), string_view_from_cstr(SCENE_WRITER_JSON_EXT))) {
+        EngineBootstrap *boot = host_internal_get_bootstrap(host);
+        if (boot != NULL && mgr->allocator != NULL) {
+            SceneSaveOptions opts = {.scene_id = name, .schema_version = SCENE_WRITER_DEFAULT_SCHEMA_VERSION, .create_backup = true};
+            return scene_json_writer_save_vfs(world, &mgr->reflection_registry, NULL, &opts, &boot->vfs, scene_vfs_path, mgr->allocator);
+        }
+    }
     return scene_manager_save_scene(mgr, world, name, scene_vfs_path);
 }
 

@@ -3,6 +3,7 @@
 #include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_aim.h"
+#include "game/fps_aim_modifiers.h"
 #include "game/fps_recoil.h"
 #include "game/fps_weapon_defs.h"
 #include "math/scalar_ops.h"
@@ -32,6 +33,7 @@ EngineResult fps_weapon_inventory_init(FpsWeaponInventory *inventory, const FpsW
     engine_result_ignore(fps_melee_init(&initialized.melee));
     engine_result_ignore(fps_viewmodel_anim_init(&initialized.vm_anim));
     engine_result_ignore(fps_aim_state_init(&initialized.aim));
+    engine_result_ignore(fps_weapon_inspect_init(&initialized.inspect));
     initialized.sway = (FpsScopeSwayState)CORE_ZERO_INIT;
     *inventory = initialized;
     return ENGINE_RESULT_OK;
@@ -53,6 +55,7 @@ EngineResult fps_weapon_switch_slot(
         return ENGINE_RESULT_OK;
     }
     engine_result_ignore(fps_melee_cancel(&inventory->melee));
+    engine_result_ignore(fps_weapon_inspect_interrupt(&inventory->inspect, FPS_INSPECT_INTERRUPT_SWAP));
     engine_result_ignore(fps_reload_state_cancel(&inventory->slots[inventory->active_slot].reload));
     inventory->slots[inventory->active_slot].is_reloading = false;
     inventory->slots[inventory->active_slot].reload_timer = FPS_F32_ZERO;
@@ -88,6 +91,7 @@ EngineResult fps_weapon_fire(FpsWeaponInventory *inventory, const FpsWeaponFireR
     if (slot->is_reloading || slot->fire_timer > FPS_F32_ZERO) { return ENGINE_RESULT_OK; }
     bool knife = inventory->active_slot == FPS_WEAPON_KNIFE;
     if (!knife && (!slot->reload.has_magazine || slot->current_mag == FPS_U32_ZERO)) { return ENGINE_RESULT_OK; }
+    engine_result_ignore(fps_weapon_inspect_interrupt(&inventory->inspect, FPS_INSPECT_INTERRUPT_FIRE));
     slot->fire_timer = profile->fire_interval_seconds;
     out_result->fired = true;
     if (knife) {
@@ -104,10 +108,15 @@ EngineResult fps_weapon_fire(FpsWeaponInventory *inventory, const FpsWeaponFireR
     engine_result_ignore(fps_viewmodel_anim_play(&inventory->vm_anim, FPS_VM_ANIM_STATE_FIRE,
         inventory->active_slot, FPS_VM_FIRE_DURATION_DEFAULT));
     slot->current_mag -= FPS_U32_ONE;
-    inventory->recoil_kick += profile->recoil_pitch_degrees;
+    FpsAimWeaponScope scope = {0};
+    FpsAimModifiers mods = {.kick_multiplier = FPS_F32_ONE};
+    if (fps_aim_get_default_weapon_scope(inventory->active_slot, &scope) == ENGINE_RESULT_OK) {
+        engine_result_ignore(fps_aim_modifiers_calculate(&inventory->aim, &scope, FPS_F32_ZERO, FPS_F32_ONE, &mods));
+    }
+    inventory->recoil_kick += profile->recoil_pitch_degrees * mods.kick_multiplier;
     out_result->damage = profile->damage * profile->pellet_count;
     static const uint32_t events[] = {FPS_AUDIO_EVENT_RIFLE_SHOT, FPS_AUDIO_EVENT_SMG_SHOT,
-        FPS_AUDIO_EVENT_PISTOL_SHOT, FPS_AUDIO_EVENT_KNIFE_SLASH, FPS_AUDIO_EVENT_RIFLE_SHOT};
+        FPS_AUDIO_EVENT_PISTOL_SHOT, FPS_AUDIO_EVENT_KNIFE_SLASH, FPS_AUDIO_EVENT_RIFLE_SHOT, FPS_AUDIO_EVENT_SNIPER_SHOT};
     out_result->audio_event = events[inventory->active_slot];
     return ENGINE_RESULT_OK;
 }
@@ -130,7 +139,7 @@ EngineResult fps_weapon_reload(
     if (slot->current_mag >= max_mag) {
         return ENGINE_RESULT_OK;
     }
-
+    engine_result_ignore(fps_weapon_inspect_interrupt(&inventory->inspect, FPS_INSPECT_INTERRUPT_RELOAD));
     EngineResult status = fps_reload_state_start(&slot->reload, inventory->active_slot,
         slot->current_mag, max_mag, slot->reserve_ammo, out_audio_event);
     if (status != ENGINE_RESULT_OK) { return status; }
@@ -154,6 +163,7 @@ EngineResult fps_weapon_cancel_attacks(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     engine_result_ignore(fps_melee_cancel(&inventory->melee));
+    engine_result_ignore(fps_weapon_inspect_interrupt(&inventory->inspect, FPS_INSPECT_INTERRUPT_SWAP));
     engine_result_ignore(fps_viewmodel_anim_cancel(&inventory->vm_anim));
     FpsWeaponSlot *slot = &inventory->slots[inventory->active_slot];
     engine_result_ignore(fps_reload_state_cancel(&slot->reload));
@@ -173,6 +183,7 @@ EngineResult fps_weapon_update_events(
     }
     FpsReloadEventBatch batch = {0};
     *out_events = batch;
+    engine_result_ignore(fps_weapon_inspect_update(&inventory->inspect, vec3_zero(), quat_identity(), delta_time));
     if (inventory->vm_anim.state != FPS_VM_ANIM_STATE_RELOAD) {
         EngineResult animation_status = fps_viewmodel_anim_update(&inventory->vm_anim, delta_time);
         if (animation_status != ENGINE_RESULT_OK) { return animation_status; }

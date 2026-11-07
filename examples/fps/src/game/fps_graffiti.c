@@ -50,7 +50,7 @@ static uint32_t select_decal_cell(uint32_t room_index, uint32_t wall_side, bool 
         FPS_GRAFFITI_CELL_HANDPRINT_RIGHT, FPS_GRAFFITI_CELL_EN_HELP,
         FPS_GRAFFITI_CELL_RADIAL_SPLATTER, FPS_GRAFFITI_CELL_EN_BEHIND_YOU
     };
-    uint32_t idx = (room_index * FPS_GRAFFITI_WALL_COUNT + wall_side) % 12U;
+    uint32_t idx = (room_index * FPS_GRAFFITI_WALL_COUNT + wall_side) % FPS_GRAFFITI_CELL_TABLE_COUNT;
     return is_turkish ? tr_cells[idx] : en_cells[idx];
 }
 
@@ -74,16 +74,16 @@ static void configure_wall_vectors(
     *out_bitangent = vec3_create(FPS_F32_ZERO, FPS_F32_ONE, FPS_F32_ZERO);
     if (side == U32_ZERO) {
         *out_norm = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, -FPS_F32_ONE);
-        *out_tangent = vec3_create(-FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO);
+        *out_tangent = vec3_create(FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO);
     } else if (side == U32_ONE) {
         *out_norm = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE);
-        *out_tangent = vec3_create(FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO);
+        *out_tangent = vec3_create(-FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO);
     } else if (side == U32_TWO) {
         *out_norm = vec3_create(-FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO);
-        *out_tangent = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE);
+        *out_tangent = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, -FPS_F32_ONE);
     } else {
         *out_norm = vec3_create(FPS_F32_ONE, FPS_F32_ZERO, FPS_F32_ZERO);
-        *out_tangent = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, -FPS_F32_ONE);
+        *out_tangent = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ONE);
     }
 }
 
@@ -109,9 +109,10 @@ EngineResult fps_graffiti_init(
             Vec3 bitangent = {0};
             configure_wall_vectors(side, &norm, &tangent, &bitangent);
 
-            float eye_y = FPS_GRAFFITI_EYE_HEIGHT_MIN + ((float)((r + side) % 3U) * 0.20f);
+            float eye_y = FPS_GRAFFITI_EYE_HEIGHT_MIN +
+                ((float)((r + side) % FPS_GRAFFITI_EYE_HEIGHT_MOD) * FPS_GRAFFITI_EYE_HEIGHT_STEP);
             Vec3 pos = {0};
-            float lateral_offset = (side % 2U == 0U) ? 1.6f : -1.6f;
+            float lateral_offset = (side % U32_TWO == U32_ZERO) ? FPS_GRAFFITI_LATERAL_OFFSET : -FPS_GRAFFITI_LATERAL_OFFSET;
 
             if (side == U32_ZERO) {
                 pos = vec3_create(center.x + lateral_offset, eye_y, center.z + extents.z - FPS_GRAFFITI_WALL_OFFSET);
@@ -135,10 +136,10 @@ EngineResult fps_graffiti_init(
             }
 
             uint32_t cell = select_decal_cell(r, side, is_turkish);
-            float u0 = 0.0f;
-            float v0 = 0.0f;
-            float u1 = 0.0f;
-            float v1 = 0.0f;
+            float u0 = FPS_F32_ZERO;
+            float v0 = FPS_F32_ZERO;
+            float u1 = FPS_F32_ZERO;
+            float v1 = FPS_F32_ZERO;
             compute_cell_uvs(cell, &u0, &v0, &u1, &v1);
 
             FpsGraffitiDecal *decal = &mgr->decals[count];
@@ -196,15 +197,15 @@ EngineResult fps_graffiti_extract_instances(
         Vec3 t_half = vec3_scale(decal->tangent, half_s);
         Vec3 b_half = vec3_scale(decal->bitangent, half_s);
 
-        inst->world_vertices[0] = vec3_sub(vec3_sub(decal->world_position, t_half), b_half);
-        inst->world_vertices[1] = vec3_sub(vec3_add(decal->world_position, t_half), b_half);
-        inst->world_vertices[2] = vec3_add(vec3_add(decal->world_position, t_half), b_half);
-        inst->world_vertices[3] = vec3_add(vec3_sub(decal->world_position, t_half), b_half);
+        inst->world_vertices[FPS_GRAFFITI_QUAD_IDX_0] = vec3_sub(vec3_sub(decal->world_position, t_half), b_half);
+        inst->world_vertices[FPS_GRAFFITI_QUAD_IDX_1] = vec3_sub(vec3_add(decal->world_position, t_half), b_half);
+        inst->world_vertices[FPS_GRAFFITI_QUAD_IDX_2] = vec3_add(vec3_add(decal->world_position, t_half), b_half);
+        inst->world_vertices[FPS_GRAFFITI_QUAD_IDX_3] = vec3_add(vec3_sub(decal->world_position, t_half), b_half);
 
-        inst->uvs[0] = vec2_create(decal->uv_min_u, decal->uv_min_v);
-        inst->uvs[1] = vec2_create(decal->uv_max_u, decal->uv_min_v);
-        inst->uvs[2] = vec2_create(decal->uv_max_u, decal->uv_max_v);
-        inst->uvs[3] = vec2_create(decal->uv_min_u, decal->uv_max_v);
+        inst->uvs[FPS_GRAFFITI_QUAD_IDX_0] = vec2_create(decal->uv_min_u, decal->uv_max_v);
+        inst->uvs[FPS_GRAFFITI_QUAD_IDX_1] = vec2_create(decal->uv_max_u, decal->uv_max_v);
+        inst->uvs[FPS_GRAFFITI_QUAD_IDX_2] = vec2_create(decal->uv_max_u, decal->uv_min_v);
+        inst->uvs[FPS_GRAFFITI_QUAD_IDX_3] = vec2_create(decal->uv_min_u, decal->uv_min_v);
         inst->vertex_count = FPS_GRAFFITI_QUAD_VERTS;
 
         written += SIZE_ONE;

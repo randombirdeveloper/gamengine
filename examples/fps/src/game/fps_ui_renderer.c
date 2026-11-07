@@ -3,6 +3,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_ui_hud_widgets.h"
+#include "game/fps_ui_ink_bounds.h"
 #include "game/fps_ui_loadout.h"
 #include "game/fps_ui_minimap.h"
 #include "math/scalar_ops.h"
@@ -218,6 +219,9 @@ EngineResult fps_ui_renderer_prepare(
         if (engine_result_is_error(res)) return res;
     }
     res = ui_widget_tree_update_layout(&r->tree, r->canvas_width, r->canvas_height);
+    if (engine_result_is_ok(res)) {
+        engine_result_ignore(fps_ui_ink_bounds_validate(r));
+    }
     if (engine_result_is_ok(res) && (r->tree.text_quads_count + r->tree.widget_count) > r->canvas_pass.max_quads) {
         res = ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }

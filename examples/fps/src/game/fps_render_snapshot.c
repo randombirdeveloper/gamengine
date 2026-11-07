@@ -56,6 +56,13 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.is_game_over = game->is_game_over;
     snapshot.is_victory = game->is_victory;
     snapshot.is_paused = game->is_paused;
+    snapshot.flashlight_enabled = game->flashlight_enabled;
+    snapshot.minimap_hidden = game->minimap_hidden;
+    snapshot.tutorials = game->progression.tutorials;
+    uint32_t active_obj_id = fps_objective_manager_get_active_id(&game->progression.objectives);
+    if (active_obj_id != FPS_U32_ZERO) {
+        engine_result_ignore(fps_objective_manager_get_state(&game->progression.objectives, active_obj_id, &snapshot.active_objective));
+    }
     snapshot.tick = game->tick;
     snapshot.session_generation = game->session_generation;
     *out_snapshot = snapshot;

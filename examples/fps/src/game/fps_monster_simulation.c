@@ -9,6 +9,7 @@
 #include "game/fps_training_target.h"
 #include "game/fps_interaction_state.h"
 #include "game/fps_scare_director.h"
+#include "game/fps_monster_scaling.h"
 static bool valid_step(const FpsGame *game, float delta_time)
 {
     return game != NULL && game->monster_count <= FPS_MONSTER_MAX_COUNT && isfinite(delta_time) && delta_time > FPS_F32_ZERO;
@@ -47,23 +48,40 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     monster->nav_path.query_used = false;
     uint32_t player_room = U32_ZERO;
     float orig_detect = monster->detection_radius;
-    if (fps_hospital_get_room_by_position(&game->hospital, game->player.position, &player_room) == ENGINE_RESULT_OK &&
-        !fps_room_light_is_lit(&game->room_lights, player_room)) {
+    float orig_speed = monster->move_speed;
+    uint32_t orig_damage = monster->damage;
+    bool in_dark = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &player_room) == ENGINE_RESULT_OK &&
+        !fps_room_light_is_lit(&game->room_lights, player_room) && !game->flashlight_enabled;
+    engine_result_ignore(fps_ai_perception_set_darkness(&monster->perception, in_dark));
+    engine_result_ignore(fps_ai_perception_set_frenzy(&monster->perception, fps_noise_field_is_frenzy(&game->noise_field)));
+    if (in_dark) {
         monster->detection_radius = orig_detect * FPS_F32_HALF;
     }
     if (fps_throwables_is_line_in_smoke(&game->throwables, monster->position, game->player.position)) {
-        monster->detection_radius = orig_detect * 0.1f;
+        monster->detection_radius = orig_detect * FPS_MONSTER_SMOKE_DETECT_MULT;
     }
-    EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
+    monster->move_speed = orig_speed * fps_ai_perception_get_speed_multiplier(&monster->perception);
+    monster->damage = (uint32_t)((float)orig_damage * fps_ai_perception_get_damage_multiplier(&monster->perception));
+    EngineResult status = fps_monster_step_world_walls(
+        monster, &game->hospital, &game->build_walls, &game->player, step->delta_time, &event, &damage);
     monster->detection_radius = orig_detect;
+    monster->move_speed = orig_speed;
+    monster->damage = orig_damage;
     if (status != ENGINE_RESULT_OK) { return status; }
     engine_result_ignore(fps_build_wall_resolve_collision(&game->build_walls, monster->position, FPS_F32_HALF, &monster->position));
     if (monster->monster_kind >= FPS_MONSTER_TANK &&
-        (monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK)) {
+        (monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK) &&
+        monster->attack_timer <= FPS_F32_ZERO) {
+        uint32_t destroyed_props = FPS_U32_ZERO;
+        uint32_t destroyed_walls = FPS_U32_ZERO;
         engine_result_ignore(fps_hospital_damage_props_in_radius(
-            &game->hospital, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, NULL));
+            &game->hospital, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, &destroyed_props));
         engine_result_ignore(fps_build_wall_damage_in_radius(
-            &game->build_walls, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, NULL));
+            &game->build_walls, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, &destroyed_walls));
+        if (destroyed_walls > FPS_U32_ZERO) {
+            game->hospital.nav_revision += FPS_U32_ONE;
+        }
+        monster->attack_timer = monster->attack_cooldown;
     }
     if (monster->nav_path.query_used && *step->path_budget > U32_ZERO) { *step->path_budget -= U32_ONE; }
     status = fps_feedback_emit_audio(feedback, event, monster->position);
@@ -71,6 +89,9 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     if (damage > FPS_U32_ZERO) {
         uint32_t taken = FPS_U32_ZERO;
         status = fps_player_apply_damage(&game->player, damage, step->defense, &taken);
+        if (taken > FPS_U32_ZERO) {
+            engine_result_ignore(fps_progression_record_damage_taken(&game->progression, (float)taken));
+        }
         if (game->player.health == FPS_U32_ZERO) {
             game->is_game_over = true;
             fps_gurney_interaction_release(&game->interaction.gurney, &game->player, &game->hospital, false);
@@ -83,6 +104,7 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
 EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFeedbackWriter *feedback)
 {
     if (!valid_step(game, delta_time)) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    engine_result_ignore(fps_noise_field_update(&game->noise_field, delta_time));
     uint32_t path_budget = game->hospital.navigation.path_queries_per_tick;
     if (path_budget == U32_ZERO || path_budget > FPS_MONSTER_MAX_COUNT) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
     uint32_t defense = FPS_U32_ZERO;
@@ -133,8 +155,14 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
         Vec3 spawn_pos = game->hospital.rooms[cur_room].center;
         engine_result_ignore(fps_hospital_check_wall_collision(&game->hospital, spawn_pos, FPS_F32_HALF, &spawn_pos));
         FpsMonsterSpawnRequest req = {wave_kind, spawn_pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT};
-        if (fps_monster_spawn(game, &game->monsters[game->monster_count], &req) == ENGINE_RESULT_OK) {
-            game->monsters[game->monster_count].ai_state = FPS_AI_STATE_CHASE;
+        FpsMonster *spawned = &game->monsters[game->monster_count];
+        if (fps_monster_spawn(game, spawned, &req) == ENGINE_RESULT_OK) {
+            spawned->ai_state = FPS_AI_STATE_CHASE;
+            spawned->health = fps_monster_scaling_scale_health(spawned->health, game->current_wave);
+            spawned->max_health = spawned->health;
+            spawned->damage = fps_monster_scaling_scale_damage(spawned->damage, game->current_wave);
+            spawned->move_speed = fps_monster_scaling_scale_speed(spawned->move_speed, game->current_wave);
+            game->current_wave += FPS_U32_ONE;
             game->monster_count += FPS_U32_ONE;
             game->wave_spawned_mask |= room_bit;
             game->hospital.rooms[cur_room].is_cleared = false;

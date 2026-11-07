@@ -3,17 +3,22 @@
 
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
+#include "game/fps_aim_tuning.h"
 #include "game/fps_audio.h"
 #include "game/fps_binoculars.h"
 #include "game/fps_build_wall.h"
 #include "game/fps_defs.h"
+#include "game/fps_encounter.h"
 #include "game/fps_game_input_types.h"
 #include "game/fps_feedback_events.h"
 #include "game/fps_equipment.h"
 #include "game/fps_hospital.h"
 #include "game/fps_interaction_state.h"
 #include "game/fps_monster.h"
+#include "game/fps_noise_field.h"
+#include "game/fps_physical_carrying.h"
 #include "game/fps_player.h"
+#include "game/fps_progression.h"
 #include "game/fps_room_light.h"
 #include "game/fps_graffiti.h"
 #include "game/fps_scare_director.h"
@@ -41,6 +46,13 @@ typedef struct FpsGame {
     FpsWeaponPickupWorld weapon_pickups;
     FpsInteractionTuning interaction_tuning;
     bool has_interaction_tuning;
+    FpsAimSettings aim_settings;
+    bool has_aim_settings;
+    FpsProgression progression;
+    FpsEncounterDesc encounter_descs[FPS_HOSPITAL_ROOM_COUNT];
+    FpsEncounterState encounters[FPS_HOSPITAL_ROOM_COUNT];
+    FpsNoiseField noise_field;
+    FpsPhysicalCarryingManager physical_carrying;
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
     uint32_t monster_count;
     uint32_t next_monster_generation;
@@ -51,12 +63,15 @@ typedef struct FpsGame {
     bool is_game_over;
     bool is_victory;
     bool is_paused;
+    bool flashlight_enabled;
+    bool minimap_hidden;
     uint64_t tick;
     uint32_t session_generation;
     uint64_t next_shot_id;
     uint64_t last_applied_shot_id;
     uint32_t last_applied_attack_id;
     uint32_t wave_spawned_mask;
+    uint32_t current_wave;
     bool waves_enabled;
     Allocator *allocator;
 } FpsGame;

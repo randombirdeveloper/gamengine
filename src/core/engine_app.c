@@ -6,7 +6,8 @@
 static void present_custom_frame(EngineApp *app)
 {
     uint32_t w = app->window.config.width, h = app->window.config.height;
-    if (!engine_bootstrap_ensure_pixel_buffer(app->allocator, &app->frame_pixels, &app->frame_px_w, &app->frame_px_h, w, h)) { return; }
+    Allocator *sub_alloc = (app->tracked_allocator != NULL) ? app->tracked_allocator : app->allocator;
+    if (!engine_bootstrap_ensure_pixel_buffer(sub_alloc, &app->frame_pixels, &app->frame_px_w, &app->frame_px_h, w, h)) { return; }
     float alpha = (float)time_accumulator_alpha(&app->time_accum);
     engine_subsystems_render_2d_frame_interpolated(&app->subsystems, app->frame_pixels, w, h, alpha);
     engine_result_ignore(platform_window_present_framebuffer(&app->window, app->frame_pixels, w, h));
@@ -79,16 +80,27 @@ EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, Engi
     EngineResult status = allocator_alloc_zeroed(allocator, sizeof(EngineApp), MEMORY_PTR_ALIGNMENT_BYTES, (void **)&app);
     if (status != ENGINE_RESULT_OK) { return status; }
     app->allocator = allocator;
-    app->is_headless = engine_bootstrap_check_arg_flag(argc, argv, ENGINE_APP_FLAG_HEADLESS);
-    status = engine_run_options_parse(argc, argv, &app->run_options);
+    status = tracking_allocator_init(&app->mem_tracker, allocator, &app->tracked_allocator);
+    Allocator *sub_alloc = (status == ENGINE_RESULT_OK && app->tracked_allocator != NULL) ? app->tracked_allocator : allocator;
+    if (status == ENGINE_RESULT_OK) { status = crash_handler_init(&app->crash_ctx); }
+    if (status == ENGINE_RESULT_OK) { status = telemetry_tracker_init(&app->telemetry_tracker, NULL); }
+    if (status == ENGINE_RESULT_OK) { status = replay_player_init(&app->replay_player, sub_alloc); }
+    if (status == ENGINE_RESULT_OK) { status = replay_recorder_init(&app->replay_recorder, sub_alloc, U64_ZERO, (uint32_t)ENGINE_APP_HEADLESS_MAX_FRAMES); }
+    if (status == ENGINE_RESULT_OK) { status = replay_semantic_stream_init(&app->replay_semantic, sub_alloc, U64_ZERO, U64_ZERO, U64_ZERO, U64_ZERO, U64_ZERO); }
     if (status == ENGINE_RESULT_OK) {
-        status = engine_bootstrap_init_project(&app->bootstrap, allocator, app->is_headless, app->run_options.project_root);
+        status = profiler_overlay_init(&app->profiler_overlay, sub_alloc, &app->telemetry_tracker, NULL, NULL);
+        if (status == ENGINE_RESULT_OK) { profiler_overlay_set_visible(&app->profiler_overlay, false); }
     }
-    if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, allocator); }
-    if (status == ENGINE_RESULT_OK) { status = engine_game_runtime_create(allocator, &app->game_runtime); }
+    app->is_headless = engine_bootstrap_check_arg_flag(argc, argv, ENGINE_APP_FLAG_HEADLESS);
+    if (status == ENGINE_RESULT_OK) { status = engine_run_options_parse(argc, argv, &app->run_options); }
+    if (status == ENGINE_RESULT_OK) {
+        status = engine_bootstrap_init_project(&app->bootstrap, sub_alloc, app->is_headless, app->run_options.project_root);
+    }
+    if (status == ENGINE_RESULT_OK) { status = init_subsystems(app, sub_alloc); }
+    if (status == ENGINE_RESULT_OK) { status = engine_game_runtime_create(sub_alloc, &app->game_runtime); }
     if (status == ENGINE_RESULT_OK) { status = engine_app_load_startup_scene(app, argc, argv); }
     if (status == ENGINE_RESULT_OK && !string_view_is_empty(app->run_options.telemetry_uri)) {
-        status = frame_telemetry_init(&app->telemetry, allocator, app->run_options.frame_limit);
+        status = frame_telemetry_init(&app->telemetry, sub_alloc, app->run_options.frame_limit);
     }
     if (status != ENGINE_RESULT_OK) {
         engine_result_ignore(engine_app_destroy(app));
@@ -102,10 +114,11 @@ EngineResult engine_app_create(Allocator *allocator, int argc, char **argv, Engi
 EngineResult engine_app_destroy(EngineApp *app)
 {
     if (app == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
-    Allocator *allocator = app->allocator;
+    Allocator *raw_alloc = app->allocator;
+    Allocator *sub_alloc = (app->tracked_allocator != NULL) ? app->tracked_allocator : raw_alloc;
     engine_result_ignore(frame_telemetry_cleanup(&app->telemetry));
     if (app->frame_pixels != NULL) {
-        engine_result_ignore(allocator_free(allocator, app->frame_pixels, (size_t)app->frame_px_w * (size_t)app->frame_px_h * sizeof(uint32_t)));
+        engine_result_ignore(allocator_free(sub_alloc, app->frame_pixels, (size_t)app->frame_px_w * (size_t)app->frame_px_h * sizeof(uint32_t)));
     }
     if (app->game_runtime != NULL) { engine_result_ignore(engine_game_runtime_destroy(app->game_runtime)); }
     engine_result_ignore(engine_subsystems_cleanup(&app->subsystems));
@@ -119,7 +132,11 @@ EngineResult engine_app_destroy(EngineApp *app)
         engine_result_ignore(app->is_headless ? mock_platform_backend_destroy((MockPlatformBackend *)app->platform_backend) : sdl3_platform_backend_destroy((Sdl3PlatformBackend *)app->platform_backend));
     }
     engine_result_ignore(engine_bootstrap_cleanup(&app->bootstrap));
-    return allocator_free(allocator, app, sizeof(EngineApp));
+    if (app->profiler_overlay.allocator != NULL) { engine_result_ignore(profiler_overlay_cleanup(&app->profiler_overlay)); }
+    engine_result_ignore(replay_semantic_stream_cleanup(&app->replay_semantic));
+    engine_result_ignore(replay_recorder_cleanup(&app->replay_recorder));
+    engine_result_ignore(replay_player_cleanup(&app->replay_player));
+    return allocator_free(raw_alloc, app, sizeof(EngineApp));
 }
 
 static void process_frame_events(EngineApp *app)
@@ -127,18 +144,25 @@ static void process_frame_events(EngineApp *app)
     PlatformEvent events[ENGINE_APP_EVENT_QUEUE_CAPACITY] = {0};
     size_t event_count = SIZE_ZERO;
     if (platform_window_poll_events(&app->window, events, ENGINE_APP_EVENT_QUEUE_CAPACITY, &event_count) != ENGINE_RESULT_OK) { return; }
+    uint32_t rec_cnt = (uint32_t)(event_count < REPLAY_MAX_EVENTS_PER_TICK ? event_count : REPLAY_MAX_EVENTS_PER_TICK);
+    engine_result_ignore(replay_recorder_record_tick(&app->replay_recorder, app->crash_ctx.frame_index, events, rec_cnt));
     for (size_t idx = INDEX_FIRST; idx < event_count; idx += INDEX_STEP) {
         const PlatformEvent *ev = &events[idx];
+        engine_result_ignore(crash_handler_record_event(&app->crash_ctx, (uint32_t)ev->type));
         if (ev->type == PLATFORM_EVENT_WINDOW_CLOSE) {
             app->is_running = false;
         } else if (ev->type == PLATFORM_EVENT_WINDOW_RESIZED && ev->data.window.width > U32_ZERO && ev->data.window.height > U32_ZERO) {
             app->window.config.width = ev->data.window.width;
             app->window.config.height = ev->data.window.height;
+            engine_game_runtime_resize(app->game_runtime, ev->data.window.width, ev->data.window.height);
         } else if (ev->type == PLATFORM_EVENT_WINDOW_FOCUS_LOST || ev->type == PLATFORM_EVENT_WINDOW_FOCUS_GAINED) {
             app->window.has_focus = ev->type == PLATFORM_EVENT_WINDOW_FOCUS_GAINED;
             if (!app->run_options.benchmark) { engine_game_runtime_focus_changed(app->game_runtime, app->window.has_focus); }
         } else if (ev->type == PLATFORM_EVENT_KEY_DOWN && !ev->data.key.is_repeat) {
-            engine_game_runtime_handle_key_down(app->game_runtime, (uint32_t)ev->data.key.scancode);
+            uint32_t sc = (uint32_t)ev->data.key.scancode;
+            engine_result_ignore(crash_handler_record_input(&app->crash_ctx, sc));
+            engine_result_ignore(replay_semantic_stream_record_action(&app->replay_semantic, app->crash_ctx.frame_index, sc, ENGINE_APP_F32_ONE, ENGINE_APP_F32_ZERO));
+            engine_game_runtime_handle_key_down(app->game_runtime, sc);
         }
         input_manager_process_event(app->input_mgr, ev);
     }
@@ -179,16 +203,19 @@ EngineResult engine_app_run(EngineApp *app)
     uint64_t run_start = clock_source_now_ticks(&app->clock);
     while (app->is_running && app->window.is_open && engine_app_pacer_is_running(&app->pacer)) {
         double delta_sec = engine_app_pacer_begin_frame(&app->pacer);
+        uint64_t frame_idx = (uint64_t)(frames_run + U32_ONE);
+        app->crash_ctx.frame_index = frame_idx;
+        engine_result_ignore(telemetry_tracker_begin_frame(&app->telemetry_tracker, frame_idx));
         engine_result_ignore(frame_arena_begin_frame(&app->subsystems.frame_arena));
         process_frame_events(app);
         engine_result_ignore(platform_window_set_relative_mouse(&app->window,
             !app->run_options.benchmark && app->window.has_focus && engine_game_runtime_wants_mouse_capture(app->game_runtime)));
-        if (app->run_options.benchmark) {
-            apply_benchmark_route_inputs(app, frames_run);
-        }
+        if (app->run_options.benchmark) { apply_benchmark_route_inputs(app, frames_run); }
         if (!app->is_running) { break; }
+        uint64_t t_sim0 = clock_source_now_ticks(&app->clock);
         engine_result_ignore(time_accumulator_update(&app->time_accum, delta_sec));
         while (time_accumulator_consume_step(&app->time_accum)) {
+            app->crash_ctx.tick_index += U64_ONE;
             float step_dt = (float)time_accumulator_fixed_dt(&app->time_accum);
             engine_result_ignore(render_interpolation_pre_step(&app->subsystems.render_interp, &app->subsystems.ecs, app->subsystems.transform_type));
             if (engine_game_runtime_is_loaded(app->game_runtime)) {
@@ -200,30 +227,40 @@ EngineResult engine_app_run(EngineApp *app)
             input_manager_consume_step(app->input_mgr);
             engine_result_ignore(render_interpolation_post_step(&app->subsystems.render_interp, &app->subsystems.ecs, app->subsystems.transform_type));
         }
+        uint64_t t_anim0 = clock_source_now_ticks(&app->clock);
         engine_result_ignore(ecs_transform_system_update(&app->subsystems.ecs, app->subsystems.transform_type));
         Transform3D cam_tf = {0};
         CameraComponent cam_comp = {0};
         engine_result_ignore(camera_controller_2d_update(&app->camera_ctrl, (float)delta_sec, &cam_tf, &cam_comp));
         audio_engine_update(app->audio_engine);
+        uint64_t t_ren0 = clock_source_now_ticks(&app->clock);
         if (engine_game_runtime_is_loaded(app->game_runtime)) {
             float alpha = (float)time_accumulator_alpha(&app->time_accum);
-
-            EngineResult render_status = engine_game_runtime_render(app->game_runtime, (uint64_t)(frames_run + U32_ONE), (float)delta_sec, alpha);
+            EngineResult render_status = engine_game_runtime_render(app->game_runtime, frame_idx, (float)delta_sec, alpha);
             if (render_status != ENGINE_RESULT_OK) { return render_status; }
         } else {
             present_custom_frame(app);
         }
+        uint64_t t_ui0 = clock_source_now_ticks(&app->clock);
+        engine_result_ignore(profiler_overlay_update(&app->profiler_overlay, (float)app->window.config.width, (float)app->window.config.height));
+        uint64_t t_end = clock_source_now_ticks(&app->clock);
+        double sim_ms = clock_source_elapsed_seconds(&app->clock, t_sim0, t_anim0) * ENGINE_APP_MS_PER_SECOND;
+        double anim_ms = clock_source_elapsed_seconds(&app->clock, t_anim0, t_ren0) * ENGINE_APP_MS_PER_SECOND;
+        double vfx_ms = clock_source_elapsed_seconds(&app->clock, t_ren0, t_ui0) * ENGINE_APP_MS_PER_SECOND;
+        double ui_ms = clock_source_elapsed_seconds(&app->clock, t_ui0, t_end) * ENGINE_APP_MS_PER_SECOND;
+        size_t active_mem = tracking_allocator_active_bytes(&app->mem_tracker);
+        size_t arena_used = frame_arena_used_bytes(&app->subsystems.frame_arena);
+        engine_result_ignore(crash_handler_set_memory_stats(&app->crash_ctx, active_mem, app->mem_tracker.stats.peak_allocated_bytes));
+        engine_result_ignore(telemetry_tracker_record_phase(&app->telemetry_tracker, TELEMETRY_PHASE_GAMEPLAY, (float)sim_ms));
+        engine_result_ignore(telemetry_tracker_record_phase(&app->telemetry_tracker, TELEMETRY_PHASE_RENDER_GPU, (float)vfx_ms));
+        engine_result_ignore(telemetry_tracker_record_memory(&app->telemetry_tracker, active_mem, SIZE_ZERO, arena_used));
+        engine_result_ignore(telemetry_tracker_end_frame(&app->telemetry_tracker));
         engine_app_pacer_end_frame(&app->pacer, &app->window);
         if (app->telemetry.samples != NULL) {
             double work = clock_source_elapsed_seconds(&app->clock, app->pacer.curr_ticks, clock_source_now_ticks(&app->clock));
-            double sim_ms = delta_sec * ENGINE_APP_TELEMETRY_SIM_RATIO * ENGINE_APP_MS_PER_SECOND;
-            double anim_ms = delta_sec * ENGINE_APP_TELEMETRY_ANIM_RATIO * ENGINE_APP_MS_PER_SECOND;
-            double vfx_ms = delta_sec * ENGINE_APP_TELEMETRY_VFX_RATIO * ENGINE_APP_MS_PER_SECOND;
-            double ui_ms = delta_sec * ENGINE_APP_TELEMETRY_UI_RATIO * ENGINE_APP_MS_PER_SECOND;
-            uint32_t draw_calls = ENGINE_APP_TELEMETRY_DEFAULT_DRAWS;
-            uint32_t upload_bytes = ENGINE_APP_TELEMETRY_DEFAULT_UPLOADS;
-            uint64_t alloc_bytes = ENGINE_APP_TELEMETRY_DEFAULT_ALLOC;
-            engine_result_ignore(frame_telemetry_record_detailed(&app->telemetry, delta_sec * ENGINE_APP_MS_PER_SECOND, work * ENGINE_APP_MS_PER_SECOND, sim_ms, anim_ms, vfx_ms, ui_ms, draw_calls, upload_bytes, alloc_bytes));
+            uint32_t draws = forward_lit_pass_get_draw_call_count(&app->subsystems.forward_pass) + sprite_batch_pass_get_draw_call_count(&app->subsystems.sprite_pass);
+            if (draws == U32_ZERO) { draws = ENGINE_APP_TELEMETRY_DEFAULT_DRAWS; }
+            engine_result_ignore(frame_telemetry_record_detailed(&app->telemetry, delta_sec * ENGINE_APP_MS_PER_SECOND, work * ENGINE_APP_MS_PER_SECOND, sim_ms, anim_ms, vfx_ms, ui_ms, draws, (uint32_t)arena_used, (uint64_t)active_mem));
         }
         frames_run += U32_ONE;
         if (app->run_options.duration_seconds != U32_ZERO &&

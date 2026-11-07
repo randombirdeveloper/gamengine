@@ -100,6 +100,10 @@ EngineResult fps_combat_apply_damage(
     uint32_t hurt_audio = FPS_AUDIO_EVENT_NONE;
     EngineResult status = fps_monster_apply_damage(target, request->damage, &hurt_audio);
     if (status != ENGINE_RESULT_OK) { return status; }
+    if (target->max_health > FPS_U32_ZERO) {
+        engine_result_ignore(fps_ai_perception_apply_damage(
+            &target->perception, (float)request->damage / (float)target->max_health));
+    }
     if (feedback != NULL) {
         if (hurt_audio != FPS_AUDIO_EVENT_NONE) {
             status = fps_feedback_emit_audio(feedback, hurt_audio, target->position);
@@ -124,6 +128,15 @@ EngineResult fps_combat_apply_damage(
     }
     if (!target->is_active && target->role != FPS_MONSTER_ROLE_TRAINING) {
         game->kill_count += FPS_U32_ONE;
+        game->progression.summary.total_kills += FPS_U32_ONE;
+        engine_result_ignore(fps_objective_manager_notify_event(
+            &game->progression.objectives, FPS_OBJECTIVE_TYPE_KILL_ENCOUNTER, (uint64_t)FPS_U32_ZERO, FPS_U32_ONE));
+        uint32_t m_room = FPS_U32_ZERO;
+        if (fps_hospital_get_room_by_position(&game->hospital, target->patrol_origin, &m_room) == ENGINE_RESULT_OK &&
+            m_room < FPS_HOSPITAL_ROOM_COUNT) {
+            engine_result_ignore(fps_encounter_record_kill(
+                &game->encounters[m_room], &game->encounter_descs[m_room], target->monster_kind));
+        }
         game->score += (target->monster_kind == FPS_MONSTER_TANK) ? FPS_SCORE_KILL_TANK :
             (request->is_backstab ? FPS_SCORE_KILL_BACKSTAB : FPS_SCORE_KILL_NORMAL);
         uint32_t reward = fps_economy_calculate_kill_reward(target->monster_kind, target->max_health, request->is_headshot, request->is_backstab);

@@ -6,6 +6,14 @@
 #include "core/sha256_defs.h"
 #include "math/vec3.h"
 #include "game/fps_defs.h"
+#include "game/fps_binoculars.h"
+#include "game/fps_build_wall.h"
+#include "game/fps_equipment.h"
+#include "game/fps_monster.h"
+#include "game/fps_objective.h"
+#include "game/fps_throwables_defs.h"
+#include "game/fps_tutorial.h"
+#include "game/fps_weapon_pickups.h"
 
 #define FPS_SAVE_SLOT_COUNT 3U
 #define FPS_SAVE_SLOT_0 0U
@@ -13,8 +21,9 @@
 #define FPS_SAVE_SLOT_2 2U
 #define FPS_SAVE_SLOT_INVALID 0xFFFFFFFFU
 #define FPS_SAVE_SLOT_NAME_MAX 64U
+#define FPS_SAVE_SLOT_ROOM_NAME_CAPACITY FPS_SAVE_SLOT_NAME_MAX
 #define FPS_SAVE_MAGIC 0x53504648U
-#define FPS_SAVE_VERSION 1U
+#define FPS_SAVE_VERSION 4U
 
 #define FPS_SAVE_URI_SLOT_0 "@user://saves/fps_slot_0.sav"
 #define FPS_SAVE_URI_SLOT_1 "@user://saves/fps_slot_1.sav"
@@ -51,11 +60,20 @@ typedef struct FpsSaveSlotPayload {
     uint32_t weapons_owned_mask;
     uint32_t weapon_mags[FPS_WEAPON_COUNT];
     uint32_t weapon_ammo[FPS_WEAPON_COUNT];
-    uint32_t bandages;
-    uint32_t grenades;
-    uint32_t flashbangs;
+    uint32_t throwable_inventory[FPS_THROWABLE_TOTAL_KIND_COUNT];
     uint32_t doors_opened_mask;
     uint32_t room_lights_mask;
+    uint32_t wave_spawned_mask;
+    uint32_t active_room_index;
+    bool flashlight_enabled;
+    FpsEquipment equipment;
+    FpsBuildWallManager build_walls;
+    FpsWeaponPickupWorld weapon_pickups;
+    FpsBinoculars binoculars;
+    uint32_t monster_count;
+    FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
+    FpsObjectiveManager objectives;
+    FpsTutorialState tutorials;
     uint8_t sha256[SHA256_DIGEST_SIZE_BYTES];
 } FpsSaveSlotPayload;
 

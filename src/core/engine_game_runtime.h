@@ -44,6 +44,11 @@ ENGINE_API void engine_game_runtime_focus_changed(
     EngineGameRuntime *runtime,
     bool has_focus);
 
+ENGINE_API void engine_game_runtime_resize(
+    EngineGameRuntime *runtime,
+    uint32_t width,
+    uint32_t height);
+
 ENGINE_API void engine_game_runtime_handle_key_down(
     EngineGameRuntime *runtime,
     uint32_t scancode);

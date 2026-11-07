@@ -36,6 +36,25 @@ static bool script_strings_equal(const char *a, const char *b)
     return a[i] == b[i];
 }
 
+static EngineResult script_bp_action_bridge(
+    void *user_data,
+    uint32_t action_id,
+    const BlueprintValue *args,
+    uint32_t arg_count,
+    BlueprintValue *out_res)
+{
+    ScriptContext *ctx = (ScriptContext *)user_data;
+    if (ctx == NULL || action_id >= ctx->binding_count || ctx->bindings[action_id].fn == NULL) {
+        return ENGINE_RESULT_ERR_NOT_FOUND;
+    }
+    return ctx->bindings[action_id].fn(
+        ctx->bindings[action_id].user_data,
+        args,
+        (size_t)arg_count * sizeof(BlueprintValue),
+        out_res,
+        (out_res != NULL) ? sizeof(BlueprintValue) : SCRIPT_SIZE_ZERO);
+}
+
 EngineResult script_context_init(
     ScriptContext *ctx,
     Allocator *allocator,
@@ -51,7 +70,14 @@ EngineResult script_context_init(
     ctx->binding_count = SCRIPT_U32_ZERO;
     ctx->script_count = SCRIPT_U32_ZERO;
     ctx->total_memory_allocated = SCRIPT_SIZE_ZERO;
-    return ENGINE_RESULT_OK;
+    EngineResult res = blueprint_program_init(&ctx->blueprint_program, allocator);
+    if (res == ENGINE_RESULT_OK) {
+        res = blueprint_vm_init(&ctx->blueprint_vm, allocator);
+    }
+    if (res == ENGINE_RESULT_OK) {
+        res = blueprint_vm_set_action_handler(&ctx->blueprint_vm, script_bp_action_bridge, ctx);
+    }
+    return res;
 }
 
 EngineResult script_context_cleanup(
@@ -60,6 +86,8 @@ EngineResult script_context_cleanup(
     if (ctx == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    engine_result_ignore(blueprint_vm_cleanup(&ctx->blueprint_vm));
+    engine_result_ignore(blueprint_program_cleanup(&ctx->blueprint_program));
     memset(ctx, (int)SCRIPT_U32_ZERO, sizeof(ScriptContext));
     return ENGINE_RESULT_OK;
 }
@@ -200,6 +228,31 @@ EngineResult script_context_execute_chunk(
             (void)ctx->bindings[i].fn(ctx->bindings[i].user_data, source, source_len, scratch_out, sizeof(scratch_out));
         }
     }
+    if (ctx->blueprint_program.instruction_count > SCRIPT_U32_ZERO) {
+        engine_result_ignore(blueprint_vm_reset(&ctx->blueprint_vm));
+        engine_result_ignore(blueprint_vm_run(&ctx->blueprint_vm, SCRIPT_DEFAULT_BP_MAX_STEPS));
+    }
     ctx->state = SCRIPT_STATE_READY;
     return ENGINE_RESULT_OK;
+}
+
+EngineResult script_context_execute_blueprint(
+    ScriptContext *ctx,
+    const BlueprintGraph *graph,
+    uint32_t max_steps)
+{
+    if (ctx == NULL || graph == NULL) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    ctx->state = SCRIPT_STATE_RUNNING;
+    EngineResult res = blueprint_compiler_compile(graph, &ctx->blueprint_program);
+    if (res == ENGINE_RESULT_OK) {
+        res = blueprint_vm_load_program(&ctx->blueprint_vm, &ctx->blueprint_program);
+    }
+    if (res == ENGINE_RESULT_OK) {
+        uint32_t steps = (max_steps > SCRIPT_U32_ZERO) ? max_steps : SCRIPT_DEFAULT_BP_MAX_STEPS;
+        res = blueprint_vm_run(&ctx->blueprint_vm, steps);
+    }
+    ctx->state = (res == ENGINE_RESULT_OK) ? SCRIPT_STATE_READY : SCRIPT_STATE_ERROR;
+    return res;
 }

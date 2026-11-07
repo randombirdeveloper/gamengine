@@ -1,4 +1,5 @@
 #include "game/fps_save_slots.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include "core/core_defs.h"
@@ -18,68 +19,47 @@ static const char *const s_slot_baks[FPS_SAVE_SLOT_COUNT] = {
 
 static EngineResult compute_payload_hash(FpsSaveSlotPayload *payload)
 {
-    size_t hash_len = sizeof(FpsSaveSlotPayload) - SHA256_DIGEST_SIZE_BYTES;
+    size_t hash_len = offsetof(FpsSaveSlotPayload, sha256);
     return sha256_compute(payload, hash_len, payload->sha256);
 }
 
 static bool verify_payload_hash(const FpsSaveSlotPayload *payload)
 {
     uint8_t calculated[SHA256_DIGEST_SIZE_BYTES] = {0};
-    size_t hash_len = sizeof(FpsSaveSlotPayload) - SHA256_DIGEST_SIZE_BYTES;
+    size_t hash_len = offsetof(FpsSaveSlotPayload, sha256);
     if (sha256_compute(payload, hash_len, calculated) != ENGINE_RESULT_OK) {
         return false;
     }
     return memcmp(calculated, payload->sha256, SHA256_DIGEST_SIZE_BYTES) == (int)I32_ZERO;
 }
 
-static EngineResult read_raw_slot(
-    const VfsContext *vfs,
-    Allocator *allocator,
-    const char *uri,
-    FpsSaveSlotPayload *out_payload)
+static EngineResult read_raw_slot(const VfsContext *vfs, Allocator *allocator, const char *uri, FpsSaveSlotPayload *out_payload)
 {
     uint8_t *bytes = NULL;
     size_t size = SIZE_ZERO;
     EngineResult res = vfs_context_read_entire_file(vfs, string_view_from_cstr(uri), allocator, &bytes, &size);
-    if (res != ENGINE_RESULT_OK) {
-        return res;
-    }
+    if (res != ENGINE_RESULT_OK) { return res; }
     if (size != sizeof(FpsSaveSlotPayload)) {
         engine_result_ignore(allocator_free(allocator, bytes, size));
         return ENGINE_RESULT_ERR_CORRUPT_STATE;
     }
     memcpy(out_payload, bytes, sizeof(FpsSaveSlotPayload));
     engine_result_ignore(allocator_free(allocator, bytes, size));
-    if (out_payload->magic != FPS_SAVE_MAGIC || out_payload->version != FPS_SAVE_VERSION) {
-        return ENGINE_RESULT_ERR_CORRUPT_STATE;
-    }
-    if (!verify_payload_hash(out_payload)) {
+    if (out_payload->magic != FPS_SAVE_MAGIC || out_payload->version != FPS_SAVE_VERSION || !verify_payload_hash(out_payload)) {
         return ENGINE_RESULT_ERR_CORRUPT_STATE;
     }
     return ENGINE_RESULT_OK;
 }
 
-static EngineResult read_slot_resilient(
-    const VfsContext *vfs,
-    Allocator *allocator,
-    uint32_t slot_index,
-    FpsSaveSlotPayload *out_payload)
+static EngineResult read_slot_resilient(const VfsContext *vfs, Allocator *allocator, uint32_t slot_index, FpsSaveSlotPayload *out_payload)
 {
-    if (slot_index >= FPS_SAVE_SLOT_COUNT) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (slot_index >= FPS_SAVE_SLOT_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     EngineResult res = read_raw_slot(vfs, allocator, s_slot_uris[slot_index], out_payload);
-    if (res != ENGINE_RESULT_OK) {
-        res = read_raw_slot(vfs, allocator, s_slot_baks[slot_index], out_payload);
-    }
+    if (res != ENGINE_RESULT_OK) { res = read_raw_slot(vfs, allocator, s_slot_baks[slot_index], out_payload); }
     return res;
 }
 
-EngineResult fps_save_slots_query(
-    VfsContext *vfs,
-    Allocator *allocator,
-    uint32_t slot_index,
-    FpsSaveSlotMeta *out_meta)
+EngineResult fps_save_slots_query(VfsContext *vfs, Allocator *allocator, uint32_t slot_index, FpsSaveSlotMeta *out_meta)
 {
     if (vfs == NULL || allocator == NULL || out_meta == NULL || slot_index >= FPS_SAVE_SLOT_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -87,8 +67,7 @@ EngineResult fps_save_slots_query(
     memset(out_meta, (int)BYTE_ZERO, sizeof(FpsSaveSlotMeta));
     out_meta->slot_index = slot_index;
     FpsSaveSlotPayload payload = {0};
-    EngineResult res = read_slot_resilient(vfs, allocator, slot_index, &payload);
-    if (res == ENGINE_RESULT_OK) {
+    if (read_slot_resilient(vfs, allocator, slot_index, &payload) == ENGINE_RESULT_OK) {
         *out_meta = payload.meta;
         out_meta->is_occupied = true;
     } else {
@@ -98,14 +77,9 @@ EngineResult fps_save_slots_query(
     return ENGINE_RESULT_OK;
 }
 
-EngineResult fps_save_slots_query_all(
-    VfsContext *vfs,
-    Allocator *allocator,
-    FpsSaveSlotMeta out_slots[FPS_SAVE_SLOT_COUNT])
+EngineResult fps_save_slots_query_all(VfsContext *vfs, Allocator *allocator, FpsSaveSlotMeta out_slots[FPS_SAVE_SLOT_COUNT])
 {
-    if (vfs == NULL || allocator == NULL || out_slots == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (vfs == NULL || allocator == NULL || out_slots == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     for (uint32_t i = U32_ZERO; i < FPS_SAVE_SLOT_COUNT; ++i) {
         engine_result_ignore(fps_save_slots_query(vfs, allocator, i, &out_slots[i]));
     }
@@ -113,12 +87,8 @@ EngineResult fps_save_slots_query_all(
 }
 
 EngineResult fps_save_slots_write(
-    VfsContext *vfs,
-    Allocator *allocator,
-    uint32_t slot_index,
-    const FpsGame *game,
-    uint32_t playtime_seconds,
-    const char *location_name)
+    VfsContext *vfs, Allocator *allocator, uint32_t slot_index,
+    const FpsGame *game, uint32_t playtime_seconds, const char *location_name)
 {
     if (vfs == NULL || allocator == NULL || game == NULL || slot_index >= FPS_SAVE_SLOT_COUNT) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
@@ -130,8 +100,8 @@ EngineResult fps_save_slots_write(
     payload.meta.is_occupied = true;
     payload.meta.playtime_seconds = playtime_seconds;
     payload.meta.player_hp = (int32_t)game->player.health;
-    payload.meta.player_armor = (int32_t)I32_ZERO;
-    payload.meta.player_cash = U32_ZERO;
+    payload.meta.player_armor = (int32_t)game->player.armor;
+    payload.meta.player_cash = game->player.cash;
     payload.meta.kill_count = game->kill_count;
     payload.meta.score = game->score;
     const char *loc = (location_name != NULL) ? location_name : FPS_SAVE_DEFAULT_LOC;
@@ -141,6 +111,18 @@ EngineResult fps_save_slots_write(
     payload.player_pitch = game->player.pitch_degrees;
     payload.stance = game->player.stance;
     payload.active_weapon_slot = game->weapons.active_slot;
+    memcpy(payload.throwable_inventory, game->throwables.inventory, sizeof(payload.throwable_inventory));
+    payload.wave_spawned_mask = game->wave_spawned_mask;
+    payload.active_room_index = game->hospital.active_room_index;
+    payload.flashlight_enabled = game->flashlight_enabled;
+    payload.equipment = game->equipment;
+    payload.build_walls = game->build_walls;
+    payload.weapon_pickups = game->weapon_pickups;
+    payload.binoculars = game->binoculars;
+    payload.monster_count = game->monster_count;
+    memcpy(payload.monsters, game->monsters, sizeof(payload.monsters));
+    payload.objectives = game->progression.objectives;
+    payload.tutorials = game->progression.tutorials;
     for (uint32_t w = U32_ZERO; w < FPS_WEAPON_COUNT; ++w) {
         payload.weapon_mags[w] = game->weapons.slots[w].current_mag;
         payload.weapon_ammo[w] = game->weapons.slots[w].reserve_ammo;
@@ -191,10 +173,24 @@ EngineResult fps_save_slots_read(
     game->player.pitch_degrees = payload.player_pitch;
     game->player.stance = payload.stance;
     game->player.health = (uint32_t)payload.meta.player_hp;
+    game->player.armor = (uint32_t)payload.meta.player_armor;
+    game->player.cash = payload.meta.player_cash;
     game->kill_count = payload.meta.kill_count;
     game->score = payload.meta.score;
     game->elapsed_seconds = (float)payload.meta.playtime_seconds;
     game->weapons.active_slot = payload.active_weapon_slot < FPS_WEAPON_COUNT ? payload.active_weapon_slot : U32_ZERO;
+    memcpy(game->throwables.inventory, payload.throwable_inventory, sizeof(game->throwables.inventory));
+    game->wave_spawned_mask = payload.wave_spawned_mask;
+    game->hospital.active_room_index = payload.active_room_index < FPS_HOSPITAL_ROOM_COUNT ? payload.active_room_index : U32_ZERO;
+    game->flashlight_enabled = payload.flashlight_enabled;
+    game->equipment = payload.equipment;
+    game->build_walls = payload.build_walls;
+    game->weapon_pickups = payload.weapon_pickups;
+    game->binoculars = payload.binoculars;
+    game->monster_count = payload.monster_count <= FPS_MONSTER_MAX_COUNT ? payload.monster_count : FPS_MONSTER_MAX_COUNT;
+    memcpy(game->monsters, payload.monsters, sizeof(game->monsters));
+    game->progression.objectives = payload.objectives;
+    game->progression.tutorials = payload.tutorials;
     for (uint32_t w = U32_ZERO; w < FPS_WEAPON_COUNT; ++w) {
         game->weapons.slots[w].current_mag = payload.weapon_mags[w];
         game->weapons.slots[w].reserve_ammo = payload.weapon_ammo[w];
@@ -203,10 +199,9 @@ EngineResult fps_save_slots_read(
     for (uint32_t d = U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; ++d) {
         bool open = ((payload.doors_opened_mask & (U32_ONE << d)) != U32_ZERO);
         game->hospital.doors[d].is_open = open;
-        if (open) {
-            game->hospital.doors[d].current_angle_deg = game->hospital.doors[d].open_angle_deg;
-        }
+        game->hospital.doors[d].current_angle_deg = open ? game->hospital.doors[d].open_angle_deg : FPS_F32_ZERO;
     }
+    game->hospital.nav_revision += U32_ONE;
     for (uint32_t r = U32_ZERO; r < FPS_ROOM_LIGHT_COUNT; ++r) {
         game->room_lights.is_broken[r] = (payload.room_lights_mask & (U32_ONE << (r + FPS_ROOM_LIGHT_COUNT))) != U32_ZERO;
         bool lit = ((payload.room_lights_mask & (U32_ONE << r)) != U32_ZERO);

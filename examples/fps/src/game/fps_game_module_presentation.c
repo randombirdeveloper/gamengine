@@ -2,10 +2,23 @@
 #include <math.h>
 #include "game/fps_game_module_types.h"
 #include "game/fps_audio_playback.h"
+#include "math/scalar_ops.h"
 
 EngineResult fps_game_module_dispatch_feedback(FpsGameModule *module)
 {
     if (module == NULL || module->game == NULL || module->feedback == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (module->audio_engine != NULL) {
+        AudioSpatialListener listener = audio_spatial_listener_default();
+        listener.pos_x = module->game->player.position.x;
+        listener.pos_y = module->game->player.position.y + module->game->player.current_eye_height;
+        listener.pos_z = module->game->player.position.z;
+        float yaw = math_deg_to_rad_f32(module->game->player.yaw_degrees);
+        float pitch = math_deg_to_rad_f32(module->game->player.pitch_degrees);
+        listener.forward_x = sinf(yaw) * cosf(pitch);
+        listener.forward_y = -sinf(pitch);
+        listener.forward_z = cosf(yaw) * cosf(pitch);
+        audio_engine_set_listener(module->audio_engine, &listener);
+    }
     for (uint32_t consumer = U32_ZERO; consumer < FPS_FEEDBACK_CONSUMER_COUNT; consumer += U32_ONE) {
         bool available = true;
         while (available) {
@@ -14,7 +27,7 @@ EngineResult fps_game_module_dispatch_feedback(FpsGameModule *module)
             if (status != ENGINE_RESULT_OK) { return status; }
             if (!available) { break; }
             if (consumer == FPS_FEEDBACK_CONSUMER_AUDIO && event.kind == FPS_FEEDBACK_AUDIO) {
-                status = fps_game_module_play_audio(module, event.audio_event);
+                status = fps_game_module_play_audio_at(module, event.audio_event, event.position);
                 if (status != ENGINE_RESULT_OK) { return status; }
             } else if (consumer == FPS_FEEDBACK_CONSUMER_VFX && module->gpu_view != NULL) {
                 status = fps_gpu_view_consume_feedback_event(module->gpu_view, &event, &module->game->hospital);

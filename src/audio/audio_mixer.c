@@ -9,9 +9,15 @@ typedef struct MixerVoice {
     AudioBusId bus_id;
     const float *samples;
     size_t sample_count;
-    size_t play_head;
+    double play_head;
     float volume;
     float pan;
+    float pitch;
+    float occlusion;
+    float current_gain_l;
+    float current_gain_r;
+    float lpf_state;
+    bool gain_initialized;
     bool looping;
     bool active;
 } MixerVoice;
@@ -94,9 +100,11 @@ EngineResult audio_mixer_play(
     voice.bus_id = bus_id;
     voice.samples = pcm_samples;
     voice.sample_count = sample_count;
-    voice.play_head = SIZE_ZERO;
+    voice.play_head = DOUBLE_ZERO;
     voice.volume = (volume < AUDIO_VOLUME_MIN) ? AUDIO_VOLUME_MIN : ((volume > AUDIO_VOLUME_MAX) ? AUDIO_VOLUME_MAX : volume);
     voice.pan = pan;
+    voice.pitch = AUDIO_PITCH_DEFAULT;
+    voice.occlusion = AUDIO_VOLUME_MIN;
     voice.looping = looping;
     voice.active = true;
 
@@ -126,6 +134,28 @@ void audio_mixer_set_voice_volume_pan(AudioMixer *mixer, Handle voice, float vol
             MixerVoice *v = (MixerVoice *)ptr;
             v->volume = (volume < AUDIO_VOLUME_MIN) ? AUDIO_VOLUME_MIN : ((volume > AUDIO_VOLUME_MAX) ? AUDIO_VOLUME_MAX : volume);
             v->pan = pan;
+        }
+    }
+}
+
+void audio_mixer_set_voice_pitch(AudioMixer *mixer, Handle voice, float pitch)
+{
+    void *ptr = NULL;
+    if (mixer != NULL && resource_handle_is_valid(voice, AUDIO_VOICE_RESOURCE_TYPE_ID)) {
+        if (slot_map_resolve_mutable(&mixer->voice_pool, voice, &ptr) == ENGINE_RESULT_OK && ptr != NULL) {
+            MixerVoice *v = (MixerVoice *)ptr;
+            v->pitch = (pitch < AUDIO_PITCH_MIN) ? AUDIO_PITCH_MIN : ((pitch > AUDIO_PITCH_MAX) ? AUDIO_PITCH_MAX : pitch);
+        }
+    }
+}
+
+void audio_mixer_set_voice_occlusion(AudioMixer *mixer, Handle voice, float occlusion)
+{
+    void *ptr = NULL;
+    if (mixer != NULL && resource_handle_is_valid(voice, AUDIO_VOICE_RESOURCE_TYPE_ID)) {
+        if (slot_map_resolve_mutable(&mixer->voice_pool, voice, &ptr) == ENGINE_RESULT_OK && ptr != NULL) {
+            MixerVoice *v = (MixerVoice *)ptr;
+            v->occlusion = (occlusion < AUDIO_VOLUME_MIN) ? AUDIO_VOLUME_MIN : ((occlusion > AUDIO_VOLUME_MAX) ? AUDIO_VOLUME_MAX : occlusion);
         }
     }
 }
@@ -167,23 +197,44 @@ void audio_mixer_render_frames(AudioMixer *mixer, float *out_interleaved, size_t
             continue;
         }
         float bus_vol = mixer->buses[v->bus_id].volume * master_vol;
-        float gain_l = FLOAT_ZERO;
-        float gain_r = FLOAT_ZERO;
-        compute_stereo_gains(v->volume * bus_vol, v->pan, &gain_l, &gain_r);
+        float target_l = FLOAT_ZERO;
+        float target_r = FLOAT_ZERO;
+        compute_stereo_gains(v->volume * bus_vol, v->pan, &target_l, &target_r);
+        if (!v->gain_initialized) {
+            v->current_gain_l = target_l;
+            v->current_gain_r = target_r;
+            v->gain_initialized = true;
+        }
+        float pitch = v->pitch > FLOAT_ZERO ? v->pitch : AUDIO_PITCH_DEFAULT;
+        float lpf_alpha = AUDIO_LPF_ALPHA_UNOCCLUDED - v->occlusion * (AUDIO_LPF_ALPHA_UNOCCLUDED - AUDIO_LPF_ALPHA_MIN);
+        float occ_gain = AUDIO_VOLUME_MAX - v->occlusion * AUDIO_HALF_GAIN;
 
         for (size_t f = INDEX_FIRST; f < frame_count; f += INDEX_STEP) {
-            if (v->play_head >= v->sample_count) {
+            size_t idx0 = (size_t)v->play_head;
+            if (idx0 >= v->sample_count) {
                 if (v->looping) {
-                    v->play_head = SIZE_ZERO;
+                    v->play_head = DOUBLE_ZERO;
+                    idx0 = SIZE_ZERO;
                 } else {
                     v->active = false;
                     dead_voices[dead_count++] = v->handle;
                     break;
                 }
             }
-            float sample = v->samples[v->play_head++];
-            out_interleaved[f * (size_t)AUDIO_CHANNELS_DEFAULT] += sample * gain_l;
-            out_interleaved[f * (size_t)AUDIO_CHANNELS_DEFAULT + SIZE_ONE] += sample * gain_r;
+            size_t idx1 = (idx0 + SIZE_ONE < v->sample_count) ? (idx0 + SIZE_ONE) : (v->looping ? SIZE_ZERO : idx0);
+            float frac = (float)(v->play_head - (double)idx0);
+            float sample = v->samples[idx0] + (v->samples[idx1] - v->samples[idx0]) * frac;
+            v->play_head += (double)pitch;
+            if (v->occlusion > AUDIO_VOLUME_MIN) {
+                v->lpf_state += lpf_alpha * (sample - v->lpf_state);
+                sample = v->lpf_state * occ_gain;
+            } else {
+                v->lpf_state = sample;
+            }
+            v->current_gain_l += (target_l - v->current_gain_l) * AUDIO_GAIN_RAMP_SMOOTHING;
+            v->current_gain_r += (target_r - v->current_gain_r) * AUDIO_GAIN_RAMP_SMOOTHING;
+            out_interleaved[f * (size_t)AUDIO_CHANNELS_DEFAULT] += sample * v->current_gain_l;
+            out_interleaved[f * (size_t)AUDIO_CHANNELS_DEFAULT + SIZE_ONE] += sample * v->current_gain_r;
         }
     }
     for (size_t d = INDEX_FIRST; d < dead_count; d += INDEX_STEP) {

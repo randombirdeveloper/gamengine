@@ -168,6 +168,13 @@ void engine_game_runtime_focus_changed(EngineGameRuntime *runtime, bool has_focu
     }
 }
 
+void engine_game_runtime_resize(EngineGameRuntime *runtime, uint32_t width, uint32_t height)
+{
+    if (runtime != NULL && runtime->is_loaded && runtime->api.resize != NULL) {
+        engine_result_ignore(runtime->api.resize(runtime->instance, width, height));
+    }
+}
+
 void engine_game_runtime_handle_key_down(EngineGameRuntime *runtime, uint32_t scancode)
 {
     if (runtime != NULL && runtime->is_loaded && runtime->api.handle_event != NULL) {

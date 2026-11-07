@@ -7,6 +7,7 @@
 #include "physics/physics_2d/collider_2d_component.h"
 #include "renderer/core/camera_defs.h"
 #include "renderer/passes_2d/sprite_component.h"
+#include "scene/scene_hierarchy.h"
 #include "scene/scene_json_reader.h"
 
 static uint32_t hex_digit_val(char c)
@@ -133,6 +134,56 @@ EngineResult scene_json_loader_load_vfs(EcsWorld *ecs, ComponentTypeId transform
     return res;
 }
 
+static void attach_reflected_canonical_comp(
+    EcsWorld *ecs,
+    EntityId e,
+    const PropertyReflectionRegistry *refl,
+    const ComponentReflectionDesc *desc,
+    const char *type_name,
+    SceneJsonSlice comp_obj)
+{
+    ComponentTypeId comp_id = (refl != NULL) ? property_reflection_find_type_id_by_name(refl, type_name) : ECS_INVALID_COMPONENT_TYPE_ID;
+    if (comp_id == ECS_INVALID_COMPONENT_TYPE_ID) { comp_id = find_comp_id(ecs, type_name); }
+    if (comp_id == ECS_INVALID_COMPONENT_TYPE_ID || desc->component_size_bytes == SCENE_JSON_ZERO_SZ ||
+        desc->component_size_bytes > SCENE_SCRATCH_PAYLOAD_SIZE) {
+        return;
+    }
+    uint8_t comp_buf[SCENE_SCRATCH_PAYLOAD_SIZE] = {0};
+    SceneJsonSlice data_s = comp_obj;
+    if (!scene_json_find_value(comp_obj, SCENE_JSON_KEY_DATA, &data_s)) { data_s = comp_obj; }
+    if (strcmp(type_name, SCENE_COMPONENT_TRANSFORM3D_NAME) == (int)SCENE_JSON_U32_ZERO && desc->component_size_bytes == sizeof(Transform3D)) {
+        Transform3D tf = transform3d_identity();
+        tf.position = vec3_create(find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_POS_X, SCENE_JSON_ZERO_F32),
+            find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_POS_Y, SCENE_JSON_ZERO_F32),
+            find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_POS_Z, SCENE_JSON_ZERO_F32));
+        Vec3 rot = vec3_create(find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_ROT_X, SCENE_JSON_ZERO_F32),
+            find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_ROT_Y, SCENE_JSON_ZERO_F32),
+            find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_ROT_Z, SCENE_JSON_ZERO_F32));
+        tf.rotation = quat_from_euler(math_deg_to_rad_f32(rot.x), math_deg_to_rad_f32(rot.y), math_deg_to_rad_f32(rot.z));
+        tf.scale = vec3_create(find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_SCALE_X, SCENE_JSON_ONE_F32),
+            find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_SCALE_Y, SCENE_JSON_ONE_F32),
+            find_float_or(data_s.data, data_s.length, SCENE_JSON_KEY_SCALE_Z, SCENE_JSON_ONE_F32));
+        memcpy(comp_buf, &tf, sizeof(Transform3D));
+    }
+    for (size_t f = SCENE_JSON_ZERO_SZ; f < desc->field_count; f += SCENE_JSON_STEP_SZ) {
+        const PropertyFieldDesc *fd = &desc->fields[f];
+        if (fd->field_name == NULL || fd->byte_offset + fd->byte_size > desc->component_size_bytes) { continue; }
+        SceneJsonSlice val_s = {0};
+        if (!scene_json_find_value(data_s, fd->field_name, &val_s)) { continue; }
+        if (fd->field_kind == PROPERTY_FIELD_FLOAT32 && fd->byte_size == sizeof(float)) {
+            float fv = SCENE_JSON_ZERO_F32;
+            if (scene_json_parse_f32(val_s, &fv) == ENGINE_RESULT_OK) { memcpy(comp_buf + fd->byte_offset, &fv, sizeof(float)); }
+        } else if (fd->field_kind == PROPERTY_FIELD_BOOL && fd->byte_size == sizeof(bool)) {
+            bool bv = false;
+            if (scene_json_parse_bool(val_s, &bv) == ENGINE_RESULT_OK) { memcpy(comp_buf + fd->byte_offset, &bv, sizeof(bool)); }
+        } else if (fd->byte_size == sizeof(uint32_t)) {
+            uint32_t uv = SCENE_JSON_U32_ZERO;
+            if (scene_json_parse_u32(val_s, &uv) == ENGINE_RESULT_OK) { memcpy(comp_buf + fd->byte_offset, &uv, sizeof(uint32_t)); }
+        }
+    }
+    engine_result_ignore(ecs_world_attach(ecs, e, comp_id, comp_buf));
+}
+
 EngineResult scene_json_loader_load_canonical(
     EcsWorld *ecs,
     const PropertyReflectionRegistry *reflection,
@@ -167,6 +218,7 @@ EngineResult scene_json_loader_load_canonical(
 
     uint32_t local_ids[SCENE_JSON_MAX_CANONICAL_ENTITIES] = {0};
     uint32_t parent_ids[SCENE_JSON_MAX_CANONICAL_ENTITIES] = {0};
+    EntityId spawned_ids[SCENE_JSON_MAX_CANONICAL_ENTITIES] = {0};
     uint32_t count = SCENE_JSON_U32_ZERO;
     size_t cursor = SCENE_JSON_ZERO_SZ;
     SceneJsonSlice entity_obj = {0};
@@ -186,6 +238,7 @@ EngineResult scene_json_loader_load_canonical(
         if (spawn_res != ENGINE_RESULT_OK) { return spawn_res; }
         local_ids[count] = ent_id;
         parent_ids[count] = parent_id;
+        spawned_ids[count] = e;
         count += SCENE_JSON_U32_ONE;
         if (out_report != NULL) { scene_validation_report_record_entity(out_report); }
 
@@ -211,6 +264,8 @@ EngineResult scene_json_loader_load_canonical(
                                 engine_result_ignore(scene_opaque_store_add(out_opaque_store, ent_id, type_name, comp_obj.data, comp_obj.length));
                             }
                             if (out_report != NULL) { scene_validation_report_add_unknown_component(out_report); }
+                        } else {
+                            attach_reflected_canonical_comp(ecs, e, reflection, desc, type_name, comp_obj);
                         }
                     }
                 }
@@ -220,11 +275,18 @@ EngineResult scene_json_loader_load_canonical(
         res = scene_json_next_object(entities, &cursor, &entity_obj);
     }
 
+    ComponentTypeId hier_t = find_comp_id(ecs, SCENE_COMPONENT_HIERARCHY_NAME);
     for (uint32_t p = SCENE_JSON_U32_ZERO; p < count; p += SCENE_JSON_U32_ONE) {
         if (parent_ids[p] != SCENE_JSON_U32_ZERO) {
             bool found_parent = false;
             for (uint32_t q = SCENE_JSON_U32_ZERO; q < count; q += SCENE_JSON_U32_ONE) {
-                if (local_ids[q] == parent_ids[p]) { found_parent = true; break; }
+                if (local_ids[q] == parent_ids[p]) {
+                    found_parent = true;
+                    if (hier_t != ECS_INVALID_COMPONENT_TYPE_ID) {
+                        engine_result_ignore(scene_hierarchy_attach_child(ecs, hier_t, spawned_ids[q], spawned_ids[p]));
+                    }
+                    break;
+                }
             }
             if (!found_parent && out_report != NULL) { scene_validation_report_add_missing_parent(out_report); }
         }

@@ -23,8 +23,8 @@ void main()
     vec4 tex = texture(albedo, surface_uv);
     if (tex.a < 0.001) { discard; }
     vec3 d_normal = cross(dFdx(world_position), dFdy(world_position));
-    vec3 fallback_normal = length(d_normal) > 0.000001 ? normalize(d_normal) : vec3(0.0, 1.0, 0.0);
-    vec3 normal = length(world_normal) > 0.001 ? normalize(world_normal) : fallback_normal;
+    vec3 fallback_normal = normalize(length(d_normal) > 0.000001 ? d_normal : vec3(0.0, 1.0, 0.0));
+    vec3 normal = normalize(length(world_normal) > 0.001 ? world_normal : fallback_normal);
     float detail = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
     float contour = abs(dot(normal, normalize(vec3(0.4, 0.8, 0.4))));
     float heat = clamp(surface_color.r + (detail - 0.5) * 0.18 + (contour - 0.5) * 0.15, 0.0, 1.0);

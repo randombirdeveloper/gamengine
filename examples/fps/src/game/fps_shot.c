@@ -2,6 +2,8 @@
 #include "game/fps_ceiling_light.h"
 #include <math.h>
 #include "core/core_defs.h"
+#include "game/fps_aim.h"
+#include "game/fps_aim_modifiers.h"
 #include "game/fps_audio_defs.h"
 #include "game/fps_combat.h"
 #include "game/fps_game.h"
@@ -172,6 +174,7 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     if (!knife && (!slot->reload.has_magazine || slot->current_mag == FPS_U32_ZERO)) {
         return ENGINE_RESULT_OK;
     }
+    engine_result_ignore(fps_weapon_inspect_interrupt(&request->weapons->inspect, FPS_INSPECT_INTERRUPT_FIRE));
     Quat recoil_q = quat_from_euler(math_deg_to_rad_f32(request->weapons->recoil.pitch_degrees), math_deg_to_rad_f32(request->weapons->recoil.yaw_degrees), FPS_F32_ZERO);
     Quat base_ori = (quat_length_sq(request->camera_orientation) > MATH_EPSILON_F32) ? request->camera_orientation :
         quat_from_euler(math_deg_to_rad_f32(request->player->pitch_degrees), math_deg_to_rad_f32(request->player->yaw_degrees), FPS_F32_ZERO);
@@ -208,6 +211,15 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     FpsSurfaceHit cover = {0};
     status = fps_surface_query_ray(request->hospital, muzzle_ray, to_aim_len, &cover);
     if (status != ENGINE_RESULT_OK) { return status; }
+    FpsAimModifiers aim_mods = {.spread_multiplier = FPS_F32_ONE, .kick_multiplier = FPS_F32_ONE};
+    if (request->weapons->aim.blend > FPS_F32_ZERO) {
+        FpsAimWeaponScope scope = {0};
+        if (fps_aim_get_default_weapon_scope(request->weapons->active_slot, &scope) == ENGINE_RESULT_OK) {
+            float spd = request->player->is_moving ? FPS_F32_ONE : FPS_F32_ZERO;
+            engine_result_ignore(fps_aim_modifiers_calculate(
+                &request->weapons->aim, &scope, spd, FPS_F32_ONE, &aim_mods));
+        }
+    }
     if (cover.hit && cover.distance < to_aim_len - FPS_SHOT_AIM_CLEARANCE_EPSILON) {
         for (uint32_t p = FPS_U32_ZERO; p < profile->pellet_count; p += FPS_U32_ONE) {
             FpsPelletHit *pellet = &out_result->pellet_hits[out_result->pellet_count++];
@@ -220,6 +232,7 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
         Vec3 right = vec3_normalize(vec3_cross(muzzle_dir, up_ref));
         Vec3 up = vec3_cross(right, muzzle_dir);
         float eff_spread_deg = fps_recoil_compute_effective_spread(&request->weapons->recoil, profile, request->player);
+        eff_spread_deg = eff_spread_deg * aim_mods.spread_multiplier + aim_mods.movement_spread_degrees;
         FpsPelletBasis basis = {muzzle_dir, right, up, math_deg_to_rad_f32(eff_spread_deg)};
         for (uint32_t p = FPS_U32_ZERO; p < profile->pellet_count; p += FPS_U32_ONE) {
             Vec3 pdir = compute_pellet_direction(&basis, request, p, profile->pellet_count);
@@ -232,7 +245,7 @@ EngineResult fps_shot_execute(const FpsShotRequest *request, FpsShotResult *out_
     slot->current_mag -= FPS_U32_ONE;
     status = fps_recoil_on_shot(&request->weapons->recoil, profile, request->weapons->active_slot, request->player);
     if (status == ENGINE_RESULT_OK) {
-        request->weapons->recoil_kick = request->weapons->recoil.pitch_degrees;
+        request->weapons->recoil_kick = request->weapons->recoil.pitch_degrees * aim_mods.kick_multiplier;
         status = fps_viewmodel_anim_play(&request->weapons->vm_anim, FPS_VM_ANIM_STATE_FIRE,
             request->weapons->active_slot, FPS_VM_FIRE_DURATION_DEFAULT);
     }

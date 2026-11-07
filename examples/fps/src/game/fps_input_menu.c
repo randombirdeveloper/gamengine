@@ -69,7 +69,9 @@ static void apply_slot_action(FpsGameModule *module, FpsUiRenderer *uir, FpsMenu
     uint32_t slot = (uint32_t)(act - FPS_MENU_ACTION_SELECT_SLOT_0);
     if (slot >= FPS_SAVE_SLOT_COUNT) { return; }
     if (uir->menu.is_saving_slots) {
-        engine_result_ignore(fps_save_slots_write(module->vfs, module->allocator, slot, module->game, (uint32_t)module->game->elapsed_seconds, "WARD"));
+        char room_buf[FPS_SAVE_SLOT_ROOM_NAME_CAPACITY] = {0};
+        const char *room_name = fps_hud_room_name(module->i18n, module->game->hospital.active_room_index, room_buf, sizeof(room_buf));
+        engine_result_ignore(fps_save_slots_write(module->vfs, module->allocator, slot, module->game, (uint32_t)module->game->elapsed_seconds, room_name));
         engine_result_ignore(fps_save_slots_query_all(module->vfs, module->allocator, uir->menu.slot_metas));
         engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_PAUSE, &module->hud_texts));
     } else {

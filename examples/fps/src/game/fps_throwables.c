@@ -141,65 +141,69 @@ EngineResult fps_throwables_throw_weapon(
     return ENGINE_RESULT_OK;
 }
 
-static void collide(FpsThrowable *item, const FpsHospital *hospital, Vec3 next, float bounce)
+static void collide(
+    FpsThrowable *item, const FpsHospital *hospital, const FpsBuildWallManager *build_walls, Vec3 next, float bounce)
 {
     Vec3 motion = vec3_sub(next, item->position);
     float distance = vec3_length(motion);
     if (distance <= FPS_THROWABLE_COLLISION_EPSILON) { item->position = next; return; }
     FpsSurfaceHit hit = {0};
     Ray3 ray = ray3_create(item->position, motion);
-    if (fps_surface_query_ray(hospital, ray, distance, &hit) == ENGINE_RESULT_OK && hit.hit) {
+    bool has_hit = fps_surface_query_ray(hospital, ray, distance, &hit) == ENGINE_RESULT_OK && hit.hit;
+    float wall_dist = distance;
+    uint32_t wall_idx = FPS_U32_ZERO;
+    if (build_walls != NULL && fps_build_wall_raycast(build_walls, ray, distance, &wall_dist, &wall_idx) == ENGINE_RESULT_OK &&
+        (!has_hit || wall_dist < hit.distance)) {
+        float yaw = math_deg_to_rad_f32(build_walls->walls[wall_idx].yaw_degrees);
+        Vec3 n = vec3_create(sinf(yaw), FPS_F32_ZERO, cosf(yaw));
+        if (vec3_dot(motion, n) > FPS_F32_ZERO) { n = vec3_sub(vec3_zero(), n); }
+        hit = (FpsSurfaceHit){.hit = true, .distance = wall_dist, .normal = n, .position = ray3_at(ray, wall_dist)};
+        has_hit = true;
+    }
+    if (has_hit) {
         float projected = vec3_dot(item->velocity, hit.normal);
-        item->velocity = vec3_scale(vec3_sub(item->velocity,
-            vec3_scale(hit.normal, FPS_F32_TWO * projected)), bounce);
+        item->velocity = vec3_scale(vec3_sub(item->velocity, vec3_scale(hit.normal, FPS_F32_TWO * projected)), bounce);
         item->position = vec3_add(hit.position, vec3_scale(hit.normal, FPS_THROWABLE_COLLISION_EPSILON));
     } else {
         item->position = next;
     }
 }
 
-EngineResult fps_throwables_step(
-    FpsThrowableWorld *world, const FpsHospital *hospital, float delta_time,
-    FpsThrowableExplosionBatch *out_explosions)
+EngineResult fps_throwables_step_walls(
+    FpsThrowableWorld *world, const FpsHospital *hospital, const FpsBuildWallManager *build_walls,
+    float delta_time, FpsThrowableExplosionBatch *out_explosions)
 {
     if (world == NULL || hospital == NULL || out_explosions == NULL || !isfinite(delta_time) ||
         delta_time < FPS_F32_ZERO || fps_throwable_tuning_validate(&world->tuning) != ENGINE_RESULT_OK) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     FpsThrowableExplosionBatch batch = {0};
-    world->flash_alpha = math_clamp_f32(world->flash_alpha - delta_time / world->tuning.flash_seconds,
-        FPS_F32_ZERO, FPS_F32_ONE);
+    world->flash_alpha = math_clamp_f32(world->flash_alpha - delta_time / world->tuning.flash_seconds, FPS_F32_ZERO, FPS_F32_ONE);
     for (uint32_t index = FPS_U32_ZERO; index < FPS_THROWABLE_CAPACITY; index += FPS_U32_ONE) {
         FpsThrowable *item = &world->items[index];
         if (!item->is_active) { continue; }
         item->velocity.y -= world->tuning.gravity * delta_time;
         item->velocity = vec3_scale(item->velocity, powf(world->tuning.drag, delta_time));
-        collide(item, hospital, vec3_add(item->position, vec3_scale(item->velocity, delta_time)), world->tuning.bounce);
+        collide(item, hospital, build_walls, vec3_add(item->position, vec3_scale(item->velocity, delta_time)), world->tuning.bounce);
         if (item->position.y < world->tuning.floor_y) {
             item->position.y = world->tuning.floor_y;
             item->velocity.y = fabsf(item->velocity.y) * world->tuning.bounce;
         }
         float spin = math_deg_to_rad_f32(FPS_THROWABLE_ROTATION_SCALE * delta_time);
-        item->rotation = quat_normalize(quat_mul(item->rotation,
-            quat_from_euler(spin, spin * FPS_F32_HALF, spin)));
+        item->rotation = quat_normalize(quat_mul(item->rotation, quat_from_euler(spin, spin * FPS_F32_HALF, spin)));
         item->fuse_remaining -= delta_time;
         if (item->fuse_remaining > FPS_F32_ZERO) { continue; }
         if (batch.count >= FPS_THROWABLE_EXPLOSION_CAPACITY) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
-        FpsThrowableExplosion explosion = {0};
-        explosion.position = item->position;
-        explosion.kind = item->kind;
-        explosion.weapon_type = item->weapon_type;
-        explosion.current_mag = item->current_mag;
-        explosion.reserve_ammo = item->reserve_ammo;
+        FpsThrowableExplosion explosion = {.position = item->position, .kind = item->kind, .weapon_type = item->weapon_type,
+            .current_mag = item->current_mag, .reserve_ammo = item->reserve_ammo, .source_id = FPS_THROWABLE_SOURCE_BASE + item->generation,
+            .slot = index, .generation = item->generation};
         if (item->kind == FPS_THROWABLE_KIND_GRENADE) {
             explosion.radius = world->tuning.grenade_radius;
             explosion.damage = world->tuning.grenade_damage;
         } else if (item->kind == FPS_THROWABLE_KIND_FLASH) {
             explosion.radius = world->tuning.flash_radius;
-            explosion.damage = FPS_U32_ZERO;
         } else if (item->kind == FPS_THROWABLE_KIND_SMOKE) {
             explosion.radius = FPS_THROWABLE_SMOKE_RADIUS;
-            explosion.damage = FPS_U32_ZERO;
         } else if (item->kind == FPS_THROWABLE_KIND_WEAPON) {
             explosion.radius = FPS_THROWABLE_WEAPON_NOISE_RADIUS;
             explosion.damage = FPS_THROWABLE_WEAPON_IMPACT_DAMAGE;
@@ -207,20 +211,21 @@ EngineResult fps_throwables_step(
             explosion.radius = FPS_THROWABLE_ROCK_NOISE_RADIUS;
             explosion.damage = FPS_THROWABLE_ROCK_IMPACT_DAMAGE;
         }
-        explosion.source_id = FPS_THROWABLE_SOURCE_BASE + item->generation;
-        explosion.slot = index;
-        explosion.generation = item->generation;
         batch.entries[batch.count++] = explosion;
     }
     for (uint32_t i = FPS_U32_ZERO; i < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; i += FPS_U32_ONE) {
         if (!world->clouds[i].is_active) { continue; }
         world->clouds[i].remaining_seconds -= delta_time;
-        if (world->clouds[i].remaining_seconds <= FPS_F32_ZERO) {
-            world->clouds[i].is_active = false;
-        }
+        if (world->clouds[i].remaining_seconds <= FPS_F32_ZERO) { world->clouds[i].is_active = false; }
     }
     *out_explosions = batch;
     return ENGINE_RESULT_OK;
+}
+
+EngineResult fps_throwables_step(
+    FpsThrowableWorld *world, const FpsHospital *hospital, float delta_time, FpsThrowableExplosionBatch *out_explosions)
+{
+    return fps_throwables_step_walls(world, hospital, NULL, delta_time, out_explosions);
 }
 
 EngineResult fps_throwables_acknowledge(

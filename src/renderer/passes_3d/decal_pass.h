@@ -49,6 +49,8 @@ typedef struct DecalPassContext {
     uint32_t *staging_indices;
     size_t staging_index_capacity;
     RhiTextureHandle default_normal;
+    size_t vertex_offset;
+    size_t index_offset;
 } DecalPassContext;
 
 ENGINE_NODISCARD EngineResult decal_pass_record(

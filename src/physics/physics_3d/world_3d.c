@@ -1,4 +1,5 @@
 #include "physics/physics_3d/world_3d.h"
+#include "math/quat.h"
 #include <string.h>
 
 ENGINE_NODISCARD EngineResult world_3d_init(
@@ -93,17 +94,33 @@ ENGINE_NODISCARD EngineResult world_3d_step(
         }
         if (b->inv_mass > PHYSICS_3D_FLOAT_ZERO) {
             b->linear_velocity = vec3_add(b->linear_velocity, vec3_scale(b->force_accumulator, b->inv_mass * fixed_dt));
+            b->angular_velocity = vec3_add(b->angular_velocity, vec3_scale(b->torque_accumulator, b->inv_mass * fixed_dt));
         }
         float damp = PHYSICS_3D_FLOAT_ONE - b->linear_damping * fixed_dt;
         if (damp < PHYSICS_3D_FLOAT_ZERO) damp = PHYSICS_3D_FLOAT_ZERO;
         b->linear_velocity = vec3_scale(b->linear_velocity, damp);
+        float ang_damp = PHYSICS_3D_FLOAT_ONE - b->angular_damping * fixed_dt;
+        if (ang_damp < PHYSICS_3D_FLOAT_ZERO) ang_damp = PHYSICS_3D_FLOAT_ZERO;
+        b->angular_velocity = vec3_scale(b->angular_velocity, ang_damp);
         b->force_accumulator = vec3_create(PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO);
+        b->torque_accumulator = vec3_create(PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO, PHYSICS_3D_FLOAT_ZERO);
     }
 
-    engine_result_ignore(broadphase_bvh_3d_clear(&world->bvh));
+    AABB3 leaf_bounds[PHYSICS_3D_MAX_BODIES] = {0};
     for (uint32_t i = PHYSICS_3D_U32_ZERO; i < world->body_count; i += PHYSICS_3D_U32_ONE) {
         engine_result_ignore(collider_3d_update_bounds(&world->colliders[i], &world->transforms[i]));
-        engine_result_ignore(broadphase_bvh_3d_insert(&world->bvh, i, world->colliders[i].cached_world_bounds));
+        leaf_bounds[i] = world->colliders[i].cached_world_bounds;
+    }
+    uint32_t expected_nodes = (world->body_count > PHYSICS_3D_U32_ZERO)
+        ? (world->body_count * PHYSICS_3D_U32_TWO - PHYSICS_3D_U32_ONE)
+        : PHYSICS_3D_U32_ZERO;
+    if (world->bvh.node_count == expected_nodes && expected_nodes > PHYSICS_3D_U32_ZERO) {
+        engine_result_ignore(broadphase_bvh_3d_refit(&world->bvh, leaf_bounds, world->body_count));
+    } else {
+        engine_result_ignore(broadphase_bvh_3d_clear(&world->bvh));
+        for (uint32_t i = PHYSICS_3D_U32_ZERO; i < world->body_count; i += PHYSICS_3D_U32_ONE) {
+            engine_result_ignore(broadphase_bvh_3d_insert(&world->bvh, i, leaf_bounds[i]));
+        }
     }
 
     CollisionPair3D pairs[PHYSICS_3D_MAX_PAIRS];
@@ -145,6 +162,12 @@ ENGINE_NODISCARD EngineResult world_3d_step(
         }
         world->transforms[i].position = vec3_add(world->transforms[i].position,
                                                  vec3_scale(b->linear_velocity, fixed_dt));
+        float ang_speed = vec3_length(b->angular_velocity);
+        if (ang_speed > PHYSICS_3D_EPSILON) {
+            Vec3 axis = vec3_scale(b->angular_velocity, PHYSICS_3D_FLOAT_ONE / ang_speed);
+            Quat dq = quat_from_axis_angle(axis, ang_speed * fixed_dt);
+            world->transforms[i].rotation = quat_normalize(quat_mul(dq, world->transforms[i].rotation));
+        }
     }
 
     engine_result_ignore(solver_3d_resolve_positions(world->contacts, world->contact_count,

@@ -37,6 +37,7 @@ EngineResult dungeon_combat_apply_player_attack(DungeonGame *game)
             if (!enemy->is_alive) {
                 engine_result_ignore(dungeon_particles_emit_burst(&game->particles, enemy->position.x, enemy->position.y, DUNGEON_COMBAT_BURST_KILL_COUNT, DUNGEON_HEX_PARTICLE_SPARK, DUNGEON_COMBAT_BURST_KILL_SPEED, DUNGEON_COMBAT_BURST_KILL_LIFE));
                 engine_result_ignore(dungeon_shake_add_trauma(&game->shake, DUNGEON_SHAKE_TRAUMA_MEDIUM));
+                engine_result_ignore(dungeon_loot_system_spawn(&game->loot, enemy->position.x, enemy->position.y, DUNGEON_LOOT_TYPE_ARROWS, DUNGEON_U32_ONE));
             }
             if (gold_drop > DUNGEON_U32_ZERO) {
                 engine_result_ignore(dungeon_inventory_add_gold(&game->inventory, gold_drop));
@@ -45,6 +46,13 @@ EngineResult dungeon_combat_apply_player_attack(DungeonGame *game)
             if (rune_drop != DUNGEON_ITEM_TYPE_NONE) {
                 engine_result_ignore(dungeon_inventory_add_item(&game->inventory, rune_drop));
             }
+        }
+    }
+    uint32_t hit_tx = DUNGEON_U32_ZERO, hit_ty = DUNGEON_U32_ZERO;
+    if (dungeon_matrix_world_to_tile(hitbox_center.x, hitbox_center.y, &hit_tx, &hit_ty) == ENGINE_RESULT_OK) {
+        bool wall_destroyed = false;
+        if (dungeon_wall_system_hit(&game->walls, hit_tx, hit_ty, &wall_destroyed) == ENGINE_RESULT_OK && wall_destroyed) {
+            engine_result_ignore(dungeon_matrix_set(&game->matrix, hit_tx, hit_ty, DUNGEON_TILE_FLOOR));
         }
     }
     return ENGINE_RESULT_OK;
@@ -65,6 +73,9 @@ EngineResult dungeon_combat_apply_player_shoot(DungeonGame *game)
         dir_y = DUNGEON_F32_ONE;
     } else {
         dir_y = DUNGEON_COMBAT_F32_NEG_ONE;
+    }
+    if (dungeon_bow_can_fire(&game->bow)) {
+        engine_result_ignore(dungeon_bow_fire(&game->bow, game->player.position.x, game->player.position.y, dir_x, dir_y, true));
     }
     float dmg = dungeon_weapon_get_total_damage(&game->inventory.weapon) * DUNGEON_COMBAT_SHOOT_SCALE;
     engine_result_ignore(dungeon_projectile_spawn(
@@ -90,6 +101,17 @@ EngineResult dungeon_combat_update(DungeonGame *game, float delta_seconds)
     engine_result_ignore(dungeon_particles_update(&game->particles, delta_seconds));
     engine_result_ignore(dungeon_text_update(&game->texts, delta_seconds));
     engine_result_ignore(dungeon_projectile_update(&game->projectiles, &game->matrix, delta_seconds));
+    engine_result_ignore(dungeon_bow_update(&game->bow, delta_seconds));
+    engine_result_ignore(dungeon_loot_system_update(&game->loot, delta_seconds));
+    uint32_t l_gold = DUNGEON_U32_ZERO, l_pots = DUNGEON_U32_ZERO, l_arr = DUNGEON_U32_ZERO;
+    if (dungeon_loot_system_collect_near(&game->loot, game->player.position.x, game->player.position.y,
+            DUNGEON_LOOT_PICKUP_RADIUS, &l_gold, &l_pots, &l_arr) == ENGINE_RESULT_OK) {
+        if (l_gold > DUNGEON_U32_ZERO) { engine_result_ignore(dungeon_inventory_add_gold(&game->inventory, l_gold)); }
+        for (uint32_t p = DUNGEON_U32_ZERO; p < l_pots; p += DUNGEON_U32_ONE) {
+            engine_result_ignore(dungeon_inventory_add_item(&game->inventory, DUNGEON_ITEM_TYPE_POTION_HEALTH));
+        }
+        if (l_arr > DUNGEON_U32_ZERO) { engine_result_ignore(dungeon_bow_add_ammo(&game->bow, l_arr)); }
+    }
     engine_result_ignore(dungeon_trap_update(&game->traps, delta_seconds));
 
     for (uint32_t i = DUNGEON_U32_ZERO; i < game->enemies.enemy_count; ++i) {

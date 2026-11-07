@@ -27,6 +27,9 @@ EngineResult fps_ui_minimap_build(const FpsUiHudWidgetsContext *ctx)
     if (ctx == NULL || ctx->renderer == NULL || ctx->snapshot == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (ctx->snapshot->minimap_hidden) {
+        return ENGINE_RESULT_OK;
+    }
     FpsUiRenderer *r = ctx->renderer;
     const UiRect *mr = &r->layout.minimap_rect;
     if (mr->width <= FPS_UI_MINIMAP_F32_ZERO || mr->height <= FPS_UI_MINIMAP_F32_ZERO) {

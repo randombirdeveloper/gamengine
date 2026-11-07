@@ -61,12 +61,29 @@ EngineResult fps_interaction_actions_execute(
         status = fps_weapon_pickups_interact(&game->weapon_pickups, &game->weapons, focus->target_index, &pickup_result);
         if (status == ENGINE_RESULT_OK && pickup_result == FPS_PICKUP_RESULT_ROCK) {
             game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] += FPS_U32_ONE;
+            FpsPhysicalObjectDesc obj_desc = {
+                .position = game->player.position,
+                .rotation = quat_identity(),
+                .local_bounds = aabb3_from_center_extents(vec3_zero(), vec3_create(FPS_F32_HALF, FPS_F32_HALF, FPS_F32_HALF)),
+                .mass = FPS_CARRY_DEFAULT_MASS,
+                .kinetic_damage_factor = FPS_CARRY_DEFAULT_KINETIC_FACTOR
+            };
+            uint32_t obj_id = FPS_U32_ZERO;
+            if (fps_physical_carrying_register(&game->physical_carrying, &obj_desc, &obj_id) == ENGINE_RESULT_OK) {
+                engine_result_ignore(fps_physical_carrying_focus(&game->physical_carrying, obj_id, FPS_U32_ONE));
+                engine_result_ignore(fps_physical_carrying_start_pickup(&game->physical_carrying, obj_id, FPS_U32_ONE, FPS_CARRY_DEFAULT_PICKUP_TIME));
+            }
+            engine_result_ignore(fps_tutorial_trigger_fact(&game->progression.tutorials, FPS_TUTORIAL_FACT_CUBE_THROW));
             audio_event = FPS_AUDIO_EVENT_EQUIP;
         } else if (status == ENGINE_RESULT_OK && (pickup_result == FPS_PICKUP_RESULT_UNLOCKED || pickup_result == FPS_PICKUP_RESULT_AMMO)) {
+            engine_result_ignore(fps_tutorial_trigger_fact(&game->progression.tutorials, FPS_TUTORIAL_FACT_PICKUP_WEAPON));
             audio_event = FPS_AUDIO_EVENT_EQUIP;
         }
     }
     if (status == ENGINE_RESULT_OK) {
+        engine_result_ignore(fps_objective_manager_notify_event(
+            &game->progression.objectives, FPS_OBJECTIVE_TYPE_INTERACT_ENTITY, (uint64_t)FPS_U32_ZERO, FPS_U32_ONE));
+        engine_result_ignore(fps_tutorial_trigger_fact(&game->progression.tutorials, FPS_TUTORIAL_FACT_INTERACT));
         state->last_executed_action = focus->action_kind;
         state->last_executed_target_kind = focus->target_kind;
         state->last_executed_target_index = focus->target_index;

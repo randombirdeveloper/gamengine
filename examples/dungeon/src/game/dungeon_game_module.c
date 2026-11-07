@@ -4,6 +4,7 @@
 #include "game/dungeon_game.h"
 #include "game/dungeon_game_module_defs.h"
 #include "game/dungeon_menu.h"
+#include "game/dungeon_renderer.h"
 #include "game/dungeon_view.h"
 #include "game/dungeon_view_defs.h"
 #include "memory/memory_defs.h"
@@ -14,6 +15,7 @@ struct DungeonGameModule {
     InputManager *input_mgr;
     DungeonGame *game;
     DungeonView *view;
+    DungeonRenderer renderer;
     uint64_t seed;
     bool is_initialized;
 };
@@ -38,6 +40,7 @@ static EngineResult dungeon_mod_init_cb(void *user_data)
             return r;
         }
     }
+    engine_result_ignore(dungeon_renderer_init(&mod->renderer, mod->allocator));
     mod->is_initialized = true;
     return ENGINE_RESULT_OK;
 }
@@ -70,6 +73,7 @@ static void dungeon_mod_shutdown_cb(void *user_data)
     if (mod == NULL) {
         return;
     }
+    engine_result_ignore(dungeon_renderer_cleanup(&mod->renderer));
     if (mod->view != NULL) {
         engine_result_ignore(dungeon_view_destroy(mod->view));
         mod->view = NULL;
@@ -150,4 +154,9 @@ DungeonGame *dungeon_game_module_get_game(DungeonGameModule *mod)
 DungeonView *dungeon_game_module_get_view(DungeonGameModule *mod)
 {
     return (mod != NULL) ? mod->view : NULL;
+}
+
+DungeonRenderer *dungeon_game_module_get_renderer(DungeonGameModule *mod)
+{
+    return (mod != NULL) ? &mod->renderer : NULL;
 }

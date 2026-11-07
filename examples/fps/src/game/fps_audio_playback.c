@@ -4,6 +4,7 @@
 #include "config/config_parser.h"
 #include "config/config_schema.h"
 #include "core/core_defs.h"
+#include "game/fps_audio.h"
 #include "game/fps_audio_defs.h"
 #include "game/fps_game_module_types.h"
 
@@ -70,26 +71,52 @@ EngineResult fps_audio_playback_load(FpsGameModule *module)
     if (status == ENGINE_RESULT_OK) {
         AudioMonoClip *clip = &module->audio_clips[FPS_AUDIO_EVENT_NONE];
         status = audio_engine_play_2d(module->audio_engine, clip->samples, clip->sample_count,
-            AUDIO_BUS_SFX, module->audio_gains[FPS_AUDIO_EVENT_NONE], AUDIO_PAN_CENTER, true, &module->ambience_voice);
+            AUDIO_BUS_MUSIC, module->audio_gains[FPS_AUDIO_EVENT_NONE], AUDIO_PAN_CENTER, true, &module->ambience_voice);
     }
     if (status != ENGINE_RESULT_OK) { fps_audio_playback_shutdown(module); }
     return status;
 }
 
-EngineResult fps_game_module_play_audio(FpsGameModule *module, uint32_t event)
+EngineResult fps_game_module_play_audio_at(FpsGameModule *module, uint32_t event, Vec3 position)
 {
     if (module == NULL || event >= FPS_AUDIO_EVENT_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (event == FPS_AUDIO_EVENT_NONE || module->audio_engine == NULL) { return ENGINE_RESULT_OK; }
+    const char *asset_path = NULL;
+    if (fps_audio_get_event_asset_path(event, &asset_path) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_NOT_FOUND;
+    }
     AudioMonoClip *clip = &module->audio_clips[event];
     if (clip->samples == NULL) { return ENGINE_RESULT_ERR_NOT_FOUND; }
+    float gain = module->audio_gains[event];
+    if (gain <= AUDIO_VOLUME_MIN) {
+        engine_result_ignore(fps_audio_get_event_volume(event, &gain));
+    }
+    bool is_spatial = false;
+    engine_result_ignore(fps_audio_is_spatial_event(event, &is_spatial));
     Handle *voice = &module->oneshot_voices[module->voice_cursor];
     audio_engine_stop(module->audio_engine, *voice);
-    EngineResult status = audio_engine_play_2d(module->audio_engine, clip->samples, clip->sample_count,
-        AUDIO_BUS_SFX, module->audio_gains[event], AUDIO_PAN_CENTER, false, voice);
+    EngineResult status = ENGINE_RESULT_OK;
+    if (is_spatial) {
+        AudioSpatialEmitter emitter = audio_spatial_emitter_default();
+        emitter.pos_x = position.x;
+        emitter.pos_y = position.y;
+        emitter.pos_z = position.z;
+        status = audio_engine_play_spatial(module->audio_engine, clip->samples, clip->sample_count,
+            AUDIO_BUS_SFX, &emitter, gain, false, voice);
+    } else {
+        status = audio_engine_play_2d(module->audio_engine, clip->samples, clip->sample_count,
+            AUDIO_BUS_SFX, gain, AUDIO_PAN_CENTER, false, voice);
+    }
     if (status == ENGINE_RESULT_OK) {
         module->voice_cursor = (module->voice_cursor + SIZE_ONE) % (AUDIO_MAX_VOICES - SIZE_ONE);
     }
     return status;
+}
+
+EngineResult fps_game_module_play_audio(FpsGameModule *module, uint32_t event)
+{
+    Vec3 pos = (module != NULL && module->game != NULL) ? module->game->player.position : vec3_zero();
+    return fps_game_module_play_audio_at(module, event, pos);
 }
 
 void fps_audio_playback_queue(FpsGameModule *module, uint32_t event)

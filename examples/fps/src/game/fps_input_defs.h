@@ -40,10 +40,12 @@ typedef enum FpsInputAction {
     FPS_INPUT_BINOCULARS_MODE,
     FPS_INPUT_MAP_TOGGLE,
     FPS_INPUT_QUICK_SAVE,
+    FPS_INPUT_THROW_SMOKE,
+    FPS_INPUT_FLASHLIGHT,
     FPS_INPUT_ACTION_COUNT
 } FpsInputAction;
 
-#define FPS_INPUT_ACTION_NAMES {"fps_forward", "fps_back", "fps_left", "fps_right", "fps_sprint", "fps_sprint_right", "jump", "fire", "reload", "interact", "fps_crouch", "fps_prone", "fps_slot1", "fps_slot2", "fps_slot3", "fps_slot4", "fps_slot5", "fps_slot6", "fps_look_left", "fps_look_right", "fps_look_up", "fps_look_down", "pause", "fps_locale", "fps_restart", "fps_throw_grenade", "fps_throw_flash", "fps_weapon_trick", "fps_throw_weapon", "fps_throw_rock", "fps_aim", "fps_zoom_cycle", "fps_hold_breath", "fps_shop", "fps_binoculars", "fps_binoculars_mode", "fps_map_toggle", "fps_quick_save"}
+#define FPS_INPUT_ACTION_NAMES {"fps_forward", "fps_back", "fps_left", "fps_right", "fps_sprint", "fps_sprint_right", "jump", "fire", "reload", "interact", "fps_crouch", "fps_prone", "fps_slot1", "fps_slot2", "fps_slot3", "fps_slot4", "fps_slot5", "fps_slot6", "fps_look_left", "fps_look_right", "fps_look_up", "fps_look_down", "pause", "fps_locale", "fps_restart", "fps_throw_grenade", "fps_throw_flash", "fps_weapon_trick", "fps_throw_weapon", "fps_throw_rock", "fps_aim", "fps_zoom_cycle", "fps_hold_breath", "fps_shop", "fps_binoculars", "fps_binoculars_mode", "fps_map_toggle", "fps_quick_save", "fps_throw_smoke", "fps_flashlight"}
 #define FPS_INPUT_SETTINGS_URI "@config://fps_interactions.cfg"
 #define FPS_INPUT_BINDINGS_URI "@config://input_bindings.cfg"
 #define FPS_INPUT_SENSITIVITY_KEY "fps.input.mouse_sensitivity"
@@ -57,5 +59,6 @@ typedef enum FpsInputAction {
 #define FPS_INPUT_ZOOM_STEP_IN ((int32_t)1)
 #define FPS_INPUT_ZOOM_STEP_OUT ((int32_t)-1)
 #define FPS_INPUT_ZOOM_STEP_NONE ((int32_t)0)
+#define FPS_ROOM_LOCALE_KEYS {"fps.room.r0", "fps.room.r1", "fps.room.r2", "fps.room.r3", "fps.room.r4", "fps.room.r5", "fps.room.r6", "fps.room.r7"}
 
 #endif

@@ -33,6 +33,11 @@ EngineResult fps_shot_apply_execute(FpsGame *game, const FpsShotResult *shot_res
     if (game == NULL || shot_result == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     if (!shot_result->accepted || shot_result->shot_id <= game->last_applied_shot_id) { return ENGINE_RESULT_OK; }
     game->last_applied_shot_id = shot_result->shot_id;
+    bool frenzy_triggered = false;
+    engine_result_ignore(fps_noise_field_add_shot(
+        &game->noise_field, shot_result->weapon, shot_result->muzzle_position, &frenzy_triggered));
+    engine_result_ignore(fps_progression_record_shot(
+        &game->progression, shot_result->damage_count > SIZE_ZERO));
     if (feedback != NULL) {
         EngineResult status = emit_feedback_events(shot_result, feedback);
         if (status != ENGINE_RESULT_OK) { return status; }
@@ -50,6 +55,9 @@ EngineResult fps_shot_apply_execute(FpsGame *game, const FpsShotResult *shot_res
         if (fps_build_wall_raycast(&game->build_walls, hit->ray, ray_limit, &wall_dist, &wall_idx) == ENGINE_RESULT_OK) {
             bool destroyed = false;
             engine_result_ignore(fps_build_wall_apply_damage(&game->build_walls, wall_idx, wp_dmg, &destroyed));
+            if (destroyed) {
+                game->hospital.nav_revision += FPS_U32_ONE;
+            }
         } else if (!hit->is_monster && hit->surface_hit.hit && hit->surface_hit.surface.kind == FPS_SURFACE_LIGHT) {
             EngineResult status = fps_ceiling_light_break(&game->room_lights, hit->surface_hit.surface.receiver.index);
             if (status != ENGINE_RESULT_OK) { return status; }

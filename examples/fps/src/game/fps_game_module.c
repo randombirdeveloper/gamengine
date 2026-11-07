@@ -49,6 +49,7 @@ EngineResult fps_game_module_bind_scene_json(
         mod->game->level_hospital = staging;
         mod->game->hospital = staging;
         mod->game->has_level_hospital = true;
+        engine_result_ignore(fps_graffiti_init(&mod->game->graffiti, &mod->game->hospital, mod->game->graffiti.is_turkish));
         res = fps_game_spawn_monsters(mod->game);
     }
     if (res != ENGINE_RESULT_OK) {

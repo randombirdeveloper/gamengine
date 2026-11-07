@@ -11,4 +11,5 @@ typedef struct FpsHudTexts {
 
 ENGINE_NODISCARD EngineResult fps_hud_texts_refresh(I18nContext *i18n, FpsHudTexts *texts);
 const char *fps_hud_text(const FpsHudTexts *texts, FpsHudTextId id);
+const char *fps_hud_room_name(I18nContext *i18n, uint32_t room_index, char *out_buf, size_t cap);
 #endif

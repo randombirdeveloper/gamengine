@@ -51,6 +51,10 @@ typedef struct FpsRenderSnapshot {
     bool is_game_over;
     bool is_victory;
     bool is_paused;
+    bool flashlight_enabled;
+    bool minimap_hidden;
+    FpsObjectiveState active_objective;
+    FpsTutorialState tutorials;
     uint64_t tick;
     uint32_t session_generation;
 } FpsRenderSnapshot;

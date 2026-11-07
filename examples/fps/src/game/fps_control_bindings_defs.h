@@ -30,6 +30,6 @@
     "fps.ui.act_throw_weapon", "fps.ui.act_throw_cube", "fps.ui.act_aim", \
     "fps.ui.act_zoom", "fps.ui.act_breath", \
     "fps.ui.act_shop", "fps.ui.act_binoculars", "fps.ui.act_binoculars_mode", \
-    "fps.ui.act_map", "fps.ui.act_quick_save" }
+    "fps.ui.act_map", "fps.ui.act_quick_save", "fps.ui.act_smoke", "fps.ui.act_flashlight" }
 
 #endif

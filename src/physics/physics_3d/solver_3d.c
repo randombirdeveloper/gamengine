@@ -51,6 +51,9 @@ ENGINE_NODISCARD EngineResult solver_3d_resolve_velocities(
                 Vec3 f_impulse = vec3_scale(tangent_dir, f_impulse_mag);
                 ba->linear_velocity = vec3_sub(ba->linear_velocity, vec3_scale(f_impulse, ba->inv_mass));
                 bb->linear_velocity = vec3_add(bb->linear_velocity, vec3_scale(f_impulse, bb->inv_mass));
+                Vec3 torque_dir = vec3_cross(m->normal, tangent_dir);
+                ba->angular_velocity = vec3_sub(ba->angular_velocity, vec3_scale(torque_dir, f_impulse_mag * ba->inv_mass * PHYSICS_3D_FLOAT_HALF));
+                bb->angular_velocity = vec3_add(bb->angular_velocity, vec3_scale(torque_dir, f_impulse_mag * bb->inv_mass * PHYSICS_3D_FLOAT_HALF));
             }
         }
     }

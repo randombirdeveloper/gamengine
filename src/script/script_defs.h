@@ -15,6 +15,7 @@
 #define SCRIPT_U32_ZERO ((uint32_t)0U)
 #define SCRIPT_U32_ONE ((uint32_t)1U)
 #define SCRIPT_U32_INVALID ((uint32_t)0xFFFFFFFFU)
+#define SCRIPT_DEFAULT_BP_MAX_STEPS ((uint32_t)256U)
 
 #define SCRIPT_SIZE_ZERO ((size_t)0U)
 #define SCRIPT_SIZE_ONE ((size_t)1U)

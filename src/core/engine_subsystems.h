@@ -10,18 +10,34 @@
 #include "memory/frame_arena.h"
 #include "physics/physics_2d/world_2d.h"
 #include "physics/physics_3d/world_3d.h"
+#include "renderer/core/framebuffer_present_pass.h"
+#include "renderer/core/render_extract_system.h"
 #include "renderer/core/render_graph.h"
 #include "renderer/core/render_interpolation.h"
+#include "renderer/passes_2d/sprite_batch_pass.h"
+#include "renderer/passes_2d/tilemap_pass.h"
+#include "renderer/passes_3d/debug_3d_pass.h"
+#include "renderer/passes_3d/forward_lit_pass.h"
+#include "renderer/passes_3d/shadow_depth_pass.h"
+#include "renderer/passes_3d/skybox_pass.h"
 #include "renderer/rhi/rhi_device.h"
 
 typedef struct EngineSubsystems {
     Allocator *allocator;
+    RhiDevice *rhi_dev;
     FrameArena frame_arena;
     EcsWorld ecs;
     World2D world2d;
     World3D world3d;
     RenderGraph render_graph;
     RenderInterpolation render_interp;
+    ShadowDepthPass shadow_pass;
+    ForwardLitPass forward_pass;
+    SkyboxPass skybox_pass;
+    SpriteBatchPass sprite_pass;
+    TilemapPass tilemap_pass;
+    Debug3DPass debug3d_pass;
+    FramebufferPresentPass present_pass;
     ComponentTypeId transform_type;
     ComponentTypeId sprite_type;
     ComponentTypeId mesh_type;
@@ -36,6 +52,7 @@ typedef struct EngineSubsystems {
     bool has_world3d;
     bool has_render_graph;
     bool has_render_interp;
+    bool has_render_passes;
     bool is_initialized;
 } EngineSubsystems;
 
@@ -46,6 +63,13 @@ ENGINE_NODISCARD EngineResult engine_subsystems_init(
 
 EngineResult engine_subsystems_cleanup(
     EngineSubsystems *sub);
+
+ENGINE_NODISCARD EngineResult engine_subsystems_execute_render_graph(
+    EngineSubsystems *sub,
+    RhiCmdList *cmd_list,
+    const CameraFrameUniforms *camera,
+    float alpha,
+    float render_time_seconds);
 
 void engine_subsystems_step_2d_player(
     EngineSubsystems *sub,

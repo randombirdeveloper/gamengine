@@ -12,11 +12,11 @@ EngineResult frame_telemetry_init(FrameTelemetry *telemetry, Allocator *allocato
     }
     memset(telemetry, BYTE_ZERO, sizeof(*telemetry));
     size_t bytes = SIZE_ZERO;
-    EngineResult status = memory_multiply_size_checked(capacity, sizeof(FrameTelemetrySample), &bytes);
+    EngineResult status = memory_multiply_size_checked(capacity, sizeof(FrameTelemetryRecord), &bytes);
     if (status != ENGINE_RESULT_OK) {
         return status;
     }
-    status = allocator_alloc(allocator, bytes, _Alignof(FrameTelemetrySample), (void **)&telemetry->samples);
+    status = allocator_alloc(allocator, bytes, _Alignof(FrameTelemetryRecord), (void **)&telemetry->samples);
     if (status == ENGINE_RESULT_OK) {
         telemetry->allocator = allocator;
         telemetry->capacity = capacity;
@@ -48,7 +48,7 @@ EngineResult frame_telemetry_record_detailed(
     if (telemetry->count >= telemetry->capacity) {
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
-    telemetry->samples[telemetry->count] = (FrameTelemetrySample){
+    telemetry->samples[telemetry->count] = (FrameTelemetryRecord){
         interval_ms, work_ms, sim_ms, anim_ms, vfx_ms, ui_ms, draw_calls, upload_bytes, active_alloc_bytes
     };
     telemetry->count += INDEX_STEP;
@@ -103,7 +103,7 @@ EngineResult frame_telemetry_cleanup(FrameTelemetry *telemetry)
     }
     EngineResult status = ENGINE_RESULT_OK;
     if (telemetry->samples != NULL) {
-        status = allocator_free(telemetry->allocator, telemetry->samples, telemetry->capacity * sizeof(FrameTelemetrySample));
+        status = allocator_free(telemetry->allocator, telemetry->samples, telemetry->capacity * sizeof(FrameTelemetryRecord));
     }
     memset(telemetry, BYTE_ZERO, sizeof(*telemetry));
     return status;

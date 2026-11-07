@@ -49,6 +49,18 @@ shop_ammo = "AMMUNITION"
 [fps.ui]
 menu_save = "SAVE GAME"
 shop_throwables = "THROWABLES"
+act_smoke = "THROW SMOKE"
+act_flashlight = "FLASHLIGHT"
+
+[fps.room]
+r0 = "RECEPTION LOBBY"
+r1 = "TRIAGE EMERGENCY"
+r2 = "SURGICAL WARD"
+r3 = "INTENSIVE CARE"
+r4 = "SUBLEVEL MORGUE"
+r5 = "PHARMACY STORAGE"
+r6 = "SECURITY STATION"
+r7 = "QUARANTINE WING"
 
 [fps.interact]
 light_toggle = "TOGGLE LIGHT"
@@ -59,3 +71,4 @@ black_hot = "BLACK HOT"
 green_hot = "GREEN HOT"
 red_hot = "RED HOT"
 iron = "IRON PALETTE"
+

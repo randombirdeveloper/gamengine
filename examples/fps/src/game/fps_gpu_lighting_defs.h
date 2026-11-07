@@ -8,11 +8,13 @@
 #define FPS_GPU_LAMP_LIT_COLOR (0xFFFFF3CDU)
 #define FPS_GPU_LAMP_BROKEN_COLOR (0xFF101012U)
 #define FPS_GPU_LAMP_EMISSIVE_ALPHA (2.0f)
+#define FPS_GPU_FLASHLIGHT_COS_CUTOFF (0.86f)
 typedef struct FpsGpuLightingUniforms {
     Vec4 room_min[FPS_ROOM_LIGHT_COUNT];
     Vec4 room_max[FPS_ROOM_LIGHT_COUNT];
     Vec4 lamps[FPS_ROOM_LIGHT_COUNT];
     Vec4 eye;
     Vec4 response;
+    Vec4 flashlight_dir;
 } FpsGpuLightingUniforms;
 #endif

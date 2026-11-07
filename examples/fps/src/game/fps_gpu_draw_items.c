@@ -20,6 +20,9 @@ EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
         if (item->kind == FPS_THROWABLE_KIND_GRENADE) {
             slot = FPS_GPU_GRENADE_SLOT;
             color = FPS_GPU_GRENADE_COLOR;
+        } else if (item->kind == FPS_THROWABLE_KIND_SMOKE) {
+            slot = FPS_GPU_FLASHBANG_SLOT;
+            color = FPS_GPU_SMOKE_COLOR;
         } else if (item->kind == FPS_THROWABLE_KIND_ROCK) {
             slot = FPS_GPU_CUBE_SLOT;
             color = FPS_GPU_ROCK_COLOR;
@@ -32,6 +35,14 @@ EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
         }
         Mat4 model = mat4_from_trs(item->position, item->rotation, vec3_create(scale, scale, scale));
         EngineResult status = fps_gpu_draw_mesh(view, slot, model, color);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; index += FPS_U32_ONE) {
+        const FpsSmokeCloud *cloud = &game->throwables.clouds[index];
+        if (!cloud->is_active || cloud->radius <= FPS_F32_ZERO) { continue; }
+        float diameter = cloud->radius * FPS_F32_TWO;
+        Mat4 model = mat4_from_trs(cloud->position, quat_identity(), vec3_create(diameter, cloud->radius, diameter));
+        EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, FPS_GPU_SMOKE_CLOUD_COLOR);
         if (status != ENGINE_RESULT_OK) { return status; }
     }
     for (uint32_t index = FPS_U32_ZERO; index < FPS_WEAPON_PICKUP_CAPACITY; index += FPS_U32_ONE) {

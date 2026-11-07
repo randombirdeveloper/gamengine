@@ -22,11 +22,11 @@ void main()
     world_position = world.xyz;
     mat3 model_mat = mat3(object_data.model);
     vec3 n_raw = transpose(inverse(model_mat)) * in_normal;
-    vec3 n = length(n_raw) > 0.0001 ? normalize(n_raw) : vec3(0.0, 0.0, 1.0);
+    vec3 n = normalize(length(n_raw) > 0.0001 ? n_raw : vec3(0.0, 0.0, 1.0));
     vec3 t_raw = model_mat * in_tangent.xyz;
     vec3 t_ortho = t_raw - n * dot(n, t_raw);
     vec3 helper = abs(n.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
-    vec3 t = length(t_ortho) > 0.0001 ? normalize(t_ortho) : normalize(cross(helper, n));
+    vec3 t = normalize(length(t_ortho) > 0.0001 ? t_ortho : cross(helper, n));
     float sign_w = abs(in_tangent.w) > 0.0001 ? sign(in_tangent.w) : 1.0;
     world_normal = n;
     world_tangent = t;

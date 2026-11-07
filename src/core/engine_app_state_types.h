@@ -26,9 +26,18 @@
 
 #include "core/engine_game_runtime.h"
 #include "core/engine_run_options.h"
+#include "debug/crash_handler.h"
 #include "debug/frame_telemetry.h"
+#include "debug/profiler_overlay.h"
+#include "debug/replay_player.h"
+#include "debug/replay_recorder.h"
+#include "debug/replay_semantic.h"
+#include "debug/telemetry_tracker.h"
+#include "memory/tracking_allocator.h"
 struct EngineApp {
     Allocator *allocator;
+    TrackingAllocator mem_tracker;
+    Allocator *tracked_allocator;
     bool is_running;
     bool is_headless;
     PlatformWindow window;
@@ -47,6 +56,12 @@ struct EngineApp {
     EngineGameRuntime *game_runtime;
     EngineRunOptions run_options;
     FrameTelemetry telemetry;
+    TelemetryTracker telemetry_tracker;
+    ProfilerOverlay profiler_overlay;
+    CrashContext crash_ctx;
+    ReplayRecorder replay_recorder;
+    ReplayPlayer replay_player;
+    ReplaySemanticStream replay_semantic;
     uint32_t *frame_pixels;
     uint32_t frame_px_w;
     uint32_t frame_px_h;

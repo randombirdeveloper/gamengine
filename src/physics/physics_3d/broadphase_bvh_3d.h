@@ -45,4 +45,9 @@ ENGINE_NODISCARD EngineResult broadphase_bvh_3d_query_ray(
     uint32_t max_indices,
     uint32_t *hit_count);
 
+ENGINE_NODISCARD EngineResult broadphase_bvh_3d_refit(
+    BroadphaseBvh3D *bvh,
+    const AABB3 *leaf_bounds,
+    uint32_t leaf_count);
+
 #endif

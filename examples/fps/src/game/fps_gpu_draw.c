@@ -31,32 +31,33 @@ static uint32_t weapon_mag_slot(uint32_t weapon_type)
 static AABB3 resolve_room_surface_bounds(const FpsHospitalRoom *room, const FpsWorldSurface *surface)
 {
     AABB3 bounds = surface->bounds;
-    if (surface->kind == FPS_SURFACE_FLOOR || surface->kind == FPS_SURFACE_CEILING) {
-        bounds.min.x += FPS_GPU_WALL_SEAM_INSET;
-        bounds.max.x -= FPS_GPU_WALL_SEAM_INSET;
-        bounds.min.z += FPS_GPU_WALL_SEAM_INSET;
-        bounds.max.z -= FPS_GPU_WALL_SEAM_INSET;
-        return bounds;
-    }
     if (surface->kind != FPS_SURFACE_WALL) { return bounds; }
-    bounds.min.y -= FPS_GPU_WALL_Y_OVERLAP;
-    bounds.max.y += FPS_GPU_WALL_Y_OVERLAP;
     Vec3 extents = aabb3_extents(bounds);
     Vec3 center = aabb3_center(bounds);
     if (extents.x > extents.z) {
+        bounds.min.y -= FPS_GPU_WALL_Y_OVERLAP;
+        bounds.max.y += FPS_GPU_WALL_Y_OVERLAP;
         if (center.z > room->center.z) {
             bounds.max.z = room->center.z + room->extents.z - FPS_GPU_WALL_SEAM_INSET;
         } else {
             bounds.min.z = room->center.z - room->extents.z + FPS_GPU_WALL_SEAM_INSET;
         }
+        float x_min_outer = room->center.x - room->extents.x + FPS_GPU_WALL_SEAM_INSET * FPS_F32_TWO;
+        float x_max_outer = room->center.x + room->extents.x - FPS_GPU_WALL_SEAM_INSET * FPS_F32_TWO;
+        if (bounds.min.x < x_min_outer && x_min_outer < bounds.max.x) { bounds.min.x = x_min_outer; }
+        if (bounds.max.x > x_max_outer && x_max_outer > bounds.min.x) { bounds.max.x = x_max_outer; }
     } else {
+        float y_overlap = FPS_GPU_WALL_Y_OVERLAP - FPS_GPU_WALL_SEAM_INSET;
+        bounds.min.y -= y_overlap;
+        bounds.max.y += y_overlap;
         if (center.x > room->center.x) {
             bounds.max.x = room->center.x + room->extents.x - FPS_GPU_WALL_SEAM_INSET;
         } else {
             bounds.min.x = room->center.x - room->extents.x + FPS_GPU_WALL_SEAM_INSET;
         }
-        float z_min_inner = room->center.z - room->extents.z + FPS_HOSPITAL_WALL_HALF_THICK + FPS_GPU_WALL_SEAM_INSET;
-        float z_max_inner = room->center.z + room->extents.z - FPS_HOSPITAL_WALL_HALF_THICK - FPS_GPU_WALL_SEAM_INSET;
+        float corner_inset = FPS_HOSPITAL_WALL_HALF_THICK * FPS_F32_HALF;
+        float z_min_inner = room->center.z - room->extents.z + corner_inset;
+        float z_max_inner = room->center.z + room->extents.z - corner_inset;
         if (bounds.min.z < z_min_inner && z_min_inner < bounds.max.z) { bounds.min.z = z_min_inner; }
         if (bounds.max.z > z_max_inner && z_max_inner > bounds.min.z) { bounds.max.z = z_max_inner; }
     }

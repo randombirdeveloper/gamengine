@@ -1,9 +1,11 @@
 #include "game/fps_gpu_lighting.h"
+#include <math.h>
 #include "core/core_defs.h"
 #include "game/fps_gpu_material.h"
 #include "renderer/passes_3d/mesh_pipeline.h"
 #include "renderer/rhi/rhi_uniforms.h"
 #include "math/quat.h"
+#include "math/scalar_ops.h"
 
 EngineResult fps_gpu_lighting_create(FpsGpuView *view, VfsContext *vfs)
 {
@@ -16,8 +18,8 @@ EngineResult fps_gpu_lighting_create(FpsGpuView *view, VfsContext *vfs)
     config.skinned = true;
     config.vertex_uri = string_view_from_cstr(FPS_GPU_SKINNED_VERTEX_SHADER);
     if (status == ENGINE_RESULT_OK) { status = mesh_pipeline_create_configured(view->device, view->allocator, vfs, &config, &view->lit_skinned_pipeline); }
-    config.skinned = false;
     config.decals = true;
+    config.skinned = false;
     config.vertex_uri = string_view_from_cstr(FPS_GPU_DECAL_VERTEX_SHADER);
     config.fragment_uri = string_view_from_cstr(FPS_GPU_LIT_DECAL_FRAGMENT_SHADER);
     if (status == ENGINE_RESULT_OK) { status = mesh_pipeline_create_configured(view->device, view->allocator, vfs, &config, &view->lit_decal_pipeline); }
@@ -45,11 +47,18 @@ EngineResult fps_gpu_lighting_prepare(FpsGpuView *view, const FpsRenderSnapshot 
     data.eye = (Vec4){eye.x, eye.y, eye.z, FPS_F32_ONE};
     Vec3 response = view->settings.light_response;
     data.response = (Vec4){response.x, response.y, response.z, FPS_HOSPITAL_WALL_THICK};
+    float yaw = math_deg_to_rad_f32(snapshot->player.yaw_degrees);
+    float pitch = math_deg_to_rad_f32(snapshot->player.pitch_degrees);
+    float cutoff = snapshot->flashlight_enabled ? FPS_GPU_FLASHLIGHT_COS_CUTOFF : FPS_F32_ZERO;
+    data.flashlight_dir = (Vec4){sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch), cutoff};
     view->lighting_uniforms = data;
     uint32_t room = U32_ZERO;
     EngineResult status = fps_hospital_get_room_by_position(&snapshot->hospital, snapshot->player.position, &room);
     if (status != ENGINE_RESULT_OK) { return status; }
     view->player_illumination = fps_room_light_get_ambient(&snapshot->room_lights, room);
+    if (snapshot->flashlight_enabled && view->player_illumination < FPS_F32_HALF) {
+        view->player_illumination = FPS_F32_HALF;
+    }
     view->has_room_lighting = true;
     return rhi_cmd_push_uniforms(&view->commands, RHI_SHADER_STAGE_FRAGMENT, U32_ZERO, &data, sizeof(data));
 }

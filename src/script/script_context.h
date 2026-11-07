@@ -1,6 +1,7 @@
 #ifndef SCRIPT_CONTEXT_H
 #define SCRIPT_CONTEXT_H
 
+#include "blueprint/blueprint_vm.h"
 #include "memory/allocator.h"
 #include "script/script_defs.h"
 
@@ -14,6 +15,8 @@ typedef struct ScriptContext
     uint32_t script_count;
     ScriptDescriptor scripts[SCRIPT_MAX_LOADED_SCRIPTS];
     size_t total_memory_allocated;
+    BlueprintProgram blueprint_program;
+    BlueprintVm blueprint_vm;
 } ScriptContext;
 
 EngineResult script_context_init(
@@ -62,5 +65,10 @@ EngineResult script_context_execute_chunk(
     ScriptContext *ctx,
     const char *source,
     size_t source_len);
+
+EngineResult script_context_execute_blueprint(
+    ScriptContext *ctx,
+    const BlueprintGraph *graph,
+    uint32_t max_steps);
 
 #endif

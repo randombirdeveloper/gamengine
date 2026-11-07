@@ -40,8 +40,45 @@ EngineResult fps_game_destroy(FpsGame *game)
     if (game == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    engine_result_ignore(fps_progression_cleanup(&game->progression));
     Allocator *allocator = game->allocator;
     return allocator_free(allocator, game, sizeof(FpsGame));
+}
+
+static void init_progression_and_encounters(FpsGame *game)
+{
+    engine_result_ignore(fps_progression_init(&game->progression, game->allocator));
+    engine_result_ignore(fps_noise_field_init(&game->noise_field));
+    engine_result_ignore(fps_physical_carrying_init(&game->physical_carrying));
+    if (!game->has_aim_settings) {
+        game->aim_settings = (FpsAimSettings){
+            .mode = FPS_AIM_MODE_HOLD,
+            .wheel_deadzone = FPS_AIM_DEFAULT_WHEEL_DEADZONE,
+            .stage_blend_seconds = FPS_AIM_DEFAULT_STAGE_BLEND_SECONDS,
+            .look_sensitivity_scale = FPS_AIM_DEFAULT_SENSITIVITY_SCALE
+        };
+    }
+    for (uint32_t r = FPS_U32_ONE; r < FPS_HOSPITAL_ROOM_COUNT; r += FPS_U32_ONE) {
+        const FpsHospitalRoom *rm = &game->hospital.rooms[r];
+        if (rm->monster_spawn_count > FPS_U32_ZERO) {
+            FpsObjectiveDesc obj = {r, r, FPS_OBJECTIVE_TYPE_KILL_ENCOUNTER, (uint64_t)r, rm->monster_spawn_count};
+            uint32_t st = (r == FPS_U32_ONE) ? FPS_OBJECTIVE_STATUS_ACTIVE : FPS_OBJECTIVE_STATUS_LOCKED;
+            engine_result_ignore(fps_objective_manager_add(&game->progression.objectives, &obj, st));
+        }
+        FpsEncounterDesc ed = {0};
+        ed.encounter_id = r;
+        ed.section_id = r;
+        ed.trigger_min = vec3_sub(rm->center, rm->extents);
+        ed.trigger_max = vec3_add(rm->center, rm->extents);
+        ed.max_concurrent = FPS_ENCOUNTER_MAX_CONCURRENT_DEFAULT;
+        ed.wave_count = FPS_U32_ONE;
+        ed.waves[FPS_U32_ZERO].spawn_count = rm->monster_spawn_count;
+        ed.linked_door_id = r;
+        ed.checkpoint_id = r;
+        ed.is_boss = (r == (FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE));
+        game->encounter_descs[r] = ed;
+        engine_result_ignore(fps_encounter_init(&game->encounters[r], &game->encounter_descs[r]));
+    }
 }
 
 EngineResult fps_game_restart(FpsGame *game)
@@ -57,15 +94,18 @@ EngineResult fps_game_restart(FpsGame *game)
     game->is_game_over = false;
     game->is_victory = false;
     game->is_paused = false;
+    game->flashlight_enabled = false;
     game->tick = U64_ZERO;
     game->next_shot_id = U64_ONE;
     game->last_applied_shot_id = U64_ZERO;
     game->last_applied_attack_id = U32_ZERO;
     game->wave_spawned_mask = FPS_U32_ZERO;
+    game->current_wave = FPS_U32_ONE;
     game->session_generation = game->session_generation == UINT32_MAX ? U32_ONE : game->session_generation + U32_ONE;
 
     if (game->has_level_hospital) { game->hospital = game->level_hospital; }
     else { engine_result_ignore(fps_hospital_init(&game->hospital)); }
+    init_progression_and_encounters(game);
     Vec3 spawn_pos = {0};
     engine_result_ignore(fps_hospital_get_spawn_position(&game->hospital, &spawn_pos));
     engine_result_ignore(fps_player_init(&game->player, spawn_pos));

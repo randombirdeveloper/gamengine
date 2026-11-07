@@ -29,6 +29,17 @@
 #define SCENE_WRITER_TYPE_OPEN "        {\n          \"Type\": \""
 #define SCENE_WRITER_TYPE_MID "\",\n          \"Data\": {"
 #define SCENE_WRITER_TYPE_CLOSE "}\n        }"
+#define SCENE_WRITER_FMT_F32 "%.4f"
+#define SCENE_WRITER_FMT_I32 "%d"
+#define SCENE_WRITER_STR_TRUE "true"
+#define SCENE_WRITER_STR_FALSE "false"
+#define SCENE_WRITER_KEY_OPEN "\""
+#define SCENE_WRITER_KEY_SEP "\": "
+#define SCENE_WRITER_FIELD_SEP ", "
+#define SCENE_WRITER_TF_FMT "\"PosX\": %.4f, \"PosY\": %.4f, \"PosZ\": %.4f, \"ScaleX\": %.4f, \"ScaleY\": %.4f, \"ScaleZ\": %.4f"
+#define SCENE_WRITER_TF_BUF_SIZE ((size_t)160U)
+#define SCENE_WRITER_MAX_ENTITIES ((size_t)256U)
+#define SCENE_WRITER_JSON_EXT ".json"
 
 typedef struct SceneLoadOptions {
     bool allow_partial_load;

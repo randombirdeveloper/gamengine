@@ -13,19 +13,28 @@
 #include "math/ray3.h"
 #include "math/scalar_ops.h"
 
-static bool line_visible(const FpsHospital *hospital, Vec3 origin, Vec3 target)
+static bool line_visible(const FpsGame *game, Vec3 origin, Vec3 target)
 {
     Vec3 delta = vec3_sub(target, origin);
     float distance = vec3_length(delta);
     if (distance <= FPS_F32_ZERO) { return true; }
+    Ray3 ray = ray3_create(origin, delta);
+    float wall_dist = distance;
+    uint32_t wall_idx = FPS_U32_ZERO;
+    if (fps_build_wall_raycast(&game->build_walls, ray, distance, &wall_dist, &wall_idx) == ENGINE_RESULT_OK &&
+        wall_dist < distance - FPS_THROWABLE_COLLISION_EPSILON) {
+        return false;
+    }
     FpsSurfaceHit hit = {0};
-    EngineResult status = fps_surface_query_ray(hospital, ray3_create(origin, delta), distance, &hit);
+    EngineResult status = fps_surface_query_ray(&game->hospital, ray, distance, &hit);
     return status == ENGINE_RESULT_OK && (!hit.hit || hit.distance >= distance - FPS_THROWABLE_COLLISION_EPSILON);
 }
 
 static EngineResult apply_grenade(
     FpsGame *game, const FpsThrowableExplosion *explosion, FpsFeedbackWriter *feedback)
 {
+    bool frenzy = false;
+    engine_result_ignore(fps_noise_field_add_shot(&game->noise_field, FPS_WEAPON_AK47, explosion->position, &frenzy));
     if (feedback != NULL) {
         engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_EXPLOSION, explosion->position));
         FpsFeedbackEvent impact = {
@@ -36,15 +45,17 @@ static EngineResult apply_grenade(
         };
         engine_result_ignore(fps_feedback_emit(feedback, &impact));
     }
+    uint32_t destroyed_walls = FPS_U32_ZERO;
     engine_result_ignore(fps_hospital_damage_props_in_radius(
         &game->hospital, explosion->position, explosion->radius, explosion->damage, NULL));
     engine_result_ignore(fps_build_wall_damage_in_radius(
-        &game->build_walls, explosion->position, explosion->radius, explosion->damage, NULL));
+        &game->build_walls, explosion->position, explosion->radius, explosion->damage, &destroyed_walls));
+    if (destroyed_walls > FPS_U32_ZERO) { game->hospital.nav_revision += FPS_U32_ONE; }
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         FpsMonster *monster = &game->monsters[index];
         float distance = vec3_distance(explosion->position, monster->position);
         if (!monster->is_active || distance > explosion->radius ||
-            !line_visible(&game->hospital, explosion->position, monster->position)) { continue; }
+            !line_visible(game, explosion->position, monster->position)) { continue; }
         float ratio = math_clamp_f32(FPS_F32_ONE - distance / explosion->radius, FPS_F32_ZERO, FPS_F32_ONE);
         uint32_t damage = (uint32_t)((float)explosion->damage * ratio);
         if (damage == FPS_U32_ZERO) { damage = FPS_U32_ONE; }
@@ -62,7 +73,7 @@ static EngineResult apply_grenade(
         if (status != ENGINE_RESULT_OK) { return status; }
     }
     float player_distance = vec3_distance(explosion->position, game->player.position);
-    if (player_distance <= explosion->radius && line_visible(&game->hospital, explosion->position, game->player.position)) {
+    if (player_distance <= explosion->radius && line_visible(game, explosion->position, game->player.position)) {
         float ratio = math_clamp_f32(FPS_F32_ONE - player_distance / explosion->radius, FPS_F32_ZERO, FPS_F32_ONE);
         uint32_t raw = (uint32_t)((float)explosion->damage * ratio);
         uint32_t defense = FPS_U32_ZERO;
@@ -72,6 +83,9 @@ static EngineResult apply_grenade(
             status = fps_player_apply_damage(&game->player, raw, defense, &taken);
         }
         if (status != ENGINE_RESULT_OK) { return status; }
+        if (taken > FPS_U32_ZERO) {
+            engine_result_ignore(fps_progression_record_damage_taken(&game->progression, (float)taken));
+        }
         if (game->player.health == FPS_U32_ZERO) { game->is_game_over = true; }
     }
     float shake_rad = game->interaction_tuning.throwable.feedback.grenade_shake_radius;
@@ -86,6 +100,8 @@ static EngineResult apply_grenade(
 
 static void apply_flash(FpsGame *game, const FpsThrowableExplosion *explosion, FpsFeedbackWriter *feedback)
 {
+    bool frenzy = false;
+    engine_result_ignore(fps_noise_field_add_shot(&game->noise_field, FPS_WEAPON_GLOCK, explosion->position, &frenzy));
     if (feedback != NULL) {
         engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_FLASHBANG, explosion->position));
     }
@@ -93,7 +109,7 @@ static void apply_flash(FpsGame *game, const FpsThrowableExplosion *explosion, F
         FpsMonster *monster = &game->monsters[index];
         if (!monster->is_active) { continue; }
         float distance = vec3_distance(explosion->position, monster->position);
-        if (distance <= explosion->radius && line_visible(&game->hospital, explosion->position, monster->position)) {
+        if (distance <= explosion->radius && line_visible(game, explosion->position, monster->position)) {
             engine_result_ignore(fps_monster_apply_blindness(monster,
                 game->interaction_tuning.throwable.flash.monster_blind_seconds));
         }
@@ -101,7 +117,7 @@ static void apply_flash(FpsGame *game, const FpsThrowableExplosion *explosion, F
     Vec3 eye = game->player.position;
     eye.y += game->player.current_eye_height;
     float distance = vec3_distance(explosion->position, eye);
-    if (distance > explosion->radius || !line_visible(&game->hospital, explosion->position, eye)) { return; }
+    if (distance > explosion->radius || !line_visible(game, explosion->position, eye)) { return; }
     float dist_ratio = math_clamp_f32(FPS_F32_ONE - distance / explosion->radius, FPS_F32_ZERO, FPS_F32_ONE);
     Vec3 to_exp = vec3_normalize(vec3_sub(explosion->position, eye));
     float yr = math_deg_to_rad_f32(game->player.yaw_degrees);
@@ -176,13 +192,19 @@ static EngineResult apply_kinetic_throwable(
     }
     if (hit_monster < game->monster_count && explosion->damage > FPS_U32_ZERO) {
         FpsMonster *target = &game->monsters[hit_monster];
+        float kinetic_bonus = FPS_F32_ZERO;
+        if (game->physical_carrying.count > FPS_U32_ZERO) {
+            engine_result_ignore(fps_physical_carrying_check_impact(
+                &game->physical_carrying, game->physical_carrying.objects[FPS_U32_ZERO].id,
+                target->position, FPS_THROWABLE_MONSTER_HIT_RADIUS, &kinetic_bonus));
+        }
         FpsDamageRequest request = {
             .source_id = explosion->source_id,
             .weapon = explosion->kind == FPS_THROWABLE_KIND_WEAPON ? explosion->weapon_type : game->weapons.active_slot,
             .monster_index = hit_monster,
             .target_generation = target->generation,
             .session_generation = game->session_generation,
-            .damage = explosion->damage,
+            .damage = explosion->damage + (uint32_t)kinetic_bonus,
             .hit_position = target->position,
             .hit_normal = vec3_create(FPS_F32_ZERO, FPS_GAME_ITEMS_HIT_NORMAL_Y, FPS_F32_ZERO)
         };
@@ -196,8 +218,9 @@ static EngineResult apply_kinetic_throwable(
             &game->weapon_pickups, drop_pos, explosion->weapon_type,
             explosion->current_mag, explosion->reserve_ammo, NULL));
     } else if (explosion->kind == FPS_THROWABLE_KIND_ROCK) {
-        engine_result_ignore(fps_build_wall_spawn(
-            &game->build_walls, explosion->position, game->player.yaw_degrees, NULL));
+        if (fps_build_wall_spawn(&game->build_walls, explosion->position, game->player.yaw_degrees, NULL) == ENGINE_RESULT_OK) {
+            game->hospital.nav_revision += FPS_U32_ONE;
+        }
     }
     return ENGINE_RESULT_OK;
 }
@@ -209,6 +232,10 @@ EngineResult fps_game_items_step_actions(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if (!game->has_interaction_tuning) { return ENGINE_RESULT_OK; }
+    engine_result_ignore(fps_physical_carrying_update(
+        &game->physical_carrying, FPS_U32_ONE, game->player.position, quat_identity(), delta_time));
+    engine_result_ignore(fps_physical_carrying_step_physics(
+        &game->physical_carrying, delta_time, game->throwables.tuning.gravity));
     bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
     bool hand_busy = game->interaction.active_hand_action != FPS_HAND_ACTION_NONE ||
         game->weapons.slots[game->weapons.active_slot].is_reloading || trick_playing;
@@ -222,16 +249,26 @@ EngineResult fps_game_items_step_actions(
         status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_SMOKE, &thrown);
     } else if (!hand_busy && input->throw_rock) {
         status = fps_throwables_throw(&game->throwables, &game->player, FPS_THROWABLE_KIND_ROCK, &thrown);
+        if (thrown) {
+            float dmg_pot = FPS_F32_ZERO;
+            engine_result_ignore(fps_physical_carrying_throw(&game->physical_carrying, FPS_U32_ONE,
+                vec3_create(FPS_F32_ZERO, FPS_THROWABLE_ROCK_UPWARD_SPEED, FPS_THROWABLE_ROCK_THROW_SPEED), &dmg_pot));
+        }
     } else if (!hand_busy && input->throw_weapon) {
         status = fps_throwables_throw_weapon(&game->throwables, &game->player, &game->weapons, &thrown);
     } else if (!hand_busy && input->weapon_trick && game->weapons.active_slot != FPS_WEAPON_KNIFE) {
         status = fps_viewmodel_anim_play_trick(&game->weapons.vm_anim,
             game->weapons.active_slot, &game->interaction_tuning.weapon_trick);
+        engine_result_ignore(fps_weapon_inspect_start(
+            &game->weapons.inspect, game->weapons.active_slot, vec3_zero(), quat_identity()));
+    }
+    if (thrown) {
+        engine_result_ignore(fps_progression_record_resource_used(&game->progression, false));
     }
     FpsThrowableExplosionBatch explosions = {0};
     if (status == ENGINE_RESULT_OK) {
         check_kinetic_monster_contacts(game, delta_time);
-        status = fps_throwables_step(&game->throwables, &game->hospital, delta_time, &explosions);
+        status = fps_throwables_step_walls(&game->throwables, &game->hospital, &game->build_walls, delta_time, &explosions);
     }
     for (uint32_t index = FPS_U32_ZERO; status == ENGINE_RESULT_OK && index < explosions.count; index += FPS_U32_ONE) {
         const FpsThrowableExplosion *explosion = &explosions.entries[index];
@@ -242,7 +279,7 @@ EngineResult fps_game_items_step_actions(
         } else if (explosion->kind == FPS_THROWABLE_KIND_SMOKE) {
             status = fps_throwables_spawn_smoke(&game->throwables, explosion->position, explosion->radius, FPS_THROWABLE_SMOKE_DURATION);
             if (feedback != NULL) {
-                engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_EQUIP, explosion->position));
+                engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_SMOKE_DEPLOY, explosion->position));
             }
         } else {
             status = apply_kinetic_throwable(game, explosion, feedback);

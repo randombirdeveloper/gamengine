@@ -120,7 +120,12 @@ EngineResult fps_input_application(FpsGameModule *module)
         engine_result_ignore(fps_input_menu_process(module));
     }
     if (pressed(module, FPS_INPUT_QUICK_SAVE)) {
-        engine_result_ignore(fps_save_slots_write(module->vfs, module->allocator, FPS_SAVE_SLOT_0, module->game, (uint32_t)module->game->elapsed_seconds, "QUICK SAVE"));
+        char room_buf[FPS_SAVE_SLOT_ROOM_NAME_CAPACITY] = {0};
+        const char *room_name = fps_hud_room_name(module->i18n, module->game->hospital.active_room_index, room_buf, sizeof(room_buf));
+        engine_result_ignore(fps_save_slots_write(module->vfs, module->allocator, FPS_SAVE_SLOT_0, module->game, (uint32_t)module->game->elapsed_seconds, room_name));
+    }
+    if (pressed(module, FPS_INPUT_MAP_TOGGLE)) {
+        module->game->minimap_hidden = !module->game->minimap_hidden;
     }
     static const FpsInputAction inputs[] = {FPS_INPUT_PAUSE, FPS_INPUT_LOCALE, FPS_INPUT_RESTART};
     static const FpsApplicationAction actions[] = {FPS_APPLICATION_PAUSE, FPS_APPLICATION_LOCALE, FPS_APPLICATION_RESTART};
@@ -144,9 +149,11 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
     input->interact = down(module, FPS_INPUT_INTERACT);
     input->throw_grenade = pressed(module, FPS_INPUT_THROW_GRENADE);
     input->throw_flash = pressed(module, FPS_INPUT_THROW_FLASH);
+    input->throw_smoke = pressed(module, FPS_INPUT_THROW_SMOKE);
     input->weapon_trick = pressed(module, FPS_INPUT_WEAPON_TRICK);
     input->throw_weapon = pressed(module, FPS_INPUT_THROW_WEAPON);
     input->throw_rock = pressed(module, FPS_INPUT_THROW_ROCK);
+    input->flashlight_toggle = pressed(module, FPS_INPUT_FLASHLIGHT);
     input->aim_held = down(module, FPS_INPUT_AIM);
     input->aim_pressed_edge = pressed(module, FPS_INPUT_AIM);
     input->zoom_cycle_edge = pressed(module, FPS_INPUT_ZOOM_CYCLE);
@@ -159,6 +166,12 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
         input->switch_slot = module->game->weapons.loadout[FPS_LOADOUT_SLOT_SECONDARY];
     } else if (pressed(module, FPS_INPUT_SLOT3)) {
         input->switch_slot = FPS_WEAPON_KNIFE;
+    } else if (pressed(module, FPS_INPUT_SLOT4)) {
+        input->switch_slot = FPS_WEAPON_GLOCK;
+    } else if (pressed(module, FPS_INPUT_SLOT5)) {
+        input->switch_slot = FPS_WEAPON_SHOTGUN;
+    } else if (pressed(module, FPS_INPUT_SLOT6)) {
+        input->switch_slot = FPS_WEAPON_SNIPER;
     }
     input->fire = (input->switch_slot == FPS_WEAPON_GLOCK || input->switch_slot == FPS_WEAPON_SNIPER) ? pressed(module, FPS_INPUT_FIRE) : down(module, FPS_INPUT_FIRE);
     bool crouch = pressed(module, FPS_INPUT_CROUCH);
@@ -178,7 +191,7 @@ static void read_actions(FpsGameModule *module, float delta_time, FpsGameInput *
         FpsAimWeaponScope scope = (FpsAimWeaponScope)CORE_ZERO_INIT;
         engine_result_ignore(fps_aim_get_default_weapon_scope(module->game->weapons.active_slot, &scope));
         float mag = fps_aim_optics_magnification(&module->game->weapons.aim, &scope);
-        look_scale = fps_aim_optics_look_scale(mag, scope.scope_sensitivity);
+        look_scale = fps_aim_optics_look_scale(mag, scope.scope_sensitivity) * module->game->aim_settings.look_sensitivity_scale;
     }
     float mouse_sens = module->input_settings.mouse_sensitivity * look_scale;
     float turn = module->input_settings.turn_speed_degrees * delta_time * look_scale;

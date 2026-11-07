@@ -1,6 +1,8 @@
 #include "game/fps_hud_texts.h"
 #include <string.h>
 #include "core/core_defs.h"
+#include "game/fps_defs.h"
+#include "game/fps_input_defs.h"
 
 EngineResult fps_hud_texts_refresh(I18nContext *i18n, FpsHudTexts *texts)
 {
@@ -28,4 +30,21 @@ const char *fps_hud_text(const FpsHudTexts *texts, FpsHudTextId id)
 {
     if (texts == NULL || (uint32_t)id >= FPS_HUD_TEXT_COUNT) { return NULL; }
     return texts->values[id];
+}
+
+const char *fps_hud_room_name(I18nContext *i18n, uint32_t room_index, char *out_buf, size_t cap)
+{
+    static const char *const room_keys[FPS_HOSPITAL_ROOM_COUNT] = FPS_ROOM_LOCALE_KEYS;
+    uint32_t idx = room_index < FPS_HOSPITAL_ROOM_COUNT ? room_index : FPS_U32_ZERO;
+    if (i18n != NULL && out_buf != NULL && cap > SIZE_ONE) {
+        StringView val = {0};
+        if (i18n_get_text_by_key(i18n, string_view_from_cstr(room_keys[idx]), &val) == ENGINE_RESULT_OK &&
+            !string_view_is_empty(val)) {
+            size_t len = val.length_bytes < cap - SIZE_ONE ? val.length_bytes : cap - SIZE_ONE;
+            memcpy(out_buf, val.bytes, len);
+            out_buf[len] = CHAR_NULL_TERMINATOR;
+            return out_buf;
+        }
+    }
+    return room_keys[idx];
 }

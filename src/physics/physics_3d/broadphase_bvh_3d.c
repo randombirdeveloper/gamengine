@@ -208,3 +208,30 @@ ENGINE_NODISCARD EngineResult broadphase_bvh_3d_query_ray(
     }
     return ENGINE_RESULT_OK;
 }
+
+ENGINE_NODISCARD EngineResult broadphase_bvh_3d_refit(
+    BroadphaseBvh3D *bvh,
+    const AABB3 *leaf_bounds,
+    uint32_t leaf_count)
+{
+    if (bvh == NULL || (leaf_bounds == NULL && leaf_count > PHYSICS_3D_U32_ZERO)) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    for (uint32_t i = PHYSICS_3D_U32_ZERO; i < bvh->node_count; i += PHYSICS_3D_U32_ONE) {
+        Bvh3DNode *node = &bvh->nodes[i];
+        if (node->is_leaf && node->collider_index < leaf_count) {
+            node->bounds = leaf_bounds[node->collider_index];
+        }
+    }
+    for (uint32_t i = PHYSICS_3D_U32_ZERO; i < bvh->node_count; i += PHYSICS_3D_U32_ONE) {
+        Bvh3DNode *node = &bvh->nodes[i];
+        if (!node->is_leaf &&
+            node->left_child < bvh->node_count &&
+            node->right_child < bvh->node_count) {
+            node->bounds = aabb3_merge(
+                bvh->nodes[node->left_child].bounds,
+                bvh->nodes[node->right_child].bounds);
+        }
+    }
+    return ENGINE_RESULT_OK;
+}

@@ -120,20 +120,22 @@ EngineResult decal_pass_record(
     if (total_v == SIZE_ZERO || total_i == SIZE_ZERO) {
         return ENGINE_RESULT_OK;
     }
+    size_t v_byte_offset = context->vertex_offset * sizeof(Vertex3D);
+    size_t i_byte_offset = context->index_offset * sizeof(uint32_t);
     EngineResult status = rhi_device_update_buffer(
-        context->device, context->vertex_buffer, SIZE_ZERO, v_buf, total_v * sizeof(Vertex3D));
+        context->device, context->vertex_buffer, v_byte_offset, v_buf, total_v * sizeof(Vertex3D));
     if (status == ENGINE_RESULT_OK) {
         status = rhi_device_update_buffer(
-            context->device, context->index_buffer, SIZE_ZERO, i_buf, total_i * sizeof(uint32_t));
+            context->device, context->index_buffer, i_byte_offset, i_buf, total_i * sizeof(uint32_t));
     }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_pipeline(context->commands, context->pipeline); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_sampler(context->commands, U32_ZERO, context->sampler); }
     if (status == ENGINE_RESULT_OK) { status = rhi_cmd_bind_sampler(context->commands, U32_ONE, context->sampler); }
     if (status == ENGINE_RESULT_OK) {
-        status = rhi_cmd_bind_vertex_buffer(context->commands, U32_ZERO, context->vertex_buffer, SIZE_ZERO);
+        status = rhi_cmd_bind_vertex_buffer(context->commands, U32_ZERO, context->vertex_buffer, v_byte_offset);
     }
     if (status == ENGINE_RESULT_OK) {
-        status = rhi_cmd_bind_index_buffer(context->commands, context->index_buffer, SIZE_ZERO, RHI_INDEX_32BIT);
+        status = rhi_cmd_bind_index_buffer(context->commands, context->index_buffer, i_byte_offset, RHI_INDEX_32BIT);
     }
     if (status != ENGINE_RESULT_OK) { return status; }
 

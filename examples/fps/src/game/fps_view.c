@@ -94,6 +94,14 @@ static void render_monsters(FpsView *v, const FpsViewCamera *cam, const FpsRende
 
         fps_view_hud_draw_enemy_health(v->pixels, v->depth_buffer, cam, mon->position, mon->health, mon->max_health);
     }
+    for (uint32_t c = U32_ZERO; c < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; c += U32_ONE) {
+        const FpsSmokeCloud *cloud = &game->throwables.clouds[c];
+        if (!cloud->is_active || cloud->radius <= FPS_VIEW_F32_ZERO) {
+            continue;
+        }
+        Vec3 c_sz = {cloud->radius * FPS_VIEW_F32_TWO, cloud->radius, cloud->radius * FPS_VIEW_F32_TWO};
+        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, cloud->position, c_sz, FPS_VIEW_COLOR_SMOKE_CLOUD);
+    }
 }
 
 static void render_viewmodel(FpsView *v, const FpsViewCamera *cam, const FpsRenderSnapshot *game)

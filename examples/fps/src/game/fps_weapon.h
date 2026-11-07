@@ -11,6 +11,7 @@
 #include "game/fps_recoil.h"
 #include "game/fps_reload_state.h"
 #include "game/fps_viewmodel_anim.h"
+#include "game/fps_weapon_inspect.h"
 #include "game/fps_weapon_settings.h"
 #include "math/vec3.h"
 
@@ -37,6 +38,7 @@ typedef struct FpsWeaponInventory {
     FpsViewmodelAnimState vm_anim;
     FpsAimState aim;
     FpsScopeSwayState sway;
+    FpsWeaponInspect inspect;
 } FpsWeaponInventory;
 
 typedef struct FpsWeaponFireRequest {

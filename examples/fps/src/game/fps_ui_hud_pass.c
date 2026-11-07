@@ -64,6 +64,11 @@ EngineResult fps_ui_hud_pass_build(const FpsUiHudWidgetsContext *context)
         res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
         if (engine_result_is_error(res)) return res;
     }
+    if (fps_throwables_is_point_in_smoke(&snapshot->throwables, snapshot->player.position)) {
+        Vec4 smoke_col = FPS_UI_COLOR_SMOKE_OVERLAY;
+        res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, smoke_col, NULL);
+        if (engine_result_is_error(res)) return res;
+    }
     if (fps_binoculars_is_active(&snapshot->binoculars)) {
         return build_optics(context);
     }

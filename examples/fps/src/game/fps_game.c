@@ -162,14 +162,8 @@ static void step_aim_and_sway(FpsGame *game, const FpsGameInput *input, float de
         .zoom_cycle = input->zoom_cycle_edge,
         .hold_breath = input->hold_breath
     };
-    FpsAimSettings aim_settings = {
-        .mode = FPS_AIM_MODE_HOLD,
-        .wheel_deadzone = FPS_AIM_DEFAULT_WHEEL_DEADZONE,
-        .stage_blend_seconds = FPS_AIM_DEFAULT_STAGE_BLEND_SECONDS,
-        .look_sensitivity_scale = FPS_AIM_DEFAULT_SENSITIVITY_SCALE
-    };
     FpsAimPhase prev_phase = game->weapons.aim.phase;
-    engine_result_ignore(fps_aim_update(&game->weapons.aim, &aim_in, &scope, &aim_settings, game->weapons.active_slot, force_exit, deny_enter, delta_time));
+    engine_result_ignore(fps_aim_update(&game->weapons.aim, &aim_in, &scope, &game->aim_settings, game->weapons.active_slot, force_exit, deny_enter, delta_time));
     if (prev_phase != game->weapons.aim.phase) {
         if (game->weapons.aim.phase == FPS_AIM_PHASE_ENTERING && scope.overlay) {
             engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_SCOPE_IN, game->player.position));
@@ -204,7 +198,7 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
     EngineResult status = ENGINE_RESULT_OK;
     bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
     bool hand_busy = (game->interaction.active_hand_action == FPS_HAND_ACTION_INTERACT ||
-        game->interaction.is_lying_on_gurney || input->throw_grenade || input->throw_flash || input->weapon_trick || trick_playing);
+        game->interaction.is_lying_on_gurney || input->throw_grenade || input->throw_flash || input->throw_smoke || input->weapon_trick || trick_playing);
     step_aim_and_sway(game, input, delta_time, hand_busy, feedback);
     if (!hand_busy && input->switch_slot < FPS_WEAPON_COUNT &&
         input->switch_slot != game->weapons.active_slot &&
@@ -262,19 +256,34 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
     if (validation != ENGINE_RESULT_OK) { return validation; }
     game->tick += U64_ONE;
     game->elapsed_seconds += delta_time;
+    if (input->flashlight_toggle) {
+        game->flashlight_enabled = !game->flashlight_enabled;
+        engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_EQUIP, game->player.position));
+    }
     FpsGameInput effective_input = *input;
     bool blocked = game->interaction.active_hand_action != FPS_HAND_ACTION_NONE ||
         game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING ||
         game->weapons.slots[game->weapons.active_slot].is_reloading;
     EngineResult status = fps_binoculars_step(&game->binoculars, &effective_input, blocked, delta_time);
     input = &effective_input;
+    uint32_t prev_room = game->hospital.active_room_index;
     if (status == ENGINE_RESULT_OK) { status = step_player(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_game_items_step_actions(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = step_weapons(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_monster_simulation_step(game, delta_time, feedback); }
+    if (status == ENGINE_RESULT_OK && game->hospital.active_room_index != prev_room && game->hospital.active_room_index < FPS_HOSPITAL_ROOM_COUNT) {
+        uint32_t room = game->hospital.active_room_index;
+        engine_result_ignore(fps_progression_advance_section(&game->progression, room));
+        engine_result_ignore(fps_progression_register_checkpoint(&game->progression, room));
+        engine_result_ignore(fps_objective_manager_notify_event(&game->progression.objectives, FPS_OBJECTIVE_TYPE_REACH_VOLUME, (uint64_t)room, FPS_U32_ONE));
+        engine_result_ignore(fps_encounter_trigger(&game->encounters[room], &game->encounter_descs[room]));
+    }
     if (status == ENGINE_RESULT_OK) {
         status = fps_interaction_state_step(&game->interaction, game, input->interact || (game->interaction.gurney.phase == FPS_GURNEY_PHASE_LYING && input->jump), delta_time, feedback);
     }
     if (status == ENGINE_RESULT_OK) { status = fps_room_light_update(&game->room_lights, delta_time); }
+    if (game->is_victory || game->is_game_over) {
+        engine_result_ignore(fps_progression_complete_mission(&game->progression, game->elapsed_seconds, game->is_victory));
+    }
     return status;
 }

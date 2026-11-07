@@ -52,6 +52,68 @@ static void json_buf_append_u32(JsonBuffer *b, uint32_t val)
     if (written > I32_ZERO) { json_buf_append(b, tmp, (size_t)written); }
 }
 
+#include "math/transform3d.h"
+
+static ComponentTypeId writer_find_comp_id(const EcsWorld *ecs, const char *name)
+{
+    if (ecs == NULL || name == NULL) { return ECS_INVALID_COMPONENT_TYPE_ID; }
+    for (size_t t = SIZE_ZERO; t < ecs->component_count; t += SIZE_ONE) {
+        if (ecs->component_registered[t] && ecs->descriptors[t].name != NULL &&
+            strcmp(ecs->descriptors[t].name, name) == I32_ZERO) {
+            return (ComponentTypeId)t;
+        }
+    }
+    return ECS_INVALID_COMPONENT_TYPE_ID;
+}
+
+static void writer_append_reflected_comp(JsonBuffer *buf, const ComponentReflectionDesc *desc, const uint8_t *cdata)
+{
+    json_buf_append_cstr(buf, SCENE_WRITER_TYPE_OPEN);
+    json_buf_append_cstr(buf, desc->component_type_name);
+    json_buf_append_cstr(buf, SCENE_WRITER_TYPE_MID);
+    uint32_t fields_written = U32_ZERO;
+    if (strcmp(desc->component_type_name, SCENE_COMPONENT_TRANSFORM3D_NAME) == I32_ZERO &&
+        desc->component_size_bytes == sizeof(Transform3D)) {
+        const Transform3D *tf = (const Transform3D *)cdata;
+        char tf_buf[SCENE_WRITER_TF_BUF_SIZE] = {0};
+        int w = snprintf(tf_buf, sizeof(tf_buf), SCENE_WRITER_TF_FMT,
+            (double)tf->position.x, (double)tf->position.y, (double)tf->position.z,
+            (double)tf->scale.x, (double)tf->scale.y, (double)tf->scale.z);
+        if (w > I32_ZERO) { json_buf_append(buf, tf_buf, (size_t)w); fields_written += U32_ONE; }
+    }
+    for (size_t f = SIZE_ZERO; f < desc->field_count; f += SIZE_ONE) {
+        const PropertyFieldDesc *fd = &desc->fields[f];
+        if (fd->field_name == NULL || fd->byte_offset + fd->byte_size > desc->component_size_bytes) { continue; }
+        char val_buf[SCENE_WRITER_TEMP_BUF_SIZE] = {0};
+        int vw = I32_ZERO;
+        if (fd->field_kind == PROPERTY_FIELD_FLOAT32 && fd->byte_size == sizeof(float)) {
+            float fv = FLOAT_ZERO; memcpy(&fv, cdata + fd->byte_offset, sizeof(float));
+            vw = snprintf(val_buf, sizeof(val_buf), SCENE_WRITER_FMT_F32, (double)fv);
+        } else if (fd->field_kind == PROPERTY_FIELD_BOOL && fd->byte_size == sizeof(bool)) {
+            bool bv = false; memcpy(&bv, cdata + fd->byte_offset, sizeof(bool));
+            const char *bstr = bv ? SCENE_WRITER_STR_TRUE : SCENE_WRITER_STR_FALSE;
+            size_t blen = strlen(bstr);
+            memcpy(val_buf, bstr, blen);
+            vw = (int)blen;
+        } else if (fd->field_kind == PROPERTY_FIELD_INT32 && fd->byte_size == sizeof(int32_t)) {
+            int32_t iv = I32_ZERO; memcpy(&iv, cdata + fd->byte_offset, sizeof(int32_t));
+            vw = snprintf(val_buf, sizeof(val_buf), SCENE_WRITER_FMT_I32, (int)iv);
+        } else if (fd->byte_size == sizeof(uint32_t)) {
+            uint32_t uv = U32_ZERO; memcpy(&uv, cdata + fd->byte_offset, sizeof(uint32_t));
+            vw = snprintf(val_buf, sizeof(val_buf), SCENE_WRITER_FMT_U32, uv);
+        }
+        if (vw > I32_ZERO) {
+            if (fields_written > U32_ZERO) { json_buf_append_cstr(buf, SCENE_WRITER_FIELD_SEP); }
+            json_buf_append_cstr(buf, SCENE_WRITER_KEY_OPEN);
+            json_buf_append_cstr(buf, fd->field_name);
+            json_buf_append_cstr(buf, SCENE_WRITER_KEY_SEP);
+            json_buf_append(buf, val_buf, (size_t)vw);
+            fields_written += U32_ONE;
+        }
+    }
+    json_buf_append_cstr(buf, SCENE_WRITER_TYPE_CLOSE);
+}
+
 EngineResult scene_json_writer_write_buffer(
     const EcsWorld *ecs,
     const PropertyReflectionRegistry *reflection,
@@ -64,7 +126,6 @@ EngineResult scene_json_writer_write_buffer(
     if (allocator == NULL || out_json == NULL || out_len == NULL) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
-    (void)reflection;
     *out_json = NULL;
     *out_len = SIZE_ZERO;
 
@@ -80,17 +141,50 @@ EngineResult scene_json_writer_write_buffer(
     json_buf_append_cstr(&buf, scene_id);
     json_buf_append_cstr(&buf, SCENE_WRITER_PFX_ENTITIES);
 
-    uint32_t entity_count = (ecs != NULL) ? (uint32_t)ecs->entity_pool.active_count : U32_ZERO;
+    EntityId alive_ents[SCENE_WRITER_MAX_ENTITIES] = {0};
+    uint32_t entity_count = U32_ZERO;
+    if (ecs != NULL && ecs->entity_pool.alive_flags != NULL) {
+        for (size_t s = SIZE_ZERO; s < ecs->entity_pool.capacity && entity_count < (uint32_t)SCENE_WRITER_MAX_ENTITIES; s += SIZE_ONE) {
+            if (ecs->entity_pool.alive_flags[s] == ECS_FLAG_ALIVE) {
+                alive_ents[entity_count].index = (uint32_t)s;
+                alive_ents[entity_count].generation = ecs->entity_pool.generations[s];
+                entity_count += U32_ONE;
+            }
+        }
+    }
+    ComponentTypeId hier_tid = writer_find_comp_id(ecs, SCENE_COMPONENT_HIERARCHY_NAME);
     uint32_t entities_written = U32_ZERO;
     for (uint32_t i = U32_ZERO; i < entity_count; i += U32_ONE) {
+        EntityId ent = alive_ents[i];
+        uint32_t parent_local = U32_ZERO;
+        if (hier_tid != ECS_INVALID_COMPONENT_TYPE_ID) {
+            const HierarchyComponent *hc = (const HierarchyComponent *)ecs_world_get(ecs, ent, hier_tid);
+            if (hc != NULL && entity_id_is_valid(hc->parent)) {
+                for (uint32_t p = U32_ZERO; p < entity_count; p += U32_ONE) {
+                    if (entity_id_equal(alive_ents[p], hc->parent)) { parent_local = p + U32_ONE; break; }
+                }
+            }
+        }
         if (entities_written > U32_ZERO) { json_buf_append_cstr(&buf, SCENE_WRITER_COMMA_NL); }
         json_buf_append_cstr(&buf, SCENE_WRITER_ENTITY_OPEN);
         json_buf_append_u32(&buf, i + U32_ONE);
         json_buf_append_cstr(&buf, SCENE_WRITER_PARENT_PART);
-        json_buf_append_u32(&buf, U32_ZERO);
+        json_buf_append_u32(&buf, parent_local);
         json_buf_append_cstr(&buf, SCENE_WRITER_COMP_OPEN);
 
         uint32_t comp_written = U32_ZERO;
+        if (reflection != NULL && ecs != NULL) {
+            for (size_t r = SIZE_ZERO; r < reflection->count; r += SIZE_ONE) {
+                ComponentTypeId tid = reflection->type_ids[r];
+                const ComponentReflectionDesc *desc = &reflection->descriptors[r];
+                if (tid == hier_tid || desc->component_type_name == NULL || !ecs_world_has(ecs, ent, tid)) { continue; }
+                const uint8_t *cdata = (const uint8_t *)ecs_world_get(ecs, ent, tid);
+                if (cdata == NULL) { continue; }
+                if (comp_written > U32_ZERO) { json_buf_append_cstr(&buf, SCENE_WRITER_COMMA_NL); }
+                writer_append_reflected_comp(&buf, desc, cdata);
+                comp_written += U32_ONE;
+            }
+        }
         if (opaque_store != NULL) {
             uint32_t match_idx = U32_ZERO;
             const SceneOpaqueComponentEntry *op = scene_opaque_store_find_by_entity(opaque_store, i + U32_ONE, match_idx);

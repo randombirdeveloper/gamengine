@@ -1,7 +1,9 @@
 #include "game/fps_weapon_pose.h"
 #include <math.h>
 #include "game/fps_hand_interaction_defs.h"
+#include "game/fps_viewmodel_ads.h"
 #include "game/fps_viewmodel_anim.h"
+#include "game/fps_weapon_inspect.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
 
@@ -32,6 +34,20 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     Quat arms_vm_rotation = quat_identity();
     engine_result_ignore(fps_viewmodel_anim_get_transforms(&weapons->vm_anim,
         &weapon_vm_offset, &weapon_vm_rotation, &arms_vm_offset, &arms_vm_rotation));
+    if (fps_weapon_inspect_is_inspecting(&weapons->inspect)) {
+        Vec3 inspect_offset = vec3_zero();
+        Quat inspect_rot = quat_identity();
+        if (fps_weapon_inspect_get_pose(&weapons->inspect, &inspect_offset, &inspect_rot) == ENGINE_RESULT_OK) {
+            weapon_vm_offset = vec3_add(weapon_vm_offset, inspect_offset);
+            weapon_vm_rotation = quat_mul(weapon_vm_rotation, inspect_rot);
+        }
+    }
+    Vec3 base_offset = profile->offset;
+    if (weapons->aim.blend > FPS_F32_ZERO) {
+        engine_result_ignore(fps_viewmodel_ads_offset(
+            weapons->active_slot, weapons->aim.blend, weapons->active_slot == FPS_WEAPON_SNIPER,
+            profile->offset, vec3_zero(), profile->scale, &base_offset));
+    }
     Quat base_rotation = quat_mul(camera_rotation, quat_from_euler(-recoil, FPS_F32_ZERO, FPS_F32_ZERO));
     Quat weapon_rotation = quat_mul(base_rotation, weapon_vm_rotation);
     Quat arms_rotation = quat_mul(base_rotation, arms_vm_rotation);
@@ -54,10 +70,10 @@ EngineResult fps_weapon_pose_resolve(const FpsWeaponPoseRequest *request, FpsWea
     }
     eye = vec3_add(eye, quat_rotate_vec3(camera_rotation, movement));
     FpsWeaponPose pose = {0};
-    Vec3 arms_grip_pos = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(profile->offset, arms_vm_offset)));
-    Vec3 arms_position = vec3_sub(arms_grip_pos, quat_rotate_vec3(arms_rotation, profile->offset));
+    Vec3 arms_grip_pos = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(base_offset, arms_vm_offset)));
+    Vec3 arms_position = vec3_sub(arms_grip_pos, quat_rotate_vec3(arms_rotation, base_offset));
     pose.arms = mat4_from_trs(arms_position, arms_rotation, vec3_create(FPS_F32_ONE, FPS_F32_ONE, FPS_F32_ONE));
-    Vec3 weapon_grip_pos = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(profile->offset, weapon_vm_offset)));
+    Vec3 weapon_grip_pos = vec3_add(eye, quat_rotate_vec3(camera_rotation, vec3_add(base_offset, weapon_vm_offset)));
     Quat asset_rotation = quat_from_euler(math_deg_to_rad_f32(profile->rotation_degrees.x),
         math_deg_to_rad_f32(profile->rotation_degrees.y), math_deg_to_rad_f32(profile->rotation_degrees.z));
     Quat model_rotation = quat_mul(weapon_rotation, asset_rotation);

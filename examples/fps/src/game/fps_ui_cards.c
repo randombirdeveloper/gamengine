@@ -10,45 +10,45 @@ static EngineResult draw_panel(FpsUiRenderer *r, float x, float y, float w, floa
 
 static EngineResult draw_skull(FpsUiRenderer *r, float x, float y, float s, Vec4 col)
 {
-    EngineResult res = draw_panel(r, x + (s * 0.15f), y + (s * 0.10f), s * 0.70f, s * 0.48f, col);
-    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * 0.28f), y + (s * 0.58f), s * 0.44f, s * 0.32f, col);
+    EngineResult res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_15), y + (s * FPS_UI_CARD_FRAC_10), s * FPS_UI_CARD_FRAC_70, s * FPS_UI_CARD_FRAC_48, col);
+    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_28), y + (s * FPS_UI_CARD_FRAC_58), s * FPS_UI_CARD_FRAC_44, s * FPS_UI_CARD_FRAC_32, col);
     return res;
 }
 
 static EngineResult draw_star(FpsUiRenderer *r, float x, float y, float s, Vec4 col)
 {
-    EngineResult res = draw_panel(r, x + (s * 0.25f), y + (s * 0.25f), s * 0.50f, s * 0.50f, col);
-    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * 0.38f), y + (s * 0.08f), s * 0.24f, s * 0.84f, col);
+    EngineResult res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_25), y + (s * FPS_UI_CARD_FRAC_25), s * FPS_UI_CARD_FRAC_50, s * FPS_UI_CARD_FRAC_50, col);
+    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_38), y + (s * FPS_UI_CARD_FRAC_08), s * FPS_UI_CARD_FRAC_24, s * FPS_UI_CARD_FRAC_84, col);
     return res;
 }
 
 static EngineResult draw_coin(FpsUiRenderer *r, float x, float y, float s, Vec4 col)
 {
     Vec4 hi = FPS_UI_CARD_COLOR_GOLD_BRIGHT;
-    EngineResult res = draw_panel(r, x + (s * 0.12f), y + (s * 0.12f), s * 0.76f, s * 0.76f, col);
-    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * 0.44f), y + (s * 0.24f), s * 0.12f, s * 0.52f, hi);
+    EngineResult res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_12), y + (s * FPS_UI_CARD_FRAC_12), s * FPS_UI_CARD_FRAC_76, s * FPS_UI_CARD_FRAC_76, col);
+    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_44), y + (s * FPS_UI_CARD_FRAC_24), s * FPS_UI_CARD_FRAC_12, s * FPS_UI_CARD_FRAC_52, hi);
     return res;
 }
 
 static EngineResult draw_armor(FpsUiRenderer *r, float x, float y, float s, Vec4 col)
 {
-    EngineResult res = draw_panel(r, x + (s * 0.15f), y + (s * 0.15f), s * 0.70f, s * 0.48f, col);
-    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * 0.28f), y + (s * 0.63f), s * 0.44f, s * 0.25f, col);
+    EngineResult res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_15), y + (s * FPS_UI_CARD_FRAC_15), s * FPS_UI_CARD_FRAC_70, s * FPS_UI_CARD_FRAC_48, col);
+    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_28), y + (s * FPS_UI_CARD_FRAC_63), s * FPS_UI_CARD_FRAC_44, s * FPS_UI_CARD_FRAC_25, col);
     return res;
 }
 
 static EngineResult draw_health(FpsUiRenderer *r, float x, float y, float s, Vec4 col)
 {
-    EngineResult res = draw_panel(r, x + (s * 0.38f), y + (s * 0.12f), s * 0.24f, s * 0.76f, col);
-    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * 0.12f), y + (s * 0.38f), s * 0.76f, s * 0.24f, col);
+    EngineResult res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_38), y + (s * FPS_UI_CARD_FRAC_12), s * FPS_UI_CARD_FRAC_24, s * FPS_UI_CARD_FRAC_76, col);
+    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_12), y + (s * FPS_UI_CARD_FRAC_38), s * FPS_UI_CARD_FRAC_76, s * FPS_UI_CARD_FRAC_24, col);
     return res;
 }
 
 static EngineResult draw_clock(FpsUiRenderer *r, float x, float y, float s, Vec4 col)
 {
     Vec4 hand = FPS_UI_CARD_COLOR_TEXT_VALUE;
-    EngineResult res = draw_panel(r, x + (s * 0.12f), y + (s * 0.12f), s * 0.76f, s * 0.76f, col);
-    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * 0.44f), y + (s * 0.26f), s * 0.12f, s * 0.30f, hand);
+    EngineResult res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_12), y + (s * FPS_UI_CARD_FRAC_12), s * FPS_UI_CARD_FRAC_76, s * FPS_UI_CARD_FRAC_76, col);
+    if (engine_result_is_ok(res)) res = draw_panel(r, x + (s * FPS_UI_CARD_FRAC_44), y + (s * FPS_UI_CARD_FRAC_26), s * FPS_UI_CARD_FRAC_12, s * FPS_UI_CARD_FRAC_30, hand);
     return res;
 }
 
@@ -86,7 +86,7 @@ EngineResult fps_ui_cards_draw_stat(
     EngineResult res = fps_ui_cards_draw_frame(r, rect, r->theme.palette.surface, r->theme.palette.border, accent_col, bw, aw);
     if (engine_result_is_error(res)) return res;
 
-    float isize = rect.height * 0.58f;
+    float isize = rect.height * FPS_UI_CARD_FRAC_58;
     if (isize > FPS_UI_CARD_ICON_SIZE) isize = FPS_UI_CARD_ICON_SIZE;
     float ix = rect.x + aw + FPS_UI_CARD_ICON_PAD;
     float iy = rect.y + ((rect.height - isize) * FPS_UI_CARD_F32_HALF);
@@ -122,8 +122,12 @@ EngineResult fps_ui_cards_build_header(const FpsUiHudWidgetsContext *ctx)
     if (font == NULL) return ENGINE_RESULT_OK;
 
     char k_val[FPS_UI_CARD_BUF_SIZE] = {0}, s_val[FPS_UI_CARD_BUF_SIZE] = {0};
-    snprintf(k_val, sizeof(k_val), "%u", s->kill_count);
-    snprintf(s_val, sizeof(s_val), "%u", s->score);
+    if (s->active_objective.required_count > FPS_UI_CARD_U32_ZERO) {
+        snprintf(k_val, sizeof(k_val), FPS_UI_CARD_FMT_OBJ, s->kill_count, s->active_objective.current_count, s->active_objective.required_count);
+    } else {
+        snprintf(k_val, sizeof(k_val), FPS_UI_CARD_FMT_KILLS, s->kill_count);
+    }
+    snprintf(s_val, sizeof(s_val), FPS_UI_CARD_FMT_SCORE, s->score);
 
     const char *klbl = fps_hud_text(ctx->texts, FPS_HUD_KILLS);
     const char *slbl = fps_hud_text(ctx->texts, FPS_HUD_SCORE);

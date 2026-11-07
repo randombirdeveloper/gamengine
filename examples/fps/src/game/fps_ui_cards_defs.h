@@ -38,10 +38,32 @@ typedef enum FpsUiIconType {
 #define FPS_UI_CARD_FMT_STAT "%.*s %.*s"
 #define FPS_UI_CARD_FMT_KILLS "%u"
 #define FPS_UI_CARD_FMT_SCORE "%u"
+#define FPS_UI_CARD_FMT_OBJ "%u (%u/%u)"
 #define FPS_UI_CARD_FMT_CASH "$%u"
 #define FPS_UI_CARD_LABEL_KILLS "KILLS"
 #define FPS_UI_CARD_LABEL_SCORE "SCORE"
 #define FPS_UI_CARD_LABEL_CASH "CASH"
+
+#define FPS_UI_CARD_FRAC_08 0.08f
+#define FPS_UI_CARD_FRAC_10 0.10f
+#define FPS_UI_CARD_FRAC_12 0.12f
+#define FPS_UI_CARD_FRAC_15 0.15f
+#define FPS_UI_CARD_FRAC_24 0.24f
+#define FPS_UI_CARD_FRAC_25 0.25f
+#define FPS_UI_CARD_FRAC_26 0.26f
+#define FPS_UI_CARD_FRAC_28 0.28f
+#define FPS_UI_CARD_FRAC_30 0.30f
+#define FPS_UI_CARD_FRAC_32 0.32f
+#define FPS_UI_CARD_FRAC_38 0.38f
+#define FPS_UI_CARD_FRAC_44 0.44f
+#define FPS_UI_CARD_FRAC_48 0.48f
+#define FPS_UI_CARD_FRAC_50 0.50f
+#define FPS_UI_CARD_FRAC_52 0.52f
+#define FPS_UI_CARD_FRAC_58 0.58f
+#define FPS_UI_CARD_FRAC_63 0.63f
+#define FPS_UI_CARD_FRAC_70 0.70f
+#define FPS_UI_CARD_FRAC_76 0.76f
+#define FPS_UI_CARD_FRAC_84 0.84f
 
 #define FPS_UI_CARD_U32_ZERO 0U
 #define FPS_UI_CARD_U32_ONE 1U

@@ -82,7 +82,7 @@ static void test_record(TestCaseContext *ctx)
         fix.albedo, {fix.albedo, fix.albedo, fix.albedo, fix.albedo},
         {RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID},
         fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET,
-        NULL, SIZE_ZERO, NULL, SIZE_ZERO, RHI_TEXTURE_HANDLE_INVALID
+        NULL, SIZE_ZERO, NULL, SIZE_ZERO, RHI_TEXTURE_HANDLE_INVALID, SIZE_ZERO, SIZE_ZERO
     };
     TEST_CHECK_OK(ctx, decal_pass_record(&pass_ctx, &instance, U32_ONE));
     fixture_teardown(&fix);
@@ -98,7 +98,7 @@ static void test_empty(TestCaseContext *ctx)
         fix.albedo, {fix.albedo, fix.albedo, fix.albedo, fix.albedo},
         {RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID},
         fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET,
-        NULL, SIZE_ZERO, NULL, SIZE_ZERO, RHI_TEXTURE_HANDLE_INVALID
+        NULL, SIZE_ZERO, NULL, SIZE_ZERO, RHI_TEXTURE_HANDLE_INVALID, SIZE_ZERO, SIZE_ZERO
     };
     TEST_CHECK_OK(ctx, decal_pass_record(&pass_ctx, NULL, U32_ZERO));
     fixture_teardown(&fix);
@@ -136,7 +136,7 @@ static void test_faded(TestCaseContext *ctx)
         fix.albedo, {fix.albedo, fix.albedo, fix.albedo, fix.albedo},
         {RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID, RHI_TEXTURE_HANDLE_INVALID},
         fix.sampler, mat4_identity(), TEST_DECAL_PASS_INDEX_COUNT, TEST_DECAL_PASS_OFFSET,
-        NULL, SIZE_ZERO, NULL, SIZE_ZERO, RHI_TEXTURE_HANDLE_INVALID
+        NULL, SIZE_ZERO, NULL, SIZE_ZERO, RHI_TEXTURE_HANDLE_INVALID, SIZE_ZERO, SIZE_ZERO
     };
     TEST_CHECK_OK(ctx, decal_pass_record(&pass_ctx, &instance, U32_ONE));
     fixture_teardown(&fix);

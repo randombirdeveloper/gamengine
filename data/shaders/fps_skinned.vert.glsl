@@ -30,7 +30,8 @@ void main()
     world_position = world.xyz;
 
     mat3 normal_matrix = mat3(object_data.model) * mat3(skin_matrix);
-    world_normal = normalize(normal_matrix * in_normal);
+    vec3 n_raw = normal_matrix * in_normal;
+    world_normal = normalize(length(n_raw) > 0.0001 ? n_raw : vec3(0.0, 1.0, 0.0));
 
     surface_uv = in_uv;
     surface_color = object_data.tint;

@@ -45,6 +45,9 @@ static EngineResult create_world(FpsGameModule *mod)
     mod->game->interaction_tuning = mod->interaction_tuning;
     mod->game->has_interaction_tuning = mod->has_interaction_tuning;
     if (mod->vfs != NULL) {
+        r = fps_aim_tuning_load(mod->allocator, mod->vfs, &mod->game->aim_settings);
+        if (r != ENGINE_RESULT_OK) { return r; }
+        mod->game->has_aim_settings = true;
         r = fps_level_settings_load(mod->allocator, mod->vfs, &mod->game->level_hospital);
         if (r != ENGINE_RESULT_OK) { return r; }
         mod->game->has_level_hospital = true;

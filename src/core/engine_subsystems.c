@@ -14,21 +14,45 @@ static EngineResult reg_comp(EcsWorld *ecs, const char *name, size_t sz, size_t 
     return ecs_world_register_component(ecs, &desc, out_id);
 }
 
+static EngineResult init_render_passes(EngineSubsystems *sub, Allocator *allocator, RhiDevice *rhi_dev)
+{
+    if (rhi_dev == NULL) { return ENGINE_RESULT_OK; }
+    ShadowDepthPassDesc s_desc = {0};
+    ForwardLitPassDesc f_desc = {.ambient_color = vec3_create(ENGINE_SUBSYSTEMS_F32_ONE, ENGINE_SUBSYSTEMS_F32_ONE, ENGINE_SUBSYSTEMS_F32_ONE), .ambient_intensity = ENGINE_SUBSYSTEMS_HALF_SCALE};
+    SkyboxPassDesc k_desc = {0};
+    SpriteBatchPassDesc sp_desc = {0};
+    TilemapPassDesc tm_desc = {0};
+    Debug3DPassDesc d_desc = {0};
+    FramebufferPresentPassConfig p_cfg = {ENGINE_SUBSYSTEMS_DEFAULT_PRESENT_W, ENGINE_SUBSYSTEMS_DEFAULT_PRESENT_H, false};
+    EngineResult res = shadow_depth_pass_init(&sub->shadow_pass, allocator, rhi_dev, &s_desc);
+    if (engine_result_is_ok(res)) { res = forward_lit_pass_init(&sub->forward_pass, allocator, rhi_dev, &f_desc); }
+    if (engine_result_is_ok(res)) { res = skybox_pass_init(&sub->skybox_pass, allocator, rhi_dev, &k_desc); }
+    if (engine_result_is_ok(res)) { res = sprite_batch_pass_init(&sub->sprite_pass, allocator, rhi_dev, &sp_desc); }
+    if (engine_result_is_ok(res)) { res = tilemap_pass_init(&sub->tilemap_pass, allocator, rhi_dev, &tm_desc); }
+    if (engine_result_is_ok(res)) { res = debug_3d_pass_init(&sub->debug3d_pass, allocator, rhi_dev, &d_desc); }
+    if (engine_result_is_ok(res)) { res = framebuffer_present_pass_init(&sub->present_pass, allocator, rhi_dev, &p_cfg); }
+    if (engine_result_is_ok(res)) { res = render_graph_add_pass(&sub->render_graph, ENGINE_SUBSYSTEMS_PASS_SHADOW, shadow_depth_pass_get_vtable(&sub->shadow_pass), &sub->shadow_pass); }
+    if (engine_result_is_ok(res)) { res = render_graph_add_pass(&sub->render_graph, ENGINE_SUBSYSTEMS_PASS_FORWARD, forward_lit_pass_get_vtable(&sub->forward_pass), &sub->forward_pass); }
+    if (engine_result_is_ok(res)) { res = render_graph_add_pass(&sub->render_graph, ENGINE_SUBSYSTEMS_PASS_SKYBOX, skybox_pass_get_vtable(&sub->skybox_pass), &sub->skybox_pass); }
+    if (engine_result_is_ok(res)) { res = render_graph_add_pass(&sub->render_graph, ENGINE_SUBSYSTEMS_PASS_SPRITE, &sub->sprite_pass.vtable, &sub->sprite_pass); }
+    if (engine_result_is_ok(res)) { res = render_graph_add_pass(&sub->render_graph, ENGINE_SUBSYSTEMS_PASS_TILEMAP, &sub->tilemap_pass.vtable, &sub->tilemap_pass); }
+    if (engine_result_is_ok(res)) { res = render_graph_add_pass(&sub->render_graph, ENGINE_SUBSYSTEMS_PASS_DEBUG3D, debug_3d_pass_get_vtable(&sub->debug3d_pass), &sub->debug3d_pass); }
+    sub->has_render_passes = true;
+    return res;
+}
+
 ENGINE_NODISCARD EngineResult engine_subsystems_init(EngineSubsystems *sub, Allocator *allocator, RhiDevice *rhi_dev)
 {
-    (void)rhi_dev;
     if (sub == NULL || allocator == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     memset(sub, ENGINE_SUBSYSTEMS_MEMSET_ZERO, sizeof(EngineSubsystems));
     sub->allocator = allocator;
-
+    sub->rhi_dev = rhi_dev;
     EngineResult res = frame_arena_create(allocator, ENGINE_SUBSYSTEMS_FRAME_ARENA_CAPACITY, ENGINE_SUBSYSTEMS_FRAME_ARENA_ALIGNMENT, &sub->frame_arena);
     if (engine_result_is_error(res)) { return res; }
     sub->has_frame_arena = true;
-
     res = ecs_world_init(&sub->ecs, allocator, ENGINE_SUBSYSTEMS_ECS_INITIAL_CAPACITY);
     if (engine_result_is_error(res)) { engine_subsystems_cleanup(sub); return res; }
     sub->has_ecs = true;
-
     typedef struct CompRegEntry { const char *name; size_t size; size_t align; ComponentTypeId *out_id; } CompRegEntry;
     const CompRegEntry entries[] = {
         { ENGINE_SUBSYSTEMS_NAME_TRANSFORM, sizeof(Transform3D), _Alignof(Transform3D), &sub->transform_type },
@@ -44,22 +68,20 @@ ENGINE_NODISCARD EngineResult engine_subsystems_init(EngineSubsystems *sub, Allo
         res = reg_comp(&sub->ecs, entries[i].name, entries[i].size, entries[i].align, entries[i].out_id);
         if (engine_result_is_error(res)) { engine_subsystems_cleanup(sub); return res; }
     }
-
     res = world_2d_init(&sub->world2d, allocator, NULL, vec2_create(ENGINE_SUBSYSTEMS_GRAVITY_ZERO, ENGINE_SUBSYSTEMS_GRAVITY_2D_Y));
     if (engine_result_is_error(res)) { engine_subsystems_cleanup(sub); return res; }
     sub->has_world2d = true;
-
     res = world_3d_init(&sub->world3d, allocator, vec3_create(ENGINE_SUBSYSTEMS_GRAVITY_ZERO, ENGINE_SUBSYSTEMS_GRAVITY_3D_Y, ENGINE_SUBSYSTEMS_GRAVITY_ZERO));
     if (engine_result_is_error(res)) { engine_subsystems_cleanup(sub); return res; }
     sub->has_world3d = true;
-
     res = render_graph_init(&sub->render_graph, allocator);
     if (engine_result_is_error(res)) { engine_subsystems_cleanup(sub); return res; }
     sub->has_render_graph = true;
-
     res = render_interpolation_init(&sub->render_interp, allocator, ENGINE_SUBSYSTEMS_ECS_INITIAL_CAPACITY);
     if (engine_result_is_error(res)) { engine_subsystems_cleanup(sub); return res; }
     sub->has_render_interp = true;
+    res = init_render_passes(sub, allocator, rhi_dev);
+    if (engine_result_is_error(res)) { engine_subsystems_cleanup(sub); return res; }
     sub->is_initialized = true;
     return ENGINE_RESULT_OK;
 }
@@ -67,6 +89,16 @@ ENGINE_NODISCARD EngineResult engine_subsystems_init(EngineSubsystems *sub, Allo
 EngineResult engine_subsystems_cleanup(EngineSubsystems *sub)
 {
     if (sub == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (sub->has_render_passes) {
+        engine_result_ignore(framebuffer_present_pass_cleanup(&sub->present_pass));
+        engine_result_ignore(debug_3d_pass_cleanup(&sub->debug3d_pass));
+        engine_result_ignore(tilemap_pass_cleanup(&sub->tilemap_pass));
+        engine_result_ignore(sprite_batch_pass_cleanup(&sub->sprite_pass));
+        engine_result_ignore(skybox_pass_cleanup(&sub->skybox_pass));
+        engine_result_ignore(forward_lit_pass_cleanup(&sub->forward_pass));
+        engine_result_ignore(shadow_depth_pass_cleanup(&sub->shadow_pass));
+        sub->has_render_passes = false;
+    }
     if (sub->has_render_interp) { render_interpolation_cleanup(&sub->render_interp); sub->has_render_interp = false; }
     if (sub->has_render_graph) { engine_result_ignore(render_graph_cleanup(&sub->render_graph)); sub->has_render_graph = false; }
     if (sub->has_world3d) { engine_result_ignore(world_3d_cleanup(&sub->world3d)); sub->has_world3d = false; }
@@ -76,6 +108,25 @@ EngineResult engine_subsystems_cleanup(EngineSubsystems *sub)
     sub->is_initialized = false;
     sub->allocator = NULL;
     return ENGINE_RESULT_OK;
+}
+
+ENGINE_NODISCARD EngineResult engine_subsystems_execute_render_graph(
+    EngineSubsystems *sub, RhiCmdList *cmd_list, const CameraFrameUniforms *camera, float alpha, float render_time_seconds)
+{
+    if (sub == NULL || !sub->has_render_graph || cmd_list == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    if (sub->has_render_passes) {
+        engine_result_ignore(forward_lit_pass_clear(&sub->forward_pass));
+        engine_result_ignore(sprite_batch_pass_clear(&sub->sprite_pass));
+        engine_result_ignore(render_extract_system_meshes_interpolated(&sub->ecs, sub->transform_type, sub->mesh_type, sub->has_render_interp ? &sub->render_interp : NULL, alpha, &sub->forward_pass));
+        engine_result_ignore(render_extract_system_sprites_interpolated(&sub->ecs, sub->transform_type, sub->sprite_type, sub->has_render_interp ? &sub->render_interp : NULL, alpha, &sub->sprite_pass));
+    }
+    RenderQueue queue = {0};
+    EngineResult res = render_queue_init(&queue, sub->allocator, ENGINE_SUBSYSTEMS_RENDER_QUEUE_CAP);
+    if (engine_result_is_error(res)) { return res; }
+    RenderGraphContext ctx = {sub->rhi_dev, cmd_list, camera, &queue, NULL, alpha, render_time_seconds};
+    res = render_graph_execute(&sub->render_graph, &ctx);
+    engine_result_ignore(render_queue_cleanup(&queue));
+    return res;
 }
 
 static const Transform3D *find_perspective_cam_tf(const EngineSubsystems *sub, EntityId *out_cam_id)
@@ -159,32 +210,18 @@ bool engine_subsystems_find_player_x(const EngineSubsystems *sub, float *out_pla
             const RigidBody2DComponent *rb = (const RigidBody2DComponent *)ecs_world_get(w, id, sub->rb2d_type);
             const Transform3D *tf = (const Transform3D *)ecs_world_get(w, id, sub->transform_type);
             if (rb != NULL && tf != NULL) {
-                if (rb->is_player) {
-                    *out_player_x = tf->position.x;
-                    return true;
-                }
-                if (!rb->is_enemy && !has_fallback) {
-                    fallback_x = tf->position.x;
-                    has_fallback = true;
-                }
+                if (rb->is_player) { *out_player_x = tf->position.x; return true; }
+                if (!rb->is_enemy && !has_fallback) { fallback_x = tf->position.x; has_fallback = true; }
             }
         }
     }
-    if (has_fallback) {
-        *out_player_x = fallback_x;
-        return true;
-    }
+    if (has_fallback) { *out_player_x = fallback_x; return true; }
     const Transform3D *persp_tf = find_perspective_cam_tf(sub, NULL);
     if (persp_tf != NULL) { *out_player_x = persp_tf->position.x; return true; }
     return false;
 }
 
-void engine_subsystems_render_2d_frame_interpolated(
-    const EngineSubsystems *sub,
-    uint32_t *pixels,
-    uint32_t width,
-    uint32_t height,
-    float alpha)
+void engine_subsystems_render_2d_frame_interpolated(const EngineSubsystems *sub, uint32_t *pixels, uint32_t width, uint32_t height, float alpha)
 {
     if (sub == NULL || !sub->has_ecs || pixels == NULL || width == U32_ZERO || height == U32_ZERO) { return; }
     for (uint32_t i = U32_ZERO; i < width * height; i += U32_ONE) { pixels[i] = ENGINE_SUBSYSTEMS_BG_COLOR; }
@@ -194,9 +231,7 @@ void engine_subsystems_render_2d_frame_interpolated(
     const Transform3D *persp_tf = NULL;
     if (persp_tf_src != NULL) {
         persp_tf_val = *persp_tf_src;
-        if (sub->has_render_interp) {
-            engine_result_ignore(render_interpolation_evaluate(&sub->render_interp, persp_id, persp_tf_src, alpha, &persp_tf_val));
-        }
+        if (sub->has_render_interp) { engine_result_ignore(render_interpolation_evaluate(&sub->render_interp, persp_id, persp_tf_src, alpha, &persp_tf_val)); }
         persp_tf = &persp_tf_val;
     }
     float cam_x = ENGINE_SUBSYSTEMS_GRAVITY_ZERO;

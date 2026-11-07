@@ -29,6 +29,7 @@ typedef struct FpsGameInput {
     bool hold_breath;
     bool binoculars_toggle;
     bool binoculars_mode;
+    bool flashlight_toggle;
 } FpsGameInput;
 
 #endif

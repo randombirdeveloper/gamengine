@@ -17,12 +17,13 @@ void main()
     if (alpha < 0.001) {
         discard;
     }
-    vec3 n = length(world_normal) > 0.001
-        ? normalize(world_normal)
-        : normalize(cross(dFdx(world_position), dFdy(world_position)));
+    vec3 d_normal = cross(dFdx(world_position), dFdy(world_position));
+    vec3 fallback_normal = normalize(length(d_normal) > 0.000001 ? d_normal : vec3(0.0, 1.0, 0.0));
+    vec3 n = normalize(length(world_normal) > 0.001 ? world_normal : fallback_normal);
     vec3 helper = abs(n.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
-    vec3 t = length(world_tangent) > 0.001 ? normalize(world_tangent - n * dot(n, world_tangent)) : normalize(cross(helper, n));
-    vec3 b = length(world_bitangent) > 0.001 ? normalize(world_bitangent) : normalize(cross(n, t));
+    vec3 ortho_t = world_tangent - n * dot(n, world_tangent);
+    vec3 t = normalize(length(ortho_t) > 0.001 ? ortho_t : cross(helper, n));
+    vec3 b = normalize(length(world_bitangent) > 0.001 ? world_bitangent : cross(n, t));
     vec4 nh = texture(normal_height, surface_uv);
     vec2 ts_xy = (nh.xy - vec2(127.0 / 255.0)) * 4.5;
     float ts_z = max(nh.z * 2.0 - 1.0, 0.1);

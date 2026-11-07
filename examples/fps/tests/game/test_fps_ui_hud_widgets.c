@@ -53,23 +53,16 @@ static void setup_fixture(TestCaseContext *ctx, Allocator *alloc, TestHudRendere
     TEST_CHECK_OK(ctx, rhi_device_create_pipeline(&fx->device, &pd, &fx->pipe));
     RhiSamplerDesc sd = { .min_filter = RHI_FILTER_MODE_LINEAR, .mag_filter = RHI_FILTER_MODE_LINEAR };
     TEST_CHECK_OK(ctx, rhi_device_create_sampler(&fx->device, &sd, &fx->sampler));
-    RhiTextureDesc td = {
-        .dimension = RHI_TEXTURE_DIMENSION_2D, .format = RHI_TEXTURE_FORMAT_RGBA8_UNORM,
-        .width = TEST_HUD_WIDGETS_TEX_DIM, .height = TEST_HUD_WIDGETS_TEX_DIM,
-        .layer_count = 1U, .mip_levels = 1U, .sample_count = 1U,
-        .usage_flags = RHI_TEXTURE_USAGE_SAMPLING | RHI_TEXTURE_USAGE_COLOR_TARGET
-    };
+    RhiTextureDesc td = { .dimension = RHI_TEXTURE_DIMENSION_2D, .format = RHI_TEXTURE_FORMAT_RGBA8_UNORM,
+        .width = TEST_HUD_WIDGETS_TEX_DIM, .height = TEST_HUD_WIDGETS_TEX_DIM, .layer_count = 1U, .mip_levels = 1U,
+        .sample_count = 1U, .usage_flags = RHI_TEXTURE_USAGE_SAMPLING | RHI_TEXTURE_USAGE_COLOR_TARGET };
     TEST_CHECK_OK(ctx, rhi_device_create_texture(&fx->device, &td, &fx->white));
     init_mock_font(&fx->font, fx->metrics);
-    FpsUiRendererDesc desc = {
-        .pipeline = fx->pipe, .sampler = fx->sampler, .white_texture = fx->white,
-        .font_regular = &fx->font, .font_bold = &fx->font,
-        .font_texture_regular = fx->white, .font_texture_bold = fx->white,
-        .canvas_width = TEST_HUD_WIDGETS_SCREEN_W, .canvas_height = TEST_HUD_WIDGETS_SCREEN_H
-    };
+    FpsUiRendererDesc desc = { .pipeline = fx->pipe, .sampler = fx->sampler, .white_texture = fx->white,
+        .font_regular = &fx->font, .font_bold = &fx->font, .font_texture_regular = fx->white,
+        .font_texture_bold = fx->white, .canvas_width = TEST_HUD_WIDGETS_SCREEN_W, .canvas_height = TEST_HUD_WIDGETS_SCREEN_H };
     TEST_CHECK_OK(ctx, fps_ui_renderer_init(&fx->renderer, alloc, &fx->device, &desc));
 }
-
 static void teardown_fixture(TestCaseContext *ctx, TestHudRendererFixture *fx)
 {
     TEST_CHECK_OK(ctx, fps_ui_renderer_cleanup(&fx->renderer));

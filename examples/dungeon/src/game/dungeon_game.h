@@ -5,20 +5,26 @@
 #include <stdint.h>
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
+#include "game/dungeon_armor.h"
+#include "game/dungeon_bow.h"
+#include "game/dungeon_chest.h"
 #include "game/dungeon_defs.h"
 #include "game/dungeon_enemy.h"
 #include "game/dungeon_floor.h"
 #include "game/dungeon_gen.h"
 #include "game/dungeon_inventory.h"
+#include "game/dungeon_loot.h"
 #include "game/dungeon_matrix.h"
 #include "game/dungeon_menu.h"
 #include "game/dungeon_minimap.h"
 #include "game/dungeon_particles.h"
 #include "game/dungeon_player.h"
 #include "game/dungeon_projectile.h"
+#include "game/dungeon_save.h"
 #include "game/dungeon_shake.h"
 #include "game/dungeon_text.h"
 #include "game/dungeon_trap.h"
+#include "game/dungeon_wall.h"
 #include "input/input_device_state.h"
 #include "memory/allocator.h"
 
@@ -28,6 +34,13 @@ typedef struct DungeonGame {
     DungeonGenResult gen_result;
     DungeonPlayer player;
     DungeonInventory inventory;
+    DungeonArmor armor;
+    DungeonBow bow;
+    DungeonChestSystem chests;
+    DungeonLootSystem loot;
+    DungeonWallSystem walls;
+    DungeonSaveData last_save;
+    uint8_t save_buffer[sizeof(DungeonSaveData)];
     DungeonEnemyPool enemies;
     DungeonMinimap minimap;
     DungeonMenu *menu;

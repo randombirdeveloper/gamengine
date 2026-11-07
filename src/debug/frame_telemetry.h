@@ -3,7 +3,7 @@
 
 #include "vfs/vfs_context.h"
 
-typedef struct FrameTelemetrySample {
+typedef struct FrameTelemetryRecord {
     double interval_milliseconds;
     double work_milliseconds;
     double sim_ms;
@@ -13,11 +13,11 @@ typedef struct FrameTelemetrySample {
     uint32_t draw_calls;
     uint32_t upload_bytes;
     uint64_t active_alloc_bytes;
-} FrameTelemetrySample;
+} FrameTelemetryRecord;
 
 typedef struct FrameTelemetry {
     Allocator *allocator;
-    FrameTelemetrySample *samples;
+    FrameTelemetryRecord *samples;
     size_t capacity;
     size_t count;
 } FrameTelemetry;

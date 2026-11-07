@@ -51,5 +51,6 @@
 #define FPS_ALERT_DURATION ((float)2.5f)
 #define FPS_GROWL_INTERVAL ((float)5.0f)
 #define FPS_MONSTER_PATROL_TURN_DEG ((float)180.0f)
+#define FPS_MONSTER_SMOKE_DETECT_MULT ((float)0.1f)
 
 #endif

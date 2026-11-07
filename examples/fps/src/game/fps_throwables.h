@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
+#include "game/fps_build_wall.h"
 #include "game/fps_hospital.h"
 #include "game/fps_player.h"
 #include "game/fps_throwable_tuning.h"
@@ -79,6 +80,13 @@ ENGINE_NODISCARD EngineResult fps_throwables_throw_weapon(
 ENGINE_NODISCARD EngineResult fps_throwables_step(
     FpsThrowableWorld *world,
     const FpsHospital *hospital,
+    float delta_time,
+    FpsThrowableExplosionBatch *out_explosions);
+
+ENGINE_NODISCARD EngineResult fps_throwables_step_walls(
+    FpsThrowableWorld *world,
+    const FpsHospital *hospital,
+    const FpsBuildWallManager *build_walls,
     float delta_time,
     FpsThrowableExplosionBatch *out_explosions);
 

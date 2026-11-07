@@ -89,13 +89,13 @@ static EngineResult upload_tracer_and_decal_buffers(FpsGpuView *view)
     status = rhi_device_update_buffer(view->device, view->tracer_ib, SIZE_ZERO, indices, ib_bytes);
     if (status != ENGINE_RESULT_OK) { return status; }
     RhiBufferDesc decal_vb_desc = {
-        (size_t)FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_VERTS * sizeof(Vertex3D),
+        (size_t)(FPS_DECAL_DEFAULT_CAPACITY + FPS_GRAFFITI_MAX_DECALS) * DECAL_PASS_MAX_POLY_VERTS * sizeof(Vertex3D),
         RHI_BUFFER_USAGE_VERTEX
     };
     status = rhi_device_create_buffer(view->device, &decal_vb_desc, &view->decal_vb);
     if (status != ENGINE_RESULT_OK) { return status; }
     RhiBufferDesc decal_ib_desc = {
-        (size_t)FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_INDICES * sizeof(uint32_t),
+        (size_t)(FPS_DECAL_DEFAULT_CAPACITY + FPS_GRAFFITI_MAX_DECALS) * DECAL_PASS_MAX_POLY_INDICES * sizeof(uint32_t),
         RHI_BUFFER_USAGE_INDEX
     };
     return rhi_device_create_buffer(view->device, &decal_ib_desc, &view->decal_ib);

@@ -173,7 +173,23 @@ EngineResult fps_ui_hud_widgets_build_tooltip(const FpsUiHudWidgetsContext *ctx)
     if (ctx == NULL || ctx->renderer == NULL || ctx->hud_model == NULL) return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     FpsUiRenderer *r = ctx->renderer;
     const FpsInteractionTooltip *t = &ctx->hud_model->tooltip;
-    if (!t->is_visible || r->font_regular == NULL) return ENGINE_RESULT_OK;
+    if (!t->is_visible) {
+        if (ctx->snapshot != NULL && ctx->snapshot->tutorials.has_active_prompt && r->font_regular != NULL) {
+            char prompt_buf[FPS_TUTORIAL_MAX_PROMPT_LEN] = {0};
+            if (fps_tutorial_resolve_prompt(&ctx->snapshot->tutorials, r->action_map, prompt_buf, sizeof(prompt_buf)) == ENGINE_RESULT_OK &&
+                prompt_buf[FPS_UI_WIDGETS_U32_ZERO] != FPS_UI_WIDGETS_CHAR_NULL) {
+                const UiRect *tr = &r->layout.tooltip_rect;
+                EngineResult res = fps_ui_renderer_add_panel(r, tr->x, tr->y, tr->width, tr->height, r->theme.palette.surface, NULL);
+                if (engine_result_is_ok(res)) {
+                    res = fps_ui_renderer_add_text_box(r, r->layout.tooltip_action_rect, string_view_from_cstr(prompt_buf),
+                        r->font_regular, r->font_texture_regular, r->theme.palette.teal, UI_TEXT_ALIGN_LEFT, false, NULL);
+                }
+                return res;
+            }
+        }
+        return ENGINE_RESULT_OK;
+    }
+    if (r->font_regular == NULL) return ENGINE_RESULT_OK;
     float alpha = FPS_UI_WIDGETS_F32_ONE;
     engine_result_ignore(fps_ui_feedback_get_tooltip_alpha(&r->feedback, &alpha));
     if (alpha <= FPS_UI_WIDGETS_F32_ZERO) return ENGINE_RESULT_OK;
