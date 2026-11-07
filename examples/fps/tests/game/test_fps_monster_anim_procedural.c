@@ -67,6 +67,12 @@ static void test_attack(TestCaseContext *ctx)
     Vec3 p_slam = mat4_transform_vec3(slam, vec3_zero());
     TEST_CHECK_TRUE(ctx, p_slam.y < 0.0f);
     TEST_CHECK_TRUE(ctx, p_slam.z > 0.0f);
+
+    Mat4 zombie_slam = mat4_identity();
+    TEST_CHECK_OK(ctx, fps_monster_anim_procedural_compute(
+        FPS_MONSTER_ZOMBIE, FPS_MONSTER_ANIM_STATE_ATTACK, TEST_PROC_TIME_SLAM, TEST_PROC_DURATION, &zombie_slam));
+    Vec3 pz_slam = mat4_transform_vec3(zombie_slam, vec3_zero());
+    TEST_CHECK_TRUE(ctx, pz_slam.z > 0.0f);
 }
 
 static void test_hit(TestCaseContext *ctx)
@@ -76,6 +82,12 @@ static void test_hit(TestCaseContext *ctx)
         FPS_MONSTER_MUTANT, FPS_MONSTER_ANIM_STATE_HIT, TEST_PROC_TIME_HALF, TEST_PROC_DURATION, &hit));
     Vec3 p_hit = mat4_transform_vec3(hit, vec3_zero());
     TEST_CHECK_TRUE(ctx, p_hit.z < 0.0f);
+
+    Mat4 zombie_hit = mat4_identity();
+    TEST_CHECK_OK(ctx, fps_monster_anim_procedural_compute(
+        FPS_MONSTER_ZOMBIE, FPS_MONSTER_ANIM_STATE_HIT, TEST_PROC_TIME_HALF, TEST_PROC_DURATION, &zombie_hit));
+    Vec3 pz_hit = mat4_transform_vec3(zombie_hit, vec3_zero());
+    TEST_CHECK_TRUE(ctx, pz_hit.z < 0.0f);
 }
 
 void test_fps_monster_anim_procedural_register_suite(TestRunner *runner)

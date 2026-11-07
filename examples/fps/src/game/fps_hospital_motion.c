@@ -28,6 +28,19 @@ static EngineResult find_contact(const FpsHospital *hospital, Vec3 start, Vec3 d
     float radius, FpsMotionContact *contact)
 {
     for (uint32_t room = U32_ZERO; room < FPS_HOSPITAL_ROOM_COUNT; room += U32_ONE) {
+        const FpsHospitalRoom *rm = &hospital->rooms[room];
+        if (!isfinite(rm->center.x) || !isfinite(rm->center.y) || !isfinite(rm->center.z) ||
+            !isfinite(rm->extents.x) || !isfinite(rm->extents.y) || !isfinite(rm->extents.z) ||
+            rm->extents.x <= FPS_F32_ZERO || rm->extents.y <= FPS_F32_ZERO || rm->extents.z <= FPS_F32_ZERO) {
+            return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+        }
+        if (room != U32_ZERO || (!hospital->has_props && hospital->prop_instance_count == U32_ZERO)) {
+            float margin = radius + FPS_ROOM_COLLISION_MARGIN + fabsf(delta.x) + fabsf(delta.z);
+            if (fabsf(start.x - rm->center.x) > rm->extents.x + margin ||
+                fabsf(start.z - rm->center.z) > rm->extents.z + margin) {
+                continue;
+            }
+        }
         FpsSurfaceList list = {0};
         EngineResult status = fps_surface_query_room(hospital, room, &list);
         if (status != ENGINE_RESULT_OK) { return status; }

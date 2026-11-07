@@ -18,6 +18,7 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.throwables = game->throwables;
     snapshot.weapon_pickups = game->weapon_pickups;
     snapshot.flash_alpha = game->throwables.flash_alpha;
+    snapshot.scare_vignette_alpha = game->scare_director.vignette_alpha;
     if (game->interaction.gurney.phase != FPS_GURNEY_PHASE_STANDING) {
         snapshot.camera_orientation = game->interaction.gurney.camera_orientation;
     } else {

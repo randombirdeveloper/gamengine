@@ -169,6 +169,19 @@ EngineResult fps_scare_director_trigger_manual(
     monster->damage = FPS_SCARE_CAPPED_DAMAGE;
     game->monster_count += U32_ONE;
 
+    if (scare_kind == FPS_SCARE_KIND_LIGHT_CUT) {
+        uint32_t room_idx = game->hospital.active_room_index < FPS_HOSPITAL_ROOM_COUNT ?
+            game->hospital.active_room_index : U32_ZERO;
+        engine_result_ignore(fps_room_light_set(&game->room_lights, room_idx, false));
+    } else if (scare_kind == FPS_SCARE_KIND_DOOR_SLAM) {
+        for (uint32_t d = U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += U32_ONE) {
+            if (!game->hospital.doors[d].is_locked && game->hospital.doors[d].is_open) {
+                engine_result_ignore(fps_hospital_toggle_door(&game->hospital, d, NULL));
+                break;
+            }
+        }
+    }
+
     director->flinch_timer = FPS_SCARE_FLINCH_DURATION;
     director->flinch_pitch = FPS_SCARE_FLINCH_PITCH_DEG;
     director->flinch_yaw = -FPS_SCARE_FLINCH_YAW_DEG;
@@ -241,8 +254,9 @@ EngineResult fps_scare_director_step(
         uint32_t roll = next_rng(&director->rng_state) % FPS_SCARE_PERCENT_BASE;
         if (roll < FPS_SCARE_ROLL_THRESHOLD) {
             FpsScareEvent event = {0};
+            uint32_t kind = director->scare_count % FPS_SCARE_KIND_COUNT;
             EngineResult status = fps_scare_director_trigger_manual(
-                director, game, FPS_SCARE_KIND_BEHIND_LUNGE, &event);
+                director, game, kind, &event);
             if (status == ENGINE_RESULT_OK && feedback != NULL) {
                 engine_result_ignore(fps_feedback_emit_audio(
                     feedback, event.audio_event, event.spawn_position));

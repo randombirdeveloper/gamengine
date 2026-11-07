@@ -40,10 +40,13 @@
 #define FPS_ROOM_NAME_SECURITY "Security_Station"
 #define FPS_ROOM_NAME_QUARANTINE "Quarantine_Wing"
 
-#define FPS_HOSPITAL_BOUND_MIN_X ((float)-36.0f)
-#define FPS_HOSPITAL_BOUND_MAX_X ((float)36.0f)
-#define FPS_HOSPITAL_BOUND_MIN_Z ((float)-36.0f)
-#define FPS_HOSPITAL_BOUND_MAX_Z ((float)36.0f)
+#define FPS_HOSPITAL_DEFAULT_BOUND_MIN ((float)-36.0f)
+#define FPS_HOSPITAL_DEFAULT_BOUND_MAX ((float)36.0f)
+#define FPS_HOSPITAL_BOUND_MIN_X ((float)-48.0f)
+#define FPS_HOSPITAL_BOUND_MAX_X ((float)48.0f)
+#define FPS_HOSPITAL_BOUND_MIN_Z ((float)-48.0f)
+#define FPS_HOSPITAL_BOUND_MAX_Z ((float)48.0f)
+#define FPS_ROOM_COLLISION_MARGIN ((float)4.0f)
 
 #define FPS_DOORWAY_HALF_WIDTH ((float)1.5f)
 #define FPS_HOSPITAL_WALL_THICK ((float)0.4f)

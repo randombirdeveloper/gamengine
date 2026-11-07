@@ -39,6 +39,7 @@ typedef struct FpsRenderSnapshot {
     FpsThrowableWorld throwables;
     FpsWeaponPickupWorld weapon_pickups;
     float flash_alpha;
+    float scare_vignette_alpha;
     Quat camera_orientation;
     float viewmodel_lower_weight;
     FpsRenderHandInteraction hand_interaction;

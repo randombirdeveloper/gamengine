@@ -21,6 +21,9 @@ EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMo
 {
     if (view == NULL || monster == NULL || out_visible == NULL || index >= FPS_MONSTER_MAX_COUNT) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     *out_visible = monster->is_active;
+    if (!monster->is_active && monster->animation.anim_state != FPS_MONSTER_ANIM_STATE_DEATH) {
+        return ENGINE_RESULT_OK;
+    }
     FpsAnimationClip clip = monster_clip(monster->animation.anim_state);
     const AssetSkeletalClip *asset = NULL;
     EngineResult status = fps_animation_presentation_clip(view->animation, clip, &asset);
@@ -46,9 +49,7 @@ EngineResult fps_character_animation_monster(FpsGpuView *view, const FpsRenderMo
             monster->animation.anim_time, asset->duration_seconds, &proc_posture);
         if (proc_status == ENGINE_RESULT_OK) {
             if (monster->monster_kind == FPS_MONSTER_CRAWLER) {
-                if (clip == FPS_CLIP_NPC_DEATH) {
-                    posture = mat4_mul(posture, proc_posture);
-                }
+                posture = (clip == FPS_CLIP_NPC_DEATH) ? mat4_mul(posture, proc_posture) : mat4_mul(proc_posture, posture);
             } else {
                 posture = proc_posture;
             }

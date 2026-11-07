@@ -120,6 +120,19 @@ static EngineResult collide_room_walls(
     float r,
     uint32_t room_idx)
 {
+    const FpsHospitalRoom *room = &hospital->rooms[room_idx];
+    if (!isfinite(room->center.x) || !isfinite(room->center.y) || !isfinite(room->center.z) ||
+        !isfinite(room->extents.x) || !isfinite(room->extents.y) || !isfinite(room->extents.z) ||
+        room->extents.x <= FPS_F32_ZERO || room->extents.y <= FPS_F32_ZERO || room->extents.z <= FPS_F32_ZERO) {
+        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
+    }
+    if (room_idx != FPS_U32_ZERO || (!hospital->has_props && hospital->prop_instance_count == FPS_U32_ZERO)) {
+        float margin = r + FPS_ROOM_COLLISION_MARGIN;
+        if (math_abs_f32(pos->x - room->center.x) > room->extents.x + margin ||
+            math_abs_f32(pos->z - room->center.z) > room->extents.z + margin) {
+            return ENGINE_RESULT_OK;
+        }
+    }
     FpsSurfaceList list = {0};
     EngineResult status = fps_surface_query_room(hospital, room_idx, &list);
     if (status != ENGINE_RESULT_OK) { return status; }
@@ -165,10 +178,15 @@ EngineResult fps_hospital_check_wall_collision(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     float r = math_max_f32(radius, FPS_F32_HALF);
-    float min_x = FPS_HOSPITAL_BOUND_MIN_X + r;
-    float max_x = FPS_HOSPITAL_BOUND_MAX_X - r;
-    float min_z = FPS_HOSPITAL_BOUND_MIN_Z + r;
-    float max_z = FPS_HOSPITAL_BOUND_MAX_Z - r;
+    bool expanded = hospital->rooms[FPS_U32_ZERO].extents.x > FPS_ROOM_EXTENTS_X;
+    float bound_min_x = expanded ? FPS_HOSPITAL_BOUND_MIN_X : FPS_HOSPITAL_DEFAULT_BOUND_MIN;
+    float bound_max_x = expanded ? FPS_HOSPITAL_BOUND_MAX_X : FPS_HOSPITAL_DEFAULT_BOUND_MAX;
+    float bound_min_z = expanded ? FPS_HOSPITAL_BOUND_MIN_Z : FPS_HOSPITAL_DEFAULT_BOUND_MIN;
+    float bound_max_z = expanded ? FPS_HOSPITAL_BOUND_MAX_Z : FPS_HOSPITAL_DEFAULT_BOUND_MAX;
+    float min_x = bound_min_x + r;
+    float max_x = bound_max_x - r;
+    float min_z = bound_min_z + r;
+    float max_z = bound_max_z - r;
 
     Vec3 pos = position;
     pos.x = math_clamp_f32(pos.x, min_x, max_x);

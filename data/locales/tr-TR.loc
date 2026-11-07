@@ -1,5 +1,5 @@
 [app.window]
-title = "Aether Game Engine"
+title = "KIZIL KOĞUŞ: HASTANE SALGINI"
 [ui.menu]
 start_game = "Oyunu Başlat"
 settings = "Ayarlar"
@@ -22,7 +22,7 @@ arena_stats = "Kare Alanı: {used_kb} / {cap_kb} KB"
 frame_time = "Kare Süresi: {frame_ms} ms"
 draw_calls = "Çizim Çağrıları: {draw_calls}"
 arena_usage = "Alan Kullanımı: {used_kb} / {cap_kb} KB"
-title = "Aether Game Engine"
+title = "KIZIL KOĞUŞ: HASTANE SALGINI"
 [diag.errors]
 config_missing_key = "Zorunlu yapılandırma anahtarı [{key_path}] bulunamadı."
 vfs_mount_missing = "Sanal bağlama noktası [{mount_scheme}] kayıtlı değil."

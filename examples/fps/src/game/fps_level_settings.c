@@ -58,6 +58,19 @@ static EngineResult read_layout(ConfigStore *store, FpsHospital *hospital)
 {
     static const char *const rooms[] = FPS_LEVEL_ROOM_KEYS;
     static const char *const doors[] = FPS_LEVEL_DOOR_KEYS;
+    double custom_extents[FPS_U32_THREE] = {0};
+    if (config_store_get_tuple(store, string_view_from_cstr(FPS_LEVEL_ROOM_EXTENTS_KEY), FPS_U32_THREE, custom_extents) == ENGINE_RESULT_OK) {
+        for (uint32_t axis = FPS_U32_ZERO; axis < FPS_U32_THREE; axis += FPS_U32_ONE) {
+            if (!isfinite(custom_extents[axis]) || custom_extents[axis] < FPS_LEVEL_MIN_EXTENT ||
+                custom_extents[axis] > FPS_LEVEL_MAX_EXTENT) {
+                return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+            }
+        }
+        Vec3 ext = vec3_create((float)custom_extents[FPS_U32_ZERO], (float)custom_extents[FPS_U32_ONE], (float)custom_extents[FPS_U32_TWO]);
+        for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_ROOM_COUNT; index += FPS_U32_ONE) {
+            hospital->rooms[index].extents = ext;
+        }
+    }
     uint32_t monster_count = FPS_U32_ZERO;
     for (uint32_t index = FPS_U32_ZERO; index < FPS_HOSPITAL_ROOM_COUNT; index += FPS_U32_ONE) {
         double values[FPS_U32_THREE] = {0};

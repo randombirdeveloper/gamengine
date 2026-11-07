@@ -52,9 +52,15 @@ EngineResult fps_ui_hud_pass_build(const FpsUiHudWidgetsContext *context)
     const FpsRenderSnapshot *snapshot = context->snapshot;
     EngineResult res = ENGINE_RESULT_OK;
     float flash_a = FPS_UI_F32_ZERO;
-    if (fps_ui_feedback_get_damage_flash_alpha(&r->feedback, &flash_a) == ENGINE_RESULT_OK && flash_a > FPS_UI_F32_ZERO) {
+    if (fps_ui_feedback_get_damage_flash_alpha(&r->feedback, &flash_a) != ENGINE_RESULT_OK) {
+        flash_a = FPS_UI_F32_ZERO;
+    }
+    if (snapshot->scare_vignette_alpha > flash_a) {
+        flash_a = snapshot->scare_vignette_alpha;
+    }
+    if (flash_a > FPS_UI_F32_ZERO) {
         Vec4 flash_col = FPS_UI_FEEDBACK_COLOR_DAMAGE_VIGNETTE;
-        flash_col.w *= flash_a;
+        flash_col.w *= math_clamp_f32(flash_a, FPS_UI_F32_ZERO, FPS_UI_F32_ONE);
         res = fps_ui_renderer_add_panel(r, FPS_UI_F32_ZERO, FPS_UI_F32_ZERO, r->canvas_width, r->canvas_height, flash_col, NULL);
         if (engine_result_is_error(res)) return res;
     }

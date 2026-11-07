@@ -40,6 +40,30 @@ static EngineResult sdl3_vtable_shutdown(void *user_data)
     return ENGINE_RESULT_OK;
 }
 
+static void sdl3_apply_window_icon(SDL_Window *window)
+{
+    uint32_t pixels[PLATFORM_ICON_DIM * PLATFORM_ICON_DIM];
+    for (int y = I32_ZERO; y < PLATFORM_ICON_DIM; y += (int)U32_ONE) {
+        for (int x = I32_ZERO; x < PLATFORM_ICON_DIM; x += (int)U32_ONE) {
+            int dx = x - PLATFORM_ICON_CENTER, dy = y - PLATFORM_ICON_CENTER;
+            int r2 = dx * dx + dy * dy;
+            int adx = dx < I32_ZERO ? -dx : dx, ady = dy < I32_ZERO ? -dy : dy;
+            uint32_t col = PLATFORM_ICON_COL_BG;
+            bool splat = ((x * PLATFORM_ICON_SPLAT_PRIME_X + y * PLATFORM_ICON_SPLAT_PRIME_Y) % PLATFORM_ICON_SPLAT_MOD == I32_ZERO) && r2 < PLATFORM_ICON_OUTER_R2;
+            bool drip = ((x == PLATFORM_ICON_DRIP_X1 || x == PLATFORM_ICON_DRIP_X2) && y > PLATFORM_ICON_CENTER && y < PLATFORM_ICON_DRIP_LEN);
+            if (r2 <= PLATFORM_ICON_OUTER_R2 || splat) { col = PLATFORM_ICON_COL_BLOOD_DARK; }
+            if ((r2 >= PLATFORM_ICON_RING_MIN_R2 && r2 <= PLATFORM_ICON_RING_MAX_R2) || drip || splat) { col = PLATFORM_ICON_COL_BLOOD_BRIGHT; }
+            if (r2 <= PLATFORM_ICON_CORE_R2 || ((adx <= PLATFORM_ICON_RETICLE_HALF || ady <= PLATFORM_ICON_RETICLE_HALF) && adx <= PLATFORM_ICON_RETICLE_SPAN && ady <= PLATFORM_ICON_RETICLE_SPAN && r2 > PLATFORM_ICON_CORE_R2)) { col = PLATFORM_ICON_COL_CROSSHAIR; }
+            pixels[y * PLATFORM_ICON_DIM + x] = col;
+        }
+    }
+    SDL_Surface *surf = SDL_CreateSurfaceFrom(PLATFORM_ICON_DIM, PLATFORM_ICON_DIM, SDL_PIXELFORMAT_RGBA32, pixels, PLATFORM_ICON_PITCH);
+    if (surf != NULL) {
+        (void)SDL_SetWindowIcon(window, surf);
+        SDL_DestroySurface(surf);
+    }
+}
+
 static EngineResult sdl3_vtable_create_window(void *user_data, const PlatformWindowConfig *config, PlatformWindow *out_window)
 {
     Sdl3PlatformBackend *b = (Sdl3PlatformBackend *)user_data;
@@ -55,6 +79,7 @@ static EngineResult sdl3_vtable_create_window(void *user_data, const PlatformWin
     title = (config->title_utf8[INDEX_FIRST] != CHAR_NULL_TERMINATOR) ? config->title_utf8 : PLATFORM_WINDOW_DEFAULT_TITLE;
     b->sdl_window = SDL_CreateWindow(title, (int)config->width, (int)config->height, flags);
     if (b->sdl_window == NULL) { return ENGINE_RESULT_ERR_PLATFORM_BACKEND_FAILURE; }
+    sdl3_apply_window_icon(b->sdl_window);
     EngineResult present_status = sdl_gpu_framebuffer_create(b->allocator, b->sdl_window, config->vsync, &b->presenter);
     if (present_status != ENGINE_RESULT_OK) {
         SDL_DestroyWindow(b->sdl_window);

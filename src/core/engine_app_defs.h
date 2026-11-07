@@ -13,7 +13,7 @@
 #define ENGINE_APP_MAX_FRAME_CLAMP_SECONDS (0.25)
 #define ENGINE_APP_TIME_SCALE_DEFAULT (1.0)
 
-#define ENGINE_APP_TITLE_DEFAULT "Game Engine Runtime (C17 / SDL3)"
+#define ENGINE_APP_TITLE_DEFAULT "Crimson Ward: Hospital Outbreak"
 #define ENGINE_APP_CONFIG_URI_INPUT "@config://input_bindings.cfg"
 #define ENGINE_APP_CFG_KEY_CLAMP "engine.loop.max_frame_delta_clamp_seconds"
 #define ENGINE_APP_CFG_KEY_SUBSTEPS "engine.loop.max_fixed_substeps_per_frame"

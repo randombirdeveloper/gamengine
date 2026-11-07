@@ -31,7 +31,7 @@ EngineResult fps_monster_anim_procedural_compute(
             quat_from_euler(math_deg_to_rad_f32(pitch), FPS_F32_ZERO, FPS_F32_ZERO), vec3_one());
         return ENGINE_RESULT_OK;
     }
-    if (monster_kind >= FPS_MONSTER_GOLEM && anim_state == FPS_MONSTER_ANIM_STATE_CHASE) {
+    if (monster_kind != FPS_MONSTER_CRAWLER && anim_state == FPS_MONSTER_ANIM_STATE_CHASE) {
         float bob = fabsf(sinf(anim_time * FPS_PROC_WALK_FREQ)) * FPS_PROC_WALK_BOB;
         float roll = sinf(anim_time * FPS_PROC_WALK_FREQ) * FPS_PROC_WALK_ROLL_DEG;
         float yaw = sinf(anim_time * FPS_PROC_WALK_FREQ) * FPS_PROC_WALK_YAW_DEG;
@@ -40,7 +40,7 @@ EngineResult fps_monster_anim_procedural_compute(
             quat_from_euler(math_deg_to_rad_f32(pitch), math_deg_to_rad_f32(yaw), math_deg_to_rad_f32(roll)), vec3_one());
         return ENGINE_RESULT_OK;
     }
-    if (monster_kind >= FPS_MONSTER_GOLEM && anim_state == FPS_MONSTER_ANIM_STATE_ATTACK) {
+    if (anim_state == FPS_MONSTER_ANIM_STATE_ATTACK) {
         float norm = fminf(anim_time / duration, FPS_F32_ONE);
         float pitch = FPS_F32_ZERO;
         float y = FPS_F32_ZERO;
@@ -65,7 +65,7 @@ EngineResult fps_monster_anim_procedural_compute(
             quat_from_euler(math_deg_to_rad_f32(pitch), FPS_F32_ZERO, FPS_F32_ZERO), vec3_one());
         return ENGINE_RESULT_OK;
     }
-    if (monster_kind >= FPS_MONSTER_GOLEM && anim_state == FPS_MONSTER_ANIM_STATE_HIT) {
+    if (anim_state == FPS_MONSTER_ANIM_STATE_HIT) {
         float norm = fminf(anim_time / duration, FPS_F32_ONE);
         float wave = sinf(norm * MATH_PI_F32);
         float pitch = FPS_PROC_HIT_PITCH * wave;

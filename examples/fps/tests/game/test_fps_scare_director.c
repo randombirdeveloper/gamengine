@@ -121,6 +121,17 @@ static void test_scare_trigger(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_scare_director_step(&dir, &game, FPS_SCARE_DEFAULT_COOLDOWN + 1.0f, NULL));
     TEST_CHECK_U32_EQ(ctx, dir.state, FPS_SCARE_STATE_IDLE);
     TEST_CHECK_FLOAT_NEAR(ctx, dir.cooldown_timer, FPS_F32_ZERO, TEST_FPS_SCARE_EPSILON);
+
+    TEST_CHECK_OK(ctx, fps_room_light_init(&game.room_lights, &game.hospital));
+    TEST_CHECK_TRUE(ctx, game.room_lights.is_lit[INDEX_FIRST]);
+    TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
+        &dir, &game, FPS_SCARE_KIND_LIGHT_CUT, &event));
+    TEST_CHECK_FALSE(ctx, game.room_lights.is_lit[INDEX_FIRST]);
+
+    game.hospital.doors[INDEX_FIRST].is_open = true;
+    TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
+        &dir, &game, FPS_SCARE_KIND_DOOR_SLAM, &event));
+    TEST_CHECK_FALSE(ctx, game.hospital.doors[INDEX_FIRST].is_open);
 }
 
 void test_fps_scare_director_register_suite(TestRunner *runner)

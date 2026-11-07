@@ -47,10 +47,17 @@
 
 #define FPS_ATTACK_DIST_DEFAULT ((float)2.2f)
 #define FPS_ATTACK_LEEWAY ((float)1.45f)
+#define FPS_ATTACK_LUNGE_SPEED_FACTOR ((float)0.65f)
 #define FPS_ATTACK_COOLDOWN_DEFAULT ((float)1.05f)
 #define FPS_ALERT_DURATION ((float)2.5f)
 #define FPS_GROWL_INTERVAL ((float)5.0f)
 #define FPS_MONSTER_PATROL_TURN_DEG ((float)180.0f)
 #define FPS_MONSTER_SMOKE_DETECT_MULT ((float)0.1f)
+#define FPS_MONSTER_HIT_FLINCH_DURATION ((float)0.32f)
+#define FPS_MONSTER_HIT_FLINCH_PITCH ((float)-8.5f)
+#define FPS_MONSTER_HIT_FLINCH_YAW ((float)11.0f)
+#define FPS_MONSTER_HIT_VIGNETTE_ALPHA ((float)0.72f)
+#define FPS_MONSTER_HIT_CAMERA_KICK_PITCH ((float)4.5f)
+#define FPS_WAVE_ESCORT_OFFSET ((float)2.2f)
 
 #endif

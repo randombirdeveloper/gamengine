@@ -191,6 +191,12 @@ EngineResult fps_monster_update_ai_visible(
         }
         float attack_reach = monster->attack_range * FPS_ATTACK_LEEWAY;
         bool in_range = has_line_of_sight && dist <= attack_reach;
+        if (in_range && dist > monster->attack_range * FPS_F32_HALF &&
+            monster->anim_ctrl.anim_time < monster->anim_ctrl.attack_marker_time) {
+            float lunge_step = (monster->move_speed * FPS_ATTACK_LUNGE_SPEED_FACTOR) * delta_time;
+            monster->position.x += (dx / dist) * lunge_step;
+            monster->position.z += (dz / dist) * lunge_step;
+        }
         bool deal_dmg = false;
         bool score_dead = false;
         EngineResult anim_status = fps_monster_anim_update(
