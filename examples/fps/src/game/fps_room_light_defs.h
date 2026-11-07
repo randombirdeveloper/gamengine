@@ -17,11 +17,16 @@
 #define FPS_ROOM_LIGHT_F32_ZERO 0.0f
 #define FPS_ROOM_LIGHT_F32_ONE 1.0f
 #define FPS_ROOM_LIGHT_EPSILON 0.001f
+#define FPS_ROOM_LIGHT_SWITCH_HEIGHT (1.4f)
+#define FPS_ROOM_LIGHT_SWITCH_HALF_WIDTH (0.12f * FPS_F32_HALF)
+#define FPS_ROOM_LIGHT_SWITCH_HALF_HEIGHT (0.20f * FPS_F32_HALF)
+#define FPS_ROOM_LIGHT_SWITCH_HALF_DEPTH (0.08f * FPS_F32_HALF)
 
 typedef struct FpsRoomLightManager {
     bool is_lit[FPS_ROOM_LIGHT_COUNT];
     float ambient[FPS_ROOM_LIGHT_COUNT];
     Vec3 switch_positions[FPS_ROOM_LIGHT_COUNT];
+    Vec3 switch_half_extents[FPS_ROOM_LIGHT_COUNT];
     uint32_t room_count;
 } FpsRoomLightManager;
 

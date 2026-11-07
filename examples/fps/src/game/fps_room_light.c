@@ -6,7 +6,45 @@
 #include "game/fps_interaction_focus_defs.h"
 #include "game/fps_player.h"
 #include "game/fps_scene_bindings_defs.h"
+#include "game/fps_surface_query.h"
 #include "math/scalar_ops.h"
+
+static EngineResult mount_switch(FpsRoomLightManager *manager, const FpsHospital *hospital, uint32_t room_index)
+{
+    FpsSurfaceList surfaces = {0};
+    EngineResult status = fps_surface_query_room(hospital, room_index, &surfaces);
+    if (status != ENGINE_RESULT_OK) { return status; }
+    Vec3 anchor = hospital->doors[room_index].position;
+    Vec3 room_center = hospital->rooms[room_index].center;
+    float nearest_distance = INFINITY;
+    for (size_t surface_index = INDEX_FIRST; surface_index < surfaces.count; surface_index += INDEX_STEP) {
+        const FpsWorldSurface *surface = &surfaces.entries[surface_index];
+        if (surface->kind != FPS_SURFACE_WALL) { continue; }
+        AABB3 wall = surface->bounds;
+        Vec3 wall_extents = aabb3_half_extents(wall);
+        bool along_x = wall_extents.x > wall_extents.z;
+        Vec3 extents = vec3_create(along_x ? FPS_ROOM_LIGHT_SWITCH_HALF_WIDTH : FPS_ROOM_LIGHT_SWITCH_HALF_DEPTH,
+            FPS_ROOM_LIGHT_SWITCH_HALF_HEIGHT, along_x ? FPS_ROOM_LIGHT_SWITCH_HALF_DEPTH : FPS_ROOM_LIGHT_SWITCH_HALF_WIDTH);
+        if ((along_x ? wall_extents.x : wall_extents.z) < FPS_ROOM_LIGHT_SWITCH_HALF_WIDTH) { continue; }
+        if (FPS_ROOM_LIGHT_SWITCH_HEIGHT - extents.y < wall.min.y ||
+            FPS_ROOM_LIGHT_SWITCH_HEIGHT + extents.y > wall.max.y) { continue; }
+        Vec3 position = vec3_create(
+            math_clamp_f32(anchor.x, wall.min.x + extents.x, wall.max.x - extents.x),
+            FPS_ROOM_LIGHT_SWITCH_HEIGHT,
+            math_clamp_f32(anchor.z, wall.min.z + extents.z, wall.max.z - extents.z));
+        if (along_x) {
+            position.z = room_center.z < wall.min.z ? wall.min.z - extents.z : wall.max.z + extents.z;
+        } else {
+            position.x = room_center.x < wall.min.x ? wall.min.x - extents.x : wall.max.x + extents.x;
+        }
+        float distance = vec3_distance_sq(anchor, position);
+        if (distance >= nearest_distance) { continue; }
+        nearest_distance = distance;
+        manager->switch_positions[room_index] = position;
+        manager->switch_half_extents[room_index] = extents;
+    }
+    return isfinite(nearest_distance) ? ENGINE_RESULT_OK : ENGINE_RESULT_ERR_NOT_FOUND;
+}
 
 EngineResult fps_room_light_init(
     FpsRoomLightManager *mgr,
@@ -21,22 +59,13 @@ EngineResult fps_room_light_init(
     for (uint32_t i = INDEX_FIRST; i < FPS_ROOM_LIGHT_COUNT; ++i) {
         mgr->is_lit[i] = FPS_ROOM_LIGHT_DEFAULT_LIT;
         mgr->ambient[i] = FPS_ROOM_LIGHT_DEFAULT_AMBIENT;
-        if (hospital != NULL && i < FPS_HOSPITAL_ROOM_COUNT && i < FPS_HOSPITAL_DOOR_COUNT) {
-            Vec3 dp = hospital->doors[i].position;
-            Vec3 c = hospital->rooms[i].center;
-            float dir_x = (c.x - dp.x) > FPS_ROOM_LIGHT_F32_ZERO ? FPS_ROOM_LIGHT_F32_ONE : -FPS_ROOM_LIGHT_F32_ONE;
-            float dir_z = (c.z - dp.z) > FPS_ROOM_LIGHT_F32_ZERO ? FPS_ROOM_LIGHT_F32_ONE : -FPS_ROOM_LIGHT_F32_ONE;
-            if (fabsf(c.x - dp.x) > fabsf(c.z - dp.z)) {
-                mgr->switch_positions[i] = vec3_create(dp.x + dir_x * 0.5f, 1.4f, dp.z + 1.2f);
-            } else {
-                mgr->switch_positions[i] = vec3_create(dp.x + 1.2f, 1.4f, dp.z + dir_z * 0.5f);
-            }
-        } else if (hospital != NULL && i < FPS_HOSPITAL_ROOM_COUNT) {
-            Vec3 c = hospital->rooms[i].center;
-            Vec3 e = hospital->rooms[i].extents;
-            mgr->switch_positions[i] = vec3_create(c.x - e.x + FPS_ROOM_LIGHT_F32_ONE, 1.4f, c.z);
+        if (hospital != NULL) {
+            EngineResult status = mount_switch(mgr, hospital, i);
+            if (status != ENGINE_RESULT_OK) { return status; }
         } else {
-            mgr->switch_positions[i] = vec3_create(FPS_ROOM_LIGHT_F32_ZERO, 1.4f, FPS_ROOM_LIGHT_F32_ZERO);
+            mgr->switch_positions[i] = vec3_create(FPS_ROOM_LIGHT_F32_ZERO, FPS_ROOM_LIGHT_SWITCH_HEIGHT, FPS_ROOM_LIGHT_F32_ZERO);
+            mgr->switch_half_extents[i] = vec3_create(FPS_ROOM_LIGHT_SWITCH_HALF_WIDTH,
+                FPS_ROOM_LIGHT_SWITCH_HALF_HEIGHT, FPS_ROOM_LIGHT_SWITCH_HALF_DEPTH);
         }
     }
     return ENGINE_RESULT_OK;

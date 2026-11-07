@@ -7,6 +7,8 @@
 #define TEST_FPS_ROOM_LIGHT_CASE_SWITCH "fps_room_light_switch"
 #define TEST_FPS_ROOM_LIGHT_CASE_UPDATE "fps_room_light_update"
 #define TEST_FPS_ROOM_LIGHT_CASE_FOCUS "fps_room_light_focus"
+#define TEST_FPS_ROOM_LIGHT_CASE_MOUNT "switches_contact_room_walls"
+#define TEST_FPS_ROOM_LIGHT_CASE_GEOMETRY "switch_mount_rejects_invalid_geometry"
 
 #define TEST_FPS_ROOM_LIGHT_ROOM_0 0U
 #define TEST_FPS_ROOM_LIGHT_ROOM_1 1U

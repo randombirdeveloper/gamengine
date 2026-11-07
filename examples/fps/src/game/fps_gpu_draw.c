@@ -132,10 +132,10 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
             if (status != ENGINE_RESULT_OK) { return status; }
         }
         Vec3 sw_pos = game->room_lights.switch_positions[room_index];
-        AABB3 sw_box = aabb3_create(vec3_create(sw_pos.x - 0.2f, sw_pos.y - 0.2f, sw_pos.z - 0.2f),
-            vec3_create(sw_pos.x + 0.2f, sw_pos.y + 0.2f, sw_pos.z + 0.2f));
+        Vec3 sw_extents = game->room_lights.switch_half_extents[room_index];
+        AABB3 sw_box = aabb3_create(vec3_sub(sw_pos, sw_extents), vec3_add(sw_pos, sw_extents));
         if (frustum_contains_aabb(&frustum, sw_box)) {
-            Mat4 sw_model = mat4_from_trs(sw_pos, quat_identity(), vec3_create(FPS_GPU_SWITCH_SCALE_X, FPS_GPU_SWITCH_SCALE_Y, FPS_GPU_SWITCH_SCALE_Z));
+            Mat4 sw_model = mat4_from_trs(sw_pos, quat_identity(), vec3_scale(sw_extents, FPS_F32_TWO));
             uint32_t sw_color = game->room_lights.is_lit[room_index] ? FPS_GPU_SWITCH_LIT_COLOR : FPS_GPU_SWITCH_DARK_COLOR;
             status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, sw_model, sw_color);
             if (status != ENGINE_RESULT_OK) { return status; }

@@ -13,6 +13,10 @@ static void test_lifecycle(TestCaseContext *context)
     game->weapons.settings.weapons[FPS_WEAPON_AK47].damage = FPS_KNIFE_SLASH_DAMAGE;
     TEST_CHECK_OK(context, fps_game_restart(game));
     TEST_CHECK_U32_EQ(context, game->weapons.settings.weapons[FPS_WEAPON_AK47].damage, FPS_KNIFE_SLASH_DAMAGE);
+    game->has_level_hospital = true;
+    game->level_hospital = game->hospital;
+    game->level_hospital.rooms[INDEX_FIRST].extents.x = FPS_F32_ZERO;
+    TEST_CHECK_RESULT(context, fps_game_restart(game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
 
