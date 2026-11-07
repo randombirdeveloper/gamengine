@@ -48,6 +48,9 @@ target_sources(example_fps PRIVATE
     src/game/fps_thermal_pass_defs.h
     src/game/fps_thermal_pass.h
     src/game/fps_thermal_pass.c
+    src/game/fps_build_wall_defs.h
+    src/game/fps_build_wall.h
+    src/game/fps_build_wall.c
     src/game/fps_scene_bindings_defs.h
     src/game/fps_scene_bindings.h
     src/game/fps_scene_bindings.c

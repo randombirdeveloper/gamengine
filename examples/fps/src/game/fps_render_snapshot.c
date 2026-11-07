@@ -11,6 +11,7 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     snapshot.weapons = game->weapons;
     snapshot.hospital = game->hospital;
     snapshot.room_lights = game->room_lights;
+    snapshot.build_walls = game->build_walls;
     snapshot.focus = game->interaction.current_focus;
     snapshot.tooltip = game->interaction.tooltip;
     snapshot.throwables = game->throwables;

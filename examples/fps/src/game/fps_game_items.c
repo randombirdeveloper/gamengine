@@ -38,6 +38,8 @@ static EngineResult apply_grenade(
     }
     engine_result_ignore(fps_hospital_damage_props_in_radius(
         &game->hospital, explosion->position, explosion->radius, explosion->damage, NULL));
+    engine_result_ignore(fps_build_wall_damage_in_radius(
+        &game->build_walls, explosion->position, explosion->radius, explosion->damage, NULL));
     for (uint32_t index = FPS_U32_ZERO; index < game->monster_count; index += FPS_U32_ONE) {
         FpsMonster *monster = &game->monsters[index];
         float distance = vec3_distance(explosion->position, monster->position);
@@ -194,7 +196,8 @@ static EngineResult apply_kinetic_throwable(
             &game->weapon_pickups, drop_pos, explosion->weapon_type,
             explosion->current_mag, explosion->reserve_ammo, NULL));
     } else if (explosion->kind == FPS_THROWABLE_KIND_ROCK) {
-        engine_result_ignore(fps_weapon_pickups_spawn_rock(&game->weapon_pickups, drop_pos, NULL));
+        engine_result_ignore(fps_build_wall_spawn(
+            &game->build_walls, explosion->position, game->player.yaw_degrees, NULL));
     }
     return ENGINE_RESULT_OK;
 }

@@ -80,6 +80,7 @@ static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float 
     }
     if (status != ENGINE_RESULT_OK) { return status; }
     status = fps_hospital_resolve_movement(&game->hospital, previous, game->player.position, FPS_F32_HALF, &game->player.position);
+    if (status == ENGINE_RESULT_OK) { status = fps_build_wall_resolve_collision(&game->build_walls, game->player.position, FPS_F32_HALF, &game->player.position); }
     if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
     return status;
 }

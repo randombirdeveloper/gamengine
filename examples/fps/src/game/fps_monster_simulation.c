@@ -56,10 +56,13 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     EngineResult status = fps_monster_step_world(monster, &game->hospital, &game->player, step->delta_time, &event, &damage);
     monster->detection_radius = orig_detect;
     if (status != ENGINE_RESULT_OK) { return status; }
+    engine_result_ignore(fps_build_wall_resolve_collision(&game->build_walls, monster->position, FPS_F32_HALF, &monster->position));
     if (monster->monster_kind >= FPS_MONSTER_TANK &&
         (monster->ai_state == FPS_AI_STATE_CHASE || monster->ai_state == FPS_AI_STATE_ATTACK)) {
         engine_result_ignore(fps_hospital_damage_props_in_radius(
             &game->hospital, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, NULL));
+        engine_result_ignore(fps_build_wall_damage_in_radius(
+            &game->build_walls, monster->position, FPS_REED_WALL_MONSTER_BREACH_RADIUS, monster->damage, NULL));
     }
     if (monster->nav_path.query_used && *step->path_budget > U32_ZERO) { *step->path_budget -= U32_ONE; }
     status = fps_feedback_emit_audio(feedback, event, monster->position);

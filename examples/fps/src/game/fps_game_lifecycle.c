@@ -72,6 +72,7 @@ EngineResult fps_game_restart(FpsGame *game)
     engine_result_ignore(fps_equipment_init(&game->equipment));
     engine_result_ignore(fps_binoculars_init(&game->binoculars));
     engine_result_ignore(fps_room_light_init(&game->room_lights, &game->hospital));
+    engine_result_ignore(fps_build_wall_manager_init(&game->build_walls));
     FpsInteractionFocusConfig saved_cfg = game->interaction.config;
     const FpsInteractionFocusConfig *cfg_ptr = (saved_cfg.reach_distance > FPS_F32_ZERO) ? &saved_cfg : NULL;
     if (game->has_interaction_tuning) {

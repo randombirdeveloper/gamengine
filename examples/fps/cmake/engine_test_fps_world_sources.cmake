@@ -51,6 +51,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_thermal_pass_defs.h
     tests/game/test_fps_thermal_pass.h
     tests/game/test_fps_thermal_pass.c
+    tests/game/test_fps_build_wall_defs.h
+    tests/game/test_fps_build_wall.h
+    tests/game/test_fps_build_wall.c
     tests/game/test_fps_scene_bindings_defs.h
     tests/game/test_fps_scene_bindings.h
     tests/game/test_fps_scene_bindings.c

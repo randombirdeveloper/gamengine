@@ -5,6 +5,7 @@
 #include "core/engine_result.h"
 #include "game/fps_audio.h"
 #include "game/fps_binoculars.h"
+#include "game/fps_build_wall.h"
 #include "game/fps_defs.h"
 #include "game/fps_game_input_types.h"
 #include "game/fps_feedback_events.h"
@@ -31,6 +32,7 @@ typedef struct FpsGame {
     FpsHospital level_hospital;
     bool has_level_hospital;
     FpsInteractionState interaction;
+    FpsBuildWallManager build_walls;
     FpsThrowableWorld throwables;
     FpsWeaponPickupWorld weapon_pickups;
     FpsInteractionTuning interaction_tuning;

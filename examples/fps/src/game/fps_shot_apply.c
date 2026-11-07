@@ -43,6 +43,13 @@ EngineResult fps_shot_apply_execute(FpsGame *game, const FpsShotResult *shot_res
         if (!hit->is_monster && hit->surface_hit.hit && hit->surface_hit.surface.kind == FPS_SURFACE_PROP) {
             engine_result_ignore(fps_hospital_damage_prop(&game->hospital, hit->surface_hit.surface.receiver.index, wp_dmg, NULL));
         }
+        float wall_dist = FPS_F32_ZERO;
+        uint32_t wall_idx = U32_ZERO;
+        float ray_limit = hit->surface_hit.hit ? hit->surface_hit.distance : shot_result->range;
+        if (fps_build_wall_raycast(&game->build_walls, hit->ray, ray_limit, &wall_dist, &wall_idx) == ENGINE_RESULT_OK) {
+            bool destroyed = false;
+            engine_result_ignore(fps_build_wall_apply_damage(&game->build_walls, wall_idx, wp_dmg, &destroyed));
+        }
     }
     for (size_t m = INDEX_FIRST; m < shot_result->damage_count; m += INDEX_STEP) {
         const FpsDamageAccum *accum = &shot_result->monster_damages[m];

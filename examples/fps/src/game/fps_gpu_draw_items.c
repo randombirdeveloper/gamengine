@@ -1,9 +1,12 @@
 #include "game/fps_gpu_draw_items.h"
 #include "core/core_defs.h"
+#include "game/fps_build_wall.h"
+#include "game/fps_build_wall_defs.h"
 #include "game/fps_gpu_draw.h"
 #include "game/fps_gpu_draw_items_defs.h"
 #include "game/fps_weapon_pickups_defs.h"
 #include "math/mat4.h"
+#include "math/scalar_ops.h"
 
 EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
 {
@@ -40,6 +43,16 @@ EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
         Quat rotation = quat_from_euler(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_HALF);
         Mat4 model = mat4_from_trs(pickup->position, rotation, vec3_create(scale, scale, scale));
         EngineResult status = fps_gpu_draw_mesh(view, slot, model, color);
+        if (status != ENGINE_RESULT_OK) { return status; }
+    }
+    for (uint32_t index = FPS_U32_ZERO; index < FPS_BUILD_WALL_CAPACITY; index += FPS_U32_ONE) {
+        const FpsBuildWall *wall = &game->build_walls.walls[index];
+        if (!wall->is_active) { continue; }
+        uint32_t color = fps_build_wall_get_color(wall);
+        float yaw_rad = math_deg_to_rad_f32(wall->yaw_degrees);
+        Quat rotation = quat_from_euler(FPS_F32_ZERO, yaw_rad, FPS_F32_ZERO);
+        Mat4 model = mat4_from_trs(wall->position, rotation, vec3_create(FPS_BUILD_WALL_WIDTH, FPS_BUILD_WALL_HEIGHT, FPS_BUILD_WALL_THICKNESS));
+        EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, color);
         if (status != ENGINE_RESULT_OK) { return status; }
     }
     return ENGINE_RESULT_OK;

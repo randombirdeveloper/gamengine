@@ -34,6 +34,7 @@ typedef struct FpsRenderSnapshot {
     FpsRoomLightManager room_lights;
     FpsInteractionFocus focus;
     FpsInteractionTooltip tooltip;
+    FpsBuildWallManager build_walls;
     FpsThrowableWorld throwables;
     FpsWeaponPickupWorld weapon_pickups;
     float flash_alpha;

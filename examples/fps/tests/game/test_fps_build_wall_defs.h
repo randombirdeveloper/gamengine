@@ -1,0 +1,8 @@
+#ifndef TESTS_GAME_TEST_FPS_BUILD_WALL_DEFS_H
+#define TESTS_GAME_TEST_FPS_BUILD_WALL_DEFS_H
+
+#define TEST_FPS_BUILD_WALL_SUITE "game.fps_build_wall"
+#define TEST_FPS_BUILD_WALL_CASE_LIFECYCLE "build_wall_lifecycle_damage_stages"
+#define TEST_FPS_BUILD_WALL_CASE_SPATIAL "build_wall_raycast_and_collision"
+
+#endif
