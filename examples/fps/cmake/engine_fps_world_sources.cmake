@@ -39,6 +39,9 @@ target_sources(example_fps PRIVATE
     src/game/fps_room_light_defs.h
     src/game/fps_room_light.h
     src/game/fps_room_light.c
+    src/game/fps_graffiti_defs.h
+    src/game/fps_graffiti.h
+    src/game/fps_graffiti.c
     src/game/fps_noise_field_defs.h
     src/game/fps_noise_field.h
     src/game/fps_noise_field.c

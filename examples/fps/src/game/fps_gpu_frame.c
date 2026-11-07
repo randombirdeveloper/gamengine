@@ -1,4 +1,5 @@
 #include "game/fps_gpu_frame.h"
+#include "game/fps_graffiti.h"
 #include <string.h>
 #include "game/fps_gpu_draw.h"
 #include "game/fps_hud_model.h"
@@ -41,6 +42,36 @@ EngineResult fps_gpu_frame_record(FpsGpuView *view, const FpsRenderSnapshot *gam
     if (status == ENGINE_RESULT_OK && rhi_pipeline_handle_is_valid(view->decal_pipeline)) {
         status = begin_pass(view, target, false, true, false, view->decal_pipeline);
         if (status == ENGINE_RESULT_OK) {
+            size_t graffiti_count = SIZE_ZERO;
+            engine_result_ignore(fps_graffiti_extract_instances(
+                &game->graffiti, view->decal_instances, FPS_DECAL_DEFAULT_CAPACITY, &graffiti_count));
+            if (graffiti_count > SIZE_ZERO) {
+                RhiTextureHandle graf_tex = rhi_texture_handle_is_valid(view->graffiti_albedo)
+                    ? view->graffiti_albedo : view->albedos[FPS_GPU_CUBE_SLOT];
+                DecalPassContext graf_ctx = {
+                    .device = view->device,
+                    .commands = &view->commands,
+                    .pipeline = view->decal_pipeline,
+                    .vertex_buffer = view->decal_vb,
+                    .index_buffer = view->decal_ib,
+                    .albedo = graf_tex,
+                    .material_albedos = {graf_tex, graf_tex, graf_tex, graf_tex},
+                    .material_normals = {
+                        view->flat_normal_texture, view->flat_normal_texture,
+                        view->flat_normal_texture, view->flat_normal_texture
+                    },
+                    .sampler = view->sampler,
+                    .view_projection = view->view_projection,
+                    .index_count = DECAL_PASS_MAX_POLY_INDICES,
+                    .normal_offset = view->impact_pool.normal_offset,
+                    .staging_vertices = view->decal_staging_vertices,
+                    .staging_vertex_capacity = (size_t)FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_VERTS,
+                    .staging_indices = view->decal_staging_indices,
+                    .staging_index_capacity = (size_t)FPS_DECAL_DEFAULT_CAPACITY * DECAL_PASS_MAX_POLY_INDICES,
+                    .default_normal = view->flat_normal_texture
+                };
+                engine_result_ignore(decal_pass_record(&graf_ctx, view->decal_instances, graffiti_count));
+            }
             size_t decal_count = SIZE_ZERO;
             status = fps_impact_pool_extract_instances(
                 &view->impact_pool, view->decal_instances, FPS_DECAL_DEFAULT_CAPACITY, &decal_count);

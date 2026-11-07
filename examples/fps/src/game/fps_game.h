@@ -15,6 +15,7 @@
 #include "game/fps_monster.h"
 #include "game/fps_player.h"
 #include "game/fps_room_light.h"
+#include "game/fps_graffiti.h"
 #include "game/fps_weapon.h"
 #include "game/fps_throwables.h"
 #include "game/fps_weapon_pickups.h"
@@ -29,6 +30,7 @@ typedef struct FpsGame {
     FpsWeaponInventory weapons;
     FpsEquipment equipment;
     FpsHospital hospital;
+    FpsGraffitiManager graffiti;
     FpsHospital level_hospital;
     bool has_level_hospital;
     FpsInteractionState interaction;

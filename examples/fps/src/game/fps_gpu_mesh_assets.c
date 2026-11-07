@@ -6,6 +6,7 @@
 #include "assets/loader_texture.h"
 #include "core/core_defs.h"
 #include "game/fps_gpu_mesh_assets_defs.h"
+#include "game/fps_graffiti_defs.h"
 #include "game/fps_view_mesh.h"
 #include "game/fps_animation_presentation_defs.h"
 
@@ -216,6 +217,7 @@ EngineResult fps_gpu_mesh_assets_upload(FpsGpuView *view, VfsContext *vfs)
             engine_result_ignore(upload_named_texture(view, &registry, FPS_GPU_FLASH_ALBEDO_KEY, &view->flash_albedo));
             static const char *const decal_albedos[] = FPS_GPU_DECAL_ALBEDO_KEYS;
             static const char *const decal_normals[] = FPS_GPU_DECAL_NORMAL_KEYS;
+            engine_result_ignore(upload_named_texture(view, &registry, FPS_GRAFFITI_ASSET_ATLAS_KEY, &view->graffiti_albedo));
             for (uint32_t d = U32_ZERO; d < FPS_GPU_DECAL_COUNT; d += U32_ONE) {
                 engine_result_ignore(upload_named_texture(view, &registry, decal_albedos[d], &view->decal_albedos[d]));
                 engine_result_ignore(upload_named_texture(view, &registry, decal_normals[d], &view->decal_normals[d]));

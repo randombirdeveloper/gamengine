@@ -1,0 +1,14 @@
+#ifndef TESTS_GAME_TEST_FPS_GRAFFITI_DEFS_H
+#define TESTS_GAME_TEST_FPS_GRAFFITI_DEFS_H
+
+#define TEST_FPS_GRAFFITI_SUITE "game.fps_graffiti"
+#define TEST_FPS_GRAFFITI_CASE_INIT "fps_graffiti_init"
+#define TEST_FPS_GRAFFITI_CASE_CLEARANCE "fps_graffiti_clearance"
+#define TEST_FPS_GRAFFITI_CASE_LOCALE "fps_graffiti_locale"
+#define TEST_FPS_GRAFFITI_CASE_EXTRACT "fps_graffiti_extract"
+
+#define TEST_FPS_GRAFFITI_MIN_EXPECTED_DECALS 16U
+#define TEST_FPS_GRAFFITI_MAX_EXPECTED_DECALS 64U
+#define TEST_FPS_GRAFFITI_EPSILON 0.001f
+
+#endif

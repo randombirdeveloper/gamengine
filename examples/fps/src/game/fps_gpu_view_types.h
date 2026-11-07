@@ -39,6 +39,7 @@ struct FpsGpuView {
     RhiTextureHandle albedos[FPS_GPU_MESH_COUNT];
     RhiTextureHandle flash_albedo;
     RhiTextureHandle flat_normal_texture;
+    RhiTextureHandle graffiti_albedo;
     RhiTextureHandle decal_albedos[DECAL_PASS_MATERIAL_COUNT];
     RhiTextureHandle decal_normals[DECAL_PASS_MATERIAL_COUNT];
     RhiTextureHandle landing_bg_texture;

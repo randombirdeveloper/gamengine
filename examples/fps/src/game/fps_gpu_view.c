@@ -59,6 +59,7 @@ EngineResult fps_gpu_view_create(Allocator *allocator, RhiDevice *device, VfsCon
     view->font_texture_bold = RHI_TEXTURE_HANDLE_INVALID;
     view->flash_albedo = RHI_TEXTURE_HANDLE_INVALID;
     view->flat_normal_texture = RHI_TEXTURE_HANDLE_INVALID;
+    view->graffiti_albedo = RHI_TEXTURE_HANDLE_INVALID;
     view->sampler = RHI_SAMPLER_HANDLE_INVALID;
     for (uint32_t index = U32_ZERO; index < FPS_GPU_MESH_COUNT; index += U32_ONE) {
         view->albedos[index] = RHI_TEXTURE_HANDLE_INVALID;
@@ -206,6 +207,7 @@ EngineResult fps_gpu_view_destroy(FpsGpuView *view)
     }
     if (rhi_texture_handle_is_valid(view->flash_albedo)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->flash_albedo)); }
     if (rhi_texture_handle_is_valid(view->flat_normal_texture)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->flat_normal_texture)); }
+    if (rhi_texture_handle_is_valid(view->graffiti_albedo)) { engine_result_ignore(rhi_device_destroy_texture(view->device, view->graffiti_albedo)); }
     for (uint32_t index = U32_ZERO; index < DECAL_PASS_MATERIAL_COUNT; index += U32_ONE) {
         if (rhi_texture_handle_is_valid(view->decal_albedos[index])) {
             engine_result_ignore(rhi_device_destroy_texture(view->device, view->decal_albedos[index]));
