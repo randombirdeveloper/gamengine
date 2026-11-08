@@ -30,6 +30,19 @@ EngineResult fps_game_interpolate_state(const FpsRenderSnapshot *previous, const
                 previous->hospital.doors[d].current_angle_deg, current->hospital.doors[d].current_angle_deg, alpha);
         }
     }
+    uint32_t prop_count = current->hospital.prop_instance_count < previous->hospital.prop_instance_count ?
+        current->hospital.prop_instance_count : previous->hospital.prop_instance_count;
+    for (uint32_t p = FPS_U32_ZERO; p < prop_count && p < FPS_HOSPITAL_PROP_INSTANCE_CAPACITY; p += FPS_U32_ONE) {
+        if (previous->hospital.prop_instances[p].generation == current->hospital.prop_instances[p].generation &&
+            (previous->hospital.prop_instances[p].is_moving || current->hospital.prop_instances[p].is_moving)) {
+            out_render->hospital.prop_instances[p].position = vec3_lerp(
+                previous->hospital.prop_instances[p].position, current->hospital.prop_instances[p].position, alpha);
+            out_render->hospital.prop_instances[p].yaw_degrees = interpolate_yaw(
+                previous->hospital.prop_instances[p].yaw_degrees, current->hospital.prop_instances[p].yaw_degrees, alpha);
+            out_render->hospital.prop_instances[p].rotation = quat_slerp(
+                previous->hospital.prop_instances[p].rotation, current->hospital.prop_instances[p].rotation, alpha);
+        }
+    }
     if (previous->monster_count != current->monster_count) { return ENGINE_RESULT_OK; }
     for (uint32_t index = FPS_U32_ZERO; index < current->monster_count; index += FPS_U32_ONE) {
         if (previous->monsters[index].generation != current->monsters[index].generation ||

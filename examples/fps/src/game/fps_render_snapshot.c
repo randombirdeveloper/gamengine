@@ -30,6 +30,7 @@ EngineResult fps_render_snapshot_capture(const FpsGame *game, FpsRenderSnapshot 
     }
     float hand_lower = game->interaction.hand.weapon_lower_weight;
     float gurney_lower = game->interaction.gurney.viewmodel_lower_weight;
+    if (fps_gurney_mobility_blocks_actions(&game->gurney_mobility)) { gurney_lower = FPS_F32_ONE; }
     snapshot.viewmodel_lower_weight = (hand_lower > gurney_lower) ? hand_lower : gurney_lower;
     snapshot.gurney_phase = (uint32_t)game->interaction.gurney.phase;
     const FpsHandInteraction *hand = &game->interaction.hand;

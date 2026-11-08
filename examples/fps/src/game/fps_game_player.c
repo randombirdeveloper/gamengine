@@ -4,6 +4,7 @@
 #include "game/fps_aim_rules.h"
 #include "game/fps_audio_defs.h"
 #include "game/fps_build_wall.h"
+#include "game/fps_gurney_mobility_defs.h"
 #include "game/fps_hospital_motion.h"
 #include "game/fps_noise_field.h"
 
@@ -17,7 +18,11 @@ EngineResult fps_game_player_step(FpsGame *game, const FpsGameInput *input, floa
             input->look_yaw_degrees, input->look_pitch_degrees);
     }
     EngineResult status = fps_player_update_look(&game->player, input->look_yaw_degrees, input->look_pitch_degrees);
-    if (game->interaction.is_lying_on_gurney) { return status; }
+    if (game->interaction.is_lying_on_gurney || game->gurney_mobility.mode == FPS_GURNEY_MOBILITY_HIDDEN) {
+        game->player.is_sprinting = false;
+        game->player.is_moving = false;
+        return status;
+    }
     uint32_t event = FPS_AUDIO_EVENT_NONE;
     Vec3 previous = game->player.position;
     bool energy_allows_sprint = !game->has_interaction_tuning || fps_energy_can_sprint(&game->energy);

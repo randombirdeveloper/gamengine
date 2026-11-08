@@ -2,13 +2,17 @@
 #include <math.h>
 #include "core/core_defs.h"
 #include "fixtures/fixture_fps_game.h"
+#include "fixtures/fixture_fps_game_defs.h"
 #include "framework/test_assertions.h"
 #include "game/fps_energy.h"
+#include "game/fps_feedback_events.h"
 #include "game/fps_game.h"
 #include "game/fps_gurney_mobility_defs.h"
-#include "game/fps_scene_bindings_defs.h"
+#include "game/fps_interaction_state.h"
 #include "game/fps_scene_bindings.h"
+#include "game/fps_scene_bindings_defs.h"
 #include "game/test_fps_gurney_mobility_defs.h"
+#include "vfs/vfs_backend_os.h"
 
 static FpsGurneyMobilityTuning mobility_tuning(void)
 {
@@ -57,6 +61,26 @@ static void setup_game(FpsGame *game)
         .is_available = true};
 }
 
+static EngineResult load_real_tuning(Allocator *allocator, FpsInteractionTuning *out_tuning)
+{
+    VfsContext vfs = {0};
+    VfsBackendOs *backend = NULL;
+    EngineResult status = vfs_context_create(allocator, &vfs);
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_backend_os_create(allocator,
+            string_view_from_cstr(TEST_GURNEY_MOBILITY_CFG_PATH), true, &backend);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = vfs_context_mount(&vfs, string_view_from_cstr(TEST_GURNEY_MOBILITY_CFG_MOUNT),
+            I32_ZERO, vfs_backend_os_as_backend(backend), true);
+    }
+    if (status == ENGINE_RESULT_OK) {
+        status = fps_interaction_tuning_load(allocator, &vfs, out_tuning);
+    }
+    engine_result_ignore(vfs_context_destroy(&vfs));
+    return status;
+}
+
 static void test_flow(TestCaseContext *context)
 {
     FpsGame *game = NULL;
@@ -91,6 +115,42 @@ static void test_flow(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
 
+static void test_hold_through_game_update(TestCaseContext *context)
+{
+    FpsGame *game = NULL;
+    TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
+    TEST_CHECK_OK(context, load_real_tuning(context->allocator, &game->interaction_tuning));
+    game->has_interaction_tuning = true;
+    TEST_CHECK_OK(context, fps_game_restart(game));
+    setup_game(game);
+    Vec3 before = game->hospital.prop_instances[FPS_U32_ZERO].position;
+    Vec3 player_before = game->player.position;
+    for (uint32_t tick = FPS_U32_ZERO; tick < TEST_GURNEY_MOBILITY_HOLD_TICKS; tick += FPS_U32_ONE) {
+        FpsGameInput input = {.interact = true, .switch_slot = game->weapons.active_slot};
+        TEST_CHECK_OK(context, fps_game_update(game, &input, TEST_GURNEY_MOBILITY_TICK_DT, NULL));
+    }
+    TEST_CHECK_U32_EQ(context, game->gurney_mobility.mode, FPS_GURNEY_MOBILITY_GRABBED);
+    TEST_CHECK_TRUE(context, vec3_distance(before, game->hospital.prop_instances[FPS_U32_ZERO].position) > TEST_GURNEY_MOBILITY_EPSILON);
+    TEST_CHECK_TRUE(context, vec3_distance(player_before, game->player.position) > TEST_GURNEY_MOBILITY_EPSILON);
+    TEST_CHECK_OK(context, fps_game_restart(game));
+    setup_game(game);
+    game->player.stance = FPS_STANCE_CROUCH;
+    for (uint32_t tick = FPS_U32_ZERO; tick < TEST_GURNEY_MOBILITY_HIDE_SETTLE_TICKS; tick += FPS_U32_ONE) {
+        bool interact = (tick <= TEST_GURNEY_MOBILITY_HIDE_HOLD_TICKS);
+        FpsGameInput input = {.interact = interact, .switch_slot = game->weapons.active_slot};
+        TEST_CHECK_OK(context, fps_game_update(game, &input, TEST_GURNEY_MOBILITY_TICK_DT, NULL));
+    }
+    TEST_CHECK_U32_EQ(context, game->gurney_mobility.mode, FPS_GURNEY_MOBILITY_HIDDEN);
+    TEST_CHECK_FLOAT_NEAR(context, game->player.current_eye_height,
+        TEST_GURNEY_MOBILITY_HIDE_EYE, TEST_GURNEY_MOBILITY_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, game->player.position.x,
+        game->hospital.prop_instances[FPS_U32_ZERO].position.x, TEST_GURNEY_MOBILITY_EPSILON);
+    TEST_CHECK_FLOAT_NEAR(context, game->player.position.z,
+        game->hospital.prop_instances[FPS_U32_ZERO].position.z, TEST_GURNEY_MOBILITY_EPSILON);
+    TEST_CHECK_U32_EQ(context, game->interaction.current_focus.action_kind, FPS_INTERACT_ACTION_GURNEY_STAND);
+    TEST_CHECK_OK(context, fps_game_destroy(game));
+}
+
 static void test_invalid(TestCaseContext *context)
 {
     FpsGurneyMobility state = {0};
@@ -102,6 +162,7 @@ void test_fps_gurney_mobility_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         {TEST_GURNEY_MOBILITY_FLOW, test_flow},
+        {TEST_GURNEY_MOBILITY_HOLD_FLOW, test_hold_through_game_update},
         {TEST_GURNEY_MOBILITY_INVALID, test_invalid}
     };
     const TestSuiteDesc suite = {TEST_GURNEY_MOBILITY_SUITE, cases,

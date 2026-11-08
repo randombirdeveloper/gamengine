@@ -3,6 +3,7 @@
 #include "core/core_defs.h"
 #include "game/fps_audio_defs.h"
 #include "game/fps_game.h"
+#include "game/fps_gurney_mobility_defs.h"
 #include "game/fps_hinged_object.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_scene_bindings_defs.h"
@@ -102,11 +103,29 @@ EngineResult fps_interaction_actions_evaluate(
     float delta_time, FpsInteractionFocus *out_focus)
 {
     if (state == NULL || game == NULL || out_focus == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
+    bool gurney_occupied = state->is_lying_on_gurney || game->gurney_mobility.mode == FPS_GURNEY_MOBILITY_HIDDEN;
+    uint32_t occupied_index = state->is_lying_on_gurney ? state->occupied_gurney_index : game->gurney_mobility.target_index;
     EngineResult status = fps_interaction_focus_evaluate(&state->config, &game->player, &game->hospital,
-        game->monsters, game->monster_count, state->is_lying_on_gurney, state->occupied_gurney_index,
+        game->monsters, game->monster_count, gurney_occupied, occupied_index,
         &state->current_focus, delta_time, out_focus);
     if (status != ENGINE_RESULT_OK) { return status; }
-    if (!state->is_lying_on_gurney) {
+    if (game->gurney_mobility.mode == FPS_GURNEY_MOBILITY_GRABBED &&
+        game->gurney_mobility.target_index < game->hospital.prop_instance_count &&
+        !game->hospital.prop_instances[game->gurney_mobility.target_index].is_despawned) {
+        const FpsHospitalPropInstance *prop = &game->hospital.prop_instances[game->gurney_mobility.target_index];
+        *out_focus = (FpsInteractionFocus){
+            .has_focus = true,
+            .is_available = true,
+            .target_kind = FPS_FOCUS_TARGET_GURNEY,
+            .target_index = game->gurney_mobility.target_index,
+            .target_generation = prop->generation > FPS_U32_ZERO ? prop->generation : FPS_U32_ONE,
+            .persistent_id = prop->persistent_id != FPS_U32_ZERO ? prop->persistent_id : (FPS_PERSISTENT_ID_PROP_BASE + game->gurney_mobility.target_index),
+            .action_kind = FPS_INTERACT_ACTION_GURNEY_LIE,
+            .target_point = prop->position
+        };
+        return ENGINE_RESULT_OK;
+    }
+    if (!gurney_occupied) {
         FpsInteractionFocus light_focus = {0};
         status = fps_room_light_evaluate_focus(&game->room_lights, &state->config, &game->player, &light_focus);
         if (status != ENGINE_RESULT_OK) { return status; }

@@ -56,6 +56,8 @@ ENGINE_NODISCARD EngineResult fps_hud_layout_compute(
     float minimap_dim = FPS_HUD_MINIMAP_BASE_DIM * scale;
 
     float tooltip_w = FPS_HUD_TOOLTIP_BASE_W * scale;
+    float max_tooltip_w = screen_w - (margin * FPS_HUD_LAYOUT_F32_TWO);
+    if (tooltip_w > max_tooltip_w) { tooltip_w = max_tooltip_w; }
     float tooltip_h = FPS_HUD_TOOLTIP_BASE_H * scale;
 
     float cross_dim = FPS_HUD_CROSSHAIR_BASE_DIM * scale;
