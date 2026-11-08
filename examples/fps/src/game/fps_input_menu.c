@@ -9,6 +9,7 @@
 #include "game/fps_game_events.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_gpu_view_types.h"
+#include "game/fps_render_snapshot.h"
 #include "game/fps_save_slots.h"
 #include "game/fps_shop.h"
 #include "game/fps_ui_renderer.h"
@@ -64,6 +65,15 @@ static bool handle_control_input(FpsGameModule *module, const InputDeviceState *
     return false;
 }
 
+static void sync_loaded_game_state(FpsGameModule *module, FpsUiRenderer *uir)
+{
+    module->has_previous_state = false;
+    engine_result_ignore(fps_render_snapshot_capture(module->game, &module->current_snapshot));
+    module->previous_snapshot = module->current_snapshot;
+    engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_NONE, &module->hud_texts));
+    module->game->is_paused = false;
+}
+
 static void apply_slot_action(FpsGameModule *module, FpsUiRenderer *uir, FpsMenuAction act)
 {
     uint32_t slot = (uint32_t)(act - FPS_MENU_ACTION_SELECT_SLOT_0);
@@ -76,8 +86,7 @@ static void apply_slot_action(FpsGameModule *module, FpsUiRenderer *uir, FpsMenu
         engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_PAUSE, &module->hud_texts));
     } else {
         if (fps_save_slots_read(module->vfs, module->allocator, slot, module->game, NULL) == ENGINE_RESULT_OK) {
-            engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_NONE, &module->hud_texts));
-            module->game->is_paused = false;
+            sync_loaded_game_state(module, uir);
         }
     }
 }
@@ -105,11 +114,12 @@ static void apply_menu_actions(FpsGameModule *module, FpsUiRenderer *uir, FpsMen
         module->game->is_paused = false;
     } else if (act == FPS_MENU_ACTION_CONTINUE) {
         uint32_t latest = fps_save_slots_latest_index(module->vfs, module->allocator);
-        if (latest != FPS_SAVE_SLOT_INVALID) {
-            engine_result_ignore(fps_save_slots_read(module->vfs, module->allocator, latest, module->game, NULL));
+        if (latest != FPS_SAVE_SLOT_INVALID && fps_save_slots_read(module->vfs, module->allocator, latest, module->game, NULL) == ENGINE_RESULT_OK) {
+            sync_loaded_game_state(module, uir);
+        } else {
+            engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_NONE, &module->hud_texts));
+            module->game->is_paused = false;
         }
-        engine_result_ignore(fps_ui_menu_set_screen_localized(&uir->menu, FPS_MENU_SCREEN_NONE, &module->hud_texts));
-        module->game->is_paused = false;
     } else if (act >= FPS_MENU_ACTION_SELECT_SLOT_0 && act <= FPS_MENU_ACTION_SELECT_SLOT_2) {
         apply_slot_action(module, uir, act);
     } else if (act >= FPS_MENU_ACTION_SHOP_BUY_BASE && act < FPS_MENU_ACTION_SHOP_BUY_BASE + FPS_SHOP_ITEM_COUNT) {

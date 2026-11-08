@@ -20,6 +20,37 @@
 #define FPS_TUNING_KEY_GURNEY_APPROACH "fps.gurney.approach_seconds"
 #define FPS_TUNING_KEY_GURNEY_LOWER "fps.gurney.lowering_seconds"
 #define FPS_TUNING_KEY_GURNEY_RISE "fps.gurney.rising_seconds"
+#define FPS_TUNING_KEY_GURNEY_GRAB_HOLD "fps.gurney.grab_hold_seconds"
+#define FPS_TUNING_KEY_GURNEY_PUSH_SPEED "fps.gurney.push_speed"
+#define FPS_TUNING_KEY_GURNEY_PULL_SPEED "fps.gurney.pull_speed"
+#define FPS_TUNING_KEY_GURNEY_FAST_SPEED "fps.gurney.fast_push_speed"
+#define FPS_TUNING_KEY_GURNEY_TURN_SPEED "fps.gurney.turn_degrees_per_second"
+#define FPS_TUNING_KEY_GURNEY_SHOVE_SPEED "fps.gurney.shove_speed"
+#define FPS_TUNING_KEY_GURNEY_DECEL "fps.gurney.rolling_deceleration"
+#define FPS_TUNING_KEY_GURNEY_WHEEL_SOUND "fps.gurney.wheel_sound_radius"
+#define FPS_TUNING_KEY_GURNEY_IMPACT_SOUND "fps.gurney.impact_sound_radius"
+#define FPS_TUNING_KEY_GURNEY_SOUND_SECONDS "fps.gurney.sound_seconds"
+#define FPS_TUNING_KEY_GURNEY_HIDE_EYE "fps.gurney.hide_eye_height"
+#define FPS_TUNING_KEY_GURNEY_GRAB_DISTANCE "fps.gurney.grab_distance"
+#define FPS_TUNING_KEY_GURNEY_IMPACT_DISTANCE "fps.gurney.impact_distance"
+
+#define FPS_TUNING_KEY_ENERGY_MAX "fps.energy.maximum"
+#define FPS_TUNING_KEY_ENERGY_SPRINT "fps.energy.sprint_drain_per_second"
+#define FPS_TUNING_KEY_ENERGY_JUMP "fps.energy.jump_cost"
+#define FPS_TUNING_KEY_ENERGY_PUSH "fps.energy.push_drain_per_second"
+#define FPS_TUNING_KEY_ENERGY_FAST_PUSH "fps.energy.fast_push_drain_per_second"
+#define FPS_TUNING_KEY_ENERGY_SHOVE "fps.energy.shove_cost"
+#define FPS_TUNING_KEY_ENERGY_DELAY "fps.energy.recovery_delay_seconds"
+#define FPS_TUNING_KEY_ENERGY_IDLE "fps.energy.idle_recovery_per_second"
+#define FPS_TUNING_KEY_ENERGY_WALK "fps.energy.walk_recovery_per_second"
+#define FPS_TUNING_KEY_ENERGY_BED "fps.energy.bed_recovery_per_second"
+#define FPS_TUNING_KEY_ENERGY_SETTLE "fps.energy.bed_settle_seconds"
+#define FPS_TUNING_KEY_ENERGY_LOW "fps.energy.low_threshold"
+#define FPS_TUNING_KEY_ENERGY_ENTER "fps.energy.exhausted_enter"
+#define FPS_TUNING_KEY_ENERGY_EXIT "fps.energy.exhausted_exit"
+#define FPS_TUNING_KEY_ENERGY_MIN_WALK "fps.energy.minimum_walk_multiplier"
+#define FPS_TUNING_KEY_ENERGY_MELEE "fps.energy.melee_cost"
+#define FPS_TUNING_KEY_ENERGY_BREATH "fps.energy.breath_drain_per_second"
 
 #define FPS_TUNING_KEY_THROW_GRAVITY "fps.throwable.gravity"
 #define FPS_TUNING_KEY_THROW_DRAG "fps.throwable.drag"
@@ -90,7 +121,7 @@
 #define FPS_TUNING_MIN_ANGLE 0.0
 #define FPS_TUNING_MAX_ANGLE 90.0
 
-#define FPS_TUNING_FIELD_COUNT 65U
+#define FPS_TUNING_FIELD_COUNT 95U
 #define FPS_TUNING_U32_FIELD_COUNT 6U
 #define FPS_TUNING_MIN_COUNT 0
 #define FPS_TUNING_MAX_COUNT 8

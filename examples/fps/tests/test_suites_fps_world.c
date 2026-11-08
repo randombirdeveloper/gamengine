@@ -29,6 +29,7 @@
 #include "game/test_fps_hinged_object.h"
 #include "game/test_fps_hand_interaction.h"
 #include "game/test_fps_gurney_interaction.h"
+#include "game/test_fps_gurney_mobility.h"
 #include "game/test_fps_ui_renderer.h"
 #include "game/test_fps_ui_hud_widgets.h"
 #include "game/test_fps_ui_ink_bounds.h"
@@ -105,6 +106,7 @@ void test_suites_fps_world_register(TestRunner *runner)
     test_fps_hinged_object_register_suite(runner);
     test_fps_hand_interaction_register_suite(runner);
     test_fps_gurney_interaction_register_suite(runner);
+    test_fps_gurney_mobility_register_suite(runner);
     test_fps_ui_renderer_register_suite(runner);
     test_fps_ui_hud_widgets_register_suite(runner);
     test_fps_ui_ink_bounds_register_suite(runner);

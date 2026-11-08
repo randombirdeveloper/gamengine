@@ -34,19 +34,43 @@ static bool verify_payload_hash(const FpsSaveSlotPayload *payload)
     return memcmp(calculated, payload->sha256, SHA256_DIGEST_SIZE_BYTES) == (int)I32_ZERO;
 }
 
+static bool verify_raw_hash(const uint8_t *bytes, size_t size)
+{
+    if (bytes == NULL || size < SHA256_DIGEST_SIZE_BYTES) { return false; }
+    uint8_t calculated[SHA256_DIGEST_SIZE_BYTES] = {0};
+    size_t hash_len = size - SHA256_DIGEST_SIZE_BYTES;
+    if (sha256_compute(bytes, hash_len, calculated) != ENGINE_RESULT_OK) { return false; }
+    return memcmp(calculated, bytes + hash_len, SHA256_DIGEST_SIZE_BYTES) == (int)I32_ZERO;
+}
+
 static EngineResult read_raw_slot(const VfsContext *vfs, Allocator *allocator, const char *uri, FpsSaveSlotPayload *out_payload)
 {
     uint8_t *bytes = NULL;
     size_t size = SIZE_ZERO;
     EngineResult res = vfs_context_read_entire_file(vfs, string_view_from_cstr(uri), allocator, &bytes, &size);
     if (res != ENGINE_RESULT_OK) { return res; }
-    if (size != sizeof(FpsSaveSlotPayload)) {
+    size_t legacy_size = offsetof(FpsSaveSlotPayload, energy_current) + SHA256_DIGEST_SIZE_BYTES;
+    if (size != sizeof(FpsSaveSlotPayload) && size != legacy_size) {
         engine_result_ignore(allocator_free(allocator, bytes, size));
         return ENGINE_RESULT_ERR_CORRUPT_STATE;
     }
-    memcpy(out_payload, bytes, sizeof(FpsSaveSlotPayload));
+    if (size == legacy_size) {
+        uint32_t magic = U32_ZERO;
+        uint32_t version = U32_ZERO;
+        memcpy(&magic, bytes, sizeof(magic));
+        memcpy(&version, bytes + sizeof(magic), sizeof(version));
+        if (magic != FPS_SAVE_MAGIC || version != FPS_SAVE_VERSION_LEGACY || !verify_raw_hash(bytes, size)) {
+            engine_result_ignore(allocator_free(allocator, bytes, size));
+            return ENGINE_RESULT_ERR_CORRUPT_STATE;
+        }
+        memset(out_payload, (int)BYTE_ZERO, sizeof(*out_payload));
+        memcpy(out_payload, bytes, offsetof(FpsSaveSlotPayload, energy_current));
+    } else {
+        memcpy(out_payload, bytes, sizeof(FpsSaveSlotPayload));
+    }
     engine_result_ignore(allocator_free(allocator, bytes, size));
-    if (out_payload->magic != FPS_SAVE_MAGIC || out_payload->version != FPS_SAVE_VERSION || !verify_payload_hash(out_payload)) {
+    if (size == sizeof(FpsSaveSlotPayload) && (out_payload->magic != FPS_SAVE_MAGIC ||
+        out_payload->version != FPS_SAVE_VERSION || !verify_payload_hash(out_payload))) {
         return ENGINE_RESULT_ERR_CORRUPT_STATE;
     }
     return ENGINE_RESULT_OK;

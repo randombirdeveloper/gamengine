@@ -9,6 +9,7 @@
 #include "game/fps_feedback_events_defs.h"
 #include "game/fps_game_defs.h"
 #include "game/fps_game_items.h"
+#include "game/fps_game_player.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
 #include "game/fps_hospital_props.h"
@@ -62,31 +63,6 @@ static EngineResult step_fire(FpsGame *game, FpsFeedbackWriter *feedback)
         game->next_shot_id += U64_ONE;
         status = fps_shot_apply_to_game(game, &result, feedback);
     }
-    return status;
-}
-
-static EngineResult step_player(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
-{
-    if (fps_gurney_interaction_is_active(&game->interaction.gurney)) {
-        return fps_gurney_interaction_apply_look(&game->interaction.gurney, &game->player,
-            input->look_yaw_degrees, input->look_pitch_degrees);
-    }
-    EngineResult status = fps_player_update_look(&game->player, input->look_yaw_degrees, input->look_pitch_degrees);
-    if (game->interaction.is_lying_on_gurney) { return status; }
-    uint32_t event = FPS_AUDIO_EVENT_NONE;
-    Vec3 previous = game->player.position;
-    bool can_sprint = input->sprint && (game->weapons.aim.blend < FPS_AIM_AIMED_THRESHOLD);
-    if (status == ENGINE_RESULT_OK) {
-        status = fps_player_update_movement(&game->player, input->move_forward, input->move_strafe,
-            can_sprint, input->jump, delta_time, &event);
-    }
-    if (status != ENGINE_RESULT_OK) { return status; }
-    status = fps_hospital_resolve_movement(&game->hospital, previous, game->player.position, FPS_F32_HALF, &game->player.position);
-    if (status == ENGINE_RESULT_OK) { status = fps_build_wall_resolve_collision(&game->build_walls, game->player.position, FPS_F32_HALF, &game->player.position); }
-    if (status == ENGINE_RESULT_OK && game->player.is_sprinting && event == FPS_AUDIO_EVENT_STEP_WALK) {
-        engine_result_ignore(fps_noise_field_add_shot(&game->noise_field, FPS_WEAPON_KNIFE, game->player.position, NULL));
-    }
-    if (status == ENGINE_RESULT_OK) { status = fps_feedback_emit_audio(feedback, event, game->player.position); }
     return status;
 }
 
@@ -214,8 +190,13 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
         game->weapons.slots[game->weapons.active_slot].is_reloading;
     EngineResult status = fps_binoculars_step(&game->binoculars, &effective_input, blocked, delta_time);
     input = &effective_input;
+    if (status == ENGINE_RESULT_OK && game->has_interaction_tuning) {
+        status = fps_gurney_mobility_step(&game->gurney_mobility, game,
+            &effective_input, delta_time, feedback);
+    }
+    if (status == ENGINE_RESULT_OK) { status = fps_game_player_step_energy_actions(game, &effective_input, delta_time); }
     uint32_t prev_room = game->hospital.active_room_index;
-    if (status == ENGINE_RESULT_OK) { status = step_player(game, input, delta_time, feedback); }
+    if (status == ENGINE_RESULT_OK) { status = fps_game_player_step(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_game_items_step_actions(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = step_weapons(game, input, delta_time, feedback); }
     if (status == ENGINE_RESULT_OK) { status = fps_monster_simulation_step(game, delta_time, feedback); }
@@ -230,6 +211,11 @@ EngineResult fps_game_update(FpsGame *game, const FpsGameInput *input, float del
         status = fps_interaction_state_step(&game->interaction, game, input->interact || (game->interaction.gurney.phase == FPS_GURNEY_PHASE_LYING && input->jump), delta_time, feedback);
     }
     if (status == ENGINE_RESULT_OK) { status = fps_room_light_update(&game->room_lights, delta_time); }
+    if (status == ENGINE_RESULT_OK && game->has_interaction_tuning) {
+        bool resting = game->interaction.gurney.phase == FPS_GURNEY_PHASE_LYING;
+        status = fps_energy_step(&game->energy, &game->interaction_tuning.energy,
+            game->player.is_sprinting, game->player.is_moving, resting, delta_time);
+    }
     if (game->is_victory || game->is_game_over) {
         engine_result_ignore(fps_progression_complete_mission(&game->progression, game->elapsed_seconds, game->is_victory));
     }

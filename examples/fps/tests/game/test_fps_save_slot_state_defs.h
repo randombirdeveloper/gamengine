@@ -2,6 +2,15 @@
 #define TEST_GAME_FPS_SAVE_SLOT_STATE_DEFS_H
 #define TEST_SAVE_STATE_SUITE "game.fps_save_slot_state"
 #define TEST_SAVE_STATE_CASE "legacy_wall_layout_and_transient_effects"
+#define TEST_SAVE_STATE_CASE_PRESERVE "restore_preserves_cash_and_throwables"
 #define TEST_SAVE_WALL_BYTES 36U
 #define TEST_SAVE_WALLS_BYTES 584U
+#define TEST_SAVE_STATE_SAVED_CASH 800U
+#define TEST_SAVE_STATE_SAVED_BOMBS 5U
+#define TEST_SAVE_STATE_SPENT_CASH 150U
+#define TEST_SAVE_STATE_REMAINING_BOMBS 1U
+#define TEST_SAVE_STATE_SAVED_HP 75U
+#define TEST_SAVE_STATE_ENERGY 42.0F
+#define TEST_SAVE_STATE_GURNEY_X 3.5F
+#define TEST_SAVE_STATE_EPSILON 0.001F
 #endif

@@ -1,0 +1,7 @@
+#ifndef GAME_FPS_ENERGY_DEFS_H
+#define GAME_FPS_ENERGY_DEFS_H
+
+#define FPS_ENERGY_F32_ZERO 0.0F
+#define FPS_ENERGY_F32_ONE 1.0F
+
+#endif

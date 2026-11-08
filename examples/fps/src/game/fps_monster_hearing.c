@@ -4,13 +4,40 @@
 #include "game/fps_monster_defs.h"
 #include "game/fps_hospital_motion.h"
 #include "game/fps_hospital_geometry.h"
+#include "game/fps_gurney_mobility_defs.h"
 #include "math/scalar_ops.h"
+
+static EngineResult listen_gurney(const FpsGame *game, FpsMonster *monster)
+{
+    const FpsGurneyMobility *sound = &game->gurney_mobility;
+    if (sound->sound_kind == FPS_GURNEY_MOBILITY_SOUND_NONE || sound->sound_seconds <= FPS_F32_ZERO) {
+        return ENGINE_RESULT_OK;
+    }
+    Vec3 delta = vec3_sub(sound->sound_origin, monster->position);
+    float distance = vec3_length(delta);
+    float radius = sound->sound_radius * monster->hearing_sensitivity;
+    if (distance > radius || radius <= FPS_F32_ZERO) { return ENGINE_RESULT_OK; }
+    Vec3 investigate = sound->sound_origin;
+    float uncertainty = game->interaction_tuning.tactical.uncertainty_radius * FPS_F32_HALF;
+    float angle = math_deg_to_rad_f32(monster->yaw_degrees) + (float)monster->generation;
+    investigate.x += cosf(angle) * uncertainty;
+    investigate.z += sinf(angle) * uncertainty;
+    investigate.y = monster->position.y;
+    monster->perception.investigate_pos = investigate;
+    monster->perception.last_seen_target_pos = investigate;
+    monster->perception.memory_timer = game->interaction_tuning.tactical.search_seconds;
+    monster->perception.state = FPS_AI_STATE_INVESTIGATE;
+    monster->ai_state = FPS_AI_STATE_INVESTIGATE;
+    return ENGINE_RESULT_OK;
+}
 
 EngineResult fps_monster_hearing_listen(FpsGame *game, FpsMonster *monster, float delta_time)
 {
     if (game == NULL || monster == NULL || !isfinite(delta_time) || delta_time <= FPS_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    EngineResult gurney_status = listen_gurney(game, monster);
+    if (gurney_status != ENGINE_RESULT_OK) { return gurney_status; }
     const FpsNoiseField *noise = &game->noise_field;
     const FpsTacticalTuning *tuning = &game->interaction_tuning.tactical;
     if (!game->has_interaction_tuning || noise->rapid_shot_counter < noise->required_shots ||

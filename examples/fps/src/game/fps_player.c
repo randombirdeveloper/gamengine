@@ -24,6 +24,7 @@ EngineResult fps_player_init(FpsPlayer *player, Vec3 spawn_position)
     player->noise_radius = FPS_F32_ZERO;
     player->step_timer = FPS_F32_ZERO;
     player->velocity_y = FPS_F32_ZERO;
+    player->movement_speed_multiplier = FPS_F32_ONE;
     player->is_sprinting = false;
     player->is_moving = false;
     player->is_grounded = true;
@@ -138,6 +139,7 @@ EngineResult fps_player_update_movement(
     }
 
     if (player->is_moving) {
+        speed *= math_clamp_f32(player->movement_speed_multiplier, FPS_F32_ZERO, FPS_F32_ONE);
         float norm_fwd = move_forward / mag;
         float norm_str = move_strafe / mag;
         float rad = math_deg_to_rad_f32(player->yaw_degrees);

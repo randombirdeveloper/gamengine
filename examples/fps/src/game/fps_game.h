@@ -9,6 +9,7 @@
 #include "game/fps_build_wall.h"
 #include "game/fps_defs.h"
 #include "game/fps_encounter.h"
+#include "game/fps_energy.h"
 #include "game/fps_game_input_types.h"
 #include "game/fps_feedback_events.h"
 #include "game/fps_equipment.h"
@@ -21,6 +22,7 @@
 #include "game/fps_progression.h"
 #include "game/fps_room_light.h"
 #include "game/fps_graffiti.h"
+#include "game/fps_gurney_mobility.h"
 #include "game/fps_scare_director.h"
 #include "game/fps_weapon.h"
 #include "game/fps_throwables.h"
@@ -31,6 +33,8 @@ typedef struct FpsGame {
     FpsMonsterAnimationTiming animation_timing;
     bool has_animation_timing;
     FpsPlayer player;
+    FpsEnergyState energy;
+    FpsGurneyMobility gurney_mobility;
     FpsBinoculars binoculars;
     FpsRoomLightManager room_lights;
     FpsWeaponInventory weapons;

@@ -3,6 +3,8 @@
 
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
+#include "game/fps_energy.h"
+#include "game/fps_gurney_mobility.h"
 #include "game/fps_throwables.h"
 #include "game/fps_viewmodel_anim.h"
 #include "game/fps_weapon_pickups.h"
@@ -51,6 +53,8 @@ typedef struct FpsInteractionTuning {
     FpsMagazineTuning magazine;
     FpsHandTuning hand;
     FpsGurneyTuning gurney;
+    FpsGurneyMobilityTuning gurney_mobility;
+    FpsEnergyTuning energy;
     FpsThrowableTuning throwable;
     FpsWeaponPickupTuning pickup;
     FpsWeaponTrickTuning weapon_trick;

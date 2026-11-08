@@ -30,6 +30,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_player_defs.h
     tests/game/test_fps_player.h
     tests/game/test_fps_player.c
+    tests/game/test_fps_energy_defs.h
+    tests/game/test_fps_energy.h
+    tests/game/test_fps_energy.c
     tests/game/test_fps_equipment_defs.h
     tests/game/test_fps_equipment.h
     tests/game/test_fps_equipment.c
@@ -39,6 +42,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_game_defs.h
     tests/game/test_fps_game.h
     tests/game/test_fps_game.c
+    tests/game/test_fps_game_player_defs.h
+    tests/game/test_fps_game_player.h
+    tests/game/test_fps_game_player.c
     tests/game/test_fps_game_module_defs.h
     tests/game/test_fps_game_module.h
     tests/game/test_fps_game_module.c

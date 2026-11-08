@@ -22,6 +22,7 @@ typedef struct FpsPlayer {
     float noise_radius;
     float step_timer;
     float velocity_y;
+    float movement_speed_multiplier;
     bool is_sprinting;
     bool is_moving;
     bool is_grounded;

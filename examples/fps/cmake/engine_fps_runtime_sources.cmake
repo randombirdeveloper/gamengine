@@ -25,12 +25,17 @@ target_sources(example_fps PRIVATE
     src/game/fps_defs.h
     src/game/fps_player.h
     src/game/fps_player.c
+    src/game/fps_energy_defs.h
+    src/game/fps_energy.h
+    src/game/fps_energy.c
     src/game/fps_equipment.h
     src/game/fps_equipment.c
     src/game/fps_audio.h
     src/game/fps_audio.c
     src/game/fps_game.h
     src/game/fps_game.c
+    src/game/fps_game_player.h
+    src/game/fps_game_player.c
     src/game/fps_game_module_defs.h
     src/game/fps_game_module.h
     src/game/fps_game_module.c

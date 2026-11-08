@@ -23,7 +23,8 @@
 #define FPS_SAVE_SLOT_NAME_MAX 64U
 #define FPS_SAVE_SLOT_ROOM_NAME_CAPACITY FPS_SAVE_SLOT_NAME_MAX
 #define FPS_SAVE_MAGIC 0x53504648U
-#define FPS_SAVE_VERSION 4U
+#define FPS_SAVE_VERSION_LEGACY 4U
+#define FPS_SAVE_VERSION 5U
 
 #define FPS_SAVE_URI_SLOT_0 "@user://saves/fps_slot_0.sav"
 #define FPS_SAVE_URI_SLOT_1 "@user://saves/fps_slot_1.sav"
@@ -65,6 +66,15 @@ typedef struct FpsSavedBuildWalls {
     uint32_t next_generation;
 } FpsSavedBuildWalls;
 
+typedef struct FpsSavedGurney {
+    uint32_t persistent_id;
+    uint32_t prop_index;
+    Vec3 position;
+    float yaw_degrees;
+    uint32_t health;
+    bool is_despawned;
+} FpsSavedGurney;
+
 typedef struct FpsSaveSlotPayload {
     uint32_t magic;
     uint32_t version;
@@ -91,6 +101,11 @@ typedef struct FpsSaveSlotPayload {
     FpsMonster monsters[FPS_MONSTER_MAX_COUNT];
     FpsObjectiveManager objectives;
     FpsTutorialState tutorials;
+    float energy_current;
+    float energy_recovery_delay;
+    bool energy_exhausted;
+    uint32_t gurney_count;
+    FpsSavedGurney gurneys[FPS_HOSPITAL_PROP_INSTANCE_CAPACITY];
     uint8_t sha256[SHA256_DIGEST_SIZE_BYTES];
 } FpsSaveSlotPayload;
 

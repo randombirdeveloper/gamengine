@@ -66,6 +66,15 @@ EngineResult fps_ui_hud_widgets_build_player(const FpsUiHudWidgetsContext *ctx)
     float max_ar = p->max_armor > FPS_UI_WIDGETS_U32_ZERO ? (float)p->max_armor : (float)FPS_UI_WIDGETS_U32_HUNDRED;
     float ar_ratio = math_clamp_f32((float)p->armor / max_ar, FPS_UI_WIDGETS_F32_ZERO, FPS_UI_WIDGETS_F32_ONE);
     if (engine_result_is_ok(res) && ar_ratio > FPS_UI_WIDGETS_F32_ZERO) res = fps_ui_renderer_add_panel(r, ar->x, ar->y, ar->width * ar_ratio, ar->height, r->theme.palette.armor, NULL);
+    float energy_max = ctx->snapshot->energy_maximum > FPS_UI_WIDGETS_F32_ZERO ?
+        ctx->snapshot->energy_maximum : (float)FPS_UI_WIDGETS_U32_HUNDRED;
+    float energy_ratio = math_clamp_f32(ctx->snapshot->energy.current / energy_max,
+        FPS_UI_WIDGETS_F32_ZERO, FPS_UI_WIDGETS_F32_ONE);
+    float energy_y = ar->y + ar->height + FPS_UI_WIDGETS_ENERGY_OFFSET_Y * r->layout.scale;
+    float energy_h = FPS_UI_WIDGETS_ENERGY_HEIGHT * r->layout.scale;
+    Vec4 energy_color = ctx->snapshot->energy.exhausted ? r->theme.palette.danger : r->theme.palette.accent;
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, ar->x, energy_y, ar->width, energy_h, r->theme.palette.raised, NULL);
+    if (engine_result_is_ok(res)) res = fps_ui_renderer_add_panel(r, ar->x, energy_y, ar->width * energy_ratio, energy_h, energy_color, NULL);
     if (engine_result_is_error(res)) return res;
 
     char hp_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0}, noise_str[FPS_UI_WIDGETS_TEXT_BUF_SIZE] = {0};

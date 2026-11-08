@@ -47,6 +47,36 @@ static const FpsTuningField FIELDS[FPS_TUNING_FIELD_COUNT] = {
     {FPS_TUNING_KEY_GURNEY_APPROACH, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, gurney.approach_seconds)},
     {FPS_TUNING_KEY_GURNEY_LOWER, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, gurney.lowering_seconds)},
     {FPS_TUNING_KEY_GURNEY_RISE, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, gurney.rising_seconds)},
+    {FPS_TUNING_KEY_GURNEY_GRAB_HOLD, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, gurney_mobility.grab_hold_seconds)},
+    {FPS_TUNING_KEY_GURNEY_PUSH_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.push_speed)},
+    {FPS_TUNING_KEY_GURNEY_PULL_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.pull_speed)},
+    {FPS_TUNING_KEY_GURNEY_FAST_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.fast_push_speed)},
+    {FPS_TUNING_KEY_GURNEY_TURN_SPEED, FPS_TUNING_MIN_ANGLE, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, gurney_mobility.turn_degrees_per_second)},
+    {FPS_TUNING_KEY_GURNEY_SHOVE_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.shove_speed)},
+    {FPS_TUNING_KEY_GURNEY_DECEL, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.rolling_deceleration)},
+    {FPS_TUNING_KEY_GURNEY_WHEEL_SOUND, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.wheel_sound_radius)},
+    {FPS_TUNING_KEY_GURNEY_IMPACT_SOUND, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.impact_sound_radius)},
+    {FPS_TUNING_KEY_GURNEY_SOUND_SECONDS, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, gurney_mobility.sound_seconds)},
+    {FPS_TUNING_KEY_GURNEY_HIDE_EYE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.hide_eye_height)},
+    {FPS_TUNING_KEY_GURNEY_GRAB_DISTANCE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.grab_distance)},
+    {FPS_TUNING_KEY_GURNEY_IMPACT_DISTANCE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.impact_distance)},
+    {FPS_TUNING_KEY_ENERGY_MAX, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, energy.maximum)},
+    {FPS_TUNING_KEY_ENERGY_SPRINT, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.sprint_drain_per_second)},
+    {FPS_TUNING_KEY_ENERGY_JUMP, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.jump_cost)},
+    {FPS_TUNING_KEY_ENERGY_PUSH, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.push_drain_per_second)},
+    {FPS_TUNING_KEY_ENERGY_FAST_PUSH, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.fast_push_drain_per_second)},
+    {FPS_TUNING_KEY_ENERGY_SHOVE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.shove_cost)},
+    {FPS_TUNING_KEY_ENERGY_DELAY, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, energy.recovery_delay_seconds)},
+    {FPS_TUNING_KEY_ENERGY_IDLE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.idle_recovery_per_second)},
+    {FPS_TUNING_KEY_ENERGY_WALK, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.walk_recovery_per_second)},
+    {FPS_TUNING_KEY_ENERGY_BED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.bed_recovery_per_second)},
+    {FPS_TUNING_KEY_ENERGY_SETTLE, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, energy.bed_settle_seconds)},
+    {FPS_TUNING_KEY_ENERGY_LOW, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, energy.low_threshold)},
+    {FPS_TUNING_KEY_ENERGY_ENTER, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, energy.exhausted_enter)},
+    {FPS_TUNING_KEY_ENERGY_EXIT, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, energy.exhausted_exit)},
+    {FPS_TUNING_KEY_ENERGY_MIN_WALK, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, energy.minimum_walk_multiplier)},
+    {FPS_TUNING_KEY_ENERGY_MELEE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.melee_cost)},
+    {FPS_TUNING_KEY_ENERGY_BREATH, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.breath_drain_per_second)},
     {FPS_TUNING_KEY_THROW_GRAVITY, FPS_TUNING_MIN_GRAVITY, FPS_TUNING_MAX_GRAVITY, offsetof(FpsInteractionTuning, throwable.gravity)},
     {FPS_TUNING_KEY_THROW_DRAG, FPS_TUNING_MIN_DRAG, FPS_TUNING_MAX_DRAG, offsetof(FpsInteractionTuning, throwable.drag)},
     {FPS_TUNING_KEY_THROW_BOUNCE, FPS_TUNING_MIN_BOUNCE, FPS_TUNING_MAX_BOUNCE, offsetof(FpsInteractionTuning, throwable.bounce)},
@@ -117,6 +147,10 @@ EngineResult fps_interaction_tuning_validate(const FpsInteractionTuning *tuning)
         }
     }
     if (fps_throwable_tuning_validate(&tuning->throwable) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
+    FpsEnergyState energy = {0};
+    if (fps_energy_init(&energy, &tuning->energy) != ENGINE_RESULT_OK) {
         return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
     }
     if (tuning->pickup.forward_offset >= tuning->pickup.reach_distance || tuning->pickup.forward_offset <= FPS_F32_ZERO) {

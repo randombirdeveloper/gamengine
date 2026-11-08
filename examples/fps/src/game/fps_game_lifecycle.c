@@ -111,6 +111,7 @@ EngineResult fps_game_restart(FpsGame *game)
     Vec3 spawn_pos = {0};
     engine_result_ignore(fps_hospital_get_spawn_position(&game->hospital, &spawn_pos));
     engine_result_ignore(fps_player_init(&game->player, spawn_pos));
+    engine_result_ignore(fps_gurney_mobility_init(&game->gurney_mobility));
     engine_result_ignore(fps_weapon_inventory_init(&game->weapons, &game->weapons.settings));
     engine_result_ignore(fps_equipment_init(&game->equipment));
     engine_result_ignore(fps_binoculars_init(&game->binoculars));
@@ -125,6 +126,8 @@ EngineResult fps_game_restart(FpsGame *game)
     const FpsInteractionFocusConfig *cfg_ptr = (saved_cfg.reach_distance > FPS_F32_ZERO) ? &saved_cfg : NULL;
     if (game->has_interaction_tuning) {
         const FpsTacticalTuning *tactical = &game->interaction_tuning.tactical;
+        EngineResult energy_status = fps_energy_init(&game->energy, &game->interaction_tuning.energy);
+        if (energy_status != ENGINE_RESULT_OK) { return energy_status; }
         game->build_walls.placement_distance = tactical->placement_distance;
         game->build_walls.fragment_seconds = tactical->fragment_seconds;
         game->build_walls.fragment_speed = tactical->fragment_speed;
