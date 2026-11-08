@@ -89,4 +89,8 @@
 #define TEST_GPU_ANIMATION_SETTINGS "[fps.animation]\nblend_seconds = 0.12\ncrawler_pitch_degrees = 60.0\ncrawler_lift = 0.2\n"
 #define FPS_TEST_PALETTE_ELEMENTS 16U
 #define TEST_GPU_UI_TEXTURE_PATHS {"@assets://textures/fps_landing_bg.tex", "@assets://textures/fps_shop_glock.tex", "@assets://textures/fps_shop_shotgun.tex", "@assets://textures/fps_shop_ak47.tex", "@assets://textures/fps_shop_sniper.tex", "@assets://textures/fps_shop_ammo_pistol.tex", "@assets://textures/fps_shop_ammo_shotgun.tex", "@assets://textures/fps_shop_ammo_rifle.tex", "@assets://textures/fps_shop_ammo_sniper.tex", "@assets://textures/fps_shop_armor_light.tex", "@assets://textures/fps_shop_armor_heavy.tex", "@assets://textures/fps_shop_medkit.tex"}
+#define TEST_GPU_HIGH_FOV_DEG 110.0f
+#define TEST_GPU_EDGE_CORPSE_X 5.5f
+#define TEST_GPU_EDGE_CORPSE_Z 2.0f
+#define TEST_GPU_EDGE_CORPSE_YAW 90.0f
 #endif

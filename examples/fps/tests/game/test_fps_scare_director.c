@@ -5,6 +5,7 @@
 #include "framework/test_assertions.h"
 #include "game/fps_game.h"
 #include "game/fps_hospital.h"
+#include "game/fps_hospital_geometry.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_player.h"
 #include "game/fps_player_defs.h"
@@ -31,7 +32,7 @@ static void test_scare_behind_pos(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_hospital_init(&hospital));
 
     FpsPlayer player = {0};
-    TEST_CHECK_OK(ctx, fps_player_init(&player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO)));
+    TEST_CHECK_OK(ctx, fps_player_init(&player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_ROOM_0_Z)));
 
     player.yaw_degrees = FPS_F32_ZERO;
     Vec3 pos = {0};
@@ -48,6 +49,27 @@ static void test_scare_behind_pos(TestCaseContext *ctx)
     TEST_CHECK_FLOAT_NEAR(ctx, yaw, 90.0f, TEST_FPS_SCARE_EPSILON);
     TEST_CHECK_TRUE(ctx, pos.x < player.position.x);
 
+    player.position = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, TEST_FPS_SCARE_NEAR_WALL_Z);
+    player.yaw_degrees = FPS_F32_ZERO;
+    TEST_CHECK_OK(ctx, fps_scare_director_compute_behind_position(
+        &player, &hospital, FPS_SCARE_BEHIND_DISTANCE, &pos, &yaw));
+    TEST_CHECK_TRUE(ctx, pos.z > TEST_FPS_SCARE_SOUTH_WALL_Z);
+    float wall_dist = vec3_distance(pos, player.position);
+    TEST_CHECK_TRUE(ctx, wall_dist >= FPS_SCARE_MIN_CLEARANCE);
+    Ray3 wall_ray = ray3_create(vec3_create(pos.x, FPS_F32_ONE, pos.z),
+        vec3_normalize(vec3_sub(player.position, pos)));
+    float hit_d = FPS_F32_ZERO;
+    bool hit = false;
+    TEST_CHECK_OK(ctx, fps_hospital_raycast(&hospital, wall_ray, wall_dist, &hit_d, &hit));
+    TEST_CHECK_FALSE(ctx, hit);
+
+    player.position = vec3_create(TEST_FPS_SCARE_CORNER_X, FPS_F32_ZERO, TEST_FPS_SCARE_CORNER_Z);
+    player.yaw_degrees = TEST_FPS_SCARE_CORNER_YAW;
+    TEST_CHECK_OK(ctx, fps_scare_director_compute_behind_position(
+        &player, &hospital, FPS_SCARE_BEHIND_DISTANCE, &pos, &yaw));
+    TEST_CHECK_TRUE(ctx, pos.x > TEST_FPS_SCARE_WEST_WALL_X && pos.z > TEST_FPS_SCARE_SOUTH_WALL_Z);
+    TEST_CHECK_TRUE(ctx, vec3_distance(pos, player.position) >= FPS_SCARE_MIN_CLEARANCE);
+
     TEST_CHECK_RESULT(ctx, fps_scare_director_compute_behind_position(
         NULL, &hospital, 3.0f, &pos, &yaw), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
 }
@@ -62,7 +84,7 @@ static void test_scare_eligible(TestCaseContext *ctx)
 
     FpsGame game = {0};
     game.hospital = hospital;
-    TEST_CHECK_OK(ctx, fps_player_init(&game.player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO)));
+    TEST_CHECK_OK(ctx, fps_player_init(&game.player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_ROOM_0_Z)));
 
     game.player.is_moving = false;
     TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
@@ -84,7 +106,7 @@ static void test_scare_eligible(TestCaseContext *ctx)
 
     game.monster_count = U32_ONE;
     game.monsters[INDEX_FIRST].is_active = true;
-    game.monsters[INDEX_FIRST].position = vec3_create(2.0f, FPS_F32_ZERO, FPS_F32_ZERO);
+    game.monsters[INDEX_FIRST].position = vec3_create(2.0f, FPS_F32_ZERO, FPS_ROOM_0_Z);
     TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
 
     game.monsters[INDEX_FIRST].position = vec3_create(20.0f, FPS_F32_ZERO, FPS_F32_ZERO);
@@ -101,7 +123,7 @@ static void test_scare_trigger(TestCaseContext *ctx)
 
     FpsGame game = {0};
     game.hospital = hospital;
-    TEST_CHECK_OK(ctx, fps_player_init(&game.player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_F32_ZERO)));
+    TEST_CHECK_OK(ctx, fps_player_init(&game.player, vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, FPS_ROOM_0_Z)));
     game.player.is_moving = true;
 
     FpsScareEvent event = {0};
@@ -124,17 +146,22 @@ static void test_scare_trigger(TestCaseContext *ctx)
     TEST_CHECK_FLOAT_NEAR(ctx, dir.cooldown_timer, FPS_F32_ZERO, TEST_FPS_SCARE_EPSILON);
 
     TEST_CHECK_OK(ctx, fps_room_light_init(&game.room_lights, &game.hospital));
-    TEST_CHECK_TRUE(ctx, game.room_lights.is_lit[INDEX_FIRST]);
+    game.player.position = vec3_create(TEST_FPS_SCARE_ROOM1_X, FPS_F32_ZERO, TEST_FPS_SCARE_ROOM1_Z);
+    game.hospital.active_room_index = U32_ZERO;
+    TEST_CHECK_TRUE(ctx, game.room_lights.is_lit[U32_ONE]);
     TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
         &dir, &game, FPS_SCARE_KIND_LIGHT_CUT, &event));
-    TEST_CHECK_FALSE(ctx, game.room_lights.is_lit[INDEX_FIRST]);
+    TEST_CHECK_U32_EQ(ctx, game.hospital.active_room_index, U32_ONE);
+    TEST_CHECK_FALSE(ctx, game.room_lights.is_lit[U32_ONE]);
     TEST_CHECK_U32_EQ(ctx, game.monsters[U32_ONE].monster_kind, FPS_MONSTER_MUTANT);
 
     game.hospital.doors[INDEX_FIRST].is_open = true;
+    game.hospital.doors[U32_ONE].is_open = true;
     game.player.pitch_degrees = FPS_PLAYER_PITCH_MAX;
     TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
         &dir, &game, FPS_SCARE_KIND_DOOR_SLAM, &event));
-    TEST_CHECK_FALSE(ctx, game.hospital.doors[INDEX_FIRST].is_open);
+    TEST_CHECK_TRUE(ctx, game.hospital.doors[INDEX_FIRST].is_open);
+    TEST_CHECK_FALSE(ctx, game.hospital.doors[U32_ONE].is_open);
     TEST_CHECK_U32_EQ(ctx, game.monsters[FPS_U32_TWO].monster_kind, FPS_MONSTER_ZOMBIE);
     TEST_CHECK_FLOAT_NEAR(ctx, game.player.pitch_degrees, FPS_PLAYER_PITCH_MAX, TEST_FPS_SCARE_EPSILON);
 

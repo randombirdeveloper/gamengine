@@ -207,9 +207,15 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
     }
     game->nav_query_cursor = game->monster_count > U32_ZERO ?
         (start + game->hospital.navigation.path_queries_per_tick) % game->monster_count : U32_ZERO;
-    engine_result_ignore(fps_scare_director_step(&game->scare_director, game, delta_time, feedback));
     status = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &game->hospital.active_room_index);
     uint32_t cur_room = game->hospital.active_room_index;
+    uint32_t prev_scares = game->scare_director.scare_count;
+    engine_result_ignore(fps_scare_director_step(&game->scare_director, game, delta_time, feedback));
+    if (game->scare_director.scare_count > prev_scares) {
+        active_count += FPS_U32_ONE;
+        game->hospital.rooms[cur_room].is_cleared = false;
+        if (cur_room != FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE) { outer_cleared = false; }
+    }
     uint32_t room_bit = FPS_U32_ONE << cur_room;
     if (game->waves_enabled && cur_room >= FPS_U32_ONE && cur_room < FPS_HOSPITAL_ROOM_COUNT &&
         game->hospital.rooms[cur_room].is_cleared && (game->wave_spawned_mask & room_bit) == FPS_U32_ZERO) {

@@ -75,7 +75,7 @@ static bool resolve_target_pose(
         uint32_t gen = door->generation > FPS_U32_ZERO ? door->generation : FPS_U32_ONE;
         if (door->is_despawned || gen != hand->target_generation) { return false; }
         bool along_x = door_is_along_x(door);
-        return (fps_hinged_object_from_door(door, along_x, FPS_ROOM_EXTENTS_Y, out_state) == ENGINE_RESULT_OK &&
+        return (fps_hinged_object_from_door(door, along_x, hospital->rooms[FPS_U32_ZERO].extents.y > FPS_F32_ZERO ? hospital->rooms[FPS_U32_ZERO].extents.y : FPS_ROOM_EXTENTS_Y, out_state) == ENGINE_RESULT_OK &&
                 fps_hinged_object_compute_pose(out_state, out_pose) == ENGINE_RESULT_OK);
     }
     if (hand->target_kind == FPS_HAND_TARGET_PROP) {
@@ -134,7 +134,7 @@ EngineResult fps_hand_interaction_start_door(
     bool along_x = door_is_along_x(door);
     FpsHingedObjectState st = {0};
     FpsHingedPose pose = {0};
-    if (fps_hinged_object_from_door(door, along_x, FPS_ROOM_EXTENTS_Y, &st) != ENGINE_RESULT_OK ||
+    if (fps_hinged_object_from_door(door, along_x, hospital->rooms[FPS_U32_ZERO].extents.y > FPS_F32_ZERO ? hospital->rooms[FPS_U32_ZERO].extents.y : FPS_ROOM_EXTENTS_Y, &st) != ENGINE_RESULT_OK ||
         fps_hinged_object_compute_pose(&st, &pose) != ENGINE_RESULT_OK) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }

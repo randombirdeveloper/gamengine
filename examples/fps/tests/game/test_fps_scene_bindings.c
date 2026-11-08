@@ -54,8 +54,10 @@ static void test_migrate_and_two_instances(TestCaseContext *context)
     TEST_CHECK_TRUE(context, types.is_registered);
 
     FpsHospital hospital = make_test_hospital();
+    hospital.rooms[FPS_U32_ZERO].extents.y = TEST_SCENE_EXPANDED_ROOM_H;
     TEST_CHECK_OK(context, fps_scene_bindings_populate_defaults(&ecs, &types, &hospital));
     TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&ecs, &types, &hospital));
+    TEST_CHECK_FLOAT_NEAR(context, hospital.doors[FPS_U32_ZERO].leaf_dimensions.y, TEST_SCENE_EXPANDED_ROOM_H, TEST_SCENE_EPSILON);
     TEST_CHECK_TRUE(context, hospital.doors[FPS_HOSPITAL_DOOR_COUNT - FPS_U32_ONE].is_locked);
     TEST_CHECK_U32_EQ(context, hospital.prop_instance_count, FPS_HOSPITAL_ROOM_COUNT * FPS_HOSPITAL_PROP_KIND_COUNT);
 

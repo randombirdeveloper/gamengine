@@ -3,6 +3,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_game.h"
+#include "game/fps_hospital_motion.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_monster_spawn.h"
 #include "math/scalar_ops.h"
@@ -41,39 +42,32 @@ EngineResult fps_scare_director_compute_behind_position(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     float rad = math_deg_to_rad_f32(player->yaw_degrees);
-    float fwd_x = sinf(rad);
-    float fwd_z = cosf(rad);
+    float fwd_x = sinf(rad), fwd_z = cosf(rad);
+    float right_x = fwd_z, right_z = -fwd_x;
     float dist = distance > FPS_F32_ZERO ? distance : FPS_SCARE_BEHIND_DISTANCE;
-
-    float behind_x = player->position.x - fwd_x * dist;
-    float behind_z = player->position.z - fwd_z * dist;
-    Vec3 candidate = vec3_create(behind_x, player->position.y, behind_z);
-
-    Vec3 corrected = candidate;
-    engine_result_ignore(fps_hospital_check_wall_collision(
-        hospital, candidate, FPS_SCARE_WALL_RADIUS, &corrected));
-
-    float dx = corrected.x - player->position.x;
-    float dz = corrected.z - player->position.z;
-    float sep = sqrtf(dx * dx + dz * dz);
-
-    if (sep < FPS_SCARE_MIN_CLEARANCE) {
-        float alt_dist = dist * FPS_SCARE_ALT_DIST_SCALE;
-        candidate = vec3_create(player->position.x - fwd_x * alt_dist, player->position.y, player->position.z - fwd_z * alt_dist);
-        corrected = candidate;
-        engine_result_ignore(fps_hospital_check_wall_collision(
-            hospital, candidate, FPS_SCARE_WALL_RADIUS, &corrected));
-        dx = corrected.x - player->position.x;
-        dz = corrected.z - player->position.z;
-        sep = sqrtf(dx * dx + dz * dz);
-        if (sep < FPS_SCARE_MIN_CLEARANCE) {
-            return ENGINE_RESULT_ERR_NOT_FOUND;
+    float alt = dist * FPS_SCARE_ALT_DIST_SCALE, diag = dist * FPS_SCARE_DIAG_SCALE;
+    const float ox[FPS_SCARE_CANDIDATE_COUNT] = {
+        -fwd_x * dist, -fwd_x * alt, (-fwd_x + right_x) * diag,
+        (-fwd_x - right_x) * diag, right_x * dist, -right_x * dist
+    };
+    const float oz[FPS_SCARE_CANDIDATE_COUNT] = {
+        -fwd_z * dist, -fwd_z * alt, (-fwd_z + right_z) * diag,
+        (-fwd_z - right_z) * diag, right_z * dist, -right_z * dist
+    };
+    for (uint32_t i = U32_ZERO; i < FPS_SCARE_CANDIDATE_COUNT; i += U32_ONE) {
+        Vec3 cand = vec3_create(player->position.x + ox[i], player->position.y, player->position.z + oz[i]);
+        Vec3 corr = cand;
+        if (fps_hospital_resolve_movement(hospital, player->position, cand, FPS_SCARE_WALL_RADIUS, &corr) != ENGINE_RESULT_OK) {
+            continue;
+        }
+        float dx = player->position.x - corr.x, dz = player->position.z - corr.z;
+        if (sqrtf(dx * dx + dz * dz) >= FPS_SCARE_MIN_CLEARANCE) {
+            *out_position = corr;
+            *out_yaw = math_rad_to_deg_f32(atan2f(dx, dz));
+            return ENGINE_RESULT_OK;
         }
     }
-
-    *out_position = corrected;
-    *out_yaw = player->yaw_degrees;
-    return ENGINE_RESULT_OK;
+    return ENGINE_RESULT_ERR_NOT_FOUND;
 }
 
 static bool can_recycle_monster_slot(const FpsMonster *monster)
@@ -198,13 +192,20 @@ EngineResult fps_scare_director_trigger_manual(
     if (scare_kind == FPS_SCARE_KIND_LIGHT_CUT) {
         uint32_t room_idx = game->hospital.active_room_index < FPS_HOSPITAL_ROOM_COUNT ?
             game->hospital.active_room_index : U32_ZERO;
+        engine_result_ignore(fps_hospital_get_room_by_position(&game->hospital, game->player.position, &room_idx));
+        game->hospital.active_room_index = room_idx;
         engine_result_ignore(fps_room_light_set(&game->room_lights, room_idx, false));
     } else if (scare_kind == FPS_SCARE_KIND_DOOR_SLAM) {
+        uint32_t best_door = FPS_HOSPITAL_DOOR_COUNT;
+        float best_dist = FPS_SCARE_DOOR_MAX_DIST;
         for (uint32_t d = U32_ZERO; d < FPS_HOSPITAL_DOOR_COUNT; d += U32_ONE) {
             if (!game->hospital.doors[d].is_locked && game->hospital.doors[d].is_open) {
-                engine_result_ignore(fps_hospital_toggle_door(&game->hospital, d, NULL));
-                break;
+                float dist = vec3_distance(game->hospital.doors[d].position, game->player.position);
+                if (dist < best_dist) { best_dist = dist; best_door = d; }
             }
+        }
+        if (best_door < FPS_HOSPITAL_DOOR_COUNT) {
+            engine_result_ignore(fps_hospital_toggle_door(&game->hospital, best_door, NULL));
         }
     }
 

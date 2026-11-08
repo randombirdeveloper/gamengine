@@ -219,6 +219,8 @@ add_executable(engine_app WIN32
 )
 
 if(WIN32)
+    enable_language(RC)
+    target_sources(engine_app PRIVATE data/assets/icons/crimson_ward.rc)
     target_link_options(engine_app PRIVATE -mwindows)
 endif()
 

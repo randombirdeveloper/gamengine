@@ -130,12 +130,13 @@ static EngineResult spawn_door_entity(EcsWorld *ecs, const FpsSceneComponentType
     tf.rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(door->yaw_degrees), FPS_F32_ZERO);
     uint32_t room_idx = FPS_U32_ZERO;
     engine_result_ignore(fps_hospital_get_room_by_position(hospital, door->position, &room_idx));
+    float door_h = hospital->rooms[room_idx].extents.y > FPS_F32_ZERO ? hospital->rooms[room_idx].extents.y : FPS_DOOR_DEFAULT_HEIGHT;
     FpsInteractableComponent ic = {
         FPS_PERSISTENT_ID_DOOR_BASE + door_idx, FPS_INTERACTABLE_ROLE_DOOR,
         is_final ? FPS_INTERACT_PROFILE_QUARANTINE_DOOR : FPS_INTERACT_PROFILE_HOSPITAL_DOOR,
         FPS_INTERACT_ASSET_DOOR, FPS_INTERACT_SOCKET_DOOR_HANDLE, FPS_INTERACT_SOCKET_NONE,
         room_idx, FPS_INTERACT_DEFAULT_REACH,
-        vec3_create(FPS_DOOR_DEFAULT_WIDTH, FPS_DOOR_DEFAULT_HEIGHT, FPS_DOOR_DEFAULT_THICK), true
+        vec3_create(FPS_DOOR_DEFAULT_WIDTH, door_h, FPS_DOOR_DEFAULT_THICK), true
     };
     FpsHingeComponent hc = {
         door_idx, vec3_create(FPS_HINGE_DEFAULT_OFFSET_X, FPS_F32_ZERO, FPS_F32_ZERO),

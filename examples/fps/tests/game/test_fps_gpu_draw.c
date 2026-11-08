@@ -3,6 +3,7 @@
 #include "framework/test_assertions.h"
 #include "game/fps_gpu_assets.h"
 #include "game/fps_gpu_draw.h"
+#include "game/fps_monster_defs.h"
 #include "game/test_fps_gpu_fixture.h"
 #include "game/test_fps_gpu_fixture_defs.h"
 
@@ -52,6 +53,29 @@ static void test_commands(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_gpu_draw_weapon(view, game));
     TEST_CHECK_U32_EQ(context, view->commands.command_count, before_binoculars);
     TEST_CHECK_OK(context, fps_gpu_draw_hud(view, game));
+    snapshot.monster_count = U32_ONE;
+    snapshot.player.position = vec3_zero();
+    snapshot.player.yaw_degrees = FPS_F32_ZERO;
+    snapshot.player.pitch_degrees = FPS_F32_ZERO;
+    view->settings.fov_degrees = TEST_GPU_HIGH_FOV_DEG;
+    FpsRenderMonster *corpse = &snapshot.monsters[INDEX_FIRST];
+    *corpse = (FpsRenderMonster){0};
+    corpse->monster_kind = FPS_MONSTER_TANK;
+    corpse->role = FPS_MONSTER_ROLE_MISSION;
+    corpse->position = vec3_create(TEST_GPU_EDGE_CORPSE_X, FPS_F32_ZERO, TEST_GPU_EDGE_CORPSE_Z);
+    corpse->yaw_degrees = TEST_GPU_EDGE_CORPSE_YAW;
+    corpse->is_active = false;
+    corpse->animation.anim_state = FPS_MONSTER_ANIM_STATE_DEATH;
+    corpse->animation.death_duration = FPS_F32_ONE;
+    corpse->animation.anim_time = FPS_F32_ONE;
+    view->commands.command_count = U32_ZERO;
+    TEST_CHECK_OK(context, fps_gpu_draw_world(view, game));
+    uint32_t finished_corpse_cmds = view->commands.command_count;
+    corpse->animation.anim_time = FPS_F32_HALF;
+    view->commands.command_count = U32_ZERO;
+    TEST_CHECK_OK(context, fps_gpu_draw_world(view, game));
+    uint32_t drawn_corpse_cmds = view->commands.command_count;
+    TEST_CHECK_TRUE(context, drawn_corpse_cmds > finished_corpse_cmds);
     TEST_CHECK_OK(context, rhi_cmd_end_render_pass(&view->commands));
     TEST_CHECK_RESULT(context, fps_gpu_draw_world(NULL, game), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     TEST_CHECK_RESULT(context, fps_gpu_draw_weapon(view, NULL), ENGINE_RESULT_ERR_INVALID_ARGUMENT);

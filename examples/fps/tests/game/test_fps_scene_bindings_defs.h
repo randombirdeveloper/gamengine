@@ -26,5 +26,6 @@
 #define TEST_SCENE_FIELD_ROTATION "rotation"
 #define TEST_SCENE_FIELD_SCALE "scale"
 #define TEST_SCENE_OOM_MAX_ITER 32U
+#define TEST_SCENE_EXPANDED_ROOM_H 4.5f
 
 #endif

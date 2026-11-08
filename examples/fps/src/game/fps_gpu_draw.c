@@ -151,14 +151,16 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
             if (status != ENGINE_RESULT_OK) { return status; }
             continue;
         }
-        if (!monster->is_active && monster->animation.anim_state != FPS_MONSTER_ANIM_STATE_DEATH) { continue; }
+        if (!monster->is_active && (monster->animation.anim_state != FPS_MONSTER_ANIM_STATE_DEATH ||
+            (monster->animation.death_duration > FPS_F32_ZERO && monster->animation.anim_time >= monster->animation.death_duration))) { continue; }
         FpsMonsterVisualProfile profile = {0};
         EngineResult profile_status = fps_monster_visuals_get_profile(monster->monster_kind, &profile);
         if (profile_status != ENGINE_RESULT_OK) { return profile_status; }
         AABB3 source_bounds = view->skinned_meshes[FPS_SKINNED_SLOT_ZOMBIE].bounds;
         float source_height = source_bounds.max.y - source_bounds.min.y;
         if (source_height <= MATH_EPSILON_F32) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
-        Vec3 coarse_extents = vec3_create(profile.body_height, profile.body_height, profile.body_height);
+        float coarse_half = profile.body_height * FPS_F32_TWO;
+        Vec3 coarse_extents = vec3_create(coarse_half, coarse_half, coarse_half);
         AABB3 coarse_bounds = aabb3_create(vec3_sub(monster->position, coarse_extents), vec3_add(monster->position, coarse_extents));
         if (!frustum_contains_aabb(&frustum, coarse_bounds)) { continue; }
         bool visible = false;
