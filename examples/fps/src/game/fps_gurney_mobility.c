@@ -16,7 +16,7 @@ static bool target_valid(const FpsGurneyMobility *state, const FpsGame *game)
 {
     if (state->target_index >= game->hospital.prop_instance_count) { return false; }
     const FpsHospitalPropInstance *prop = &game->hospital.prop_instances[state->target_index];
-    return !prop->is_despawned && prop->generation == state->target_generation &&
+    return !prop->is_despawned && !prop->is_occupied && prop->generation == state->target_generation &&
         (prop->model_kind == FPS_HOSPITAL_PROP_GURNEY || prop->role_id == FPS_INTERACTABLE_ROLE_GURNEY);
 }
 
@@ -112,6 +112,7 @@ static EngineResult handle_pending(FpsGurneyMobility *state, FpsGame *game, FpsG
         state->hold_seconds += delta_time;
         if (state->hold_seconds >= game->interaction_tuning.gurney_mobility.grab_hold_seconds) {
             state->mode = FPS_GURNEY_MOBILITY_GRABBED;
+            state->fire_previous = false;
         }
         return ENGINE_RESULT_OK;
     }
@@ -119,6 +120,13 @@ static EngineResult handle_pending(FpsGurneyMobility *state, FpsGame *game, FpsG
         return enter_hidden(state, game);
     }
     FpsInteractionFocus focus = game->interaction.current_focus;
+    focus.has_focus = true;
+    focus.is_available = true;
+    focus.target_kind = FPS_FOCUS_TARGET_GURNEY;
+    focus.target_index = state->target_index;
+    focus.target_generation = state->target_generation;
+    focus.persistent_id = FPS_PERSISTENT_ID_PROP_BASE + state->target_index;
+    focus.action_kind = FPS_INTERACT_ACTION_GURNEY_LIE;
     state->mode = FPS_GURNEY_MOBILITY_NONE;
     return fps_interaction_actions_execute(&game->interaction, game, &focus, feedback);
 }
@@ -190,8 +198,14 @@ EngineResult fps_gurney_mobility_step(FpsGurneyMobility *state, FpsGame *game, F
     bool press = input->interact && !state->interact_previous;
     bool exited_hidden = state->mode == FPS_GURNEY_MOBILITY_HIDDEN && press;
     if (exited_hidden) { exit_hidden(state, game); }
+    if (!exited_hidden && state->mode == FPS_GURNEY_MOBILITY_HIDDEN && target_valid(state, game)) {
+        game->player.position = game->hospital.prop_instances[state->target_index].position;
+        game->player.current_eye_height = game->interaction_tuning.gurney_mobility.hide_eye_height;
+        game->player.target_eye_height = game->player.current_eye_height;
+    }
     if (!exited_hidden && state->mode == FPS_GURNEY_MOBILITY_NONE && press && game->interaction.current_focus.has_focus &&
-        game->interaction.current_focus.target_kind == FPS_FOCUS_TARGET_GURNEY) {
+        game->interaction.current_focus.target_kind == FPS_FOCUS_TARGET_GURNEY &&
+        game->interaction.gurney.phase == FPS_GURNEY_PHASE_STANDING) {
         state->mode = FPS_GURNEY_MOBILITY_PENDING;
         state->target_index = game->interaction.current_focus.target_index;
         state->target_generation = game->interaction.current_focus.target_generation;
