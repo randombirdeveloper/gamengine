@@ -90,6 +90,9 @@ target_sources(example_fps PRIVATE
     src/game/fps_gurney_interaction_defs.h
     src/game/fps_gurney_interaction.h
     src/game/fps_gurney_interaction.c
+    src/game/fps_gurney_geometry_defs.h
+    src/game/fps_gurney_geometry.h
+    src/game/fps_gurney_geometry.c
     src/game/fps_gurney_mobility_defs.h
     src/game/fps_gurney_mobility.h
     src/game/fps_gurney_mobility.c

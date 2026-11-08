@@ -17,7 +17,10 @@ static FpsGurneyMobilityTuning mobility_tuning(void)
         TEST_GURNEY_MOBILITY_SHOVE, TEST_GURNEY_MOBILITY_DECEL, TEST_GURNEY_MOBILITY_WHEEL_SOUND,
         TEST_GURNEY_MOBILITY_IMPACT_SOUND, TEST_GURNEY_MOBILITY_SOUND_SECONDS,
         TEST_GURNEY_MOBILITY_HIDE_EYE, TEST_GURNEY_MOBILITY_GRAB_DISTANCE,
-        TEST_GURNEY_MOBILITY_IMPACT_DISTANCE};
+        TEST_GURNEY_MOBILITY_IMPACT_DISTANCE,
+        {TEST_GURNEY_MOBILITY_BED_BOTTOM, TEST_GURNEY_MOBILITY_BED_THICKNESS,
+            TEST_GURNEY_MOBILITY_CHASSIS_HEIGHT, TEST_GURNEY_MOBILITY_WHEEL_RADIUS,
+            TEST_GURNEY_MOBILITY_HIDE_CLEARANCE}};
 }
 
 static FpsEnergyTuning energy_tuning(void)
@@ -43,6 +46,7 @@ static void setup_game(FpsGame *game)
     prop->role_id = FPS_INTERACTABLE_ROLE_GURNEY;
     prop->generation = FPS_U32_ONE;
     prop->position = game->hospital.rooms[FPS_U32_ZERO].center;
+    prop->scale = vec3_one();
     prop->dimensions = vec3_create(TEST_GURNEY_MOBILITY_DIMENSION,
         TEST_GURNEY_MOBILITY_DIMENSION, TEST_GURNEY_MOBILITY_DIMENSION);
     game->player.position = vec3_sub(prop->position,

@@ -4,6 +4,7 @@
 #include "game/fps_build_wall.h"
 #include "game/fps_energy.h"
 #include "game/fps_game.h"
+#include "game/fps_gurney_geometry.h"
 #include "game/fps_gurney_mobility_defs.h"
 #include "game/fps_hospital_motion.h"
 #include "game/fps_interaction_actions.h"
@@ -43,21 +44,21 @@ static void publish_sound(FpsGurneyMobility *state, const FpsGurneyMobilityTunin
 static EngineResult move_prop(FpsGurneyMobility *state, FpsGame *game, Vec3 desired, bool impact)
 {
     FpsHospitalPropInstance *prop = &game->hospital.prop_instances[state->target_index];
-    uint32_t room_index = prop->room_index < FPS_HOSPITAL_ROOM_COUNT ? prop->room_index : FPS_U32_ZERO;
-    const FpsHospitalRoom *room = &game->hospital.rooms[room_index];
-    float radius = math_max_f32(prop->dimensions.x, prop->dimensions.z) * FPS_F32_HALF;
-    Vec3 corrected = desired;
-    corrected.x = math_clamp_f32(corrected.x, room->center.x - room->extents.x + radius,
-        room->center.x + room->extents.x - radius);
-    corrected.z = math_clamp_f32(corrected.z, room->center.z - room->extents.z + radius,
-        room->center.z + room->extents.z - radius);
+    Vec3 corrected = {0};
+    bool blocked = false;
+    EngineResult status = fps_gurney_geometry_resolve_movement(&game->hospital, state->target_index,
+        &game->interaction_tuning.gurney_mobility.geometry, desired, &corrected, &blocked);
+    if (status != ENGINE_RESULT_OK) { return status; }
     Vec3 before = prop->position;
     prop->position = corrected;
     prop->is_moving = vec3_distance(before, corrected) > FPS_F32_ZERO;
     if (prop->is_moving) {
+        uint32_t room_index = prop->room_index;
+        if (fps_hospital_get_room_by_position(&game->hospital, corrected, &room_index) == ENGINE_RESULT_OK) { prop->room_index = room_index; }
         game->hospital.nav_revision += FPS_U32_ONE;
-        publish_sound(state, &game->interaction_tuning.gurney_mobility, corrected, impact);
+        publish_sound(state, &game->interaction_tuning.gurney_mobility, corrected, impact || blocked);
     }
+    if (blocked) { state->velocity = vec3_zero(); }
     return ENGINE_RESULT_OK;
 }
 
@@ -82,11 +83,15 @@ static void affect_monsters(FpsGurneyMobility *state, FpsGame *game)
 static EngineResult enter_hidden(FpsGurneyMobility *state, FpsGame *game)
 {
     FpsHospitalPropInstance *prop = &game->hospital.prop_instances[state->target_index];
+    Vec3 hide_position = {0};
+    EngineResult status = fps_gurney_geometry_hide_position(prop,
+        &game->interaction_tuning.gurney_mobility.geometry, &hide_position);
+    if (status != ENGINE_RESULT_OK) { return status; }
     state->saved_player_position = game->player.position;
     state->saved_eye_height = game->player.current_eye_height;
     state->saved_stance = game->player.stance;
     state->mode = FPS_GURNEY_MOBILITY_HIDDEN;
-    game->player.position = prop->position;
+    game->player.position = hide_position;
     game->player.current_eye_height = game->interaction_tuning.gurney_mobility.hide_eye_height;
     game->player.target_eye_height = game->player.current_eye_height;
     game->player.noise_radius = FPS_F32_ZERO;
@@ -150,9 +155,12 @@ static EngineResult handle_grabbed(FpsGurneyMobility *state, FpsGame *game, FpsG
         bool fast = input->sprint && input->move_forward > FPS_F32_ZERO && fps_energy_can_sprint(&game->energy);
         if (fast) { speed = tuning->fast_push_speed; }
         float turn = input->move_strafe * tuning->turn_degrees_per_second * delta_time;
-        prop->yaw_degrees += turn;
+        bool rotated = false;
+        EngineResult status = fps_gurney_geometry_try_rotate(&game->hospital, state->target_index,
+            &tuning->geometry, turn, &rotated);
+        if (status != ENGINE_RESULT_OK) { return status; }
         Vec3 desired = vec3_add(prop->position, vec3_scale(forward, input->move_forward * speed * delta_time));
-        EngineResult status = move_prop(state, game, desired, false);
+        status = move_prop(state, game, desired, false);
         if (status != ENGINE_RESULT_OK) { return status; }
         float drain = fast ? game->interaction_tuning.energy.fast_push_drain_per_second : game->interaction_tuning.energy.push_drain_per_second;
         if (fabsf(input->move_forward) > FPS_F32_ZERO) {
@@ -199,7 +207,10 @@ EngineResult fps_gurney_mobility_step(FpsGurneyMobility *state, FpsGame *game, F
     bool exited_hidden = state->mode == FPS_GURNEY_MOBILITY_HIDDEN && press;
     if (exited_hidden) { exit_hidden(state, game); }
     if (!exited_hidden && state->mode == FPS_GURNEY_MOBILITY_HIDDEN && target_valid(state, game)) {
-        game->player.position = game->hospital.prop_instances[state->target_index].position;
+        engine_result_ignore(fps_gurney_geometry_hide_position(
+            &game->hospital.prop_instances[state->target_index],
+            &game->interaction_tuning.gurney_mobility.geometry,
+            &game->player.position));
         game->player.current_eye_height = game->interaction_tuning.gurney_mobility.hide_eye_height;
         game->player.target_eye_height = game->player.current_eye_height;
     }

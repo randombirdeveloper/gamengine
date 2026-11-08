@@ -1,5 +1,9 @@
 # Kayıt, Sunum, Test ve Teslim Kapıları
 
+## Uygulama durumu
+
+P2 bileşik sedye geometrisi tamamlandı. Yatak, şasi, dört teker ve saklanma boşluğu yerel AABB profilleri olarak üretiliyor; dünya dönüşümü `Vec3`, `Quat`, `Mat4` ve `AABB3` üzerinden hesaplanıyor. İtme, çekme ve savurma hareketleri süpürülmüş muhafazakâr ayak iziyle duvar, kapı ve prop yüzeylerine karşı çözülüyor; kendi yüzeyi hariç tutuluyor. Engelli dönüş atomik olarak geri alınıyor, oda geçişi prop oda kimliğini yeniliyor ve saklanma konumu bileşik alt hacimden türetiliyor. Geometri oranları `fps_interactions.cfg` içinden yüklenip aralık ve ilişkisel kurallarla doğrulanıyor.
+
 ## Ayar ve varlık dosyaları
 
 Yeni `@config://fps_survival.cfg`, `fps.energy.*`, `fps.gurney.*`, `fps.gurney_hide.*` ve `fps.acoustic.*` alanlarını içerir.

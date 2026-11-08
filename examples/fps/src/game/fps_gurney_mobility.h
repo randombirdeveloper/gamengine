@@ -6,6 +6,7 @@
 #include "core/compiler_attributes.h"
 #include "core/engine_result.h"
 #include "game/fps_game_input_types.h"
+#include "game/fps_gurney_geometry.h"
 #include "math/vec3.h"
 
 struct FpsGame;
@@ -25,6 +26,7 @@ typedef struct FpsGurneyMobilityTuning {
     float hide_eye_height;
     float grab_distance;
     float impact_distance;
+    FpsGurneyGeometryTuning geometry;
 } FpsGurneyMobilityTuning;
 
 typedef struct FpsGurneyMobility {

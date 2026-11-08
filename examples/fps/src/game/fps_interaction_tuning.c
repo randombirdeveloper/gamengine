@@ -60,6 +60,11 @@ static const FpsTuningField FIELDS[FPS_TUNING_FIELD_COUNT] = {
     {FPS_TUNING_KEY_GURNEY_HIDE_EYE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.hide_eye_height)},
     {FPS_TUNING_KEY_GURNEY_GRAB_DISTANCE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.grab_distance)},
     {FPS_TUNING_KEY_GURNEY_IMPACT_DISTANCE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, gurney_mobility.impact_distance)},
+    {FPS_TUNING_KEY_GURNEY_BED_BOTTOM, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, gurney_mobility.geometry.bed_bottom_ratio)},
+    {FPS_TUNING_KEY_GURNEY_BED_THICKNESS, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, gurney_mobility.geometry.bed_thickness_ratio)},
+    {FPS_TUNING_KEY_GURNEY_CHASSIS_HEIGHT, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, gurney_mobility.geometry.chassis_height_ratio)},
+    {FPS_TUNING_KEY_GURNEY_WHEEL_RADIUS, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, gurney_mobility.geometry.wheel_radius_ratio)},
+    {FPS_TUNING_KEY_GURNEY_HIDE_CLEARANCE, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, gurney_mobility.geometry.hide_clearance)},
     {FPS_TUNING_KEY_ENERGY_MAX, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_POSITION, offsetof(FpsInteractionTuning, energy.maximum)},
     {FPS_TUNING_KEY_ENERGY_SPRINT, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.sprint_drain_per_second)},
     {FPS_TUNING_KEY_ENERGY_JUMP, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, energy.jump_cost)},
@@ -151,6 +156,9 @@ EngineResult fps_interaction_tuning_validate(const FpsInteractionTuning *tuning)
     }
     FpsEnergyState energy = {0};
     if (fps_energy_init(&energy, &tuning->energy) != ENGINE_RESULT_OK) {
+        return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
+    }
+    if (fps_gurney_geometry_tuning_validate(&tuning->gurney_mobility.geometry) != ENGINE_RESULT_OK) {
         return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION;
     }
     if (tuning->pickup.forward_offset >= tuning->pickup.reach_distance || tuning->pickup.forward_offset <= FPS_F32_ZERO) {

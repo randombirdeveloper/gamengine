@@ -2,7 +2,7 @@
 
 ## Durum ve kapsam
 
-Durum: Oynanabilir çekirdek uygulandı; ileri fizik, ses varlığı, replay ve editör kabul kapıları sürüyor.
+Durum: Oynanabilir çekirdek ile P2 bileşik sedye geometrisi ve süpürülmüş çarpışma uygulandı; devrilme, ses varlığı, replay ve editör kabul kapıları sürüyor.
 Amaç: Sedyeyi hareketli barikat, yanıltıcı ses kaynağı, çarpma aracı, saklanma noktası ve enerji yenileme alanı yapmak.
 Kapsam, bu beş mekaniği ve HUD üzerinde görünen tek bir enerji kaynağını birlikte içerir.
 

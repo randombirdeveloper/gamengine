@@ -94,6 +94,9 @@ target_sources(example_fps_test_runner PRIVATE
     tests/game/test_fps_gurney_interaction_defs.h
     tests/game/test_fps_gurney_interaction.h
     tests/game/test_fps_gurney_interaction.c
+    tests/game/test_fps_gurney_geometry_defs.h
+    tests/game/test_fps_gurney_geometry.h
+    tests/game/test_fps_gurney_geometry.c
     tests/game/test_fps_gurney_mobility_defs.h
     tests/game/test_fps_gurney_mobility.h
     tests/game/test_fps_gurney_mobility.c

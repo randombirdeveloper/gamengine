@@ -33,6 +33,11 @@
 #define FPS_TUNING_KEY_GURNEY_HIDE_EYE "fps.gurney.hide_eye_height"
 #define FPS_TUNING_KEY_GURNEY_GRAB_DISTANCE "fps.gurney.grab_distance"
 #define FPS_TUNING_KEY_GURNEY_IMPACT_DISTANCE "fps.gurney.impact_distance"
+#define FPS_TUNING_KEY_GURNEY_BED_BOTTOM "fps.gurney.bed_bottom_ratio"
+#define FPS_TUNING_KEY_GURNEY_BED_THICKNESS "fps.gurney.bed_thickness_ratio"
+#define FPS_TUNING_KEY_GURNEY_CHASSIS_HEIGHT "fps.gurney.chassis_height_ratio"
+#define FPS_TUNING_KEY_GURNEY_WHEEL_RADIUS "fps.gurney.wheel_radius_ratio"
+#define FPS_TUNING_KEY_GURNEY_HIDE_CLEARANCE "fps.gurney.hide_clearance"
 
 #define FPS_TUNING_KEY_ENERGY_MAX "fps.energy.maximum"
 #define FPS_TUNING_KEY_ENERGY_SPRINT "fps.energy.sprint_drain_per_second"
@@ -121,7 +126,7 @@
 #define FPS_TUNING_MIN_ANGLE 0.0
 #define FPS_TUNING_MAX_ANGLE 90.0
 
-#define FPS_TUNING_FIELD_COUNT 95U
+#define FPS_TUNING_FIELD_COUNT 100U
 #define FPS_TUNING_U32_FIELD_COUNT 6U
 #define FPS_TUNING_MIN_COUNT 0
 #define FPS_TUNING_MAX_COUNT 8
