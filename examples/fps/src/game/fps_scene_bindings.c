@@ -257,7 +257,7 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             if (hospital->prop_instance_count >= FPS_HOSPITAL_PROP_INSTANCE_CAPACITY) { return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED; }
             uint32_t mkind = (ic->role == FPS_INTERACTABLE_ROLE_GURNEY) ? FPS_HOSPITAL_PROP_GURNEY :
                 ((ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) ? FPS_HOSPITAL_PROP_FRIDGE :
-                ((ic->role == FPS_INTERACTABLE_ROLE_VENDING) ? FPS_HOSPITAL_PROP_VENDING : FPS_HOSPITAL_PROP_KIND_COUNT));
+                ((ic->role == FPS_INTERACTABLE_ROLE_VENDING) ? FPS_HOSPITAL_PROP_VENDING : FPS_HOSPITAL_PROP_TRAINING_TARGET));
             FpsHospitalPropInstance *inst = &hospital->prop_instances[hospital->prop_instance_count++];
             if (ic->role == FPS_INTERACTABLE_ROLE_FRIDGE) { engine_result_ignore(fps_hospital_prop_init_fridge(inst, room_idx, tf->position, yaw_deg)); }
             inst->entity_id = id.index;
@@ -292,6 +292,5 @@ EngineResult fps_scene_bindings_apply_to_hospital(const EcsWorld *ecs, const Fps
             }
         }
     }
-    hospital->has_props = (hospital->prop_instance_count > FPS_U32_ZERO) || hospital->has_props;
     return ENGINE_RESULT_OK;
 }

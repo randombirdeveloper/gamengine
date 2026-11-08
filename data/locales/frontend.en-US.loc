@@ -72,3 +72,14 @@ green_hot = "GREEN HOT"
 red_hot = "RED HOT"
 iron = "IRON PALETTE"
 
+[fps.tutorial]
+move = "[WASD] MOVE  [SHIFT] SPRINT"
+interact = "[E] INTERACT"
+pickup = "[E] PICK UP WEAPON"
+reload = "[R] RELOAD WEAPON"
+flash = "[F] THROW FLASHBANG"
+grenade = "[G] THROW GRENADE"
+throw = "[RMB] BUILD WALL"
+checkpoint = "CHECKPOINT REACHED"
+
+

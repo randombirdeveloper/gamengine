@@ -94,11 +94,14 @@ if (Test-Path -LiteralPath $engineData) {
     $dstScenes = Join-Path $stagingData "scenes"
     if (Test-Path -LiteralPath $srcScenes) {
         New-Item -ItemType Directory -Path $dstScenes -Force | Out-Null
-        Get-ChildItem -Path $srcScenes -File | Where-Object { $_.Name -notmatch "dungeon" } | ForEach-Object {
+        Get-ChildItem -Path $srcScenes -File | Where-Object { $_.Name -notmatch "dungeon" -and $_.Name -ne "editor_autosave.scene" } | ForEach-Object {
             Copy-Item -LiteralPath $_.FullName -Destination $dstScenes -Force
         }
     }
 }
+
+$stagingUser = Join-Path $stagingData "user"
+New-Item -ItemType Directory -Path $stagingUser -Force | Out-Null
 
 $dungeonArtifacts = @(Get-ChildItem -Path $stagingDir -Filter "*dungeon*" -Recurse -ErrorAction SilentlyContinue)
 if ($dungeonArtifacts.Count -gt 0) {
@@ -117,6 +120,11 @@ $smokeProcess = Start-Process -FilePath $targetExe -ArgumentList @("--frames", "
 if ($smokeProcess.ExitCode -ne 0) {
     throw "Package smoke test failed with exit code $($smokeProcess.ExitCode)"
 }
+
+if (Test-Path -LiteralPath $stagingUser) {
+    Remove-Item -LiteralPath $stagingUser -Recurse -Force
+}
+New-Item -ItemType Directory -Path $stagingUser -Force | Out-Null
 
 if (Test-Path -LiteralPath $OutputDir) {
     Remove-Item -LiteralPath $OutputDir -Recurse -Force

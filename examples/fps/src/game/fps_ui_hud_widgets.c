@@ -178,11 +178,22 @@ EngineResult fps_ui_hud_widgets_build_tooltip(const FpsUiHudWidgetsContext *ctx)
             char prompt_buf[FPS_TUTORIAL_MAX_PROMPT_LEN] = {0};
             if (fps_tutorial_resolve_prompt(&ctx->snapshot->tutorials, r->action_map, prompt_buf, sizeof(prompt_buf)) == ENGINE_RESULT_OK &&
                 prompt_buf[FPS_UI_WIDGETS_U32_ZERO] != FPS_UI_WIDGETS_CHAR_NULL) {
+                StringView prompt_sv = string_view_from_cstr(prompt_buf);
+                if (r->i18n != NULL) {
+                    StringView localized_sv = {0};
+                    if (i18n_get_text_by_key(r->i18n, prompt_sv, &localized_sv) == ENGINE_RESULT_OK &&
+                        !string_view_is_empty(localized_sv)) {
+                        prompt_sv = localized_sv;
+                    }
+                }
                 const UiRect *tr = &r->layout.tooltip_rect;
+                const UiRect *kr = &r->layout.tooltip_keycap_rect;
+                const UiRect *ar = &r->layout.tooltip_action_rect;
+                UiRect text_rect = { kr->x, ar->y, (ar->x + ar->width) - kr->x, ar->height };
                 EngineResult res = fps_ui_renderer_add_panel(r, tr->x, tr->y, tr->width, tr->height, r->theme.palette.surface, NULL);
                 if (engine_result_is_ok(res)) {
-                    res = fps_ui_renderer_add_text_box(r, r->layout.tooltip_action_rect, string_view_from_cstr(prompt_buf),
-                        r->font_regular, r->font_texture_regular, r->theme.palette.teal, UI_TEXT_ALIGN_LEFT, false, NULL);
+                    res = fps_ui_renderer_add_text_box(r, text_rect, prompt_sv,
+                        r->font_regular, r->font_texture_regular, r->theme.palette.teal, UI_TEXT_ALIGN_CENTER, false, NULL);
                 }
                 return res;
             }

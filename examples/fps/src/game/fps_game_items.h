@@ -5,6 +5,7 @@
 #include "core/engine_result.h"
 #include "game/fps_game_input_types.h"
 #include "game/fps_feedback_events.h"
+#include "game/fps_throwables.h"
 
 struct FpsGame;
 
@@ -14,4 +15,6 @@ ENGINE_NODISCARD EngineResult fps_game_items_step_actions(
     float delta_time,
     FpsFeedbackWriter *feedback);
 
+ENGINE_NODISCARD EngineResult fps_game_items_apply_explosion(
+    struct FpsGame *game, const FpsThrowableExplosion *explosion, FpsFeedbackWriter *feedback);
 #endif

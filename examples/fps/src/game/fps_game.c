@@ -1,4 +1,5 @@
 #include "game/fps_game.h"
+#include "game/fps_game_aim.h"
 #include <math.h>
 #include <string.h>
 #include "core/core_defs.h"
@@ -137,64 +138,6 @@ static EngineResult step_melee(FpsGame *game, float delta_time, FpsFeedbackWrite
     return ENGINE_RESULT_OK;
 }
 
-static void step_aim_and_sway(FpsGame *game, const FpsGameInput *input, float delta_time, bool hand_busy, FpsFeedbackWriter *feedback)
-{
-    FpsAimWeaponScope scope = (FpsAimWeaponScope)CORE_ZERO_INIT;
-    engine_result_ignore(fps_aim_get_default_weapon_scope(game->weapons.active_slot, &scope));
-    bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
-    FpsAimRuleContext actx = {
-        .is_dead = (game->player.health == U32_ZERO),
-        .is_paused = game->is_paused,
-        .is_game_over = game->is_game_over,
-        .is_victory = game->is_victory,
-        .gurney_phase = game->interaction.gurney.phase,
-        .hand_interaction_phase = game->interaction.active_hand_action,
-        .weapon_trick_active = trick_playing,
-        .reload_active = game->weapons.slots[game->weapons.active_slot].is_reloading,
-        .slot_switch_active = false,
-        .melee_active = (game->weapons.melee.phase != FPS_MELEE_PHASE_IDLE),
-        .is_airborne = !game->player.is_grounded
-    };
-    FpsAimRuleAction rule_act = fps_aim_rules_evaluate(&actx, &scope);
-    bool force_exit = (rule_act == FPS_AIM_RULE_FORCE_EXIT) || hand_busy;
-    bool deny_enter = (rule_act != FPS_AIM_RULE_ALLOW) || hand_busy;
-    FpsAimInput aim_in = {
-        .aim_held = input->aim_held,
-        .aim_pressed = input->aim_pressed_edge,
-        .zoom_step = input->zoom_step,
-        .zoom_cycle = input->zoom_cycle_edge,
-        .hold_breath = input->hold_breath
-    };
-    FpsAimPhase prev_phase = game->weapons.aim.phase;
-    engine_result_ignore(fps_aim_update(&game->weapons.aim, &aim_in, &scope, &game->aim_settings, game->weapons.active_slot, force_exit, deny_enter, delta_time));
-    if (prev_phase != game->weapons.aim.phase) {
-        if (game->weapons.aim.phase == FPS_AIM_PHASE_ENTERING && scope.overlay) {
-            engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_SCOPE_IN, game->player.position));
-        } else if (game->weapons.aim.phase == FPS_AIM_PHASE_EXITING && scope.overlay) {
-            engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_SCOPE_OUT, game->player.position));
-        }
-    }
-    FpsScopeSwayInput sway_in = {
-        .aim_active = (game->weapons.aim.blend > FLOAT_ZERO),
-        .breath_enabled = (game->weapons.active_slot == FPS_WEAPON_SNIPER),
-        .hold_breath_down = input->hold_breath,
-        .stance = game->player.stance,
-        .is_moving = game->player.is_moving,
-        .blend = game->weapons.aim.blend,
-        .base_sway_degrees = (game->weapons.active_slot == FPS_WEAPON_SNIPER) ? FPS_SWAY_SNIPER_BASE_DEG : FLOAT_ZERO,
-        .elapsed_seconds = game->elapsed_seconds,
-        .delta_time = delta_time
-    };
-    FpsScopeSwayOutput sway_out = (FpsScopeSwayOutput)CORE_ZERO_INIT;
-    engine_result_ignore(fps_scope_sway_update(&game->weapons.sway, &sway_in, &sway_out));
-    if (sway_out.event_breath_in) {
-        engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_BREATH_IN, game->player.position));
-    }
-    if (sway_out.event_breath_out) {
-        engine_result_ignore(fps_feedback_emit_audio(feedback, FPS_AUDIO_EVENT_BREATH_OUT, game->player.position));
-    }
-}
-
 static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float delta_time, FpsFeedbackWriter *feedback)
 {
     uint32_t event = FPS_AUDIO_EVENT_NONE;
@@ -202,7 +145,9 @@ static EngineResult step_weapons(FpsGame *game, const FpsGameInput *input, float
     bool trick_playing = (game->weapons.vm_anim.is_playing && game->weapons.vm_anim.state == FPS_VM_ANIM_STATE_TRICK);
     bool hand_busy = (game->interaction.active_hand_action == FPS_HAND_ACTION_INTERACT ||
         game->interaction.is_lying_on_gurney || input->throw_grenade || input->throw_flash || input->throw_smoke || input->weapon_trick || trick_playing);
-    step_aim_and_sway(game, input, delta_time, hand_busy, feedback);
+    bool building = game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] > U32_ZERO ||
+        game->build_walls.placement_aim_blocked;
+    status = fps_game_aim_step(game, input, delta_time, hand_busy || building, feedback);
     if (!hand_busy && input->switch_slot < FPS_WEAPON_COUNT &&
         input->switch_slot != game->weapons.active_slot &&
         game->weapons.slots[input->switch_slot].is_unlocked) {

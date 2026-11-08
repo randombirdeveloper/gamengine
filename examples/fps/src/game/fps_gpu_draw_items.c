@@ -1,5 +1,7 @@
 #include "game/fps_gpu_draw_items.h"
 #include <math.h>
+#include "game/fps_build_placement.h"
+#include "game/fps_build_fragments.h"
 #include "core/core_defs.h"
 #include "game/fps_build_wall.h"
 #include "game/fps_build_wall_defs.h"
@@ -61,35 +63,45 @@ EngineResult fps_gpu_draw_items(FpsGpuView *view, const FpsRenderSnapshot *game)
     }
     for (uint32_t index = FPS_U32_ZERO; index < FPS_BUILD_WALL_CAPACITY; index += FPS_U32_ONE) {
         const FpsBuildWall *wall = &game->build_walls.walls[index];
-        if (!wall->is_active) { continue; }
-        uint32_t color = fps_build_wall_get_color(wall);
-        float yaw_rad = math_deg_to_rad_f32(wall->yaw_degrees);
-        Quat rotation = quat_from_euler(FPS_F32_ZERO, yaw_rad, FPS_F32_ZERO);
-        Mat4 model = mat4_from_trs(wall->position, rotation, vec3_create(FPS_BUILD_WALL_WIDTH, FPS_BUILD_WALL_HEIGHT, FPS_BUILD_WALL_THICKNESS));
-        EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, color);
-        if (status != ENGINE_RESULT_OK) { return status; }
+        if (!wall->is_active && wall->collapse_seconds <= FPS_F32_ZERO) { continue; }
+        if (wall->is_active && wall->health == wall->max_health) {
+            Quat rotation = quat_from_euler(FPS_F32_ZERO, math_deg_to_rad_f32(wall->yaw_degrees), FPS_F32_ZERO);
+            Mat4 model = mat4_from_trs(wall->position, rotation,
+                vec3_create(FPS_BUILD_WALL_WIDTH, FPS_BUILD_WALL_HEIGHT, FPS_BUILD_WALL_THICKNESS));
+            EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, fps_build_wall_get_color(wall));
+            if (status != ENGINE_RESULT_OK) { return status; }
+            continue;
+        }
+        for (uint32_t fragment = U32_ZERO; fragment < FPS_BUILD_FRAGMENT_COUNT; fragment += U32_ONE) {
+            FpsBuildFragment piece = {0};
+            EngineResult status = fps_build_fragments_query(&game->build_walls, index, fragment, &piece);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            if (!piece.visible) { continue; }
+            Mat4 model = mat4_from_trs(piece.position, piece.rotation, piece.scale);
+            status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, piece.color);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
     }
     if (game->is_carrying_cube || game->throwables.inventory[FPS_THROWABLE_KIND_ROCK] > FPS_U32_ZERO) {
         float yaw_rad = math_deg_to_rad_f32(game->player.yaw_degrees);
-        Vec3 fwd = vec3_create(sinf(yaw_rad), FPS_F32_ZERO, cosf(yaw_rad));
-        Vec3 origin = vec3_create(game->player.position.x,
-            game->player.position.y + FPS_BUILD_WALL_SPAWN_OFFSET_Y, game->player.position.z);
-        float dist = FPS_GPU_BUILD_PREVIEW_DIST;
-        Ray3 ray = ray3_create(origin, fwd);
-        FpsSurfaceHit hit = {0};
-        if (fps_surface_query_ray(&game->hospital, ray, dist, &hit) == ENGINE_RESULT_OK && hit.hit) {
-            dist = math_max_f32(FPS_F32_HALF, hit.distance - FPS_BUILD_WALL_THICKNESS * FPS_BUILD_WALL_HALF);
-        }
-        float wall_dist = dist;
-        if (fps_build_wall_raycast(&game->build_walls, ray, dist, &wall_dist, NULL) == ENGINE_RESULT_OK) {
-            dist = math_max_f32(FPS_F32_HALF, wall_dist - FPS_BUILD_WALL_THICKNESS);
-        }
-        Vec3 preview_pos = vec3_add(origin, vec3_scale(fwd, dist));
+        FpsBuildPlacementRequest request = {&game->hospital, &game->build_walls, &game->player, game->build_walls.placement_distance};
+        Vec3 preview_pos = vec3_zero();
+        bool valid = false;
+        EngineResult query_status = fps_build_placement_query(&request, &preview_pos, &valid);
+        if (query_status != ENGINE_RESULT_OK) { return ENGINE_RESULT_OK; }
         Quat rotation = quat_from_euler(FPS_F32_ZERO, yaw_rad, FPS_F32_ZERO);
-        Mat4 model = mat4_from_trs(preview_pos, rotation,
-            vec3_create(FPS_BUILD_WALL_WIDTH, FPS_BUILD_WALL_HEIGHT, FPS_BUILD_WALL_THICKNESS));
-        EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, FPS_GPU_BUILD_PREVIEW_COLOR);
-        if (status != ENGINE_RESULT_OK) { return status; }
+        Vec3 right = vec3_create(cosf(yaw_rad), FPS_F32_ZERO, -sinf(yaw_rad));
+        for (uint32_t edge = U32_ZERO; edge < FPS_BUILD_PREVIEW_EDGE_COUNT; edge += U32_ONE) {
+            bool vertical = edge < U32_TWO;
+            float sign = edge % U32_TWO == U32_ZERO ? -FPS_F32_ONE : FPS_F32_ONE;
+            Vec3 offset = vertical ? vec3_scale(right, sign * FPS_BUILD_WALL_WIDTH * FPS_F32_HALF) :
+                vec3_create(FPS_F32_ZERO, sign * FPS_BUILD_WALL_HEIGHT * FPS_F32_HALF, FPS_F32_ZERO);
+            Vec3 size = vertical ? vec3_create(FPS_BUILD_PREVIEW_SCALE, FPS_BUILD_WALL_HEIGHT, FPS_BUILD_PREVIEW_SCALE) :
+                vec3_create(FPS_BUILD_WALL_WIDTH, FPS_BUILD_PREVIEW_SCALE, FPS_BUILD_PREVIEW_SCALE);
+            Mat4 model = mat4_from_trs(vec3_add(preview_pos, offset), rotation, size);
+            EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, model, valid ? FPS_GPU_BUILD_PREVIEW_COLOR : FPS_GPU_BUILD_PREVIEW_INVALID_COLOR);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
     }
     return ENGINE_RESULT_OK;
 }

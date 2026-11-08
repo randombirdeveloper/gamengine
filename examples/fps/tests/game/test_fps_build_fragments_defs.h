@@ -1,0 +1,4 @@
+#ifndef TEST_FPS_BUILD_FRAGMENTS_DEFS_H
+#define TEST_FPS_BUILD_FRAGMENTS_DEFS_H
+#define TEST_FPS_BUILD_FRAGMENTS_SUITE "game.fps_build_fragments"
+#endif

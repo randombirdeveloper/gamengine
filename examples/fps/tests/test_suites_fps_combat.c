@@ -1,4 +1,11 @@
 #include "test_suites_fps_combat.h"
+#include "game/test_fps_game_aim.h"
+#include "game/test_fps_build_placement.h"
+#include "game/test_fps_build_fragments.h"
+#include "game/test_fps_build_wall_spatial.h"
+#include "game/test_fps_game_item_actions.h"
+#include "game/test_fps_monster_hearing.h"
+
 #include "game/test_fps_decal_geometry.h"
 #include "game/test_fps_impact_pool.h"
 #include "game/test_fps_muzzle_effects.h"
@@ -33,6 +40,13 @@
 
 void test_suites_fps_combat_register(TestRunner *runner)
 {
+    test_fps_game_aim_register_suite(runner);
+    test_fps_build_placement_register_suite(runner);
+    test_fps_build_fragments_register_suite(runner);
+    test_fps_build_wall_spatial_register_suite(runner);
+    test_fps_game_item_actions_register_suite(runner);
+    test_fps_monster_hearing_register_suite(runner);
+
     test_fps_decal_geometry_register_suite(runner);
     test_fps_impact_pool_register_suite(runner);
     test_fps_muzzle_effects_register_suite(runner);

@@ -1,5 +1,6 @@
 #include "game/fps_monster_world.h"
 #include <math.h>
+#include "game/fps_monster_hearing.h"
 #include "game/fps_hospital_geometry.h"
 #include "game/fps_hospital_motion.h"
 #include "math/scalar_ops.h"
@@ -58,11 +59,32 @@ EngineResult fps_monster_step_world_walls(FpsMonster *monster, const FpsHospital
     float yaw_rad = math_deg_to_rad_f32(monster->yaw_degrees);
     monster->perception.forward_dir = vec3_create(sinf(yaw_rad), FPS_F32_ZERO, cosf(yaw_rad));
     monster->perception.tuning.sight_range = monster->detection_radius;
-    if (player->noise_radius > FPS_F32_ZERO) {
+    if (!monster->perception.is_in_dark && player->noise_radius > FPS_F32_ZERO) {
         FpsAiStimulus stim = {player->position, effective_noise, blocked ? FPS_U32_ONE : FPS_U32_ZERO, true};
         engine_result_ignore(fps_ai_perception_submit_sound(&monster->perception, &stim));
     }
     engine_result_ignore(fps_ai_perception_update(&monster->perception, target, delta_time, is_world_ray_occluded, &blocked));
+    if (monster->perception.is_in_dark) {
+        *out_audio = FPS_AUDIO_EVENT_NONE;
+        *out_damage = FPS_U32_ZERO;
+        if (monster->perception.memory_timer > FPS_F32_ZERO && !blocked && !monster->blindness.is_blind &&
+            vec3_distance(monster->position, player->position) <= monster->attack_range) {
+            monster->attack_timer -= delta_time;
+            if (monster->attack_timer <= FPS_F32_ZERO) {
+                *out_damage = monster->damage;
+                *out_audio = FPS_AUDIO_EVENT_MONSTER_ATTACK;
+                monster->attack_timer = monster->attack_cooldown;
+            }
+        }
+        EngineResult hearing_status = fps_monster_hearing_move(monster, hospital, delta_time);
+        bool unused_damage = false;
+        bool unused_score = false;
+        if (hearing_status == ENGINE_RESULT_OK) {
+            hearing_status = fps_monster_anim_update(&monster->anim_ctrl, monster->ai_state, delta_time,
+                false, &unused_damage, &unused_score);
+        }
+        return hearing_status;
+    }
     bool attack_advanced = monster->ai_state == FPS_AI_STATE_ATTACK;
     Vec3 previous_position = monster->position;
     EngineResult status = fps_monster_update_ai_visible(monster, player->position,

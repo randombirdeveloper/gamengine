@@ -1,4 +1,5 @@
 #include "game/test_fps_ai_perception.h"
+#include "game/test_fps_tactical_defs.h"
 #include <string.h>
 #include "framework/test_assertions.h"
 #include "game/fps_ai_perception.h"
@@ -136,7 +137,9 @@ static void test_darkness_and_frenzy(TestCaseContext *ctx)
     TEST_CHECK_TRUE(ctx, fps_ai_perception_is_frenzy(&agent));
     TEST_CHECK_FLOAT_NEAR(ctx, fps_ai_perception_get_speed_multiplier(&agent), FPS_AI_FRENZY_SPEED_MULT, 0.001f);
     TEST_CHECK_FLOAT_NEAR(ctx, fps_ai_perception_get_damage_multiplier(&agent), FPS_AI_FRENZY_DAMAGE_MULT, 0.001f);
-    TEST_CHECK_U32_EQ(ctx, agent.state, FPS_AI_STATE_CHASE);
+    TEST_CHECK_U32_EQ(ctx, agent.state, FPS_AI_STATE_IDLE);
+    TEST_CHECK_OK(ctx, fps_ai_perception_update(&agent, target, TEST_TACTICAL_STEP, test_mock_raycast_clear, NULL));
+    TEST_CHECK_FALSE(ctx, agent.has_line_of_sight);
 }
 
 static void test_null_guards(TestCaseContext *ctx)

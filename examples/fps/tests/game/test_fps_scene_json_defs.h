@@ -25,11 +25,18 @@
 #define TEST_JSON_EXACT_PID "{\"Entities\":[{\"Id\":16777217,\"InteractPersistentId\":4294967295,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"}]}"
 #define TEST_JSON_NESTED "{\"Entities\":[{\"Id\":20,\"PosX\":10,\"PosY\":2,\"PosZ\":0,\"RotY\":90,\"ScaleX\":2,\"ScaleY\":1,\"ScaleZ\":3,\"Children\":[{\"Id\":21,\"InteractPersistentId\":16777217,\"PosX\":1,\"PosY\":3,\"PosZ\":0,\"RotY\":15,\"ScaleX\":0.5,\"ScaleY\":2,\"ScaleZ\":1,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\",\"InteractSocket\":\"gurney_lying\",\"InteractSecondarySocket\":\"gurney_exit_right\",\"InteractRoom\":1,\"InteractReach\":4.25,\"InteractBoundsX\":2.5,\"InteractBoundsY\":1.25,\"InteractBoundsZ\":0.75,\"InteractEnabled\":false}]}]}"
 #define TEST_JSON_TARGET_SCENE "{\"Entities\":[{\"Id\":10,\"Name\":\"TargetA\",\"Tag\":\"PolygonTarget\",\"PosX\":0,\"PosY\":0,\"PosZ\":22.0,\"InteractRole\":\"TrainingTarget\",\"InteractProfile\":\"TrainingTarget\",\"InteractAsset\":\"@assets://models/polygon_target.obj\"}]}"
+#define TEST_JSON_MIXED_SCENE "{\"Entities\":[" \
+    "{\"Id\":10,\"Name\":\"TargetA\",\"Tag\":\"PolygonTarget\",\"PosX\":0,\"PosY\":0,\"PosZ\":22.0,\"InteractRole\":\"TrainingTarget\",\"InteractProfile\":\"TrainingTarget\",\"InteractAsset\":\"@assets://models/polygon_target.obj\"}," \
+    "{\"Id\":11,\"Name\":\"GurneyCustom\",\"PosX\":-2.0,\"PosY\":0,\"PosZ\":-18.0,\"ScaleX\":1,\"ScaleY\":1,\"ScaleZ\":1,\"InteractRole\":\"Gurney\",\"InteractProfile\":\"HospitalGurney\",\"InteractAsset\":\"@assets://models/hospital_gurney.obj\"}" \
+    "]}"
 
 #define TEST_JSON_EXPECTED_PROPS 4U
+#define TEST_JSON_EXPECTED_MIXED_PROPS 2U
 #define TEST_JSON_EXPECTED_DEFAULT_PLUS_TARGET_PROPS 17U
 #define TEST_JSON_DOOR0_X 1.5f
 #define TEST_JSON_TARGET_POS_Z 22.0f
+#define TEST_JSON_TARGET_PLAYER_Z 20.5f
+#define TEST_JSON_TARGET_ROOM_IDX 7U
 #define TEST_JSON_EPSILON 0.01f
 #define TEST_JSON_EXACT_PERSISTENT_ID UINT32_MAX
 #define TEST_JSON_NESTED_PERSISTENT_ID 16777217U

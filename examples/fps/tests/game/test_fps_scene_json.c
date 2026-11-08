@@ -5,8 +5,10 @@
 #include "fixtures/fixture_fps_game.h"
 #include "framework/test_assertions.h"
 #include "game/fps_game.h"
+#include "game/fps_interaction_focus.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_scene_bindings.h"
+#include "game/fps_surface_query.h"
 #include "game/test_fps_scene_json_defs.h"
 #include "vfs/vfs_backend_os.h"
 #include "vfs/vfs_context.h"
@@ -83,6 +85,13 @@ static void test_json_target_and_duplicate_ids(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&ecs, &types, &hospital));
     TEST_CHECK_U32_EQ(context, hospital.prop_instance_count, FPS_U32_ONE);
     TEST_CHECK_U32_EQ(context, hospital.prop_instances[INDEX_FIRST].role_id, FPS_INTERACTABLE_ROLE_TRAINING_TARGET);
+    TEST_CHECK_U32_EQ(context, hospital.prop_instances[INDEX_FIRST].model_kind, FPS_HOSPITAL_PROP_TRAINING_TARGET);
+
+    FpsSurfaceList room_surfaces = {0};
+    TEST_CHECK_OK(context, fps_surface_query_room(&hospital, TEST_JSON_TARGET_ROOM_IDX, &room_surfaces));
+    for (size_t s = INDEX_FIRST; s < room_surfaces.count; s += INDEX_STEP) {
+        TEST_CHECK_TRUE(context, room_surfaces.entries[s].kind != FPS_SURFACE_PROP);
+    }
 
     FpsGame *game = NULL;
     TEST_CHECK_OK(context, fixture_fps_game_create(context->allocator, &game));
@@ -96,6 +105,16 @@ static void test_json_target_and_duplicate_ids(TestCaseContext *context)
         }
     }
     TEST_CHECK_TRUE(context, found_target);
+    game->player.position = vec3_create(FPS_F32_ZERO, FPS_F32_ZERO, TEST_JSON_TARGET_PLAYER_Z);
+    game->player.yaw_degrees = FPS_F32_ZERO;
+    game->player.pitch_degrees = FPS_F32_ZERO;
+    FpsInteractionFocus focus = {0};
+    TEST_CHECK_OK(context, fps_interaction_focus_evaluate(
+        &game->interaction.config, &game->player, &game->hospital,
+        game->monsters, game->monster_count, false, FPS_U32_ZERO, NULL, FPS_F32_ZERO, &focus));
+    TEST_CHECK_TRUE(context, focus.has_focus);
+    TEST_CHECK_U32_EQ(context, focus.target_kind, FPS_FOCUS_TARGET_TRAINING_TARGET);
+    TEST_CHECK_U32_EQ(context, focus.action_kind, FPS_INTERACT_ACTION_TARGET_RESET);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 
     EcsWorld prop_ecs = {0};
@@ -105,6 +124,14 @@ static void test_json_target_and_duplicate_ids(TestCaseContext *context)
     FpsHospital prop_hospital = {0};
     TEST_CHECK_OK(context, fps_hospital_init(&prop_hospital));
     prop_hospital.has_props = true;
+    TEST_CHECK_OK(context, fps_scene_bindings_load_json(&prop_ecs, &prop_types, &prop_hospital, TEST_JSON_TARGET_SCENE, strlen(TEST_JSON_TARGET_SCENE)));
+    TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&prop_ecs, &prop_types, &prop_hospital));
+    TEST_CHECK_U32_EQ(context, prop_hospital.prop_instance_count, TEST_JSON_EXPECTED_DEFAULT_PLUS_TARGET_PROPS);
+
+    TEST_CHECK_OK(context, fps_scene_bindings_load_json(&prop_ecs, &prop_types, &prop_hospital, TEST_JSON_MIXED_SCENE, strlen(TEST_JSON_MIXED_SCENE)));
+    TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&prop_ecs, &prop_types, &prop_hospital));
+    TEST_CHECK_U32_EQ(context, prop_hospital.prop_instance_count, TEST_JSON_EXPECTED_MIXED_PROPS);
+
     TEST_CHECK_OK(context, fps_scene_bindings_load_json(&prop_ecs, &prop_types, &prop_hospital, TEST_JSON_TARGET_SCENE, strlen(TEST_JSON_TARGET_SCENE)));
     TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&prop_ecs, &prop_types, &prop_hospital));
     TEST_CHECK_U32_EQ(context, prop_hospital.prop_instance_count, TEST_JSON_EXPECTED_DEFAULT_PLUS_TARGET_PROPS);

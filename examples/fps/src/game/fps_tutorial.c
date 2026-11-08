@@ -14,6 +14,32 @@ EngineResult fps_tutorial_init(
     return ENGINE_RESULT_OK;
 }
 
+static const char *resolve_fact_key(uint32_t fact)
+{
+    if (fact == FPS_TUTORIAL_FACT_INTERACT) {
+        return FPS_TUTORIAL_FMT_INTERACT;
+    }
+    if (fact == FPS_TUTORIAL_FACT_PICKUP_WEAPON) {
+        return FPS_TUTORIAL_FMT_PICKUP;
+    }
+    if (fact == FPS_TUTORIAL_FACT_RELOAD) {
+        return FPS_TUTORIAL_FMT_RELOAD;
+    }
+    if (fact == FPS_TUTORIAL_FACT_FLASH) {
+        return FPS_TUTORIAL_FMT_FLASH;
+    }
+    if (fact == FPS_TUTORIAL_FACT_GRENADE) {
+        return FPS_TUTORIAL_FMT_GRENADE;
+    }
+    if (fact == FPS_TUTORIAL_FACT_CUBE_THROW) {
+        return FPS_TUTORIAL_FMT_THROW;
+    }
+    if (fact == FPS_TUTORIAL_FACT_CHECKPOINT) {
+        return FPS_TUTORIAL_FMT_CHECKPOINT;
+    }
+    return FPS_TUTORIAL_FMT_MOVE;
+}
+
 EngineResult fps_tutorial_trigger_fact(
     FpsTutorialState *state,
     uint32_t fact)
@@ -22,28 +48,16 @@ EngineResult fps_tutorial_trigger_fact(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     if ((state->seen_facts_mask & fact) != FPS_TUTORIAL_U32_ZERO) {
+        if (state->has_active_prompt && state->active_fact == fact) {
+            return fps_tutorial_dismiss_active(state);
+        }
         return ENGINE_RESULT_OK;
     }
     state->seen_facts_mask |= fact;
     state->active_fact = fact;
     state->has_active_prompt = true;
 
-    const char *key = FPS_TUTORIAL_FMT_MOVE;
-    if (fact == FPS_TUTORIAL_FACT_INTERACT) {
-        key = FPS_TUTORIAL_FMT_INTERACT;
-    } else if (fact == FPS_TUTORIAL_FACT_PICKUP_WEAPON) {
-        key = FPS_TUTORIAL_FMT_PICKUP;
-    } else if (fact == FPS_TUTORIAL_FACT_RELOAD) {
-        key = FPS_TUTORIAL_FMT_RELOAD;
-    } else if (fact == FPS_TUTORIAL_FACT_FLASH) {
-        key = FPS_TUTORIAL_FMT_FLASH;
-    } else if (fact == FPS_TUTORIAL_FACT_GRENADE) {
-        key = FPS_TUTORIAL_FMT_GRENADE;
-    } else if (fact == FPS_TUTORIAL_FACT_CUBE_THROW) {
-        key = FPS_TUTORIAL_FMT_THROW;
-    } else if (fact == FPS_TUTORIAL_FACT_CHECKPOINT) {
-        key = FPS_TUTORIAL_FMT_CHECKPOINT;
-    }
+    const char *key = resolve_fact_key(fact);
     size_t len = strlen(key);
     size_t copy_len = (len < FPS_TUTORIAL_MAX_PROMPT_LEN - FPS_TUTORIAL_SZ_ONE)
         ? len : (FPS_TUTORIAL_MAX_PROMPT_LEN - FPS_TUTORIAL_SZ_ONE);
@@ -58,6 +72,7 @@ EngineResult fps_tutorial_dismiss_active(FpsTutorialState *state)
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     state->has_active_prompt = false;
+    state->active_fact = FPS_TUTORIAL_U32_ZERO;
     state->prompt_key[FPS_TUTORIAL_U32_ZERO] = FPS_TUTORIAL_CHAR_NULL;
     return ENGINE_RESULT_OK;
 }
@@ -86,11 +101,14 @@ EngineResult fps_tutorial_resolve_prompt(
         out_prompt[FPS_TUTORIAL_U32_ZERO] = FPS_TUTORIAL_CHAR_NULL;
         return ENGINE_RESULT_OK;
     }
-    size_t len = strlen(state->prompt_key);
+    const char *key = (state->active_fact != FPS_TUTORIAL_U32_ZERO)
+        ? resolve_fact_key(state->active_fact)
+        : state->prompt_key;
+    size_t len = strlen(key);
     if (len + FPS_TUTORIAL_SZ_ONE > capacity) {
         return ENGINE_RESULT_ERR_CAPACITY_EXCEEDED;
     }
-    memcpy(out_prompt, state->prompt_key, len);
+    memcpy(out_prompt, key, len);
     out_prompt[len] = FPS_TUTORIAL_CHAR_NULL;
     return ENGINE_RESULT_OK;
 }

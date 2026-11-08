@@ -1,5 +1,6 @@
 #include "game/fps_noise_field.h"
 #include <string.h>
+#include <math.h>
 #include "core/core_defs.h"
 #include "math/scalar_ops.h"
 
@@ -23,6 +24,8 @@ EngineResult fps_noise_field_init(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     memset(field, (int)INDEX_FIRST, sizeof(FpsNoiseField));
+    field->shot_interval_seconds = FPS_NOISE_RAPID_INTERVAL;
+    field->required_shots = FPS_NOISE_REQUIRED_SHOTS;
     return ENGINE_RESULT_OK;
 }
 
@@ -36,15 +39,24 @@ EngineResult fps_noise_field_add_shot(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     float noise = resolve_weapon_noise(weapon_slot);
+    if (noise <= FLOAT_ZERO) {
+        if (out_triggered_frenzy != NULL) { *out_triggered_frenzy = false; }
+        return ENGINE_RESULT_OK;
+    }
+    if (field->seconds_since_shot > field->shot_interval_seconds) {
+        field->rapid_shot_counter = U32_ZERO;
+    }
+    field->seconds_since_shot = FLOAT_ZERO;
     field->accumulated_noise += noise;
     if (field->accumulated_noise > FPS_NOISE_MAX_ACCUMULATION) {
         field->accumulated_noise = FPS_NOISE_MAX_ACCUMULATION;
     }
     field->last_noise_origin = origin;
-    field->rapid_shot_counter++;
+    if (field->rapid_shot_counter < field->required_shots) { field->rapid_shot_counter += U32_ONE; }
 
     bool was_frenzy = field->is_frenzy;
-    if (field->accumulated_noise >= FPS_NOISE_FRENZY_THRESHOLD) {
+    if (field->rapid_shot_counter >= field->required_shots &&
+        field->accumulated_noise >= FPS_NOISE_FRENZY_THRESHOLD) {
         field->is_frenzy = true;
         field->frenzy_timer = FPS_NOISE_FRENZY_DURATION_SEC;
     }
@@ -59,9 +71,11 @@ EngineResult fps_noise_field_update(
     FpsNoiseField *field,
     float delta_time)
 {
-    if (field == NULL || delta_time < FPS_NOISE_F32_ZERO) {
+    if (field == NULL || !isfinite(delta_time) || delta_time < FPS_NOISE_F32_ZERO) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    field->seconds_since_shot = fminf(field->seconds_since_shot + delta_time, FPS_NOISE_FRENZY_DURATION_SEC);
+    if (field->seconds_since_shot > field->shot_interval_seconds) { field->rapid_shot_counter = U32_ZERO; }
     float decay = FPS_NOISE_DECAY_RATE_PER_SEC * delta_time;
     field->accumulated_noise -= decay;
     if (field->accumulated_noise < FPS_NOISE_F32_ZERO) {

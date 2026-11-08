@@ -1,5 +1,6 @@
 #include "game/fps_monster_simulation.h"
 #include <math.h>
+#include "game/fps_monster_hearing.h"
 #include "core/core_defs.h"
 #include "game/fps_game_defs.h"
 #include "game/fps_monster_world.h"
@@ -66,15 +67,12 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
     bool in_dark = fps_hospital_get_room_by_position(&game->hospital, game->player.position, &player_room) == ENGINE_RESULT_OK &&
         !fps_room_light_is_lit(&game->room_lights, player_room) && !game->flashlight_enabled;
     engine_result_ignore(fps_ai_perception_set_darkness(&monster->perception, in_dark));
-    engine_result_ignore(fps_ai_perception_set_frenzy(&monster->perception, fps_noise_field_is_frenzy(&game->noise_field)));
-    if (in_dark) {
-        monster->detection_radius = orig_detect * FPS_F32_HALF;
-    }
+    engine_result_ignore(fps_monster_hearing_listen(game, monster, step->delta_time));
     if (fps_throwables_is_line_in_smoke(&game->throwables, monster->position, game->player.position)) {
         monster->detection_radius = orig_detect * FPS_MONSTER_SMOKE_DETECT_MULT;
     }
     monster->move_speed = orig_speed * fps_ai_perception_get_speed_multiplier(&monster->perception);
-    monster->damage = (uint32_t)((float)orig_damage * fps_ai_perception_get_damage_multiplier(&monster->perception));
+    monster->damage = orig_damage;
     EngineResult status = fps_monster_step_world_walls(
         monster, &game->hospital, &game->build_walls, &game->player, step->delta_time, &event, &damage);
     monster->detection_radius = orig_detect;

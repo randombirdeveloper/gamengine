@@ -27,7 +27,7 @@ static void update_door_in_ecs(EcsWorld *ecs, const FpsSceneComponentTypes *type
     }
 }
 
-static void clear_default_props(EcsWorld *ecs, const FpsSceneComponentTypes *types, bool only_targets)
+static void clear_default_props(EcsWorld *ecs, const FpsSceneComponentTypes *types, bool keep_doors_and_targets)
 {
     const EcsSparseSet *set = &ecs->sparse_sets[types->interactable_type];
     size_t idx = set->dense_count;
@@ -35,10 +35,8 @@ static void clear_default_props(EcsWorld *ecs, const FpsSceneComponentTypes *typ
         idx -= SIZE_ONE;
         EntityId id = set->dense_entities[idx];
         const FpsInteractableComponent *ic = (const FpsInteractableComponent *)ecs_world_get(ecs, id, types->interactable_type);
-        if (ic == NULL || ic->role == FPS_INTERACTABLE_ROLE_DOOR) { continue; }
-        if (only_targets ? (ic->role == FPS_INTERACTABLE_ROLE_TRAINING_TARGET) : (ic->role != FPS_INTERACTABLE_ROLE_TRAINING_TARGET)) {
-            engine_result_ignore(ecs_world_detach(ecs, id, types->interactable_type));
-        }
+        if (keep_doors_and_targets && ic != NULL && (ic->role == FPS_INTERACTABLE_ROLE_DOOR || ic->role == FPS_INTERACTABLE_ROLE_TRAINING_TARGET)) { continue; }
+        engine_result_ignore(ecs_world_despawn(ecs, id));
     }
 }
 
@@ -88,7 +86,7 @@ static EngineResult parse_explicit_block(EcsWorld *ecs, const FpsSceneComponentT
         return ENGINE_RESULT_OK;
     }
     if (role != FPS_INTERACTABLE_ROLE_TRAINING_TARGET && !(*cleared_props)) {
-        clear_default_props(ecs, types, false);
+        clear_default_props(ecs, types, true);
         *cleared_props = true;
     }
     EntityId id = {0};
@@ -212,11 +210,9 @@ static EngineResult process_entity_array(FpsSceneLoadState *state, SceneJsonSlic
 
 static EngineResult load_into_world(EcsWorld *ecs, const FpsSceneComponentTypes *types, const FpsHospital *hospital, const char *json_text, size_t text_length)
 {
-    if (ecs->sparse_sets[types->interactable_type].dense_count == SIZE_ZERO) {
-        EngineResult pop = fps_scene_bindings_populate_defaults(ecs, types, hospital);
-        if (pop != ENGINE_RESULT_OK) { return pop; }
-    }
-    clear_default_props(ecs, types, true);
+    clear_default_props(ecs, types, false);
+    EngineResult pop = fps_scene_bindings_populate_defaults(ecs, types, hospital);
+    if (pop != ENGINE_RESULT_OK) { return pop; }
     SceneJsonSlice root = { json_text, text_length }, entities = {0};
     if (!scene_json_find_array(root, FPS_SCENE_IDENTITY_KEY_ENTITIES, &entities)) { return ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION; }
     FpsSceneLoadState state = { ecs, types, hospital, false, FPS_PERSISTENT_ID_PROP_BASE + FPS_HOSPITAL_PROP_INSTANCE_CAPACITY, FPS_U32_ZERO };

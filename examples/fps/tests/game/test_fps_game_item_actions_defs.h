@@ -1,0 +1,4 @@
+#ifndef TEST_FPS_GAME_ITEM_ACTIONS_DEFS_H
+#define TEST_FPS_GAME_ITEM_ACTIONS_DEFS_H
+#define TEST_FPS_GAME_ITEM_ACTIONS_SUITE "game.fps_game_item_actions"
+#endif

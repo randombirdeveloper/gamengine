@@ -3,34 +3,20 @@
 #include <string.h>
 #include "math/math_defs.h"
 
-static void fps_ai_perception_populate_default_tuning(
-    FpsAiPerceptionTuning *tuning)
+EngineResult fps_ai_perception_init(FpsAiPerceptionAgent *agent, uint32_t agent_id)
 {
-    tuning->horizontal_fov_deg = FPS_AI_DEFAULT_H_FOV_DEG;
-    tuning->vertical_fov_deg = FPS_AI_DEFAULT_V_FOV_DEG;
-    tuning->sight_range = FPS_AI_DEFAULT_SIGHT_RANGE;
-    tuning->hearing_range = FPS_AI_DEFAULT_HEARING_RANGE;
-    tuning->wall_sound_damping = FPS_AI_DEFAULT_WALL_DAMPING;
-    tuning->memory_duration_sec = FPS_AI_DEFAULT_MEMORY_TIME;
-    tuning->attack_range = FPS_AI_DEFAULT_ATTACK_RANGE;
-    tuning->retreat_health_threshold = FPS_AI_DEFAULT_RETREAT_HEALTH;
-    tuning->stagger_duration_sec = FPS_AI_DEFAULT_STAGGER_TIME;
-}
-
-EngineResult fps_ai_perception_init(
-    FpsAiPerceptionAgent *agent,
-    uint32_t agent_id)
-{
-    if (!agent) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
-    memset(agent, MATH_ZERO_I32, sizeof(*agent));
-    agent->agent_id = agent_id;
-    agent->state = FPS_AI_STATE_IDLE;
-    agent->forward_dir = vec3_create(MATH_ZERO_F32, MATH_ZERO_F32, MATH_ONE_F32);
-    agent->current_health_ratio = MATH_ONE_F32;
-    fps_ai_perception_populate_default_tuning(&agent->tuning);
-    return ENGINE_RESULT_OK;
+    const FpsAiPerceptionTuning tuning = {
+        .horizontal_fov_deg = FPS_AI_DEFAULT_H_FOV_DEG,
+        .vertical_fov_deg = FPS_AI_DEFAULT_V_FOV_DEG,
+        .sight_range = FPS_AI_DEFAULT_SIGHT_RANGE,
+        .hearing_range = FPS_AI_DEFAULT_HEARING_RANGE,
+        .wall_sound_damping = FPS_AI_DEFAULT_WALL_DAMPING,
+        .memory_duration_sec = FPS_AI_DEFAULT_MEMORY_TIME,
+        .attack_range = FPS_AI_DEFAULT_ATTACK_RANGE,
+        .retreat_health_threshold = FPS_AI_DEFAULT_RETREAT_HEALTH,
+        .stagger_duration_sec = FPS_AI_DEFAULT_STAGGER_TIME
+    };
+    return fps_ai_perception_init_with_tuning(agent, agent_id, &tuning);
 }
 
 EngineResult fps_ai_perception_init_with_tuning(
@@ -118,7 +104,7 @@ EngineResult fps_ai_perception_update(
     Vec3 to_target = vec3_sub(target_pos, agent->eye_position);
     float dist = vec3_length(to_target);
     bool seen = false;
-    float effective_sight = (agent->is_in_dark && !agent->is_frenzy) ?
+    float effective_sight = agent->is_in_dark ?
         MATH_ZERO_F32 : agent->tuning.sight_range;
 
     if (dist <= effective_sight && dist > MATH_EPSILON_F32) {
@@ -195,6 +181,12 @@ EngineResult fps_ai_perception_set_darkness(
     if (!agent) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
+    if (is_in_dark && !agent->is_in_dark) {
+        agent->memory_timer = MATH_ZERO_F32;
+        agent->has_line_of_sight = false;
+        agent->is_frenzy = false;
+        agent->state = FPS_AI_STATE_IDLE;
+    }
     agent->is_in_dark = is_in_dark;
     return ENGINE_RESULT_OK;
 }
@@ -207,9 +199,6 @@ EngineResult fps_ai_perception_set_frenzy(
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     agent->is_frenzy = is_frenzy;
-    if (is_frenzy && agent->state != FPS_AI_STATE_DEAD && agent->state != FPS_AI_STATE_STAGGER) {
-        agent->state = FPS_AI_STATE_CHASE;
-    }
     return ENGINE_RESULT_OK;
 }
 

@@ -33,7 +33,21 @@ typedef struct FpsGurneyTuning {
     float rising_seconds;
 } FpsGurneyTuning;
 
+typedef struct FpsTacticalTuning {
+    float shot_interval_seconds;
+    float hearing_radius;
+    float clear_sound_ratio;
+    float uncertainty_radius;
+    float search_seconds;
+    float placement_distance;
+    float fragment_seconds;
+    float fragment_speed;
+    float crack_gap;
+    uint32_t required_shots;
+} FpsTacticalTuning;
+
 typedef struct FpsInteractionTuning {
+    FpsTacticalTuning tactical;
     FpsMagazineTuning magazine;
     FpsHandTuning hand;
     FpsGurneyTuning gurney;

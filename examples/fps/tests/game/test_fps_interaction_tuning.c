@@ -1,9 +1,12 @@
 #include "game/test_fps_interaction_tuning.h"
 #include <string.h>
+#include <math.h>
+#include "game/test_fps_tactical_defs.h"
 #include "core/core_defs.h"
 #include "fixtures/fixture_memory.h"
 #include "framework/test_assertions.h"
 #include "game/fps_interaction_tuning.h"
+#include "game/fps_noise_field_defs.h"
 #include "game/fps_gurney_profile.h"
 #include "game/fps_hand_interaction.h"
 #include "game/fps_magazine_props.h"
@@ -54,6 +57,12 @@ static void test_load(TestCaseContext *context)
         TEST_FPS_TUNING_REACH, TEST_FPS_TUNING_EPSILON);
     TEST_CHECK_FLOAT_NEAR(context, gurney.profile.rising_duration,
         TEST_FPS_TUNING_RISE, TEST_FPS_TUNING_EPSILON);
+    TEST_CHECK_U32_EQ(context, tuning.tactical.required_shots, FPS_NOISE_REQUIRED_SHOTS);
+    tuning.tactical.required_shots = U32_ZERO;
+    TEST_CHECK_RESULT(context, fps_interaction_tuning_validate(&tuning), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
+    tuning.tactical.required_shots = FPS_NOISE_REQUIRED_SHOTS;
+    tuning.tactical.shot_interval_seconds = NAN;
+    TEST_CHECK_RESULT(context, fps_interaction_tuning_validate(&tuning), ENGINE_RESULT_ERR_CONFIG_SCHEMA_VIOLATION);
     TEST_CHECK_OK(context, vfs_context_destroy(&vfs));
 }
 

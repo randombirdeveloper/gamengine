@@ -90,8 +90,8 @@
 #define FPS_TUNING_MIN_ANGLE 0.0
 #define FPS_TUNING_MAX_ANGLE 90.0
 
-#define FPS_TUNING_FIELD_COUNT 56U
-#define FPS_TUNING_U32_FIELD_COUNT 5U
+#define FPS_TUNING_FIELD_COUNT 65U
+#define FPS_TUNING_U32_FIELD_COUNT 6U
 #define FPS_TUNING_MIN_COUNT 0
 #define FPS_TUNING_MAX_COUNT 8
 #define FPS_TUNING_MIN_DAMAGE 1
@@ -100,5 +100,16 @@
 #define FPS_TUNING_MAX_PARTICLES 128
 #define FPS_TUNING_MIN_AMMO 1
 #define FPS_TUNING_MAX_AMMO 1000
+
+#define FPS_TUNING_KEY_SHOT_INTERVAL "fps.tactical.shot_interval_seconds"
+#define FPS_TUNING_KEY_HEARING_RADIUS "fps.tactical.hearing_radius"
+#define FPS_TUNING_KEY_CLEAR_SOUND "fps.tactical.clear_sound_ratio"
+#define FPS_TUNING_KEY_UNCERTAINTY "fps.tactical.uncertainty_radius"
+#define FPS_TUNING_KEY_SEARCH_SECONDS "fps.tactical.search_seconds"
+#define FPS_TUNING_KEY_PLACEMENT_DISTANCE "fps.tactical.placement_distance"
+#define FPS_TUNING_KEY_FRAGMENT_SECONDS "fps.tactical.fragment_seconds"
+#define FPS_TUNING_KEY_FRAGMENT_SPEED "fps.tactical.fragment_speed"
+#define FPS_TUNING_KEY_CRACK_GAP "fps.tactical.crack_gap"
+#define FPS_TUNING_KEY_REQUIRED_SHOTS "fps.tactical.required_shots"
 
 #endif

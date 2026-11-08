@@ -1,0 +1,4 @@
+#ifndef TEST_FPS_BUILD_PLACEMENT_DEFS_H
+#define TEST_FPS_BUILD_PLACEMENT_DEFS_H
+#define TEST_FPS_BUILD_PLACEMENT_SUITE "game.fps_build_placement"
+#endif

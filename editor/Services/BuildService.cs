@@ -150,6 +150,7 @@ public sealed class BuildService
                 if (Directory.Exists(srcSub)) CopyDirectory(srcSub, dstSub);
             }
         }
+        Directory.CreateDirectory(Path.Combine(stagingData, "user"));
 
         if (Directory.Exists(outputDir)) Directory.Delete(outputDir, true);
         string? parent = Path.GetDirectoryName(outputDir);
@@ -166,12 +167,14 @@ public sealed class BuildService
         foreach (var filePath in Directory.GetFiles(sourceDir))
         {
             string name = Path.GetFileName(filePath);
-            if (name != "editor_autosave.scene") File.Copy(filePath, Path.Combine(targetDir, name), true);
+            if (name != "editor_autosave.scene" && !name.Contains("dungeon", StringComparison.OrdinalIgnoreCase))
+                File.Copy(filePath, Path.Combine(targetDir, name), true);
         }
         foreach (var subDir in Directory.GetDirectories(sourceDir))
         {
             string name = Path.GetFileName(subDir);
-            if (name != "user") CopyDirectory(subDir, Path.Combine(targetDir, name));
+            if (name != "user" && !name.Contains("dungeon", StringComparison.OrdinalIgnoreCase))
+                CopyDirectory(subDir, Path.Combine(targetDir, name));
         }
     }
 

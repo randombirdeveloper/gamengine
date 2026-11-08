@@ -1,0 +1,5 @@
+#ifndef TEST_GAME_FPS_GAME_AIM_DEFS_H
+#define TEST_GAME_FPS_GAME_AIM_DEFS_H
+#define TEST_GAME_AIM_SUITE "game.fps_game_aim"
+#define TEST_GAME_AIM_CASE "building_suppresses_aim_and_preserves_weapon_scope"
+#endif

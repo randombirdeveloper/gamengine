@@ -4,6 +4,7 @@
 #include <string.h>
 #include "core/core_defs.h"
 #include "game/fps_build_wall.h"
+#include "game/fps_build_fragments.h"
 #include "game/fps_build_wall_defs.h"
 #include "game/fps_view_hud.h"
 #include "game/fps_view_mesh.h"
@@ -56,18 +57,17 @@ static void render_world_items(FpsView *v, const FpsViewCamera *cam, const FpsRe
 {
     for (uint32_t i = U32_ZERO; i < FPS_BUILD_WALL_CAPACITY; i += U32_ONE) {
         const FpsBuildWall *wall = &game->build_walls.walls[i];
-        if (!wall->is_active) {
-            continue;
+        if (!wall->is_active && wall->collapse_seconds <= FPS_F32_ZERO) { continue; }
+        for (uint32_t fragment = U32_ZERO; fragment < FPS_BUILD_FRAGMENT_COUNT; fragment += U32_ONE) {
+            FpsBuildFragment piece = {0};
+            if (fps_build_fragments_query(&game->build_walls, i, fragment, &piece) != ENGINE_RESULT_OK || !piece.visible) { continue; }
+            float rad = wall->yaw_degrees * FPS_VIEW_DEG_TO_RAD;
+            float cosine = fabsf(cosf(rad));
+            float sine = fabsf(sinf(rad));
+            Vec3 size = vec3_create(piece.scale.x * cosine + piece.scale.z * sine,
+                piece.scale.y, piece.scale.x * sine + piece.scale.z * cosine);
+            fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, piece.position, size, piece.color);
         }
-        float rad = wall->yaw_degrees * FPS_VIEW_DEG_TO_RAD;
-        float cos_y = fabsf(cosf(rad));
-        float sin_y = fabsf(sinf(rad));
-        Vec3 w_sz = {
-            FPS_BUILD_WALL_WIDTH * cos_y + FPS_BUILD_WALL_THICKNESS * sin_y,
-            FPS_BUILD_WALL_HEIGHT,
-            FPS_BUILD_WALL_WIDTH * sin_y + FPS_BUILD_WALL_THICKNESS * cos_y
-        };
-        fps_view_raster_draw_box(v->pixels, v->depth_buffer, cam, wall->position, w_sz, fps_build_wall_get_color(wall));
     }
     for (uint32_t c = U32_ZERO; c < FPS_THROWABLE_SMOKE_CLOUD_CAPACITY; c += U32_ONE) {
         const FpsSmokeCloud *cloud = &game->throwables.clouds[c];

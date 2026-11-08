@@ -21,6 +21,9 @@
 #define FPS_NOISE_FRENZY_SPEED_BONUS 1.50f
 #define FPS_NOISE_FRENZY_DAMAGE_BONUS 1.40f
 
+#define FPS_NOISE_RAPID_INTERVAL 0.45f
+#define FPS_NOISE_REQUIRED_SHOTS 3U
+
 #define FPS_NOISE_F32_ZERO 0.0f
 #define FPS_NOISE_F32_ONE 1.0f
 
@@ -30,6 +33,9 @@ typedef struct FpsNoiseField {
     bool is_frenzy;
     float frenzy_timer;
     uint32_t rapid_shot_counter;
+    float seconds_since_shot;
+    float shot_interval_seconds;
+    uint32_t required_shots;
 } FpsNoiseField;
 
 #endif

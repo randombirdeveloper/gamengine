@@ -69,7 +69,7 @@ public partial class BuildSettingsDialog : Window
         BuildLogList.Items.Clear();
 
         string title = TxtGameTitle.Text.Trim();
-        if (string.IsNullOrEmpty(title)) title = "AetherGame";
+        if (string.IsNullOrEmpty(title)) title = "CrimsonWard";
         int fps = (ComboFps?.SelectedIndex) switch { 0 => 30, 1 => 60, 2 => 120, 3 => 240, _ => 60 };
         var (resW, resH) = (ComboRes?.SelectedIndex) switch { 1 => (1920, 1080), 2 => (800, 600), _ => (1280, 720) };
         OnLogReceived($"[CONFIG] Target: {title} | Platform: {preset.TargetPlatform} | {resW}x{resH} @ {fps} FPS");

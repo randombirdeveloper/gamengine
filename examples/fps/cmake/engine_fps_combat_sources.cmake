@@ -1,4 +1,17 @@
 target_sources(example_fps PRIVATE
+    src/game/fps_game_aim.h
+    src/game/fps_game_aim.c
+    src/game/fps_build_placement.h
+    src/game/fps_build_placement.c
+    src/game/fps_build_fragments.h
+    src/game/fps_build_fragments.c
+    src/game/fps_build_wall_spatial.h
+    src/game/fps_build_wall_spatial.c
+    src/game/fps_game_item_actions.h
+    src/game/fps_game_item_actions.c
+    src/game/fps_monster_hearing.h
+    src/game/fps_monster_hearing.c
+
     src/game/fps_decal_geometry_defs.h
     src/game/fps_decal_geometry.h
     src/game/fps_decal_geometry.c

@@ -17,12 +17,21 @@ typedef struct FpsBuildWall {
     uint32_t crack_stage;
     uint32_t generation;
     bool is_active;
+    float impact_seconds;
+    float collapse_seconds;
+    uint32_t impact_sequence;
 } FpsBuildWall;
 
 typedef struct FpsBuildWallManager {
     FpsBuildWall walls[FPS_BUILD_WALL_CAPACITY];
     uint32_t active_count;
     uint32_t next_generation;
+    float placement_distance;
+    float fragment_seconds;
+    float fragment_speed;
+    float crack_gap;
+    float gravity;
+    bool placement_aim_blocked;
 } FpsBuildWallManager;
 
 ENGINE_NODISCARD EngineResult fps_build_wall_manager_init(

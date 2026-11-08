@@ -125,7 +125,7 @@ EngineResult fps_interaction_focus_evaluate(
     }
     for (uint32_t i = FPS_U32_ZERO; i < hospital->prop_instance_count; i += FPS_U32_ONE) {
         const FpsHospitalPropInstance *inst = &hospital->prop_instances[i];
-        if (inst->is_despawned) { continue; }
+        if (inst->is_despawned || inst->role_id == FPS_INTERACTABLE_ROLE_TRAINING_TARGET) { continue; }
         bool is_fridge = (inst->role_id == FPS_INTERACTABLE_ROLE_FRIDGE || inst->model_kind == FPS_HOSPITAL_PROP_FRIDGE);
         bool is_gurney = (inst->role_id == FPS_INTERACTABLE_ROLE_GURNEY || inst->model_kind == FPS_HOSPITAL_PROP_GURNEY);
         if (!is_fridge && !is_gurney) { continue; }

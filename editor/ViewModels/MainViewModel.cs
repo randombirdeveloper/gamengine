@@ -181,7 +181,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         string sDir = Path.Combine(_workspaceRoot, "data", "scenes");
         SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "main.scene"));
         SceneSerializer.SaveScene(ActiveScene, Path.Combine(sDir, "editor_autosave.scene"));
-        string gameTitle = !string.IsNullOrWhiteSpace(CurrentManifest?.ProjectName) ? CurrentManifest.ProjectName : (!string.IsNullOrWhiteSpace(ActiveScene.Name) ? ActiveScene.Name : "AetherGame");
+        string gameTitle = !string.IsNullOrWhiteSpace(CurrentManifest?.ProjectName) ? CurrentManifest.ProjectName : (!string.IsNullOrWhiteSpace(ActiveScene.Name) ? ActiveScene.Name : "CrimsonWard");
         string distDir = Path.Combine(_workspaceRoot, "dist", "GameBuild");
         bool success = await _buildService.BuildGameExecutableAsync(_workspaceRoot, distDir, gameTitle);
         string webOutDir = Path.Combine(_workspaceRoot, "dist", "WebGL");
@@ -196,10 +196,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (manifest == null) return;
         CurrentManifest = manifest; _workspaceRoot = projectPath;
         try { if (Directory.Exists(projectPath)) Directory.SetCurrentDirectory(projectPath); } catch { }
-        Is3DMode = manifest.Is3DMode;
+        bool preferFps = manifest.Is3DMode || manifest.GameModule is "example_fps" or "fps3d" or "3d";
+        Is3DMode = preferFps;
         string relScene = (manifest.StartScene ?? "main.scene").Replace("@scenes://", "").TrimStart('/', '\\');
         string startScenePath = Path.Combine(projectPath, "data", "scenes", relScene);
-        LoadSceneFromDisk(File.Exists(startScenePath) ? startScenePath : Path.Combine(projectPath, "data", "scenes", "main.scene"));
+        string fallbackScene = Path.Combine(projectPath, "data", "scenes", preferFps ? "fps_shooter_polygon.scene" : "main.scene");
+        LoadSceneFromDisk(File.Exists(startScenePath) ? startScenePath : (File.Exists(fallbackScene) ? fallbackScene : Path.Combine(projectPath, "data", "scenes", "main.scene")));
         HostSyncService.SyncFullScene(Host, ActiveScene); RefreshAssets();
         LastSavedTimeText = $"Opened {manifest.ProjectName}"; AddLog($"[PROJECT] Opened project '{manifest.ProjectName}' at {projectPath}.");
     }
@@ -240,7 +242,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var scene = SceneOperationService.LoadScene(path);
         if (scene == null) return;
-        Is3DMode = scene.GameModule is "fps3d" or "3d" or "FpsShooter3D" || scene.RootEntities.Any(e => e.GetComponent<CameraComponent>()?.Projection == "Perspective");
+        Is3DMode = scene.GameModule is "fps3d" or "example_fps" or "3d" or "FpsShooter3D" || scene.RootEntities.Any(e => e.GetComponent<CameraComponent>()?.Projection == "Perspective");
         ActiveScene = scene; SelectedEntity = null; LastSavedTimeText = $"Loaded {scene.Name}"; AddLog($"[SCENE] Loaded scene '{scene.Name}' from {path}.");
     }
 

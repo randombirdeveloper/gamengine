@@ -1,0 +1,4 @@
+#ifndef TEST_FPS_BUILD_WALL_SPATIAL_DEFS_H
+#define TEST_FPS_BUILD_WALL_SPATIAL_DEFS_H
+#define TEST_FPS_BUILD_WALL_SPATIAL_SUITE "game.fps_build_wall_spatial"
+#endif

@@ -1,0 +1,4 @@
+#ifndef TEST_FPS_MONSTER_HEARING_DEFS_H
+#define TEST_FPS_MONSTER_HEARING_DEFS_H
+#define TEST_FPS_MONSTER_HEARING_SUITE "game.fps_monster_hearing"
+#endif

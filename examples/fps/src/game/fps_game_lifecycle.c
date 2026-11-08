@@ -124,6 +124,14 @@ EngineResult fps_game_restart(FpsGame *game)
     FpsInteractionFocusConfig saved_cfg = game->interaction.config;
     const FpsInteractionFocusConfig *cfg_ptr = (saved_cfg.reach_distance > FPS_F32_ZERO) ? &saved_cfg : NULL;
     if (game->has_interaction_tuning) {
+        const FpsTacticalTuning *tactical = &game->interaction_tuning.tactical;
+        game->build_walls.placement_distance = tactical->placement_distance;
+        game->build_walls.fragment_seconds = tactical->fragment_seconds;
+        game->build_walls.fragment_speed = tactical->fragment_speed;
+        game->build_walls.crack_gap = tactical->crack_gap;
+        game->build_walls.gravity = game->interaction_tuning.throwable.gravity;
+        game->noise_field.shot_interval_seconds = tactical->shot_interval_seconds;
+        game->noise_field.required_shots = tactical->required_shots;
         engine_result_ignore(fps_interaction_state_init_with_tuning(
             &game->interaction, cfg_ptr, &game->interaction_tuning));
         engine_result_ignore(fps_throwables_init(&game->throwables, &game->interaction_tuning.throwable));

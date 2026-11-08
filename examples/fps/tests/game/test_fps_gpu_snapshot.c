@@ -3,6 +3,7 @@
 #include "framework/test_assertions.h"
 #include "debug/test_frame_snapshot_defs.h"
 #include "game/fps_gpu_snapshot.h"
+#include "game/test_fps_tactical_defs.h"
 #include "game/fps_gpu_snapshot_defs.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_ui_renderer.h"
@@ -48,6 +49,19 @@ static void test_snapshot(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_LAMP_BROKEN));
     TEST_CHECK_TRUE(context, module.render_snapshot.room_lights.is_broken[U32_ZERO]);
     TEST_CHECK_FALSE(context, source->room_lights.is_broken[U32_ZERO]);
+    source->build_walls.placement_distance = TEST_TACTICAL_DISTANCE;
+    source->build_walls.fragment_seconds = TEST_TACTICAL_LIFETIME;
+    source->build_walls.fragment_speed = TEST_TACTICAL_SPEED;
+    source->build_walls.gravity = TEST_TACTICAL_GRAVITY;
+    source->build_walls.crack_gap = TEST_TACTICAL_GAP;
+    TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_BUILD_PREVIEW));
+    TEST_CHECK_TRUE(context, module.render_snapshot.is_carrying_cube);
+    TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_BUILD_DAMAGED));
+    TEST_CHECK_U32_EQ(context, module.render_snapshot.build_walls.active_count, U32_ONE);
+    TEST_CHECK_OK(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_BUILD_COLLAPSE));
+    TEST_CHECK_U32_EQ(context, module.render_snapshot.build_walls.active_count, U32_ZERO);
+    TEST_CHECK_TRUE(context, module.render_snapshot.build_walls.walls[U32_ZERO].collapse_seconds > FPS_F32_ZERO);
+    TEST_CHECK_U32_EQ(context, source->build_walls.active_count, U32_ZERO);
     TEST_CHECK_RESULT(context, fps_game_module_save_snapshot(&module, uri, FPS_GPU_SNAPSHOT_LAST_VARIANT + U32_ONE), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
     uint32_t resource_count = mock_rhi_device_get_total_active_resources(&fixture.backend);
     fixture.backend.fail_texture_alloc = true;

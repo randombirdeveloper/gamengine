@@ -26,31 +26,58 @@ static void test_init_and_facts(TestCaseContext *ctx)
 
 static void test_dismiss_and_resolve(TestCaseContext *ctx)
 {
+    static const uint32_t facts[TEST_FPS_TUT_FACT_COUNT] = {
+        FPS_TUTORIAL_FACT_MOVEMENT,
+        FPS_TUTORIAL_FACT_INTERACT,
+        FPS_TUTORIAL_FACT_PICKUP_WEAPON,
+        FPS_TUTORIAL_FACT_RELOAD,
+        FPS_TUTORIAL_FACT_FLASH,
+        FPS_TUTORIAL_FACT_GRENADE,
+        FPS_TUTORIAL_FACT_CUBE_THROW,
+        FPS_TUTORIAL_FACT_CHECKPOINT
+    };
+    static const char *const keys[TEST_FPS_TUT_FACT_COUNT] = {
+        FPS_TUTORIAL_FMT_MOVE,
+        FPS_TUTORIAL_FMT_INTERACT,
+        FPS_TUTORIAL_FMT_PICKUP,
+        FPS_TUTORIAL_FMT_RELOAD,
+        FPS_TUTORIAL_FMT_FLASH,
+        FPS_TUTORIAL_FMT_GRENADE,
+        FPS_TUTORIAL_FMT_THROW,
+        FPS_TUTORIAL_FMT_CHECKPOINT
+    };
+
     FpsTutorialState tut;
-    TEST_CHECK_OK(ctx, fps_tutorial_init(&tut, 0u));
-    TEST_CHECK_OK(ctx, fps_tutorial_trigger_fact(&tut, FPS_TUTORIAL_FACT_RELOAD));
-
+    TEST_CHECK_OK(ctx, fps_tutorial_init(&tut, TEST_FPS_TUT_ZERO));
     char prompt[TEST_FPS_TUT_BUF_SIZE];
-    TEST_CHECK_OK(ctx, fps_tutorial_resolve_prompt(&tut, NULL, prompt, TEST_FPS_TUT_BUF_SIZE));
-    TEST_CHECK_CSTR_EQ(ctx, prompt, FPS_TUTORIAL_FMT_RELOAD);
 
-    TEST_CHECK_OK(ctx, fps_tutorial_dismiss_active(&tut));
+    for (uint32_t i = TEST_FPS_TUT_ZERO; i < TEST_FPS_TUT_FACT_COUNT; ++i) {
+        TEST_CHECK_OK(ctx, fps_tutorial_trigger_fact(&tut, facts[i]));
+        TEST_CHECK_OK(ctx, fps_tutorial_resolve_prompt(&tut, NULL, prompt, TEST_FPS_TUT_BUF_SIZE));
+        TEST_CHECK_CSTR_EQ(ctx, prompt, keys[i]);
+    }
+
+    TEST_CHECK_OK(ctx, fps_tutorial_trigger_fact(&tut, FPS_TUTORIAL_FACT_CHECKPOINT));
+    TEST_CHECK_FALSE(ctx, tut.has_active_prompt);
     TEST_CHECK_OK(ctx, fps_tutorial_resolve_prompt(&tut, NULL, prompt, TEST_FPS_TUT_BUF_SIZE));
-    TEST_CHECK_U32_EQ(ctx, (uint32_t)prompt[0], 0u);
+    TEST_CHECK_U32_EQ(ctx, (uint32_t)prompt[TEST_FPS_TUT_ZERO], TEST_FPS_TUT_ZERO);
 }
 
 static void test_tut_null_guards(TestCaseContext *ctx)
 {
     FpsTutorialState tut;
-    char buf[16];
+    char buf[TEST_FPS_TUT_SMALL_BUF_SIZE];
 
-    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_init(NULL, 0u)));
-    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_trigger_fact(NULL, 1u)));
+    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_init(NULL, TEST_FPS_TUT_ZERO)));
+    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_trigger_fact(NULL, TEST_FPS_TUT_ONE)));
     TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_dismiss_active(NULL)));
-    TEST_CHECK_FALSE(ctx, fps_tutorial_has_seen_fact(NULL, 1u));
-    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_resolve_prompt(NULL, NULL, buf, 16u)));
-    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_resolve_prompt(&tut, NULL, NULL, 16u)));
-    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_resolve_prompt(&tut, NULL, buf, 0u)));
+    TEST_CHECK_FALSE(ctx, fps_tutorial_has_seen_fact(NULL, TEST_FPS_TUT_ONE));
+    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_resolve_prompt(NULL, NULL, buf, TEST_FPS_TUT_SMALL_BUF_SIZE)));
+    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_resolve_prompt(&tut, NULL, NULL, TEST_FPS_TUT_SMALL_BUF_SIZE)));
+    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_resolve_prompt(&tut, NULL, buf, TEST_FPS_TUT_ZERO)));
+    TEST_CHECK_OK(ctx, fps_tutorial_init(&tut, TEST_FPS_TUT_ZERO));
+    TEST_CHECK_OK(ctx, fps_tutorial_trigger_fact(&tut, FPS_TUTORIAL_FACT_INTERACT));
+    TEST_CHECK_TRUE(ctx, engine_result_is_error(fps_tutorial_resolve_prompt(&tut, NULL, buf, TEST_FPS_TUT_TINY_BUF_SIZE)));
 }
 
 static const TestCaseDesc k_cases[] = {

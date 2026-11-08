@@ -7,6 +7,11 @@
 #define TEST_FPS_TUT_NULL_GUARDS "null_guards"
 
 #define TEST_FPS_TUT_FIRST_INDEX 0u
+#define TEST_FPS_TUT_ZERO 0u
+#define TEST_FPS_TUT_ONE 1u
+#define TEST_FPS_TUT_SMALL_BUF_SIZE 16u
+#define TEST_FPS_TUT_TINY_BUF_SIZE 4u
 #define TEST_FPS_TUT_BUF_SIZE 128u
+#define TEST_FPS_TUT_FACT_COUNT 8u
 
 #endif

@@ -145,7 +145,7 @@ static EngineResult add_room_props(const FpsHospital *hospital, uint32_t room_in
         if (hospital->prop_instance_count > FPS_HOSPITAL_PROP_INSTANCE_CAPACITY) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
         for (uint32_t idx = FPS_U32_ZERO; idx < hospital->prop_instance_count; idx += FPS_U32_ONE) {
             const FpsHospitalPropInstance *inst = &hospital->prop_instances[idx];
-            if (inst->room_index != room_index || inst->is_despawned) { continue; }
+            if (inst->room_index != room_index || inst->is_despawned || inst->role_id == FPS_INTERACTABLE_ROLE_TRAINING_TARGET) { continue; }
             bool is_f = (inst->model_kind == FPS_HOSPITAL_PROP_FRIDGE || inst->role_id == FPS_INTERACTABLE_ROLE_FRIDGE);
             Mat4 model = {0}; AABB3 bounds = {0}; AABB3 local = {0};
             if (is_f) {

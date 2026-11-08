@@ -11,6 +11,7 @@
 #include "game/fps_surface_query_defs.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_ceiling_light.h"
+#include "game/fps_build_fragments.h"
 #include "math/scalar_ops.h"
 
 EngineResult fps_gpu_snapshot_save(FpsGpuView *view, const FpsRenderSnapshot *game, VfsContext *vfs,
@@ -110,6 +111,27 @@ EngineResult fps_game_module_save_snapshot(FpsGameModule *module, StringView uri
         snapshot->player.pitch_degrees = -math_rad_to_deg_f32(atan2f(height, FPS_GPU_SNAPSHOT_TARGET_DISTANCE));
         if (variant == FPS_GPU_SNAPSHOT_LAMP_BROKEN) {
             status = fps_ceiling_light_break(&snapshot->room_lights, U32_ZERO);
+            if (status != ENGINE_RESULT_OK) { return status; }
+        }
+    }
+    if (variant >= FPS_GPU_SNAPSHOT_BUILD_PREVIEW && variant <= FPS_GPU_SNAPSHOT_BUILD_COLLAPSE) {
+        FpsRenderSnapshot *snapshot = &module->render_snapshot;
+        snapshot->player.position = snapshot->hospital.rooms[INDEX_FIRST].center;
+        snapshot->player.position.y = FPS_F32_ZERO;
+        snapshot->player.yaw_degrees = FPS_F32_ZERO;
+        snapshot->player.pitch_degrees = FPS_F32_ZERO;
+        snapshot->monster_count = U32_ZERO;
+        snapshot->is_carrying_cube = variant == FPS_GPU_SNAPSHOT_BUILD_PREVIEW;
+        snapshot->throwables.inventory[FPS_THROWABLE_KIND_ROCK] = snapshot->is_carrying_cube ? U32_ONE : U32_ZERO;
+        if (!snapshot->is_carrying_cube) {
+            Vec3 position = snapshot->player.position;
+            position.z += FPS_GPU_SNAPSHOT_TARGET_DISTANCE;
+            uint32_t index = U32_ZERO;
+            status = fps_build_wall_spawn(&snapshot->build_walls, position, FPS_F32_ZERO, &index);
+            if (status != ENGINE_RESULT_OK) { return status; }
+            uint32_t damage = variant == FPS_GPU_SNAPSHOT_BUILD_COLLAPSE ? FPS_BUILD_WALL_MAX_HEALTH : FPS_GPU_SNAPSHOT_BUILD_DAMAGE;
+            status = fps_build_wall_apply_damage(&snapshot->build_walls, index, damage, NULL);
+            if (status == ENGINE_RESULT_OK) { status = fps_build_fragments_step(&snapshot->build_walls, FPS_GPU_SNAPSHOT_FRAGMENT_ELAPSED); }
             if (status != ENGINE_RESULT_OK) { return status; }
         }
     }

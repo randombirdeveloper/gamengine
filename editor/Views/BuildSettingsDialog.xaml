@@ -1,7 +1,7 @@
 <Window x:Class="GameEngine.Editor.Views.BuildSettingsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Aether Engine Studio — Multi-Platform Build &amp; Export Settings"
+        Title="Crimson Ward Studio — Multi-Platform Build &amp; Export Settings"
         Height="580" Width="720"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"

@@ -83,7 +83,9 @@ EngineResult fps_interaction_actions_execute(
     if (status == ENGINE_RESULT_OK) {
         engine_result_ignore(fps_objective_manager_notify_event(
             &game->progression.objectives, FPS_OBJECTIVE_TYPE_INTERACT_ENTITY, (uint64_t)FPS_U32_ZERO, FPS_U32_ONE));
-        engine_result_ignore(fps_tutorial_trigger_fact(&game->progression.tutorials, FPS_TUTORIAL_FACT_INTERACT));
+        if (focus->target_kind != FPS_FOCUS_TARGET_WEAPON_PICKUP) {
+            engine_result_ignore(fps_tutorial_trigger_fact(&game->progression.tutorials, FPS_TUTORIAL_FACT_INTERACT));
+        }
         state->last_executed_action = focus->action_kind;
         state->last_executed_target_kind = focus->target_kind;
         state->last_executed_target_index = focus->target_index;

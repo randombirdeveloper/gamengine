@@ -22,6 +22,16 @@ typedef struct FpsTuningU32Field {
 } FpsTuningU32Field;
 
 static const FpsTuningField FIELDS[FPS_TUNING_FIELD_COUNT] = {
+    {FPS_TUNING_KEY_SHOT_INTERVAL, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, tactical.shot_interval_seconds)},
+    {FPS_TUNING_KEY_HEARING_RADIUS, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, tactical.hearing_radius)},
+    {FPS_TUNING_KEY_CLEAR_SOUND, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, tactical.clear_sound_ratio)},
+    {FPS_TUNING_KEY_UNCERTAINTY, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, tactical.uncertainty_radius)},
+    {FPS_TUNING_KEY_SEARCH_SECONDS, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, tactical.search_seconds)},
+    {FPS_TUNING_KEY_PLACEMENT_DISTANCE, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, tactical.placement_distance)},
+    {FPS_TUNING_KEY_FRAGMENT_SECONDS, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, tactical.fragment_seconds)},
+    {FPS_TUNING_KEY_FRAGMENT_SPEED, FPS_TUNING_MIN_DISTANCE, FPS_TUNING_MAX_DISTANCE, offsetof(FpsInteractionTuning, tactical.fragment_speed)},
+    {FPS_TUNING_KEY_CRACK_GAP, FPS_TUNING_MIN_RATIO, FPS_TUNING_MAX_RATIO, offsetof(FpsInteractionTuning, tactical.crack_gap)},
+
     {FPS_TUNING_KEY_MAG_LIFETIME, FPS_TUNING_MIN_DURATION, FPS_TUNING_MAX_DURATION, offsetof(FpsInteractionTuning, magazine.lifetime_seconds)},
     {FPS_TUNING_KEY_MAG_GRAVITY, FPS_TUNING_MIN_GRAVITY, FPS_TUNING_MAX_GRAVITY, offsetof(FpsInteractionTuning, magazine.gravity)},
     {FPS_TUNING_KEY_MAG_DRAG, FPS_TUNING_MIN_DRAG, FPS_TUNING_MAX_DRAG, offsetof(FpsInteractionTuning, magazine.drag)},
@@ -81,6 +91,7 @@ static const FpsTuningField FIELDS[FPS_TUNING_FIELD_COUNT] = {
 };
 
 static const FpsTuningU32Field U32_FIELDS[FPS_TUNING_U32_FIELD_COUNT] = {
+    {FPS_TUNING_KEY_REQUIRED_SHOTS, FPS_TUNING_MIN_PARTICLES, FPS_TUNING_MAX_COUNT, offsetof(FpsInteractionTuning, tactical.required_shots)},
     {FPS_TUNING_KEY_GRENADE_DAMAGE, FPS_TUNING_MIN_DAMAGE, FPS_TUNING_MAX_DAMAGE, offsetof(FpsInteractionTuning, throwable.grenade_damage)},
     {FPS_TUNING_KEY_GRENADE_COUNT, FPS_TUNING_MIN_COUNT, FPS_TUNING_MAX_COUNT, offsetof(FpsInteractionTuning, throwable.initial_grenades)},
     {FPS_TUNING_KEY_FLASH_COUNT, FPS_TUNING_MIN_COUNT, FPS_TUNING_MAX_COUNT, offsetof(FpsInteractionTuning, throwable.initial_flashes)},

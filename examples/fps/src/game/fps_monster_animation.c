@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stddef.h>
 #include "game/fps_defs.h"
+#include "game/fps_ai_perception_defs.h"
 
 EngineResult fps_monster_anim_init(FpsMonsterAnimController *ctrl)
 {
@@ -72,7 +73,7 @@ EngineResult fps_monster_anim_update(
     }
 
     uint32_t target_state = FPS_MONSTER_ANIM_STATE_IDLE;
-    if (ai_state == FPS_AI_STATE_CHASE || ai_state == FPS_AI_STATE_PATROL) {
+    if (ai_state == FPS_AI_STATE_CHASE || ai_state == FPS_AI_STATE_PATROL || ai_state == FPS_AI_STATE_INVESTIGATE) {
         target_state = FPS_MONSTER_ANIM_STATE_CHASE;
     } else if (ai_state == FPS_AI_STATE_ATTACK) {
         target_state = FPS_MONSTER_ANIM_STATE_ATTACK;

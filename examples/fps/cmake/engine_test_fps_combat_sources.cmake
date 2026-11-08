@@ -1,4 +1,17 @@
 target_sources(example_fps_test_runner PRIVATE
+    tests/game/test_fps_game_aim.h
+    tests/game/test_fps_game_aim.c
+    tests/game/test_fps_build_placement.h
+    tests/game/test_fps_build_placement.c
+    tests/game/test_fps_build_fragments.h
+    tests/game/test_fps_build_fragments.c
+    tests/game/test_fps_build_wall_spatial.h
+    tests/game/test_fps_build_wall_spatial.c
+    tests/game/test_fps_game_item_actions.h
+    tests/game/test_fps_game_item_actions.c
+    tests/game/test_fps_monster_hearing.h
+    tests/game/test_fps_monster_hearing.c
+
     tests/game/test_fps_decal_geometry_defs.h
     tests/game/test_fps_decal_geometry.h
     tests/game/test_fps_decal_geometry.c

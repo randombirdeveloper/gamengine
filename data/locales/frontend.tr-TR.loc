@@ -72,3 +72,14 @@ green_hot = "YEŞİL SICAK"
 red_hot = "KIRMIZI SICAK"
 iron = "DEMİR PALETİ"
 
+[fps.tutorial]
+move = "[WASD] HAREKET  [SHIFT] KOŞ"
+interact = "[E] ETKİLEŞİM"
+pickup = "[E] SİLAHI AL"
+reload = "[R] ŞARJÖR DEĞİŞTİR"
+flash = "[F] FLASH BOMBASI AT"
+grenade = "[G] EL BOMBASI AT"
+throw = "[SAĞ TIK] DUVAR İNŞA ET"
+checkpoint = "KONTROL NOKTASINA ULAŞILDI"
+
+
