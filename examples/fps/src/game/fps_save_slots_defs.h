@@ -49,6 +49,22 @@ typedef struct FpsSaveSlotMeta {
     char location_name[FPS_SAVE_SLOT_NAME_MAX];
 } FpsSaveSlotMeta;
 
+typedef struct FpsSavedBuildWall {
+    Vec3 position;
+    float yaw_degrees;
+    uint32_t health;
+    uint32_t max_health;
+    uint32_t crack_stage;
+    uint32_t generation;
+    bool is_active;
+} FpsSavedBuildWall;
+
+typedef struct FpsSavedBuildWalls {
+    FpsSavedBuildWall walls[FPS_BUILD_WALL_CAPACITY];
+    uint32_t active_count;
+    uint32_t next_generation;
+} FpsSavedBuildWalls;
+
 typedef struct FpsSaveSlotPayload {
     uint32_t magic;
     uint32_t version;
@@ -68,7 +84,7 @@ typedef struct FpsSaveSlotPayload {
     uint32_t active_room_index;
     bool flashlight_enabled;
     FpsEquipment equipment;
-    FpsBuildWallManager build_walls;
+    FpsSavedBuildWalls build_walls;
     FpsWeaponPickupWorld weapon_pickups;
     FpsBinoculars binoculars;
     uint32_t monster_count;

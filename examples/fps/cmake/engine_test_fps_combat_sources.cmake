@@ -1,4 +1,6 @@
 target_sources(example_fps_test_runner PRIVATE
+    tests/game/test_fps_save_slot_state.h
+    tests/game/test_fps_save_slot_state.c
     tests/game/test_fps_game_aim.h
     tests/game/test_fps_game_aim.c
     tests/game/test_fps_build_placement.h

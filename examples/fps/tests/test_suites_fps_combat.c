@@ -1,4 +1,5 @@
 #include "test_suites_fps_combat.h"
+#include "game/test_fps_save_slot_state.h"
 #include "game/test_fps_game_aim.h"
 #include "game/test_fps_build_placement.h"
 #include "game/test_fps_build_fragments.h"
@@ -40,6 +41,7 @@
 
 void test_suites_fps_combat_register(TestRunner *runner)
 {
+    test_fps_save_slot_state_register_suite(runner);
     test_fps_game_aim_register_suite(runner);
     test_fps_build_placement_register_suite(runner);
     test_fps_build_fragments_register_suite(runner);

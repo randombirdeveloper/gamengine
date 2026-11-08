@@ -1,4 +1,6 @@
 target_sources(example_fps PRIVATE
+    src/game/fps_save_slot_state.h
+    src/game/fps_save_slot_state.c
     src/game/fps_game_aim.h
     src/game/fps_game_aim.c
     src/game/fps_build_placement.h
