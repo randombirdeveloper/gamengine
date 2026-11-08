@@ -13,6 +13,8 @@
   - Phase F: Performance, Testing and Release (`docs/plan/06_performance_testing_release.md`) [COMPLETED]
   - Phase G: Horror Atmosphere, Tactical Gear and Building (`docs/plan/07_horror_atmosphere_gear_and_building.md`) [COMPLETED]
   - Phases H-O: Complete Architectural Unification (`docs/plan/00_master_roadmap_and_roles.md`, M8-M15) [COMPLETED]
+  - Phase P: Gurney Mobility, Hiding and Player Energy (`docs/plan/08_gurney_mobility_and_energy.md`, M16) [PLANNED]
+  - Phase P technical annexes: `08a_energy_and_action_contracts.md` defines costs, fatigue, input ownership and fixed-step ordering; `08b_gurney_physics_and_perception.md` defines compound colliders, push/pull, barricades, impacts, acoustic decoys and hiding; `08c_gurney_persistence_and_validation.md` defines HUD/audio/editor integration, save-v4 compatibility with v5 migration, replay and acceptance gates. This planning task adds no runtime mechanics or new test cases.
 - Current Verified State:
   - Canonical Project Manifest Schema v3 unified across engine C and editor C# with deterministic v1->v2->v3 migration and independent validation.
   - Project-rooted VFS mounts operational via `engine_app --project <root> [--scene <vfs-uri>]` with read-only `@engine://` mount.

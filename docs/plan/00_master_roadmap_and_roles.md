@@ -23,6 +23,7 @@ flowchart TD
     ML --> MM["M. Dungeon Crawler 7 Subsystems and GPU Renderer"]
     MM --> MN["N. WPF Studio Editor, Host ABI v2 and Compliance Gate"]
     MN --> MO["O. Multi-Worker JobSystem and SPIR-V Shader Verification"]
+    MO --> MP["P. Gurney Mobility, Hiding and Player Energy"]
 ```
 
 ## 3. Engineering Roles and Responsibilities
@@ -60,6 +61,7 @@ flowchart TD
 | M13 | Phase M: Dungeon Crawler 7 Subsystems and GPU Renderer Integration | M12 | Completed |
 | M14 | Phase N: WPF Studio Editor, Host ABI v2 Picking/Viewport/Runtime and Full Compliance Gate | M13 | Completed |
 | M15 | Phase O: Multi-Worker JobSystem and Offline SPIR-V Shader Verification Pipeline | M14 | Completed |
+| M16 | Phase P: Gurney Mobility, Barricades, Hiding, Acoustic Decoys and Player Energy (`08_gurney_mobility_and_energy.md`) | M15 | Planned |
 
 ## 5. Definition of Done
 
