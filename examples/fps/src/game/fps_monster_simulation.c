@@ -111,15 +111,15 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
         status = fps_player_apply_damage(&game->player, damage, step->defense, &taken);
         if (taken > FPS_U32_ZERO) {
             engine_result_ignore(fps_progression_record_damage_taken(&game->progression, (float)taken));
-            game->scare_director.flinch_timer = FPS_MONSTER_HIT_FLINCH_DURATION;
+            game->scare_director.flinch_timer = FPS_MONSTER_HIT_FLINCH_DURATION + step->delta_time;
             game->scare_director.flinch_pitch = FPS_MONSTER_HIT_FLINCH_PITCH;
             game->scare_director.flinch_yaw = (monster->position.x >= game->player.position.x) ?
                 -FPS_MONSTER_HIT_FLINCH_YAW : FPS_MONSTER_HIT_FLINCH_YAW;
             if (game->scare_director.vignette_alpha < FPS_MONSTER_HIT_VIGNETTE_ALPHA) {
                 game->scare_director.vignette_alpha = FPS_MONSTER_HIT_VIGNETTE_ALPHA;
             }
-            game->player.pitch_degrees += FPS_MONSTER_HIT_CAMERA_KICK_PITCH;
-            game->player.yaw_degrees += game->scare_director.flinch_yaw * FPS_F32_HALF;
+            engine_result_ignore(fps_player_update_look(
+                &game->player, game->scare_director.flinch_yaw * FPS_F32_HALF, FPS_MONSTER_HIT_CAMERA_KICK_PITCH));
         }
         if (game->player.health == FPS_U32_ZERO) {
             game->is_game_over = true;
@@ -128,6 +128,41 @@ static EngineResult step_monster(const FpsMonsterStep *step, FpsMonster *monster
         }
     }
     return status;
+}
+
+static FpsMonster *acquire_wave_slot(FpsGame *game, bool *out_append)
+{
+    if (game->monster_count < FPS_MONSTER_MAX_COUNT) {
+        *out_append = true;
+        return &game->monsters[game->monster_count];
+    }
+    for (uint32_t i = FPS_U32_ZERO; i < FPS_MONSTER_MAX_COUNT; i += FPS_U32_ONE) {
+        FpsMonster *m = &game->monsters[i];
+        if (!m->is_active && m->role != FPS_MONSTER_ROLE_TRAINING &&
+            (m->anim_ctrl.anim_state != FPS_MONSTER_ANIM_STATE_DEATH ||
+             m->anim_ctrl.anim_time >= m->anim_ctrl.death_duration)) {
+            *out_append = false;
+            return m;
+        }
+    }
+    return NULL;
+}
+
+static bool spawn_wave_unit(FpsGame *game, uint32_t kind, Vec3 pos, uint32_t wave_idx)
+{
+    bool append = false;
+    FpsMonster *slot = acquire_wave_slot(game, &append);
+    if (slot == NULL) { return false; }
+    engine_result_ignore(fps_hospital_check_wall_collision(&game->hospital, pos, FPS_F32_HALF, &pos));
+    FpsMonsterSpawnRequest req = {kind, pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT};
+    if (fps_monster_spawn(game, slot, &req) != ENGINE_RESULT_OK) { return false; }
+    slot->ai_state = FPS_AI_STATE_CHASE;
+    slot->health = fps_monster_scaling_scale_health(slot->health, wave_idx);
+    slot->max_health = slot->health;
+    slot->damage = fps_monster_scaling_scale_damage(slot->damage, wave_idx);
+    slot->move_speed = fps_monster_scaling_scale_speed(slot->move_speed, wave_idx);
+    if (append) { game->monster_count += FPS_U32_ONE; }
+    return true;
 }
 
 EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFeedbackWriter *feedback)
@@ -177,42 +212,21 @@ EngineResult fps_monster_simulation_step(FpsGame *game, float delta_time, FpsFee
     uint32_t cur_room = game->hospital.active_room_index;
     uint32_t room_bit = FPS_U32_ONE << cur_room;
     if (game->waves_enabled && cur_room >= FPS_U32_ONE && cur_room < FPS_HOSPITAL_ROOM_COUNT &&
-        game->hospital.rooms[cur_room].is_cleared && (game->wave_spawned_mask & room_bit) == FPS_U32_ZERO &&
-        game->monster_count < FPS_MONSTER_MAX_COUNT) {
+        game->hospital.rooms[cur_room].is_cleared && (game->wave_spawned_mask & room_bit) == FPS_U32_ZERO) {
         uint32_t wave_kind = (cur_room % FPS_U32_TWO == FPS_U32_ZERO) ? FPS_MONSTER_GOLEM :
             ((cur_room % FPS_U32_THREE == FPS_U32_ZERO) ? FPS_MONSTER_BRUTE : FPS_MONSTER_MUTANT);
         Vec3 spawn_pos = game->hospital.rooms[cur_room].center;
-        engine_result_ignore(fps_hospital_check_wall_collision(&game->hospital, spawn_pos, FPS_F32_HALF, &spawn_pos));
-        FpsMonsterSpawnRequest req = {wave_kind, spawn_pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT};
-        FpsMonster *spawned = &game->monsters[game->monster_count];
-        if (fps_monster_spawn(game, spawned, &req) == ENGINE_RESULT_OK) {
-            uint32_t prev_wave = game->current_wave;
-            spawned->ai_state = FPS_AI_STATE_CHASE;
-            spawned->health = fps_monster_scaling_scale_health(spawned->health, prev_wave);
-            spawned->max_health = spawned->health;
-            spawned->damage = fps_monster_scaling_scale_damage(spawned->damage, prev_wave);
-            spawned->move_speed = fps_monster_scaling_scale_speed(spawned->move_speed, prev_wave);
+        uint32_t prev_wave = game->current_wave;
+        if (spawn_wave_unit(game, wave_kind, spawn_pos, prev_wave)) {
             game->current_wave += FPS_U32_ONE;
-            game->monster_count += FPS_U32_ONE;
             game->wave_spawned_mask |= room_bit;
             game->hospital.rooms[cur_room].is_cleared = false;
             active_count += FPS_U32_ONE;
             if (cur_room != FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE) { outer_cleared = false; }
-            if (prev_wave >= FPS_U32_TWO && game->monster_count < FPS_MONSTER_MAX_COUNT) {
+            if (prev_wave >= FPS_U32_TWO) {
                 Vec3 escort_pos = vec3_create(spawn_pos.x + FPS_WAVE_ESCORT_OFFSET, spawn_pos.y, spawn_pos.z - FPS_WAVE_ESCORT_OFFSET);
-                engine_result_ignore(fps_hospital_check_wall_collision(&game->hospital, escort_pos, FPS_F32_HALF, &escort_pos));
                 uint32_t escort_kind = (cur_room % FPS_U32_TWO == FPS_U32_ZERO) ? FPS_MONSTER_CRAWLER : FPS_MONSTER_MUTANT;
-                FpsMonsterSpawnRequest escort_req = {escort_kind, escort_pos, FPS_MONSTER_PATROL_RADIUS_DEFAULT};
-                FpsMonster *escort = &game->monsters[game->monster_count];
-                if (fps_monster_spawn(game, escort, &escort_req) == ENGINE_RESULT_OK) {
-                    escort->ai_state = FPS_AI_STATE_CHASE;
-                    escort->health = fps_monster_scaling_scale_health(escort->health, prev_wave);
-                    escort->max_health = escort->health;
-                    escort->damage = fps_monster_scaling_scale_damage(escort->damage, prev_wave);
-                    escort->move_speed = fps_monster_scaling_scale_speed(escort->move_speed, prev_wave);
-                    game->monster_count += FPS_U32_ONE;
-                    active_count += FPS_U32_ONE;
-                }
+                if (spawn_wave_unit(game, escort_kind, escort_pos, prev_wave)) { active_count += FPS_U32_ONE; }
             }
         }
     }

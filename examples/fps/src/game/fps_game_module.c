@@ -3,6 +3,7 @@
 #include "game/fps_game_module_bootstrap.h"
 #include "game/fps_game_module_types.h"
 #include "game/fps_game_events.h"
+#include "game/fps_hospital_props.h"
 #include "game/fps_level_settings.h"
 #include "game/fps_game_interpolation.h"
 #include <string.h>
@@ -45,6 +46,9 @@ EngineResult fps_game_module_bind_scene_json(
     EngineResult res = fps_scene_bindings_load_json(mod->ecs, &mod->scene_types, &staging, json_text, text_length);
     if (res == ENGINE_RESULT_OK) {
         res = fps_scene_bindings_apply_to_hospital(mod->ecs, &mod->scene_types, &staging);
+    }
+    if (res == ENGINE_RESULT_OK && prior_has_level && prior_level.prop_instance_count > FPS_U32_ZERO) {
+        res = fps_hospital_spawn_default_reed_walls(&staging);
     }
     if (res == ENGINE_RESULT_OK) {
         mod->game->level_hospital = staging;

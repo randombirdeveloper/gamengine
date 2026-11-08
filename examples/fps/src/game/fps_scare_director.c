@@ -13,14 +13,9 @@ static uint32_t next_rng(uint32_t *state)
     return (*state >> FPS_SCARE_RNG_SHIFT) & FPS_SCARE_RNG_MASK;
 }
 
-EngineResult fps_scare_director_init(
-    FpsScareDirector *director,
-    uint32_t initial_seed,
-    bool reduced_scares)
+EngineResult fps_scare_director_init(FpsScareDirector *director, uint32_t initial_seed, bool reduced_scares)
 {
-    if (director == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (director == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     memset(director, BYTE_ZERO, sizeof(*director));
     director->state = FPS_SCARE_STATE_IDLE;
     director->rng_state = initial_seed != U32_ZERO ? initial_seed : FPS_SCARE_DEFAULT_SEED;
@@ -28,13 +23,9 @@ EngineResult fps_scare_director_init(
     return ENGINE_RESULT_OK;
 }
 
-EngineResult fps_scare_director_set_reduced(
-    FpsScareDirector *director,
-    bool reduced)
+EngineResult fps_scare_director_set_reduced(FpsScareDirector *director, bool reduced)
 {
-    if (director == NULL) {
-        return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
-    }
+    if (director == NULL) { return ENGINE_RESULT_ERR_INVALID_ARGUMENT; }
     director->reduced_scares = reduced;
     return ENGINE_RESULT_OK;
 }
@@ -85,6 +76,31 @@ EngineResult fps_scare_director_compute_behind_position(
     return ENGINE_RESULT_OK;
 }
 
+static bool can_recycle_monster_slot(const FpsMonster *monster)
+{
+    return !monster->is_active && monster->role != FPS_MONSTER_ROLE_TRAINING &&
+        monster->max_health > U32_ZERO &&
+        (monster->anim_ctrl.anim_state != FPS_MONSTER_ANIM_STATE_DEATH ||
+         monster->anim_ctrl.anim_time >= monster->anim_ctrl.death_duration);
+}
+
+static bool find_scare_spawn_slot(const FpsGame *game, uint32_t *out_index, bool *out_append)
+{
+    if (game->monster_count < FPS_MONSTER_MAX_COUNT) {
+        *out_index = game->monster_count;
+        *out_append = true;
+        return true;
+    }
+    for (uint32_t i = U32_ZERO; i < FPS_MONSTER_MAX_COUNT; i += U32_ONE) {
+        if (can_recycle_monster_slot(&game->monsters[i])) {
+            *out_index = i;
+            *out_append = false;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool fps_scare_director_is_eligible(
     const FpsScareDirector *director,
     const FpsGame *game)
@@ -99,7 +115,9 @@ bool fps_scare_director_is_eligible(
     if (game->player.health <= health_threshold) {
         return false;
     }
-    if (game->monster_count >= FPS_MONSTER_MAX_COUNT) {
+    uint32_t slot_idx = U32_ZERO;
+    bool append = false;
+    if (!find_scare_spawn_slot(game, &slot_idx, &append)) {
         return false;
     }
     if (!game->player.is_moving) {
@@ -121,6 +139,7 @@ bool fps_scare_director_is_eligible(
 static void update_flinch(FpsScareDirector *director, float delta_time)
 {
     if (director->flinch_timer > FPS_F32_ZERO) {
+        float prev_timer = director->flinch_timer;
         director->flinch_timer -= delta_time;
         if (director->flinch_timer <= FPS_F32_ZERO) {
             director->flinch_timer = FPS_F32_ZERO;
@@ -128,10 +147,10 @@ static void update_flinch(FpsScareDirector *director, float delta_time)
             director->flinch_yaw = FPS_F32_ZERO;
             director->vignette_alpha = FPS_F32_ZERO;
         } else {
-            float blend = director->flinch_timer / FPS_SCARE_FLINCH_DURATION;
-            director->flinch_pitch = FPS_SCARE_FLINCH_PITCH_DEG * blend;
-            director->flinch_yaw = -FPS_SCARE_FLINCH_YAW_DEG * blend;
-            director->vignette_alpha = FPS_SCARE_VIGNETTE_MAX * blend;
+            float blend = director->flinch_timer / prev_timer;
+            director->flinch_pitch *= blend;
+            director->flinch_yaw *= blend;
+            director->vignette_alpha *= blend;
         }
     }
 }
@@ -142,7 +161,9 @@ EngineResult fps_scare_director_trigger_manual(
     uint32_t scare_kind,
     FpsScareEvent *out_event)
 {
-    if (director == NULL || game == NULL || game->monster_count >= FPS_MONSTER_MAX_COUNT) {
+    uint32_t slot_index = U32_ZERO;
+    bool append_slot = false;
+    if (director == NULL || game == NULL || !find_scare_spawn_slot(game, &slot_index, &append_slot)) {
         return ENGINE_RESULT_ERR_INVALID_ARGUMENT;
     }
     Vec3 spawn_pos = {0};
@@ -158,7 +179,7 @@ EngineResult fps_scare_director_trigger_manual(
         .position = spawn_pos,
         .patrol_radius = FPS_F32_ONE
     };
-    FpsMonster *monster = &game->monsters[game->monster_count];
+    FpsMonster *monster = &game->monsters[slot_index];
     status = fps_monster_spawn(game, monster, &req);
     if (status != ENGINE_RESULT_OK) {
         return status;
@@ -167,7 +188,9 @@ EngineResult fps_scare_director_trigger_manual(
     monster->ai_state = FPS_AI_STATE_CHASE;
     monster->yaw_degrees = spawn_yaw;
     monster->damage = FPS_SCARE_CAPPED_DAMAGE;
-    game->monster_count += U32_ONE;
+    if (append_slot) {
+        game->monster_count += U32_ONE;
+    }
 
     if (scare_kind == FPS_SCARE_KIND_LIGHT_CUT) {
         uint32_t room_idx = game->hospital.active_room_index < FPS_HOSPITAL_ROOM_COUNT ?
@@ -187,8 +210,8 @@ EngineResult fps_scare_director_trigger_manual(
     director->flinch_yaw = -FPS_SCARE_FLINCH_YAW_DEG;
     director->vignette_alpha = FPS_SCARE_VIGNETTE_MAX;
 
-    game->player.pitch_degrees += FPS_SCARE_FLINCH_PITCH_DEG;
-    game->player.yaw_degrees += -FPS_SCARE_FLINCH_YAW_DEG;
+    engine_result_ignore(fps_player_update_look(
+        &game->player, -FPS_SCARE_FLINCH_YAW_DEG, FPS_SCARE_FLINCH_PITCH_DEG));
 
     FpsScareEvent event = {
         .scare_kind = scare_kind,

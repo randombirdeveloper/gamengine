@@ -50,8 +50,12 @@ static void sdl3_apply_window_icon(SDL_Window *window)
             int adx = dx < I32_ZERO ? -dx : dx, ady = dy < I32_ZERO ? -dy : dy;
             uint32_t col = PLATFORM_ICON_COL_BG;
             bool splat = ((x * PLATFORM_ICON_SPLAT_PRIME_X + y * PLATFORM_ICON_SPLAT_PRIME_Y) % PLATFORM_ICON_SPLAT_MOD == I32_ZERO) && r2 < PLATFORM_ICON_OUTER_R2;
-            bool drip = ((x == PLATFORM_ICON_DRIP_X1 || x == PLATFORM_ICON_DRIP_X2) && y > PLATFORM_ICON_CENTER && y < PLATFORM_ICON_DRIP_LEN);
-            if (r2 <= PLATFORM_ICON_OUTER_R2 || splat) { col = PLATFORM_ICON_COL_BLOOD_DARK; }
+            int d1 = x > PLATFORM_ICON_DRIP_X1 ? x - PLATFORM_ICON_DRIP_X1 : PLATFORM_ICON_DRIP_X1 - x;
+            int d2 = x > PLATFORM_ICON_DRIP_X2 ? x - PLATFORM_ICON_DRIP_X2 : PLATFORM_ICON_DRIP_X2 - x;
+            bool side_drip = (d1 <= PLATFORM_ICON_DRIP_HALF || d2 <= PLATFORM_ICON_DRIP_HALF) && y > PLATFORM_ICON_CENTER && y < PLATFORM_ICON_DRIP_LEN;
+            bool mid_drip = adx <= PLATFORM_ICON_DRIP_HALF && y > PLATFORM_ICON_RETICLE_SPAN && y < PLATFORM_ICON_DRIP_CENTER_LEN;
+            bool drip = side_drip || mid_drip;
+            if (r2 <= PLATFORM_ICON_OUTER_R2 || splat || drip) { col = PLATFORM_ICON_COL_BLOOD_DARK; }
             if ((r2 >= PLATFORM_ICON_RING_MIN_R2 && r2 <= PLATFORM_ICON_RING_MAX_R2) || drip || splat) { col = PLATFORM_ICON_COL_BLOOD_BRIGHT; }
             if (r2 <= PLATFORM_ICON_CORE_R2 || ((adx <= PLATFORM_ICON_RETICLE_HALF || ady <= PLATFORM_ICON_RETICLE_HALF) && adx <= PLATFORM_ICON_RETICLE_SPAN && ady <= PLATFORM_ICON_RETICLE_SPAN && r2 > PLATFORM_ICON_CORE_R2)) { col = PLATFORM_ICON_COL_CROSSHAIR; }
             pixels[y * PLATFORM_ICON_DIM + x] = col;

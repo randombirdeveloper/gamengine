@@ -7,6 +7,7 @@
 #include "game/fps_hospital.h"
 #include "game/fps_monster_defs.h"
 #include "game/fps_player.h"
+#include "game/fps_player_defs.h"
 #include "game/fps_scare_director.h"
 #include "game/test_fps_scare_director_defs.h"
 
@@ -129,9 +130,30 @@ static void test_scare_trigger(TestCaseContext *ctx)
     TEST_CHECK_FALSE(ctx, game.room_lights.is_lit[INDEX_FIRST]);
 
     game.hospital.doors[INDEX_FIRST].is_open = true;
+    game.player.pitch_degrees = FPS_PLAYER_PITCH_MAX;
     TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
         &dir, &game, FPS_SCARE_KIND_DOOR_SLAM, &event));
     TEST_CHECK_FALSE(ctx, game.hospital.doors[INDEX_FIRST].is_open);
+    TEST_CHECK_FLOAT_NEAR(ctx, game.player.pitch_degrees, FPS_PLAYER_PITCH_MAX, TEST_FPS_SCARE_EPSILON);
+
+    game.monster_count = FPS_MONSTER_MAX_COUNT;
+    for (uint32_t i = U32_ZERO; i < FPS_MONSTER_MAX_COUNT; i += U32_ONE) {
+        game.monsters[i].is_active = false;
+        game.monsters[i].max_health = U32_ONE;
+        game.monsters[i].anim_ctrl.anim_state = FPS_MONSTER_ANIM_STATE_DEATH;
+        game.monsters[i].anim_ctrl.death_duration = FPS_F32_ONE;
+        game.monsters[i].anim_ctrl.anim_time = FPS_F32_HALF;
+    }
+    TEST_CHECK_FALSE(ctx, fps_scare_director_is_eligible(&dir, &game));
+    TEST_CHECK_RESULT(ctx, fps_scare_director_trigger_manual(
+        &dir, &game, FPS_SCARE_KIND_BEHIND_LUNGE, &event), ENGINE_RESULT_ERR_INVALID_ARGUMENT);
+
+    game.monsters[INDEX_FIRST].anim_ctrl.anim_time = FPS_F32_ONE;
+    TEST_CHECK_TRUE(ctx, fps_scare_director_is_eligible(&dir, &game));
+    TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
+        &dir, &game, FPS_SCARE_KIND_BEHIND_LUNGE, &event));
+    TEST_CHECK_U32_EQ(ctx, game.monster_count, FPS_MONSTER_MAX_COUNT);
+    TEST_CHECK_TRUE(ctx, game.monsters[INDEX_FIRST].is_active);
 }
 
 void test_fps_scare_director_register_suite(TestRunner *runner)

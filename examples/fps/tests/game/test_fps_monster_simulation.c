@@ -111,6 +111,22 @@ static void test_reinforcement_wave(TestCaseContext *context)
     TEST_CHECK_OK(context, fps_monster_apply_damage(&game->monsters[U32_ONE], game->monsters[U32_ONE].health, &audio));
     TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
     TEST_CHECK_TRUE(context, game->is_victory);
+
+    game->is_victory = false;
+    game->current_wave = U32_TWO;
+    game->monster_count = FPS_MONSTER_MAX_COUNT;
+    for (uint32_t i = U32_ZERO; i < FPS_MONSTER_MAX_COUNT; i += U32_ONE) {
+        game->monsters[i].is_active = false;
+        game->monsters[i].ai_state = FPS_AI_STATE_DEAD;
+        game->monsters[i].anim_ctrl.anim_state = FPS_MONSTER_ANIM_STATE_DEATH;
+        game->monsters[i].anim_ctrl.death_duration = FPS_F32_ONE;
+        game->monsters[i].anim_ctrl.anim_time = FPS_F32_ONE;
+    }
+    game->player.position = game->hospital.rooms[TEST_MONSTER_SIMULATION_FROM_ROOM].center;
+    TEST_CHECK_OK(context, fps_monster_simulation_step(game, TEST_MONSTER_SIMULATION_DELTA, NULL));
+    TEST_CHECK_U32_EQ(context, game->monster_count, FPS_MONSTER_MAX_COUNT);
+    TEST_CHECK_TRUE(context, game->monsters[U32_ZERO].is_active);
+    TEST_CHECK_TRUE(context, game->monsters[U32_ONE].is_active);
     TEST_CHECK_OK(context, fps_game_destroy(game));
 }
 static void test_build_wall_breach(TestCaseContext *context)
