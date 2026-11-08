@@ -149,7 +149,7 @@ public partial class MainWindow : Window
     {
         bool dirty = ViewModel.ActiveScene.IsDirty;
         string projName = ViewModel.CurrentManifest?.ProjectName ?? Path.GetFileName(ViewModel.WorkspaceRoot), star = dirty ? " *" : "";
-        Title = $"Aether Engine Studio — {projName} [{ViewModel.ActiveScene.Name}{star}]";
+        Title = $"Crimson Ward Studio — {projName} [{ViewModel.ActiveScene.Name}{star}]";
         StatusSceneText.Text = $"Scene: {ViewModel.ActiveScene.Name}{star} ({ViewModel.ActiveScene.GameModule})";
         StatusSaveText.Text = dirty ? "● Unsaved Changes (Ctrl+S)" : $"✔ {ViewModel.LastSavedTimeText}";
         StatusSaveText.Foreground = dirty ? new SolidColorBrush(Color.FromRgb(251, 191, 36)) : new SolidColorBrush(Color.FromRgb(52, 211, 153));
@@ -254,7 +254,7 @@ public partial class MainWindow : Window
     private void OnLayoutWideClick(object sender, RoutedEventArgs e) { if (RowMain == null) return; RowMain.Height = new GridLength(4, GridUnitType.Star); RowBottom.Height = new GridLength(1, GridUnitType.Star); ColHierarchy.Width = new GridLength(200); ColInspector.Width = new GridLength(240); }
     private void OnLayoutTallClick(object sender, RoutedEventArgs e) { if (RowMain == null) return; RowMain.Height = new GridLength(2, GridUnitType.Star); RowBottom.Height = new GridLength(2, GridUnitType.Star); ColHierarchy.Width = new GridLength(320); ColInspector.Width = new GridLength(320); }
     private void OnLayoutChanged(object sender, SelectionChangedEventArgs e) { if (ComboLayout == null || RowMain == null) return; if (ComboLayout.SelectedIndex == 0) OnLayoutDefaultClick(sender, e); else if (ComboLayout.SelectedIndex == 1) OnLayoutWideClick(sender, e); else if (ComboLayout.SelectedIndex == 2) OnLayoutTallClick(sender, e); }
-    private void OnAboutClick(object sender, RoutedEventArgs e) => StudioDialog.ShowInfo(this, "Hakkında", "Aether Engine Studio v2.0\nHigh-Performance C17 Engine with SDL3 Hardware RHI.\nAether Engine Team");
+    private void OnAboutClick(object sender, RoutedEventArgs e) => StudioDialog.ShowInfo(this, "Hakkında", "Crimson Ward Studio v2.0\nCrimson Ward: Hospital Outbreak — C17 Engine with SDL3 Hardware RHI.");
 
     private void SelectBottomTab(int tabIndex)
     {

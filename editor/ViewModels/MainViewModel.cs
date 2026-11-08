@@ -262,14 +262,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         string fpsScene = Path.Combine(_workspaceRoot, "data", "scenes", "fps_shooter_polygon.scene");
         if (!File.Exists(fpsScene)) { try { Directory.CreateDirectory(Path.GetDirectoryName(fpsScene)!); SceneSerializer.SaveScene(FpsShooterBuilder.BuildFpsScene(), fpsScene); } catch { } }
-        string relStart = (CurrentManifest?.StartScene ?? "main.scene").Replace("@scenes://", "").TrimStart('/', '\\');
+        string relStart = (CurrentManifest?.StartScene ?? "fps_shooter_polygon.scene").Replace("@scenes://", "").TrimStart('/', '\\');
         string p0 = Path.Combine(_workspaceRoot, "data", "scenes", relStart);
-        string p1 = Path.Combine(_workspaceRoot, "data", "scenes", "main.scene");
-        string p2 = Path.Combine(_workspaceRoot, "data", "scenes", "dungeon_crawl.scene");
+        bool preferFps = CurrentManifest?.GameModule is "example_fps" or "fps3d" or "3d";
+        string p1 = preferFps ? fpsScene : Path.Combine(_workspaceRoot, "data", "scenes", "main.scene");
+        string p2 = Path.Combine(_workspaceRoot, "data", "scenes", "main.scene");
         string target = File.Exists(p0) ? p0 : (File.Exists(p1) ? p1 : (File.Exists(p2) ? p2 : ""));
         if (!string.IsNullOrEmpty(target) && SceneOperationService.LoadScene(target) is { } loaded)
         {
-            _is3DMode = loaded.GameModule is "fps3d" or "3d" or "FpsShooter3D" || loaded.RootEntities.Any(e => e.GetComponent<CameraComponent>()?.Projection == "Perspective");
+            _is3DMode = loaded.GameModule is "fps3d" or "example_fps" or "3d" or "FpsShooter3D" || loaded.RootEntities.Any(e => e.GetComponent<CameraComponent>()?.Projection == "Perspective");
             _activeScene = loaded;
         }
     }

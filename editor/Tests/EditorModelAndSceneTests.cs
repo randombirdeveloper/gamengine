@@ -71,6 +71,12 @@ public static class EditorModelAndSceneTests
         var loadedBounds = loadedFps.RootEntities.First(e => e.Name == "HospitalGurney_Room0_A").GetComponent<InteractableComponent>();
         if (loadedBounds == null || loadedBounds.PersistentId != 200u || Math.Abs(loadedBounds.LocalBoundsX - 2.1f) > 0.001f || Math.Abs(loadedBounds.LocalBoundsY - 0.9f) > 0.001f || Math.Abs(loadedBounds.LocalBoundsZ - 0.9f) > 0.001f)
             throw new InvalidOperationException("FPS interaction identity or bounds roundtrip mismatch.");
+        string diskScenesDir = Path.Combine(Directory.GetCurrentDirectory(), "data", "scenes");
+        if (Directory.Exists(diskScenesDir))
+        {
+            SceneSerializer.SaveScene(FpsShooterBuilder.BuildFpsScene(), Path.Combine(diskScenesDir, "fps_shooter_polygon.scene"));
+            SceneSerializer.SaveScene(FpsShooterBuilder.BuildFpsScene(), Path.Combine(diskScenesDir, "editor_autosave.scene"));
+        }
         Console.WriteLine($"[PASS] 4. 3D FPS Shooter & Polygon Scene serialized & verified ({loadedFps.RootEntities.Count} entities).");
     }
 

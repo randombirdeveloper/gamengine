@@ -27,6 +27,7 @@
 #define TEST_JSON_TARGET_SCENE "{\"Entities\":[{\"Id\":10,\"Name\":\"TargetA\",\"Tag\":\"PolygonTarget\",\"PosX\":0,\"PosY\":0,\"PosZ\":22.0,\"InteractRole\":\"TrainingTarget\",\"InteractProfile\":\"TrainingTarget\",\"InteractAsset\":\"@assets://models/polygon_target.obj\"}]}"
 
 #define TEST_JSON_EXPECTED_PROPS 4U
+#define TEST_JSON_EXPECTED_DEFAULT_PLUS_TARGET_PROPS 17U
 #define TEST_JSON_DOOR0_X 1.5f
 #define TEST_JSON_TARGET_POS_Z 22.0f
 #define TEST_JSON_EPSILON 0.01f

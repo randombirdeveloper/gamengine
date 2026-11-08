@@ -77,12 +77,15 @@ public sealed class FpsSimulationState
     public float HitMarkerTimer { get; set; }
     public float StepTimer { get; set; }
     public float NoiseRadius { get; set; }
+    public float DamageFlashTimer { get; set; }
+    public float JumpScareTimer { get; set; }
 
     public List<FpsBullet> Bullets { get; } = [];
     public Dictionary<Entity, float> RespawnTimers { get; } = [];
     public Dictionary<Entity, float> InitialX { get; } = [];
     public Dictionary<Entity, float> EnemyFireCooldowns { get; } = [];
     public Dictionary<Entity, float> MonsterGrowlTimers { get; } = [];
+    public HashSet<Entity> AmbushTriggered { get; } = [];
 
     public FpsWeaponSlotState ActiveWeapon => (ActiveWeaponIndex >= 0 && ActiveWeaponIndex < Weapons.Count) ? Weapons[ActiveWeaponIndex] : Weapons[0];
 }

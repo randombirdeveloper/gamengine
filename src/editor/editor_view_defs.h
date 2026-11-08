@@ -103,7 +103,7 @@
 #define EDITOR_VIEW_NAME_ASSETS "Assets"
 #define EDITOR_VIEW_NAME_CONSOLE "Console"
 
-#define EDITOR_STR_MENU_BAR "AetherEngine   File  Edit  VFS  Entity  Component  Window  Help"
+#define EDITOR_STR_MENU_BAR "CrimsonWard    File  Edit  VFS  Entity  Component  Window  Help"
 #define EDITOR_STR_SUBTITLE "@scenes://main.scene - C17 SDL3 Engine - Ninja Build"
 #define EDITOR_STR_TOOLS "[Select] [Move] [Rotate] [Scale]   [Pivot: Center] [Space: World]"
 #define EDITOR_STR_PLAY "[ > ]"

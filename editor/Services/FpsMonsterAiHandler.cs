@@ -79,17 +79,31 @@ public static class FpsMonsterAiHandler
 
         if (isChasing)
         {
+            if (dist < 16.0f && state.AmbushTriggered.Add(ent))
+            {
+                state.JumpScareTimer = 0.55f;
+                state.DamageFlashTimer = MathF.Max(state.DamageFlashTimer, 0.35f);
+                FpsAudioService.PlaySfx("sfx_creature_growl.wav");
+                texts.Add(new SimFloatText { X = hero.Transform.PositionX, Y = 2.4f, Text = "KARANLIKTAN PUSU! (JUMP SCARE)", Color = Brushes.Crimson });
+            }
             float targetYaw = MathF.Atan2(toHero.X, toHero.Z) * (180.0f / MathF.PI);
             ent.Transform.RotationY = targetYaw;
-            if (dist > 1.65f)
+            Vector3 moveDir = Vector3.Normalize(new Vector3(toHero.X, 0.0f, toHero.Z));
+            if (dist > 1.55f)
             {
-                Vector3 step = Vector3.Normalize(new Vector3(toHero.X, 0.0f, toHero.Z)) * ec.MoveSpeed * dt;
+                float lungeBoost = (dist < 2.85f && hazardCooldown <= 0.25f) ? 1.65f : 1.0f;
+                Vector3 step = moveDir * (ec.MoveSpeed * lungeBoost * dt);
                 ent.Transform.PositionX += step.X;
                 ent.Transform.PositionZ += step.Z;
             }
-            if (dist < 1.95f && hazardCooldown <= 0.0f)
+            if (dist < 2.05f && hazardCooldown <= 0.0f)
             {
-                hazardCooldown = 1.15f;
+                hazardCooldown = 1.05f;
+                state.DamageFlashTimer = 0.45f;
+                state.RecoilKick = MathF.Max(state.RecoilKick, 0.85f);
+                state.Pitch = Math.Clamp(state.Pitch - 4.5f, -80.0f, 80.0f);
+                hero.Transform.PositionX = Math.Clamp(hero.Transform.PositionX + moveDir.X * 0.35f, -32.0f, 32.0f);
+                hero.Transform.PositionZ = Math.Clamp(hero.Transform.PositionZ + moveDir.Z * 0.35f, -32.0f, 52.0f);
                 FpsAudioService.PlaySfx("sfx_creature_attack.wav");
                 FpsWeaponHandler.ApplyPlayerDamage(state, hero, ec.Damage, texts, ref hp);
             }

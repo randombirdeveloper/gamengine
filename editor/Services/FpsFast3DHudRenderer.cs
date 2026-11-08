@@ -30,6 +30,12 @@ public static class FpsFast3DHudRenderer
 
     public static void DrawHud(DrawingContext dc, FpsSimulationState state, int hp, int maxHp, double sw, double sh)
     {
+        float flashIntensity = MathF.Max(state.DamageFlashTimer * 1.8f, state.JumpScareTimer * 1.4f);
+        if (flashIntensity > 0.01f)
+        {
+            byte alpha = (byte)Math.Clamp((int)(flashIntensity * 120.0f), 12, 135);
+            dc.DrawRectangle(Mesh3DRenderer.GetBrush(alpha, 165, 12, 18), null, new Rect(0, 0, sw, sh));
+        }
         string stance = state.ReloadTimer > 0 ? "ŞARJÖR DEĞİŞTİRİLİYOR..." : (state.Stance switch { 1 => "ÇÖMELME (CROUCH)", 2 => "SÜRÜNME (PRONE)", 3 => "SESSİZ YÜRÜYÜŞ (SNEAK)", _ => (state.IsAds ? "NİŞAN (ADS)" : "AYAKTA") });
         var wp = state.ActiveWeapon;
         string ammoStr = wp.IsMelee ? "YAKIN DÖVÜŞ (SINIRSIZ)" : $"{wp.MagAmmo}/{wp.ReserveAmmo}";

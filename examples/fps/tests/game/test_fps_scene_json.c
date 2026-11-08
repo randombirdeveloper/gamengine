@@ -97,6 +97,18 @@ static void test_json_target_and_duplicate_ids(TestCaseContext *context)
     }
     TEST_CHECK_TRUE(context, found_target);
     TEST_CHECK_OK(context, fps_game_destroy(game));
+
+    EcsWorld prop_ecs = {0};
+    TEST_CHECK_OK(context, ecs_world_init(&prop_ecs, context->allocator, TEST_JSON_ECS_CAPACITY));
+    FpsSceneComponentTypes prop_types = {0};
+    TEST_CHECK_OK(context, fps_scene_bindings_register(&prop_ecs, NULL, &prop_types));
+    FpsHospital prop_hospital = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&prop_hospital));
+    prop_hospital.has_props = true;
+    TEST_CHECK_OK(context, fps_scene_bindings_load_json(&prop_ecs, &prop_types, &prop_hospital, TEST_JSON_TARGET_SCENE, strlen(TEST_JSON_TARGET_SCENE)));
+    TEST_CHECK_OK(context, fps_scene_bindings_apply_to_hospital(&prop_ecs, &prop_types, &prop_hospital));
+    TEST_CHECK_U32_EQ(context, prop_hospital.prop_instance_count, TEST_JSON_EXPECTED_DEFAULT_PLUS_TARGET_PROPS);
+    ecs_world_cleanup(&prop_ecs);
     ecs_world_cleanup(&ecs);
 }
 

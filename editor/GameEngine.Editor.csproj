@@ -7,7 +7,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <ApplicationTitle>Game Engine Studio</ApplicationTitle>
+    <ApplicationTitle>Crimson Ward Studio</ApplicationTitle>
+    <ApplicationIcon>..\data\assets\icons\crimson_ward.ico</ApplicationIcon>
     <AssemblyName>GameEngine.Editor</AssemblyName>
     <RootNamespace>GameEngine.Editor</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

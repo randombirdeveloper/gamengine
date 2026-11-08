@@ -24,12 +24,13 @@ public static class FpsSimulationHandler
         state.Armor = 50;
         state.Helmet = 35;
         state.Score = 0;
-        state.ReloadTimer = state.FireCooldown = state.RecoilKick = state.MuzzleFlashTimer = state.HitMarkerTimer = state.StepTimer = state.NoiseRadius = 0.0f;
+        state.ReloadTimer = state.FireCooldown = state.RecoilKick = state.MuzzleFlashTimer = state.HitMarkerTimer = state.StepTimer = state.NoiseRadius = state.DamageFlashTimer = state.JumpScareTimer = 0.0f;
         state.Bullets.Clear();
         state.RespawnTimers.Clear();
         state.InitialX.Clear();
         state.EnemyFireCooldowns.Clear();
         state.MonsterGrowlTimers.Clear();
+        state.AmbushTriggered.Clear();
         FpsWeaponHandler.InitializeWeapons(state);
         foreach (var e in scene.RootEntities) state.InitialX[e] = e.Transform.PositionX;
     }
@@ -110,6 +111,8 @@ public static class FpsSimulationHandler
         if (state.FireCooldown > 0.0f) state.FireCooldown = MathF.Max(0.0f, state.FireCooldown - dt);
         if (state.MuzzleFlashTimer > 0.0f) state.MuzzleFlashTimer = MathF.Max(0.0f, state.MuzzleFlashTimer - dt);
         if (state.HitMarkerTimer > 0.0f) state.HitMarkerTimer = MathF.Max(0.0f, state.HitMarkerTimer - dt);
+        if (state.DamageFlashTimer > 0.0f) state.DamageFlashTimer = MathF.Max(0.0f, state.DamageFlashTimer - dt);
+        if (state.JumpScareTimer > 0.0f) state.JumpScareTimer = MathF.Max(0.0f, state.JumpScareTimer - dt);
         state.RecoilKick = MathF.Max(0.0f, state.RecoilKick - dt * 4.5f);
         state.NoiseRadius = MathF.Max(0.0f, state.NoiseRadius - dt * 18.0f);
 
@@ -144,8 +147,8 @@ public static class FpsSimulationHandler
             state.StepTimer = 0.1f;
         }
 
-        float nx = Math.Clamp(hero.Transform.PositionX + (fwdX * moveFwd + rightX * moveStrafe) * baseSpeed * dt, -28.0f, 28.0f);
-        float nz = Math.Clamp(hero.Transform.PositionZ + (fwdZ * moveFwd + rightZ * moveStrafe) * baseSpeed * dt, -26.0f, 36.0f);
+        float nx = Math.Clamp(hero.Transform.PositionX + (fwdX * moveFwd + rightX * moveStrafe) * baseSpeed * dt, -32.0f, 32.0f);
+        float nz = Math.Clamp(hero.Transform.PositionZ + (fwdZ * moveFwd + rightZ * moveStrafe) * baseSpeed * dt, -32.0f, 52.0f);
         foreach (var cover in scene.RootEntities)
         {
             if (!cover.IsActive || cover.Tag != "SolidCover") continue;
