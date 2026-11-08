@@ -79,6 +79,12 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
     static const uint32_t room_ceilings[FPS_HOSPITAL_ROOM_COUNT] = FPS_GPU_ROOM_CEILING_COLORS;
     static const uint32_t prop_colors[FPS_HOSPITAL_PROP_MODEL_COUNT] = FPS_GPU_PROP_MODEL_COLORS;
     for (uint32_t room_index = U32_ZERO; room_index < FPS_HOSPITAL_ROOM_COUNT; room_index += U32_ONE) {
+        const FpsHospitalRoom *room = &game->hospital.rooms[room_index];
+        AABB3 room_bounds = aabb3_create(vec3_create(room->center.x - room->extents.x - FPS_HOSPITAL_WALL_THICK,
+            -FPS_HOSPITAL_WALL_THICK, room->center.z - room->extents.z - FPS_HOSPITAL_WALL_THICK),
+            vec3_create(room->center.x + room->extents.x + FPS_HOSPITAL_WALL_THICK,
+            room->extents.y + FPS_HOSPITAL_WALL_THICK, room->center.z + room->extents.z + FPS_HOSPITAL_WALL_THICK));
+        if (room_index > U32_ZERO && !frustum_contains_aabb(&frustum, room_bounds)) { continue; }
         FpsSurfaceList list = {0};
         EngineResult status = fps_surface_query_room(&game->hospital, room_index, &list);
         if (status != ENGINE_RESULT_OK) { return status; }
@@ -88,7 +94,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
             uint32_t color = surface->kind == FPS_SURFACE_FLOOR ? room_floors[room_index] :
                 (surface->kind == FPS_SURFACE_CEILING ? room_ceilings[room_index] : room_walls[room_index]);
             uint32_t slot = FPS_GPU_CUBE_SLOT;
-            AABB3 draw_bounds = resolve_room_surface_bounds(&game->hospital.rooms[room_index], surface);
+            AABB3 draw_bounds = resolve_room_surface_bounds(room, surface);
             Mat4 model = mat4_from_trs(aabb3_center(draw_bounds), quat_identity(), aabb3_extents(draw_bounds));
             if (surface->kind == FPS_SURFACE_DOOR) {
                 uint32_t door = surface->receiver.index;
@@ -116,7 +122,7 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
         AABB3 sw_box = aabb3_create(vec3_sub(sw_pos, sw_extents), vec3_add(sw_pos, sw_extents));
         if (frustum_contains_aabb(&frustum, sw_box)) {
             Vec3 normal = vec3_zero();
-            Vec3 center = game->hospital.rooms[room_index].center;
+            Vec3 center = room->center;
             float depth = math_min_f32(sw_extents.x, sw_extents.z);
             if (sw_extents.x < sw_extents.z) { normal.x = center.x < sw_pos.x ? -FPS_F32_ONE : FPS_F32_ONE; }
             else { normal.z = center.z < sw_pos.z ? -FPS_F32_ONE : FPS_F32_ONE; }
@@ -145,16 +151,20 @@ EngineResult fps_gpu_draw_world(FpsGpuView *view, const FpsRenderSnapshot *game)
             if (status != ENGINE_RESULT_OK) { return status; }
             continue;
         }
-        bool visible = false;
-        EngineResult animation_status = fps_character_animation_monster(view, monster, index, &visible);
-        if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
-        if (!visible) { continue; }
+        if (!monster->is_active && monster->animation.anim_state != FPS_MONSTER_ANIM_STATE_DEATH) { continue; }
         FpsMonsterVisualProfile profile = {0};
         EngineResult profile_status = fps_monster_visuals_get_profile(monster->monster_kind, &profile);
         if (profile_status != ENGINE_RESULT_OK) { return profile_status; }
         AABB3 source_bounds = view->skinned_meshes[FPS_SKINNED_SLOT_ZOMBIE].bounds;
         float source_height = source_bounds.max.y - source_bounds.min.y;
         if (source_height <= MATH_EPSILON_F32) { return ENGINE_RESULT_ERR_ASSET_CORRUPT_FORMAT; }
+        Vec3 coarse_extents = vec3_create(profile.body_height, profile.body_height, profile.body_height);
+        AABB3 coarse_bounds = aabb3_create(vec3_sub(monster->position, coarse_extents), vec3_add(monster->position, coarse_extents));
+        if (!frustum_contains_aabb(&frustum, coarse_bounds)) { continue; }
+        bool visible = false;
+        EngineResult animation_status = fps_character_animation_monster(view, monster, index, &visible);
+        if (animation_status != ENGINE_RESULT_OK) { return animation_status; }
+        if (!visible) { continue; }
         float scale = profile.body_height / source_height;
         Mat4 model = mat4_from_trs(monster->position, quat_from_euler(FPS_F32_ZERO,
             math_deg_to_rad_f32(monster->yaw_degrees), FPS_F32_ZERO), vec3_create(scale, scale, scale));

@@ -62,11 +62,32 @@ static void test_blindness(TestCaseContext *context)
     TEST_CHECK_FALSE(context, monster.blindness.is_blind);
 }
 
+static void test_distant_los_culling(TestCaseContext *context)
+{
+    FpsHospital hospital = {0};
+    FpsPlayer player = {0};
+    FpsMonster monster = {0};
+    TEST_CHECK_OK(context, fps_hospital_init(&hospital));
+    TEST_CHECK_OK(context, fps_player_init(&player, hospital.rooms[FPS_U32_ZERO].center));
+    TEST_CHECK_OK(context, fps_monster_init(&monster, FPS_MONSTER_ZOMBIE, hospital.rooms[FPS_HOSPITAL_ROOM_COUNT - FPS_U32_ONE].center, FPS_F32_ZERO));
+    uint32_t audio = FPS_AUDIO_EVENT_NONE;
+    uint32_t damage = FPS_U32_ZERO;
+    TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage));
+    TEST_CHECK_U32_EQ(context, monster.ai_state, FPS_AI_STATE_IDLE);
+    TEST_CHECK_FALSE(context, monster.perception.has_line_of_sight);
+    Vec3 near_pos = player.position;
+    near_pos.z -= TEST_MONSTER_WORLD_NEAR_DIST;
+    TEST_CHECK_OK(context, fps_monster_init(&monster, FPS_MONSTER_ZOMBIE, near_pos, FPS_F32_ZERO));
+    TEST_CHECK_OK(context, fps_monster_step_world(&monster, &hospital, &player, TEST_MONSTER_WORLD_DELTA, &audio, &damage));
+    TEST_CHECK_U32_EQ(context, monster.ai_state, FPS_AI_STATE_CHASE);
+}
+
 void test_fps_monster_world_register_suite(TestRunner *runner)
 {
     static const TestCaseDesc cases[] = {
         {TEST_MONSTER_WORLD_CASE, test_occluded_attack},
-        {TEST_MONSTER_WORLD_CASE_BLIND, test_blindness}
+        {TEST_MONSTER_WORLD_CASE_BLIND, test_blindness},
+        {TEST_MONSTER_WORLD_CASE_DISTANT, test_distant_los_culling}
     };
     TestSuiteDesc suite = {TEST_MONSTER_WORLD_SUITE, cases, sizeof(cases) / sizeof(cases[FPS_U32_ZERO])};
     engine_result_ignore(test_runner_register_suite(runner, &suite));

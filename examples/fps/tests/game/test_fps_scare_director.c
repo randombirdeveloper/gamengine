@@ -128,12 +128,14 @@ static void test_scare_trigger(TestCaseContext *ctx)
     TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
         &dir, &game, FPS_SCARE_KIND_LIGHT_CUT, &event));
     TEST_CHECK_FALSE(ctx, game.room_lights.is_lit[INDEX_FIRST]);
+    TEST_CHECK_U32_EQ(ctx, game.monsters[U32_ONE].monster_kind, FPS_MONSTER_MUTANT);
 
     game.hospital.doors[INDEX_FIRST].is_open = true;
     game.player.pitch_degrees = FPS_PLAYER_PITCH_MAX;
     TEST_CHECK_OK(ctx, fps_scare_director_trigger_manual(
         &dir, &game, FPS_SCARE_KIND_DOOR_SLAM, &event));
     TEST_CHECK_FALSE(ctx, game.hospital.doors[INDEX_FIRST].is_open);
+    TEST_CHECK_U32_EQ(ctx, game.monsters[FPS_U32_TWO].monster_kind, FPS_MONSTER_ZOMBIE);
     TEST_CHECK_FLOAT_NEAR(ctx, game.player.pitch_degrees, FPS_PLAYER_PITCH_MAX, TEST_FPS_SCARE_EPSILON);
 
     game.monster_count = FPS_MONSTER_MAX_COUNT;

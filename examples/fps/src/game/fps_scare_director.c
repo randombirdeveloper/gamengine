@@ -174,8 +174,10 @@ EngineResult fps_scare_director_trigger_manual(
         return status;
     }
 
+    uint32_t monster_kind = (scare_kind == FPS_SCARE_KIND_LIGHT_CUT) ? FPS_MONSTER_MUTANT :
+        ((scare_kind == FPS_SCARE_KIND_DOOR_SLAM) ? FPS_MONSTER_ZOMBIE : FPS_MONSTER_CRAWLER);
     FpsMonsterSpawnRequest req = {
-        .kind = FPS_MONSTER_CRAWLER,
+        .kind = monster_kind,
         .position = spawn_pos,
         .patrol_radius = FPS_F32_ONE
     };
@@ -186,6 +188,7 @@ EngineResult fps_scare_director_trigger_manual(
     }
 
     monster->ai_state = FPS_AI_STATE_CHASE;
+    monster->anim_ctrl.anim_state = FPS_MONSTER_ANIM_STATE_CHASE;
     monster->yaw_degrees = spawn_yaw;
     monster->damage = FPS_SCARE_CAPPED_DAMAGE;
     if (append_slot) {
@@ -205,13 +208,14 @@ EngineResult fps_scare_director_trigger_manual(
         }
     }
 
+    float flinch_yaw = (director->scare_count % FPS_U32_TWO == U32_ZERO) ? -FPS_SCARE_FLINCH_YAW_DEG : FPS_SCARE_FLINCH_YAW_DEG;
     director->flinch_timer = FPS_SCARE_FLINCH_DURATION;
     director->flinch_pitch = FPS_SCARE_FLINCH_PITCH_DEG;
-    director->flinch_yaw = -FPS_SCARE_FLINCH_YAW_DEG;
+    director->flinch_yaw = flinch_yaw;
     director->vignette_alpha = FPS_SCARE_VIGNETTE_MAX;
 
     engine_result_ignore(fps_player_update_look(
-        &game->player, -FPS_SCARE_FLINCH_YAW_DEG, FPS_SCARE_FLINCH_PITCH_DEG));
+        &game->player, flinch_yaw, FPS_SCARE_FLINCH_PITCH_DEG));
 
     FpsScareEvent event = {
         .scare_kind = scare_kind,

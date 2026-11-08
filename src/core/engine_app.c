@@ -40,13 +40,13 @@ static EngineResult init_subsystems(EngineApp *app, Allocator *allocator)
     TimeAccumulatorConfig time_cfg = {ENGINE_APP_FIXED_DT_SECONDS, ENGINE_APP_MAX_FRAME_CLAMP_SECONDS, ENGINE_APP_TIME_SCALE_DEFAULT, CLOCK_MAX_SUBSTEPS_DEFAULT};
     PlatformWindowConfig win_cfg = platform_window_config_default();
     memcpy(win_cfg.title_utf8, ENGINE_APP_TITLE_DEFAULT, sizeof(ENGINE_APP_TITLE_DEFAULT));
+    EngineResult status = ENGINE_RESULT_OK;
+    if (!string_view_is_empty(app->run_options.locale_tag)) { status = i18n_set_active_locale(app->bootstrap.i18n, app->run_options.locale_tag); }
     engine_bootstrap_apply_app_config(&app->bootstrap, &time_cfg, &win_cfg);
     if (app->run_options.width != U32_ZERO) { win_cfg.width = app->run_options.width; }
     if (app->run_options.height != U32_ZERO) { win_cfg.height = app->run_options.height; }
     win_cfg.hidden = !string_view_is_empty(app->run_options.snapshot_uri);
     win_cfg.focusable = !app->run_options.benchmark;
-    EngineResult status = ENGINE_RESULT_OK;
-    if (!string_view_is_empty(app->run_options.locale_tag)) { status = i18n_set_active_locale(app->bootstrap.i18n, app->run_options.locale_tag); }
     if (status == ENGINE_RESULT_OK) { status = engine_subsystems_init(&app->subsystems, allocator, NULL); }
     if (status == ENGINE_RESULT_OK) { status = init_backends(app); }
     if (status == ENGINE_RESULT_OK) { status = platform_window_create(&app->platform_vt, app->platform_backend, &win_cfg, &app->window); }

@@ -4,28 +4,11 @@
 #include "game/fps_hospital_motion.h"
 #include "math/scalar_ops.h"
 
-typedef struct FpsMonsterWorldRaycastCtx {
-    const FpsHospital *hospital;
-    const FpsBuildWallManager *build_walls;
-} FpsMonsterWorldRaycastCtx;
-
 static bool is_world_ray_occluded(Vec3 from, Vec3 to, void *user_context)
 {
-    const FpsMonsterWorldRaycastCtx *ctx = (const FpsMonsterWorldRaycastCtx *)user_context;
-    if (ctx == NULL || ctx->hospital == NULL) { return false; }
-    Vec3 diff = vec3_sub(to, from);
-    float dist = vec3_length(diff);
-    if (dist <= FPS_F32_ZERO) { return false; }
-    Ray3 ray = ray3_create(from, diff);
-    float hit_dist = dist;
-    bool blocked = false;
-    if (fps_hospital_raycast(ctx->hospital, ray, dist, &hit_dist, &blocked) == ENGINE_RESULT_OK && blocked) {
-        return true;
-    }
-    if (ctx->build_walls != NULL && fps_build_wall_raycast(ctx->build_walls, ray, dist, &hit_dist, NULL) == ENGINE_RESULT_OK) {
-        return true;
-    }
-    return false;
+    (void)from;
+    (void)to;
+    return user_context != NULL ? *(const bool *)user_context : false;
 }
 
 EngineResult fps_monster_step_world_walls(FpsMonster *monster, const FpsHospital *hospital,
@@ -56,9 +39,14 @@ EngineResult fps_monster_step_world_walls(FpsMonster *monster, const FpsHospital
     target.y += player->current_eye_height;
     Vec3 difference = vec3_sub(target, eye);
     float distance = vec3_length(difference);
+    float effective_noise = player->noise_radius * monster->hearing_sensitivity;
+    bool needs_los_check = monster->ai_state == FPS_AI_STATE_CHASE ||
+        monster->ai_state == FPS_AI_STATE_ATTACK ||
+        distance <= monster->detection_radius ||
+        (effective_noise > FPS_F32_ZERO && distance <= effective_noise);
     float obstruction = distance;
-    bool blocked = false;
-    if (distance > FPS_F32_ZERO) {
+    bool blocked = !needs_los_check;
+    if (needs_los_check && distance > FPS_F32_ZERO) {
         Ray3 ray = ray3_create(eye, difference);
         EngineResult status = fps_hospital_raycast(hospital, ray, distance, &obstruction, &blocked);
         if (status != ENGINE_RESULT_OK) { return status; }
@@ -71,11 +59,10 @@ EngineResult fps_monster_step_world_walls(FpsMonster *monster, const FpsHospital
     monster->perception.forward_dir = vec3_create(sinf(yaw_rad), FPS_F32_ZERO, cosf(yaw_rad));
     monster->perception.tuning.sight_range = monster->detection_radius;
     if (player->noise_radius > FPS_F32_ZERO) {
-        FpsAiStimulus stim = {player->position, player->noise_radius * monster->hearing_sensitivity, blocked ? FPS_U32_ONE : FPS_U32_ZERO, true};
+        FpsAiStimulus stim = {player->position, effective_noise, blocked ? FPS_U32_ONE : FPS_U32_ZERO, true};
         engine_result_ignore(fps_ai_perception_submit_sound(&monster->perception, &stim));
     }
-    FpsMonsterWorldRaycastCtx ray_ctx = {hospital, build_walls};
-    engine_result_ignore(fps_ai_perception_update(&monster->perception, target, delta_time, is_world_ray_occluded, &ray_ctx));
+    engine_result_ignore(fps_ai_perception_update(&monster->perception, target, delta_time, is_world_ray_occluded, &blocked));
     bool attack_advanced = monster->ai_state == FPS_AI_STATE_ATTACK;
     Vec3 previous_position = monster->position;
     EngineResult status = fps_monster_update_ai_visible(monster, player->position,

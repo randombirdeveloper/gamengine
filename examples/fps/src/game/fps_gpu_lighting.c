@@ -4,6 +4,7 @@
 #include "game/fps_gpu_material.h"
 #include "renderer/passes_3d/mesh_pipeline.h"
 #include "renderer/rhi/rhi_uniforms.h"
+#include "math/frustum.h"
 #include "math/quat.h"
 #include "math/scalar_ops.h"
 
@@ -70,8 +71,11 @@ EngineResult fps_gpu_lighting_draw_fixtures(FpsGpuView *view, const FpsRenderSna
     }
     Vec3 half = snapshot->room_lights.lamp_half_extents;
     if (half.y <= FPS_F32_ZERO) { return ENGINE_RESULT_OK; }
+    Frustum frustum = frustum_from_view_proj(view->view_projection);
     for (uint32_t room = U32_ZERO; room < snapshot->room_lights.room_count; room += U32_ONE) {
         Vec3 position = snapshot->room_lights.lamp_positions[room];
+        AABB3 lamp_bounds = aabb3_create(vec3_sub(position, half), vec3_add(position, half));
+        if (!frustum_contains_aabb(&frustum, lamp_bounds)) { continue; }
         Vec3 body_pos = vec3_create(position.x, position.y + FPS_GPU_WALL_SEAM_INSET, position.z);
         Mat4 body = mat4_from_trs(body_pos, quat_identity(), vec3_scale(half, FPS_F32_TWO));
         EngineResult status = fps_gpu_draw_mesh(view, FPS_GPU_CUBE_SLOT, body, FPS_GPU_LAMP_CASE_COLOR);
